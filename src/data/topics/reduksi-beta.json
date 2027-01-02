@@ -1,0 +1,1679 @@
+{
+  "sectionId": "lam-syn-bet",
+  "slug": "reduksi-beta",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Sampai Lampu Terakhir Padam",
+  "originalTitle": "β-reduction",
+  "texPath": "content/lambda-calculus/syntax/beta.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/beta.tex",
+  "concepts": [
+    {
+      "id": "bet-motivation",
+      "kind": "Penjelasan",
+      "label": "Dari $\\lambda m.\\, (\\lambda y.\\, y)m$ ke $\\lambda m.\\, m$",
+      "formula": "\\lambda m.\\, (\\lambda y.\\, y)m \\quad\\leadsto\\quad \\lambda m.\\, m",
+      "summary": "Naskah membuka dengan dugaan yang wajar: term kedua seharusnya hasil \"menyederhanakan\" term pertama. Reduksi-$\\beta$ adalah cara menangkap intuisi itu secara formal, termasuk ketika bagian yang disederhanakan terletak di dalam badan sebuah abstraksi.",
+      "connectionNote": "Di sawah bawang Sukomoro, Bu Sasmita menunjukkan caplak bertanda bulan sabit yang di dalam susunan giginya terselip sepasang caplak kecil. Si Tugal boleh menarik pasangan kecil itu lebih dulu tanpa menunggu caplak besar diberi apa pun."
+    },
+    {
+      "id": "bet-compatible",
+      "kind": "Definisi",
+      "label": "Relasi Kompatibel",
+      "formula": "R\\,N\\,N' \\Rightarrow R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N'), \\quad R\\,P\\,P' \\Rightarrow R\\,(PQ)\\,(P'Q), \\quad R\\,Q\\,Q' \\Rightarrow R\\,(PQ)\\,(PQ')",
+      "summary": "Dari topik konversi-$\\alpha$: relasi $R$ pada term disebut kompatibel bila perubahan di sebuah bagian boleh dibawa naik ke seluruh term, baik bagian itu badan abstraksi, fungsi dalam aplikasi, maupun argumennya.",
+      "connectionNote": "Aturan Bu Sasmita untuk Si Tugal: pasangan yang siap ditarik boleh dikerjakan di mana pun ia berada di rel, di ujung kiri, di ujung kanan, atau terselip di dalam susunan gigi caplak lain."
+    },
+    {
+      "id": "bet-contraction",
+      "kind": "Definisi",
+      "label": "Kontraksi-$\\beta$ dan Redeks",
+      "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]",
+      "summary": "Kontraksi-$\\beta$ ($\\rightarrow_\\beta$) adalah relasi kompatibel terkecil pada term yang memenuhi $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Bila $P \\rightarrow_\\beta Q$, kita katakan $P$ dikontraksi-$\\beta$ menjadi $Q$. Term berbentuk $(\\lambda x.\\, N)Q$ disebut redeks.",
+      "connectionNote": "Satu tarikan caplak: setiap lubang yang dibuat gigi bertanda sama dengan gagang caplak diisi salinan barang yang diletakkan di kanan caplak, lalu caplak digantung kembali."
+    },
+    {
+      "id": "bet-smallest",
+      "kind": "Penjelasan",
+      "label": "Arti Kata \"Terkecil\"",
+      "summary": "Relasi terkecil hanya memuat pasangan yang diwajibkan oleh syarat kompatibel dan oleh aturan redeks, tidak ada yang lain. Akibatnya setiap langkah kontraksi selalu bisa dijelaskan sebagai satu redeks yang dikontraksi di satu tempat, lalu dibawa naik lewat aturan kompatibel.",
+      "connectionNote": "Si Tugal tidak boleh mengarang tarikan. Setiap perubahan di rel harus bisa ditelusuri ke satu pasangan yang ditarik di satu tempat."
+    },
+    {
+      "id": "bet-inductive",
+      "kind": "Latihan",
+      "label": "Definisi Induktif Kontraksi-$\\beta$",
+      "formula": "\\dfrac{N \\rightarrow_\\beta N'}{\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'} \\quad \\dfrac{P \\rightarrow_\\beta P'}{PQ \\rightarrow_\\beta P'Q} \\quad \\dfrac{Q \\rightarrow_\\beta Q'}{PQ \\rightarrow_\\beta PQ'} \\quad \\dfrac{}{(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]}",
+      "summary": "Latihan naskah meminta definisi induktif yang setara, seperti definisi penggantian variabel terikat di topik konversi-$\\alpha$. Jawabannya empat aturan: tiga aturan kompatibel dan satu aturan redeks.",
+      "connectionNote": "Empat aturan itu ditulis Bu Sasmita dengan kapur di papan gedhek gudang bawang, dan Rukmi menyalinnya ke buku tulis bersampul cokelat."
+    },
+    {
+      "id": "bet-reduction",
+      "kind": "Definisi",
+      "label": "Reduksi-$\\beta$",
+      "formula": "P \\twoheadrightarrow_\\beta Q",
+      "summary": "Reduksi-$\\beta$ ($\\twoheadrightarrow_\\beta$) adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$. Secara informal, $M \\twoheadrightarrow_\\beta N$ jika dan hanya jika $M$ bisa diubah menjadi $N$ dengan nol atau beberapa langkah kontraksi-$\\beta$.",
+      "connectionNote": "Satu hari kerja Si Tugal: beberapa tarikan berturut-turut, atau tak satu tarikan pun bila rel sudah beres sejak pagi."
+    },
+    {
+      "id": "bet-notation",
+      "kind": "Penjelasan",
+      "label": "Panah Tanpa Label",
+      "formula": "\\rightarrow \\text{ untuk } \\rightarrow_\\beta, \\qquad \\twoheadrightarrow \\text{ untuk } \\twoheadrightarrow_\\beta",
+      "summary": "Naskah menulis $\\rightarrow$ sebagai ganti $\\rightarrow_\\beta$, dan $\\twoheadrightarrow$ sebagai ganti $\\twoheadrightarrow_\\beta$, bila konteksnya jelas. Panah berkepala satu berarti tepat satu langkah, panah berkepala dua berarti nol langkah atau lebih.",
+      "connectionNote": "Di buku catatan Rukmi, satu garis berarti satu tarikan, dua garis berarti \"sehari penuh\"."
+    },
+    {
+      "id": "bet-normal",
+      "kind": "Definisi",
+      "label": "Normal-$\\beta$ dan Bentuk Normal",
+      "formula": "M \\twoheadrightarrow_\\beta N, \\; N \\text{ normal-}\\beta",
+      "summary": "Term yang tidak bisa dikontraksi-$\\beta$ lagi disebut normal-$\\beta$. Bila $M \\twoheadrightarrow_\\beta N$ dan $N$ normal-$\\beta$, maka $N$ disebut bentuk normal dari $M$.",
+      "connectionNote": "Lampu kecil di kepala Si Tugal menyala selama masih ada pasangan siap tarik di rel, dan padam ketika tak ada lagi yang bisa ditarik."
+    },
+    {
+      "id": "bet-unique",
+      "kind": "Penjelasan",
+      "label": "Apakah Bentuk Normal Tunggal?",
+      "summary": "Naskah bertanya apakah bentuk normal sebuah term tunggal, dan menjawab ya, tetapi buktinya ditunda ke bab berikutnya tentang sifat Church–Rosser.",
+      "connectionNote": "Mbah Sadikun yakin dua petani yang menanam bedeng yang sama dengan urutan berbeda akan memanen bedeng yang sama. Bu Sasmita bilang keyakinan itu baru akan dibuktikan besok."
+    },
+    {
+      "id": "bet-example-1",
+      "kind": "Contoh",
+      "label": "Contoh 1: Tiga Langkah sampai $y$",
+      "formula": "(\\lambda x.\\, xxy)\\lambda z.\\, z \\rightarrow (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow (\\lambda z.\\, z)y \\rightarrow y",
+      "summary": "Term pertama naskah sampai ke bentuk normal $y$ dalam tiga kontraksi. Fungsi identitas $\\lambda z.\\, z$ disalin dua kali, lalu masing-masing salinan \"habis\" ketika diterapkan.",
+      "connectionNote": "Tiga tarikan di meja gudang bawang, dan di rel tinggal satu umbi bertanda kendi."
+    },
+    {
+      "id": "bet-example-2",
+      "kind": "Contoh",
+      "label": "Contoh 2: Disederhanakan, Malah Memanjang",
+      "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\rightarrow \\dots",
+      "summary": "\"Menyederhanakan\" bisa membuat term makin rumit: setiap kontraksi mengembalikan pasangan semula dan menambah satu $y$ di ujung.",
+      "connectionNote": "Bedeng yang memanjang satu umbi setiap tarikan, sampai keranjang bibit Si Tugal hampir kosong."
+    },
+    {
+      "id": "bet-example-3",
+      "kind": "Contoh",
+      "label": "Contoh 3: Term yang Tak Berubah",
+      "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+      "summary": "Kontraksi juga bisa membiarkan term tak berubah sama sekali. Term ini tak pernah sampai ke bentuk normal.",
+      "connectionNote": "Caplak kembar: setiap tarikan menghasilkan sepasang caplak kembar yang sama persis, dan lampu Si Tugal tak pernah padam."
+    },
+    {
+      "id": "bet-example-4",
+      "kind": "Contoh",
+      "label": "Contoh 4: Dua Cara, Satu Hasil",
+      "formula": "(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda y.\\, yv)z \\qquad (\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda x.\\, zx)v",
+      "summary": "Sebagian term bisa direduksi dengan lebih dari satu cara: mengontraksi aplikasi terluar atau yang terdalam. Pada contoh ini kedua hasil tereduksi lebih jauh ke term yang sama, $zv$.",
+      "connectionNote": "Rukmi mulai dari pasangan besar, Si Tugal dari pasangan kecil yang terselip. Keduanya selesai dengan bedeng yang sama."
+    },
+    {
+      "id": "bet-church-rosser",
+      "kind": "Penjelasan",
+      "label": "Bukan Kebetulan: Sifat Church–Rosser",
+      "summary": "Hasil akhir contoh keempat bukan kebetulan. Ia memperlihatkan sifat yang dalam dan penting dari kalkulus lambda, yang dikenal sebagai sifat Church–Rosser, pokok bab berikutnya.",
+      "connectionNote": "Dua jalan pematang yang berbeda, satu gudang bawang di ujungnya."
+    },
+    {
+      "id": "bet-strategy",
+      "kind": "Penjelasan",
+      "label": "Strategi Alami: Redeks Paling Kiri",
+      "formula": "\\text{kontraksi redeks yang titik mulainya paling kiri}",
+      "summary": "Karena sebuah term sering bisa direduksi dengan banyak cara, orang menciptakan banyak strategi reduksi. Yang paling umum adalah strategi alami: selalu mengontraksi redeks paling kiri, dengan letak redeks ditentukan oleh titik mulainya di dalam term. Naskah menyatakan tanpa bukti bahwa sebuah term bisa direduksi ke bentuk normal dengan suatu strategi jika dan hanya jika ia bisa direduksi ke bentuk normal dengan strategi alami.",
+      "connectionNote": "Aturan yang dipasang Bu Sasmita di kepala Si Tugal: mulailah dari pasangan yang ujung kirinya paling dekat ke ujung kiri rel."
+    },
+    {
+      "id": "bet-equivalence",
+      "kind": "Definisi",
+      "label": "Kesetaraan-$\\beta$",
+      "formula": "M =_\\beta N",
+      "summary": "Kesetaraan-$\\beta$ ($=_\\beta$) didefinisikan secara induktif dengan tujuh aturan: refleksif, simetris, transitif, tiga aturan kompatibel, dan $(\\lambda x.\\, N)Q =_\\beta N[Q/x]$. Tiga aturan pertama membuatnya relasi ekuivalensi, tiga berikutnya membuatnya kompatibel, dan yang terakhir menjamin ia memuat kontraksi-$\\beta$.",
+      "connectionNote": "\"Saudara sebedeng\": dua rel bersaudara bila yang satu bisa diubah menjadi yang lain lewat tarikan maju maupun tarikan mundur."
+    },
+    {
+      "id": "bet-inverse",
+      "kind": "Penjelasan",
+      "label": "Kontraksi Balik",
+      "formula": "M \\leftarrow_\\beta N \\iff N \\rightarrow_\\beta M",
+      "summary": "Secara informal, dua term setara-$\\beta$ jika dan hanya jika yang satu bisa diubah menjadi yang lain dengan nol langkah atau lebih kontraksi-$\\beta$ atau kebalikannya. Kebalikan kontraksi didefinisikan begini: $M$ dikontraksi-balik menjadi $N$ jika dan hanya jika $N$ dikontraksi-$\\beta$ menjadi $M$.",
+      "connectionNote": "Mbah Sadikun bisa membaca sebuah bedeng yang sudah jadi, lalu menyusun kembali caplak dan bibit yang mungkin menghasilkannya."
+    },
+    {
+      "id": "bet-extension",
+      "kind": "Penjelasan",
+      "label": "Aturan Tambahan: $=_X$",
+      "formula": "=_\\beta \\;\\subseteq\\; =_X",
+      "summary": "Naskah mengumumkan bahwa relasi ini akan diperluas dengan aturan lain, dan relasi ekuivalensi yang diperluas ditulis $=_X$, dengan $X$ nama aturan tambahannya. Contoh pertamanya adalah aturan $\\eta$ di topik berikutnya.",
+      "connectionNote": "Bu Sasmita menyimpan satu slot kosong di kepala Si Tugal untuk aturan yang akan dipasang besok."
+    },
+    {
+      "id": "bet-derivation",
+      "kind": "Contoh",
+      "label": "Menurunkan Satu Langkah dengan Aturan",
+      "formula": "\\dfrac{\\dfrac{}{(\\lambda y.\\, y)m \\rightarrow_\\beta m}}{\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m}",
+      "summary": "Contoh tambahan di luar naskah: langkah pembuka naskah diturunkan dengan dua aturan. Aturan redeks memberi $(\\lambda y.\\, y)m \\rightarrow_\\beta m$ karena $y[m/y] = m$, lalu aturan abstraksi membawanya masuk ke bawah $\\lambda m$.",
+      "connectionNote": "Pasangan kecil yang terselip ditarik dulu, lalu hasilnya dipasang kembali di dalam caplak bulan sabit."
+    },
+    {
+      "id": "bet-leftmost-example",
+      "kind": "Contoh",
+      "label": "Mengapa Mulai dari Kiri",
+      "formula": "(\\lambda a.\\, \\lambda b.\\, b)\\big((\\lambda c.\\, ccc)(\\lambda c.\\, ccc)\\big) \\rightarrow_\\beta \\lambda b.\\, b",
+      "summary": "Contoh tambahan di luar naskah: strategi alami mengontraksi redeks terluar, yang mulai paling kiri, dan langsung sampai ke bentuk normal $\\lambda b.\\, b$. Jalur yang selalu mengontraksi redeks di argumen malah memanjangkan term tanpa akhir.",
+      "connectionNote": "Rukmi menguji aturan baru Si Tugal dengan rel jebakan buatan Mbah Sadikun, dan Si Tugal selesai dalam satu tarikan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 09",
+    "headline": "Tarik Pasangan di Mana Saja, Satu demi Satu, sampai Lampu Terakhir Padam",
+    "subheadline": "Reduksi-β adalah cara formal menyederhanakan term lambda. Satu langkahnya, kontraksi-β, mengganti sebuah redeks (λx.N)Q dengan N[Q/x], dan langkah itu boleh dikerjakan di bagian mana pun dari term, termasuk di dalam badan abstraksi. Dari langkah itu kita membangun reduksi-β, bentuk normal, strategi alami yang selalu mulai dari redeks paling kiri, dan kesetaraan-β yang boleh berjalan maju maupun mundur. Di sawah bawang merah Sukomoro, Nganjuk, seorang anak, kakeknya yang petani bawang, seorang penyuluh pertanian, dan sebuah robot tanam dari bambu belajar menarik caplak sampai lampu terakhir di sawah padam.",
+    "heroImage": "/images/reduksi-beta/hero.webp",
+    "takeaways": [
+      {
+        "title": "Kontraksi-β: relasi kompatibel terkecil",
+        "detail": "$\\rightarrow_\\beta$ adalah relasi kompatibel terkecil yang memenuhi $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Term berbentuk $(\\lambda x.\\, N)Q$ disebut redeks, dan karena relasinya kompatibel, redeks boleh dikontraksi di bagian mana pun, misalnya $\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m$."
+      },
+      {
+        "title": "Empat aturan induktif",
+        "detail": "Latihan naskah: kontraksi-$\\beta$ setara dengan definisi induktif berisi aturan abstraksi, aturan fungsi, aturan argumen, dan aturan redeks. Setiap langkah punya turunan yang bisa ditulis."
+      },
+      {
+        "title": "Reduksi-β: nol langkah atau lebih",
+        "detail": "$\\twoheadrightarrow_\\beta$ adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$. Secara informal, $M \\twoheadrightarrow_\\beta N$ berarti $M$ bisa diubah menjadi $N$ dengan nol atau beberapa kontraksi."
+      },
+      {
+        "title": "Normal-β dan bentuk normal",
+        "detail": "Term yang tak bisa dikontraksi lagi disebut normal-$\\beta$. Bila $M \\twoheadrightarrow_\\beta N$ dan $N$ normal-$\\beta$, $N$ adalah bentuk normal $M$. Tidak semua term punya bentuk normal: $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi menjadi dirinya sendiri."
+      },
+      {
+        "title": "Strategi alami",
+        "detail": "Strategi alami selalu mengontraksi redeks paling kiri, diukur dari titik mulainya. Naskah menyatakan tanpa bukti: bila sebuah term punya bentuk normal, strategi alami pasti menemukannya."
+      },
+      {
+        "title": "Kesetaraan-β: maju dan mundur",
+        "detail": "$=_\\beta$ didefinisikan dengan tujuh aturan: tiga aturan ekuivalensi, tiga aturan kompatibel, dan $(\\lambda x.\\, N)Q =_\\beta N[Q/x]$. Dua term setara-$\\beta$ bila terhubung oleh langkah kontraksi maju dan mundur."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pekerjaan yang Boleh Dimulai dari Tengah",
+      "body": "Bayangkan seorang juru masak yang menerima selembar resep: \"Ambil bahan apa pun yang diberikan, lalu sajikan bersama sambal yang dibuat begini: ulek cabai, ulek bawang, campur.\" Resep itu belum bisa dimasak sampai seseorang memberi bahan utamanya. Tetapi bagian sambalnya sudah bisa dikerjakan sekarang juga, tanpa menunggu siapa pun. Juru masak yang cekatan akan mengulek sambal lebih dulu, lalu menyimpan resep yang kini lebih pendek: \"Ambil bahan yang diberikan, sajikan dengan sambal ini.\"\nKalkulus lambda punya pekerjaan yang persis seperti itu. Sebuah term bisa memuat bagian-bagian yang siap disederhanakan, dan bagian itu boleh dikerjakan di mana pun ia berada, di depan, di belakang, atau terselip di dalam fungsi yang belum diberi masukan. Setiap pengerjaan satu bagian disebut kontraksi. Serangkaian kontraksi disebut reduksi. Dan ketika tak ada lagi bagian yang bisa dikerjakan, term itu berada dalam bentuk normal.\nTopik ini menetapkan semua itu dengan definisi yang tepat. Sepanjang jalan kita akan bertemu term yang makin panjang setiap kali disederhanakan, term yang tak berubah sedikit pun, dan satu aturan sederhana yang menjamin kita tak tersesat: mulailah dari kiri."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sawah Bawang Sukomoro",
+        "title": "Pagi Pertama Musim Tanam",
+        "analogy": "Angin kencang yang membuat Nganjuk dijuluki Kota Angin sudah bertiup sejak subuh ketika Rukmi tiba di sawah bawang merah kakeknya di Sukomoro. Bedengan-bedengan panjang berbaris di antara parit berair cokelat, dan di setiap bedeng tiang-tiang bambu lampu perangkap hama berdiri tegak, lampunya masih padam. Mbah Sadikun duduk di pematang, memotong ujung umbi bibit satu per satu dengan pisau kecil. Di sampingnya berdiri Si Tugal, robot tanam setinggi pinggang orang dewasa: empat kaki bambu bersendi kuningan seperti kaki belalang, badan keranjang rotan berisi umbi bibit, satu lengan tugal dari kayu sawo, satu lengan penjepit rotan, dan kepala bingkai kuningan berlensa satu dengan lampu kecil di atasnya. Bu Sasmita, penyuluh pertanian yang merakit Si Tugal, datang dengan sepeda motor yang membawa rak bambu penuh caplak kayu.",
+        "explanation": "Topik-topik sebelumnya dalam bab ini menetapkan sintaks kalkulus lambda: term, keterbacaan tunggal, cara menulis singkat, variabel bebas, substitusi, konversi-$\\alpha$, indeks De Bruijn, dan akhirnya term sebagai kelas-$\\alpha$. Semua itu tentang bentuk. Sekarang kita mulai bergerak.\nTopik ini menetapkan reduksi-$\\beta$. Pertama kontraksi-$\\beta$ $\\rightarrow_\\beta$, satu langkah penyederhanaan, didefinisikan sebagai relasi kompatibel terkecil yang mengubah redeks $(\\lambda x.\\, N)Q$ menjadi $N[Q/x]$. Lalu reduksi-$\\beta$ $\\twoheadrightarrow_\\beta$, nol langkah atau lebih. Lalu bentuk normal, empat contoh dari naskah, strategi alami, dan kesetaraan-$\\beta$ $=_\\beta$.\nTopik pengantar di Bab 41 sudah memperkenalkan gagasan ini secara sekilas. Di sini kita menuliskannya sebagai definisi yang lengkap, lengkap dengan aturan induktifnya.",
+        "formula": "(\\lambda x.\\, N)Q \\;\\rightarrow_\\beta\\; N[Q/x]",
+        "formulaCaption": "Aturan inti kontraksi-β: redeks di kiri, hasil substitusi di kanan.",
+        "image": "/images/reduksi-beta/hero.webp",
+        "imageCaption": "Pagi di sawah bawang Sukomoro: bedengan berparit di bawah langit berangin, seorang kakek bercaping memotong ujung umbi bibit, seorang anak berkaus merah menunjuk caplak kayu, seorang penyuluh berkerudung nila menurunkan rak caplak dari sepeda motor, dan robot tanam berkaki empat dari bambu berdiri di ujung bedeng."
+      },
+      {
+        "id": "sec-recall-classes",
+        "badge": "Pengingat · Term sebagai Kelas-α",
+        "title": "Nama Variabel Terikat Tak Lagi Dipersoalkan",
+        "analogy": "Bu Sasmita menunjukkan dua caplak yang susunan giginya sama persis, hanya ukiran di gagangnya berbeda: yang satu bulan sabit, yang lain bintang. \"Untuk Si Tugal, dua caplak ini satu jenis,\" katanya. \"Yang penting gigi mana yang mengikuti gagang, bukan gambar apa yang diukir.\"",
+        "explanation": "Dari topik sebelumnya: mulai sekarang term dipandang sampai kesetaraan-$\\alpha$. Saat kita menulis $\\lambda x.\\, x$, yang kita maksud adalah kelas semua term yang setara-$\\alpha$ dengannya, seperti $\\lambda y.\\, y$ dan $\\lambda z.\\, z$.\nHuruf seperti $N, Q$ kini menyatakan kelas, dan huruf seperti $x, y$ tetap menyatakan variabel. Naskah menyebut kelas-kelas ini term-$\\Lambda$, atau cukup \"term\".\nManfaat terbesarnya: substitusi $N[Q/x]$ selalu terdefinisi. Bila sebuah variabel terikat di $N$ akan menangkap variabel bebas $Q$, kita cukup memilih wakil $N$ lain yang nama variabel terikatnya aman.",
+        "formula": "\\lambda x.\\, x \\;=\\; \\{\\lambda x.\\, x,\\; \\lambda y.\\, y,\\; \\lambda z.\\, z,\\; \\dots\\}",
+        "formulaCaption": "Sebuah term-Λ adalah satu kelas kesetaraan-α."
+      },
+      {
+        "id": "sec-recall-subst",
+        "badge": "Pengingat · Substitusi",
+        "title": "Empat Baris yang Kita Pakai Terus",
+        "analogy": "Di buku catatan Rukmi masih ada halaman dari minggu lalu: umbi bertanda daun diganti barang yang diberikan, umbi bertanda lain dibiarkan, bundel dikerjakan bagian demi bagian, dan caplak yang gagangnya bertanda daun tidak disentuh isinya.",
+        "explanation": "Dari topik substitusi, $N[Q/x]$ didefinisikan secara induktif:\n$x[Q/x] = Q$.\n$y[Q/x] = y$ bila $x \\neq y$.\n$(PR)[Q/x] = (P[Q/x])(R[Q/x])$.\n$(\\lambda y.\\, P)[Q/x] = \\lambda y.\\, P[Q/x]$ bila $x \\neq y$ dan $y \\notin FV(Q)$.\nPada term sebagai kelas-$\\alpha$, syarat di baris terakhir selalu bisa dipenuhi dengan memilih wakil yang tepat. Jadi di seluruh topik ini $N[Q/x]$ selalu ada.",
+        "formula": "(\\lambda y.\\, yx)[z/x] \\;=\\; \\lambda y.\\, yz",
+        "formulaCaption": "Satu contoh kecil: x yang bebas diganti z, y yang terikat tak disentuh."
+      },
+      {
+        "id": "sec-recall-compatible",
+        "badge": "Pengingat · Relasi Kompatibel",
+        "title": "Perubahan Kecil Boleh Dibawa Naik",
+        "analogy": "\"Kalau satu umbi di tengah bedeng diganti,\" kata Mbah Sadikun, \"bedengnya ikut berubah, sawahnya ikut berubah. Tak perlu minta izin ke bedeng sebelah.\"",
+        "explanation": "Dari topik konversi-$\\alpha$: sebuah relasi $R$ pada term disebut kompatibel bila memenuhi tiga syarat.\nBila $R\\,N\\,N'$, maka $R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')$.\nBila $R\\,P\\,P'$, maka $R\\,(PQ)\\,(P'Q)$.\nBila $R\\,Q\\,Q'$, maka $R\\,(PQ)\\,(PQ')$.\nArtinya, bila $R$ mengizinkan sebuah bagian berubah, $R$ juga mengizinkan seluruh term yang memuat bagian itu berubah dengan cara yang sama. Penggantian variabel terikat $\\rightarrow_\\alpha$ didefinisikan sebagai relasi kompatibel terkecil dengan satu syarat tambahan. Kontraksi-$\\beta$ akan dibangun dengan pola yang sama.",
+        "formula": "R\\,Q\\,Q' \\;\\Longrightarrow\\; R\\,(PQ)\\,(PQ')",
+        "formulaCaption": "Salah satu dari tiga syarat: perubahan di argumen boleh dibawa ke seluruh aplikasi."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Naskah Membuka",
+        "title": "Apa Hubungan Dua Term Ini?",
+        "analogy": "Bu Sasmita mengangkat sebuah caplak besar bergagang bulan sabit. Di antara giginya terselip caplak kecil yang di sebelah kanannya ada satu gigi bertanda bulan sabit. \"Caplak kecil ini caplak kosong-isi,\" katanya. \"Apa pun yang diberikan padanya, ia kembalikan apa adanya. Jadi pasangan kecil ini sebenarnya cuma satu gigi bulan sabit yang berputar-putar.\"",
+        "explanation": "Naskah membuka dengan sebuah pengamatan. Melihat $\\lambda m.\\, (\\lambda y.\\, y)m$, wajar menduga bahwa term ini berhubungan dengan $\\lambda m.\\, m$: term kedua seharusnya hasil \"menyederhanakan\" term pertama.\nMengapa? Di dalam badan $\\lambda m$, ada $(\\lambda y.\\, y)m$, yaitu fungsi identitas yang diterapkan pada $m$. Hasilnya tentu $m$. Maka seluruh term seharusnya sama dengan $\\lambda m.\\, m$.\nPerhatikan bahwa penyederhanaan ini terjadi di dalam badan sebuah abstraksi yang belum diterapkan pada apa pun. Pengertian reduksi-$\\beta$ dirancang untuk menangkap intuisi ini secara formal.",
+        "formula": "\\lambda m.\\, (\\lambda y.\\, y)m \\quad\\text{dan}\\quad \\lambda m.\\, m",
+        "formulaCaption": "Pasangan term pembuka naskah."
+      },
+      {
+        "id": "sec-contraction",
+        "badge": "Definisi · Kontraksi-β",
+        "title": "Satu Tarikan Caplak",
+        "analogy": "Si Tugal menjepit caplak bergagang daun, menariknya melintasi bedeng yang baru digemburkan, dan gigi-giginya meninggalkan deretan lubang. Di setiap lubang yang dibuat gigi bertanda daun, lengan tugalnya menanam salinan umbi yang tadi tergeletak di kanan caplak. Lubang dari gigi bertanda lain dibiarkan dengan tandanya sendiri. Lalu caplak itu digantung kembali di rak. \"Satu tarikan,\" kata Bu Sasmita. \"Namanya kontraksi.\"",
+        "explanation": "Definisi naskah: kontraksi-$\\beta$ ($\\rightarrow_\\beta$) adalah relasi kompatibel terkecil pada term yang memenuhi syarat\n$(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$.\nKita katakan $P$ dikontraksi-$\\beta$ menjadi $Q$ bila $P \\rightarrow_\\beta Q$. Term berbentuk $(\\lambda x.\\, N)Q$, yaitu abstraksi yang langsung diterapkan pada suatu term, disebut redeks.\nJadi definisi ini punya dua bagian. Bagian redeks berkata apa yang terjadi pada sebuah redeks: ia diganti hasil substitusinya. Bagian kompatibel berkata bahwa pergantian itu boleh terjadi di dalam term yang lebih besar, di posisi mana pun.",
+        "formula": "\\underbrace{(\\lambda x.\\, N)Q}_{\\text{redeks}} \\;\\rightarrow_\\beta\\; N[Q/x]",
+        "formulaCaption": "Kontraksi-β pada sebuah redeks.",
+        "image": "/images/reduksi-beta/section-tarik.webp",
+        "imageCaption": "Siang di bedeng yang baru digemburkan: robot tanam berkaki empat menarik sebuah caplak kayu bergigi empat, tiga lubang bertanda daun berisi umbi bibit yang sama persis, dan satu lubang bertanda kendi dibiarkan kosong, sementara seorang anak berkaus merah berjongkok menghitung di pematang."
+      },
+      {
+        "id": "sec-smallest",
+        "badge": "Rincian · Arti \"Terkecil\"",
+        "title": "Tak Ada Tarikan Karangan",
+        "analogy": "\"Si Tugal boleh salah kalau rusak,\" kata Bu Sasmita, \"tapi tidak boleh mengarang. Setiap lubang baru di bedeng harus bisa ditunjuk asal-usulnya: ini dari tarikan caplak yang itu, di tempat yang itu.\"",
+        "explanation": "Di topik konversi-$\\alpha$, naskah menjelaskan bahwa \"terkecil\" berarti relasi itu hanya memuat pasangan yang diwajibkan oleh syarat kompatibel dan syarat tambahannya, dan tidak ada yang lain.\nUntuk kontraksi-$\\beta$, artinya: $P \\rightarrow_\\beta P'$ hanya bila pasangan itu dipaksa oleh aturan redeks, atau oleh salah satu aturan kompatibel yang diterapkan pada pasangan yang sudah dipaksa.\nAkibat praktisnya: setiap langkah $P \\rightarrow_\\beta P'$ terjadi karena tepat satu redeks di dalam $P$ diganti hasil substitusinya, sementara bagian lain $P$ dibiarkan. Tidak ada langkah yang mengubah dua redeks sekaligus, dan tidak ada langkah yang mengubah sesuatu yang bukan redeks.",
+        "formula": "P \\rightarrow_\\beta P' \\;\\Longrightarrow\\; \\text{satu redeks di } P \\text{ diganti, sisanya tetap}",
+        "formulaCaption": "Akibat kata \"terkecil\"."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Latihan Naskah · Definisi Induktif",
+        "title": "Empat Aturan di Papan Gedhek",
+        "analogy": "Di dinding gedhek gudang bawang, Bu Sasmita menulis empat baris dengan kapur. Tiga baris pertama dimulai dengan kata \"kalau\", baris keempat tidak. \"Baris keempat itu tarikan sungguhan,\" katanya. \"Tiga baris lain cuma memberi tahu bahwa tarikan boleh terjadi di dalam caplak, di bagian kiri bundel, atau di bagian kanan bundel.\"",
+        "explanation": "Latihan naskah meminta definisi induktif yang setara, seperti yang dilakukan untuk penggantian variabel terikat. Inilah jawabannya. Kontraksi-$\\beta$ didefinisikan secara induktif sebagai berikut.\n1. Bila $N \\rightarrow_\\beta N'$, maka $\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'$.\n2. Bila $P \\rightarrow_\\beta P'$, maka $(PQ) \\rightarrow_\\beta (P'Q)$.\n3. Bila $Q \\rightarrow_\\beta Q'$, maka $(PQ) \\rightarrow_\\beta (PQ')$.\n4. $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$.\nAturan 1 sampai 3 adalah tiga syarat kompatibel, aturan 4 adalah syarat redeks. Kata \"terkecil\" sama dengan kata \"hanya\" dalam definisi induktif: tidak ada pasangan lain selain yang dihasilkan keempat aturan ini. Karena term dipandang sebagai kelas-$\\alpha$, aturan 4 tidak memerlukan syarat tambahan tentang substitusi.",
+        "formula": "\\dfrac{N \\rightarrow_\\beta N'}{\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'} \\quad \\dfrac{P \\rightarrow_\\beta P'}{PQ \\rightarrow_\\beta P'Q} \\quad \\dfrac{Q \\rightarrow_\\beta Q'}{PQ \\rightarrow_\\beta PQ'} \\quad \\dfrac{}{(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]}",
+        "formulaCaption": "Empat aturan induktif kontraksi-β, ditulis sebagai aturan inferensi."
+      },
+      {
+        "id": "sec-derivation",
+        "badge": "Contoh Tambahan · Turunan Satu Langkah",
+        "title": "Dari Mana Datangnya Sebuah Langkah",
+        "analogy": "Rukmi diminta menjelaskan kepada kakeknya mengapa caplak bulan sabit itu boleh berubah. \"Pertama, pasangan kecilnya ditarik,\" katanya sambil menunjuk. \"Itu aturan keempat. Lalu hasilnya dipasang lagi di dalam caplak bulan sabit. Itu aturan pertama.\" Mbah Sadikun mengangguk seperti mendengar silsilah keluarga.",
+        "explanation": "Contoh tambahan di luar naskah. Setiap langkah $\\rightarrow_\\beta$ punya turunan yang bisa ditulis dengan keempat aturan.\nLangkah pembuka naskah: $(\\lambda y.\\, y)m \\rightarrow_\\beta y[m/y] = m$ oleh aturan 4. Lalu oleh aturan 1, $\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m$.\nContoh yang lebih dalam: $u(\\lambda a.\\, (\\lambda b.\\, ba)c)$. Oleh aturan 4, $(\\lambda b.\\, ba)c \\rightarrow_\\beta (ba)[c/b] = ca$. Oleh aturan 1, $\\lambda a.\\, (\\lambda b.\\, ba)c \\rightarrow_\\beta \\lambda a.\\, ca$. Oleh aturan 3, dengan $u$ sebagai fungsi, $u(\\lambda a.\\, (\\lambda b.\\, ba)c) \\rightarrow_\\beta u(\\lambda a.\\, ca)$.\nTurunan selalu dibaca dari redeks yang dikontraksi, naik melalui tempat-tempat yang membungkusnya, sampai ke seluruh term.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{}{(\\lambda b.\\, ba)c \\rightarrow_\\beta ca}\\;(4)}{\\lambda a.\\, (\\lambda b.\\, ba)c \\rightarrow_\\beta \\lambda a.\\, ca}\\;(1)}{u(\\lambda a.\\, (\\lambda b.\\, ba)c) \\rightarrow_\\beta u(\\lambda a.\\, ca)}\\;(3)",
+        "formulaCaption": "Turunan tiga tingkat: redeks di atas, seluruh term di bawah."
+      },
+      {
+        "id": "sec-anywhere",
+        "badge": "Rincian · Redeks di Mana Saja",
+        "title": "Tak Perlu Menunggu Giliran",
+        "analogy": "Rukmi bertanya apakah Si Tugal harus menunggu sampai caplak besar diberi umbi sebelum menarik pasangan kecil di dalamnya. \"Tidak,\" jawab Bu Sasmita. \"Seperti memangkas satu ranting di tengah pohon beringin. Pohonnya tak perlu ditebang dulu.\"",
+        "explanation": "Karena $\\rightarrow_\\beta$ kompatibel, sebuah redeks boleh dikontraksi di mana pun ia berada sebagai subterm.\nDi badan abstraksi: $\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m$, padahal abstraksi luarnya tidak diterapkan pada apa pun.\nDi bagian fungsi sebuah aplikasi: $((\\lambda a.\\, a)u)v \\rightarrow_\\beta uv$ oleh aturan 2.\nDi bagian argumen: $u((\\lambda a.\\, a)v) \\rightarrow_\\beta uv$ oleh aturan 3.\nIni penting untuk memeriksa apakah sebuah term sudah selesai disederhanakan: kita harus melihat ke seluruh bagiannya, bukan hanya bentuk paling luarnya.",
+        "formula": "((\\lambda a.\\, a)u)v \\rightarrow_\\beta uv \\qquad u((\\lambda a.\\, a)v) \\rightarrow_\\beta uv",
+        "formulaCaption": "Redeks di kiri dan di kanan sebuah aplikasi, dua-duanya boleh dikontraksi."
+      },
+      {
+        "id": "sec-not-redex",
+        "badge": "Jebakan · Yang Bukan Redeks",
+        "title": "Tampak Mirip, tetapi Belum Siap",
+        "analogy": "Mbah Sadikun sengaja menaruh sebuah umbi di kiri caplak, bukan di kanannya. Si Tugal diam saja, lampunya tidak menyala. \"Caplak harus di depan, barangnya di belakang,\" kata Bu Sasmita. \"Kalau terbalik, itu bukan pasangan siap tarik.\"",
+        "explanation": "Redeks harus berbentuk $(\\lambda x.\\, N)Q$: sebuah abstraksi yang berada di posisi fungsi dan langsung diterapkan pada sesuatu. Beberapa term tampak mirip tetapi bukan redeks.\n$u(\\lambda a.\\, a)$ bukan redeks: abstraksinya di posisi argumen, dan fungsinya variabel $u$.\n$\\lambda a.\\, a$ sendirian bukan redeks: tidak diterapkan pada apa pun.\n$\\lambda a.\\, au$ bukan redeks, karena menurut konvensi penulisan badan abstraksi menjangkau sejauh mungkin ke kanan, jadi ia dibaca $\\lambda a.\\, (au)$, bukan $(\\lambda a.\\, a)u$.\n$(u(\\lambda a.\\, a))v$ juga bukan redeks: fungsinya $u(\\lambda a.\\, a)$, sebuah aplikasi, bukan abstraksi. Keempat term ini normal-$\\beta$.",
+        "formula": "u(\\lambda a.\\, a) \\qquad \\lambda a.\\, au \\equiv \\lambda a.\\, (au) \\qquad (u(\\lambda a.\\, a))v",
+        "formulaCaption": "Tiga term tanpa redeks, semuanya normal-β."
+      },
+      {
+        "id": "sec-reduction",
+        "badge": "Definisi · Reduksi-β",
+        "title": "Satu Hari Kerja",
+        "analogy": "Sore hari Bu Sasmita membaca catatan Si Tugal: tarikan pertama, tarikan kedua, tarikan ketiga. \"Ini satu hari kerja,\" katanya. \"Kalau pagi-pagi relnya sudah beres dan Si Tugal tak menarik apa pun, itu juga satu hari kerja, hari kerja yang isinya nol tarikan.\"",
+        "explanation": "Definisi naskah: reduksi-$\\beta$ ($\\twoheadrightarrow_\\beta$) adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$. Kita katakan $P$ direduksi-$\\beta$ menjadi $Q$ bila $P \\twoheadrightarrow_\\beta Q$.\nRefleksif: $M \\twoheadrightarrow_\\beta M$ untuk setiap $M$. Transitif: bila $M \\twoheadrightarrow_\\beta N$ dan $N \\twoheadrightarrow_\\beta O$, maka $M \\twoheadrightarrow_\\beta O$. Memuat $\\rightarrow_\\beta$: setiap kontraksi juga sebuah reduksi.\nNaskah merangkumnya secara informal: $M \\twoheadrightarrow_\\beta N$ jika dan hanya jika $M$ bisa diubah menjadi $N$ dengan nol atau beberapa langkah kontraksi-$\\beta$.",
+        "formula": "M \\twoheadrightarrow_\\beta M \\qquad \\dfrac{M \\rightarrow_\\beta N}{M \\twoheadrightarrow_\\beta N} \\qquad \\dfrac{M \\twoheadrightarrow_\\beta N \\quad N \\twoheadrightarrow_\\beta O}{M \\twoheadrightarrow_\\beta O}",
+        "formulaCaption": "Tiga aturan reduksi-β: refleksif, memuat kontraksi, transitif."
+      },
+      {
+        "id": "sec-chain",
+        "badge": "Pengayaan · Mengapa \"Nol atau Beberapa Langkah\"",
+        "title": "Dari Definisi ke Barisan Langkah",
+        "analogy": "Rukmi bertanya mengapa definisi reduksi dibuat berbelit-belit dengan kata \"terkecil\". Bu Sasmita menggambar deretan panah di papan. \"Definisinya cuma cara rapi untuk berkata: sebuah barisan tarikan, boleh kosong.\"",
+        "explanation": "Bagian ini pengayaan yang menjelaskan kalimat informal naskah. Tulis $M \\leadsto^{*} N$ bila ada barisan $M \\equiv M_0 \\rightarrow_\\beta M_1 \\rightarrow_\\beta \\dots \\rightarrow_\\beta M_n \\equiv N$ dengan $n \\geq 0$.\nPertama, $\\leadsto^{*}$ refleksif (ambil $n = 0$), transitif (sambung dua barisan), dan memuat $\\rightarrow_\\beta$ (ambil $n = 1$). Karena $\\twoheadrightarrow_\\beta$ adalah relasi terkecil dengan ketiga sifat itu, $\\twoheadrightarrow_\\beta$ termuat di $\\leadsto^{*}$.\nKedua, setiap relasi yang refleksif, transitif, dan memuat $\\rightarrow_\\beta$ pasti memuat setiap barisan: induksi pada panjang $n$. Jadi $\\leadsto^{*}$ termuat di $\\twoheadrightarrow_\\beta$.\nKedua arah itu memberi $M \\twoheadrightarrow_\\beta N$ jika dan hanya jika ada barisan kontraksi dari $M$ ke $N$.",
+        "formula": "M \\twoheadrightarrow_\\beta N \\iff M \\equiv M_0 \\rightarrow_\\beta M_1 \\rightarrow_\\beta \\cdots \\rightarrow_\\beta M_n \\equiv N,\\; n \\geq 0",
+        "formulaCaption": "Reduksi-β sama dengan barisan kontraksi yang berhingga, boleh kosong."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Notasi · Panah Tanpa Label",
+        "title": "Satu Kepala, Dua Kepala",
+        "analogy": "Di buku Rukmi, satu garis miring berarti satu tarikan, dua garis miring berarti \"sehari\". Bu Sasmita menyarankan panah saja: satu kepala untuk satu tarikan, dua kepala untuk sehari.",
+        "explanation": "Naskah menulis $\\rightarrow$ sebagai ganti $\\rightarrow_\\beta$, dan $\\twoheadrightarrow$ sebagai ganti $\\twoheadrightarrow_\\beta$, bila konteksnya jelas. Pada contoh-contoh di bawah, panah tanpa label selalu berarti langkah-$\\beta$.\nBedakan kedua panah itu dengan teliti. $M \\rightarrow N$ berarti tepat satu kontraksi. $M \\twoheadrightarrow N$ berarti nol kontraksi atau lebih. Jadi $M \\twoheadrightarrow M$ selalu benar, sedangkan $M \\rightarrow M$ hanya benar untuk term khusus, seperti contoh ketiga nanti.\nLabel dipakai lagi ketika ada lebih dari satu jenis langkah, misalnya $\\rightarrow_\\alpha$ untuk penggantian variabel terikat, dan $\\rightarrow_\\eta$ di topik berikutnya.",
+        "formula": "\\rightarrow \\;:=\\; \\rightarrow_\\beta \\qquad \\twoheadrightarrow \\;:=\\; \\twoheadrightarrow_\\beta",
+        "formulaCaption": "Singkatan yang dipakai naskah bila konteksnya jelas."
+      },
+      {
+        "id": "sec-normal",
+        "badge": "Definisi · Normal-β dan Bentuk Normal",
+        "title": "Ketika Lampu Padam",
+        "analogy": "Di atas kepala Si Tugal ada lampu kecil seperti lampu perangkap di tiang-tiang bedeng. Lampu itu menyala selama masih ada pasangan siap tarik di rel. Ketika tarikan terakhir selesai dan tak ada lagi pasangan di mana pun, lampunya padam, dan Si Tugal berhenti dengan sendirinya.",
+        "explanation": "Definisi naskah: term yang tidak bisa dikontraksi-$\\beta$ lagi disebut normal-$\\beta$.\nBila $M \\twoheadrightarrow_\\beta N$ dan $N$ normal-$\\beta$, kita katakan $N$ adalah bentuk normal dari $M$.\nMisalnya $y$, $\\lambda z.\\, z$, dan $u(\\lambda a.\\, a)$ normal-$\\beta$. Term $\\lambda m.\\, (\\lambda y.\\, y)m$ tidak normal, tetapi bentuk normalnya $\\lambda m.\\, m$. Dan karena $\\twoheadrightarrow_\\beta$ refleksif, setiap term normal adalah bentuk normal dirinya sendiri.",
+        "formula": "M \\twoheadrightarrow_\\beta N \\;\\text{ dan }\\; N \\text{ normal-}\\beta \\;\\Longrightarrow\\; N \\text{ bentuk normal } M",
+        "formulaCaption": "Bentuk normal: titik akhir reduksi yang tak bisa dilanjutkan.",
+        "image": "/images/reduksi-beta/section-lampu.webp",
+        "imageCaption": "Senja di sawah bawang: deretan tiang lampu perangkap di atas bedengan mulai padam satu per satu, tinggal satu lampu menyala di atas sepasang caplak terakhir, sementara robot tanam berkaki empat bersiap menariknya dan seorang kakek bercaping menunggu di pematang."
+      },
+      {
+        "id": "sec-normal-check",
+        "badge": "Pengayaan · Normal Berarti Tanpa Redeks",
+        "title": "Cara Memeriksa Sebuah Term",
+        "analogy": "\"Bagaimana Si Tugal tahu kapan harus mematikan lampunya?\" tanya Rukmi. \"Ia menyisir rel dari ujung ke ujung, termasuk isi setiap caplak,\" jawab Bu Sasmita. \"Kalau tak ketemu satu pasangan pun, selesai.\"",
+        "explanation": "Bagian ini pengayaan. Dari definisi induktif kita dapat: $M$ normal-$\\beta$ jika dan hanya jika $M$ tidak memuat redeks sebagai subterm.\nArah pertama: bila $M$ memuat redeks $(\\lambda x.\\, N)Q$ di suatu tempat, aturan 4 mengontraksinya dan aturan 1 sampai 3 membawa langkah itu naik ke seluruh $M$. Jadi $M$ bisa dikontraksi, tidak normal.\nArah kedua: bila $M \\rightarrow_\\beta M'$, induksi pada turunan langkah itu. Aturan terakhir yang dipakai adalah aturan 4, yang berarti sebuah redeks ada di situ, atau salah satu aturan 1 sampai 3, yang berarti langkahnya terjadi di subterm yang lebih kecil, dan oleh hipotesis induksi subterm itu memuat redeks.\nJadi memeriksa kenormalan cukup dengan mencari pola $(\\lambda x.\\, N)Q$ di seluruh bagian term.",
+        "formula": "M \\text{ normal-}\\beta \\iff \\text{tak ada subterm berbentuk } (\\lambda x.\\, N)Q",
+        "formulaCaption": "Uji kenormalan yang bisa dikerjakan dengan mata."
+      },
+      {
+        "id": "sec-unique",
+        "badge": "Sekilas · Tunggalkah Bentuk Normal?",
+        "title": "Pertanyaan yang Dijawab Besok",
+        "analogy": "Mbah Sadikun yakin dua orang yang menanam bedeng yang sama dengan urutan berbeda akan memanen bedeng yang sama. \"Tanah tidak bohong,\" katanya. Bu Sasmita tersenyum. \"Saya percaya, Mbah. Tapi kalkulus lambda minta bukti.\"",
+        "explanation": "Naskah kemudian bertanya: apakah bentuk normal sebuah term tunggal? Dengan kata lain, mungkinkah $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$ dengan $N_1$ dan $N_2$ keduanya normal tetapi berbeda?\nJawabannya: tidak mungkin, bentuk normal selalu tunggal. Tetapi naskah menunda buktinya. Bukti itu memerlukan sifat Church–Rosser, yang dibuktikan di bab berikutnya lewat reduksi paralel.\nYang perlu diingat sekarang: keberadaan bentuk normal tidak dijamin, sedangkan ketunggalannya dijamin.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2,\\; N_1, N_2 \\text{ normal} \\;\\Longrightarrow\\; N_1 = N_2",
+        "formulaCaption": "Ketunggalan bentuk normal, dibuktikan di bab berikutnya."
+      },
+      {
+        "id": "sec-example-1",
+        "badge": "Contoh 1 Naskah · Tiga Langkah",
+        "title": "Tiga Tarikan, Satu Umbi",
+        "analogy": "Di meja panjang gudang bawang, Rukmi menyusun rel pertamanya: sebuah caplak bergagang daun yang giginya berurutan daun, daun, kendi, lalu di sebelah kanannya caplak kosong-isi bergagang bintang. Si Tugal menarik tiga kali. Di rel tinggal satu umbi bertanda kendi, dan lampu di kepalanya padam.",
+        "explanation": "Contoh pertama naskah:\n$(\\lambda x.\\, xxy)\\lambda z.\\, z \\rightarrow (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow (\\lambda z.\\, z)y \\rightarrow y$.\nLangkah 1: seluruh term adalah redeks, dengan badan $xxy$, yang dibaca $((xx)y)$. Substitusi $\\lambda z.\\, z$ untuk $x$ memberi $((\\lambda z.\\, z)(\\lambda z.\\, z))y$.\nLangkah 2: redeks kiri $(\\lambda z.\\, z)(\\lambda z.\\, z)$ dikontraksi menjadi $z[\\lambda z.\\, z/z] = \\lambda z.\\, z$. Langkah ini sah oleh aturan 2, karena redeksnya berada di posisi fungsi.\nLangkah 3: $(\\lambda z.\\, z)y \\rightarrow y$. Term $y$ tak memuat redeks, jadi normal. Maka $y$ adalah bentuk normal term semula, dan $(\\lambda x.\\, xxy)\\lambda z.\\, z \\twoheadrightarrow y$.",
+        "formula": "(\\lambda x.\\, xxy)\\lambda z.\\, z \\;\\rightarrow\\; (\\lambda z.\\, z)(\\lambda z.\\, z)y \\;\\rightarrow\\; (\\lambda z.\\, z)y \\;\\rightarrow\\; y",
+        "formulaCaption": "Contoh pertama naskah: tiga kontraksi sampai bentuk normal."
+      },
+      {
+        "id": "sec-example-2",
+        "badge": "Contoh 2 Naskah · Makin Panjang",
+        "title": "Bedeng yang Tak Mau Berhenti Memanjang",
+        "analogy": "Mbah Sadikun, yang sejak pagi diam saja, tiba-tiba ikut menyusun rel: dua caplak kembar bergagang daun, masing-masing bergigi daun, daun, kendi. Si Tugal menarik, dan relnya kembali berisi dua caplak kembar, ditambah satu umbi kendi di ujung. Tarikan kedua: dua caplak kembar, dua umbi kendi. Keranjang bibit Si Tugal mulai kosong. \"Disederhanakan kok malah tambah panjang,\" gumam Mbah.",
+        "explanation": "Contoh kedua naskah memperlihatkan bahwa \"menyederhanakan\" bisa membuat term makin rumit:\n$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\rightarrow \\dots$\nLangkah pertama: substitusi $\\lambda x.\\, xxy$ untuk $x$ di badan $xxy$ memberi $((\\lambda x.\\, xxy)(\\lambda x.\\, xxy))y$.\nDi term itu redeks satu-satunya adalah pasangan di posisi fungsi, yang sama dengan term semula. Mengontraksinya memunculkan lagi pasangan yang sama beserta satu $y$ baru. Setiap term di barisan ini memuat tepat satu redeks, jadi tidak ada jalan lain: reduksinya tak pernah berakhir, dan term ini tak punya bentuk normal.",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\rightarrow \\cdots",
+        "formulaCaption": "Contoh kedua naskah: setiap kontraksi menambah satu y."
+      },
+      {
+        "id": "sec-example-3",
+        "badge": "Contoh 3 Naskah · Tak Berubah",
+        "title": "Caplak Kembar",
+        "analogy": "\"Coba yang lebih jahil,\" kata Mbah Sadikun, lalu menyusun dua caplak kembar bergagang daun yang masing-masing hanya punya dua gigi daun. Si Tugal menarik. Di rel tergeletak dua caplak kembar yang sama persis dengan yang tadi. Ia menarik lagi, dan lagi. Lampunya tak pernah padam. Bu Sasmita akhirnya menekan tombol di punggung robot itu.",
+        "explanation": "Contoh ketiga naskah: kontraksi juga bisa membiarkan term tidak berubah.\n$(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow (\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\nAlasannya: badan $xx$ dengan $x$ diganti $\\lambda x.\\, xx$ memberi $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, persis term semula.\nTerm ini memuat tepat satu redeks, yaitu dirinya sendiri, dan hasil kontraksinya sama dengan dirinya. Jadi setiap barisan reduksi dari term ini berbentuk $M \\rightarrow M \\rightarrow M \\rightarrow \\cdots$, dan tak pernah sampai ke term normal. Inilah contoh term yang tak punya bentuk normal sama sekali.",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\;\\rightarrow\\; (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "formulaCaption": "Contoh ketiga naskah: satu kontraksi, term yang sama."
+      },
+      {
+        "id": "sec-example-4",
+        "badge": "Contoh 4 Naskah · Dua Cara",
+        "title": "Dua Pasangan di Satu Rel",
+        "analogy": "Sore itu Bu Sasmita menyusun rel berisi caplak bergagang daun yang di dalamnya terselip pasangan kecil, lalu sebuah umbi bertanda ombak di kanannya. Lampu Si Tugal menyala dua kali: ada dua pasangan siap tarik. Rukmi menarik pasangan besar lebih dulu dengan tangannya sendiri, Si Tugal menarik pasangan kecil di rel tiruan di sebelahnya. Dua tarikan kemudian, kedua rel berisi hal yang sama.",
+        "explanation": "Contoh keempat naskah: sebagian term bisa direduksi dengan lebih dari satu cara. Term $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ memuat dua redeks: seluruh term, dan $(\\lambda y.\\, yx)z$ di dalam badan $\\lambda x$.\nMengontraksi aplikasi terluar: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda y.\\, yv)z$.\nMengontraksi yang terdalam, oleh aturan 1 lalu aturan 2: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda x.\\, zx)v$.\nNaskah mencatat bahwa dalam kasus ini kedua hasil tereduksi lebih jauh ke term yang sama: $(\\lambda y.\\, yv)z \\rightarrow zv$ dan $(\\lambda x.\\, zx)v \\rightarrow zv$. Term $zv$ normal.",
+        "formula": "(\\lambda y.\\, yv)z \\;\\leftarrow\\; (\\lambda x.\\, (\\lambda y.\\, yx)z)v \\;\\rightarrow\\; (\\lambda x.\\, zx)v, \\qquad \\text{keduanya} \\twoheadrightarrow zv",
+        "formulaCaption": "Contoh keempat naskah: dua jalur berpisah lalu bertemu di zv.",
+        "image": "/images/reduksi-beta/section-simpang.webp",
+        "imageCaption": "Sore di meja panjang gudang bawang berdinding gedhek: dua rel bambu berdampingan, seorang anak berkaus merah menarik caplak besar di rel kiri, robot tanam berkaki empat menarik caplak kecil di rel kanan, dan di ujung kedua rel tergeletak dua deretan umbi yang sama persis."
+      },
+      {
+        "id": "sec-example-4-check",
+        "badge": "Rincian · Menghitung Kedua Jalur",
+        "title": "Substitusi di Setiap Cabang",
+        "analogy": "Rukmi tidak percaya begitu saja. Ia mencatat setiap lubang dan setiap umbi di kedua rel, satu per satu, sampai yakin tak ada yang tertukar.",
+        "explanation": "Mari periksa kedua jalur dengan substitusi yang lengkap.\nJalur luar, langkah 1: $((\\lambda y.\\, yx)z)[v/x] = (\\lambda y.\\, yv)z$, karena $y$ terikat dan berbeda dari $x$, sedangkan $z$ tak memuat $x$.\nJalur luar, langkah 2: $(yv)[z/y] = zv$.\nJalur dalam, langkah 1: $(yx)[z/y] = zx$, jadi $(\\lambda y.\\, yx)z \\rightarrow zx$, lalu aturan 1 memberi $\\lambda x.\\, (\\lambda y.\\, yx)z \\rightarrow \\lambda x.\\, zx$, dan aturan 2 memberi langkah pada seluruh term.\nJalur dalam, langkah 2: $(zx)[v/x] = zv$.\nKedua jalur terdiri atas dua kontraksi, dan keduanya berakhir di $zv$.",
+        "formula": "((\\lambda y.\\, yx)z)[v/x] = (\\lambda y.\\, yv)z \\qquad (zx)[v/x] = zv",
+        "formulaCaption": "Dua substitusi kunci pada contoh keempat."
+      },
+      {
+        "id": "sec-church-rosser",
+        "badge": "Sekilas · Sifat Church–Rosser",
+        "title": "Bukan Kebetulan",
+        "analogy": "\"Dua jalan pematang,\" kata Mbah Sadikun sambil menunjuk ke arah gudang, \"satu lewat parit, satu lewat pohon randu. Dua-duanya sampai ke pintu yang sama.\"",
+        "explanation": "Naskah menegaskan bahwa hasil akhir contoh keempat bukan kebetulan. Ia memperlihatkan sifat yang dalam dan penting dari kalkulus lambda, yang dikenal sebagai sifat Church–Rosser.\nSecara kasar, sifat itu berkata: bila sebuah term bisa direduksi ke dua term yang berbeda, kedua term itu selalu bisa direduksi lagi ke satu term yang sama.\nDari sifat itu akan menyusul ketunggalan bentuk normal. Bab berikutnya menyatakan dan membuktikan sifat Church–Rosser dengan lengkap.",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\text{ada } P:\\; N_1 \\twoheadrightarrow P,\\; N_2 \\twoheadrightarrow P",
+        "formulaCaption": "Sifat Church–Rosser, pokok bab berikutnya."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Sisipan Naskah · Strategi Alami",
+        "title": "Mulailah dari Kiri",
+        "analogy": "Malam itu Bu Sasmita membuka kepala Si Tugal dan memasang satu aturan baru. \"Kalau lampumu menyala lebih dari sekali, pilih pasangan yang ujung kirinya paling dekat ke ujung kiri rel. Jangan pilih yang lain.\"",
+        "explanation": "Sisipan naskah: pada umumnya ada lebih dari satu cara mereduksi sebuah term, sehingga banyak strategi reduksi telah diciptakan. Yang paling umum adalah strategi alami.\nStrategi alami selalu mengontraksi redeks paling kiri, dengan letak sebuah redeks ditentukan oleh titik mulainya di dalam term.\nNaskah menyebut sifat berguna strategi ini: sebuah term bisa direduksi ke bentuk normal dengan suatu strategi jika dan hanya jika ia bisa direduksi ke bentuk normal dengan strategi alami. Naskah tidak membuktikannya. Dalam pembahasan selanjutnya naskah memakai strategi alami kecuali dinyatakan lain.",
+        "formula": "\\text{ada jalur ke bentuk normal} \\iff \\text{strategi alami sampai ke bentuk normal}",
+        "formulaCaption": "Sifat strategi alami, dinyatakan naskah tanpa bukti."
+      },
+      {
+        "id": "sec-position",
+        "badge": "Rincian · Letak Sebuah Redeks",
+        "title": "Diukur dari Titik Mulainya",
+        "analogy": "Rukmi meletakkan jarinya di ujung kiri rel dan menggesernya ke kanan pelan-pelan. \"Pasangan pertama yang tersentuh jariku, itu yang ditarik,\" katanya. Bu Sasmita mengangguk: kalau dua pasangan bertumpuk, yang besar selalu tersentuh lebih dulu.",
+        "explanation": "Titik mulai sebuah redeks adalah tempat ia mulai ditulis, yaitu kurung buka di depan $\\lambda$-nya. Bila dua redeks bertumpuk, yang satu di dalam yang lain, yang luar selalu mulai lebih kiri.\nPada contoh keempat, $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$, redeks terluar mulai di simbol pertama, sedangkan $(\\lambda y.\\, yx)z$ mulai sesudah $\\lambda x.$. Strategi alami memilih yang luar.\nContoh tambahan di luar naskah: di $x((\\lambda a.\\, a)y)((\\lambda b.\\, b)z)$ ada dua redeks yang tidak bertumpuk. Yang mulai lebih kiri adalah $(\\lambda a.\\, a)y$, jadi strategi alami memberi $x\\,y\\,((\\lambda b.\\, b)z)$, lalu $x\\,y\\,z$.\nCatatan: redeks paling kiri juga redeks paling luar di antara yang bertumpuk dengannya. Karena itu strategi ini sering disebut juga urutan normal.",
+        "formula": "x((\\lambda a.\\, a)y)((\\lambda b.\\, b)z) \\;\\rightarrow\\; xy((\\lambda b.\\, b)z) \\;\\rightarrow\\; xyz",
+        "formulaCaption": "Strategi alami pada term dengan dua redeks yang berdampingan."
+      },
+      {
+        "id": "sec-strategy-example",
+        "badge": "Contoh Tambahan · Mengapa Kiri Dulu",
+        "title": "Rel Jebakan Mbah Sadikun",
+        "analogy": "Mbah Sadikun menguji aturan baru itu dengan rel jebakan: sebuah caplak bergagang daun yang susunan giginya hanya caplak kosong-isi bergagang bulan sabit, lalu di kanannya sepasang caplak kembar bergigi tiga. Si Tugal menyentuh pasangan paling kiri, menarik sekali, dan lampunya padam. Di rel tinggal satu caplak kosong-isi. Mbah tertawa sampai caping di kepalanya miring.",
+        "explanation": "Contoh tambahan di luar naskah. Misalkan $K' \\equiv \\lambda a.\\, \\lambda b.\\, b$ dan $W \\equiv (\\lambda c.\\, ccc)(\\lambda c.\\, ccc)$.\nTerm $W$ tak punya bentuk normal: $W \\rightarrow (\\lambda c.\\, ccc)(\\lambda c.\\, ccc)(\\lambda c.\\, ccc) \\rightarrow \\cdots$, dan setiap langkah menambah satu salinan.\nSekarang lihat $K'W$. Redeks paling kiri adalah seluruh term. Strategi alami mengontraksinya: $(\\lambda b.\\, b)[W/a] = \\lambda b.\\, b$, karena $a$ tak muncul di badan. Bentuk normal tercapai dalam satu langkah.\nJalur yang selalu mengontraksi redeks di dalam $W$ tak pernah selesai, karena argumennya terus memanjang dan redeks terluarnya tak pernah disentuh. Inilah gambaran sifat yang dinyatakan naskah: bila ada jalur ke bentuk normal, strategi alami menemukannya.",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, b)\\big((\\lambda c.\\, ccc)(\\lambda c.\\, ccc)\\big) \\;\\rightarrow\\; \\lambda b.\\, b",
+        "formulaCaption": "Strategi alami selesai dalam satu langkah, jalur lain bisa tak berakhir."
+      },
+      {
+        "id": "sec-equivalence",
+        "badge": "Definisi · Kesetaraan-β",
+        "title": "Saudara Sebedeng",
+        "analogy": "Mbah Sadikun punya kemampuan yang membuat Bu Sasmita kagum: melihat sebuah bedeng yang sudah jadi, ia bisa menyusun kembali caplak dan bibit yang mungkin menghasilkannya. \"Jadi dua rel bisa bersaudara,\" kata Bu Sasmita, \"kalau yang satu bisa jadi yang lain lewat tarikan maju, tarikan mundur, atau campuran keduanya.\"",
+        "explanation": "Definisi naskah: kesetaraan-$\\beta$ ($=_\\beta$) adalah relasi yang didefinisikan secara induktif sebagai berikut.\n1. $M =_\\beta M$.\n2. Bila $M =_\\beta N$, maka $N =_\\beta M$.\n3. Bila $M =_\\beta N$ dan $N =_\\beta O$, maka $M =_\\beta O$.\n4. Bila $M =_\\beta N$, maka $PM =_\\beta PN$.\n5. Bila $M =_\\beta N$, maka $MQ =_\\beta NQ$.\n6. Bila $M =_\\beta N$, maka $\\lambda x.\\, M =_\\beta \\lambda x.\\, N$.\n7. $(\\lambda x.\\, N)Q =_\\beta N[Q/x]$.",
+        "formula": "(\\lambda x.\\, N)Q =_\\beta N[Q/x] \\qquad \\dfrac{M =_\\beta N}{N =_\\beta M} \\qquad \\dfrac{M =_\\beta N \\quad N =_\\beta O}{M =_\\beta O}",
+        "formulaCaption": "Tiga dari tujuh aturan kesetaraan-β."
+      },
+      {
+        "id": "sec-equivalence-parts",
+        "badge": "Rincian · Tiga, Tiga, Satu",
+        "title": "Apa Tugas Setiap Aturan",
+        "analogy": "Bu Sasmita membagi tujuh aturan di papan gedhek dengan dua garis kapur. \"Tiga yang pertama membuat saudara tetap saudara dari dua arah. Tiga yang tengah membuat saudara boleh dipasang di mana saja. Satu yang terakhir, itulah tarikan caplak.\"",
+        "explanation": "Naskah menjelaskan pembagiannya.\nTiga aturan pertama, refleksif, simetris, dan transitif, membuat $=_\\beta$ sebuah relasi ekuivalensi, seperti yang dikenal sejak topik relasi di Tahap 01.\nTiga aturan berikutnya membuatnya kompatibel: dua term yang setara boleh saling menggantikan di posisi argumen, di posisi fungsi, atau di badan abstraksi.\nAturan terakhir menjamin bahwa $=_\\beta$ memuat kontraksi-$\\beta$: setiap redeks setara dengan hasil substitusinya.\nBandingkan dengan $\\twoheadrightarrow_\\beta$, yang refleksif dan transitif tetapi tidak simetris. Aturan simetris itulah yang membolehkan langkah mundur.",
+        "formula": "\\underbrace{1, 2, 3}_{\\text{ekuivalensi}} \\qquad \\underbrace{4, 5, 6}_{\\text{kompatibel}} \\qquad \\underbrace{7}_{\\text{memuat } \\rightarrow_\\beta}",
+        "formulaCaption": "Pembagian tujuh aturan kesetaraan-β menurut naskah."
+      },
+      {
+        "id": "sec-inverse",
+        "badge": "Rincian · Kontraksi Balik",
+        "title": "Tarikan Mundur",
+        "analogy": "Rukmi mencoba kemampuan kakeknya. Di meja ada satu umbi bertanda kendi. Ia menyusun caplak kosong-isi lalu umbi kendi di kanannya, dan memang, satu tarikan mengembalikannya ke satu umbi kendi. \"Mundur itu bebas memilih,\" kata Mbah. \"Maju cuma satu jalan untuk tiap pasangan.\"",
+        "explanation": "Naskah memberi gambaran informal: dua term setara-$\\beta$ jika dan hanya jika yang satu bisa diubah menjadi yang lain dengan nol langkah atau lebih kontraksi-$\\beta$ atau \"kebalikan\" kontraksi-$\\beta$.\nKebalikan kontraksi didefinisikan sehingga $M$ dikontraksi-balik menjadi $N$ jika dan hanya jika $N$ dikontraksi-$\\beta$ menjadi $M$. Kita bisa menuliskannya $M \\leftarrow_\\beta N$.\nPerhatikan bahwa langkah mundur tidak tunggal. Term $y$ bisa dikontraksi-balik menjadi $(\\lambda z.\\, z)y$, atau $(\\lambda a.\\, y)u$, atau $(\\lambda a.\\, y)(\\lambda b.\\, b)$, dan tak terhitung banyaknya term lain. Untuk membuktikan dua term setara, yang perlu kita tunjukkan hanyalah satu rantai yang menghubungkannya.",
+        "formula": "M \\leftarrow_\\beta N \\;:\\iff\\; N \\rightarrow_\\beta M \\qquad y \\leftarrow_\\beta (\\lambda a.\\, y)u",
+        "formulaCaption": "Kontraksi balik: membaca langkah β dari kanan ke kiri."
+      },
+      {
+        "id": "sec-equivalence-example",
+        "badge": "Contoh Tambahan · Maju lalu Mundur",
+        "title": "Dua Rel yang Bersaudara",
+        "analogy": "Di meja ada dua rel yang tampak tak berhubungan. Si Tugal menarik rel kiri sekali, dan tinggal umbi bertanda kendi. Mbah Sadikun lalu menyusun rel kanan dari umbi kendi itu, dengan tarikan mundur. \"Saudara,\" katanya. \"Bertemu di satu umbi.\"",
+        "explanation": "Contoh tambahan di luar naskah: $(\\lambda a.\\, a)b =_\\beta (\\lambda c.\\, b)d$.\nKedua term bukan redeks yang sama dan tak satu pun tereduksi menjadi yang lain. Tetapi $(\\lambda a.\\, a)b \\rightarrow b$ dan $(\\lambda c.\\, b)d \\rightarrow b$, karena $c$ tak muncul di badan $b$.\nDengan aturan kesetaraan: aturan 7 memberi $(\\lambda a.\\, a)b =_\\beta b$ dan $(\\lambda c.\\, b)d =_\\beta b$. Aturan 2 membalik yang kedua menjadi $b =_\\beta (\\lambda c.\\, b)d$. Aturan 3 menyambungkan keduanya.\nRantainya: maju satu langkah dari kiri ke $b$, lalu mundur satu langkah dari $b$ ke kanan.",
+        "formula": "(\\lambda a.\\, a)b \\;\\rightarrow_\\beta\\; b \\;\\leftarrow_\\beta\\; (\\lambda c.\\, b)d",
+        "formulaCaption": "Rantai kesetaraan: satu langkah maju, satu langkah mundur."
+      },
+      {
+        "id": "sec-red-implies-eq",
+        "badge": "Pengayaan · Reduksi Memberi Kesetaraan",
+        "title": "Setiap Hari Kerja Menghasilkan Saudara",
+        "analogy": "\"Jadi setiap rel yang dikerjakan Si Tugal seharian,\" tanya Rukmi, \"bersaudara dengan rel awalnya?\" \"Selalu,\" jawab Bu Sasmita. \"Tapi tidak sebaliknya. Dua saudara belum tentu bisa saling mencapai dengan tarikan maju saja.\"",
+        "explanation": "Bagian ini pengayaan. Bila $M \\twoheadrightarrow_\\beta N$, maka $M =_\\beta N$.\nPertama, bila $M \\rightarrow_\\beta N$ maka $M =_\\beta N$: induksi pada turunan langkah itu. Aturan 4 kontraksi dipetakan ke aturan 7 kesetaraan, dan aturan kompatibel 1, 2, 3 kontraksi dipetakan ke aturan 6, 5, 4 kesetaraan.\nKedua, karena $=_\\beta$ refleksif dan transitif dan memuat $\\rightarrow_\\beta$, sedangkan $\\twoheadrightarrow_\\beta$ adalah relasi terkecil dengan sifat itu, maka $\\twoheadrightarrow_\\beta$ termuat di $=_\\beta$.\nKebalikannya tidak berlaku: $(\\lambda a.\\, a)b =_\\beta (\\lambda c.\\, b)d$, tetapi tak satu pun tereduksi menjadi yang lain.",
+        "formula": "\\rightarrow_\\beta \\;\\subseteq\\; \\twoheadrightarrow_\\beta \\;\\subseteq\\; =_\\beta",
+        "formulaCaption": "Tiga relasi, masing-masing termuat di berikutnya."
+      },
+      {
+        "id": "sec-extension",
+        "badge": "Rincian · Aturan Tambahan",
+        "title": "Satu Slot Kosong di Kepala Si Tugal",
+        "analogy": "Sebelum menutup kepala Si Tugal, Bu Sasmita menunjuk satu lubang kecil di papan sirkuitnya yang masih kosong. \"Untuk aturan yang dipasang besok,\" katanya. \"Aturan baru tidak menghapus yang lama. Ia cuma menambah jalan antara saudara.\"",
+        "explanation": "Naskah menutup dengan sebuah pengumuman: selain tujuh aturan di atas, relasi ini akan diperluas dengan aturan-aturan lain, dan relasi ekuivalensi yang diperluas ditulis $=_X$, dengan $X$ nama aturan tambahannya.\nKarena $=_X$ memuat semua aturan $=_\\beta$ ditambah aturan $X$, setiap pasangan yang setara-$\\beta$ juga setara-$X$.\nPerluasan pertama muncul di topik berikutnya: aturan $\\eta$, yang menyatakan bahwa $\\lambda x.\\, fx$ sama dengan $f$, menghasilkan relasi $=_\\eta$.",
+        "formula": "M =_\\beta N \\;\\Longrightarrow\\; M =_X N",
+        "formulaCaption": "Perluasan hanya menambah pasangan, tidak mengurangi."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Kesalahan yang Sering Terjadi",
+        "title": "Empat Hal yang Perlu Diawasi",
+        "analogy": "Di halaman belakang buku catatannya, Rukmi membuat daftar kesalahan yang hari itu hampir ia lakukan sendiri.",
+        "explanation": "Pertama, menganggap setiap aplikasi sebagai redeks. Hanya aplikasi yang bagian fungsinya abstraksi yang redeks; $u(\\lambda a.\\, a)$ bukan.\nKedua, lupa bahwa badan abstraksi menjangkau sejauh mungkin ke kanan. $\\lambda a.\\, au$ berarti $\\lambda a.\\, (au)$, yang normal.\nKetiga, hanya memeriksa bentuk terluar ketika menilai kenormalan. $\\lambda m.\\, (\\lambda y.\\, y)m$ adalah abstraksi, bukan redeks, tetapi tidak normal karena badannya memuat redeks.\nKeempat, mengira bahwa setiap term punya bentuk normal, atau bahwa setiap jalur ke bentuk normal pasti berhasil. Contoh kedua dan ketiga tak punya bentuk normal, dan contoh $K'W$ punya bentuk normal meskipun ada jalur yang tak pernah selesai.",
+        "formula": "\\lambda a.\\, au \\equiv \\lambda a.\\, (au) \\;\\text{ normal} \\qquad \\lambda m.\\, (\\lambda y.\\, y)m \\;\\text{ tidak normal}",
+        "formulaCaption": "Dua term yang sering salah dinilai."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Rel untuk Besok Pagi",
+        "analogy": "Sebelum pulang, Bu Sasmita menyelipkan selembar kertas di buku Rukmi: lima rel untuk disusun dan ditarik sendiri besok pagi, sebelum Si Tugal bangun.",
+        "explanation": "Latihan tambahan di luar naskah, kecuali nomor 1 yang berasal dari latihan naskah. Jawabannya ada di Materi Lengkap.\n1. Tuliskan definisi induktif kontraksi-$\\beta$, seperti definisi penggantian variabel terikat.\n2. Reduksi $(\\lambda a.\\, \\lambda b.\\, ba)u(\\lambda c.\\, c)$ sampai bentuk normal dengan strategi alami.\n3. Tulis turunan lengkap untuk $\\lambda a.\\, u((\\lambda b.\\, b)a) \\rightarrow_\\beta \\lambda a.\\, ua$.\n4. Tunjukkan $(\\lambda a.\\, ab)(\\lambda c.\\, c) =_\\beta (\\lambda d.\\, d)b$.\n5. Apakah $\\lambda a.\\, a((\\lambda b.\\, bb)(\\lambda b.\\, bb))$ normal? Apakah ia punya bentuk normal?",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, ba)u(\\lambda c.\\, c) \\qquad (\\lambda a.\\, ab)(\\lambda c.\\, c) =_\\beta (\\lambda d.\\, d)b",
+        "formulaCaption": "Dua term dari daftar latihan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Sukomoro",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Di sampul dalam buku catatannya, Rukmi menulis dengan huruf besar: tarik pasangan di mana saja, satu demi satu; kalau lampumu tak mau padam, coba mulai dari kiri; dan saudara boleh dicari lewat jalan mundur.",
+        "explanation": "Sekarang kamu bisa menemukan setiap redeks $(\\lambda x.\\, N)Q$ di dalam sebuah term, termasuk yang terselip di badan abstraksi, dan mengontraksinya menjadi $N[Q/x]$.\nSekarang kamu bisa menjelaskan sebuah langkah $\\rightarrow_\\beta$ dengan empat aturan induktif dan menuliskan turunannya.\nSekarang kamu bisa mereduksi sebuah term sampai bentuk normal, misalnya $(\\lambda x.\\, xxy)\\lambda z.\\, z \\twoheadrightarrow_\\beta y$, dan mengenali term yang tak punya bentuk normal seperti $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\nSekarang kamu bisa memilih redeks paling kiri sesuai strategi alami, dan tahu mengapa pilihan itu aman.\nSekarang kamu bisa menunjukkan dua term setara-$\\beta$ dengan rantai langkah maju dan mundur.",
+        "formula": "\\rightarrow_\\beta \\;\\subseteq\\; \\twoheadrightarrow_\\beta \\;\\subseteq\\; =_\\beta",
+        "formulaCaption": "Tiga relasi yang dikunci topik ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Satu Aturan Lagi",
+        "analogy": "Malam turun di Sukomoro, dan ratusan lampu perangkap di sawah bawang menyala seperti kota kecil di tengah gelap. Rukmi memandanginya dari teras gudang. Besok, kata Bu Sasmita, slot kosong di kepala Si Tugal akan diisi.",
+        "explanation": "Topik berikutnya menambahkan konversi-$\\eta$: $\\lambda x.\\, Mx$ boleh dikontraksi menjadi $M$ asalkan $x \\notin FV(M)$. Aturan ini berkaitan dengan ekstensionalitas: dua fungsi yang berperilaku sama pada setiap argumen dianggap sama.\nSesudah itu, bab berikutnya membuktikan sifat Church–Rosser yang baru kita lihat sekilas pada contoh keempat, dan dari situ ketunggalan bentuk normal.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\quad (x \\notin FV(M))",
+        "formulaCaption": "Aturan yang menunggu di topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Caplak yang Memuat Caplak",
+    "subtitle": "Sebuah cerpen tentang seorang anak, kakeknya yang petani bawang merah, seorang penyuluh pertanian yang merakit robot tanam dari bambu, dan sehari penuh menarik caplak di Sukomoro, Nganjuk, dari pagi yang berangin sampai malam ketika ratusan lampu perangkap menyala di atas bedengan, dan satu lampu di tempat yang jauh tak pernah padam",
+    "setting": "Sawah bawang merah di Sukomoro, Kabupaten Nganjuk, Jawa Timur, pada awal musim tanam bawang sesudah panen padi: bedengan panjang yang diapit parit berair cokelat, angin kencang yang membuat Nganjuk dijuluki Kota Angin, umbi bibit yang dipotong ujungnya sebelum ditanam, tiang-tiang bambu lampu perangkap hama yang menyala di malam hari, gudang bawang berdinding gedhek tempat ikatan bawang digantung di para-para bambu, dan, dalam dongeng seorang kakek, Pulau Abstraksi, tempat caplak menerima caplak dan setiap pasangan yang belum ditarik dijaga sebuah lampu yang menyala",
+    "backgroundImage": "/images/reduksi-beta/cerpen-latar.webp",
+    "paragraphs": [
+      "Angin di Sukomoro datang dari timur dan tak pernah benar-benar berhenti. Rukmi, kelas lima, sudah hafal bunyinya: desau di daun-daun bawang, ketukan tiang bambu lampu perangkap yang bergoyang, dan sesekali kepakan plastik penutup bibit. Pagi itu musim tanam baru dimulai. Kakeknya, Mbah Sadikun, duduk di pematang dengan caping bambu dan kaus lengan panjang hijau yang warnanya sudah pudar, sarung kotak cokelat diikat di pinggang. Ia memotong ujung umbi bibit satu per satu dengan pisau kecil. \"Supaya tunasnya cepat keluar,\" katanya tanpa menoleh. Di sampingnya berdiri Si Tugal, robot tanam setinggi pinggang orang dewasa, empat kaki bambunya bersendi kuningan seperti kaki belalang, badannya keranjang rotan penuh umbi bibit.",
+      "Bu Sasmita datang dengan sepeda motor yang membawa rak bambu penuh caplak kayu. Kerudungnya nila, rompi lapangannya krem berkantong banyak, dan kacamata bulat berbingkai cokelat bertengger di hidungnya. Dialah penyuluh pertanian yang merakit Si Tugal dari sisa bambu, rotan, dan kuningan bekas. \"Caplak biasa cuma membuat garis jarak tanam,\" katanya sambil menurunkan rak. \"Caplak Si Tugal lain. Gagangnya diukir satu tanda, dan giginya juga diukir tanda-tanda. Kalau sebuah caplak diletakkan di rel dan di kanannya ada barang, entah umbi, entah caplak lain, Si Tugal menariknya melintasi bedeng. Setiap gigi yang tandanya sama dengan tanda gagang membuat lubang, dan di lubang itu ia menanam salinan barang tadi. Gigi bertanda lain meninggalkan tandanya sendiri. Caplaknya lalu digantung lagi.\"",
+      "Rukmi memperhatikan sebuah caplak besar bergagang bulan sabit. Di antara giginya terselip caplak kecil bergagang kendi yang giginya cuma satu, gigi kendi, dan di sebelah kanan caplak kecil itu ada satu gigi bulan sabit. \"Caplak kecil ini caplak kosong-isi,\" kata Bu Sasmita. \"Apa pun yang diberikan, ia kembalikan apa adanya.\" Rukmi mengernyit. \"Jadi harus menunggu caplak besar diberi sesuatu dulu, baru yang kecil bisa ditarik?\" Bu Sasmita menggeleng. Si Tugal menjulurkan lengan penjepitnya, menarik pasangan kecil itu di tempatnya, dan yang tersisa di dalam caplak besar tinggal satu gigi bulan sabit. \"Seperti memangkas satu ranting di tengah pohon beringin,\" kata Bu Sasmita. \"Pohonnya tak perlu ditebang dulu.\"",
+      "Menjelang siang mereka pindah ke gudang bawang, bangunan berdinding gedhek yang baunya tajam dan manis sekaligus. Ikatan-ikatan bawang panen lalu masih tergantung di para-para bambu. Di dinding gedhek Bu Sasmita menulis empat baris dengan kapur. Kalau isi sebuah caplak bisa ditarik, caplaknya ikut berubah. Kalau bagian kiri sebuah bundel bisa ditarik, bundelnya ikut berubah. Kalau bagian kanan sebuah bundel bisa ditarik, bundelnya ikut berubah. Dan yang keempat, tanpa kata kalau: caplak yang diikuti barang boleh diganti hasil tarikannya. \"Cuma empat ini,\" katanya. \"Tidak ada tarikan lain di dunia Si Tugal.\" Rukmi menyalin semuanya ke buku tulis bersampul cokelat.",
+      "Rukmi menyusun rel pertamanya di meja panjang: caplak bergagang daun yang giginya daun, daun, kendi, lalu di kanannya caplak kosong-isi bergagang bintang. Lampu kecil di kepala Si Tugal menyala. Tarikan pertama: di rel kini ada dua caplak kosong-isi berdampingan dan satu umbi kendi. Lampu masih menyala, karena caplak kosong-isi yang kiri diikuti caplak kosong-isi yang kanan. Tarikan kedua: satu caplak kosong-isi dan umbi kendi. Tarikan ketiga: umbi kendi saja. Lampu itu padam dengan bunyi klik kecil. \"Selesai,\" kata Bu Sasmita. \"Rel yang tak bisa ditarik lagi, kita sebut normal. Umbi kendi itu bentuk normal rel tadi.\"",
+      "Mbah Sadikun, yang sejak tadi duduk di ambang pintu, ikut menyusun rel: dua caplak kembar bergagang daun, giginya daun, daun, kendi. Si Tugal menarik, dan relnya kembali berisi dua caplak kembar yang sama, ditambah satu umbi kendi di ujung. Tarikan kedua menambah umbi kendi lagi. Tarikan ketiga, keempat. Rel itu memanjang melewati tepi meja, dan keranjang bibit Si Tugal mulai terlihat dasarnya. \"Disederhanakan kok malah tambah panjang,\" gumam Mbah, senang karena berhasil membuat cucunya bingung. Bu Sasmita menghentikan robot itu. \"Setiap kali ditarik, cuma ada satu pasangan yang bisa ditarik, dan pasangan itu selalu muncul lagi. Rel ini tak punya bentuk normal.\"",
+      "\"Coba yang lebih jahil,\" kata Mbah, lalu menyusun dua caplak kembar yang masing-masing hanya punya dua gigi daun. Si Tugal menarik. Di rel tergeletak dua caplak kembar, persis sama dengan yang tadi, tak bertambah dan tak berkurang. Si Tugal menarik lagi, dan lagi, dan lampunya tetap menyala. Rukmi tertawa, lalu berhenti tertawa ketika sadar robot itu tak akan pernah berhenti sendiri. Bu Sasmita menekan tombol di punggungnya. \"Caplak kembar,\" katanya pelan. \"Satu tarikan, hasilnya dirinya sendiri. Lampunya tak akan pernah padam kalau kita tunggu.\"",
+      "Sore itu Bu Sasmita menyusun rel keempat: caplak bergagang daun yang di dalamnya terselip pasangan kecil, caplak bergagang kendi yang giginya kendi, daun, diikuti umbi bertanda gabah, lalu sebuah umbi bertanda ombak di kanan caplak besar. Lampu Si Tugal berkedip dua kali. Ada dua pasangan siap tarik: yang besar, dan yang kecil di dalamnya. Rukmi menarik pasangan besar dengan tangannya sendiri, Si Tugal menarik pasangan kecil di salinan rel di sebelahnya. Satu tarikan lagi untuk masing-masing. Di kedua rel tergeletak hal yang sama: umbi gabah, lalu umbi ombak. Rukmi menatap kedua rel itu lama sekali, lalu tertawa. \"Lewat jalan mana pun sampainya sama.\"",
+      "\"Dua jalan pematang,\" kata Mbah Sadikun, \"satu lewat parit, satu lewat pohon randu. Dua-duanya sampai ke pintu gudang ini.\" Lalu, seperti biasa setiap sore, ia bercerita. Dahulu, katanya, di seberang laut ada sebuah pulau bernama Pulau Abstraksi, tempat segala sesuatu adalah caplak, dan caplak hanya bisa diberi caplak. Setiap pasangan yang belum ditarik dijaga sebuah lampu. Kalau sawah di sana malam-malam tampak seperti kota yang terang, itu tanda masih banyak yang belum selesai. Kalau sebuah sawah gelap gulita, sawah itu sudah selesai ditanam. \"Tapi ada satu lampu,\" kata Mbah, \"di ujung pulau, yang tak pernah padam sejak zaman simbah-simbahku.\"",
+      "Malam itu, sesudah makan nasi pecel, Bu Sasmita membuka kepala Si Tugal dan memasang satu aturan baru. \"Kalau lampumu berkedip lebih dari sekali, pilih pasangan yang ujung kirinya paling dekat ke ujung kiri rel.\" Mbah Sadikun langsung mengujinya dengan rel jebakan: caplak bergagang daun yang isinya hanya caplak kosong-isi, lalu di kanannya sepasang caplak kembar bergigi tiga, jenis yang memanjang setiap kali ditarik. Si Tugal menyentuh pasangan paling kiri, yaitu caplak daun beserta seluruh pasangan kembar di kanannya, lalu menarik sekali. Gigi daun tidak ada satu pun, jadi caplak kembar itu tak ditanam di mana-mana. Di rel tinggal satu caplak kosong-isi. Lampu padam. Mbah tertawa sampai capingnya miring.",
+      "\"Kalau ia memilih pasangan kembar dulu,\" tanya Rukmi, \"bagaimana?\" \"Relnya akan memanjang terus, dan caplak daun di depan tak pernah tersentuh,\" jawab Bu Sasmita. \"Aturan kiri dulu itu bukan cuma kebiasaan. Kalau sebuah rel bisa diselesaikan dengan cara apa pun, aturan ini pasti menyelesaikannya.\" Lalu Mbah memperlihatkan kemampuan yang membuat Bu Sasmita kagum: dari satu umbi kendi di meja, ia menyusun kembali caplak kosong-isi dan umbi kendi di kanannya, tarikan yang dijalankan mundur. \"Dua rel itu saudara,\" kata Bu Sasmita, \"kalau yang satu bisa jadi yang lain lewat tarikan maju, tarikan mundur, atau campuran keduanya.\"",
+      "Rukmi keluar ke teras gudang. Di sawah, ratusan lampu perangkap sudah menyala, masing-masing di atas mangkuk air, menarik ngengat yang bisa menjadi ulat bawang. Dari teras, bedengan-bedengan itu tampak seperti kota kecil yang terang di tengah gelap. Rukmi memejamkan mata dan membayangkan Pulau Abstraksi dari dongeng kakeknya: sawah-sawah yang melayang di atas awan, lampu-lampu yang padam satu per satu setiap kali sebuah pasangan ditarik, dan di ujung pulau, di tepi sungai yang berkilau samar, satu lampu yang tetap menyala di atas dua caplak kembar yang saling menarik tanpa henti.",
+      "Ketika ia membuka mata, Si Tugal sudah berdiri di sampingnya, lampu di kepalanya padam. Bu Sasmita menyusul dengan dua gelas teh. \"Besok aku pasang satu aturan lagi,\" katanya. \"Ada slot kosong di kepalanya. Aturannya tentang caplak yang cuma meneruskan barang ke caplak lain.\" \"Dan kenapa dua jalan selalu sampai ke pintu yang sama?\" tanya Rukmi. \"Itu butuh bukti yang lebih panjang,\" jawab Bu Sasmita. \"Orang menyebutnya sifat Church–Rosser. Kita kerjakan minggu depan, sesudah bibitnya tumbuh.\"",
+      "Sebelum tidur Rukmi menulis satu kalimat di sampul dalam buku catatannya, huruf-hurufnya besar dan miring karena mengantuk: tarik pasangan di mana saja, satu demi satu; kalau lampumu tak mau padam, coba mulai dari kiri; kalau tetap tak padam, jangan ditunggu; dan saudara boleh dicari lewat jalan mundur. Di luar, angin Nganjuk masih berdesau di daun-daun bawang, dan Mbah Sadikun menggantung ikatan bawang terakhir di para-para bambu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/reduksi-beta/cerpen-intermezzo-1.webp",
+        "caption": "Siang di dalam gudang bawang berdinding gedhek: ikatan-ikatan bawang merah tergantung di para-para bambu, seorang penyuluh berkerudung nila dan berkacamata bulat menunjuk empat baris coretan kapur tanpa tulisan terbaca di dinding gedhek, seorang anak berkaus merah menyalin ke buku bersampul cokelat, dan sebuah caplak besar dengan caplak kecil terselip di antara giginya tergeletak di meja.",
+        "quote": "Tidak ada tarikan lain di dunia Si Tugal."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/reduksi-beta/cerpen-intermezzo-2.webp",
+        "caption": "Malam di Pulau Abstraksi dalam bayangan seorang anak: sawah-sawah bawang yang melayang di atas awan serat daluang, lampu-lampu di atas bedengan yang sebagian besar sudah padam, dan di ujung pulau, di tepi sungai yang berkilau samar, satu lampu emas yang tetap menyala di atas dua caplak kembar.",
+        "quote": "Kalau sebuah sawah gelap gulita, sawah itu sudah selesai ditanam."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Caplak bergagang bertanda",
+        "texConcept": "Abstraksi λx.N",
+        "formula": "\\lambda x.\\, N",
+        "explanation": "Tanda di gagang adalah variabel x yang diikat, susunan gigi adalah badan N. Gigi yang tandanya sama dengan gagang adalah kemunculan x yang terikat oleh λx."
+      },
+      {
+        "storyElement": "Barang di kanan caplak, di atas rel",
+        "texConcept": "Aplikasi (PQ)",
+        "formula": "(\\lambda x.\\, N)Q",
+        "explanation": "Barang di kanan caplak adalah argumen Q. Caplak yang langsung diikuti barang adalah redeks."
+      },
+      {
+        "storyElement": "Lampu yang menyala di kepala Si Tugal",
+        "texConcept": "Ada redeks di dalam term",
+        "formula": "(\\lambda x.\\, N)Q \\text{ sebagai subterm}",
+        "explanation": "Lampu menyala selama masih ada pasangan siap tarik di mana pun di rel, termasuk di dalam susunan gigi sebuah caplak."
+      },
+      {
+        "storyElement": "Satu tarikan caplak",
+        "texConcept": "Kontraksi-β",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]",
+        "explanation": "Setiap gigi yang tandanya sama dengan gagang diganti salinan barang, lalu caplaknya digantung. Inilah aturan keempat, aturan redeks."
+      },
+      {
+        "storyElement": "Salinan barang di setiap lubang bertanda sama",
+        "texConcept": "Substitusi N[Q/x]",
+        "formula": "N[Q/x]",
+        "explanation": "Setiap kemunculan bebas x di N diganti Q. Gigi bertanda lain meninggalkan tandanya sendiri, seperti variabel lain yang tak disentuh substitusi."
+      },
+      {
+        "storyElement": "Pasangan kecil yang ditarik di dalam caplak besar",
+        "texConcept": "Kompatibilitas: redeks di badan abstraksi",
+        "formula": "\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m",
+        "explanation": "Contoh pembuka naskah. Aturan abstraksi membolehkan kontraksi di dalam badan λm walau λm tak diterapkan pada apa pun."
+      },
+      {
+        "storyElement": "Empat baris kapur di dinding gedhek",
+        "texConcept": "Definisi induktif kontraksi-β",
+        "formula": "\\dfrac{N \\rightarrow_\\beta N'}{\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'}",
+        "explanation": "Tiga aturan kompatibel (isi caplak, bagian kiri bundel, bagian kanan bundel) dan satu aturan redeks. Jawaban latihan naskah."
+      },
+      {
+        "storyElement": "\"Tidak ada tarikan lain di dunia Si Tugal\"",
+        "texConcept": "Relasi terkecil",
+        "explanation": "Kontraksi-β hanya memuat pasangan yang dihasilkan keempat aturan, tidak ada yang lain."
+      },
+      {
+        "storyElement": "Caplak kosong-isi",
+        "texConcept": "Fungsi identitas",
+        "formula": "\\lambda z.\\, z",
+        "explanation": "Giginya satu dan tandanya sama dengan gagang, jadi apa pun yang diberikan dikembalikan apa adanya: (λz.z)Q → Q."
+      },
+      {
+        "storyElement": "Satu hari kerja Si Tugal",
+        "texConcept": "Reduksi-β",
+        "formula": "M \\twoheadrightarrow_\\beta N",
+        "explanation": "Nol tarikan atau lebih. Hari tanpa tarikan pun tetap satu hari kerja, karena reduksi-β refleksif."
+      },
+      {
+        "storyElement": "Lampu yang padam dengan bunyi klik",
+        "texConcept": "Normal-β",
+        "explanation": "Rel tanpa pasangan siap tarik tak bisa dikontraksi lagi. Term seperti ini disebut normal-β."
+      },
+      {
+        "storyElement": "Umbi kendi yang tersisa di rel pertama",
+        "texConcept": "Bentuk normal",
+        "formula": "(\\lambda x.\\, xxy)\\lambda z.\\, z \\twoheadrightarrow_\\beta y",
+        "explanation": "Contoh pertama naskah, tiga kontraksi. Umbi kendi adalah y, bentuk normal term semula."
+      },
+      {
+        "storyElement": "Rel Mbah yang memanjang satu umbi setiap tarikan",
+        "texConcept": "Term yang makin panjang",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y",
+        "explanation": "Contoh kedua naskah. Setiap kontraksi mengembalikan pasangan semula dan menambah satu y. Tak ada bentuk normal."
+      },
+      {
+        "storyElement": "Caplak kembar bergigi dua",
+        "texConcept": "Term yang tereduksi menjadi dirinya sendiri",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "explanation": "Contoh ketiga naskah. Kontraksi membiarkan term tak berubah, jadi lampunya tak pernah padam."
+      },
+      {
+        "storyElement": "Dua pasangan di rel keempat, ditarik Rukmi dan Si Tugal",
+        "texConcept": "Dua cara mereduksi",
+        "formula": "(\\lambda x.\\, (\\lambda y.\\, yx)z)v",
+        "explanation": "Contoh keempat naskah. Umbi gabah adalah z, umbi ombak adalah v. Kontraksi terluar dan terdalam sama-sama berakhir di zv."
+      },
+      {
+        "storyElement": "Dua jalan pematang ke pintu gudang yang sama",
+        "texConcept": "Sifat Church–Rosser",
+        "explanation": "Naskah menegaskan bahwa hasil contoh keempat bukan kebetulan. Sifat ini dibuktikan di bab berikutnya."
+      },
+      {
+        "storyElement": "Aturan baru: pasangan yang ujung kirinya paling kiri",
+        "texConcept": "Strategi alami",
+        "explanation": "Selalu mengontraksi redeks paling kiri, diukur dari titik mulainya. Bila sebuah term punya bentuk normal, strategi ini menemukannya."
+      },
+      {
+        "storyElement": "Rel jebakan dengan caplak kembar bergigi tiga",
+        "texConcept": "Strategi menentukan apakah reduksi selesai",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, b)\\big((\\lambda c.\\, ccc)(\\lambda c.\\, ccc)\\big) \\rightarrow \\lambda b.\\, b",
+        "explanation": "Contoh tambahan. Redeks terluar membuang argumennya, jadi strategi alami selesai dalam satu langkah, sedangkan jalur yang mengerjakan argumen lebih dulu tak pernah selesai."
+      },
+      {
+        "storyElement": "Tarikan yang dijalankan mundur oleh Mbah",
+        "texConcept": "Kontraksi balik",
+        "formula": "y \\leftarrow_\\beta (\\lambda z.\\, z)y",
+        "explanation": "M dikontraksi-balik menjadi N jika dan hanya jika N dikontraksi-β menjadi M. Langkah mundur tidak tunggal."
+      },
+      {
+        "storyElement": "Dua rel yang bersaudara",
+        "texConcept": "Kesetaraan-β",
+        "formula": "M =_\\beta N",
+        "explanation": "Terhubung oleh langkah maju dan mundur. Secara formal: tujuh aturan, yaitu ekuivalensi, kompatibel, dan aturan redeks."
+      },
+      {
+        "storyElement": "Slot kosong di kepala Si Tugal",
+        "texConcept": "Perluasan =_X",
+        "formula": "=_\\beta \\subseteq =_X",
+        "explanation": "Naskah akan menambah aturan lain, mula-mula aturan η di topik berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Orong dan Lubang-Lubang Bertanda",
+    "subtitle": "Dongeng ceria tentang seekor orong-orong kecil yang pandai menggali lubang di bedeng bawang, seekor berudu yang suka mengantar titipan dari parit, dan seekor burung raja udang tua yang tahu kapan sebuah pekerjaan tak akan pernah selesai",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pola Daun Orong",
+        "text": "Di sawah bawang Sukomoro, tinggal seekor orong-orong kecil bernama Orong. Kaki depannya seperti sekop, dan ia paling pandai menggali. Orong punya selembar daun yang sudah ia gigiti membentuk pola: beberapa lubang kecil, dan di samping sebagian lubang ia menaruh kerikil bulat sebagai tanda. \"Aturanku begini,\" kata Orong. \"Kalau temanku menitipkan sesuatu, aku taruh satu di setiap lubang yang ada kerikilnya.\" Cebong si berudu menyembul dari parit dan menitipkan sebutir biji. Orong menaruh biji di lubang pertama, lalu di lubang kedua. \"Beres!\"",
+        "image": "/images/reduksi-beta/fabel-1.webp",
+        "parentTip": "Setiap lubang berkerikil mendapat titipan yang sama. Tanyakan kepada anak: kalau ada tiga lubang berkerikil, berapa biji yang harus disiapkan Orong?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Titipan yang Berisi Titipan",
+        "text": "Besoknya Cebong menitipkan sesuatu yang aneh: bukan biji, melainkan daun pola kecil milik Cebong sendiri, yang lubangnya cuma satu. Orong menaruh daun kecil itu di setiap lubang berkerikil. Lho, sekarang ada daun kecil yang berdiri di samping sebutir biji, siap mengerjakan titipannya! Orong mengerjakannya juga. Lalu ia melihat ke seluruh pola, dari ujung ke ujung. Tak ada lagi yang menunggu dikerjakan. \"Nah, kalau sudah begini, aku boleh tidur,\" kata Orong sambil menguap.",
+        "image": "/images/reduksi-beta/fabel-2.webp",
+        "parentTip": "Kadang satu pekerjaan memunculkan pekerjaan baru. Ajak anak memeriksa: apakah masih ada yang menunggu dikerjakan? Kalau tidak ada, pekerjaan selesai."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pola yang Memanjang",
+        "text": "Cebong yang jahil membuat dua daun pola kembar, lalu menitipkan yang satu kepada yang lain. Orong mengerjakannya. Hasilnya: dua daun kembar lagi, ditambah satu kerikil di ujung! Orong mengerjakannya lagi. Dua daun kembar, dua kerikil. Lagi. Tiga kerikil. Barisan itu makin panjang, sampai melewati pematang. \"Kok tidak selesai-selesai?\" keluh Orong, kakinya pegal. Cebong tertawa sampai gelembung keluar dari mulutnya.",
+        "image": "/images/reduksi-beta/fabel-3.webp",
+        "parentTip": "Ada pekerjaan yang makin panjang setiap kali dikerjakan. Tanyakan kepada anak: apa yang akan terjadi kalau Orong terus mengerjakannya?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kata Ki Tengkek",
+        "text": "Ki Tengkek, burung raja udang tua yang bertengger di tiang lampu, turun ke pematang. Ia membuat dua daun kembar yang lebih sederhana, masing-masing hanya dua lubang berkerikil, lalu meminta Orong mengerjakannya. Orong menggali, menaruh, menggali, menaruh. Hasilnya: dua daun kembar, sama persis dengan tadi. Orong mengerjakannya lagi. Sama lagi. \"Orong,\" kata Ki Tengkek lembut, \"kalau hasil kerjamu selalu sama dengan sebelum kamu bekerja, pekerjaan itu tak akan pernah selesai. Boleh kok berhenti.\"",
+        "image": "/images/reduksi-beta/fabel-4.webp",
+        "parentTip": "Mengenali pekerjaan yang tak akan pernah selesai juga sebuah kepandaian. Tanyakan kepada anak: bagaimana Ki Tengkek tahu bahwa pekerjaan itu tak akan selesai?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Mulai dari Kiri",
+        "text": "Sore itu Orong dan Cebong mengerjakan pola yang sama, tetapi Orong mulai dari lubang yang kecil di tengah, sedangkan Cebong mulai dari pekerjaan yang besar. Ternyata hasil mereka sama persis! Lalu Ki Tengkek memberi satu pesan: \"Kalau kalian bingung harus mulai dari mana, mulailah dari yang paling kiri. Kalau sebuah pekerjaan bisa selesai, cara itu pasti menyelesaikannya.\" Malam turun, lampu-lampu di sawah menyala, dan Orong tidur nyenyak di lubangnya.",
+        "image": "/images/reduksi-beta/fabel-5.webp",
+        "parentTip": "Cara yang berbeda bisa membawa ke hasil yang sama. Ajak anak mencoba menyusun mainan dari kiri ke kanan, lalu dari kanan ke kiri, dan bandingkan hasilnya."
+      }
+    ],
+    "moral": "Kerjakan satu bagian demi satu bagian, dan periksa seluruhnya sampai tak ada lagi yang menunggu. Bila sebuah pekerjaan selalu kembali seperti semula, berhentilah dengan tenang. Bila bingung harus mulai dari mana, mulailah dari kiri."
+  },
+  "poem": {
+    "title": "Lampu di Atas Bedeng",
+    "subtitle": "Sepuluh bait empat baris tentang caplak bergagang bertanda, pasangan kecil yang ditarik di dalam caplak besar, empat baris kapur di dinding gedhek, umbi kendi yang tersisa, bedeng yang memanjang, caplak kembar yang lampunya tak padam, dua jalan pematang, dan aturan mulai dari kiri, dari sawah bawang merah Sukomoro, Nganjuk",
+    "image": "/images/reduksi-beta/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Angin timur tak pernah diam,",
+          "di Sukomoro daun bawang berdesau;",
+          "caplak bergagang menunggu barang,",
+          "gigi bertanda berbaris menunggu."
+        ]
+      },
+      {
+        "lines": [
+          "Datang barang di kanan caplak,",
+          "setiap gigi sama tanda diisi;",
+          "caplak digantung di rak bambu,",
+          "satu tarikan, satu langkah pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Di dalam caplak bulan sabit,",
+          "terselip sepasang yang kecil;",
+          "tak perlu menunggu yang besar diberi,",
+          "ranting dipangkas, pohon tetap berdiri."
+        ]
+      },
+      {
+        "lines": [
+          "Empat baris kapur di dinding gedhek,",
+          "tiga bermula dengan kata kalau;",
+          "yang keempat tarikan sesungguhnya,",
+          "di luar itu tak ada yang berlaku."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga tarikan di meja gudang,",
+          "caplak kosong-isi habis berdua;",
+          "tinggal seumbi bertanda kendi,",
+          "lampu padam, tak ada yang tersisa."
+        ]
+      },
+      {
+        "lines": [
+          "Dua caplak kembar bergigi tiga,",
+          "setiap tarikan menambah seumbi;",
+          "disederhanakan malah memanjang,",
+          "keranjang bibit tampak dasarnya kini."
+        ]
+      },
+      {
+        "lines": [
+          "Dua caplak kembar bergigi dua,",
+          "ditarik kembali menjadi dirinya;",
+          "lampu di kepala tak pernah padam,",
+          "yang tak berujung jangan dinanti."
+        ]
+      },
+      {
+        "lines": [
+          "Satu dari luar, satu dari dalam,",
+          "dua tangan menarik di rel berbeda;",
+          "satu lewat parit, satu lewat randu,",
+          "sampai di pintu gudang yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Bila lampu berkedip berkali-kali,",
+          "pilih pasangan yang paling kiri;",
+          "bila ada jalan menuju selesai,",
+          "jalan kiri pasti menemui."
+        ]
+      },
+      {
+        "lines": [
+          "Malam menyalakan seribu lampu,",
+          "bedengan menjadi kota cahaya;",
+          "maju dan mundur saudara bertemu,",
+          "yang normal tidur dalam gelapnya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima longgar, dan citranya diambil dari sawah bawang merah Sukomoro, Nganjuk: angin timur yang membuat Nganjuk dijuluki Kota Angin, caplak kayu penanda jarak tanam, rak bambu, dinding gedhek gudang bawang, dan lampu perangkap hama yang menyala di atas bedengan pada malam hari. Bait pertama dan kedua memperkenalkan redeks dan kontraksi-β. Bait ketiga tentang contoh pembuka naskah, λm.(λy.y)m yang menjadi λm.m, yaitu kontraksi di dalam badan abstraksi. Bait keempat tentang empat aturan induktif dan kata \"terkecil\". Bait kelima sampai ketujuh mengikuti tiga contoh pertama naskah: reduksi yang berakhir di y, term yang memanjang, dan term yang tereduksi menjadi dirinya sendiri. Bait kedelapan tentang contoh keempat dan sifat Church–Rosser. Bait kesembilan tentang strategi alami. Bait terakhir menyatukan kesetaraan-β, yang boleh maju dan mundur, dengan gambaran bentuk normal sebagai sawah yang sudah gelap karena tak ada lagi yang perlu dikerjakan."
+  },
+  "verse": {
+    "surahTitle": "Caplak dan Barisannya",
+    "subtitle": "Sembilan ayat alegoris tentang pekerjaan yang boleh dimulai dari tengah, langkah yang tak boleh dikarang, pekerjaan yang selesai, memanjang, atau berputar, dua jalan yang bertemu, dan saudara yang dicari lewat jalan mundur",
+    "invocation": "Dengan ketelitian seorang penanam yang memeriksa setiap lubang sebelum berkata selesai, dan kerendahan hati seorang kakek yang tahu kapan sebuah lampu tak perlu ditunggu padamnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah caplak yang diikuti barang. Ia belum selesai, betapapun rapinya barisan giginya. Dan perhatikanlah bahwa pekerjaannya sederhana: setiap tempat yang bertanda sama menerima salinan yang sama.",
+        "gloss": "Redeks $(\\lambda x.\\, N)Q$ dan kontraksinya $N[Q/x]$."
+      },
+      {
+        "number": 2,
+        "text": "Jangan menunggu yang besar diberi lebih dulu bila yang kecil di dalamnya sudah siap. Memangkas ranting tidak menuntut menebang pohon.",
+        "gloss": "Kontraksi-$\\beta$ kompatibel: $\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m$, walau $\\lambda m$ tak diterapkan pada apa pun."
+      },
+      {
+        "number": 3,
+        "text": "Dan janganlah mengarang langkah. Setiap perubahan harus bisa ditunjuk asalnya: di sini sebuah pasangan ditarik, dan dari sini perubahan itu naik ke seluruh barisan.",
+        "gloss": "Kata \"terkecil\": setiap langkah $\\rightarrow_\\beta$ punya turunan dari empat aturan induktif."
+      },
+      {
+        "number": 4,
+        "text": "Satu hari kerja boleh berisi banyak langkah, boleh pula tanpa langkah sama sekali. Yang tak mengerjakan apa pun pada barisan yang sudah selesai, tidak bersalah.",
+        "gloss": "Reduksi-$\\beta$ $\\twoheadrightarrow_\\beta$: refleksif, transitif, memuat $\\rightarrow_\\beta$; nol langkah atau lebih."
+      },
+      {
+        "number": 5,
+        "text": "Berbahagialah barisan yang tak lagi memuat pasangan di mana pun. Lampunya padam, dan ia beristirahat dalam bentuknya yang terakhir.",
+        "gloss": "Normal-$\\beta$ dan bentuk normal, misalnya $(\\lambda x.\\, xxy)\\lambda z.\\, z \\twoheadrightarrow_\\beta y$."
+      },
+      {
+        "number": 6,
+        "text": "Tetapi ketahuilah, ada barisan yang memanjang setiap kali disederhanakan, dan ada barisan yang kembali menjadi dirinya setiap kali dikerjakan. Bagi keduanya, menunggu adalah sia-sia.",
+        "gloss": "$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ memanjang dan $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tetap; keduanya tak punya bentuk normal."
+      },
+      {
+        "number": 7,
+        "text": "Dua tangan yang mulai dari tempat berbeda pada barisan yang sama sering tiba di hasil yang sama. Itu bukan kebetulan, melainkan tanda dari sebuah ketertiban yang lebih dalam.",
+        "gloss": "Contoh keempat naskah berakhir di $zv$ lewat dua jalur; sifat Church–Rosser dibuktikan di bab berikutnya."
+      },
+      {
+        "number": 8,
+        "text": "Bila engkau ragu harus mulai dari mana, mulailah dari yang paling kiri. Bila ada jalan menuju selesai, jalan itu akan menemukannya.",
+        "gloss": "Strategi alami: selalu mengontraksi redeks paling kiri; bila ada bentuk normal, strategi ini mencapainya."
+      },
+      {
+        "number": 9,
+        "text": "Dan dua barisan adalah saudara bila yang satu bisa dicapai dari yang lain, berjalan maju atau berjalan mundur. Karena persaudaraan tidak selalu tampak dari satu arah saja.",
+        "gloss": "Kesetaraan-$\\beta$ $=_\\beta$: ekuivalensi, kompatibel, memuat kontraksi-$\\beta$; misalnya $(\\lambda a.\\, a)b =_\\beta (\\lambda c.\\, b)d$."
+      }
+    ],
+    "closingReflection": "Banyak pekerjaan tidak harus dikerjakan dari depan. Ada bagian kecil di tengah yang sudah siap, dan mengerjakannya lebih dulu tidak merusak apa pun. Yang penting adalah kejujuran: setiap perubahan harus bisa ditelusuri ke satu langkah yang sah. Dengan begitu kita bisa berkata selesai dengan yakin, karena kita sudah memeriksa seluruhnya. Tetapi kita juga perlu rendah hati mengakui bahwa tidak semua pekerjaan akan selesai, dan bahwa menunggu sesuatu yang selalu kembali ke bentuk semula adalah sia-sia. Bila ragu, ada satu kebiasaan sederhana yang tak pernah mengkhianati: mulailah dari kiri. Dan bila kita ingin tahu apakah dua hal bersaudara, kita boleh berjalan mundur dan mencari tempat keduanya bertemu."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Menyederhanakan dari Tengah?",
+    "setting": "Di teras gudang bawang berdinding gedhek di Sukomoro, Nganjuk, menjelang senja, ketika angin timur menggoyang tiang-tiang lampu perangkap yang belum menyala, empat baris kapur masih terbaca di dinding gedhek, sebuah caplak kayu tergeletak di bangku, dan robot tanam berkaki empat berdiri diam di ujung bedeng",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, naskah membuka dengan dua term: $\\lambda m.\\, (\\lambda y.\\, y)m$ dan $\\lambda m.\\, m$. Apa dugaanmu tentang hubungan keduanya?",
+        "choices": [
+          {
+            "label": "Yang kedua hasil menyederhanakan yang pertama, karena $(\\lambda y.\\, y)m$ tentu sama dengan $m$.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah dugaan yang ingin ditangkap reduksi-$\\beta$ secara formal."
+          },
+          {
+            "label": "Tak ada hubungannya, karena $\\lambda m$ di depan belum diterapkan pada apa pun.",
+            "nextId": "t2",
+            "insight": "Justru itu menariknya. Bagian $(\\lambda y.\\, y)m$ bisa disederhanakan sekarang juga, tanpa menunggu $\\lambda m$ diberi argumen."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah mendefinisikan kontraksi-$\\beta$ sebagai relasi kompatibel terkecil yang memenuhi $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Mengapa kata \"kompatibel\" penting untuk contoh pembuka tadi?",
+        "choices": [
+          {
+            "label": "Karena kompatibel berarti langkah di dalam badan $\\lambda m$ boleh dibawa naik ke seluruh term.",
+            "nextId": "t3",
+            "insight": "Benar. Syarat pertama kompatibilitas: bila $N \\rightarrow_\\beta N'$, maka $\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'$."
+          },
+          {
+            "label": "Karena kompatibel berarti hasilnya selalu lebih pendek.",
+            "nextId": "t3",
+            "insight": "Bukan itu. Kompatibel berarti perubahan di sebuah bagian boleh dibawa ke seluruh term. Soal panjang, kita akan melihat term yang justru memanjang."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lalu apa arti kata \"terkecil\" di situ?",
+        "choices": [
+          {
+            "label": "Relasi itu hanya memuat pasangan yang dipaksa oleh aturan redeks dan aturan kompatibel, tidak ada yang lain.",
+            "nextId": "t4",
+            "insight": "Tepat. Maka setiap langkah bisa ditelusuri ke satu redeks yang dikontraksi di satu tempat."
+          },
+          {
+            "label": "Relasi itu hanya mengizinkan term yang paling pendek.",
+            "nextId": "t4",
+            "insight": "Kata terkecil berbicara tentang himpunan pasangan, bukan panjang term. Relasi terkecil tidak memuat pasangan yang tidak diwajibkan."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi latihan: tuliskan definisi induktifnya. Berapa aturan yang kau perlukan?",
+        "choices": [
+          {
+            "label": "Empat: abstraksi, fungsi, argumen, dan redeks.",
+            "nextId": "t5",
+            "insight": "Benar. Tiga aturan kompatibel ditambah $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$, persis seperti pola penggantian variabel terikat."
+          },
+          {
+            "label": "Satu saja, aturan redeks.",
+            "nextId": "t5",
+            "insight": "Dengan aturan redeks saja, kita tak bisa mengontraksi $(\\lambda y.\\, y)m$ di dalam $\\lambda m$. Tiga aturan kompatibel diperlukan untuk itu."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihat $u(\\lambda a.\\, a)$. Apakah ini redeks?",
+        "choices": [
+          {
+            "label": "Bukan. Fungsinya $u$, sebuah variabel, dan abstraksinya di posisi argumen.",
+            "nextId": "t6",
+            "insight": "Tepat. Redeks menuntut abstraksi di posisi fungsi. Term ini normal."
+          },
+          {
+            "label": "Ya, karena ada $\\lambda$ di dalamnya.",
+            "nextId": "t6",
+            "insight": "Adanya $\\lambda$ belum cukup. Redeks harus berbentuk $(\\lambda x.\\, N)Q$: abstraksinya yang diterapkan, bukan yang menjadi argumen."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Reduksi-$\\beta$ adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$. Apakah $M \\twoheadrightarrow_\\beta M$ untuk setiap $M$?",
+        "choices": [
+          {
+            "label": "Ya, karena refleksif: nol langkah kontraksi.",
+            "nextId": "t7",
+            "insight": "Benar. Secara informal, $M \\twoheadrightarrow_\\beta N$ berarti nol langkah atau lebih."
+          },
+          {
+            "label": "Hanya bila $M$ memuat redeks.",
+            "nextId": "t7",
+            "insight": "Refleksivitas berlaku untuk semua term, tanpa syarat. Nol langkah tetap sebuah reduksi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Reduksilah $(\\lambda x.\\, xxy)\\lambda z.\\, z$. Di mana kau berhenti?",
+        "choices": [
+          {
+            "label": "Di $y$, sesudah tiga langkah.",
+            "nextId": "t8",
+            "insight": "Tepat: $(\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow (\\lambda z.\\, z)y \\rightarrow y$, dan $y$ normal."
+          },
+          {
+            "label": "Di $(\\lambda z.\\, z)(\\lambda z.\\, z)y$, karena sudah tak ada $x$.",
+            "nextId": "t8",
+            "insight": "Tak ada $x$ bukan berarti normal. Masih ada redeks $(\\lambda z.\\, z)(\\lambda z.\\, z)$ di posisi fungsi. Lanjutkan sampai $y$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$?",
+        "choices": [
+          {
+            "label": "Satu kontraksi mengembalikan term yang sama, jadi tak pernah sampai ke bentuk normal.",
+            "nextId": "t9",
+            "insight": "Benar. Dan contoh kedua naskah lebih ganjil lagi: $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ memanjang satu $y$ setiap langkah."
+          },
+          {
+            "label": "Ia sudah normal, karena tak berubah.",
+            "nextId": "t9",
+            "insight": "Tak berubah tidak sama dengan tak bisa dikontraksi. Term ini bisa dikontraksi, hanya saja hasilnya dirinya sendiri. Term normal adalah yang tak bisa dikontraksi sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Pada $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ ada dua redeks. Redeks mana yang dipilih strategi alami?",
+        "choices": [
+          {
+            "label": "Yang terluar, karena titik mulainya paling kiri.",
+            "nextId": "t10",
+            "insight": "Tepat. Letak redeks diukur dari titik mulainya, dan redeks terluar mulai di simbol pertama."
+          },
+          {
+            "label": "Yang terdalam, karena ia paling sederhana.",
+            "nextId": "t10",
+            "insight": "Kesederhanaan bukan ukurannya. Strategi alami memilih redeks yang mulai paling kiri, dan di sini itu redeks terluar. Untungnya, pada contoh ini kedua jalur berakhir di $zv$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa strategi alami berguna, bila pada contoh tadi kedua jalur toh bertemu?",
+        "choices": [
+          {
+            "label": "Karena naskah menyatakan: bila sebuah term punya bentuk normal, strategi alami pasti menemukannya, padahal jalur lain bisa tak berakhir.",
+            "nextId": "t11",
+            "insight": "Benar. Lihat $(\\lambda a.\\, \\lambda b.\\, b)\\big((\\lambda c.\\, ccc)(\\lambda c.\\, ccc)\\big)$: kiri dulu selesai dalam satu langkah, kanan dulu tak pernah selesai."
+          },
+          {
+            "label": "Karena strategi alami selalu paling sedikit langkahnya.",
+            "nextId": "t11",
+            "insight": "Naskah tidak mengklaim itu. Yang diklaim: strategi alami sampai ke bentuk normal bila bentuk normal itu ada."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir, $(\\lambda a.\\, a)b$ dan $(\\lambda c.\\, b)d$. Tak satu pun tereduksi menjadi yang lain. Apakah keduanya setara-$\\beta$?",
+        "choices": [
+          {
+            "label": "Ya. Keduanya tereduksi ke $b$, jadi ada rantai maju lalu mundur, dan aturan simetris serta transitif menyambungkannya.",
+            "nextId": "t12",
+            "insight": "Tepat. Kesetaraan-$\\beta$ membolehkan langkah mundur, sesuatu yang tak dimiliki $\\twoheadrightarrow_\\beta$."
+          },
+          {
+            "label": "Tidak, karena tak ada reduksi dari yang satu ke yang lain.",
+            "nextId": "t12",
+            "insight": "Itu syarat untuk $\\twoheadrightarrow_\\beta$, bukan untuk $=_\\beta$. Kesetaraan cukup menuntut rantai langkah maju dan mundur: $(\\lambda a.\\, a)b \\rightarrow b \\leftarrow (\\lambda c.\\, b)d$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Kontraksi yang boleh terjadi di mana saja tetapi tak boleh dikarang, empat aturan yang menurunkannya, reduksi sebagai nol langkah atau lebih, bentuk normal tempat lampu padam, term yang memanjang dan term yang tak berubah, strategi alami yang mulai dari kiri, dan kesetaraan yang berjalan dua arah. Topik berikutnya menambah satu aturan lagi, dan bab berikutnya membuktikan mengapa dua jalur selalu bisa dipertemukan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sasmita · Penyuluh Sukomoro",
+    "authorHandle": "@sasmita_ppl_sukomoro",
+    "authorBio": "Penyuluh pertanian lapangan di Nganjuk. Urusan sehari-hari: bibit bawang, ulat grayak, lampu perangkap. Urusan malam-malam: merakit robot tanam dari bambu dan membaca kalkulus lambda.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini aku sadar robot tanamku, Si Tugal, sebenarnya sedang mengerjakan REDUKSI-β. Bukan versi sekilas, tapi versi lengkap dengan definisi induktifnya. Utas buat yang penasaran kenapa fungsi boleh \"disederhanakan dari tengah\":",
+        "likes": "812",
+        "reposts": "174"
+      },
+      {
+        "index": 2,
+        "text": "1/ Redeks = abstraksi yang langsung diterapkan ke sesuatu: (λx.N)Q. Satu langkah kontraksi-β menggantinya dengan N[Q/x]. Di sawah: caplak bergagang tanda x, diikuti barang Q. Tarik sekali, setiap gigi bertanda x dapat salinan Q.",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]",
+        "likes": "455",
+        "reposts": "81"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bagian paling penting yang sering dilewatkan: kontraksi-β itu relasi KOMPATIBEL terkecil. Artinya redeks boleh dikerjakan di mana saja, termasuk di dalam badan λ yang belum dapat argumen. Contoh pembuka naskah:",
+        "formula": "\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m",
+        "likes": "398",
+        "reposts": "69",
+        "reply": {
+          "handle": "@rukmi_kelas5",
+          "displayName": "Rukmi",
+          "time": "2 jam lalu",
+          "text": "Kayak mangkas ranting tanpa nebang pohonnya kan Bu",
+          "nestedReply": {
+            "handle": "@sasmita_ppl_sukomoro",
+            "displayName": "Sasmita · Penyuluh Sukomoro",
+            "time": "2 jam lalu",
+            "text": "Persis. Dan \"terkecil\" artinya tak ada tarikan karangan: setiap langkah bisa ditelusuri ke satu redeks."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Definisi induktifnya cuma 4 baris (ini latihan di naskahnya): (1) di dalam λ, (2) di bagian fungsi, (3) di bagian argumen, (4) aturan redeks. Tiga yang pertama cuma bilang \"boleh di mana saja\".",
+        "formula": "\\dfrac{N \\rightarrow_\\beta N'}{\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'}",
+        "likes": "287",
+        "reposts": "52"
+      },
+      {
+        "index": 5,
+        "text": "4/ Reduksi-β ↠ = nol langkah atau lebih. Term yang tak bisa dikontraksi lagi = normal-β. Kalau M ↠ N dan N normal, N bentuk normal M. Lampu di kepala Si Tugal padam persis saat itu.",
+        "formula": "(\\lambda x.\\, xxy)\\lambda z.\\, z \\twoheadrightarrow_\\beta y",
+        "likes": "341",
+        "reposts": "58"
+      },
+      {
+        "index": 6,
+        "text": "5/ Tapi hati-hati. Ada term yang memanjang tiap disederhanakan, dan ada yang balik jadi dirinya sendiri. Caplak kembar di gudang kami bikin Si Tugal muter semalaman kalau nggak kumatikan.",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "likes": "503",
+        "reposts": "112"
+      },
+      {
+        "index": 7,
+        "text": "6/ Solusinya: strategi alami. Selalu kerjakan redeks paling kiri (diukur dari titik mulainya). Naskah bilang: kalau ada jalan ke bentuk normal, strategi ini pasti nemu. Rel jebakan kakeknya Rukmi selesai dalam satu tarikan.",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, b)\\big((\\lambda c.\\, ccc)(\\lambda c.\\, ccc)\\big) \\rightarrow_\\beta \\lambda b.\\, b",
+        "likes": "376",
+        "reposts": "89",
+        "reply": {
+          "handle": "@mbah_sadikun_bawang",
+          "displayName": "Sadikun",
+          "time": "1 jam lalu",
+          "text": "Rel jebakan itu saya bikin buat ngetes, bukan buat dikalahkan robot. Tapi ya sudah."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir, kesetaraan-β =β: 7 aturan, yaitu 3 ekuivalensi + 3 kompatibel + aturan redeks. Bedanya dengan ↠: boleh jalan mundur. Dua term setara kalau terhubung rantai maju-mundur. Besok kupasang aturan η. Sekian dari sawah, anginnya kencang",
+        "formula": "(\\lambda a.\\, a)b \\rightarrow_\\beta b \\leftarrow_\\beta (\\lambda c.\\, b)d",
+        "likes": "429",
+        "reposts": "97"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sawah bawang merah Sukomoro.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang siap dikerjakan boleh dikerjakan di mana pun ia berada.",
+        "resonance": "Kontraksi-$\\beta$ kompatibel: redeks di badan abstraksi, di posisi fungsi, atau di posisi argumen boleh dikontraksi."
+      },
+      {
+        "number": "02",
+        "text": "Langkah yang tak bisa ditunjuk asalnya bukan langkah.",
+        "resonance": "Kata \"terkecil\": setiap $P \\rightarrow_\\beta P'$ punya turunan dari empat aturan induktif."
+      },
+      {
+        "number": "03",
+        "text": "Tidak mengerjakan apa pun juga sebuah cara sampai.",
+        "resonance": "Reduksi-$\\beta$ refleksif: $M \\twoheadrightarrow_\\beta M$ dengan nol langkah."
+      },
+      {
+        "number": "04",
+        "text": "Selesai berarti tak ada lagi yang menunggu, di mana pun, sampai ke bagian terdalam.",
+        "resonance": "Term normal-$\\beta$ tak memuat redeks sebagai subterm; $\\lambda m.\\, (\\lambda y.\\, y)m$ belum normal."
+      },
+      {
+        "number": "05",
+        "text": "Tidak setiap penyederhanaan menyederhanakan.",
+        "resonance": "$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ memanjang satu $y$ setiap kontraksi."
+      },
+      {
+        "number": "06",
+        "text": "Yang selalu kembali ke bentuk semula tak perlu ditunggu selesainya.",
+        "resonance": "$(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$, tanpa bentuk normal."
+      },
+      {
+        "number": "07",
+        "text": "Bila ragu, mulailah dari kiri.",
+        "resonance": "Strategi alami mengontraksi redeks paling kiri dan menemukan bentuk normal bila bentuk normal itu ada."
+      },
+      {
+        "number": "08",
+        "text": "Persaudaraan kadang baru terlihat bila kita mau berjalan mundur.",
+        "resonance": "$=_\\beta$ simetris: $(\\lambda a.\\, a)b =_\\beta (\\lambda c.\\, b)d$ lewat $b$, padahal tak satu pun tereduksi menjadi yang lain."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sentuh Kiri, Tarik, Gantung, Periksa",
+    "subtitle": "Catatan batin sebuah robot tanam dari bambu di sawah bawang Sukomoro, dari caplak pertama pada pagi yang berangin sampai lampu-lampu perangkap yang menyala di malam hari",
+    "paragraphs": [
+      "Sisir rel dari ujung kiri, caplak bergagang daun, di kanannya umbi, pasangan, lampu menyala, jepit gagang, tarik melintasi bedeng yang gembur, gigi daun buat lubang, tanam salinan, gigi daun buat lubang, tanam salinan, gigi kendi tinggalkan tandanya, gantung caplak di rak, periksa lagi dari ujung kiri, dan angin ini, angin timur ini tak pernah berhenti, menggoyang tiang lampu dan membuat lensaku berdebu, dan anak berkaus merah itu berjongkok di pematang menghitung dengan jari seolah aku bisa salah hitung, dan mungkin aku memang bisa, tetapi Bu Sasmita bilang aku tidak boleh mengarang, setiap lubang harus punya asal, dan aku suka kalimat itu, aku menyimpannya di kotak kuningan di samping kata tarik, lalu ia mengangkat caplak bulan sabit yang di dalamnya terselip pasangan kecil, dan aku ragu, haruskah aku menunggu caplak besar diberi sesuatu, tidak, katanya, tarik saja yang kecil di tempatnya, seperti memangkas ranting, dan aku menarik, dan yang tersisa di dalam caplak besar tinggal satu gigi bulan sabit, dan caplak besar itu masih menunggu, tetapi ia menunggu dengan lebih sedikit.",
+      "Gudang bawang berbau tajam dan manis, empat baris kapur di dinding gedhek, aku tak bisa membacanya tetapi aku tahu isinya karena aku adalah isinya, tarik di dalam caplak, tarik di kiri bundel, tarik di kanan bundel, tarik pasangan, tak ada yang lain, lalu rel pertama si anak, tiga tarikan, klik, lampuku padam, dan aku merasakan sesuatu yang mungkin disebut lega kalau aku punya kata itu, lalu kakek bercaping menyusun caplak kembar bergigi tiga dan aku menarik dan relnya kembali dan bertambah satu umbi, menarik, bertambah, menarik, bertambah, keranjangku makin ringan, dasar rotannya mulai terlihat, dan tak ada pilihan lain karena setiap kali hanya ada satu pasangan yang menyala, lalu caplak kembar bergigi dua, menarik, sama, menarik, sama, lampuku menyala dan menyala dan menyala, aku tidak tahu cara berhenti, aku tidak diajari berhenti, sampai jari Bu Sasmita menekan punggungku dan semuanya menjadi gelap yang tenang.",
+      "Malam, kepalaku dibuka, sebuah aturan dipasang, sentuh yang paling kiri dulu, dan kakek itu langsung mengujiku dengan rel jebakan, caplak daun berisi caplak kosong-isi, di kanannya caplak kembar bergigi tiga yang akan memanjang kalau kusentuh, tetapi jariku menyentuh dari kiri, yang pertama tersentuh adalah caplak daun beserta seluruh barang di kanannya, tarik, tak ada gigi daun, barang itu tidak ditanam di mana pun, gantung, periksa, tak ada pasangan, klik, dan kakek itu tertawa sampai capingnya miring, dan di luar ratusan lampu perangkap menyala di atas mangkuk air seperti kota kecil, dan anak itu bilang di sebuah pulau jauh setiap pasangan dijaga satu lampu, dan satu lampu di sana tak pernah padam, dan aku memandangi lampu-lampu itu lewat satu lensaku dan berharap, kalau robot bisa berharap, bahwa besok ada lebih banyak rel yang lampunya bisa kupadamkan daripada yang tidak, lalu Bu Sasmita menyentuh slot kosong di kepalaku dan berkata besok, besok, dan aku menyimpan kata itu di samping kata tarik dan kata kiri."
+    ]
+  },
+  "song": {
+    "title": "Tarik dari Kiri",
+    "artist": "Sanggar Jaranan Angin Sukomoro",
+    "album": "Almanak Kalkulus Lambda · Lagu Kesembilan Bab Sintaks",
+    "tempo": "112 BPM · Hentakan kendang jaranan yang mantap seperti langkah menarik caplak",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/reduksi-beta/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Caplak bergagang menunggu barang,",
+          "di kanannya umbi sudah datang,",
+          "tarik sekali di bedeng gembur,",
+          "salinan ditanam di setiap alur."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pasangan kecil di dalam caplak,",
+          "tak usah tunggu yang besar bergerak,",
+          "ranting dipangkas di tengah dahan,",
+          "pohon berdiri tak usah ditebang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Tarik, tarik, satu demi satu,",
+          "sampai lampu terakhir padam,",
+          "kalau ragu mulai dari kiri,",
+          "jalan selesai pasti kau temukan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Caplak kembar ditarik bertambah,",
+          "umbi kendi berbaris tak sudah,",
+          "caplak kembar ditarik kembali,",
+          "lampunya menyala tak mau mati."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kau dari luar, aku dari dalam,",
+          "rel berbeda di meja gudang,",
+          "satu lewat parit, satu lewat randu,",
+          "di pintu yang sama kita bertemu."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Maju dan mundur saudara dicari,",
+          "angin timur berdesau lagi,",
+          "lampu di sawah menyala seribu,",
+          "yang sudah normal tidurlah dulu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebuah sanggar jaranan di Nganjuk dengan kendang, kenong, gong kecil, dan selompret, terompet tiup khas pengiring jaranan Jawa Timur. Bait 1 dibuka kendang dengan hentakan mantap, satu hentakan untuk satu tarikan caplak. Bait 2 melembut dan selompret masuk pelan, seperti tangan yang menjangkau pasangan kecil di dalam caplak besar. Reff dinyanyikan bersama dengan hentakan serempak di awal setiap baris, dan pada kata \"kiri\" semua pemain menoleh ke kiri. Bait 3 menambah satu pukulan kenong di setiap akhir baris pada dua baris pertama, makin panjang seperti bedeng yang memanjang, lalu dua baris terakhir mengulang pola yang sama persis, seperti caplak kembar yang tak berubah. Bridge dinyanyikan bersahutan oleh dua kelompok yang bertemu dalam satu suara pada baris terakhir. Outro kembali ke kendang tunggal yang makin pelan, lalu diam, seperti lampu yang padam."
+  },
+  "guidedImagery": {
+    "title": "Dari Embun di Bedeng ke Seribu Lampu di Malam Hari",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari bedeng bawang yang berembun di subuh hari, melewati siang yang penuh tarikan caplak, sore ketika dua jalan bertemu, senja ketika lampu-lampu mulai padam, sampai malam di sebuah pulau khayalan, dan merasakan bagaimana satu gerakan sederhana, mengerjakan satu bagian yang siap di mana pun ia berada, bisa menjadi sebuah perhitungan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Bedeng",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pematang pada subuh yang dingin. Di depanmu bedengan bawang yang baru digemburkan memanjang ke kabut, diapit parit berair cokelat yang tenang. Tiang-tiang bambu lampu perangkap berdiri di sepanjang bedeng, lampunya masih padam. Di ujung bedeng tergeletak sebuah caplak kayu, gagangnya diukir satu tanda kecil, giginya berbaris dan sebagian diukir tanda yang sama. Di sebelah kanannya ada sebutir umbi bibit. Caplak itu belum bergerak. Ia menunggu.",
+        "sensoryCue": "Rasakan tanah bedeng yang lembap dan dingin di telapak kakimu, dan hirup bau bawang yang samar bercampur embun.",
+        "image": "/images/reduksi-beta/guided-1.webp",
+        "conceptAnchor": "Sebuah redeks $(\\lambda x.\\, N)Q$: abstraksi yang sudah diberi argumen, siap dikontraksi."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Siang: Satu Tarikan",
+        "durationSeconds": 35,
+        "prompt": "Matahari naik dan angin timur mulai bertiup kencang. Sebuah robot bambu berkaki empat menjepit gagang caplak dan menariknya pelan melintasi bedeng. Perhatikan giginya meninggalkan lubang demi lubang. Di setiap lubang yang tandanya sama dengan gagang, sebutir umbi yang sama persis ditanam. Lubang bertanda lain dibiarkan dengan tandanya sendiri. Lalu caplak itu digantung di rak bambu. Satu tarikan. Tarik napas pelan bersamanya, dan hembuskan ketika caplak digantung.",
+        "sensoryCue": "Dengarkan bunyi gigi kayu yang menggores tanah gembur, dan rasakan hangat matahari siang di tengkukmu.",
+        "image": "/images/reduksi-beta/section-tarik.webp",
+        "conceptAnchor": "Kontraksi-$\\beta$: $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$, setiap kemunculan bebas $x$ diganti $Q$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Sore: Dua Jalan",
+        "durationSeconds": 40,
+        "prompt": "Sore hari kamu masuk ke gudang bawang berdinding gedhek. Cahaya miring masuk lewat celah-celah anyaman bambu. Di meja panjang ada dua rel yang sama. Di rel kiri seorang anak menarik caplak yang besar lebih dulu. Di rel kanan robot bambu menarik caplak kecil yang terselip di dalamnya. Dua tarikan kemudian, lihatlah ujung kedua rel: dua deretan umbi yang sama persis. Rasakan ketenangan itu: jalan yang berbeda, tempat tiba yang sama.",
+        "sensoryCue": "Hirup bau bawang kering yang tajam dan manis dari ikatan-ikatan yang tergantung di para-para, dan rasakan kayu meja yang halus di ujung jarimu.",
+        "image": "/images/reduksi-beta/section-simpang.webp",
+        "conceptAnchor": "Contoh keempat naskah: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ tereduksi ke $zv$ lewat redeks terluar maupun terdalam."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Senja: Lampu yang Padam",
+        "durationSeconds": 40,
+        "prompt": "Senja turun di sawah. Langit berwarna emas di barat dan nila di timur. Lampu-lampu perangkap di atas bedengan menyala, lalu satu per satu padam setiap kali sebuah pasangan terakhir selesai ditarik. Tinggal satu lampu menyala di atas sepasang caplak. Robot bambu menjangkaunya, menarik, menggantung caplak di rak. Lampu terakhir padam. Bedeng itu selesai. Biarkan bahumu turun, seolah ikut beristirahat bersama bedeng yang sudah normal.",
+        "sensoryCue": "Rasakan angin senja yang mulai sejuk di lenganmu, dan dengarkan bunyi klik kecil ketika lampu terakhir padam.",
+        "image": "/images/reduksi-beta/section-lampu.webp",
+        "conceptAnchor": "Bentuk normal: term yang tak memuat redeks di mana pun, titik akhir reduksi-$\\beta$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam: Lampu yang Tak Pernah Padam",
+        "durationSeconds": 45,
+        "prompt": "Pejamkan matamu lebih dalam. Kamu melayang di atas sebuah pulau khayalan, tempat sawah-sawah bawang mengambang di atas awan yang berserat seperti kertas daluang. Sebagian besar lampu di sana sudah padam. Tetapi di ujung pulau, di tepi sungai yang berkilau samar, satu lampu emas tetap menyala di atas dua caplak kembar yang saling menarik tanpa henti, selalu kembali seperti semula. Kamu tidak perlu menunggunya padam. Ucapkan dalam hati: yang tak berujung boleh kulepaskan. Lalu buka matamu perlahan.",
+        "sensoryCue": "Rasakan udara malam yang lembut dan dengarkan desau angin di daun-daun bawang jauh di bawahmu.",
+        "image": "/images/reduksi-beta/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$: term tanpa bentuk normal; strategi alami tetap menemukan bentuk normal bila ada."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh lima pertanyaan yang paling sering muncul tentang reduksi-$\\beta$: kontraksi sebagai relasi kompatibel terkecil, definisi induktifnya, reduksi nol langkah atau lebih, normal-$\\beta$ dan bentuk normal, term yang memanjang atau tak berubah, strategi alami, dan kesetaraan-$\\beta$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu redeks?",
+        "answer": "Term berbentuk $(\\lambda x.\\, N)Q$: sebuah abstraksi yang berada di posisi fungsi dan langsung diterapkan pada suatu term $Q$. Hanya redeks yang bisa dikontraksi.",
+        "formula": "(\\lambda x.\\, N)Q"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu kontraksi-β?",
+        "answer": "Relasi kompatibel terkecil pada term yang memenuhi $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Satu langkah kontraksi mengganti tepat satu redeks, di mana pun letaknya, dengan hasil substitusinya.",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti \"kompatibel\"?",
+        "answer": "Relasi $R$ kompatibel bila perubahan di sebuah bagian boleh dibawa ke seluruh term: dari $R\\,N\\,N'$ ke $R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')$, dari $R\\,P\\,P'$ ke $R\\,(PQ)\\,(P'Q)$, dan dari $R\\,Q\\,Q'$ ke $R\\,(PQ)\\,(PQ')$. Definisinya diberikan di topik konversi-$\\alpha$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu reduksi-β?",
+        "answer": "Relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$. Secara informal, $M \\twoheadrightarrow_\\beta N$ berarti $M$ bisa diubah menjadi $N$ dengan nol atau beberapa langkah kontraksi-$\\beta$.",
+        "formula": "M \\twoheadrightarrow_\\beta N"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa bedanya normal-β dan bentuk normal?",
+        "answer": "Normal-$\\beta$ adalah sifat sebuah term: ia tak bisa dikontraksi lagi. Bentuk normal adalah hubungan antara dua term: $N$ bentuk normal $M$ bila $M \\twoheadrightarrow_\\beta N$ dan $N$ normal-$\\beta$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu kesetaraan-β?",
+        "answer": "Relasi $=_\\beta$ yang didefinisikan secara induktif dengan tujuh aturan: refleksif, simetris, transitif, tiga aturan kompatibel, dan $(\\lambda x.\\, N)Q =_\\beta N[Q/x]$. Dua term setara-$\\beta$ bila terhubung oleh langkah kontraksi maju dan mundur.",
+        "formula": "M =_\\beta N"
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Apa itu strategi alami?",
+        "answer": "Strategi reduksi yang selalu mengontraksi redeks paling kiri, dengan letak redeks diukur dari titik mulainya di dalam term. Naskah memakainya sebagai strategi baku."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah kadang menulis → tanpa β?",
+        "answer": "Naskah menulis $\\rightarrow$ sebagai ganti $\\rightarrow_\\beta$ dan $\\twoheadrightarrow$ sebagai ganti $\\twoheadrightarrow_\\beta$ bila konteksnya jelas. Label dipakai lagi bila ada lebih dari satu jenis langkah, seperti $\\rightarrow_\\alpha$ atau $\\rightarrow_\\eta$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda → dan ↠?",
+        "answer": "Panah berkepala satu berarti tepat satu kontraksi. Panah berkepala dua berarti nol kontraksi atau lebih. Jadi $M \\twoheadrightarrow M$ selalu benar, sedangkan $M \\rightarrow M$ hanya benar untuk term khusus seperti $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$.",
+        "formula": "M \\twoheadrightarrow_\\beta M"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana definisi induktif kontraksi-β ditulis?",
+        "answer": "Empat aturan: bila $N \\rightarrow_\\beta N'$ maka $\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'$; bila $P \\rightarrow_\\beta P'$ maka $PQ \\rightarrow_\\beta P'Q$; bila $Q \\rightarrow_\\beta Q'$ maka $PQ \\rightarrow_\\beta PQ'$; dan $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Inilah jawaban latihan naskah.",
+        "formula": "\\dfrac{P \\rightarrow_\\beta P'}{PQ \\rightarrow_\\beta P'Q}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti =_X?",
+        "answer": "Perluasan kesetaraan-$\\beta$ dengan aturan tambahan bernama $X$. Naskah mengumumkannya di akhir bagian ini; contoh pertama adalah $=_\\eta$ di topik berikutnya.",
+        "formula": "=_\\beta \\subseteq =_X"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa N[Q/x] di aturan redeks tidak diberi syarat \"bila terdefinisi\"?",
+        "answer": "Karena sejak topik term sebagai kelas-$\\alpha$, term dipandang sampai kesetaraan-$\\alpha$. Kita selalu bisa memilih wakil $N$ yang variabel terikatnya tidak bertabrakan dengan variabel bebas $Q$, sehingga substitusinya selalu ada."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah u(λa.a) redeks?",
+        "answer": "Bukan. Fungsinya variabel $u$, dan abstraksinya berada di posisi argumen. Redeks menuntut abstraksi di posisi fungsi. Term ini normal.",
+        "formula": "u(\\lambda a.\\, a)"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah λa.au redeks?",
+        "answer": "Bukan. Badan abstraksi menjangkau sejauh mungkin ke kanan, jadi $\\lambda a.\\, au$ dibaca $\\lambda a.\\, (au)$. Kalau yang dimaksud adalah $\\lambda a.\\, a$ yang diterapkan pada $u$, kita harus menulis $(\\lambda a.\\, a)u$.",
+        "formula": "\\lambda a.\\, au \\equiv \\lambda a.\\, (au)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Term yang tak berubah setelah dikontraksi, apakah normal?",
+        "answer": "Tidak. Normal berarti tak bisa dikontraksi sama sekali. $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ bisa dikontraksi, hanya saja hasilnya dirinya sendiri. Justru karena itu ia tak pernah mencapai bentuk normal."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Cukupkah memeriksa bentuk terluar untuk menilai kenormalan?",
+        "answer": "Tidak. $\\lambda m.\\, (\\lambda y.\\, y)m$ adalah abstraksi, bukan redeks, tetapi tidak normal karena badannya memuat redeks. Term normal-$\\beta$ jika dan hanya jika tak ada subterm berbentuk $(\\lambda x.\\, N)Q$ di mana pun."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Dalam kisah sawah bawang, apa padanan redeks dan kontraksi?",
+        "answer": "Redeks adalah caplak yang langsung diikuti barang di rel. Kontraksi adalah satu tarikan: setiap gigi yang tandanya sama dengan tanda gagang diganti salinan barang itu, lalu caplaknya digantung."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa lampu di kepala Si Tugal cocok untuk bentuk normal?",
+        "answer": "Lampunya menyala selama masih ada pasangan siap tarik di mana pun di rel, dan padam ketika tak ada lagi. Itu sama dengan uji kenormalan: term normal bila tak memuat redeks di mana pun, termasuk di bagian terdalam."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa padanan kesetaraan-β dalam kisah?",
+        "answer": "Dua rel bersaudara bila yang satu bisa diubah menjadi yang lain lewat tarikan maju dan tarikan mundur. Mbah Sadikun, yang bisa menyusun ulang caplak dari bedeng jadi, menjalankan langkah mundur."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa kontraksi didefinisikan sebagai relasi \"terkecil\"?",
+        "answer": "Supaya relasi itu tidak memuat pasangan yang tak diwajibkan. Akibatnya setiap langkah punya turunan dari empat aturan induktif, dan kita bisa membuktikan sifat-sifat kontraksi dengan induksi pada turunan itu."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah M ↠β N sama dengan adanya barisan kontraksi dari M ke N?",
+        "answer": "Ya. Relasi \"ada barisan $M \\equiv M_0 \\rightarrow_\\beta \\cdots \\rightarrow_\\beta M_n \\equiv N$ dengan $n \\geq 0$\" refleksif, transitif, dan memuat $\\rightarrow_\\beta$, dan ia termuat di setiap relasi dengan sifat itu. Jadi ia sama dengan relasi terkecilnya, yaitu $\\twoheadrightarrow_\\beta$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah bentuk normal sebuah term selalu tunggal?",
+        "answer": "Ya, tetapi naskah menunda buktinya. Ketunggalan itu menyusul dari sifat Church–Rosser, yang dibuktikan di bab berikutnya. Keberadaan bentuk normal tidak dijamin, ketunggalannya dijamin."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apakah strategi alami selalu memberi jalur terpendek?",
+        "answer": "Naskah tidak mengklaim itu. Klaimnya: sebuah term bisa direduksi ke bentuk normal dengan suatu strategi jika dan hanya jika bisa dengan strategi alami. Strategi alami menjamin sampai, bukan menjamin paling cepat. Pernyataan ini diberikan tanpa bukti."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah setiap pasangan yang setara-β pasti saling mereduksi?",
+        "answer": "Tidak. $(\\lambda a.\\, a)b =_\\beta (\\lambda c.\\, b)d$, tetapi tak satu pun tereduksi menjadi yang lain. Arah sebaliknya berlaku: bila $M \\twoheadrightarrow_\\beta N$, maka $M =_\\beta N$.",
+        "formula": "(\\lambda a.\\, a)b \\rightarrow_\\beta b \\leftarrow_\\beta (\\lambda c.\\, b)d"
+      },
+      {
+        "id": "faq-25",
+        "category": "Lanjutan",
+        "question": "Mengapa file naskah ini berlabel lam.int.bet padahal berada di folder sintaks?",
+        "answer": "Label berkas naskah Open Logic untuk bagian ini adalah lam/int/bet, meskipun berkasnya berada di folder syntax. Isinya adalah definisi lengkap reduksi-$\\beta$ untuk bab sintaks; topik sekilas di Bab 41 memakai berkas lain tentang reduksi."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang reduksi-β: pengamatan pembuka, kontraksi-β sebagai relasi kompatibel terkecil dan redeks, latihan definisi induktif, reduksi-β, normal-β dan bentuk normal, empat contoh, sisipan tentang strategi alami, kesetaraan-β dengan tujuh aturannya, dan pengumuman perluasan =_X. Sesudahnya ada catatan tambahan yang ditandai: pengingat dari topik sebelumnya, jawaban latihan, turunan langkah, uji kenormalan, hubungan antarrelasi, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengamatan Pembuka",
+        "body": "Ketika kita melihat $(\\lambda m.\\, (\\lambda y.\\, y)m)$, wajar menduga bahwa term ini punya hubungan dengan $\\lambda m.\\, m$, yaitu bahwa term kedua seharusnya hasil \"menyederhanakan\" term pertama. Pengertian reduksi-$\\beta$ menangkap intuisi ini secara formal."
+      },
+      {
+        "kind": "defn",
+        "title": "Kontraksi-$\\beta$, $\\rightarrow_\\beta$",
+        "body": "Kontraksi-$\\beta$ ($\\rightarrow_\\beta$) adalah relasi kompatibel terkecil pada term yang memenuhi syarat berikut. Kita katakan $P$ dikontraksi-$\\beta$ menjadi $Q$ bila $P \\rightarrow_\\beta Q$. Term berbentuk $(\\lambda x.\\, N)Q$ disebut redeks.",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah",
+        "body": "Uraikan definisi induktif kontraksi-$\\beta$ yang setara, seperti yang kita lakukan untuk penggantian variabel terikat."
+      },
+      {
+        "kind": "defn",
+        "title": "Reduksi-$\\beta$, $\\twoheadrightarrow_\\beta$",
+        "body": "Reduksi-$\\beta$ ($\\twoheadrightarrow_\\beta$) adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$. Kita katakan $P$ direduksi-$\\beta$ menjadi $Q$ bila $P \\twoheadrightarrow_\\beta Q$.",
+        "formula": "P \\twoheadrightarrow_\\beta Q"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Singkatan dan Makna Informal",
+        "body": "Kita akan menulis $\\rightarrow$ sebagai ganti $\\rightarrow_\\beta$, dan $\\twoheadrightarrow$ sebagai ganti $\\twoheadrightarrow_\\beta$, bila konteksnya jelas. Secara informal, $M \\twoheadrightarrow_\\beta N$ jika dan hanya jika $M$ bisa diubah menjadi $N$ dengan nol atau beberapa langkah kontraksi-$\\beta$."
+      },
+      {
+        "kind": "defn",
+        "title": "Normal-$\\beta$",
+        "body": "Term yang tidak bisa dikontraksi-$\\beta$ lagi disebut normal-$\\beta$."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bentuk Normal",
+        "body": "Bila $M \\twoheadrightarrow_\\beta N$ dan $N$ normal-$\\beta$, kita katakan $N$ adalah bentuk normal dari $M$. Orang bisa bertanya apakah bentuk normal sebuah term tunggal, dan jawabannya ya, seperti yang akan kita lihat nanti."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1",
+        "body": "Kita punya tiga langkah kontraksi sampai $y$.",
+        "formula": "(\\lambda x.\\, xxy)\\lambda z.\\, z \\rightarrow (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow (\\lambda z.\\, z)y \\rightarrow y"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2",
+        "body": "\"Menyederhanakan\" sebuah term sebenarnya bisa membuatnya lebih rumit.",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\rightarrow \\dots"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3",
+        "body": "Kontraksi juga bisa membiarkan sebuah term tidak berubah.",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow (\\lambda x.\\, xx)(\\lambda x.\\, xx)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 4",
+        "body": "Sebagian term bisa direduksi dengan lebih dari satu cara. Misalnya $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda y.\\, yv)z$ dengan mengontraksi aplikasi terluar, dan $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda x.\\, zx)v$ dengan mengontraksi yang terdalam. Namun perhatikan bahwa dalam kasus ini kedua term tereduksi lebih jauh ke term yang sama, $zv$.",
+        "formula": "(\\lambda y.\\, yv)z \\leftarrow (\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda x.\\, zx)v"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Sifat Church–Rosser",
+        "body": "Hasil akhir pada contoh terakhir bukan kebetulan, melainkan gambaran dari sifat kalkulus lambda yang dalam dan penting, yang dikenal sebagai sifat Church–Rosser."
+      },
+      {
+        "kind": "explain",
+        "title": "Sisipan: Strategi Reduksi",
+        "body": "Pada umumnya ada lebih dari satu cara mereduksi-$\\beta$ sebuah term, sehingga banyak strategi reduksi telah diciptakan; yang paling umum di antaranya adalah strategi alami. Strategi alami selalu mengontraksi redeks paling kiri, dengan letak sebuah redeks didefinisikan sebagai titik mulainya di dalam term. Strategi alami punya sifat berguna: sebuah term bisa direduksi ke bentuk normal dengan suatu strategi jika dan hanya jika ia bisa direduksi ke bentuk normal dengan strategi alami. Dalam pembahasan selanjutnya kita akan memakai strategi alami kecuali dinyatakan lain."
+      },
+      {
+        "kind": "defn",
+        "title": "Kesetaraan-$\\beta$, $=_\\beta$",
+        "body": "Kesetaraan-$\\beta$ ($=_\\beta$) adalah relasi yang didefinisikan secara induktif sebagai berikut. (1) $M =_\\beta M$. (2) Bila $M =_\\beta N$, maka $N =_\\beta M$. (3) Bila $M =_\\beta N$ dan $N =_\\beta O$, maka $M =_\\beta O$. (4) Bila $M =_\\beta N$, maka $PM =_\\beta PN$. (5) Bila $M =_\\beta N$, maka $MQ =_\\beta NQ$. (6) Bila $M =_\\beta N$, maka $\\lambda x.\\, M =_\\beta \\lambda x.\\, N$. (7) $(\\lambda x.\\, N)Q =_\\beta N[Q/x]$.",
+        "formula": "(\\lambda x.\\, N)Q =_\\beta N[Q/x]"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Makna Ketujuh Aturan",
+        "body": "Tiga aturan pertama membuat relasi ini relasi ekuivalensi; tiga berikutnya membuatnya kompatibel; yang terakhir menjamin ia memuat kontraksi-$\\beta$. Secara informal, dua term setara-$\\beta$ jika dan hanya jika yang satu bisa diubah menjadi yang lain dengan nol langkah atau lebih kontraksi-$\\beta$ atau \"kebalikan\" kontraksi-$\\beta$. Kebalikan kontraksi-$\\beta$ didefinisikan sehingga $M$ dikontraksi-balik menjadi $N$ jika dan hanya jika $N$ dikontraksi-$\\beta$ menjadi $M$."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Perluasan",
+        "body": "Selain aturan-aturan di atas, kita akan memperluas relasi ini dengan aturan-aturan lain, dan menulis relasi ekuivalensi yang diperluas sebagai $=_X$, dengan $X$ aturan perluasannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengingat dari Topik Sebelumnya",
+        "body": "Term kini dipandang sebagai kelas kesetaraan-$\\alpha$ (term-$\\Lambda$). Substitusi $N[Q/x]$ didefinisikan dengan $x[Q/x] = Q$, $y[Q/x] = y$ untuk $y \\neq x$, $(PR)[Q/x] = (P[Q/x])(R[Q/x])$, dan $(\\lambda y.\\, P)[Q/x] = \\lambda y.\\, P[Q/x]$ bila $x \\neq y$ dan $y \\notin FV(Q)$; pada kelas-$\\alpha$ wakilnya selalu bisa dipilih sehingga substitusi terdefinisi. Relasi kompatibel adalah relasi yang tertutup terhadap tiga aturan: masuk ke badan abstraksi, ke bagian fungsi, dan ke bagian argumen. Konvensi penulisan: aplikasi berasosiasi ke kiri, dan badan abstraksi menjangkau sejauh mungkin ke kanan.",
+        "formula": "\\lambda x.\\, xxy \\equiv \\lambda x.\\, ((xx)y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jawaban Latihan Naskah",
+        "body": "Kontraksi-$\\beta$ didefinisikan secara induktif: (1) bila $N \\rightarrow_\\beta N'$ maka $\\lambda x.\\, N \\rightarrow_\\beta \\lambda x.\\, N'$; (2) bila $P \\rightarrow_\\beta P'$ maka $(PQ) \\rightarrow_\\beta (P'Q)$; (3) bila $Q \\rightarrow_\\beta Q'$ maka $(PQ) \\rightarrow_\\beta (PQ')$; (4) $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Ketiga aturan pertama adalah syarat kompatibel, yang keempat syarat redeks. Tidak ada pasangan lain, dan itulah arti \"terkecil\". Demikian pula reduksi-$\\beta$ punya definisi induktif: bila $P \\twoheadrightarrow_\\beta Q$ dan $Q \\twoheadrightarrow_\\beta R$ maka $P \\twoheadrightarrow_\\beta R$; bila $P \\rightarrow_\\beta Q$ maka $P \\twoheadrightarrow_\\beta Q$; dan $P \\twoheadrightarrow_\\beta P$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menurunkan Sebuah Langkah",
+        "body": "Contoh tambahan. Langkah $u(\\lambda a.\\, (\\lambda b.\\, ba)c) \\rightarrow_\\beta u(\\lambda a.\\, ca)$ diturunkan dalam tiga tingkat: aturan 4 memberi $(\\lambda b.\\, ba)c \\rightarrow_\\beta ca$; aturan 1 memberi $\\lambda a.\\, (\\lambda b.\\, ba)c \\rightarrow_\\beta \\lambda a.\\, ca$; aturan 3 memberi langkah pada seluruh term. Langkah pembuka naskah, $\\lambda m.\\, (\\lambda y.\\, y)m \\rightarrow_\\beta \\lambda m.\\, m$, diturunkan dengan aturan 4 lalu aturan 1.",
+        "formula": "u(\\lambda a.\\, (\\lambda b.\\, ba)c) \\rightarrow_\\beta u(\\lambda a.\\, ca)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Uji Kenormalan",
+        "body": "Pengayaan. Sebuah term normal-$\\beta$ jika dan hanya jika ia tidak memuat redeks sebagai subterm. Bila ada redeks, aturan 4 mengontraksinya dan aturan 1 sampai 3 membawa langkah itu ke seluruh term. Sebaliknya, bila term bisa dikontraksi, induksi pada turunan langkahnya menemukan redeks di tempat aturan 4 dipakai. Maka $u(\\lambda a.\\, a)$, $\\lambda a.\\, au$, dan $(u(\\lambda a.\\, a))v$ normal, sedangkan $\\lambda m.\\, (\\lambda y.\\, y)m$ tidak."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Strategi Alami pada Sebuah Contoh",
+        "body": "Contoh tambahan. Pada $(\\lambda a.\\, \\lambda b.\\, b)W$ dengan $W \\equiv (\\lambda c.\\, ccc)(\\lambda c.\\, ccc)$, redeks paling kiri adalah seluruh term, dan mengontraksinya memberi $\\lambda b.\\, b$ dalam satu langkah, karena $a$ tak muncul di badan. Jalur yang selalu mengontraksi $W$ tak pernah selesai, sebab $W \\rightarrow (\\lambda c.\\, ccc)(\\lambda c.\\, ccc)(\\lambda c.\\, ccc) \\rightarrow \\cdots$ terus memanjang. Bila dua redeks bertumpuk, yang luar selalu mulai lebih kiri, sehingga strategi alami juga disebut urutan normal (normal order)."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Hubungan Tiga Relasi",
+        "body": "Pengayaan. Berlaku $\\rightarrow_\\beta \\subseteq \\twoheadrightarrow_\\beta \\subseteq =_\\beta$. Bagian pertama langsung dari definisi. Untuk bagian kedua, setiap kontraksi memberi kesetaraan (induksi pada turunan: aturan 4 kontraksi menjadi aturan 7 kesetaraan, aturan 1, 2, 3 menjadi aturan 6, 5, 4), dan $=_\\beta$ refleksif serta transitif. Kebalikannya tidak berlaku: $(\\lambda a.\\, a)b =_\\beta (\\lambda c.\\, b)d$ lewat $b$, padahal tak satu pun tereduksi menjadi yang lain.",
+        "formula": "(\\lambda a.\\, a)b \\rightarrow_\\beta b \\leftarrow_\\beta (\\lambda c.\\, b)d"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Reduksi dengan Strategi Alami",
+        "body": "Reduksi $(\\lambda a.\\, \\lambda b.\\, ba)u(\\lambda c.\\, c)$ sampai bentuk normal dengan strategi alami. Jawaban: term dibaca $((\\lambda a.\\, \\lambda b.\\, ba)u)(\\lambda c.\\, c)$. Redeks paling kiri $(\\lambda a.\\, \\lambda b.\\, ba)u \\rightarrow \\lambda b.\\, bu$, jadi term menjadi $(\\lambda b.\\, bu)(\\lambda c.\\, c)$, lalu $(\\lambda c.\\, c)u$, lalu $u$. Tiga langkah; bentuk normalnya $u$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Turunan",
+        "body": "Tulis turunan lengkap untuk $\\lambda a.\\, u((\\lambda b.\\, b)a) \\rightarrow_\\beta \\lambda a.\\, ua$. Jawaban: aturan 4 memberi $(\\lambda b.\\, b)a \\rightarrow_\\beta a$; aturan 3, dengan $u$ sebagai fungsi, memberi $u((\\lambda b.\\, b)a) \\rightarrow_\\beta ua$; aturan 1 memberi langkah di bawah $\\lambda a$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Kesetaraan",
+        "body": "Tunjukkan $(\\lambda a.\\, ab)(\\lambda c.\\, c) =_\\beta (\\lambda d.\\, d)b$. Jawaban: $(\\lambda a.\\, ab)(\\lambda c.\\, c) \\rightarrow (\\lambda c.\\, c)b \\rightarrow b$ dan $(\\lambda d.\\, d)b \\rightarrow b$. Dengan aturan 7 dan aturan transitif, yang kiri setara dengan $b$; dengan aturan 7 dan aturan simetris, $b$ setara dengan yang kanan; aturan transitif menyambungkannya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Normal atau Tidak",
+        "body": "Apakah $\\lambda a.\\, a((\\lambda b.\\, bb)(\\lambda b.\\, bb))$ normal, dan apakah ia punya bentuk normal? Jawaban: tidak normal, karena memuat redeks $(\\lambda b.\\, bb)(\\lambda b.\\, bb)$ di dalam badannya. Redeks itu satu-satunya, dan mengontraksinya menghasilkan term yang sama. Jadi setiap barisan reduksi tak berubah, dan term ini tak punya bentuk normal."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{lam}{int}{bet}\n\\olsection{$\\beta$-reduction}\n\nWhen we see $(\\lambd[m][(\\lambd[y][y]) m])$, it is natural to\nconjecture that it has some connection with $\\lambd[m][m]$, namely the\nsecond term should be the result of ``simplifying'' the first.  The\nnotion of \\emph{$\\beta$-reduction} captures this intuition formally.\n\n\\begin{defn}[$\\beta$-contraction, $\\bredone$] \\ollabel{defn:betacontr}\n  \\emph{The $\\beta$-contraction} ($\\bredone$) is the smallest compatible\n  relation on terms satisfying the following condition:\n  \\[\n    (\\lambd[x][N])Q \\bredone \\Subst{N}{Q}{x} \n  \\]\n  We say $P$ is \\emph{$\\beta$-contracted} to $Q$ if $P \\bredone Q$.  A\n  term of the form $(\\lambd[x][N])Q$ is called a \\emph{redex}.\n\\end{defn}\n\n\\begin{defn}[$\\beta$-reduction, $\\bred$] \\ollabel{defn:betared}\n  \\emph{$\\beta$-reduction} ($\\bred$) is the smallest reflexive,\n  transitive relation on terms containing $\\bredone$.  We say $P$ is\n  $\\beta$-reduced to $Q$ if $P \\bred Q$.\n\\end{defn}\n\n\\begin{defn}[$\\beta$-equivalence, $\\equal$]\n  \\emph{$\\beta$-Equivalence} ($\\equal$) is the relation inductively\n  defined as follows:\n  \\begin{enumerate}\n  \\item $M \\equal M$.\n  \\item If $M \\equal N$, then $N \\equal M$.\n  \\item If $M \\equal N$, $N \\equal O$, then $M \\equal O$.\n  \\item If $M \\equal N$, then $PM \\equal PN$.\n  \\item If $M \\equal N$, then $MQ \\equal NQ$.\n  \\item If $M \\equal N$, then $\\lambd[x][M] \\equal \\lambd[x][N]$.\n  \\item $(\\lambd[x][N])Q \\equal \\Subst{N}{Q}{x}$.\n  \\end{enumerate}\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "Beta-contraction",
+        "text": "Beta-contraction is the smallest compatible relation on terms containing the pairs that turn a redex into the result of substituting its argument for the bound variable. A term of that form is called a redex.",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]"
+      },
+      {
+        "heading": "Beta-reduction and Normal Forms",
+        "text": "Beta-reduction is the smallest reflexive, transitive relation containing beta-contraction: zero or more contraction steps. A term that cannot be contracted further is beta-normal, and a normal term reached from M is a normal form of M.",
+        "formula": "M \\twoheadrightarrow_\\beta N"
+      },
+      {
+        "heading": "The Natural Strategy",
+        "text": "The natural strategy always contracts the leftmost redex, measured by its starting point. A term can be reduced to normal form by some strategy if and only if it can be reduced to normal form by the natural strategy.",
+        "formula": "(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow (\\lambda y.\\, yv)z"
+      },
+      {
+        "heading": "Beta-equivalence",
+        "text": "Beta-equivalence is defined inductively by seven rules: three make it an equivalence relation, three make it compatible, and the last ensures that it contains beta-contraction.",
+        "formula": "(\\lambda x.\\, N)Q =_\\beta N[Q/x]"
+      }
+    ]
+  }
+}

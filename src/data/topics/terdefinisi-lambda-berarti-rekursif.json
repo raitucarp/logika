@@ -1,0 +1,1634 @@
+{
+  "sectionId": "lam-rep-ldr",
+  "slug": "terdefinisi-lambda-berarti-rekursif",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Disambungkan lewat Bilangan",
+  "originalTitle": "lambda definable Functions are Recursive",
+  "texPath": "content/lambda-calculus/lambda-definability/lambda-definable-recursive.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/lambda-definable-recursive.tex",
+  "concepts": [
+    {
+      "id": "ldr-define",
+      "kind": "Definisi",
+      "label": "Term yang Mendefinisikan Fungsi secara Lambda",
+      "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+      "summary": "Dari bagian pengantar bab ini: term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilai itu terdefinisi, dan tak punya bentuk normal ketika nilai itu tak terdefinisi. Fungsi yang punya term seperti itu disebut terdefinisi-$\\lambda$.",
+      "connectionNote": "Syarat Mbak Kholifah untuk Si Dering: bila sambungan punya jawaban, sebutkan jawaban yang benar; bila tidak, jangan pernah pura-pura tersambung."
+    },
+    {
+      "id": "ldr-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x), \\qquad \\overline{0} \\equiv \\lambda f x.\\, x, \\qquad \\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))",
+      "summary": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term yang menerima $f$ dan $x$ lalu menerapkan $f$ sebanyak $n$ kali pada $x$. Setiap numeral sudah dalam bentuk normal, jadi numeral adalah tempat yang wajar untuk sebuah perhitungan berhenti.",
+      "connectionNote": "Dering telepon yang berbunyi tepat $n$ kali lalu diam: yang dihitung hanya banyaknya dering."
+    },
+    {
+      "id": "ldr-unique",
+      "kind": "Penjelasan",
+      "label": "Bentuk Normal Itu Tunggal",
+      "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2,\\; N_1, N_2 \\text{ normal} \\;\\Longrightarrow\\; N_1 =_\\alpha N_2",
+      "summary": "Karena sifat Church–Rosser, sebuah term punya paling banyak satu bentuk normal, sampai penggantian nama variabel terikat. Jadi bila $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{m}$, tak ada numeral lain yang bisa dicapai. Bukti bagian ini memakai fakta itu diam-diam.",
+      "connectionNote": "Satu sambungan, satu suara di ujung sana: siapa pun operatornya, yang mengangkat gagang tetap orang yang sama."
+    },
+    {
+      "id": "ldr-partial-recursive",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif Parsial",
+      "formula": "\\text{nol},\\ \\text{penerus},\\ \\text{proyeksi};\\ \\text{komposisi},\\ \\text{rekursi primitif},\\ \\mu",
+      "summary": "Dari tahap komputabilitas: fungsi rekursif parsial adalah fungsi yang diperoleh dari fungsi dasar (nol, penerus, proyeksi) dengan komposisi, rekursi primitif, dan minimisasi tak terbatas $\\mu$. Minimisasi tidak disyaratkan teratur, jadi hasilnya boleh tak terdefinisi di sebagian masukan.",
+      "connectionNote": "Semua yang boleh dikerjakan Si Dering: memutar piringan angka, menyusun, mengulang sekian kali, dan mencari angka pertama yang cocok."
+    },
+    {
+      "id": "ldr-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: Terdefinisi Lambda Berarti Rekursif Parsial",
+      "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ rekursif parsial}",
+      "summary": "Naskah: bila sebuah fungsi parsial $f$ terdefinisi-$\\lambda$, maka $f$ rekursif parsial. Bersama arah sebaliknya dari bagian sebelumnya, setiap fungsi rekursif parsial terdefinisi-$\\lambda$, kedua kelas fungsi itu sama persis. Naskah hanya memberi sketsa bukti.",
+      "connectionNote": "Apa pun yang bisa dijawab Sungai Reduksi Beta, bisa dijawab pula oleh mesin yang hanya mengenal bilangan."
+    },
+    {
+      "id": "ldr-plan",
+      "kind": "Penjelasan",
+      "label": "Rencana Bukti dalam Empat Langkah",
+      "formula": "f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}\\big(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner)\\big)",
+      "summary": "Naskah: (1) beri setiap term lambda bilangan Gödel; (2) definisikan fungsi rekursif parsial $\\mathrm{normalize}$ yang membawa bilangan Gödel sebuah term ke bilangan Gödel bentuk normalnya; (3) definisikan $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$ yang menerjemahkan bilangan ke bilangan Gödel numeral dan sebaliknya; (4) rangkai ketiganya menjadi $f$.",
+      "connectionNote": "Terjemahkan ke angka, sambungkan lewat angka, terjemahkan kembali: tiga gerak Mbah Tumini di papan sentral dahulu."
+    },
+    {
+      "id": "ldr-sequence-code",
+      "kind": "Definisi",
+      "label": "Kode Barisan dengan Pangkat Prima",
+      "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdots p_k^{a_k+1}",
+      "summary": "Dari tahap komputabilitas: barisan bilangan dikemas menjadi satu bilangan, dengan $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, dan seterusnya. Setiap pangkat ditambah satu supaya unsur nol tetap terbaca. Faktorisasi prima yang tunggal menjamin kode bisa dibuka kembali, dan fungsi pembuka seperti unsur ke-$i$ dan panjang barisan rekursif primitif.",
+      "connectionNote": "Tiga batang kuningan di meja konter: banyaknya cakram di batang ke-$i$ adalah pangkat prima ke-$i$."
+    },
+    {
+      "id": "ldr-term-code",
+      "kind": "Definisi",
+      "label": "Bilangan Gödel Term Lambda (Pengayaan)",
+      "formula": "\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle, \\qquad \\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle, \\qquad \\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle",
+      "summary": "Naskah hanya berkata bahwa term diberi bilangan Gödel lewat kode barisan pangkat prima. Salah satu cara yang lazim: variabel ditulis $x_0, x_1, x_2, \\dots$, lalu kode menyimpan jenis term (0 variabel, 1 aplikasi, 2 abstraksi) di unsur pertama dan bagian-bagiannya di unsur berikutnya. Karena setiap term terbaca secara tunggal, setiap term mendapat tepat satu kode. Naskah menulis bilangan Gödel $F$ sebagai $\\#F\\#$; topik ini memakai $\\ulcorner F \\urcorner$ seperti tahap ketaklengkapan.",
+      "connectionNote": "Buku telepon Mbah Tumini: setiap nama punya satu nomor, dan dari nomor itu namanya bisa ditemukan kembali."
+    },
+    {
+      "id": "ldr-code-example",
+      "kind": "Contoh",
+      "label": "Contoh: Menomori $\\lambda x_0.\\, x_0$",
+      "formula": "\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = \\langle 2, 0, \\langle 0, 0 \\rangle \\rangle = \\langle 2, 0, 6 \\rangle = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000",
+      "summary": "Pengayaan: $\\ulcorner x_0 \\urcorner = \\langle 0, 0 \\rangle = 2^1 \\cdot 3^1 = 6$, sehingga fungsi identitas bernomor $2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000$. Sebaliknya, memfaktorkan $1.875.000$ memberi pangkat $3, 1, 7$, yaitu barisan $\\langle 2, 0, 6 \\rangle$: abstraksi atas $x_0$ dengan badan bernomor 6, yaitu $x_0$. Term $\\lambda x_1.\\, x_0$ bernomor $\\langle 2, 1, 6 \\rangle = 5.625.000$.",
+      "connectionNote": "Zahro menghitung di kalkulator konter ibunya, lalu membalik hitungannya dengan membagi dua, tiga, dan lima berulang-ulang."
+    },
+    {
+      "id": "ldr-normalize",
+      "kind": "Definisi",
+      "label": "Fungsi $\\mathrm{normalize}$",
+      "formula": "\\mathrm{normalize}(\\ulcorner M \\urcorner) \\simeq \\begin{cases} \\ulcorner N \\urcorner & \\text{jika } M \\twoheadrightarrow N \\text{ dan } N \\text{ normal} \\\\ \\text{tak terdefinisi} & \\text{jika } M \\text{ tak punya bentuk normal} \\end{cases}",
+      "summary": "Naskah: $\\mathrm{normalize}(t)$ adalah fungsi rekursif parsial yang bekerja pada bilangan Gödel $t$ sebuah term lambda, mengembalikan bilangan Gödel bentuk normalnya bila ada, dan tak terdefinisi bila tidak ada. Naskah tidak menuliskan definisinya; topik ini memberi satu cara sebagai pengayaan.",
+      "connectionNote": "Lemari pemilih kuningan di perut Si Dering: berdetak selangkah demi selangkah sampai sambungan tersambung, atau berdetak terus tanpa akhir."
+    },
+    {
+      "id": "ldr-step",
+      "kind": "Definisi",
+      "label": "Langkah Paling Kiri $\\mathrm{Step}$ (Pengayaan)",
+      "formula": "\\mathrm{Step}(\\ulcorner M \\urcorner) = \\ulcorner M' \\urcorner, \\quad M \\to M' \\text{ dengan mengerjakan redeks paling kiri dan paling luar}",
+      "summary": "Pengayaan, bukan isi naskah: $\\mathrm{Step}(t)$ membawa kode sebuah term ke kode term yang diperoleh dengan mengerjakan satu redeks, yaitu redeks yang paling kiri dan paling luar; bila tak ada redeks, $\\mathrm{Step}(t) = t$. Karena substitusi pada kode dan pencarian redeks bisa dikerjakan dengan rekursi atas struktur kode, $\\mathrm{Step}$ rekursif primitif, begitu pula $\\mathrm{IsNormal}(t)$, yang benar tepat bila term bernomor $t$ tak punya redeks.",
+      "connectionNote": "Aturan kerja Mbah Tumini di papan sentral: layani dulu lampu yang paling kiri, baru yang lain."
+    },
+    {
+      "id": "ldr-iter",
+      "kind": "Definisi",
+      "label": "Mengulang Langkah dan Mencari Akhirnya (Pengayaan)",
+      "formula": "\\mathrm{Iter}(t, 0) = t, \\quad \\mathrm{Iter}(t, k+1) = \\mathrm{Step}(\\mathrm{Iter}(t, k)), \\quad \\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)",
+      "summary": "Pengayaan: $\\mathrm{Iter}(t, k)$ adalah kode term sesudah $k$ langkah paling kiri, didefinisikan dengan rekursi primitif. Lalu $\\mathrm{normalize}$ mencari $k$ terkecil yang membuat hasilnya normal, dengan minimisasi tak terbatas. Bila tak ada $k$ seperti itu, pencariannya tak pernah berhenti dan $\\mathrm{normalize}(t)$ tak terdefinisi, tepat seperti yang diminta naskah.",
+      "connectionNote": "Setiap detak pemilih adalah satu langkah; Si Dering berhenti pada detak pertama yang membuat lampu sambungan menyala tenang."
+    },
+    {
+      "id": "ldr-normalization",
+      "kind": "Penjelasan",
+      "label": "Mengapa Langkah Paling Kiri Cukup",
+      "formula": "M \\text{ punya bentuk normal} \\;\\Longrightarrow\\; \\text{reduksi paling kiri dari } M \\text{ berhenti di bentuk normal itu}",
+      "summary": "Pengayaan: cara di atas sah karena teorema normalisasi (Curry dan Feys, 1958): bila sebuah term punya bentuk normal, mengerjakan terus redeks paling kiri dan paling luar pasti sampai ke sana. Tanpa teorema itu pun ada jalan lain, yaitu mencari barisan reduksi mana saja yang berakhir di term normal, seperti bukti di bab pengantar; sifat Church–Rosser menjamin hasilnya sama.",
+      "connectionNote": "Mbah Tumini tidak pernah membuat penelepon menunggu selamanya bila memang ada yang bisa menjawab, asal ia setia pada aturan lampu paling kiri."
+    },
+    {
+      "id": "ldr-tochurch",
+      "kind": "Definisi",
+      "label": "Fungsi $\\mathrm{toChurch}$",
+      "formula": "B(0) = \\ulcorner x_1 \\urcorner, \\quad B(n+1) = \\langle 1, \\ulcorner x_0 \\urcorner, B(n) \\rangle, \\quad \\mathrm{toChurch}(n) = \\langle 2, 0, \\langle 2, 1, B(n) \\rangle \\rangle = \\ulcorner \\overline{n} \\urcorner",
+      "summary": "Naskah: $\\mathrm{toChurch}$ membawa bilangan asli $n$ ke bilangan Gödel numeral Church $\\overline{n}$. Dengan penomoran pengayaan dan $f, x$ ditulis $x_0, x_1$, badan numeral dibangun dengan rekursi primitif: badan $\\overline{0}$ adalah $x_1$, dan badan $\\overline{n+1}$ adalah $x_0$ yang diterapkan pada badan $\\overline{n}$. Jadi $\\mathrm{toChurch}$ bahkan rekursif primitif.",
+      "connectionNote": "Halaman buku telepon yang dibaca dari nama ke nomor: dari banyaknya dering ke nomor sambungan."
+    },
+    {
+      "id": "ldr-fromchurch",
+      "kind": "Definisi",
+      "label": "Fungsi $\\mathrm{fromChurch}$",
+      "formula": "\\mathrm{fromChurch}(\\ulcorner \\overline{n} \\urcorner) = n, \\qquad \\mathrm{fromChurch}(t) \\simeq \\mu n\\; \\big(\\mathrm{toChurch}(n) = t\\big)",
+      "summary": "Naskah: $\\mathrm{fromChurch}$ membawa bilangan Gödel numeral $\\overline{n}$ kembali ke $n$. Satu cara (pengayaan) memakai minimisasi: cari $n$ terkecil yang numeralnya bernomor $t$. Bila $t$ bukan nomor numeral, pencariannya tak berhenti; itu tidak mengganggu, karena $\\mathrm{fromChurch}$ hanya akan diberi nomor numeral. Versi rekursif primitif juga ada: hitung banyaknya $x_0$ di badan.",
+      "connectionNote": "Halaman buku telepon yang dibaca dari nomor ke nama: Mbah Tumini membalik halaman mulai dari yang pertama sampai nomornya ketemu."
+    },
+    {
+      "id": "ldr-alpha",
+      "kind": "Penjelasan",
+      "label": "Nama Variabel Terikat",
+      "formula": "\\lambda x_0.\\, x_0 =_\\alpha \\lambda x_1.\\, x_1, \\qquad 1.875.000 \\neq 1.373.291.015.625.000",
+      "summary": "Pengayaan: dua term yang sama sampai penggantian nama variabel terikat bisa punya kode berbeda. Bentuk normal yang ditemukan $\\mathrm{normalize}$ mungkin numeral dengan nama variabel lain. Maka $\\mathrm{normalize}$ perlu memberi nama baku pada variabel terikat, atau $\\mathrm{fromChurch}$ membandingkan sampai konversi-$\\alpha$ (pemeriksaan yang juga rekursif primitif). Dengan indeks De Bruijn masalah ini lenyap. Naskah tidak membahasnya.",
+      "connectionNote": "Si Dering sempat tidak mengenali jawaban tiga karena nama-nama di dalamnya ditulis lain, padahal susunannya sama persis."
+    },
+    {
+      "id": "ldr-app",
+      "kind": "Definisi",
+      "label": "Menempelkan Numeral ke $\\ulcorner F \\urcorner$",
+      "formula": "\\mathrm{App}(a, b) = \\langle 1, a, b \\rangle, \\qquad \\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner = \\mathrm{App}(\\cdots \\mathrm{App}(\\ulcorner F \\urcorner, \\mathrm{toChurch}(n_1)) \\cdots, \\mathrm{toChurch}(n_k))",
+      "summary": "Naskah: kode numeral-numeral masukan ditempelkan pada $\\ulcorner F \\urcorner$ untuk memperoleh kode $F\\, \\overline{n_1} \\cdots \\overline{n_k}$. Dengan penomoran pengayaan, menempel berarti membentuk aplikasi, dan karena aplikasi berkelompok ke kiri, yang pertama ditempel adalah $\\overline{n_1}$. Fungsi $\\mathrm{App}$ rekursif primitif, dan $\\ulcorner F \\urcorner$ hanyalah sebuah bilangan tetap.",
+      "connectionNote": "Mencolokkan tali-tali masukan ke papan, satu per satu dari kiri."
+    },
+    {
+      "id": "ldr-assemble",
+      "kind": "Proposisi",
+      "label": "Merangkai $f$ dari Bagian-Bagiannya",
+      "formula": "f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}\\Big(\\mathrm{normalize}\\big(\\mathrm{App}(\\cdots \\mathrm{App}(\\ulcorner F \\urcorner, \\mathrm{toChurch}(n_1)) \\cdots, \\mathrm{toChurch}(n_k))\\big)\\Big)",
+      "summary": "Inti bukti: ruas kanan adalah komposisi fungsi-fungsi rekursif parsial, jadi rekursif parsial. Bila $f(n_1, \\dots, n_k)$ terdefinisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ punya bentuk normal, yaitu numeral $\\overline{f(n_1, \\dots, n_k)}$, dan $\\mathrm{fromChurch}$ mengembalikan nilainya. Bila tak terdefinisi, term itu tak punya bentuk normal, $\\mathrm{normalize}$ tak terdefinisi, dan ruas kanan pun tak terdefinisi.",
+      "connectionNote": "Tiga gerak Si Dering dalam satu kalimat: terjemahkan, sambungkan, terjemahkan kembali."
+    },
+    {
+      "id": "ldr-example-succ",
+      "kind": "Contoh",
+      "label": "Contoh: Penerus dari Dua",
+      "formula": "\\mathrm{Succ}\\, \\overline{2} \\to \\lambda f x.\\, f(\\overline{2}\\, f\\, x) \\to \\lambda f x.\\, f((\\lambda y.\\, f(f\\, y))\\, x) \\to \\lambda f x.\\, f(f(f\\, x)) \\equiv \\overline{3}",
+      "summary": "Pengayaan: dengan $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a\\, f\\, x)$ dari bagian fungsi aritmetika, langkah paling kiri membawa $\\mathrm{Succ}\\, \\overline{2}$ ke $\\overline{3}$ dalam tiga langkah. Maka $\\mu k$ di dalam $\\mathrm{normalize}$ berhenti di $k = 3$, dan $\\mathrm{fromChurch}$ memberi $3$.",
+      "connectionNote": "Tiga detak pemilih, lalu tiga dering yang jelas di gagang."
+    },
+    {
+      "id": "ldr-example-partial",
+      "kind": "Contoh",
+      "label": "Contoh: Fungsi yang Hanya Terdefinisi di Nol",
+      "formula": "G \\equiv \\lambda a.\\, a\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0}, \\qquad \\Delta_3 \\equiv \\lambda x.\\, x x x",
+      "summary": "Pengayaan: $G\\, \\overline{0} \\twoheadrightarrow \\overline{0}$, sedangkan untuk $n \\geq 1$, $G\\, \\overline{n}$ tereduksi ke $\\Delta_3 \\Delta_3$, yang tak punya bentuk normal: $\\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\Delta_3 \\to \\cdots$. Jadi $G$ mendefinisikan-$\\lambda$ fungsi $g$ dengan $g(0) = 0$ dan $g(n)$ tak terdefinisi untuk $n \\geq 1$, yaitu $g(n) \\simeq \\mu y\\; (n + y = 0)$. Untuk $n \\geq 1$, $\\mathrm{normalize}$ berdetak tanpa akhir.",
+      "connectionNote": "Pita kertas di mulut Si Dering yang makin panjang setiap detak, menjuntai sampai lantai museum."
+    },
+    {
+      "id": "ldr-why-partial",
+      "kind": "Penjelasan",
+      "label": "Mengapa $\\mathrm{normalize}$ Tak Bisa Dibuat Total",
+      "formula": "\\{\\, t \\mid t = \\ulcorner M \\urcorner \\text{ dan } M \\text{ punya bentuk normal} \\,\\} \\text{ tidak terputuskan}",
+      "summary": "Pengayaan: Church (1936) membuktikan bahwa tidak ada prosedur yang selalu memutuskan apakah sebuah term punya bentuk normal. Seandainya pencarian di dalam $\\mathrm{normalize}$ bisa dibatasi oleh fungsi total yang terhitung, masalah itu akan terputuskan. Jadi minimisasi tak terbatas di sini tidak bisa dihindari, dan fungsi yang dihasilkan memang parsial.",
+      "connectionNote": "Mbah Tumini tidak pernah bisa tahu sebelumnya apakah rumah di ujung kabel itu kosong selamanya atau pemiliknya hanya sedang ke pasar."
+    },
+    {
+      "id": "ldr-equivalence",
+      "kind": "Penjelasan",
+      "label": "Dua Kelas yang Sama",
+      "formula": "f \\text{ rekursif parsial} \\iff f \\text{ terdefinisi-}\\lambda",
+      "summary": "Bagian sebelumnya mencatat tanpa bukti bahwa setiap fungsi rekursif parsial terdefinisi-$\\lambda$; bagian ini memberi arah sebaliknya. Bersama-sama, keduanya menyatakan bahwa kalkulus lambda dan fungsi rekursif parsial menghitung fungsi yang sama persis. Kesetaraan ini pertama kali dibuktikan Kleene (1936) dan menjadi salah satu alasan kuat bagi tesis Church–Turing.",
+      "connectionNote": "Dua bahasa, satu percakapan: yang bisa dikatakan di satu sisi kabel selalu bisa dikatakan di sisi lain."
+    },
+    {
+      "id": "ldr-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Menomori, Menormalkan, Membaca Kembali",
+      "formula": "\\ulcorner \\lambda x_1.\\, x_0 \\urcorner = \\; ?, \\qquad \\mathrm{toChurch}(1) = \\; ?, \\qquad G\\, \\overline{0} \\twoheadrightarrow \\; ?",
+      "summary": "Hitung kode $\\lambda x_1.\\, x_0$; tuliskan $\\mathrm{toChurch}(1)$ sebagai barisan bersarang; jalankan $G\\, \\overline{0}$ dengan langkah paling kiri; jelaskan mengapa $\\mathrm{fromChurch}$ boleh tak terdefinisi pada bilangan yang bukan kode numeral; dan jelaskan mengapa tanpa $\\mu$ bukti ini tak bisa berjalan.",
+      "connectionNote": "Lima soal yang ditulis Mbak Kholifah di balik lembar buku telepon bekas."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Arah Sebaliknya",
+    "headline": "Disambungkan lewat Bilangan",
+    "subheadline": "Bila sebuah term lambda F mendefinisikan fungsi f, maka f rekursif parsial. Caranya: beri setiap term sebuah bilangan Gödel, tulis fungsi rekursif parsial normalize yang mencari bilangan bentuk normal, lalu terjemahkan bilangan ke numeral dan kembali dengan toChurch dan fromChurch, sehingga f(n₁, …, n_k) ≃ fromChurch(normalize(⌜F n̄₁ … n̄_k⌝)). Di Museum Telekomunikasi di Taman Mini, Jakarta Timur, seorang bekas operator sentral telepon, cucunya, dan seorang mahasiswi ilmu komputer mengajari Si Dering, robot yang hanya mengenal bilangan, menjawab semua yang bisa dijawab kalkulus lambda. Sekarang kamu bisa menomori term lambda, menjelaskan bagaimana reduksi ditiru oleh hitungan pada nomor, dan menunjukkan mengapa setiap fungsi terdefinisi lambda rekursif parsial.",
+    "heroImage": "/images/terdefinisi-lambda-berarti-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Arah kedua dari satu kesetaraan",
+        "detail": "Bagian sebelumnya: setiap fungsi rekursif parsial terdefinisi-$\\lambda$. Bagian ini: setiap fungsi terdefinisi-$\\lambda$ rekursif parsial. Bersama-sama, kalkulus lambda dan fungsi rekursif parsial menghitung fungsi yang sama persis."
+      },
+      {
+        "title": "Term menjadi bilangan",
+        "detail": "Setiap term diberi bilangan Gödel lewat kode barisan pangkat prima, misalnya $\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = \\langle 2, 0, 6 \\rangle = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000$. Kode bisa dibuka kembali karena faktorisasi prima tunggal."
+      },
+      {
+        "title": "Reduksi menjadi hitungan",
+        "detail": "Fungsi $\\mathrm{normalize}$ membawa $\\ulcorner M \\urcorner$ ke $\\ulcorner N \\urcorner$ bila $N$ bentuk normal $M$, dan tak terdefinisi bila $M$ tak punya bentuk normal. Satu cara: ulangi langkah paling kiri, lalu cari dengan $\\mu$ langkah pertama yang sampai di term normal."
+      },
+      {
+        "title": "Penerjemah dua arah",
+        "detail": "$\\mathrm{toChurch}(n) = \\ulcorner \\overline{n} \\urcorner$ dan $\\mathrm{fromChurch}(\\ulcorner \\overline{n} \\urcorner) = n$. Keduanya bisa dibuat rekursif parsial, bahkan rekursif primitif."
+      },
+      {
+        "title": "Satu persamaan untuk f",
+        "detail": "$f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))$, dan kode di dalamnya diperoleh dengan menempelkan $\\mathrm{toChurch}(n_i)$ pada $\\ulcorner F \\urcorner$. Komposisi fungsi rekursif parsial itu rekursif parsial."
+      },
+      {
+        "title": "Tak terdefinisi tetap tak terdefinisi",
+        "detail": "Bila $f(n_1, \\dots, n_k)$ tak terdefinisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal, sehingga pencarian di dalam $\\mathrm{normalize}$ tak pernah berhenti. Pencarian ini tak bisa dibatasi, karena memiliki bentuk normal adalah sifat yang tak terputuskan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Nomor Berapa, Pak?",
+      "body": "Sebelum telepon bisa diputar sendiri, setiap panggilan melewati seorang operator. Di kantor telepon kecil di kota-kota kecamatan, operator duduk di depan papan sentral yang penuh lubang colok dan lampu kecil. Begitu sebuah lampu menyala, ia memasang gagang di telinga, mencolokkan tali, dan bertanya dengan suara yang sudah hafal di luar kepala: \"Nomor berapa, Pak?\"\nPenelepon sering tidak tahu nomor. Ia hanya tahu nama: rumah Pak Lurah, toko kain di dekat pasar, puskesmas. Operator yang baik menerjemahkan nama itu menjadi nomor, menyambungkan dua kabel yang hanya mengerti nomor, lalu menunggu suara di ujung sana. Kadang sambungan cepat diangkat. Kadang telepon berdering terus di rumah yang kosong, dan operator tidak pernah tahu apakah sebentar lagi ada yang pulang.\nDi Museum Telekomunikasi di Taman Mini, papan sentral semacam itu masih dipajang, lengkap dengan tali-tali colok berkepala kuningan. Topik ini tentang penerjemahan yang sama, tetapi untuk seluruh kalkulus lambda: setiap term diberi nomor, setiap reduksi ditiru oleh hitungan pada nomor, dan jawabannya diterjemahkan kembali. Hasilnya sebuah teorema: apa pun yang bisa dihitung oleh term lambda, bisa dihitung oleh fungsi rekursif parsial."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Papan Sentral",
+        "title": "Pagi di Museum Telekomunikasi",
+        "analogy": "Libur semester baru mulai. Zahro, murid kelas delapan yang tinggal di gang sempit di Pinang Ranti, menggandeng neneknya, Mbah Tumini, masuk ke Museum Telekomunikasi di Taman Mini. Di tengah ruangan berdiri papan sentral telepon manual dari kayu jati dengan lampu-lampu kecil dan tali colok berkepala kuningan. Mbah Tumini berhenti lama di depannya. Lima puluh tahun lalu ia duduk di depan papan seperti itu di kantor telepon kecamatan di kampung halamannya di Grobogan. Di dekat papan, seorang pemandu sukarela berkerudung biru tua, Mbak Kholifah, mahasiswi ilmu komputer, sedang berjongkok di samping robot setinggi pinggang dari bambu, rotan, dan kuningan. Dadanya papan colok kecil, wajahnya piringan putar tanpa angka. \"Namanya Si Dering,\" kata Mbak Kholifah. \"Dia hanya mengerti bilangan. Skripsi saya: membuktikan bahwa dia bisa menjawab apa pun yang bisa dijawab kalkulus lambda.\"",
+        "explanation": "Bab ini membahas keterdefinisian lambda: bagaimana bilangan, benar-salah, pasangan, dan rekursi ditulis sebagai term lambda. Bagian-bagian sebelumnya bergerak ke satu arah: fungsi aritmetika, fungsi rekursif primitif, lalu fungsi rekursif parsial ternyata terdefinisi-$\\lambda$.\nBagian ini bergerak ke arah sebaliknya. Naskah menulisnya dalam satu kalimat: bukan hanya semua fungsi rekursif parsial terdefinisi-$\\lambda$, kebalikannya juga benar, semua fungsi terdefinisi-$\\lambda$ rekursif parsial.\nKita akan membaca teorema itu, lalu mengikuti sketsa buktinya langkah demi langkah: memberi nomor pada term, menulis fungsi yang menormalkan term lewat nomornya, menerjemahkan bilangan ke numeral dan kembali, lalu merangkai semuanya. Bagian yang dibiarkan naskah tanpa rincian akan diisi sebagai pengayaan dan selalu ditandai.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ rekursif parsial}",
+        "formulaCaption": "Arah kedua dari kesetaraan kalkulus lambda dan fungsi rekursif parsial.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/hero.webp",
+        "imageCaption": "Siang di Museum Telekomunikasi, Taman Mini: seorang nenek berkacamata emas tipis dan berkebaya batik cokelat berdiri di depan papan sentral telepon manual dari kayu jati, cucunya yang berkerudung hijau daun dan berjaket denim nila memegang buku catatan, seorang pemandu berkerudung biru tua dan berkacamata bulat hitam berjongkok di samping robot operator dari bambu dan rotan yang dadanya papan colok kuningan."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Dua Syarat untuk Sebuah Sambungan",
+        "analogy": "Mbak Kholifah menulis dua syarat di papan tulis kecil di samping Si Dering. \"Kalau sambungan punya jawaban, Si Dering harus menyebut jawaban yang benar. Kalau tidak punya jawaban, dia tidak boleh pura-pura tersambung.\" Mbah Tumini mengangguk. \"Dulu juga begitu. Operator yang bilang 'sudah tersambung' padahal tidak, besoknya dimarahi kepala kantor.\"",
+        "explanation": "Dari bagian pengantar bab ini: term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_0, \\dots, n_{k-1}$:\njika $f(n_0, \\dots, n_{k-1})$ terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$;\njika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal.\nLambang $\\twoheadrightarrow$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih, dan $\\to$ berarti satu langkah. Fungsi $f$ terdefinisi-$\\lambda$ bila ada term seperti itu. Di bagian ini syarat kedua sama pentingnya dengan syarat pertama, karena fungsi rekursif parsial juga boleh tak terdefinisi.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat untuk nilai yang terdefinisi; bila tak terdefinisi, term itu tak punya bentuk normal."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Dering yang Dihitung",
+        "analogy": "\"Bagaimana robot yang hanya mengerti bilangan bisa tahu jawabannya tiga?\" tanya Zahro. Mbak Kholifah memutar engkol kecil di sisi Si Dering. Telepon di dadanya berdering: satu, dua, tiga, lalu diam. \"Di kalkulus lambda, tiga bukan angka. Tiga adalah kebiasaan: lakukan sesuatu tiga kali. Dering yang berbunyi tiga kali lalu berhenti.\"",
+        "explanation": "Numeral Church untuk $n$ adalah $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$, term yang menerima $f$ dan $x$ lalu menerapkan $f$ sebanyak $n$ kali pada $x$. Misalnya $\\overline{0} \\equiv \\lambda f x.\\, x$ dan $\\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))$.\nSetiap numeral sudah dalam bentuk normal: tak ada redeks di dalamnya. Karena sifat Church–Rosser, sebuah term punya paling banyak satu bentuk normal (sampai penggantian nama variabel terikat). Jadi bila $F\\, \\overline{n} \\twoheadrightarrow \\overline{m}$, term $F\\, \\overline{n}$ tak mungkin tereduksi ke numeral lain. Inilah yang membuat keluaran sebuah term lambda bermakna: jawabannya tunggal.",
+        "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x), \\qquad \\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))",
+        "formulaCaption": "Numeral Church: terapkan f sebanyak n kali. Setiap numeral sudah dalam bentuk normal."
+      },
+      {
+        "id": "sec-recall-recursive",
+        "badge": "Pengingat · Rekursif Parsial",
+        "title": "Apa Saja yang Boleh Dikerjakan Si Dering",
+        "analogy": "Mbak Kholifah membuka pintu kecil di punggung Si Dering. Di dalamnya ada deretan roda pemilih kuningan. \"Si Dering hanya boleh melakukan enam hal,\" katanya. \"Menulis nol, menambah satu, memungut salah satu masukan, menyusun pekerjaan-pekerjaan kecil, mengulang sekian kali, dan mencari bilangan pertama yang cocok.\" Zahro menghitung dengan jari. \"Yang terakhir itu yang berbahaya, ya, Mbak?\" Mbak Kholifah mengangguk. \"Karena pencarian bisa tak pernah selesai.\"",
+        "explanation": "Dari tahap komputabilitas: fungsi rekursif parsial diperoleh dari fungsi dasar (nol, penerus, dan proyeksi) dengan tiga cara membangun: komposisi, rekursi primitif, dan minimisasi tak terbatas. Minimisasi $\\mu y\\; g(\\vec x, y)$ mencari $y$ terkecil dengan $g(\\vec x, y) = 0$, dan tak terdefinisi bila tak ada.\nTanda $\\simeq$ dibaca sama secara parsial: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Fungsi yang dibangun tanpa minimisasi disebut rekursif primitif; semuanya total. Yang membuat fungsi rekursif parsial bisa tak terdefinisi hanyalah $\\mu$. Untuk bagian ini, satu sifat paling penting: komposisi fungsi-fungsi rekursif parsial tetap rekursif parsial.",
+        "formula": "h(\\vec x) \\simeq \\mu y\\; g(\\vec x, y)",
+        "formulaCaption": "Minimisasi: y terkecil dengan g(x, y) = 0; satu-satunya sumber ketakterdefinisian."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Naskah",
+        "title": "Kebalikannya Juga Benar",
+        "analogy": "Zahro membaca ulang kalimat di layar laptop Mbak Kholifah. \"Jadi minggu lalu Mbak membuktikan bahwa semua yang bisa dihitung Si Dering bisa ditulis sebagai term lambda. Sekarang Mbak mau membuktikan sebaliknya?\" Mbak Kholifah mengangguk. \"Minggu lalu: bilangan bisa meniru sungai. Hari ini: sungai tidak bisa melakukan apa pun yang tak bisa ditiru bilangan.\"",
+        "explanation": "Naskah membuka bagian ini dengan menyatakan bahwa bukan hanya semua fungsi rekursif parsial terdefinisi-$\\lambda$; kebalikannya juga benar.\nTeorema. Bila sebuah fungsi parsial $f$ terdefinisi-$\\lambda$, maka $f$ rekursif parsial.\nNaskah menegaskan bahwa buktinya hanya disketsa. Kerangkanya sederhana: karena $f$ terdefinisi-$\\lambda$, ada term $F$ yang mendefinisikannya. Kita ingin menulis $f$ sebagai gabungan fungsi-fungsi rekursif parsial, dengan memakai $F$ hanya sebagai sebuah bilangan tetap.",
+        "formula": "\\exists F\\; \\big(F \\text{ mendefinisikan-}\\lambda\\ f\\big) \\;\\Longrightarrow\\; f \\text{ rekursif parsial}",
+        "formulaCaption": "Bila ada term F untuk f, maka f bisa ditulis sebagai fungsi rekursif parsial."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Rencana · Empat Langkah",
+        "title": "Terjemahkan, Sambungkan, Terjemahkan Kembali",
+        "analogy": "Mbah Tumini menjelaskan cara kerja papan sentral kepada cucunya. \"Orang bilang: sambungkan saya ke rumah Pak Lurah. Aku cari nomornya di buku. Aku sambungkan nomor ke nomor. Kalau diangkat, suaranya kuberikan kembali ke penelepon.\" Mbak Kholifah memotret papan tulis itu. \"Mbah baru saja menulis kerangka bukti saya.\"",
+        "explanation": "Sketsa bukti naskah terdiri atas empat langkah.\nPertama, aritmetisasi: beri setiap term lambda sebuah bilangan Gödel secara sistematis, dengan kode barisan pangkat prima yang biasa.\nKedua, definisikan fungsi rekursif parsial $\\mathrm{normalize}(t)$ yang bekerja pada bilangan Gödel $t$ sebuah term dan mengembalikan bilangan Gödel bentuk normalnya bila ada, atau tak terdefinisi bila tidak ada.\nKetiga, definisikan dua fungsi rekursif parsial $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$ yang membawa bilangan asli ke bilangan Gödel numeral Church yang bersesuaian, dan sebaliknya.\nKeempat, rangkai semuanya sehingga $f$ tertulis sebagai fungsi rekursif parsial.",
+        "formula": "n \\;\\xrightarrow{\\ \\mathrm{toChurch}\\ }\\; \\ulcorner \\overline{n} \\urcorner \\;\\leadsto\\; \\ulcorner F\\, \\overline{n} \\urcorner \\;\\xrightarrow{\\ \\mathrm{normalize}\\ }\\; \\ulcorner \\overline{m} \\urcorner \\;\\xrightarrow{\\ \\mathrm{fromChurch}\\ }\\; m",
+        "formulaCaption": "Jalan sebuah masukan: ke kode numeral, tempel pada kode F, normalkan, baca kembali."
+      },
+      {
+        "id": "sec-sequence-code",
+        "badge": "Pengingat · Kode Barisan",
+        "title": "Banyak Bilangan dalam Satu Bilangan",
+        "analogy": "Di meja konter pulsa ibunya, Bu Kasiati, Zahro menjajarkan tiga batang kuningan bekas antena. Di batang pertama ia memasang tiga cakram, di batang kedua satu, di batang ketiga tujuh. \"Batang pertama untuk dua, kedua untuk tiga, ketiga untuk lima,\" katanya, mengulang penjelasan Mbak Kholifah. \"Banyaknya cakram adalah pangkatnya.\" Bu Kasiati, yang sedang mengganti layar ponsel pelanggan, mengintip. \"Itu bukan mainan, kan?\"",
+        "explanation": "Dari tahap komputabilitas: barisan bilangan $a_0, a_1, \\dots, a_k$ dikemas menjadi satu bilangan\n$\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}$,\ndengan $p_i$ bilangan prima ke-$i$: $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, dan seterusnya. Pangkatnya ditambah satu supaya unsur bernilai nol tetap meninggalkan jejak.\nTeorema dasar aritmetika menjamin faktorisasi prima tunggal, jadi kode bisa dibuka kembali. Fungsi yang membuka kode, seperti unsur ke-$i$ yang ditulis $(s)_i$ dan panjang barisan, rekursif primitif. Inilah yang dimaksud naskah dengan kode barisan pangkat prima yang biasa.",
+        "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdots p_k^{a_k+1}",
+        "formulaCaption": "Kode barisan: pangkat prima ke-i menyimpan unsur ke-i ditambah satu."
+      },
+      {
+        "id": "sec-term-code",
+        "badge": "Langkah 1 · Pengayaan",
+        "title": "Setiap Term Punya Nomor",
+        "analogy": "Mbah Tumini membuka buku telepon lamanya yang bersampul merah pudar. \"Di kantor dulu, setiap rumah yang berlangganan punya satu nomor. Tidak ada dua rumah dengan nomor yang sama.\" Mbak Kholifah menunjuk tiga baris di papan tulis. \"Term lambda hanya ada tiga jenis: variabel, aplikasi, abstraksi. Setiap jenis dapat nomor jenisnya sendiri, lalu nomor bagian-bagiannya.\"",
+        "explanation": "Naskah tidak merinci penomorannya. Salah satu cara yang lazim, sebagai pengayaan: tulis variabel sebagai $x_0, x_1, x_2, \\dots$, lalu definisikan dengan rekursi atas susunan term:\nvariabel $x_i$ bernomor $\\langle 0, i \\rangle$;\naplikasi $(M N)$ bernomor $\\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle$;\nabstraksi $\\lambda x_i.\\, M$ bernomor $\\langle 2, i, \\ulcorner M \\urcorner \\rangle$.\nUnsur pertama mencatat jenis term, unsur berikutnya mencatat bagian-bagiannya. Karena setiap term terbaca secara tunggal (keterbacaan tunggal dari bab sintaks), definisi ini memberi setiap term tepat satu nomor. Cara lain menomori term sebagai barisan lambang, seperti formula di tahap ketaklengkapan; keduanya sama baiknya untuk bukti ini. Naskah menulis bilangan Gödel $F$ sebagai $\\#F\\#$; di sini ditulis $\\ulcorner F \\urcorner$.",
+        "formula": "\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle, \\qquad \\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle, \\qquad \\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle",
+        "formulaCaption": "Penomoran term (pengayaan): jenis dulu, lalu bagian-bagiannya."
+      },
+      {
+        "id": "sec-code-example",
+        "badge": "Contoh · Pengayaan",
+        "title": "Satu Juta Delapan Ratus Tujuh Puluh Lima Ribu",
+        "analogy": "Zahro meminjam kalkulator konter. Dua pangkat tiga kali tiga kali lima pangkat tujuh. Angka di layar: 1.875.000. \"Ini nomor fungsi identitas?\" tanyanya tak percaya. Lalu ia membalik hitungan: membagi dua sampai tak bisa lagi (tiga kali), membagi tiga (sekali), membagi lima (tujuh kali). Tiga batang kuningan di mejanya berisi tiga, satu, dan tujuh cakram. \"Tiga berarti jenis dua, abstraksi,\" bisiknya. \"Satu berarti variabel nol. Tujuh berarti badannya bernomor enam.\"",
+        "explanation": "Mari menomori fungsi identitas $\\lambda x_0.\\, x_0$ dengan penomoran pengayaan.\nBadannya $x_0$, bernomor $\\langle 0, 0 \\rangle = 2^{0+1} \\cdot 3^{0+1} = 6$.\nMaka $\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = \\langle 2, 0, 6 \\rangle = 2^{3} \\cdot 3^{1} \\cdot 5^{7} = 1.875.000$.\nSebaliknya, dari $1.875.000$ kita memfaktorkan: pangkat 2 adalah 3, pangkat 3 adalah 1, pangkat 5 adalah 7. Dikurangi satu, barisannya $\\langle 2, 0, 6 \\rangle$: abstraksi atas $x_0$ dengan badan bernomor 6, dan $6 = \\langle 0, 0 \\rangle$ adalah $x_0$. Sebagai pembanding, $\\lambda x_1.\\, x_0$ bernomor $\\langle 2, 1, 6 \\rangle = 2^3 \\cdot 3^2 \\cdot 5^7 = 5.625.000$. Nomor cepat sekali membesar: $\\ulcorner (x_0\\, x_1) \\urcorner = \\langle 1, 6, 18 \\rangle = 2^2 \\cdot 3^7 \\cdot 5^{19}$ sudah delapan belas digit. Untuk bukti, besarnya tak penting; yang penting nomornya bisa dihitung dan dibuka kembali.",
+        "formula": "\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = \\langle 2, 0, \\langle 0, 0 \\rangle \\rangle = \\langle 2, 0, 6 \\rangle = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000",
+        "formulaCaption": "Fungsi identitas bernomor 1.875.000 dalam penomoran pengayaan.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/section-nomor.webp",
+        "imageCaption": "Meja konter pulsa di sebuah gang di Pinang Ranti: tiga batang kuningan berdiri berjajar dengan tepat tiga, satu, dan tujuh cakram kuningan, sebuah kalkulator tua, obeng kecil dan layar ponsel yang sedang diganti, dan tangan seorang gadis berjaket denim nila yang memasang cakram terakhir."
+      },
+      {
+        "id": "sec-code-pr",
+        "badge": "Langkah 1 · Pengayaan",
+        "title": "Pekerjaan pada Nomor Itu Rekursif Primitif",
+        "analogy": "\"Tapi Si Dering tidak bisa melihat term,\" kata Zahro. \"Dia hanya lihat 1.875.000.\" Mbak Kholifah mengangguk. \"Karena itu semua pekerjaan pada term harus diterjemahkan menjadi pekerjaan pada nomor. Apakah ini nomor sebuah term? Bagian kirinya nomor berapa? Tempelkan dua nomor menjadi satu aplikasi. Semua itu cukup dengan membagi, mengalikan, dan mengulang sekian kali.\"",
+        "explanation": "Pengayaan: dengan penomoran di atas, banyak pekerjaan sintaksis menjadi fungsi rekursif primitif pada nomor.\n$\\mathrm{IsTerm}(t)$, yang benar tepat bila $t$ nomor sebuah term, diperiksa dengan rekursi atas nilai-nilai sebelumnya: $t$ harus berbentuk $\\langle 0, i \\rangle$, atau $\\langle 1, a, b \\rangle$ dengan $a, b$ nomor term, atau $\\langle 2, i, a \\rangle$ dengan $a$ nomor term; dan $a, b$ selalu lebih kecil daripada $t$.\n$\\mathrm{App}(a, b) = \\langle 1, a, b \\rangle$ menempelkan dua term menjadi aplikasi.\nSubstitusi $M[N/x_i]$, lengkap dengan penggantian nama variabel terikat supaya tak ada yang tertangkap, punya padanan aritmetis yang juga rekursif primitif, serupa dengan $\\mathrm{Subst}$ pada aritmetisasi sintaks di tahap ketaklengkapan. Hal-hal ini panjang untuk ditulis lengkap, tetapi tak ada yang baru: semuanya rekursi atas susunan kode.",
+        "formula": "\\mathrm{App}(a, b) = \\langle 1, a, b \\rangle = 2^2 \\cdot 3^{a+1} \\cdot 5^{b+1}",
+        "formulaCaption": "Menempelkan dua term menjadi aplikasi hanyalah perkalian pangkat prima."
+      },
+      {
+        "id": "sec-normalize-spec",
+        "badge": "Langkah 2 · Naskah",
+        "title": "Pesanan untuk Fungsi normalize",
+        "analogy": "Mbak Kholifah menulis pesanan untuk Si Dering di sebuah kartu. \"Diberi nomor sebuah term: bila term itu punya bentuk normal, kembalikan nomor bentuk normalnya. Bila tidak punya, jangan kembalikan apa-apa.\" Mbah Tumini membaca kartu itu dua kali. \"Jangan kembalikan apa-apa,\" ulangnya. \"Itu yang paling susah. Penelepon selalu minta kepastian.\"",
+        "explanation": "Langkah kedua naskah: definisikan fungsi rekursif parsial $\\mathrm{normalize}(t)$ yang bekerja pada bilangan Gödel $t$ sebuah term lambda, dan yang mengembalikan bilangan Gödel bentuk normal term itu bila ada, atau tak terdefinisi bila tidak ada.\nPerhatikan bahwa yang diminta adalah fungsi parsial. $\\mathrm{normalize}$ tidak diminta memberi tahu bahwa sebuah term tak punya bentuk normal; ia cukup tak pernah memberi jawaban. Sifat ini cocok dengan syarat kedua definisi terdefinisi-$\\lambda$: ketiadaan bentuk normal di sisi lambda menjadi ketakterdefinisian di sisi bilangan.\nNaskah tidak menuliskan $\\mathrm{normalize}$. Beberapa bagian berikut memberi satu cara menuliskannya, sebagai pengayaan.",
+        "formula": "\\mathrm{normalize}(\\ulcorner M \\urcorner) \\simeq \\begin{cases} \\ulcorner N \\urcorner & \\text{jika } M \\twoheadrightarrow N \\text{ dan } N \\text{ normal} \\\\ \\text{tak terdefinisi} & \\text{jika } M \\text{ tak punya bentuk normal} \\end{cases}",
+        "formulaCaption": "Yang diminta naskah dari normalize. Cara menuliskannya menyusul sebagai pengayaan."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Langkah 2 · Pengayaan",
+        "title": "Lampu Paling Kiri Dulu",
+        "analogy": "\"Dulu kalau tiga lampu menyala bersamaan, yang mana yang Mbah layani dulu?\" tanya Mbak Kholifah. Mbah Tumini tidak ragu. \"Yang paling kiri. Itu aturan kepala kantor. Kalau operator memilih sesukanya, ada penelepon yang tidak dilayani sampai sore.\" Mbak Kholifah tersenyum lebar. \"Term lambda juga bisa punya banyak redeks sekaligus. Si Dering akan memakai aturan Mbah.\"",
+        "explanation": "Pengayaan, bukan isi naskah. Sebuah term bisa memuat beberapa redeks, yaitu bagian berbentuk $(\\lambda x.\\, P)\\, Q$. Strategi paling kiri (disebut juga reduksi urutan normal) selalu mengerjakan redeks yang paling kiri dan paling luar: redeks yang tanda $\\lambda$-nya muncul paling awal bila term ditulis dari kiri ke kanan.\nDefinisikan $\\mathrm{Step}(t)$: bila $t$ nomor term $M$ dan $M \\to M'$ dengan mengerjakan redeks paling kiri dan paling luar, maka $\\mathrm{Step}(t) = \\ulcorner M' \\urcorner$; bila $M$ tak punya redeks, $\\mathrm{Step}(t) = t$. Definisikan pula $\\mathrm{IsNormal}(t)$, benar tepat bila term bernomor $t$ tak punya redeks.\nMencari redeks paling kiri dan menggantinya lewat substitusi adalah rekursi atas susunan kode, jadi $\\mathrm{Step}$ dan $\\mathrm{IsNormal}$ rekursif primitif.",
+        "formula": "(\\lambda x.\\, P)\\, Q \\to P[Q/x], \\qquad \\mathrm{Step}(\\ulcorner M \\urcorner) = \\ulcorner M' \\urcorner \\text{ (redeks paling kiri dan paling luar)}",
+        "formulaCaption": "Satu langkah paling kiri, dikerjakan pada nomor."
+      },
+      {
+        "id": "sec-iter",
+        "badge": "Langkah 2 · Pengayaan",
+        "title": "Detak demi Detak",
+        "analogy": "Mbak Kholifah membuka jendela kaca di perut Si Dering. Di balik kaca, deretan roda pemilih kuningan berputar satu gigi setiap kali robot itu berdetak. \"Setiap detak adalah satu langkah,\" katanya. \"Si Dering tidak tahu berapa detak yang dibutuhkan. Dia hanya tahu cara berdetak sekali lagi, dan cara memeriksa apakah sambungan sudah tenang.\" Lampu di dada robot itu berkedip, lalu menyala tenang setelah detak ketiga.",
+        "explanation": "Pengayaan. Dengan $\\mathrm{Step}$, definisikan dengan rekursi primitif:\n$\\mathrm{Iter}(t, 0) = t$ dan $\\mathrm{Iter}(t, k+1) = \\mathrm{Step}(\\mathrm{Iter}(t, k))$.\nJadi $\\mathrm{Iter}(t, k)$ adalah nomor term sesudah $k$ langkah paling kiri. Fungsi ini total: untuk setiap $k$, hasilnya ada, walaupun mungkin belum normal.\nPertanyaan berapa langkah yang cukup tidak bisa dijawab di muka. Maka kita mencari: langkah ke berapa yang pertama kali menghasilkan term normal? Pertanyaan semacam ini adalah pekerjaan minimisasi.",
+        "formula": "\\mathrm{Iter}(t, 0) = t, \\qquad \\mathrm{Iter}(t, k+1) = \\mathrm{Step}(\\mathrm{Iter}(t, k))",
+        "formulaCaption": "Nomor term sesudah k langkah paling kiri, dengan rekursi primitif.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/section-pemilih.webp",
+        "imageCaption": "Sore di museum: jendela kaca di perut robot operator terbuka, memperlihatkan tepat lima deret roda pemilih kuningan yang berputar selangkah demi selangkah, satu lampu kecil paling kiri menyala emas di papan colok dadanya, dan tangan seorang pemandu berkerudung biru tua yang menunjuk roda terdepan."
+      },
+      {
+        "id": "sec-mu",
+        "badge": "Langkah 2 · Pengayaan",
+        "title": "Mencari Detak Pertama yang Tenang",
+        "analogy": "Zahro menulis di buku catatannya: detak nol, belum tenang; detak satu, belum; detak dua, belum; detak tiga, tenang. \"Jadi Si Dering menjawab dengan keadaan sesudah detak tiga.\" Mbak Kholifah mengangguk. \"Dan kalau tidak pernah tenang?\" Zahro menggigit ujung pulpennya. \"Dia berdetak terus.\"",
+        "explanation": "Pengayaan. Sekarang $\\mathrm{normalize}$ bisa ditulis:\n$\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)$.\nDi sini $\\mu k\\; R(k)$ berarti $k$ terkecil yang memenuhi relasi rekursif primitif $R$ (relasi dianggap sebagai fungsi karakteristiknya). Bila term bernomor $t$ mencapai term normal setelah $k$ langkah paling kiri, pencarian berhenti pada $k$ terkecil itu dan $\\mathrm{normalize}(t)$ adalah nomor term normal tersebut. Bila tidak pernah, pencarian tak berhenti dan $\\mathrm{normalize}(t)$ tak terdefinisi.\nKarena $\\mathrm{Iter}$ dan $\\mathrm{IsNormal}$ rekursif primitif, dan satu-satunya bahan lain adalah komposisi dan $\\mu$, fungsi $\\mathrm{normalize}$ rekursif parsial.",
+        "formula": "\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)",
+        "formulaCaption": "Ulangi langkah paling kiri, berhenti pada langkah pertama yang menghasilkan term normal."
+      },
+      {
+        "id": "sec-normalization",
+        "badge": "Langkah 2 · Pengayaan",
+        "title": "Mengapa Aturan Lampu Paling Kiri Tidak Menyesatkan",
+        "analogy": "Bu Kasiati, yang ikut menjemput ke museum sore itu, mengajukan pertanyaan yang tajam. \"Kalau Si Dering selalu ambil yang paling kiri, bagaimana kalau jalan paling kiri itu yang berputar-putar, padahal jalan lain sampai?\" Mbak Kholifah menghela napas lega. \"Itu pertanyaan yang sudah dijawab orang tahun 1958. Untuk kalkulus lambda, jalan paling kiri tidak pernah menyesatkan.\"",
+        "explanation": "Pengayaan. Cara di atas benar karena teorema normalisasi, yang dibuktikan dalam buku Curry dan Feys (1958): bila sebuah term punya bentuk normal, reduksi paling kiri dari term itu pasti berhenti di bentuk normal tersebut. Tanpa teorema ini, $\\mathrm{normalize}$ versi kita bisa berdetak selamanya pada term yang sebenarnya punya bentuk normal.\nKekhawatiran Bu Kasiati masuk akal: $(\\lambda z.\\, \\overline{0})\\, (\\Delta_3 \\Delta_3)$ punya bentuk normal $\\overline{0}$, tetapi bila kita terus mereduksi $\\Delta_3 \\Delta_3$ di dalam argumen, kita tak pernah sampai. Strategi paling kiri justru mengerjakan redeks luar lebih dulu dan membuang argumen itu dalam satu langkah.\nAda jalan lain yang tidak memerlukan teorema normalisasi: cari dengan $\\mu$ nomor sebuah barisan reduksi apa saja yang berawal di term kita dan berakhir di term normal. Ini gagasan bukti di bab pengantar. Sifat Church–Rosser menjamin bahwa barisan mana pun yang ditemukan berakhir di bentuk normal yang sama.",
+        "formula": "(\\lambda z.\\, \\overline{0})\\, (\\Delta_3 \\Delta_3) \\to \\overline{0}, \\qquad \\Delta_3 \\equiv \\lambda x.\\, x x x",
+        "formulaCaption": "Strategi paling kiri membuang argumen yang tak berujung dalam satu langkah."
+      },
+      {
+        "id": "sec-tochurch",
+        "badge": "Langkah 3 · Naskah dan Pengayaan",
+        "title": "Dari Bilangan ke Nomor Numeral",
+        "analogy": "\"Sekarang bagian buku telepon,\" kata Mbak Kholifah. \"Penelepon bilang 'dua'. Si Dering harus mencari nomor term dua.\" Mbah Tumini membalik buku teleponnya. \"Buku ini punya dua arah, Nduk. Dari nama ke nomor di bagian depan, dari nomor ke nama di indeks belakang.\" Zahro tertawa. \"Jadi toChurch itu bagian depan.\"",
+        "explanation": "Langkah ketiga naskah: dua fungsi rekursif parsial $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$ yang membawa bilangan asli ke bilangan Gödel numeral Church yang bersesuaian, dan kembali.\nPengayaan, dengan penomoran kita dan menulis $f$ sebagai $x_0$ serta $x$ sebagai $x_1$: numeral $\\overline{n}$ adalah $\\lambda x_0.\\, \\lambda x_1.\\, B_n$ dengan badan $B_0 \\equiv x_1$ dan $B_{n+1} \\equiv (x_0\\, B_n)$. Maka dengan rekursi primitif\n$B(0) = \\ulcorner x_1 \\urcorner = 18$ dan $B(n+1) = \\langle 1, \\ulcorner x_0 \\urcorner, B(n) \\rangle = \\langle 1, 6, B(n) \\rangle$,\ndan $\\mathrm{toChurch}(n) = \\langle 2, 0, \\langle 2, 1, B(n) \\rangle \\rangle$. Fungsi $\\mathrm{toChurch}$ bahkan rekursif primitif, jadi tentu rekursif parsial.",
+        "formula": "B(0) = \\ulcorner x_1 \\urcorner, \\quad B(n+1) = \\langle 1, \\ulcorner x_0 \\urcorner, B(n) \\rangle, \\quad \\mathrm{toChurch}(n) = \\langle 2, 0, \\langle 2, 1, B(n) \\rangle \\rangle = \\ulcorner \\overline{n} \\urcorner",
+        "formulaCaption": "toChurch membangun nomor numeral dengan rekursi primitif."
+      },
+      {
+        "id": "sec-fromchurch",
+        "badge": "Langkah 3 · Naskah dan Pengayaan",
+        "title": "Dari Nomor Numeral ke Bilangan",
+        "analogy": "Untuk arah sebaliknya, Mbah Tumini punya cara yang membuat Zahro tertawa. \"Kalau indeks belakang hilang, aku baca dari halaman pertama. Nomor ini punya siapa? Bukan. Halaman dua? Bukan. Terus sampai ketemu.\" Mbak Kholifah menulisnya sebagai persamaan. \"Cara Mbah itu minimisasi.\"",
+        "explanation": "Pengayaan: $\\mathrm{fromChurch}$ cukup didefinisikan dengan\n$\\mathrm{fromChurch}(t) \\simeq \\mu n\\; \\big(\\mathrm{toChurch}(n) = t\\big)$.\nBila $t = \\ulcorner \\overline{n} \\urcorner$, pencarian berhenti tepat pada $n$, karena numeral yang berbeda punya nomor yang berbeda. Bila $t$ bukan nomor numeral, pencarian tak berhenti; ini tidak merugikan, karena dalam bukti $\\mathrm{fromChurch}$ hanya diberi nomor numeral.\nVersi rekursif primitif juga ada: periksa apakah $t$ berbentuk $\\langle 2, 0, \\langle 2, 1, s \\rangle \\rangle$, lalu hitung berapa kali badan $s$ membuka lapis $\\langle 1, 6, \\cdot \\rangle$ sebelum tiba di $18$, dan kembalikan $0$ bila bentuknya tak cocok. Versi ini berguna untuk menghitung banyaknya $\\mu$ di bagian lain.",
+        "formula": "\\mathrm{fromChurch}(\\ulcorner \\overline{n} \\urcorner) = n, \\qquad \\mathrm{fromChurch}(t) \\simeq \\mu n\\; \\big(\\mathrm{toChurch}(n) = t\\big)",
+        "formulaCaption": "Membaca kembali: cari bilangan pertama yang nomor numeralnya t."
+      },
+      {
+        "id": "sec-alpha",
+        "badge": "Jebakan · Pengayaan",
+        "title": "Nama Boleh Lain, Susunannya Sama",
+        "analogy": "Percobaan pertama gagal dengan cara yang lucu. Si Dering menormalkan sebuah term dan berhenti dengan lampu tenang, tetapi ketika diminta membaca hasilnya, ia berdetak terus tanpa menjawab. Mbak Kholifah mencetak nomor hasilnya dan memeriksanya lama. \"Ini tiga,\" katanya akhirnya. \"Hanya saja variabel terikatnya bernama lima dan tujuh, bukan nol dan satu. Buku telepon Si Dering hanya kenal tiga yang ditulis dengan nama nol dan satu.\"",
+        "explanation": "Pengayaan; naskah tidak membahasnya. Term yang sama sampai konversi-$\\alpha$ bisa punya nomor berbeda: $\\lambda x_0.\\, x_0$ bernomor $1.875.000$, sedangkan $\\lambda x_1.\\, x_1$ bernomor $\\langle 2, 1, 18 \\rangle = 2^3 \\cdot 3^2 \\cdot 5^{19} = 1.373.291.015.625.000$.\nSifat Church–Rosser hanya menjamin bentuk normal tunggal sampai konversi-$\\alpha$. Jadi $\\mathrm{normalize}$ bisa saja mengembalikan nomor numeral $\\overline{3}$ yang variabel terikatnya bernama $x_5$ dan $x_7$, dan $\\mathrm{fromChurch}$ versi di atas tak akan mengenalinya. Ada tiga perbaikan: $\\mathrm{normalize}$ memberi nama baku kepada variabel terikat sebelum mengembalikan hasil; atau $\\mathrm{fromChurch}$ mencari $n$ dengan $\\mathrm{toChurch}(n)$ sama dengan $t$ sampai konversi-$\\alpha$ (pemeriksaan yang juga rekursif primitif); atau term dinomori dengan indeks De Bruijn, sehingga term yang sama sampai konversi-$\\alpha$ memang satu term.",
+        "formula": "\\lambda x_0.\\, x_0 =_\\alpha \\lambda x_1.\\, x_1, \\qquad \\ulcorner \\lambda x_0.\\, x_0 \\urcorner = 1.875.000 \\neq 1.373.291.015.625.000 = \\ulcorner \\lambda x_1.\\, x_1 \\urcorner",
+        "formulaCaption": "Term yang sama sampai konversi-α bisa bernomor sangat berbeda."
+      },
+      {
+        "id": "sec-assemble",
+        "badge": "Langkah 4 · Naskah",
+        "title": "Satu Kalimat untuk Si Dering",
+        "analogy": "Mbak Kholifah menulis satu kalimat panjang di kartu terakhir dan menyelipkannya ke celah di punggung Si Dering. \"Terima bilangan-bilangan. Terjemahkan masing-masing ke nomor numeral. Tempelkan pada nomor F. Normalkan. Terjemahkan kembali.\" Si Dering memutar piringannya sekali, seolah mengangguk.",
+        "explanation": "Langkah keempat naskah. Karena $f$ terdefinisi-$\\lambda$, ada term $F$ yang mendefinisikannya, dan $\\ulcorner F \\urcorner$ adalah sebuah bilangan tetap. Untuk menghitung $f(n_1, \\dots, n_k)$:\ndapatkan nomor numeral $\\mathrm{toChurch}(n_i)$ untuk setiap $i$;\ntempelkan nomor-nomor itu pada $\\ulcorner F \\urcorner$ untuk memperoleh nomor term $F\\, \\overline{n_1} \\cdots \\overline{n_k}$; dengan penomoran kita, menempel berarti $\\mathrm{App}$, dimulai dari $\\overline{n_1}$ karena aplikasi berkelompok ke kiri;\npakai $\\mathrm{normalize}$ pada nomor itu;\npakai $\\mathrm{fromChurch}$ pada hasilnya.\nRuas kanan persamaan di bawah disusun dari fungsi rekursif parsial dengan komposisi, jadi ia rekursif parsial. Naskah di sini menomori masukan dari $n_1$ sampai $n_k$, sedangkan definisi terdefinisi-$\\lambda$ memakai $n_0$ sampai $n_{k-1}$; itu hanya soal penulisan.",
+        "formula": "f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}\\Big(\\mathrm{normalize}\\big(\\mathrm{App}(\\cdots \\mathrm{App}(\\ulcorner F \\urcorner, \\mathrm{toChurch}(n_1)) \\cdots, \\mathrm{toChurch}(n_k))\\big)\\Big)",
+        "formulaCaption": "Seluruh bukti dalam satu persamaan: terjemahkan, tempelkan, normalkan, baca kembali."
+      },
+      {
+        "id": "sec-defined",
+        "badge": "Kasus · Terdefinisi",
+        "title": "Bila Sambungan Diangkat",
+        "analogy": "Percobaan kedua berhasil. Mbak Kholifah memasukkan nomor term penerus dan bilangan dua. Roda-roda pemilih berdetak, lampu tenang, lalu telepon di dada Si Dering berdering tiga kali dan diam. Zahro bertepuk tangan. Mbah Tumini hanya tersenyum, seperti operator yang mendengar penelepon mengucapkan terima kasih.",
+        "explanation": "Misalkan $f(n_1, \\dots, n_k) = m$ terdefinisi. Menurut definisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{m}$. Numeral $\\overline{m}$ sudah normal, jadi term itu punya bentuk normal, dan karena sifat Church–Rosser bentuk normal itu tunggal (sampai konversi-$\\alpha$). Naskah menegaskan: bentuk normal ini pasti sebuah numeral Church.\nMaka $\\mathrm{normalize}$ terdefinisi dan mengembalikan nomor $\\overline{m}$ (dengan nama variabel baku, bila kita memakai perbaikan dari bagian sebelumnya), lalu $\\mathrm{fromChurch}$ mengembalikan $m$. Ruas kanan bernilai $m$, sama dengan ruas kiri.",
+        "formula": "F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{m} \\;\\Longrightarrow\\; \\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner) = \\ulcorner \\overline{m} \\urcorner \\;\\Longrightarrow\\; \\mathrm{fromChurch}(\\ulcorner \\overline{m} \\urcorner) = m",
+        "formulaCaption": "Nilai terdefinisi: bentuk normalnya numeral, dan numeral dibaca kembali."
+      },
+      {
+        "id": "sec-undefined",
+        "badge": "Kasus · Tak Terdefinisi",
+        "title": "Bila Telepon Berdering di Rumah Kosong",
+        "analogy": "Percobaan ketiga membuat semua orang diam. Malam itu, setelah museum tutup, Mbak Kholifah memasukkan sebuah term yang ia tahu tak punya bentuk normal. Si Dering berdetak, berdetak, berdetak. Dari celah di mulutnya keluar pita kertas berlubang yang makin panjang setiap detak, menjuntai, lalu melingkar di lantai. \"Dulu ada satu nomor di desa sebelah,\" kata Mbah Tumini pelan. \"Rumahnya kosong, pemiliknya merantau. Tiap kali ada yang menelepon ke sana, aku biarkan berdering. Aku tidak pernah bisa tahu apakah malam itu ia pulang.\"",
+        "explanation": "Misalkan $f(n_1, \\dots, n_k)$ tak terdefinisi. Menurut definisi terdefinisi-$\\lambda$, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal. Maka $\\mathrm{normalize}$ tak terdefinisi pada nomornya: dalam versi pengayaan, tak ada $k$ dengan $\\mathrm{IsNormal}(\\mathrm{Iter}(t, k))$, sehingga pencarian $\\mu k$ tak pernah berhenti.\nKomposisi dengan fungsi yang tak terdefinisi juga tak terdefinisi, jadi $\\mathrm{fromChurch}(\\mathrm{normalize}(\\cdots))$ tak terdefinisi, sama dengan ruas kiri. Dua kasus ini bersama-sama membuktikan kesamaan parsial $\\simeq$ pada persamaan di bagian sebelumnya, untuk setiap masukan.",
+        "formula": "F\\, \\overline{n_1} \\cdots \\overline{n_k} \\text{ tak punya bentuk normal} \\;\\Longrightarrow\\; \\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner) \\text{ tak terdefinisi}",
+        "formulaCaption": "Ketiadaan bentuk normal di sisi lambda menjadi ketakterdefinisian di sisi bilangan.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/section-dering.webp",
+        "imageCaption": "Malam di museum yang sudah tutup: robot operator bambu berdiri sendirian di depan papan sentral dengan satu lampu emas berkedip di dadanya, pita kertas berlubang keluar dari celah di bawah piringan putarnya dan melingkar berlapis-lapis di lantai, diterangi cahaya emas lampu meja dengan bayangan nila."
+      },
+      {
+        "id": "sec-example-succ",
+        "badge": "Contoh · Pengayaan",
+        "title": "Penerus dari Dua, Tiga Detak",
+        "analogy": "Zahro meminta Mbak Kholifah menuliskan percobaan kedua sampai tuntas. Di balik lembar buku telepon bekas, mereka menulis baris demi baris: apa yang ada di papan sebelum detak pertama, sesudahnya, dan seterusnya, sampai tak ada lagi yang bisa dikerjakan.",
+        "explanation": "Pengayaan. Dari bagian fungsi aritmetika, $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a\\, f\\, x)$ mendefinisikan-$\\lambda$ fungsi penerus. Dengan strategi paling kiri:\nlangkah 1: $\\mathrm{Succ}\\, \\overline{2} \\to \\lambda f x.\\, f(\\overline{2}\\, f\\, x)$, mengerjakan redeks terluar;\nlangkah 2: $\\overline{2}\\, f \\to \\lambda y.\\, f(f\\, y)$ di dalamnya, sehingga term menjadi $\\lambda f x.\\, f((\\lambda y.\\, f(f\\, y))\\, x)$;\nlangkah 3: $(\\lambda y.\\, f(f\\, y))\\, x \\to f(f\\, x)$, sehingga term menjadi $\\lambda f x.\\, f(f(f\\, x)) \\equiv \\overline{3}$.\nSesudah tiga langkah tak ada redeks lagi. Jadi $\\mathrm{IsNormal}(\\mathrm{Iter}(t, k))$ pertama kali benar pada $k = 3$, $\\mathrm{normalize}(t) = \\ulcorner \\overline{3} \\urcorner$, dan $\\mathrm{fromChurch}$ memberi $3$. Pada langkah 2, nama variabel terikat $\\overline{2}$ diganti menjadi $y$ supaya tak tertukar dengan $x$ di luar.",
+        "formula": "\\mathrm{Succ}\\, \\overline{2} \\to \\lambda f x.\\, f(\\overline{2}\\, f\\, x) \\to \\lambda f x.\\, f((\\lambda y.\\, f(f\\, y))\\, x) \\to \\lambda f x.\\, f(f(f\\, x)) \\equiv \\overline{3}",
+        "formulaCaption": "Tiga langkah paling kiri dari Succ 2 ke numeral 3."
+      },
+      {
+        "id": "sec-example-partial",
+        "badge": "Contoh · Pengayaan",
+        "title": "Term yang Hanya Menjawab Nol",
+        "analogy": "Term yang dipakai Mbak Kholifah malam itu ternyata tidak selalu macet. Ia hanya macet untuk bilangan yang bukan nol. Untuk nol, Si Dering menjawab dalam tiga detak. Untuk satu, dua, atau berapa pun yang lain, pita kertasnya memanjang tanpa akhir. Zahro menggambar dua kolom di bukunya: di kolom kiri satu angka, di kolom kanan gambar pita yang tak berujung.",
+        "explanation": "Pengayaan. Misalkan $\\Delta_3 \\equiv \\lambda x.\\, x x x$. Term $\\Delta_3 \\Delta_3$ tak punya bentuk normal, dan ia tumbuh: $\\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\Delta_3 \\to \\cdots$, karena setiap langkah hanya bisa mengerjakan redeks $\\Delta_3 \\Delta_3$ di kepala.\nAmbil $G \\equiv \\lambda a.\\, a\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0}$.\nUntuk nol: $G\\, \\overline{0} \\to \\overline{0}\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0} \\to (\\lambda x.\\, x)\\, \\overline{0} \\to \\overline{0}$.\nUntuk $n \\geq 1$: $G\\, \\overline{n} \\twoheadrightarrow (\\lambda z.\\, \\Delta_3 \\Delta_3)(\\cdots) \\to \\Delta_3 \\Delta_3$, dan setiap reduksi dari term ini hanya memperpanjangnya, jadi $G\\, \\overline{n}$ tak punya bentuk normal.\nMaka $G$ mendefinisikan-$\\lambda$ fungsi $g$ dengan $g(0) = 0$ dan $g(n)$ tak terdefinisi untuk $n \\geq 1$, yaitu $g(n) \\simeq \\mu y\\; (n + y = 0)$. Persamaan bukti memberi $g(n) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\mathrm{App}(\\ulcorner G \\urcorner, \\mathrm{toChurch}(n))))$, dengan $\\mu$ yang berhenti di nol dan tak berhenti di tempat lain.",
+        "formula": "G \\equiv \\lambda a.\\, a\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0}, \\qquad G\\, \\overline{0} \\twoheadrightarrow \\overline{0}, \\qquad G\\, \\overline{n} \\text{ tanpa bentuk normal untuk } n \\geq 1",
+        "formulaCaption": "Sebuah fungsi parsial yang terdefinisi hanya di nol."
+      },
+      {
+        "id": "sec-why-partial",
+        "badge": "Pengayaan · Batas",
+        "title": "Mengapa Tak Ada Batas Detak",
+        "analogy": "\"Kenapa Si Dering tidak disuruh berhenti setelah seribu detak saja?\" tanya Bu Kasiati. \"Di konter, kalau ponsel tidak menyala setelah diperbaiki sejam, ya kubilang rusak.\" Mbak Kholifah menggeleng. \"Ada term yang butuh sejuta detak, ada yang butuh semiliar. Dan tidak ada aturan yang selalu bisa menghitung batasnya di muka.\"",
+        "explanation": "Pengayaan. Church (1936) membuktikan bahwa tidak ada prosedur yang selalu bisa memutuskan apakah sebuah term lambda punya bentuk normal. Dalam bahasa tahap komputabilitas: himpunan nomor term yang punya bentuk normal tidak terputuskan.\nSeandainya ada fungsi total terhitung $b(t)$ yang selalu cukup sebagai batas banyaknya langkah, kita bisa memeriksa $\\mathrm{IsNormal}(\\mathrm{Iter}(t, k))$ hanya untuk $k \\leq b(t)$, dan dengan begitu memutuskan apakah term bernomor $t$ punya bentuk normal. Itu mustahil. Jadi minimisasi tak terbatas di dalam $\\mathrm{normalize}$ tak bisa diganti dengan minimisasi terbatas, dan fungsi yang dihasilkan memang harus parsial. Ini sejalan dengan kenyataan bahwa fungsi terdefinisi-$\\lambda$ boleh parsial.",
+        "formula": "\\{\\, t \\mid t = \\ulcorner M \\urcorner \\text{ dan } M \\text{ punya bentuk normal} \\,\\} \\text{ tidak terputuskan}",
+        "formulaCaption": "Memiliki bentuk normal adalah sifat yang tak terputuskan, sehingga pencarian tak bisa dibatasi."
+      },
+      {
+        "id": "sec-one-mu",
+        "badge": "Pengayaan · Satu Pencarian",
+        "title": "Cukup Satu Kali Mencari",
+        "analogy": "Mbak Kholifah menghitung berapa kali Si Dering harus mencari dalam satu jawaban. Sekali untuk detak yang tenang. Sekali lagi untuk membaca buku telepon dari halaman pertama. \"Yang kedua bisa dihilangkan,\" katanya, \"kalau buku teleponnya dibaca dengan menghitung lapisan, bukan dengan mencari.\" Zahro mencatat: satu pencarian saja.",
+        "explanation": "Pengayaan. Bila $\\mathrm{fromChurch}$ memakai versi rekursif primitif (menghitung lapis, dengan nilai $0$ untuk bentuk yang tak cocok), dan $\\mathrm{normalize}$ memberi nama baku pada variabel terikat, maka persamaan bukti memuat tepat satu minimisasi:\n$f(\\vec n) \\simeq \\mathrm{fromChurch}\\big(\\mathrm{Iter}(t_{\\vec n},\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t_{\\vec n}, k)))\\big)$, dengan $t_{\\vec n}$ nomor $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ yang rekursif primitif dalam $\\vec n$.\nBentuknya mirip teorema bentuk normal Kleene dari tahap komputabilitas: fungsi rekursif primitif, diterapkan pada hasil satu pencarian tak terbatas atas relasi rekursif primitif.",
+        "formula": "f(\\vec n) \\simeq \\mathrm{fromChurch}\\big(\\mathrm{Iter}(t_{\\vec n},\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t_{\\vec n}, k)))\\big)",
+        "formulaCaption": "Satu μ saja, seperti bentuk normal Kleene."
+      },
+      {
+        "id": "sec-interpreter",
+        "badge": "Pengayaan · Penafsir",
+        "title": "Si Dering sebagai Penafsir",
+        "analogy": "Di laptop Mbak Kholifah, skripsinya berjudul sederhana: penafsir kalkulus lambda yang ditulis sebagai fungsi rekursif. \"Penafsir itu program yang menjalankan program lain,\" katanya kepada Zahro. \"Si Dering tidak tahu apa-apa tentang penerus atau pendahulu. Dia hanya tahu cara menjalankan term apa saja yang nomornya dimasukkan.\"",
+        "explanation": "Pengayaan. Perhatikan bahwa $\\mathrm{normalize}$ tidak bergantung pada $f$: ia satu fungsi rekursif parsial yang bisa menjalankan term apa pun yang diberikan lewat nomornya. Yang bergantung pada $f$ hanyalah bilangan tetap $\\ulcorner F \\urcorner$.\nDalam istilah pemrograman, $\\mathrm{normalize}$ adalah penafsir (interpreter) kalkulus lambda yang ditulis dalam bahasa fungsi rekursif. Gagasan ini sejajar dengan fungsi universal di tahap komputabilitas: satu fungsi yang, bila diberi indeks sebuah fungsi dan masukannya, menghitung nilai fungsi itu. Di sini indeksnya adalah nomor term.",
+        "formula": "\\mathrm{run}(e, n) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\mathrm{App}(e, \\mathrm{toChurch}(n))))",
+        "formulaCaption": "Satu penafsir untuk semua term: nomor term sebagai indeks."
+      },
+      {
+        "id": "sec-equivalence",
+        "badge": "Kesimpulan · Kesetaraan",
+        "title": "Dua Bahasa, Satu Percakapan",
+        "analogy": "Sebelum pulang, Mbah Tumini berdiri lagi di depan papan sentral. \"Dulu orang kota bicara bahasa Indonesia, orang desa bicara bahasa Jawa, dan kabelnya tidak bicara bahasa apa pun, hanya nomor. Tapi semua yang ingin dikatakan orang sampai juga.\" Zahro menggandeng tangan neneknya. \"Dua bahasa, satu percakapan,\" katanya.",
+        "explanation": "Bagian sebelumnya mencatat, tanpa bukti, bahwa semua fungsi rekursif parsial terdefinisi-$\\lambda$. Bagian ini memberi sketsa arah sebaliknya. Bersama-sama: sebuah fungsi parsial rekursif parsial jika dan hanya jika ia terdefinisi-$\\lambda$.\nDari tahap mesin Turing kita tahu pula bahwa fungsi rekursif parsial tepat fungsi yang terhitung oleh mesin Turing. Tiga cara yang sangat berbeda untuk menangkap gagasan hitungan mekanis (menulis ulang term, membangun fungsi dari fungsi dasar, dan menggeser kepala baca di pita) ternyata menghasilkan kelas fungsi yang sama.\nPengayaan sejarah: kesetaraan kalkulus lambda dan fungsi rekursif dibuktikan Kleene (1936), dan kesetaraannya dengan mesin Turing oleh Turing (1937). Kesepakatan tiga model inilah salah satu alasan terkuat untuk menerima tesis Church–Turing.",
+        "formula": "f \\text{ rekursif parsial} \\iff f \\text{ terdefinisi-}\\lambda \\iff f \\text{ terhitung mesin Turing}",
+        "formulaCaption": "Tiga model hitungan, satu kelas fungsi."
+      },
+      {
+        "id": "sec-versus-intro",
+        "badge": "Perbandingan · Bab Pengantar",
+        "title": "Bukan Lewat Tesis Church",
+        "analogy": "Zahro teringat sesuatu. \"Mbak, di bab pengantar katanya sudah pernah dibuktikan bahwa fungsi terdefinisi lambda itu terhitung. Kenapa dibuktikan lagi?\" Mbak Kholifah membuka bab itu di laptopnya. \"Di sana buktinya bilang: bayangkan prosedur ini, lalu percayalah bahwa prosedur yang jelas pasti terhitung. Di sini kita tidak perlu percaya. Kita menulis fungsinya.\"",
+        "explanation": "Bab pengantar kalkulus lambda membuktikan bahwa fungsi terdefinisi-$\\lambda$ itu terhitung dengan menggambarkan prosedur informal (membangun pohon reduksi lapis demi lapis sampai bertemu numeral) lalu menyeru tesis Church. Di sana disebutkan bahwa bukti yang lebih baik adalah memberi deskripsi rekursif dari prosedur itu.\nBagian ini menempuh jalan yang lebih baik itu dan menyatakan kesimpulan yang lebih tajam: bukan sekadar terhitung dalam arti intuitif, melainkan rekursif parsial dalam arti definisi yang tepat. Tesis Church tidak diperlukan. Yang tetap berupa sketsa hanyalah rincian penomoran dan fungsi-fungsi rekursif primitif pada nomor, yang panjang tetapi rutin.",
+        "formula": "\\text{prosedur informal} + \\text{tesis Church} \\quad\\leadsto\\quad \\mathrm{fromChurch} \\circ \\mathrm{normalize} \\circ (\\ulcorner F \\urcorner, \\mathrm{toChurch})",
+        "formulaCaption": "Dari prosedur yang dibayangkan ke fungsi yang ditulis."
+      },
+      {
+        "id": "sec-closing",
+        "badge": "Penutup · Kemampuan Baru",
+        "title": "Yang Kini Bisa Kamu Lakukan",
+        "analogy": "Di rumah, Zahro membuka halaman terakhir buku catatannya dan menggambar tiga kotak: terjemahkan, sambungkan, terjemahkan kembali. Di bawahnya ia menulis kecil: kecuali kalau rumahnya kosong, dan tidak ada yang selalu bisa tahu sebelumnya. Dari dapur terdengar Mbah Tumini bersenandung, dan dari konter depan terdengar ibunya menjawab telepon pelanggan.",
+        "explanation": "Sekarang kamu bisa menomori term lambda dengan kode barisan pangkat prima dan membuka nomornya kembali.\nSekarang kamu bisa menjelaskan apa yang diminta dari $\\mathrm{normalize}$, dan menuliskan satu versinya dengan langkah paling kiri dan minimisasi.\nSekarang kamu bisa menerjemahkan bilangan ke nomor numeral dan sebaliknya dengan $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$.\nSekarang kamu bisa merangkai semuanya menjadi bukti bahwa setiap fungsi terdefinisi-$\\lambda$ rekursif parsial, memeriksa kasus terdefinisi dan tak terdefinisi, dan menjelaskan mengapa pencariannya tak bisa dibatasi.",
+        "formula": "f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))",
+        "formulaCaption": "Persamaan yang dibawa pulang dari Museum Telekomunikasi."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Rumah yang Tak Pernah Mengangkat Telepon",
+    "subtitle": "Sebuah cerpen tentang seorang murid kelas delapan, neneknya yang dulu operator sentral telepon, ibunya yang membuka konter pulsa, seorang mahasiswi ilmu komputer, dan robot operator yang hanya mengenal bilangan, di Taman Mini dan sebuah gang di Pinang Ranti, tempat setiap term diberi nomor dan tidak setiap panggilan dijawab",
+    "setting": "Taman Mini Indonesia Indah dan Kelurahan Pinang Ranti, Kecamatan Makasar, Jakarta Timur, pada libur semester akhir Desember: Museum Telekomunikasi dengan papan sentral telepon manual dari kayu jati, telepon engkol, dan model satelit Palapa di halamannya, kereta gantung yang melintas di atas anjungan-anjungan daerah, Stasiun LRT TMII, konter pulsa dan servis ponsel keluarga di sebuah gang sempit, buku telepon bersampul merah dari tahun tujuh puluhan, dan, dalam mimpi seorang anak, Sungai Reduksi Beta di Pulau Abstraksi yang setiap kelokannya bernomor",
+    "backgroundImage": "/images/terdefinisi-lambda-berarti-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Konter pulsa Bu Kasiati hanya selebar dua meter, terjepit di antara warung nasi uduk dan tukang jahit di sebuah gang di Pinang Ranti. Dari pagi sampai malam, di balik etalase kaca berisi casing ponsel dan kartu perdana, Bu Kasiati mengganti layar retak, memasang baterai, dan menjawab telepon pelanggan yang bertanya apakah ponselnya sudah jadi. Zahro, anaknya, murid kelas delapan yang selalu memakai kerudung hijau daun dan jaket denim nila kebesaran, menghabiskan hari pertama libur semester di kursi plastik di belakang etalase. Di rak paling atas, di antara kardus-kardus ponsel bekas, ada sebuah buku tebal bersampul merah pudar. Buku telepon, kata neneknya, dari kantor tempat ia bekerja dulu.",
+      "Neneknya, Mbah Tumini, berusia tujuh puluh satu tahun. Rambutnya putih disanggul kecil, kacamatanya berbingkai emas tipis dengan rantai manik-manik, dan ia hampir selalu memakai kebaya kutubaru batik cokelat. Lima puluh tahun lalu, di kantor telepon kecamatan di kampung halamannya di Grobogan, ia duduk di depan papan sentral manual dari pagi sampai sore. \"Nomor berapa, Pak?\" katanya, menirukan dirinya sendiri, setiap kali Zahro bertanya. Suaranya masih jernih, seperti suara yang pernah didengar ratusan orang setiap hari tanpa pernah melihat wajahnya.",
+      "Pada hari kedua libur, Zahro dan neneknya naik angkot ke Taman Mini. Mbah Tumini ingin melihat Museum Telekomunikasi, yang katanya menyimpan papan sentral seperti miliknya dulu. Di halaman museum berdiri model satelit Palapa dengan panel-panel surya yang terbentang seperti sayap. Di dalam, di tengah ruangan, berdiri papan itu: kayu jati gelap, deretan lubang colok berbingkai kuningan, lampu-lampu kecil, dan tali-tali kain cokelat kemerahan yang ujungnya kepala kuningan. Mbah Tumini berdiri lama di depannya tanpa berkata apa-apa. Lalu tangannya terangkat, menyentuh salah satu tali, dan menariknya sedikit seperti dulu.",
+      "Di samping papan, seorang pemandu sukarela berkerudung biru tua dan berkacamata bulat berbingkai hitam sedang berjongkok di samping robot setinggi pinggang. Rompi putih pemandunya tertutup debu serbuk kayu. Namanya Mbak Kholifah, mahasiswi ilmu komputer yang menjadi pemandu selama libur. Robotnya dibuat dari rangka bambu berbalut rotan anyam. Di dadanya ada papan colok kecil dengan sembilan lubang kuningan dan tiga tali, di tempat wajah ada piringan putar kuningan yang lubang-lubangnya tanpa angka, di kepalanya bertengger sepasang penutup telinga dari rotan, dan di sisi kanannya ada engkol kecil. \"Ini Si Dering,\" kata Mbak Kholifah. \"Dia hanya mengerti bilangan. Skripsi saya membuktikan bahwa dia bisa menjawab apa pun yang bisa dijawab kalkulus lambda.\"",
+      "Zahro tidak tahu apa itu kalkulus lambda, dan Mbak Kholifah tidak keberatan menjelaskannya dari awal. Di papan tulis kecil di samping Si Dering, ia menggambar sebuah sungai. \"Di Pulau Abstraksi, segala sesuatu adalah fungsi,\" katanya. \"Term lambda mengalir seperti sungai, menyederhanakan diri langkah demi langkah, dan kalau beruntung tiba di muara yang tenang. Muara itu namanya bentuk normal. Angka tiga di sana bukan angka, melainkan kebiasaan: lakukan sesuatu tiga kali.\" Ia memutar engkol Si Dering, dan telepon di dada robot itu berdering tiga kali lalu diam. \"Minggu lalu saya membuktikan bahwa semua yang bisa dihitung Si Dering bisa ditulis sebagai sungai. Sekarang sebaliknya: semua yang bisa dilakukan sungai harus bisa ditiru Si Dering. Padahal Si Dering tidak bisa melihat sungai. Dia hanya bisa membaca bilangan.\"",
+      "\"Kalau begitu sungainya harus diubah jadi bilangan,\" kata Mbah Tumini tiba-tiba. Semua menoleh. \"Dulu begitu. Penelepon tidak tahu nomor, dia hanya tahu nama: rumah Pak Lurah, toko kain di dekat pasar. Aku yang menerjemahkan nama jadi nomor. Kabelnya tidak mengerti nama.\" Mbak Kholifah tertawa sampai kacamatanya turun. \"Mbah baru saja menulis langkah pertama bukti saya.\" Ia menulis tiga baris di papan tulis: variabel ke-i bernomor ⟨0, i⟩, aplikasi M N bernomor ⟨1, nomor M, nomor N⟩, abstraksi λxᵢ. M bernomor ⟨2, i, nomor M⟩. \"Dan tanda kurung siku itu cara mengemas banyak bilangan menjadi satu,\" tambahnya, \"dengan pangkat bilangan prima.\"",
+      "Siang itu Zahro pulang membawa pekerjaan rumah yang ia berikan sendiri kepada dirinya. Di meja konter, dengan kalkulator ibunya, ia menghitung nomor fungsi identitas λx₀. x₀. Badannya x₀, bernomor dua pangkat satu kali tiga pangkat satu, enam. Seluruhnya dua pangkat tiga kali tiga pangkat satu kali lima pangkat tujuh. Layar kalkulator menunjukkan 1.875.000. Untuk membalik hitungannya, ia menjajarkan tiga batang kuningan bekas antena dan memasang cakram di setiap batang sebanyak pangkatnya: tiga, satu, tujuh. \"Tiga cakram berarti jenis dua, abstraksi. Satu cakram berarti variabel nol. Tujuh cakram berarti badannya bernomor enam.\" Bu Kasiati berhenti mengganti layar ponsel dan menatap anaknya dengan heran. \"Kamu belajar apa, sih, di museum?\"",
+      "Keesokan harinya Mbak Kholifah membuka jendela kaca di perut Si Dering. Di baliknya ada lima deret roda pemilih kuningan yang berputar satu gigi setiap kali robot itu berdetak. \"Ini normalize,\" katanya. \"Dia menerima nomor sebuah term, lalu mengerjakan satu langkah penyederhanaan pada nomor itu, lalu satu langkah lagi, sampai tak ada lagi yang bisa dikerjakan. Masalahnya, kadang ada beberapa bagian yang bisa dikerjakan sekaligus. Yang mana dulu?\" Mbah Tumini menjawab tanpa berpikir. \"Yang paling kiri. Kalau tiga lampu menyala bersamaan, operator melayani yang paling kiri. Itu aturan kepala kantor.\" Mbak Kholifah menuliskan aturan itu di kartu dan menyelipkannya ke punggung Si Dering.",
+      "Percobaan pertama gagal dengan cara yang lucu. Mbak Kholifah memasukkan nomor term penerus dan nomor numeral dua. Roda-roda berdetak, lalu lampu di dada Si Dering menyala tenang: sudah normal. Tetapi ketika diminta membaca jawabannya, Si Dering berdetak terus tanpa berhenti. Mbak Kholifah mencetak nomor hasil itu, membongkarnya di kertas, dan menemukan sebabnya setelah setengah jam. \"Ini tiga,\" katanya. \"Tapi variabel terikatnya bernama lima dan tujuh. Buku telepon Si Dering hanya mengenal tiga yang ditulis dengan nama nol dan satu.\" Zahro mengerutkan kening. \"Tapi itu kan tiga juga.\" \"Susunannya tiga,\" kata Mbak Kholifah, \"namanya bukan. Dan bagi bilangan, nama yang lain berarti nomor yang lain.\" Sore itu ia mengajari Si Dering memberi nama baku pada setiap variabel terikat sebelum menjawab.",
+      "Percobaan kedua berhasil. Nomor term penerus, nomor numeral dua, ditempelkan menjadi satu aplikasi. Detak pertama: bagian terluar dikerjakan. Detak kedua: numeral dua menerima f. Detak ketiga: tinggal f, f, f, x. Lampu tenang. Si Dering membalik buku teleponnya sendiri dari halaman nol, halaman satu, halaman dua, halaman tiga, dan berhenti. Telepon di dadanya berdering tiga kali dan diam. Zahro bertepuk tangan keras sampai pengunjung lain menoleh. Mbah Tumini hanya tersenyum, seperti operator yang mendengar penelepon mengucapkan terima kasih dan menutup telepon.",
+      "Percobaan ketiga dilakukan malam hari, setelah museum tutup, dengan izin penjaga. Mbak Kholifah memasukkan sebuah term yang ia tulis sendiri: term yang menjawab nol bila diberi nol, dan tak punya bentuk normal bila diberi bilangan lain. Ia memberinya satu. Si Dering berdetak, berdetak, berdetak. Dari celah di bawah piringan putarnya keluar pita kertas berlubang, dan pita itu memanjang setiap detak, karena term di dalamnya tumbuh satu bagian setiap langkah. Pita itu menjuntai, menyentuh lantai, lalu melingkar. Zahro menunggu lima menit, sepuluh menit. \"Kapan selesainya, Mbak?\" Mbak Kholifah menggeleng pelan. \"Tidak pernah. Itu justru jawaban yang benar.\"",
+      "Mbah Tumini duduk di bangku kayu di depan papan sentral dan bercerita dengan suara yang lebih pelan dari biasanya. \"Dulu ada satu nomor di desa sebelah. Rumahnya kosong, pemiliknya merantau ke Sumatra. Tiap kali ada yang menelepon ke sana, aku biarkan berdering. Aku tidak pernah bisa tahu apakah malam itu dia pulang. Kadang aku biarkan berdering sampai penelepon sendiri yang menyerah.\" Zahro bertanya apakah Si Dering bisa diberi aturan untuk menyerah setelah seribu detak. Mbak Kholifah menjawab bahwa ada term yang butuh sejuta detak, ada yang semiliar, dan bahwa pada tahun 1936 seorang ahli logika bernama Church sudah membuktikan tidak ada aturan yang selalu bisa menghitung batasnya di muka. \"Kalau Si Dering menyerah terlalu cepat, dia bisa berbohong. Kalau tidak pernah menyerah, dia jujur.\"",
+      "Malam itu Zahro tertidur di angkot dalam perjalanan pulang, kepalanya bersandar di bahu neneknya, dan ia bermimpi. Ia berdiri di tepi sebuah sungai yang airnya berkilau seperti tinta emas di atas kertas gelap, di pulau yang entah bagaimana ia tahu bernama Pulau Abstraksi. Setiap kelokan sungai itu bernomor, dan di tebing seberang berdiri menara kuningan penuh roda pemilih yang berdetak setiap kali air berbelok, seperti bayangan yang menirukan setiap gerak sungai. Di satu alur, sungai itu tiba di muara tenang dan menara berhenti berdetak. Di alur lain, sungai melebar dan terus melebar ke dalam kabut, dan menara di tebing seberang berdetak tanpa henti, setia menemani.",
+      "Pada hari terakhir sebelum Mbak Kholifah kembali ke kampus, mereka berempat, bersama Bu Kasiati yang menutup konter lebih awal, naik kereta gantung di atas anjungan-anjungan daerah. Di bawah mereka atap-atap rumah adat dari seluruh kepulauan berderet: atap gonjong, atap limasan, atap berbentuk perahu. \"Semua bahasa daerah itu bisa saling menelepon,\" kata Bu Kasiati, \"asal ada yang menerjemahkan.\" Mbak Kholifah mengangguk. \"Bagian sebelumnya di buku saya bilang setiap fungsi yang bisa dihitung Si Dering bisa ditulis sebagai term lambda. Hari ini kita buktikan sebaliknya. Jadi keduanya bahasa yang sama kuatnya. Dua bahasa, satu percakapan.\" Mbah Tumini menambahkan dengan suara operatornya, \"Nomor berapa pun, asal ada yang mengangkat.\"",
+      "Sebelum berpisah di Stasiun LRT TMII, Mbak Kholifah menyelipkan selembar halaman buku telepon bekas ke buku catatan Zahro. Di baliknya tertulis lima soal dengan tulisan tangannya yang miring. Di rumah, Zahro membuka halaman terakhir bukunya dan menggambar tiga kotak berderet: terjemahkan, sambungkan, terjemahkan kembali. Di bawah kotak kedua ia menambahkan satu baris kecil: kecuali kalau rumahnya kosong, dan tidak ada yang selalu bisa tahu sebelumnya. Dari dapur terdengar Mbah Tumini bersenandung, dan dari konter depan terdengar ibunya menjawab telepon pelanggan: \"Iya, Pak, sudah jadi.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Kenangan Mbah Tumini: seorang operator muda berambut hitam disanggul dan berkebaya batik cokelat duduk di depan papan sentral telepon manual di kantor telepon kecamatan yang berdinding putih kapur, gagang telepon di telinganya, satu tangan mencolokkan tali berkepala kuningan, tiga lampu kecil menyala di papan dan ia melayani yang paling kiri, cahaya sore masuk lewat jendela kayu.",
+        "quote": "Penelepon tidak tahu nomor, dia hanya tahu nama. Aku yang menerjemahkan nama jadi nomor. Kabelnya tidak mengerti nama."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi Zahro: Sungai Reduksi Beta di Pulau Abstraksi, air berkilau seperti tinta emas di atas kertas gelap, satu alur tiba di muara tenang dan alur lain melebar ke dalam kabut bertekstur serat kertas, sementara di tebing seberang berdiri menara kuningan penuh roda pemilih yang menirukan setiap kelokan sungai.",
+        "quote": "Di alur lain, sungai melebar dan terus melebar ke dalam kabut, dan menara di tebing seberang berdetak tanpa henti, setia menemani."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Dering hanya mengerti bilangan",
+        "texConcept": "Fungsi rekursif parsial bekerja pada bilangan, bukan pada term",
+        "formula": "\\text{nol},\\ \\text{penerus},\\ \\text{proyeksi};\\ \\text{komposisi},\\ \\text{rekursi primitif},\\ \\mu",
+        "explanation": "Untuk meniru kalkulus lambda, setiap term harus lebih dulu diubah menjadi bilangan."
+      },
+      {
+        "storyElement": "Sungai yang tiba di muara tenang",
+        "texConcept": "Reduksi ke bentuk normal",
+        "formula": "M \\twoheadrightarrow N, \\quad N \\text{ normal}",
+        "explanation": "Muara adalah bentuk normal: term tanpa redeks, tempat perhitungan berhenti."
+      },
+      {
+        "storyElement": "Dering yang berbunyi tiga kali lalu diam",
+        "texConcept": "Numeral Church",
+        "formula": "\\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))",
+        "explanation": "Tiga di kalkulus lambda adalah kebiasaan menerapkan sesuatu tiga kali."
+      },
+      {
+        "storyElement": "Syarat: jangan pura-pura tersambung",
+        "texConcept": "Definisi terdefinisi lambda, syarat kedua",
+        "formula": "f(\\vec n) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; F\\, \\overline{n_1} \\cdots \\overline{n_k} \\text{ tanpa bentuk normal}",
+        "explanation": "Nilai yang tak terdefinisi harus tampak sebagai term tanpa bentuk normal."
+      },
+      {
+        "storyElement": "Mbah Tumini menerjemahkan nama menjadi nomor",
+        "texConcept": "Aritmetisasi term lambda",
+        "formula": "M \\;\\longmapsto\\; \\ulcorner M \\urcorner",
+        "explanation": "Langkah pertama naskah: setiap term diberi bilangan Gödel."
+      },
+      {
+        "storyElement": "Tiga baris di papan tulis: variabel, aplikasi, abstraksi",
+        "texConcept": "Penomoran term (pengayaan)",
+        "formula": "\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle, \\quad \\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle, \\quad \\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle",
+        "explanation": "Jenis term dicatat lebih dulu, lalu nomor bagian-bagiannya."
+      },
+      {
+        "storyElement": "Tiga batang kuningan berisi tiga, satu, dan tujuh cakram",
+        "texConcept": "Kode barisan pangkat prima",
+        "formula": "1.875.000 = 2^3 \\cdot 3^1 \\cdot 5^7 = \\langle 2, 0, 6 \\rangle",
+        "explanation": "Pangkat prima ke-i menyimpan unsur ke-i ditambah satu; faktorisasi tunggal membuatnya bisa dibuka kembali."
+      },
+      {
+        "storyElement": "Roda pemilih yang berdetak satu gigi setiap langkah",
+        "texConcept": "Fungsi Step dan Iter (pengayaan)",
+        "formula": "\\mathrm{Iter}(t, k+1) = \\mathrm{Step}(\\mathrm{Iter}(t, k))",
+        "explanation": "Setiap detak adalah satu langkah reduksi yang dikerjakan pada nomor."
+      },
+      {
+        "storyElement": "Aturan kepala kantor: layani lampu paling kiri",
+        "texConcept": "Strategi reduksi paling kiri dan paling luar (pengayaan)",
+        "formula": "\\mathrm{Step}(\\ulcorner M \\urcorner) = \\ulcorner M' \\urcorner",
+        "explanation": "Selalu kerjakan redeks yang paling kiri dan paling luar; menurut teorema normalisasi, cara ini tak pernah melewatkan bentuk normal yang ada."
+      },
+      {
+        "storyElement": "Lampu yang menyala tenang",
+        "texConcept": "IsNormal dan pencarian μ",
+        "formula": "\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)",
+        "explanation": "Berhenti pada detak pertama yang menghasilkan term normal."
+      },
+      {
+        "storyElement": "Buku telepon dua arah",
+        "texConcept": "toChurch dan fromChurch",
+        "formula": "\\mathrm{toChurch}(n) = \\ulcorner \\overline{n} \\urcorner, \\qquad \\mathrm{fromChurch}(\\ulcorner \\overline{n} \\urcorner) = n",
+        "explanation": "Bagian depan dari bilangan ke nomor numeral, indeks belakang dari nomor numeral ke bilangan."
+      },
+      {
+        "storyElement": "Membalik buku telepon dari halaman nol",
+        "texConcept": "fromChurch dengan minimisasi (pengayaan)",
+        "formula": "\\mathrm{fromChurch}(t) \\simeq \\mu n\\; \\big(\\mathrm{toChurch}(n) = t\\big)",
+        "explanation": "Cari bilangan pertama yang nomor numeralnya sama dengan t."
+      },
+      {
+        "storyElement": "Jawaban tiga yang variabelnya bernama lima dan tujuh",
+        "texConcept": "Konversi-α dan nomor yang berbeda (pengayaan)",
+        "formula": "\\lambda x_0.\\, x_0 =_\\alpha \\lambda x_1.\\, x_1",
+        "explanation": "Bentuk normal tunggal hanya sampai konversi-α; nama variabel terikat perlu dibakukan."
+      },
+      {
+        "storyElement": "Nomor penerus dan nomor dua ditempelkan menjadi satu",
+        "texConcept": "Menempelkan kode numeral pada kode F",
+        "formula": "\\mathrm{App}(\\ulcorner F \\urcorner, \\mathrm{toChurch}(n)) = \\ulcorner F\\, \\overline{n} \\urcorner",
+        "explanation": "Kode F adalah bilangan tetap; masukan ditempelkan sebagai aplikasi."
+      },
+      {
+        "storyElement": "Tiga detak, tiga dering",
+        "texConcept": "Contoh Succ 2 (pengayaan)",
+        "formula": "\\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}",
+        "explanation": "Tiga langkah paling kiri, lalu dibaca kembali menjadi 3."
+      },
+      {
+        "storyElement": "Pita kertas yang memanjang setiap detak",
+        "texConcept": "Term tanpa bentuk normal yang tumbuh",
+        "formula": "\\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\to \\cdots",
+        "explanation": "normalize tak terdefinisi: pencariannya tak pernah berhenti, dan itulah jawaban yang benar."
+      },
+      {
+        "storyElement": "Rumah kosong yang teleponnya berdering terus",
+        "texConcept": "Kasus tak terdefinisi",
+        "formula": "f(\\vec n) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; \\mathrm{fromChurch}(\\mathrm{normalize}(\\cdots)) \\text{ tak terdefinisi}",
+        "explanation": "Ketiadaan bentuk normal diterjemahkan menjadi ketakterdefinisian di sisi bilangan."
+      },
+      {
+        "storyElement": "Tidak ada aturan untuk menyerah setelah seribu detak",
+        "texConcept": "Memiliki bentuk normal tidak terputuskan (pengayaan)",
+        "explanation": "Church (1936): tak ada prosedur yang selalu memutuskan apakah sebuah term punya bentuk normal, jadi pencarian tak bisa dibatasi."
+      },
+      {
+        "storyElement": "Menara kuningan yang menirukan setiap kelokan sungai",
+        "texConcept": "normalize sebagai penafsir kalkulus lambda",
+        "explanation": "Satu fungsi rekursif parsial yang menjalankan term apa pun lewat nomornya."
+      },
+      {
+        "storyElement": "Dua bahasa, satu percakapan",
+        "texConcept": "Kesetaraan: rekursif parsial jika dan hanya jika terdefinisi lambda",
+        "formula": "f \\text{ rekursif parsial} \\iff f \\text{ terdefinisi-}\\lambda",
+        "explanation": "Bersama bagian sebelumnya, kedua kelas fungsi itu sama persis."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Nging dan Tarian yang Bisa Dihitung",
+    "subtitle": "Dongeng lembut tentang seekor lebah kecil yang menari untuk memberi tahu letak bunga, seekor katak yang hanya bisa menghitung lompatan, dan seekor lebah tua yang mengajari mereka menerjemahkan tarian menjadi hitungan",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bunga di Balik Pagar",
+        "text": "Di sebuah kebun di pinggir kota, tinggal seekor lebah kecil bernama Si Nging. Pagi itu Si Nging menemukan rumpun bunga kenikir kuning di balik pagar bambu. Ia pulang dan menari di depan sarang: berputar, lalu menggoyangkan badan. Lebah-lebah lain langsung mengerti dan terbang ke sana. Tetapi Pak Kongkang, katak hijau yang tinggal di dekat kolam, hanya bisa melongo. \"Aku juga ingin ke bunga itu,\" katanya, \"tapi aku tidak mengerti tarian.\"",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/fabel-1.webp",
+        "parentTip": "Lebah memberi tahu letak bunga dengan menari, tetapi Pak Kongkang tidak mengerti tarian. Tanyakan kepada anak: apa yang bisa dilakukan kalau dua teman tidak bicara dengan cara yang sama?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Goyang, Satu Lompat",
+        "text": "Mbok Madu, lebah tua yang sayapnya sudah sedikit sobek, terbang mendekat. \"Pak Kongkang bisa menghitung lompatan, kan?\" tanyanya. Pak Kongkang mengangguk bangga. \"Kalau begitu, Nging, setiap kali kamu menggoyangkan badan, taruh satu kerikil. Satu goyang, satu kerikil. Pak Kongkang tinggal melompat sebanyak kerikilnya.\" Si Nging menari lagi pelan-pelan, dan menaruh kerikil: satu, dua, tiga, empat, lima.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/fabel-2.webp",
+        "parentTip": "Mbok Madu mengubah tarian menjadi kerikil yang bisa dihitung. Ajak anak mengubah gerakan menjadi hitungan, misalnya satu tepuk tangan untuk setiap langkah."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Lima Lompat ke Bunga Kenikir",
+        "text": "Pak Kongkang menghitung kerikilnya: lima. Ia melompat satu, dua, tiga, empat, lima, dan mendarat tepat di bawah rumpun kenikir kuning. \"Aku sampai!\" serunya. Si Nging berputar gembira di atasnya. \"Tarianku dan lompatanmu ternyata bilang hal yang sama,\" katanya. Mbok Madu tersenyum. \"Apa pun yang bisa dikatakan dengan tarian, bisa dikatakan dengan hitungan.\"",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/fabel-3.webp",
+        "parentTip": "Tarian dan lompatan membawa pesan yang sama. Hitung bersama anak lima lompatan Pak Kongkang, lalu bicarakan bahwa satu pesan bisa disampaikan dengan banyak cara."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tarian yang Tak Selesai",
+        "text": "Sore harinya, seekor lebah muda pulang dengan bingung. Ia lupa letak bunganya, jadi ia menari berputar-putar terus tanpa berhenti. Si Nging menaruh kerikil, dan menaruh lagi, dan menaruh lagi. Tumpukan kerikilnya makin tinggi. Pak Kongkang mulai bersiap melompat. \"Tunggu,\" kata Mbok Madu lembut. \"Kalau tariannya tidak pernah selesai, kerikilnya tidak akan pernah selesai, dan lompatanmu juga tidak. Tarian itu tidak menunjuk ke bunga mana pun.\"",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/fabel-4.webp",
+        "parentTip": "Tarian yang tak pernah berhenti tidak membawa ke tempat mana pun. Tanyakan kepada anak: kalau petunjuknya tidak pernah selesai, bisakah kita sampai ke tujuan?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Daun Hitung untuk Semua",
+        "text": "Malam itu Si Nging dan Pak Kongkang membuat daun hitung di tepi kolam. Di satu sisi daun, Si Nging menggambar tarian. Di sisi lain, Pak Kongkang menjajarkan kerikil. Dari tarian bisa dibuat kerikil, dan dari kerikil bisa dibuat tarian lagi. \"Sekarang kita bisa saling bercerita,\" kata Pak Kongkang. Mbok Madu menguap dan kembali ke sarang. \"Asal tariannya selesai,\" gumamnya, \"semua bunga bisa ditemukan dengan menghitung.\"",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/fabel-5.webp",
+        "parentTip": "Daun hitung menerjemahkan bolak-balik antara tarian dan kerikil. Ajak anak membuat kode sederhana bersama, misalnya satu kedip mata untuk ya dan dua kedip untuk tidak, lalu bergantian menerjemahkannya."
+      }
+    ],
+    "moral": "Apa pun yang bisa dikatakan dengan satu cara bisa diterjemahkan ke cara lain, asal ada yang mau menerjemahkan dengan teliti. Tetapi petunjuk yang tidak pernah selesai tidak membawa ke mana pun, dalam bahasa apa pun, dan kita tidak selalu bisa tahu sebelumnya apakah sebuah petunjuk akan selesai."
+  },
+  "poem": {
+    "title": "Nomor Berapa, Pak",
+    "subtitle": "Sepuluh bait empat baris tentang papan sentral kayu jati di Taman Mini, buku telepon bersampul merah, term yang diberi nomor, roda pemilih yang berdetak, dan telepon yang berdering di rumah kosong",
+    "image": "/images/terdefinisi-lambda-berarti-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Papan jati di ruang museum,",
+          "tali kuningan menunggu tangan;",
+          "lima puluh tahun lalu seorang gadis",
+          "bertanya nomor kepada suara."
+        ]
+      },
+      {
+        "lines": [
+          "Penelepon hanya tahu nama,",
+          "kabel hanya tahu bilangan;",
+          "di antara keduanya duduk seseorang",
+          "yang setia menerjemahkan."
+        ]
+      },
+      {
+        "lines": [
+          "Di Pulau Abstraksi sungai mengalir,",
+          "menyederhanakan diri langkah demi langkah;",
+          "tiga di sana bukan angka,",
+          "melainkan kebiasaan mengulang tiga kali."
+        ]
+      },
+      {
+        "lines": [
+          "Maka setiap term diberi nomor:",
+          "jenisnya dulu, lalu bagian-bagiannya,",
+          "dua, tiga, lima, tujuh berpangkat,",
+          "satu juta delapan ratus tujuh puluh lima ribu."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga cakram, satu, lalu tujuh,",
+          "dibuka kembali dengan membagi;",
+          "faktor prima tak pernah berdusta,",
+          "setiap nomor hanya punya satu nama."
+        ]
+      },
+      {
+        "lines": [
+          "Roda pemilih di balik kaca",
+          "berdetak satu gigi setiap langkah;",
+          "lampu paling kiri dilayani dulu,",
+          "seperti aturan kepala kantor."
+        ]
+      },
+      {
+        "lines": [
+          "Bila lampu menyala tenang,",
+          "buku telepon dibalik dari halaman nol;",
+          "tiga dering, lalu diam,",
+          "dan jawabannya sampai ke penelepon."
+        ]
+      },
+      {
+        "lines": [
+          "Nama yang lain, susunan yang sama,",
+          "bilangan menganggapnya orang asing;",
+          "maka setiap nama terikat dibakukan",
+          "sebelum jawaban disebutkan."
+        ]
+      },
+      {
+        "lines": [
+          "Ada rumah yang tak pernah mengangkat,",
+          "pita kertas memanjang sampai lantai;",
+          "tak ada aturan untuk menyerah,",
+          "dan menunggu terus adalah kejujuran."
+        ]
+      },
+      {
+        "lines": [
+          "Dua bahasa, satu percakapan,",
+          "sungai dan bilangan sama kuatnya;",
+          "terjemahkan, sambungkan, terjemahkan kembali,",
+          "kecuali bila rumahnya kosong."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris berima longgar, memakai citra Museum Telekomunikasi di Taman Mini: papan sentral kayu jati, tali colok berkepala kuningan, buku telepon bersampul merah, dan seorang bekas operator. Bait pertama dan kedua memperkenalkan gagasan penerjemahan: penelepon yang tahu nama dan kabel yang hanya tahu bilangan, seperti term lambda dan fungsi rekursif parsial. Bait ketiga adalah kalkulus lambda dan numeral Church. Bait keempat dan kelima adalah aritmetisasi: penomoran term dengan kode barisan pangkat prima dan pembukaannya lewat faktorisasi tunggal. Bait keenam adalah fungsi normalize dengan strategi paling kiri. Bait ketujuh adalah kasus terdefinisi, dengan fromChurch membaca numeral kembali. Bait kedelapan adalah jebakan konversi-α. Bait kesembilan adalah kasus tak terdefinisi dan alasan pencarian tak bisa dibatasi. Bait terakhir adalah kesetaraan kedua kelas fungsi dan ringkasan bukti dalam tiga gerak."
+  },
+  "verse": {
+    "surahTitle": "Penerjemah di Antara Dua Tepi",
+    "subtitle": "Sembilan ayat alegoris tentang nama yang diubah menjadi nomor, langkah yang ditiru oleh hitungan, jawaban yang dibaca kembali, dan panggilan yang tak pernah diangkat",
+    "invocation": "Dengan kesetiaan seorang operator yang menerjemahkan setiap nama menjadi nomor, dan kerendahan hati seorang penunggu yang tahu bahwa tidak setiap panggilan dijawab.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dua tepi yang tak berbicara dengan bahasa yang sama: di satu tepi sungai yang menyederhanakan dirinya, di tepi lain mesin yang hanya mengenal bilangan.",
+        "gloss": "Kalkulus lambda dan fungsi rekursif parsial: yang satu bekerja pada term, yang lain pada bilangan."
+      },
+      {
+        "number": 2,
+        "text": "Berilah setiap nama sebuah nomor, dan jangan berikan satu nomor kepada dua nama, agar setiap nomor dapat dipulangkan kepada namanya.",
+        "gloss": "Aritmetisasi: $\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle$, $\\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle$, $\\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle$, dibuka kembali lewat faktorisasi prima tunggal."
+      },
+      {
+        "number": 3,
+        "text": "Apa pun yang dikerjakan pada nama dapat dikerjakan pada nomornya, dengan membagi, mengalikan, dan mengulang.",
+        "gloss": "Substitusi, pencarian redeks, dan satu langkah reduksi punya padanan rekursif primitif pada kode: $\\mathrm{Step}$, $\\mathrm{IsNormal}$, $\\mathrm{App}$ (pengayaan)."
+      },
+      {
+        "number": 4,
+        "text": "Layanilah yang paling kiri lebih dulu, sebab barangsiapa setia pada urutan itu tidak akan melewatkan muara yang ada.",
+        "gloss": "Strategi paling kiri dan paling luar; menurut teorema normalisasi, ia sampai ke bentuk normal bila bentuk normal itu ada (pengayaan)."
+      },
+      {
+        "number": 5,
+        "text": "Hitunglah langkah demi langkah, dan berhentilah pada langkah pertama yang membawa ketenangan.",
+        "gloss": "$\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k)))$ (pengayaan)."
+      },
+      {
+        "number": 6,
+        "text": "Terjemahkan bilangan menjadi nomor kebiasaan, dan nomor kebiasaan menjadi bilangan lagi, agar penanya mendengar jawaban dalam bahasanya sendiri.",
+        "gloss": "$\\mathrm{toChurch}(n) = \\ulcorner \\overline{n} \\urcorner$ dan $\\mathrm{fromChurch}(\\ulcorner \\overline{n} \\urcorner) = n$."
+      },
+      {
+        "number": 7,
+        "text": "Janganlah engkau mengira dua nama berbeda karena tulisannya berbeda, bila susunannya sama.",
+        "gloss": "Bentuk normal tunggal sampai konversi-$\\alpha$; nama variabel terikat perlu dibakukan sebelum $\\mathrm{fromChurch}$ (pengayaan)."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila panggilan itu tak pernah diangkat, penerjemah tidak berdusta dengan menyampaikan jawaban. Ia menunggu, dan penantiannya adalah kejujurannya.",
+        "gloss": "Bila $f(\\vec n)$ tak terdefinisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal, dan $\\mathrm{normalize}$ tak terdefinisi; pencarian ini tak bisa dibatasi karena memiliki bentuk normal tak terputuskan."
+      },
+      {
+        "number": 9,
+        "text": "Maka ketahuilah bahwa apa yang dapat dikatakan sungai dapat pula dikatakan bilangan, dan apa yang dapat dikatakan bilangan dapat pula dikatakan sungai.",
+        "gloss": "Bersama bagian sebelumnya: $f$ rekursif parsial jika dan hanya jika $f$ terdefinisi-$\\lambda$."
+      }
+    ],
+    "closingReflection": "Penerjemah jarang dikenang. Orang mengingat siapa yang berbicara dan siapa yang menjawab, bukan siapa yang mengubah nama menjadi nomor di antara keduanya. Padahal teorema di bagian ini sepenuhnya adalah karya penerjemahan: setiap term diberi nomor, setiap langkah ditiru oleh hitungan, dan setiap jawaban dipulangkan ke bahasanya semula. Pelajaran yang paling tinggal barangkali ini: penerjemah yang jujur tidak pernah mengarang jawaban untuk panggilan yang tak diangkat, dan tidak ada cara umum untuk selalu tahu lebih dulu panggilan mana yang akan diangkat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Bilangan Meniru Sungai?",
+    "setting": "Di bangku kayu di depan papan sentral telepon manual di Museum Telekomunikasi, Taman Mini, pada sore hari libur, ketika robot operator dari bambu berdiri diam dengan jendela kaca di perutnya terbuka, roda-roda pemilih kuningan di baliknya belum berdetak, dan sebuah buku telepon bersampul merah terbuka di pangkuan seorang nenek",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila sebuah term $F$ mendefinisikan-$\\lambda$ fungsi $f$, apa yang sebenarnya kita ketahui tentang $f(n)$?",
+        "choices": [
+          {
+            "label": "Bahwa $F\\, \\overline{n} \\twoheadrightarrow \\overline{f(n)}$ bila $f(n)$ terdefinisi, dan $F\\, \\overline{n}$ tak punya bentuk normal bila tidak.",
+            "nextId": "t2",
+            "insight": "Tepat. Dua syarat itulah yang akan diterjemahkan ke dunia bilangan."
+          },
+          {
+            "label": "Bahwa $F$ itu sendiri sama dengan bilangan $f(n)$.",
+            "nextId": "t2",
+            "insight": "Bukan. $F$ adalah term, bukan bilangan. Nilai $f(n)$ muncul sebagai numeral $\\overline{f(n)}$ di ujung reduksi $F\\, \\overline{n}$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Fungsi rekursif parsial hanya bekerja pada bilangan. Apa yang harus kita lakukan lebih dulu agar ia bisa menyentuh term?",
+        "choices": [
+          {
+            "label": "Memberi setiap term sebuah bilangan Gödel, sehingga pekerjaan pada term menjadi pekerjaan pada bilangan.",
+            "nextId": "t3",
+            "insight": "Benar. Itu langkah pertama naskah: aritmetisasi term lambda dengan kode barisan pangkat prima."
+          },
+          {
+            "label": "Mengganti fungsi rekursif parsial dengan term lambda.",
+            "nextId": "t3",
+            "insight": "Itu justru membalik arah teorema. Kita ingin menunjukkan bahwa $f$ rekursif parsial, jadi kita harus membawa term ke dunia bilangan."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dengan penomoran $\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle$, $\\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle$, $\\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle$, berapakah nomor $\\lambda x_0.\\, x_0$?",
+        "choices": [
+          {
+            "label": "$\\langle 2, 0, 6 \\rangle = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000$.",
+            "nextId": "t4",
+            "insight": "Tepat. Badannya $x_0$ bernomor $\\langle 0, 0 \\rangle = 2 \\cdot 3 = 6$, lalu setiap unsur barisan menjadi pangkat prima ditambah satu."
+          },
+          {
+            "label": "$\\langle 2, 0, 0 \\rangle = 2^3 \\cdot 3 \\cdot 5 = 120$.",
+            "nextId": "t4",
+            "insight": "Hampir. Unsur ketiga adalah nomor badannya, yaitu $\\ulcorner x_0 \\urcorner = 6$, bukan indeks variabelnya. Jadi pangkat lima adalah $6 + 1 = 7$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Dan bila seseorang memberimu $1.875.000$ saja, bisakah engkau memulihkan term-nya?",
+        "choices": [
+          {
+            "label": "Bisa: faktorkan menjadi $2^3 \\cdot 3^1 \\cdot 5^7$, kurangi setiap pangkat dengan satu, dan baca $\\langle 2, 0, 6 \\rangle$.",
+            "nextId": "t5",
+            "insight": "Benar. Faktorisasi prima yang tunggal menjamin setiap nomor punya tepat satu pembacaan, dan pembukaan ini rekursif primitif."
+          },
+          {
+            "label": "Tidak, karena banyak term bisa bernomor sama.",
+            "nextId": "t5",
+            "insight": "Tidak demikian. Keterbacaan tunggal term dan faktorisasi prima tunggal bersama-sama menjamin satu nomor untuk satu term."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Apa yang diminta naskah dari fungsi $\\mathrm{normalize}$?",
+        "choices": [
+          {
+            "label": "Diberi nomor sebuah term, ia mengembalikan nomor bentuk normalnya bila ada, dan tak terdefinisi bila tidak ada.",
+            "nextId": "t6",
+            "insight": "Tepat. Ia fungsi parsial, dan ketakterdefinisiannya adalah bayangan dari ketiadaan bentuk normal."
+          },
+          {
+            "label": "Ia mengembalikan $0$ bila term itu tak punya bentuk normal.",
+            "nextId": "t6",
+            "insight": "Tidak. Fungsi seperti itu akan memutuskan apakah sebuah term punya bentuk normal, dan Church (1936) membuktikan hal itu mustahil."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sebuah term bisa memuat beberapa redeks. Bagaimana satu langkah yang pasti dipilih?",
+        "choices": [
+          {
+            "label": "Dengan strategi paling kiri: selalu kerjakan redeks yang paling kiri dan paling luar.",
+            "nextId": "t7",
+            "insight": "Benar, dan ini pengayaan: $\\mathrm{Step}$ yang memilih redeks itu rekursif primitif, dan teorema normalisasi menjamin strategi ini sampai ke bentuk normal bila bentuk normal ada."
+          },
+          {
+            "label": "Dengan memilih redeks yang paling dalam lebih dulu.",
+            "nextId": "t7",
+            "insight": "Itu berbahaya. Pada $(\\lambda z.\\, \\overline{0})\\, (\\Delta_3 \\Delta_3)$, redeks di dalam argumen tak pernah habis, padahal redeks terluar langsung memberi $\\overline{0}$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kita tahu cara mengambil satu langkah. Kita tak tahu berapa langkah yang dibutuhkan. Bahan mana dari fungsi rekursif parsial yang menolong?",
+        "choices": [
+          {
+            "label": "Minimisasi tak terbatas: $\\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))$.",
+            "nextId": "t8",
+            "insight": "Tepat. Cari langkah pertama yang menghasilkan term normal. Bila tak ada, pencariannya tak berhenti."
+          },
+          {
+            "label": "Rekursi primitif dengan banyak langkah yang ditetapkan di muka.",
+            "nextId": "t8",
+            "insight": "Rekursi primitif membutuhkan banyaknya ulangan sejak awal. Di sini banyaknya langkah justru yang tidak diketahui, bahkan mungkin tak ada."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa pencarian itu tak bisa dibatasi, misalnya dengan seribu langkah, atau dengan suatu fungsi total $b(t)$?",
+        "choices": [
+          {
+            "label": "Karena dengan batas seperti itu kita bisa memutuskan apakah sebuah term punya bentuk normal, padahal hal itu tak terputuskan.",
+            "nextId": "t9",
+            "insight": "Benar. Ketakterputusan memiliki bentuk normal membuat minimisasi tak terbatas di sini tak tergantikan."
+          },
+          {
+            "label": "Karena seribu langkah selalu cukup untuk term yang pendek.",
+            "nextId": "t9",
+            "insight": "Tidak. Term yang pendek pun bisa membutuhkan langkah yang sangat banyak, dan tak ada fungsi total terhitung yang selalu memberi batas yang cukup."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bagaimana bilangan $n$ sampai ke dalam term $F\\, \\overline{n}$?",
+        "choices": [
+          {
+            "label": "Lewat $\\mathrm{toChurch}(n) = \\ulcorner \\overline{n} \\urcorner$, lalu $\\mathrm{App}(\\ulcorner F \\urcorner, \\mathrm{toChurch}(n))$ memberi nomor $F\\, \\overline{n}$.",
+            "nextId": "t10",
+            "insight": "Tepat. $\\ulcorner F \\urcorner$ hanyalah bilangan tetap, dan menempelkan masukan cukup dengan membentuk kode aplikasi."
+          },
+          {
+            "label": "Dengan mengganti setiap $x$ di dalam $F$ dengan $n$.",
+            "nextId": "t10",
+            "insight": "Tidak. Masukan diberikan sebagai numeral yang diterapkan pada $F$, bukan dengan menyunting isi $F$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila $f(n) = m$ terdefinisi, apakah kita yakin bentuk normal yang ditemukan adalah numeral $\\overline{m}$, dan bukan term lain?",
+        "choices": [
+          {
+            "label": "Ya: $F\\, \\overline{n} \\twoheadrightarrow \\overline{m}$ dan bentuk normal tunggal menurut sifat Church–Rosser, sampai konversi-$\\alpha$.",
+            "nextId": "t11",
+            "insight": "Benar. Itulah mengapa naskah berkata bentuk normalnya pasti numeral Church. Nama variabel terikatnya saja yang mungkin perlu dibakukan."
+          },
+          {
+            "label": "Tidak, $\\mathrm{normalize}$ bisa menemukan numeral lain.",
+            "nextId": "t11",
+            "insight": "Tidak mungkin. Numeral yang berbeda tidak sama sampai konversi-$\\alpha$, dan sebuah term punya paling banyak satu bentuk normal."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bila $f(n)$ tak terdefinisi?",
+        "choices": [
+          {
+            "label": "$F\\, \\overline{n}$ tak punya bentuk normal, $\\mathrm{normalize}$ tak terdefinisi, dan komposisinya dengan $\\mathrm{fromChurch}$ pun tak terdefinisi.",
+            "nextId": "t12",
+            "insight": "Tepat. Kedua ruas sama-sama tak terdefinisi, jadi kesamaan parsial $\\simeq$ tetap berlaku."
+          },
+          {
+            "label": "$\\mathrm{fromChurch}$ mengembalikan $0$ sebagai tanda gagal.",
+            "nextId": "t12",
+            "insight": "Tidak. $\\mathrm{fromChurch}$ tak pernah dipanggil dengan hasil, karena $\\mathrm{normalize}$ tak pernah selesai."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, apa yang telah kita pelajari hari ini, sahabatku? Bahwa $f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))$, sebuah komposisi fungsi rekursif parsial. Maka setiap fungsi terdefinisi-$\\lambda$ rekursif parsial, dan bersama bagian sebelumnya kedua kelas itu sama persis. Sungai dan bilangan ternyata dua bahasa untuk satu percakapan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Kholifah · Pemandu Museum & Penafsir Lambda",
+    "authorHandle": "@kholifah_lambda",
+    "authorBio": "Mahasiswi ilmu komputer. Tiap libur jadi pemandu sukarela di Museum Telekomunikasi, Taman Mini. Sedang menulis skripsi tentang penafsir kalkulus lambda, dan merakit Si Dering, robot operator bambu yang cuma ngerti bilangan.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Skripsiku minggu ini: buktikan bahwa setiap fungsi terdefinisi lambda itu rekursif parsial. Aku buktikan sambil jaga papan sentral di museum, dibantu seorang mbah bekas operator telepon. Utas:",
+        "likes": "1.412",
+        "reposts": "301"
+      },
+      {
+        "index": 2,
+        "text": "1/ Masalahnya: fungsi rekursif parsial cuma kerja di bilangan. Term lambda bukan bilangan. Jadi persis kayak zaman operator: penelepon tahu NAMA, kabel cuma tahu NOMOR. Harus ada yang nerjemahin.",
+        "formula": "M \\;\\longmapsto\\; \\ulcorner M \\urcorner",
+        "likes": "688",
+        "reposts": "97",
+        "reply": {
+          "handle": "@zahro_pinangranti",
+          "displayName": "Zahro",
+          "time": "3 jam lalu",
+          "text": "Dan yang nerjemahin itu mbahku"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Penomoran: variabel xᵢ jadi ⟨0, i⟩, aplikasi jadi ⟨1, nomor kiri, nomor kanan⟩, abstraksi jadi ⟨2, i, nomor badan⟩. Kurung siku = kode pangkat prima. Fungsi identitas λx₀. x₀ nomornya 1.875.000. Iya, segede itu, dan itu yang paling kecil.",
+        "formula": "\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000",
+        "likes": "903",
+        "reposts": "154"
+      },
+      {
+        "index": 4,
+        "text": "3/ normalize: kasih nomor term, dapet nomor bentuk normalnya. Versiku: ambil redeks paling kiri-paling luar (aturan operator: layani lampu paling kiri dulu!), ulangi, berhenti di langkah pertama yang normal. Pencariannya pakai μ.",
+        "formula": "\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)",
+        "likes": "771",
+        "reposts": "132",
+        "reply": {
+          "handle": "@dosen_logika_jkt",
+          "displayName": "Pak Dosen Logika",
+          "time": "2 jam lalu",
+          "text": "Jangan lupa sebut teorema normalisasi ya, itu yang bikin strategi paling kiri sah.",
+          "nestedReply": {
+            "handle": "@kholifah_lambda",
+            "displayName": "Kholifah",
+            "time": "2 jam lalu",
+            "text": "Siap Pak, Curry–Feys 1958 sudah masuk daftar pustaka"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ toChurch & fromChurch = buku telepon dua arah. Depan: bilangan → nomor numeral. Indeks belakang: nomor numeral → bilangan. Terus tinggal rangkai: terjemahin, tempel ke nomor F, normalkan, baca balik.",
+        "formula": "f(\\vec n) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))",
+        "likes": "845",
+        "reposts": "176"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bug lucu: Si Dering gagal baca jawaban 3 karena variabel terikatnya namanya x₅ dan x₇, bukan x₀ dan x₁. Bentuk normal itu tunggal cuma SAMPAI konversi-α. Solusi: bakukan nama sebelum baca. Atau pakai indeks De Bruijn aja sekalian.",
+        "likes": "1.027",
+        "reposts": "211"
+      },
+      {
+        "index": 7,
+        "text": "6/ Yang paling bikin merinding: kalau f(n) nggak terdefinisi, term-nya nggak punya bentuk normal, dan Si Dering berdetak selamanya. Pita kertasnya sampai melingkar di lantai museum. Dan itu JAWABAN YANG BENAR. Nggak bisa dikasih batas, karena punya-bentuk-normal itu tak terputuskan (Church 1936).",
+        "likes": "1.356",
+        "reposts": "289",
+        "reply": {
+          "handle": "@kasiati_servishp",
+          "displayName": "Bu Kasiati",
+          "time": "1 jam lalu",
+          "text": "Kayak nunggu pelanggan yang janji ambil HP tapi nggak pernah datang"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: minggu lalu rekursif parsial → terdefinisi lambda, hari ini terdefinisi lambda → rekursif parsial. Dua kelas yang sama persis. Kata Zahro: dua bahasa, satu percakapan. Skripsiku tinggal nulis detail fungsi rekursif primitifnya. Doakan",
+        "likes": "2.034",
+        "reposts": "447"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari papan sentral di Museum Telekomunikasi, Taman Mini.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang tak bisa dilihat mesin harus lebih dulu diberi nomor.",
+        "resonance": "Aritmetisasi: setiap term $M$ mendapat bilangan Gödel $\\ulcorner M \\urcorner$."
+      },
+      {
+        "number": "02",
+        "text": "Nomor yang baik selalu bisa dipulangkan kepada namanya.",
+        "resonance": "Faktorisasi prima tunggal: $1.875.000 = 2^3 \\cdot 3^1 \\cdot 5^7$ hanya bisa dibaca sebagai $\\langle 2, 0, 6 \\rangle$."
+      },
+      {
+        "number": "03",
+        "text": "Layani yang paling kiri, dan tak ada muara yang terlewat.",
+        "resonance": "Strategi paling kiri dan teorema normalisasi (pengayaan)."
+      },
+      {
+        "number": "04",
+        "text": "Tak tahu berapa langkah? Carilah langkah pertama yang tenang.",
+        "resonance": "$\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k)))$."
+      },
+      {
+        "number": "05",
+        "text": "Nama boleh lain; susunanlah yang menentukan jawaban.",
+        "resonance": "Bentuk normal tunggal sampai konversi-$\\alpha$; $\\lambda x_0.\\, x_0$ dan $\\lambda x_1.\\, x_1$ berbeda nomor tetapi satu makna."
+      },
+      {
+        "number": "06",
+        "text": "Terjemahkan, sambungkan, terjemahkan kembali.",
+        "resonance": "$f(\\vec n) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))$."
+      },
+      {
+        "number": "07",
+        "text": "Penerjemah yang jujur tidak mengarang jawaban untuk panggilan yang tak diangkat.",
+        "resonance": "Bila $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal, $\\mathrm{normalize}$ tak terdefinisi, tepat seperti $f(\\vec n)$."
+      },
+      {
+        "number": "08",
+        "text": "Dua bahasa yang bisa saling menerjemahkan sebenarnya satu kekuatan.",
+        "resonance": "$f$ rekursif parsial jika dan hanya jika $f$ terdefinisi-$\\lambda$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Detak, Detak, Detak",
+    "subtitle": "Pikiran Si Dering, robot operator dari bambu dan rotan, mengalir dari nomor pertama yang dimasukkan ke piringannya sampai pita kertas yang melingkar di lantai museum",
+    "paragraphs": [
+      "nomor masuk, satu bilangan panjang, aku tidak melihat sungai, aku tidak melihat lambda, aku melihat bilangan, bagi dua, bagi dua, bagi dua, tiga kali, jenis dua, abstraksi, bagi tiga, sekali, variabel nol, bagi lima, berkali-kali, badan bernomor sekian, buka lagi, bagi lagi, jenis satu, aplikasi, kiri bernomor ini, kanan bernomor itu, cari redeks, yang paling kiri, yang paling luar, seperti kata mbah di bangku kayu, lampu paling kiri dulu, ketemu, ganti, salin, beri nama baru supaya tak tertukar, detak, roda pemilih maju satu gigi, periksa, masih ada redeks, detak lagi",
+      "detak kedua, numeral dua menerima f, detak ketiga, tinggal f, f, f, x, periksa, tidak ada redeks, tenang, lampu di dadaku menyala tenang, nama-nama terikat kubakukan, nol dan satu, bukan lima dan tujuh, aku pernah salah di sini, sekarang tidak, buka buku teleponku sendiri, halaman nol, bukan, halaman satu, bukan, halaman dua, bukan, halaman tiga, cocok, putar engkol, dering, dering, dering, diam, anak berkerudung hijau bertepuk tangan, nenek berkacamata emas tersenyum, aku tidak tahu apa itu tersenyum, aku tahu tiga",
+      "malam, museum gelap, satu lampu meja, nomor masuk lagi, term yang diberi satu, cari redeks, paling kiri, ganti, detak, periksa, masih ada, detak, term tumbuh, satu bagian lagi, pita kertas keluar dari celahku, detak, periksa, masih ada, detak, pita menyentuh lantai, detak, melingkar, perempuan berkerudung biru tua tidak menghentikanku, nenek bercerita tentang rumah kosong di desa sebelah, aku tidak tahu apa itu rumah kosong, aku tahu belum tenang, detak, aku tidak boleh berkata tersambung kalau belum, aku tidak punya aturan untuk menyerah, tak seorang pun punya aturan itu untuk semua nomor, detak, periksa, masih ada, detak"
+    ]
+  },
+  "song": {
+    "title": "Terjemahkan, Sambungkan, Terjemahkan Kembali",
+    "artist": "Orkes Sentral Pinang Ranti",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Kesembilan",
+    "tempo": "92 BPM · Langgam keroncong yang santai",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/terdefinisi-lambda-berarti-rekursif/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Papan jati di ruang museum,",
+          "tali kuningan menunggu tangan,",
+          "nama disebut, nomor disimpan,",
+          "kabel tak kenal selain bilangan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Dua, tiga, lima berpangkat,",
+          "satu term satu nomornya,",
+          "dibagi lagi, dibuka cermat,",
+          "namanya pulang ke tempatnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Terjemahkan, sambungkan,",
+          "lampu paling kiri didahulukan,",
+          "detak demi detak sampai tenang,",
+          "terjemahkan kembali, jawaban pulang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Penerus diberi angka dua,",
+          "tiga detak di balik kaca,",
+          "tiga dering lalu tiada,",
+          "nenek tersenyum di kursinya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada rumah tak pernah mengangkat,",
+          "pita kertas terus merambat,",
+          "tiada aturan untuk menyerah,",
+          "menunggu terus itulah yang benar."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Dua bahasa, satu percakapan,", "nomor berapa pun, asal diangkat."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dalam langgam keroncong yang santai, dengan cak dan cuk yang berkejaran seperti bunyi detak roda pemilih, selo petik yang menjaga langkah, dan biola yang melengkung seperti suara operator di ujung kabel. Bait pertama adalah gagasan penerjemahan: nama menjadi nomor, karena kabel hanya mengenal bilangan. Bait kedua adalah aritmetisasi term dengan pangkat prima dan pembukaannya. Reff merangkum bukti naskah: toChurch, normalize dengan strategi paling kiri, lalu fromChurch. Bait ketiga adalah contoh penerus dari dua yang menjadi tiga. Bridge adalah kasus tak terdefinisi, pencarian yang tak bisa dibatasi. Outro adalah kesetaraan kalkulus lambda dan fungsi rekursif parsial."
+  },
+  "guidedImagery": {
+    "title": "Dari Gerbang Taman Mini ke Detak Tengah Malam",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari gerbang Taman Mini pada pagi hari ke sebuah museum yang menyimpan papan sentral telepon, melewati meja konter tempat bilangan dibuka dengan membagi, sebuah mimpi tentang sungai yang bernomor, sampai malam ketika sebuah robot berdetak tanpa henti, dan merasakan bagaimana apa pun yang dikerjakan sungai lambda bisa ditiru oleh bilangan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Jalan Taman Mini",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan lebar Taman Mini pada pagi hari. Udara masih sejuk, dan di atas kepalamu kereta gantung melintas pelan. Di kejauhan atap-atap rumah adat dari seluruh kepulauan berderet. Di depanmu berdiri sebuah museum dengan model satelit yang sayap-sayap panelnya terbentang. Di sampingmu seorang nenek berjalan pelan dengan buku tebal bersampul merah di pelukannya.",
+        "sensoryCue": "Rasakan hangat matahari pagi di pipimu dan dengar derit halus kabel kereta gantung di atas.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila $F$ mendefinisikan-$\\lambda$ fungsi $f$, bagaimana menunjukkan bahwa $f$ bisa dihitung oleh fungsi rekursif parsial, yang hanya mengenal bilangan?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Di Depan Papan Sentral",
+        "durationSeconds": 40,
+        "prompt": "Kini kamu berdiri di dalam museum, di depan papan kayu jati yang penuh lubang colok berbingkai kuningan. Tali-tali kain menjuntai dengan kepala logam yang berkilau. Nenek di sampingmu mengangkat satu tali dan berbisik, seolah kepada seseorang yang jauh: nomor berapa, Pak? Di dekatmu sebuah robot bambu berdiri diam dengan piringan putar di tempat wajahnya.",
+        "sensoryCue": "Rasakan sejuk ruangan dan bau kayu tua bercampur logam.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/hero.webp",
+        "conceptAnchor": "Langkah pertama naskah: setiap term diberi bilangan Gödel, seperti setiap nama diberi nomor. Kabel hanya mengenal nomor."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Cakram di Meja Konter",
+        "durationSeconds": 45,
+        "prompt": "Sekarang kamu duduk di meja konter kecil di sebuah gang. Di depanmu berdiri tiga batang kuningan. Pasanglah cakram satu per satu: tiga di batang pertama, satu di batang kedua, tujuh di batang ketiga. Rasakan bahwa tiga tumpukan ini adalah satu bilangan, dan bahwa bilangan itu bisa dibuka lagi menjadi tiga tumpukan yang sama, tanpa keliru.",
+        "sensoryCue": "Rasakan dingin dan berat setiap cakram kuningan di ujung jarimu.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/section-nomor.webp",
+        "conceptAnchor": "$\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = \\langle 2, 0, 6 \\rangle = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000$; faktorisasi prima tunggal membuat kode bisa dibuka kembali."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sungai yang Bernomor",
+        "durationSeconds": 50,
+        "prompt": "Pejamkan matamu lebih dalam. Kamu berdiri di tepi sungai yang airnya berkilau seperti tinta emas di atas kertas gelap. Setiap kelokannya bernomor. Di tebing seberang, sebuah menara kuningan berdetak setiap kali air berbelok, menirukan setiap gerak sungai. Di satu alur, sungai tiba di muara yang tenang dan menara pun diam. Di alur lain, sungai melebar ke dalam kabut.",
+        "sensoryCue": "Dengarkan detak menara yang seirama dengan gemericik air.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$\\mathrm{normalize}$ meniru reduksi langkah demi langkah pada nomor: $\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k)))$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Detak Tengah Malam",
+        "durationSeconds": 45,
+        "prompt": "Kini malam. Museum sudah gelap, hanya satu lampu meja yang menyala kuning. Robot bambu itu berdetak, berdetak, berdetak. Dari celah di tubuhnya keluar pita kertas yang memanjang dan melingkar di lantai. Tak seorang pun menghentikannya. Rasakan bahwa penantian ini bukan kegagalan, melainkan jawaban yang jujur untuk panggilan yang tak pernah diangkat. Tarik napas pelan, lalu buka matamu.",
+        "sensoryCue": "Dengarkan detak yang teratur dan rasakan napasmu mengikutinya, pelan dan tenang.",
+        "image": "/images/terdefinisi-lambda-berarti-rekursif/section-dering.webp",
+        "conceptAnchor": "Bila $f(\\vec n)$ tak terdefinisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal dan $\\mathrm{normalize}$ tak terdefinisi. Maka $f(\\vec n) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\cdots))$ berlaku di semua masukan."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang bukti bahwa setiap fungsi terdefinisi lambda rekursif parsial: apa yang dibuktikan, bagaimana term dinomori, apa yang diminta dari $\\mathrm{normalize}$ dan bagaimana menuliskannya, apa guna $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$, kasus terdefinisi dan tak terdefinisi, jebakan nama variabel terikat dan strategi reduksi, serta tempat teorema ini dalam kesetaraan model-model hitungan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bahwa setiap fungsi parsial yang terdefinisi-$\\lambda$ adalah fungsi rekursif parsial. Ini kebalikan dari bagian sebelumnya, yang menyatakan bahwa setiap fungsi rekursif parsial terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ rekursif parsial}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti terdefinisi lambda?",
+        "answer": "Ada term $F$ sehingga untuk setiap masukan, $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ bila nilai itu terdefinisi, dan tak punya bentuk normal bila tidak."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa term harus diberi nomor?",
+        "answer": "Karena fungsi rekursif parsial hanya bekerja pada bilangan. Agar sebuah fungsi rekursif parsial bisa meniru reduksi term, setiap term harus lebih dulu diwakili oleh sebuah bilangan, dan setiap pekerjaan pada term diterjemahkan menjadi pekerjaan pada bilangan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa saja empat langkah bukti naskah?",
+        "answer": "Menomori term lambda; mendefinisikan $\\mathrm{normalize}$ yang mencari nomor bentuk normal; mendefinisikan $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$ yang menerjemahkan bilangan ke nomor numeral dan kembali; lalu merangkai ketiganya menjadi persamaan untuk $f$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah bukti di naskah lengkap?",
+        "answer": "Tidak. Naskah sendiri menyebutnya sketsa. Penomoran dan fungsi $\\mathrm{normalize}$ hanya dinyatakan ada, tanpa rincian. Topik ini mengisi sebagian rincian sebagai pengayaan yang selalu ditandai."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Mengapa hasilnya fungsi parsial, bukan total?",
+        "answer": "Karena fungsi terdefinisi-$\\lambda$ sendiri boleh parsial: untuk sebagian masukan, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal. Persamaan bukti tak terdefinisi tepat pada masukan-masukan itu."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\ulcorner M \\urcorner$?",
+        "answer": "Bilangan Gödel term $M$. Naskah menulisnya $\\#M\\#$; topik ini memakai sudut atas seperti di tahap ketaklengkapan.",
+        "formula": "\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = 1.875.000"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\langle a_0, \\dots, a_k \\rangle$ dihitung?",
+        "answer": "Sebagai $p_0^{a_0+1} \\cdots p_k^{a_k+1}$, dengan $p_i$ bilangan prima ke-$i$. Pangkat ditambah satu agar unsur nol tetap terbaca. Misalnya $\\langle 0, 0 \\rangle = 2 \\cdot 3 = 6$.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana term dinomori dalam topik ini?",
+        "answer": "Sebagai pengayaan: $\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle$, $\\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle$, dan $\\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle$. Unsur pertama mencatat jenis term."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\simeq$ dalam persamaan bukti?",
+        "answer": "Kesamaan parsial: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Persamaan $f(\\vec n) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\cdots))$ berarti keduanya tak terdefinisi di masukan yang sama dan bernilai sama di masukan lain."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mathrm{normalize}$ bisa ditulis?",
+        "answer": "Satu cara (pengayaan): ulangi langkah paling kiri dengan $\\mathrm{Iter}$, lalu cari dengan $\\mu$ langkah pertama yang menghasilkan term normal.",
+        "formula": "\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mathrm{toChurch}$ didefinisikan?",
+        "answer": "Dengan rekursi primitif pada badan numeral: $B(0) = \\ulcorner x_1 \\urcorner$, $B(n+1) = \\langle 1, \\ulcorner x_0 \\urcorner, B(n) \\rangle$, lalu $\\mathrm{toChurch}(n) = \\langle 2, 0, \\langle 2, 1, B(n) \\rangle \\rangle$. Di sini $f$ dan $x$ pada numeral ditulis $x_0$ dan $x_1$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\lambda x_0.\\, x_0$ dan $\\lambda x_1.\\, x_1$ term yang sama?",
+        "answer": "Sama sampai konversi-$\\alpha$, tetapi nomornya berbeda: $1.875.000$ dan $1.373.291.015.625.000$. Karena itu nama variabel terikat perlu dibakukan sebelum hasil $\\mathrm{normalize}$ dibaca, atau $\\mathrm{fromChurch}$ membandingkan sampai konversi-$\\alpha$. Naskah tidak membahas hal ini."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{normalize}$ boleh mengembalikan $0$ bila term tak punya bentuk normal?",
+        "answer": "Tidak. Fungsi seperti itu akan total dan memutuskan apakah sebuah term punya bentuk normal, padahal Church (1936) membuktikan hal itu tak terputuskan. $\\mathrm{normalize}$ harus tak terdefinisi di sana."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah sembarang strategi reduksi boleh dipakai?",
+        "answer": "Tidak. Strategi yang mengerjakan redeks terdalam lebih dulu bisa terjebak: $(\\lambda z.\\, \\overline{0})\\, (\\Delta_3 \\Delta_3)$ punya bentuk normal $\\overline{0}$, tetapi mereduksi argumennya tak pernah selesai. Strategi paling kiri dan paling luar aman menurut teorema normalisasi. Alternatifnya, cari di antara semua barisan reduksi."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana bila $\\mathrm{fromChurch}$ diberi nomor yang bukan numeral?",
+        "answer": "Versi dengan $\\mu$ tak terdefinisi di sana, dan itu tidak apa-apa: dalam bukti, $\\mathrm{fromChurch}$ hanya menerima hasil $\\mathrm{normalize}$, dan bila $f(\\vec n)$ terdefinisi hasil itu selalu numeral. Versi rekursif primitif cukup mengembalikan $0$ untuk bentuk yang tak cocok."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Mengapa topik ini memakai papan sentral telepon?",
+        "answer": "Karena operator sentral melakukan persis tiga gerak bukti: menerjemahkan nama menjadi nomor, menyambungkan lewat kabel yang hanya mengenal nomor, dan menyampaikan suara kembali. Telepon yang berdering di rumah kosong menggambarkan term tanpa bentuk normal."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa padanan aturan lampu paling kiri?",
+        "answer": "Strategi reduksi paling kiri dan paling luar: di antara beberapa redeks, kerjakan yang tanda $\\lambda$-nya muncul paling awal dan tidak terkandung di redeks lain. Operator yang setia pada aturan itu tak membiarkan penelepon menunggu selamanya bila ada yang bisa menjawab."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungannya dengan bukti di bab pengantar?",
+        "answer": "Bab pengantar membuktikan bahwa fungsi terdefinisi-$\\lambda$ itu terhitung dengan menggambarkan prosedur informal lalu menyeru tesis Church. Bagian ini menulis prosedurnya sebagai fungsi rekursif parsial, sehingga tesis Church tidak diperlukan dan kesimpulannya lebih tajam."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa itu teorema normalisasi?",
+        "answer": "Pengayaan: bila sebuah term punya bentuk normal, reduksi paling kiri dan paling luar dari term itu pasti berhenti di bentuk normal tersebut. Teorema ini, dari buku Curry dan Feys (1958), yang membuat versi $\\mathrm{normalize}$ di topik ini benar."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Berapa banyak minimisasi yang dibutuhkan?",
+        "answer": "Cukup satu, bila $\\mathrm{fromChurch}$ dibuat rekursif primitif dan nama variabel dibakukan oleh $\\mathrm{normalize}$. Bentuknya lalu mirip teorema bentuk normal Kleene: fungsi rekursif primitif diterapkan pada hasil satu pencarian tak terbatas.",
+        "formula": "f(\\vec n) \\simeq \\mathrm{fromChurch}\\big(\\mathrm{Iter}(t_{\\vec n},\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t_{\\vec n}, k)))\\big)"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah $\\mathrm{normalize}$ bergantung pada $f$?",
+        "answer": "Tidak. $\\mathrm{normalize}$ satu fungsi yang sama untuk semua term: penafsir kalkulus lambda yang ditulis sebagai fungsi rekursif parsial. Yang bergantung pada $f$ hanyalah bilangan tetap $\\ulcorner F \\urcorner$. Ini sejajar dengan fungsi universal di tahap komputabilitas."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa akibat teorema ini bagi tesis Church–Turing?",
+        "answer": "Bersama bagian sebelumnya, teorema ini menunjukkan bahwa kalkulus lambda dan fungsi rekursif parsial menghitung fungsi yang sama, dan keduanya sama dengan yang dihitung mesin Turing. Kesepakatan model-model yang sangat berbeda ini adalah salah satu alasan terkuat untuk menerima tesis Church–Turing.",
+        "formula": "\\text{rekursif parsial} = \\text{terdefinisi-}\\lambda = \\text{terhitung mesin Turing}"
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama membuktikan kesetaraan ini?",
+        "answer": "Pengayaan sejarah: Kleene membuktikan kesetaraan fungsi terdefinisi-$\\lambda$ dan fungsi rekursif dalam makalah tahun 1936, dan Turing menunjukkan kesetaraannya dengan mesin Turing pada tahun 1937. Church pada tahun 1936 juga membuktikan bahwa memiliki bentuk normal tak terputuskan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang fungsi terdefinisi lambda yang rekursif parsial: pengantar singkat, teorema, dan sketsa buktinya, beserta pengingat definisi terdefinisi lambda, numeral Church, fungsi rekursif parsial, dan kode barisan. Sesudahnya ada catatan untuk pemula: satu cara menomori term, satu cara menuliskan normalize, toChurch, dan fromChurch, jebakan nama variabel terikat, dua kasus bukti, dua contoh yang dihitung, alasan pencarian tak bisa dibatasi, dan lima latihan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Pengingat: Terdefinisi Lambda",
+        "body": "Misalkan $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ fungsi parsial. Term $F$ mendefinisikan-$\\lambda$ $f$ bila untuk setiap $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, n_1, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan tak punya bentuk normal bila tidak.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Numeral Church dan Ketunggalan",
+        "body": "Dari bagian pengantar bab ini: $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$, dan setiap numeral dalam bentuk normal. Karena sifat Church–Rosser, bentuk normal tunggal bila ada; jadi bila $F\\, \\overline{n} \\twoheadrightarrow \\overline{m}$, tak ada term normal lain, khususnya tak ada numeral lain, yang bisa dicapai dari $F\\, \\overline{n}$.",
+        "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Fungsi Rekursif Parsial",
+        "body": "Dari bagian sebelumnya dan tahap komputabilitas: fungsi rekursif parsial diperoleh dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi tak terbatas; berbeda dari fungsi rekursif umum, fungsi yang diminimisasi tidak disyaratkan teratur, sehingga hasilnya boleh tak terdefinisi. Komposisi fungsi rekursif parsial tetap rekursif parsial.",
+        "formula": "h(\\vec x) \\simeq \\mu y\\; g(\\vec x, y)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Kode Barisan",
+        "body": "Barisan $a_0, \\dots, a_k$ disandikan sebagai $\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}$, dengan $p_i$ bilangan prima ke-$i$. Fungsi unsur ke-$i$ $(s)_i$ dan panjang barisan rekursif primitif, dan faktorisasi prima tunggal menjamin kode bisa dibuka kembali.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Naskah: Pengantar",
+        "body": "Bukan hanya semua fungsi rekursif parsial terdefinisi-$\\lambda$; kebalikannya juga benar. Artinya, semua fungsi terdefinisi-$\\lambda$ rekursif parsial."
+      },
+      {
+        "kind": "prop",
+        "title": "Naskah: Teorema",
+        "tag": "thm:lambda-computable",
+        "body": "Bila sebuah fungsi parsial $f$ terdefinisi-$\\lambda$, maka $f$ rekursif parsial.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ rekursif parsial}"
+      },
+      {
+        "kind": "explain",
+        "title": "Naskah: Sketsa Bukti, Bagian Pertama",
+        "body": "Kita hanya menyketsa buktinya. Pertama, kita mengaritmetisasi term lambda, yaitu memberi bilangan Gödel kepada term lambda secara sistematis, dengan memakai kode barisan pangkat prima yang biasa. Lalu kita mendefinisikan fungsi rekursif parsial $\\mathrm{normalize}(t)$ yang bekerja pada bilangan Gödel $t$ sebuah term lambda sebagai argumen, dan yang mengembalikan bilangan Gödel bentuk normalnya bila term itu punya bentuk normal, atau tak terdefinisi bila tidak. Lalu kita mendefinisikan dua fungsi rekursif parsial $\\mathrm{toChurch}$ dan $\\mathrm{fromChurch}$ yang membawa bilangan asli ke bilangan Gödel numeral Church yang bersesuaian, dan dari bilangan Gödel itu kembali ke bilangan asli."
+      },
+      {
+        "kind": "explain",
+        "title": "Naskah: Sketsa Bukti, Bagian Kedua",
+        "body": "Dengan fungsi-fungsi rekursif ini, kita bisa mendefinisikan fungsi $f$ sebagai fungsi rekursif parsial. Ada term lambda $F$ yang mendefinisikan-$\\lambda$ $f$. Untuk menghitung $f(n_1, \\dots, n_k)$, pertama dapatkan bilangan Gödel numeral-numeral Church yang bersesuaian dengan $\\mathrm{toChurch}(n_i)$, lalu tempelkan pada $\\ulcorner F \\urcorner$ untuk memperoleh bilangan Gödel term $F\\, \\overline{n_1} \\cdots \\overline{n_k}$. Sekarang pakai $\\mathrm{normalize}$ pada bilangan Gödel ini. Bila $f(n_1, \\dots, n_k)$ terdefinisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ punya bentuk normal (yang pasti sebuah numeral Church), dan bila tidak, ia tak punya bentuk normal (sehingga $\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner)$ tak terdefinisi). Terakhir, pakai $\\mathrm{fromChurch}$ pada bilangan Gödel term yang sudah dinormalkan.",
+        "formula": "f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Satu Cara Menomori Term",
+        "body": "Pengayaan. Tulis variabel sebagai $x_0, x_1, x_2, \\dots$ dan definisikan dengan rekursi atas susunan term: $\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle$, $\\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle$, $\\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle$. Keterbacaan tunggal menjamin setiap term mendapat satu nomor. Menomori term sebagai barisan lambang, seperti formula di tahap ketaklengkapan, juga berhasil; dalam penomoran seperti itu, menempel berarti menyambung barisan lambang.",
+        "formula": "\\ulcorner x_i \\urcorner = \\langle 0, i \\rangle, \\quad \\ulcorner (M N) \\urcorner = \\langle 1, \\ulcorner M \\urcorner, \\ulcorner N \\urcorner \\rangle, \\quad \\ulcorner \\lambda x_i.\\, M \\urcorner = \\langle 2, i, \\ulcorner M \\urcorner \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Operasi pada Nomor",
+        "body": "Pengayaan. $\\mathrm{IsTerm}(t)$ rekursif primitif lewat rekursi atas nilai-nilai sebelumnya, karena nomor bagian selalu lebih kecil daripada nomor keseluruhan. $\\mathrm{App}(a, b) = \\langle 1, a, b \\rangle$ rekursif primitif. Substitusi $M[N/x_i]$ dengan penggantian nama variabel terikat punya padanan aritmetis yang rekursif primitif, seperti $\\mathrm{Subst}$ pada aritmetisasi sintaks.",
+        "formula": "\\mathrm{App}(a, b) = \\langle 1, a, b \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Langkah Paling Kiri",
+        "body": "Pengayaan. $\\mathrm{Step}(t)$ memberi nomor term sesudah mengerjakan redeks paling kiri dan paling luar dari term bernomor $t$, dan $\\mathrm{Step}(t) = t$ bila tak ada redeks. $\\mathrm{IsNormal}(t)$ benar tepat bila term bernomor $t$ tak punya redeks. Keduanya rekursif primitif. Dengan rekursi primitif, $\\mathrm{Iter}(t, 0) = t$ dan $\\mathrm{Iter}(t, k+1) = \\mathrm{Step}(\\mathrm{Iter}(t, k))$.",
+        "formula": "\\mathrm{Iter}(t, k+1) = \\mathrm{Step}(\\mathrm{Iter}(t, k))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Menuliskan normalize",
+        "body": "Pengayaan. $\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k)))$. Fungsi ini rekursif parsial karena disusun dari fungsi rekursif primitif dengan komposisi dan satu minimisasi. Kebenarannya bertumpu pada teorema normalisasi (Curry dan Feys, 1958): bila term punya bentuk normal, reduksi paling kiri sampai ke sana. Tanpa teorema itu, cari dengan $\\mu$ nomor barisan reduksi mana saja yang berakhir di term normal, lalu ambil term terakhirnya.",
+        "formula": "\\mathrm{normalize}(t) \\simeq \\mathrm{Iter}\\big(t,\\ \\mu k\\; \\mathrm{IsNormal}(\\mathrm{Iter}(t, k))\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: toChurch dan fromChurch",
+        "body": "Pengayaan. Dengan $f$ dan $x$ pada numeral ditulis $x_0$ dan $x_1$: $B(0) = \\ulcorner x_1 \\urcorner = 18$, $B(n+1) = \\langle 1, 6, B(n) \\rangle$, dan $\\mathrm{toChurch}(n) = \\langle 2, 0, \\langle 2, 1, B(n) \\rangle \\rangle$, rekursif primitif. Untuk arah sebaliknya, $\\mathrm{fromChurch}(t) \\simeq \\mu n\\; (\\mathrm{toChurch}(n) = t)$; atau versi rekursif primitif yang menghitung lapis $\\langle 1, 6, \\cdot \\rangle$ di badan dan mengembalikan $0$ bila bentuknya tak cocok.",
+        "formula": "\\mathrm{toChurch}(n) = \\langle 2, 0, \\langle 2, 1, B(n) \\rangle \\rangle, \\qquad \\mathrm{fromChurch}(t) \\simeq \\mu n\\; \\big(\\mathrm{toChurch}(n) = t\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Nama Variabel Terikat",
+        "body": "Pengayaan; naskah tidak membahasnya. Sifat Church–Rosser memberi bentuk normal tunggal hanya sampai konversi-$\\alpha$, sedangkan term yang sama sampai konversi-$\\alpha$ bisa bernomor berbeda, misalnya $\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = 1.875.000$ dan $\\ulcorner \\lambda x_1.\\, x_1 \\urcorner = 1.373.291.015.625.000$. Maka $\\mathrm{normalize}$ perlu membakukan nama variabel terikat, atau $\\mathrm{fromChurch}$ membandingkan sampai konversi-$\\alpha$, atau term dinomori dengan indeks De Bruijn.",
+        "formula": "\\lambda x_0.\\, x_0 =_\\alpha \\lambda x_1.\\, x_1"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kasus Terdefinisi",
+        "body": "Bila $f(n_1, \\dots, n_k) = m$, maka $F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{m}$, numeral $\\overline{m}$ normal, dan bentuk normal tunggal. Jadi $\\mathrm{normalize}$ mengembalikan nomor $\\overline{m}$ (dengan nama baku) dan $\\mathrm{fromChurch}$ mengembalikan $m$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kasus Tak Terdefinisi",
+        "body": "Bila $f(n_1, \\dots, n_k)$ tak terdefinisi, $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal, jadi tak ada $k$ dengan $\\mathrm{IsNormal}(\\mathrm{Iter}(t, k))$, $\\mathrm{normalize}$ tak terdefinisi, dan komposisinya dengan $\\mathrm{fromChurch}$ tak terdefinisi. Dua kasus ini membuktikan $\\simeq$ di setiap masukan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Menomori Fungsi Identitas",
+        "body": "$\\ulcorner x_0 \\urcorner = \\langle 0, 0 \\rangle = 2^1 \\cdot 3^1 = 6$, jadi $\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = \\langle 2, 0, 6 \\rangle = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000$. Memfaktorkan kembali memberi pangkat $3, 1, 7$ dan barisan $\\langle 2, 0, 6 \\rangle$.",
+        "formula": "\\ulcorner \\lambda x_0.\\, x_0 \\urcorner = 2^3 \\cdot 3^1 \\cdot 5^7 = 1.875.000"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penerus dari Dua",
+        "body": "Dengan $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a\\, f\\, x)$, langkah paling kiri memberi $\\mathrm{Succ}\\, \\overline{2} \\to \\lambda f x.\\, f(\\overline{2}\\, f\\, x) \\to \\lambda f x.\\, f((\\lambda y.\\, f(f\\, y))\\, x) \\to \\lambda f x.\\, f(f(f\\, x)) \\equiv \\overline{3}$. Pencarian $\\mu k$ berhenti di $k = 3$, dan $\\mathrm{fromChurch}$ memberi $3$.",
+        "formula": "\\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Fungsi yang Hanya Terdefinisi di Nol",
+        "body": "Dengan $\\Delta_3 \\equiv \\lambda x.\\, x x x$ dan $G \\equiv \\lambda a.\\, a\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0}$: $G\\, \\overline{0} \\to \\overline{0}\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0} \\to (\\lambda x.\\, x)\\, \\overline{0} \\to \\overline{0}$, sedangkan untuk $n \\geq 1$, $G\\, \\overline{n}$ tereduksi ke $\\Delta_3 \\Delta_3$, yang hanya tumbuh. Jadi $G$ mendefinisikan-$\\lambda$ $g(n) \\simeq \\mu y\\; (n + y = 0)$.",
+        "formula": "\\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\to \\Delta_3 \\Delta_3 \\Delta_3 \\Delta_3 \\to \\cdots"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Pencarian Tak Bisa Dibatasi",
+        "body": "Pengayaan. Church (1936) membuktikan bahwa memiliki bentuk normal tak terputuskan. Bila ada fungsi total terhitung $b$ sehingga term bernomor $t$ yang punya bentuk normal selalu mencapainya dalam $b(t)$ langkah paling kiri, kita bisa memutuskan sifat itu dengan memeriksa $k \\leq b(t)$ saja. Maka $\\mu$ tak terbatas di dalam $\\mathrm{normalize}$ tak tergantikan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kesetaraan dan Sejarah",
+        "body": "Bersama bagian sebelumnya: $f$ rekursif parsial jika dan hanya jika $f$ terdefinisi-$\\lambda$. Kesetaraan ini dibuktikan Kleene (1936), dan Turing (1937) menunjukkan kesetaraannya dengan mesin Turing. Dibanding bukti di bab pengantar, yang menyeru tesis Church, bukti di sini menulis prosedurnya sebagai fungsi rekursif parsial.",
+        "formula": "f \\text{ rekursif parsial} \\iff f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "body": "Hitung $\\ulcorner \\lambda x_1.\\, x_0 \\urcorner$. Jawaban singkat: $\\langle 2, 1, 6 \\rangle = 2^3 \\cdot 3^2 \\cdot 5^7 = 5.625.000$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "body": "Tuliskan $\\mathrm{toChurch}(1)$ sebagai barisan bersarang. Jawaban singkat: $\\langle 2, 0, \\langle 2, 1, \\langle 1, 6, 18 \\rangle \\rangle \\rangle$, nomor $\\lambda x_0.\\, \\lambda x_1.\\, (x_0\\, x_1)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3",
+        "body": "Jalankan $G\\, \\overline{0}$ dengan langkah paling kiri, untuk $G$ pada contoh di atas. Jawaban singkat: tiga langkah, $G\\, \\overline{0} \\to \\overline{0}\\, (\\lambda z.\\, \\Delta_3 \\Delta_3)\\, \\overline{0} \\to (\\lambda x.\\, x)\\, \\overline{0} \\to \\overline{0}$; redeks $\\Delta_3 \\Delta_3$ tak pernah disentuh."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4",
+        "body": "Mengapa $\\mathrm{fromChurch}$ boleh tak terdefinisi pada bilangan yang bukan nomor numeral? Jawaban singkat: dalam persamaan bukti, ia hanya menerima hasil $\\mathrm{normalize}$, yang berupa nomor numeral setiap kali $f(\\vec n)$ terdefinisi; di luar itu, $\\mathrm{normalize}$ sendiri sudah tak terdefinisi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5",
+        "body": "Mengapa bukti ini tak bisa berjalan hanya dengan fungsi rekursif primitif? Jawaban singkat: fungsi rekursif primitif selalu total, padahal $f$ bisa parsial; lagi pula, banyaknya langkah menuju bentuk normal tak bisa dibatasi oleh fungsi total terhitung, karena memiliki bentuk normal tak terputuskan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Yang Diragukan dari Naskah",
+        "body": "Tiga hal dibiarkan naskah tanpa penjelasan. Pertama, kata menempelkan cocok dengan penomoran sebagai barisan lambang; dengan penomoran berdasarkan susunan, yang sesuai adalah membentuk aplikasi. Kedua, bentuk normal tunggal hanya sampai konversi-$\\alpha$, sehingga $\\mathrm{fromChurch}$ atau $\\mathrm{normalize}$ perlu memperhatikan nama variabel terikat. Ketiga, keberadaan $\\mathrm{normalize}$ yang rekursif parsial memerlukan sebuah strategi yang pasti sampai, misalnya teorema normalisasi, atau pencarian atas semua barisan reduksi. Naskah juga menomori masukan dari $n_1$, sedangkan definisinya dari $n_0$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{lambda definable} Functions are Recursive}\n\nNot only are all partial recursive functions !!{lambda definable}, the\nconverse is true, too. That is, all !!{lambda definable} functions are\npartial recursive.\n\n\\begin{thm}\n  \\ollabel{thm:lambda-computable} If a partial function $f$ is\n  !!{lambda definable}, it is partial recursive.\n\\end{thm}\n\n\\begin{proof}\n  We only sketch the proof. First, we arithmetize $\\lambd$-terms,\n  i.e., systematically assign G\\\"odel numbers to $\\lambd$-terms, using\n  the usual power-of-primes coding of sequences. Then we define a\n  partial recursive function $\\fn{normalize}(t)$ operating on the\n  G\\\"odel number~$t$ of a lambda term as argument, and which returns\n  the G\\\"odel number of the normal form if it has one, or is undefined\n  otherwise.  Then define two partial recursive functions\n  $\\fn{toChurch}$ and $\\fn{fromChurch}$ that map natural numbers to\n  and from the G\\\"odel numbers of the corresponding Church numeral.\n\n  Using these recursive functions, we can define the function~$f$ as a\n  partial recursive function. There is a $\\lambd$-term~$F$ that\n  !!{lambda define}s~$f$. To compute $f(n_1, \\dots, n_k)$, first obtain\n  the G\\\"odel numbers of the corresponding Church numerals using\n  $\\fn{toChurch}(n_i)$, append these to $\\Gn{F}$ to obtain the G\\\"odel\n  number of the term $F \\num{n_1}\\dots\\num{n_k}$. Now use\n  $\\fn{normalize}$ on this G\\\"odel number. If $f(n_1, \\dots, n_k)$ is\n  defined, $F \\num{n_1}\\dots\\num{n_k}$ has a normal form (which must\n  be a Church numeral), and otherwise it has no normal form (and so\n  \\[\\fn{normalize}(\\Gn{F\\num{n_1}\\dots\\num{n_k}})\\] is undefined).\n  Finally, use $\\fn{fromChurch}$ on the G\\\"odel number of the\n  normalized term.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Converse",
+        "text": "Not only is every partial recursive function lambda definable; conversely, every lambda definable function is partial recursive.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ rekursif parsial}"
+      },
+      {
+        "heading": "Arithmetizing Terms",
+        "text": "Lambda terms are assigned Gödel numbers systematically, using the usual coding of sequences by powers of primes.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}"
+      },
+      {
+        "heading": "Normalizing by Numbers",
+        "text": "A partial recursive function normalize takes the Gödel number of a term to the Gödel number of its normal form, and is undefined when there is none.",
+        "formula": "\\mathrm{normalize}(\\ulcorner M \\urcorner) \\simeq \\ulcorner N \\urcorner"
+      },
+      {
+        "heading": "Putting It Together",
+        "text": "Translate the inputs into codes of Church numerals, append them to the code of F, normalize, and translate the resulting numeral back.",
+        "formula": "f(n_1, \\dots, n_k) \\simeq \\mathrm{fromChurch}(\\mathrm{normalize}(\\ulcorner F\\, \\overline{n_1} \\cdots \\overline{n_k} \\urcorner))"
+      }
+    ]
+  }
+}

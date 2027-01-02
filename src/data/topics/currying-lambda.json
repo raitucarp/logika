@@ -1,0 +1,1645 @@
+{
+  "sectionId": "lam-int-cur",
+  "slug": "currying-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Cetakan yang Menunggu Tanah",
+  "originalTitle": "Currying",
+  "texPath": "content/lambda-calculus/introduction/currying.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/currying.tex",
+  "concepts": [
+    {
+      "id": "cur-one-place",
+      "kind": "Pengingat",
+      "label": "Satu Abstraksi, Satu Masukan",
+      "formula": "\\lambda x.\\, M",
+      "summary": "Sebuah abstraksi $\\lambda x.\\, M$ mewakili fungsi dengan tepat satu argumen, yaitu $x$. Bila diterapkan pada satu term $N$, ia menjadi $(\\lambda x.\\, M)N$, dan term itu menyusut menjadi $M[N/x]$: $N$ ditaruh di setiap tempat $x$ muncul bebas di $M$. Naskah menyebut keterbatasan ini terus terang: cukup merepotkan bila kita ingin fungsi yang menerima banyak argumen.",
+      "connectionNote": "Si Kundi, robot Mas Jatmiko, hanya punya satu corong kuningan di kepalanya. Apa pun yang mau diolahnya harus masuk lewat corong itu, satu benda setiap kali."
+    },
+    {
+      "id": "cur-two-place",
+      "kind": "Masalah",
+      "label": "Fungsi Dua Tempat",
+      "formula": "f(x, y) = x + y",
+      "summary": "Penjumlahan adalah fungsi dua tempat: ia menerima dua argumen. Sintaks kalkulus lambda tidak mengizinkan ungkapan seperti $\\lambda (x, y).\\, (x + y)$, karena sesudah $\\lambda$ hanya boleh ada satu variabel. Di bagian ini naskah berpura-pura sejenak bahwa kalkulus lambda punya operasi $+$, supaya contohnya mudah dibaca.",
+      "connectionNote": "Pesanan gajah terakota selalu punya dua keterangan: bentuknya dan tanahnya. Corong Si Kundi hanya muat satu."
+    },
+    {
+      "id": "cur-tuples",
+      "kind": "Penjelasan",
+      "label": "Jalan yang Tidak Dipilih: Pasangan dan Tripel",
+      "formula": "\\lambda x.\\, M \\quad \\text{dengan } x \\text{ sebuah tripel}",
+      "summary": "Satu cara mengatasi keterbatasan itu adalah memperluas kalkulus lambda dengan pembentukan pasangan, tripel, dan seterusnya. Dengan perluasan itu, sebuah fungsi tiga tempat $\\lambda x.\\, M$ akan mengharapkan argumennya berupa sebuah tripel. Naskah menilai cara lain lebih nyaman, yaitu currying.",
+      "connectionNote": "Mas Jatmiko sempat merancang nampan berpetak tiga supaya tiga benda bisa masuk corong sekaligus. Rancangan itu ditinggalkannya sesudah melihat cara Mbah Wagiyem bekerja."
+    },
+    {
+      "id": "cur-family",
+      "kind": "Definisi",
+      "label": "Keluarga Fungsi \"Tambah $x$\"",
+      "formula": "f_x = \\lambda y.\\, (x + y)",
+      "summary": "Untuk setiap bilangan $x$, fungsi satu tempat $f_x(y)$, yaitu $\\lambda y.\\, (x + y)$, menambahkan $x$ pada satu-satunya argumennya, $y$. Naskah menekankan bahwa ini bukan satu fungsi, melainkan sekeluarga fungsi \"tambah $x$\" yang berbeda-beda, satu untuk setiap bilangan $x$.",
+      "connectionNote": "Di rak bengkel berjajar kendi-kendi kecil buatan Si Kundi: kendi \"tambah satu\", kendi \"tambah dua\", kendi \"tambah tiga\", masing-masing dengan satu corong."
+    },
+    {
+      "id": "cur-g",
+      "kind": "Definisi",
+      "label": "Fungsi yang Nilainya Fungsi",
+      "formula": "g = \\lambda x.\\, f_x = \\lambda x.\\, \\lambda y.\\, (x + y)",
+      "summary": "Sekarang didefinisikan fungsi satu tempat lain, $g$, sebagai $\\lambda x.\\, f_x$. Bila diterapkan pada argumen $x$, $g(x)$ mengembalikan fungsi $f_x$. Jadi nilai-nilai $g$ adalah fungsi-fungsi lain.",
+      "connectionNote": "Si Kundi sendiri adalah $g$: masukkan satu bilangan ke corongnya, dan dari pintu perutnya keluar sebuah kendi kecil yang siap menambah bilangan itu."
+    },
+    {
+      "id": "cur-g-apply",
+      "kind": "Proposisi",
+      "label": "Dua Kali Menerapkan, Sekali Menjumlah",
+      "formula": "(g(x))y = f_x(y) = x + y",
+      "summary": "Terapkan $g$ pada $x$, lalu terapkan hasilnya pada $y$: hasilnya $(g(x))y = f_x(y) = x + y$. Dengan cara ini, fungsi satu tempat $g$ dapat melakukan pekerjaan yang sama dengan fungsi penjumlahan dua tempat.",
+      "connectionNote": "Empat gajah kemarin masuk corong Si Kundi, keluarlah kendi \"tambah empat\". Tiga gajah hari ini masuk corong kendi itu, keluarlah tujuh."
+    },
+    {
+      "id": "cur-def",
+      "kind": "Definisi",
+      "label": "Currying",
+      "formula": "f(x, y) \\quad \\leadsto \\quad \\lambda x.\\, \\lambda y.\\, f(x, y)",
+      "summary": "\"Currying\" adalah sebutan untuk trik ini: mengubah fungsi dua tempat menjadi fungsi satu tempat yang nilai-nilainya juga fungsi satu tempat. Istilahnya tidak diterjemahkan dan ditulis miring. Lambang $\\leadsto$ di atas hanya berarti \"diubah menjadi\"; ia bukan lambang kalkulus lambda.",
+      "connectionNote": "Mbah Wagiyem tidak pernah membentuk dua hal sekaligus. Ia memilih bentuk dulu dan membuat cetakannya. Cetakan itu lalu menunggu tanah."
+    },
+    {
+      "id": "cur-convention",
+      "kind": "Pengingat",
+      "label": "Konvensi Penulisan yang Menolong",
+      "formula": "gxy \\equiv (gx)y, \\qquad \\lambda xy.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, M",
+      "summary": "Dari topik tentang sintaks: aplikasi dibaca dari kiri ke kanan, jadi $MNP$ berarti $((MN)P)$; dan satu $\\lambda$ boleh mengabstraksi beberapa variabel, jadi $\\lambda xy.\\, M$ singkatan dari $\\lambda x.\\, \\lambda y.\\, M$. Dua konvensi ini seolah dibuat untuk currying: fungsi \"dua tempat\" ditulis $\\lambda xy.\\, M$ dan diterapkan sebagai $FMN$, padahal di baliknya hanya ada fungsi satu tempat yang diterapkan dua kali.",
+      "connectionNote": "Antrean di depan corong Si Kundi selalu dilayani dari kiri: benda paling kiri masuk lebih dulu."
+    },
+    {
+      "id": "cur-scope",
+      "kind": "Pengingat",
+      "label": "Jangkauan Lambda Seluas Mungkin",
+      "formula": "\\lambda x.\\, \\lambda y.\\, x \\equiv (\\lambda x.\\, (\\lambda y.\\, x))",
+      "summary": "Tanpa kurung, abstraksi menjangkau seluas mungkin ke kanan. Karena itu $x$ di ujung $\\lambda x.\\, \\lambda y.\\, x$ terikat oleh $\\lambda x$ terluar, dan fungsi yang diterapkan pada argumen harus dikurung: $(\\lambda x.\\, \\lambda y.\\, x)MN$.",
+      "connectionNote": "Tutup kendi luar menutupi kendi di dalamnya juga."
+    },
+    {
+      "id": "cur-k",
+      "kind": "Contoh",
+      "label": "Mengembalikan Argumen Pertama",
+      "formula": "f(x, y) = x \\quad \\text{ditulis} \\quad \\lambda x.\\, \\lambda y.\\, x",
+      "summary": "Bagaimana mewakili fungsi $f(x, y) = x$ di dalam sintaks kalkulus lambda yang sebenarnya? Tulis $\\lambda x.\\, \\lambda y.\\, x$. Secara harfiah, ini fungsi yang menerima argumen $x$ dan mengembalikan fungsi $\\lambda y.\\, x$. Fungsi $\\lambda y.\\, x$ menerima argumen lain, $y$, tetapi membuangnya dan selalu mengembalikan $x$.",
+      "connectionNote": "Pandu menamai kendi jenis ini \"kendi pengingat\": ia hanya ingat benda pertama yang masuk."
+    },
+    {
+      "id": "cur-k-reduce",
+      "kind": "Contoh",
+      "label": "Menerapkannya pada Dua Argumen",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M",
+      "summary": "Pada langkah pertama, redeks $(\\lambda x.\\, \\lambda y.\\, x)M$ dikontraksi: $M$ menggantikan $x$ di badan $\\lambda y.\\, x$, menghasilkan $\\lambda y.\\, M$. Pada langkah kedua, redeks $(\\lambda y.\\, M)N$ dikontraksi: karena $y$ tidak muncul di badan $M$ (dengan syarat nama yang dibahas di catatan), tak ada yang diganti, dan hasilnya $M$. Argumen kedua, $N$, lenyap.",
+      "connectionNote": "Gajah kecil Pandu masuk lebih dulu, kuda Mas Jatmiko menyusul. Kuda itu dijatuhkan ke bak lumpur, dan yang keluar dari pintu kendi adalah gajah Pandu."
+    },
+    {
+      "id": "cur-order",
+      "kind": "Pengayaan",
+      "label": "Urutan Parameter Menentukan Urutan Argumen",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, y)MN \\xrightarrow{\\beta} (\\lambda y.\\, y)N \\xrightarrow{\\beta} N",
+      "summary": "Pengayaan. Fungsi $\\lambda x.\\, \\lambda y.\\, y$ mengembalikan argumen keduanya. Pada langkah pertama $M$ sudah dibuang, karena $x$ tidak muncul di badan $\\lambda y.\\, y$; yang tersisa fungsi identitas, yang lalu mengembalikan $N$. Bandingkan dengan $\\lambda x.\\, \\lambda y.\\, x$ yang mengembalikan $M$.",
+      "connectionNote": "Kendi pelupa Pandu menjatuhkan gajah yang masuk pertama ke bak lumpur dan menyerahkan kuda yang masuk kedua."
+    },
+    {
+      "id": "cur-general",
+      "kind": "Definisi",
+      "label": "Fungsi dengan $n$ Parameter",
+      "formula": "\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N",
+      "summary": "Secara umum, untuk menulis fungsi dengan parameter $x_1, \\dots, x_n$ yang didefinisikan oleh suatu term $N$, kita menulis $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N$. Dengan konvensi penulisan, ini sama dengan $\\lambda x_1 x_2 \\ldots x_n.\\, N$.",
+      "connectionNote": "Pesanan yang lengkap punya tiga keterangan: bentuk, tanah, dan warna. Si Kundi membuat kendi yang menunggu tanah, lalu kendi itu membuat kendi yang menunggu warna."
+    },
+    {
+      "id": "cur-general-step",
+      "kind": "Proposisi",
+      "label": "Satu Argumen, Satu Langkah",
+      "formula": "(\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\xrightarrow{\\beta} (\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1]) M_2 \\ldots M_n",
+      "summary": "Satu kontraksi-$\\beta$ menghabiskan $\\lambda x_1$ terluar bersama argumen $M_1$. Hasilnya, menurut definisi, $(\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N)[M_1/x_1]$ diterapkan pada $M_2 \\ldots M_n$. Naskah lalu menulis bahwa term ini identik secara sintaksis ($\\equiv$) dengan $(\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1]) M_2 \\ldots M_n$: substitusi menembus abstraksi-abstraksi sisanya dan masuk ke badan $N$.",
+      "connectionNote": "Setiap kali satu benda masuk corong, satu kendi habis terpakai, dan kendi berikutnya yang lebih kecil keluar dengan benda itu sudah tercetak di dalamnya."
+    },
+    {
+      "id": "cur-general-end",
+      "kind": "Proposisi",
+      "label": "Sampai Semua Argumen Masuk",
+      "formula": "(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]",
+      "summary": "Setelah $n$ langkah seperti itu, tersisa $N[M_1/x_1] \\ldots [M_n/x_n]$. Naskah menjelaskan bahwa baris terakhir ini secara harfiah berarti mengganti setiap $x_i$ dengan $M_i$ di badan definisi fungsi, tepat seperti yang kita inginkan ketika menerapkan banyak argumen pada sebuah fungsi. (Di naskah, baris terakhir tertulis dengan huruf $P$ di tempat $N$; itu salah ketik.)",
+      "connectionNote": "Sesudah bentuk, tanah, dan warna masuk, yang keluar adalah patung jadi: cetakan yang sudah diisi semua tempatnya."
+    },
+    {
+      "id": "cur-side-conditions",
+      "kind": "Pengayaan",
+      "label": "Syarat Nama di Balik Tanda $\\equiv$",
+      "formula": "(\\lambda y.\\, P)[M/x] \\equiv \\lambda y.\\, (P[M/x]) \\quad \\text{bila } y \\neq x \\text{ dan } y \\text{ tidak bebas di } M",
+      "summary": "Pengayaan, di luar naskah bagian ini. Langkah $\\equiv$ di naskah diam-diam memakai dua anggapan: parameter $x_1, \\dots, x_n$ berbeda satu sama lain, dan variabel terikat $x_2, \\dots, x_n$ tidak muncul bebas di argumen yang disisipkan. Bila anggapan kedua gagal, topik reduksi sudah berpesan: variabel terikat diganti nama dulu supaya tidak bertabrakan. Hasil akhirnya tetap \"setiap $x_i$ diganti $M_i$\", hanya saja nama-nama terikat di dalamnya bisa berubah.",
+      "connectionNote": "Ketika Pandu memasukkan bongkah tanah berlabel \"tanah\" ke kendi yang corong tunggunya juga berlabel \"tanah\", Si Kundi mengganti label corong itu lebih dulu."
+    },
+    {
+      "id": "cur-capture",
+      "kind": "Jebakan",
+      "label": "Argumen yang Bernama Sama dengan Parameter",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y \\quad \\text{bukan} \\quad \\lambda y.\\, y",
+      "summary": "Pengayaan. Menerapkan $\\lambda x.\\, \\lambda y.\\, x$ pada variabel bebas $y$ harus menghasilkan fungsi yang selalu mengembalikan $y$ yang bebas itu. Bila substitusi dilakukan sembarangan, kita mendapat $\\lambda y.\\, y$, fungsi identitas, yang artinya lain sama sekali. Aturan substitusi dari topik reduksi mengganti nama variabel terikat lebih dulu: $\\lambda y.\\, x$ menjadi $\\lambda z.\\, x$, lalu $x$ diganti $y$, sehingga hasilnya $\\lambda z.\\, y$.",
+      "connectionNote": "Dua benda berlabel sama di satu meja selalu membuat Mbah Wagiyem berhenti sejenak dan menulis label baru dengan arang."
+    },
+    {
+      "id": "cur-partial",
+      "kind": "Pengayaan",
+      "label": "Berhenti di Tengah Jalan",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, x)M \\xrightarrow{\\beta} \\lambda y.\\, M \\quad (y \\text{ tidak bebas di } M)",
+      "summary": "Pengayaan. Sebuah fungsi hasil currying tidak harus menerima semua argumennya sekaligus. Bila hanya diberi satu, hasilnya fungsi yang menunggu sisanya. Misalnya $(\\lambda x.\\, \\lambda y.\\, x)M$ menjadi $\\lambda y.\\, M$, fungsi konstan yang selalu mengembalikan $M$. Dan $g$ yang diterapkan pada $3$ memberi $\\lambda y.\\, (3 + y)$, yaitu fungsi \"tambah tiga\".",
+      "connectionNote": "Kendi yang keluar dari Si Kundi boleh disimpan di rak berhari-hari. Ia sabar menunggu benda keduanya."
+    },
+    {
+      "id": "cur-sets",
+      "kind": "Pengayaan",
+      "label": "Kembarannya di Teori Himpunan",
+      "formula": "C^{A \\times B} \\;\\longleftrightarrow\\; (C^{B})^{A}, \\qquad h \\mapsto \\lambda a.\\, \\lambda b.\\, h(a, b)",
+      "summary": "Pengayaan, di luar naskah. Di Teori Himpunan Naif, fungsi dari $A \\times B$ ke $C$ menerima pasangan terurut. Setiap fungsi seperti itu, $h$, berpadanan dengan tepat satu fungsi dari $A$ ke himpunan fungsi dari $B$ ke $C$, yaitu fungsi yang mengirim $a$ ke fungsi $b \\mapsto h(a, b)$. Padanan ini bijektif, dan inilah currying dalam bahasa himpunan.",
+      "connectionNote": "Mbah Wagiyem punya dua cara mencatat pesanan: satu baris berisi bentuk dan tanah sekaligus, atau satu halaman per bentuk yang berisi daftar tanah. Isinya sama."
+    },
+    {
+      "id": "cur-history",
+      "kind": "Pengayaan",
+      "label": "Dari Mana Nama \"Currying\"",
+      "formula": "\\text{Frege (1893)}, \\quad \\text{Schönfinkel (1924)}, \\quad \\text{Curry}",
+      "summary": "Pengayaan sejarah, di luar naskah. Nama currying diambil dari Haskell B. Curry, ahli logika Amerika yang banyak memakai teknik ini dalam logika kombinatoris. Teknik yang sama sudah dipakai Moses Schönfinkel dalam makalahnya tahun 1924, dan gagasannya sudah tampak dalam karya Gottlob Frege, Grundgesetze der Arithmetik jilid pertama, tahun 1893.",
+      "connectionNote": "Cara Mbah Wagiyem membuat cetakan lebih dulu dan mengisinya kemudian sudah diwarisinya dari ibunya, jauh sebelum Mas Jatmiko memberinya nama."
+    },
+    {
+      "id": "cur-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Currying Lebih Nyaman",
+      "formula": "\\text{variabel}, \\quad (MN), \\quad (\\lambda x.\\, M)",
+      "summary": "Currying tidak menambah apa pun pada bahasa. Term tetap hanya tiga macam: variabel, aplikasi, dan abstraksi. Fungsi banyak tempat cukup ditulis sebagai abstraksi bersarang, dan menerapkannya cukup dengan aplikasi berulang. Perluasan dengan tripel, sebaliknya, butuh bentuk term baru dan aturan baru untuk membongkarnya. Bonusnya, penerapan sebagian datang dengan sendirinya. (Penilaian \"lebih nyaman\" ada di naskah; rincian perbandingannya adalah pengayaan.)",
+      "connectionNote": "Si Kundi tidak perlu dibongkar untuk diberi corong kedua. Cukup satu corong dan kesabaran."
+    },
+    {
+      "id": "cur-next",
+      "kind": "Penjelasan",
+      "label": "Jembatan ke Topik Berikutnya",
+      "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}",
+      "summary": "Topik berikutnya, tentang fungsi aritmetika yang terdefinisi lambda, langsung memakai currying. Fungsi $k$ tempat diwakili sebuah term $F$ yang menerima numeral-numeral Church satu per satu: $F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}$, yang dengan konvensi kiri berarti $(\\ldots((F\\, \\overline{n_0})\\, \\overline{n_1}) \\ldots)\\, \\overline{n_{k-1}}$.",
+      "connectionNote": "Kendi-kendi di rak itu nanti tidak lagi menerima gajah dan kuda, tetapi bilangan yang ditulis sebagai ketukan berulang."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 05",
+    "headline": "Satu Corong Cukup untuk Dua Masukan",
+    "subheadline": "Sebuah abstraksi λx.M hanya menerima satu argumen. Currying membuat fungsi dua tempat, seperti penjumlahan, dari fungsi satu tempat yang nilainya fungsi: g = λx.λy.(x + y), dan (g(x))y = x + y. Sekarang kamu bisa menulis fungsi banyak masukan sebagai abstraksi bersarang dan menghitung (λx.λy.x)MN sampai tinggal M. Semuanya di sentra gerabah Kasongan, Bantul, tempat seorang nenek perajin, cucunya, seorang mahasiswa ilmu komputer, dan robot gerabah bercorong satu belajar membuat cetakan yang menunggu tanah.",
+    "heroImage": "/images/currying-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Satu abstraksi, satu argumen",
+        "detail": "Sintaks kalkulus lambda hanya mengenal $\\lambda x.\\, M$ dengan satu variabel sesudah $\\lambda$. Ungkapan seperti $\\lambda (x, y).\\, (x + y)$ tidak diizinkan."
+      },
+      {
+        "title": "Fungsi yang menghasilkan fungsi",
+        "detail": "Ganti penjumlahan dua tempat dengan $g = \\lambda x.\\, \\lambda y.\\, (x + y)$. Maka $g(x)$ adalah fungsi \"tambah $x$\", dan $(g(x))y = x + y$."
+      },
+      {
+        "title": "Currying: nama triknya",
+        "detail": "Currying mengubah fungsi dua tempat menjadi fungsi satu tempat yang nilai-nilainya fungsi satu tempat. Naskah menilainya lebih nyaman daripada memperluas bahasa dengan pasangan dan tripel."
+      },
+      {
+        "title": "Argumen kedua bisa dibuang",
+        "detail": "Fungsi $f(x, y) = x$ ditulis $\\lambda x.\\, \\lambda y.\\, x$, dan $(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$."
+      },
+      {
+        "title": "Bentuk umum untuk n argumen",
+        "detail": "$(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n$ menyusut, satu argumen per langkah, menjadi $N[M_1/x_1] \\ldots [M_n/x_n]$: setiap $x_i$ diganti $M_i$ di badan fungsi."
+      },
+      {
+        "title": "Waspadai nama yang bertabrakan",
+        "detail": "Pengayaan: $(\\lambda x.\\, \\lambda y.\\, x)\\, y$ menyusut menjadi $\\lambda z.\\, y$, bukan $\\lambda y.\\, y$. Variabel terikat diganti nama dulu sebelum substitusi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Mesin Kopi dengan Satu Tombol",
+      "body": "Bayangkan sebuah mesin kopi yang hanya punya satu tombol dan satu lubang. Kamu ingin kopi dengan dua pilihan: jenis biji dan banyaknya gula. Tapi lubangnya hanya muat satu kartu pilihan setiap kali.\nPenjual yang cerdik tidak membongkar mesinnya. Ia memasukkan kartu jenis biji lebih dulu. Mesin berdengung dan mengeluarkan sebuah cangkir kecil yang sudah berisi bubuk kopi itu, lengkap dengan lubangnya sendiri. Cangkir itu sekarang adalah mesin baru yang menunggu satu kartu lagi: kartu gula. Masukkan kartu gula ke cangkir itu, dan kopimu jadi.\nMesin satu lubang itu tidak pernah menerima dua kartu sekaligus. Tapi karena hasilnya adalah mesin lain yang juga satu lubang, dua pilihan bisa masuk bergiliran. Kalkulus lambda bekerja persis begitu. Setiap fungsi hanya punya satu lubang, dan trik memasukkan argumen bergiliran itu bernama currying."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sentra Gerabah",
+        "title": "Pagi di Kasongan",
+        "analogy": "Matahari baru naik di atas atap-atap Kasongan, di Desa Bangunjiwo, Kecamatan Kasihan, Kabupaten Bantul. Di sepanjang jalan desa, ruang pamer gerabah memajang guci setinggi orang dewasa, pot bunga bertumpuk, dan barisan gajah serta kuda terakota yang warnanya cokelat kemerahan seperti tanah basah. Di belakang salah satu rumah, Mbah Wagiyem sudah duduk di depan perbot, meja putar kayu yang digerakkan kaki. Cucunya, Pandu, menyusun cetakan gips di rak. Di sudut bengkel, Mas Jatmiko, mahasiswa ilmu komputer yang pulang setiap akhir pekan, sedang membetulkan Si Kundi, robot dari tubuh gerabah yang hanya punya satu corong kuningan di kepalanya.",
+        "explanation": "Topik ini mengikuti bagian Currying dari naskah Open Logic. Pertanyaannya sederhana: di kalkulus lambda, setiap abstraksi $\\lambda x.\\, M$ hanya menerima satu argumen, padahal banyak fungsi yang kita pedulikan menerima dua, tiga, atau lebih. Bagaimana menulis fungsi seperti itu?\nNaskah menyebut dua jalan. Jalan pertama memperluas bahasa dengan pasangan dan tripel. Jalan kedua, yang dipilih naskah karena lebih nyaman, adalah currying: fungsi banyak tempat diganti fungsi satu tempat yang nilainya fungsi lagi.\nDi akhir topik ini kamu bisa memecah fungsi dua masukan menjadi fungsi satu masukan, menuliskannya sebagai abstraksi bersarang, dan menghitung penerapan beruntunnya langkah demi langkah sampai setiap parameter terisi.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, M",
+        "formulaCaption": "Bentuk yang akan kita pakai untuk fungsi dua tempat: sebuah abstraksi yang badannya abstraksi lagi.",
+        "image": "/images/currying-lambda/hero.webp",
+        "imageCaption": "Pagi di Kasongan: seorang nenek perajin duduk di depan meja putar kayu, cucunya menata cetakan gips di rak, seorang mahasiswa berkacamata bundar berjongkok di samping robot bertubuh gerabah dengan satu corong kuningan di kepalanya, dan gajah-gajah terakota berjajar di halaman."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Abstraksi dan Aplikasi",
+        "title": "Satu Lubang, Satu Masukan",
+        "analogy": "Si Kundi dirakit Mas Jatmiko dari sebuah gentong gerabah tanpa glasir, dua kaki bambu bersendi kuningan, dan satu corong kuningan tempa di puncak kepalanya. Apa pun yang mau diolahnya harus masuk lewat corong itu. Hasilnya keluar dari pintu kecil berengsel di perutnya. \"Satu corong, satu benda, satu hasil,\" kata Mas Jatmiko kepada Pandu. \"Itu aturan pertamanya.\"",
+        "explanation": "Dari topik sekilas kalkulus lambda: abstraksi $\\lambda x.\\, M$ adalah cara menyebut fungsi lewat ungkapan yang mendefinisikannya, tanpa memberinya nama. Variabel $x$ hanyalah penanda tempat untuk satu-satunya argumen.\nKebalikannya adalah aplikasi. Bila $\\lambda x.\\, M$ diterapkan pada term $N$, kita mendapat $(\\lambda x.\\, M)N$, sebuah redeks. Topik reduksi menjelaskan bahwa redeks itu boleh diganti kontraktumnya, $M[N/x]$, yaitu hasil menaruh $N$ di setiap tempat $x$ muncul bebas di $M$. Langkah itu disebut kontraksi-$\\beta$ dan ditulis dengan panah $\\xrightarrow{\\beta}$.\nPerhatikan: satu abstraksi punya tepat satu variabel sesudah $\\lambda$, jadi tepat satu lubang untuk argumen. Naskah mengakui ini sebagai keterbatasan yang cukup merepotkan.",
+        "formula": "(\\lambda x.\\, M)N \\xrightarrow{\\beta} M[N/x]",
+        "formulaCaption": "Kontraksi-β: argumen N masuk ke satu-satunya lubang, x."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Masalah · Fungsi Dua Tempat",
+        "title": "Pesanan dengan Dua Keterangan",
+        "analogy": "Pesanan dari pembeli di kota selalu berbunyi seperti ini: \"Gajah ukuran sedang, dari tanah merah.\" Dua keterangan, bentuk dan tanah. Mas Jatmiko ingin Si Kundi membantu menghitung pesanan, misalnya menjumlahkan gajah yang dibakar kemarin dan yang dibakar hari ini. Tapi corong Si Kundi hanya muat satu bilangan. Ketika Pandu mencoba memasukkan dua kerikil hitungan sekaligus, keduanya tersangkut di leher corong.",
+        "explanation": "Ambil contoh naskah. Kita berpura-pura sejenak bahwa kalkulus lambda punya operasi $+$, supaya contohnya mudah dibaca. Penjumlahan adalah fungsi dua tempat: ia menerima dua argumen, $x$ dan $y$, dan menghasilkan $x + y$.\nDalam matematika biasa kita menulis $f(x, y) = x + y$. Tetapi sintaks kalkulus lambda tidak mengizinkan ungkapan seperti $\\lambda (x, y).\\, (x + y)$. Sesudah $\\lambda$ harus ada satu variabel, bukan pasangan variabel. Abstraksi hanya memberi kita fungsi satu argumen.\nJadi pertanyaannya: bagaimana fungsi dua tempat bisa hidup di dalam bahasa yang hanya punya fungsi satu tempat?",
+        "formula": "\\lambda (x, y).\\, (x + y) \\quad \\text{bukan term kalkulus lambda}",
+        "formulaCaption": "Ungkapan yang ingin kita tulis, tetapi tidak diizinkan sintaks.",
+        "image": "/images/currying-lambda/section-corong.webp",
+        "imageCaption": "Pagi di bengkel: dua kerikil hitungan tersangkut di leher corong kuningan robot gerabah, seorang anak lelaki berjinjit mengintip ke dalam corong, dan mahasiswa berkacamata bundar menahan tawa sambil memegang obeng."
+      },
+      {
+        "id": "sec-tuples",
+        "badge": "Jalan Pertama · Pasangan dan Tripel",
+        "title": "Nampan Berpetak Tiga",
+        "analogy": "Malam sebelumnya Mas Jatmiko sudah menggambar rancangan di buku sketsanya: sebuah nampan kayu berpetak tiga yang dipasang di atas corong. Tiga benda ditaruh di petak-petaknya, lalu nampan dijatuhkan ke corong sebagai satu benda. \"Bisa,\" katanya, \"tapi Si Kundi harus diajari membongkar nampan. Dan kalau pesanannya empat keterangan, aku harus membuat nampan berpetak empat.\"",
+        "explanation": "Naskah menyebut satu cara yang mungkin: memperluas kalkulus lambda dengan pembentukan pasangan, tripel, dan seterusnya. Dengan perluasan itu, fungsi tiga tempat $\\lambda x.\\, M$ akan mengharapkan argumennya $x$ berupa sebuah tripel, satu benda yang berisi tiga benda.\nNaskah tidak menempuh jalan itu. Ia berkata bahwa jauh lebih nyaman melakukannya dengan currying. Catatan kecil sebagai pengayaan: perluasan seperti itu berarti menambah bentuk term baru untuk membuat tripel dan cara baru untuk mengambil isinya, sedangkan currying tidak menambah apa pun.",
+        "formula": "\\lambda x.\\, M \\quad \\text{dengan argumen } x \\text{ sebuah tripel}",
+        "formulaCaption": "Jalan yang disebut naskah tetapi tidak dipilih: satu argumen yang berisi tiga benda."
+      },
+      {
+        "id": "sec-family",
+        "badge": "Gagasan · Keluarga Tambah",
+        "title": "Kendi Tambah Satu, Kendi Tambah Dua",
+        "analogy": "\"Aku juga cuma punya dua tangan,\" kata Mbah Wagiyem tanpa mengangkat kaki dari perbot. \"Tapi aku tak pernah membentuk dua hal sekaligus. Pertama aku pilih bentuk dan kubuat cetakannya. Cetakan gajah menunggu tanah. Cetakan kuda juga menunggu tanah. Satu cetakan untuk satu bentuk.\" Mas Jatmiko menatap rak cetakan gips di dinding, lalu buku sketsanya, lalu Si Kundi.",
+        "explanation": "Inilah langkah pertama currying menurut naskah. Untuk bilangan $x$ yang tetap, pandanglah fungsi satu tempat $f_x(y)$ yang diberikan oleh $\\lambda y.\\, (x + y)$. Fungsi ini menambahkan $x$ pada satu-satunya argumennya, $y$.\nNaskah langsung meluruskan: ini sebenarnya bukan satu fungsi, melainkan sekeluarga fungsi \"tambah $x$\" yang berbeda-beda, satu untuk setiap bilangan $x$. Ada $f_0 = \\lambda y.\\, (0 + y)$, ada $f_1 = \\lambda y.\\, (1 + y)$, ada $f_2 = \\lambda y.\\, (2 + y)$, dan seterusnya. Setiap anggota keluarga itu fungsi satu tempat yang sah.",
+        "formula": "f_x = \\lambda y.\\, (x + y), \\qquad f_0,\\ f_1,\\ f_2,\\ \\ldots",
+        "formulaCaption": "Satu fungsi satu tempat untuk setiap bilangan x."
+      },
+      {
+        "id": "sec-g",
+        "badge": "Gagasan · Nilai yang Berupa Fungsi",
+        "title": "Mesin yang Melahirkan Mesin",
+        "analogy": "Sore itu Mas Jatmiko memprogram ulang Si Kundi. Sekarang, bila sebuah bilangan masuk ke corongnya, Si Kundi tidak langsung menjawab. Ia berdengung, pintu perutnya terbuka, dan keluarlah sebuah kendi kecil dari terakota, seukuran kepalan tangan, dengan satu corong kuningan mungil di atasnya. Kendi itu bertanda cap jempol Pandu sebanyak bilangan tadi. \"Ini kendi tambah empat,\" kata Mas Jatmiko. \"Dia sendiri juga mesin.\"",
+        "explanation": "Langkah kedua: definisikan fungsi satu tempat lain, $g$, sebagai $\\lambda x.\\, f_x$. Bila diterapkan pada argumen $x$, $g(x)$ mengembalikan fungsi $f_x$. Jadi nilai-nilai $g$ adalah fungsi-fungsi lain.\nKalau $f_x$ kita tulis lengkap, $g = \\lambda x.\\, \\lambda y.\\, (x + y)$. Ini abstraksi yang badannya abstraksi lagi. Tidak ada aturan baru di sini: abstraksi terluar mengikat $x$, abstraksi di dalamnya mengikat $y$, dan keduanya abstraksi satu variabel yang biasa.\nDalam kalkulus lambda hal ini sama sekali tidak aneh. Dari topik sekilas: di kalkulus lambda segala sesuatu adalah fungsi, dan apa pun boleh diterapkan pada apa pun. Fungsi yang nilainya fungsi hanyalah kasus yang paling biasa.",
+        "formula": "g = \\lambda x.\\, f_x = \\lambda x.\\, \\lambda y.\\, (x + y)",
+        "formulaCaption": "Satu fungsi satu tempat yang nilai-nilainya fungsi satu tempat.",
+        "image": "/images/currying-lambda/section-cetakan.webp",
+        "imageCaption": "Siang di bengkel: robot gerabah menyerahkan sebuah kendi terakota kecil bercorong kuningan mungil dari pintu perutnya, dan di rak kayu di belakangnya berjajar kendi-kendi serupa yang masing-masing menunggu satu masukan."
+      },
+      {
+        "id": "sec-values",
+        "badge": "Makna · Fungsi sebagai Nilai",
+        "title": "Kendi Bukan Barang Setengah Jadi",
+        "analogy": "Seorang pembeli dari Yogyakarta mampir dan bertanya apakah kendi-kendi kecil di rak itu dijual. Mas Jatmiko tertawa. \"Itu bukan barang setengah jadi, Pak,\" katanya. \"Itu mesin yang sudah jadi. Pekerjaannya memang menunggu.\" Pembeli itu pergi dengan bingung, membawa dua guci biasa.",
+        "explanation": "Dalam matematika sehari-hari kita terbiasa dengan fungsi yang menerima bilangan dan menghasilkan bilangan. Fungsi yang menghasilkan fungsi terasa seperti barang setengah jadi. Di kalkulus lambda, perasaan itu tidak berlaku.\nTopik sekilas kalkulus lambda menyebut tiga prinsipnya: segala sesuatu menunjuk sebuah fungsi, fungsi didefinisikan dengan abstraksi lambda, dan apa pun boleh diterapkan pada apa pun. Maka $f_4 = \\lambda y.\\, (4 + y)$ adalah term yang utuh, sama utuhnya dengan $4 + 3$. Ia boleh disimpan, diberikan sebagai argumen kepada fungsi lain, atau diterapkan kemudian.\nKarena itulah currying terasa wajar di kalkulus lambda: hasil antara $g\\, 4$ bukan keadaan darurat yang harus segera diselesaikan, melainkan nilai yang sah.",
+        "formula": "g\\, 4 \\xrightarrow{\\beta} \\lambda y.\\, (4 + y) \\quad \\text{sebuah term yang utuh}",
+        "formulaCaption": "Hasil antara currying adalah fungsi, dan fungsi adalah nilai yang sah di kalkulus lambda."
+      },
+      {
+        "id": "sec-g-apply",
+        "badge": "Hitungan · Dua Kali Menerapkan",
+        "title": "Empat Gajah dan Tiga Gajah",
+        "analogy": "Pandu memasukkan kerikil empat, untuk empat gajah yang dibakar kemarin, ke corong Si Kundi. Keluarlah kendi tambah empat. Pandu memasukkan kerikil tiga, untuk tiga gajah hari ini, ke corong kendi kecil itu. Kendi itu berdenting dan menjatuhkan tujuh kerikil ke telapak tangannya. \"Dua masukan,\" kata Pandu pelan, \"tapi lewat dua corong, bergantian.\"",
+        "explanation": "Sekarang terapkan $g$ pada $x$, lalu terapkan hasilnya pada $y$. Naskah menulisnya begini: $(g(x))y = f_x(y) = x + y$.\nDi dalam kalkulus lambda, langkah-langkah itu adalah dua kontraksi-$\\beta$. Dengan $4$ dan $3$ sebagai contoh:\n$(\\lambda x.\\, \\lambda y.\\, (x + y))\\, 4\\, 3 \\xrightarrow{\\beta} (\\lambda y.\\, (4 + y))\\, 3 \\xrightarrow{\\beta} 4 + 3$.\nLangkah pertama memakan $\\lambda x$ bersama argumen $4$, dan yang tersisa adalah $f_4$. Langkah kedua memakan $\\lambda y$ bersama argumen $3$. Kalimat kunci naskah: dengan cara ini, fungsi satu tempat $g$ dapat melakukan pekerjaan yang sama dengan fungsi penjumlahan dua tempat.",
+        "formula": "(g(x))y = f_x(y) = x + y",
+        "formulaCaption": "Menerapkan g dua kali berturut-turut memberi hasil penjumlahan."
+      },
+      {
+        "id": "sec-g-detail",
+        "badge": "Pengayaan · Langkah demi Langkah",
+        "title": "Apa yang Terjadi di Dalam Corong",
+        "analogy": "Pandu minta Mas Jatmiko memperlambat Si Kundi supaya ia bisa melihat setiap langkah. Kerikil empat masuk. Si Kundi membuka cetakan kendi yang kosong, menaruh empat cap jempol di tempat yang sudah disediakan, menutupnya, lalu menyerahkannya. Tidak ada yang dihitung pada langkah itu. Penjumlahan baru terjadi ketika kerikil tiga masuk ke kendi.",
+        "explanation": "Pengayaan yang merinci dua kontraksi tadi dengan definisi substitusi dari topik reduksi.\nLangkah pertama. Redeksnya $(\\lambda x.\\, \\lambda y.\\, (x + y))\\, 4$. Kontraktumnya adalah badan $\\lambda y.\\, (x + y)$ dengan $4$ di tempat $x$: $(\\lambda y.\\, (x + y))[4/x]$. Karena $y \\neq x$ dan $y$ tidak muncul di $4$, substitusi boleh masuk ke bawah $\\lambda y$, sehingga hasilnya $\\lambda y.\\, (4 + y)$. Ini $f_4$.\nLangkah kedua. Redeksnya $(\\lambda y.\\, (4 + y))\\, 3$. Kontraktumnya $(4 + y)[3/y] = 4 + 3$.\nPerhatikan bahwa langkah pertama tidak menjumlahkan apa pun. Ia hanya menyimpan $4$ di dalam sebuah fungsi. Seperti cetakan: memilih bentuk belum menghasilkan patung.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, (x + y))\\, 4\\, 3 \\xrightarrow{\\beta} (\\lambda y.\\, (4 + y))\\, 3 \\xrightarrow{\\beta} 4 + 3",
+        "formulaCaption": "Dua kontraksi-β untuk menjumlahkan 4 dan 3 dengan fungsi hasil currying."
+      },
+      {
+        "id": "sec-def",
+        "badge": "Definisi · Currying",
+        "title": "Nama untuk Sebuah Trik",
+        "analogy": "Malamnya Mas Jatmiko menulis di papan tulis kecil yang tergantung di dinding bengkel: satu kata yang membuat Mbah Wagiyem tertawa karena terdengar seperti nama bumbu. \"Currying,\" kata Mas Jatmiko. \"Di kampus, begitu namanya.\" Mbah Wagiyem mengibaskan tangannya yang berlumur tanah. \"Di sini namanya bikin cetakan dulu.\"",
+        "explanation": "Naskah memberi nama pada trik ini: \"currying\" semata-mata merujuk pada trik mengubah fungsi dua tempat menjadi fungsi satu tempat yang nilai-nilainya fungsi satu tempat.\nRumusan yang lebih longgar: fungsi yang \"seharusnya\" menerima dua argumen sekaligus diganti fungsi yang menerima argumen pertama, lalu menyerahkan fungsi yang menunggu argumen kedua. Di topik ini istilah currying dipakai apa adanya, tanpa padanan Indonesia, dan ditulis miring sebagai istilah asing bila perlu.\nYang penting diingat: currying bukan aturan baru kalkulus lambda. Ia cara memakai abstraksi dan aplikasi yang sudah ada.",
+        "formula": "f(x, y) \\quad \\leadsto \\quad \\lambda x.\\, \\lambda y.\\, f(x, y)",
+        "formulaCaption": "Lambang ⇝ di sini hanya berarti 'diubah menjadi', bukan lambang kalkulus lambda."
+      },
+      {
+        "id": "sec-convention",
+        "badge": "Pengingat · Konvensi Penulisan",
+        "title": "Antrean Dilayani dari Kiri",
+        "analogy": "Pandu membuat aturan antrean di meja depan corong: benda yang diletakkan paling kiri masuk lebih dulu, lalu yang berikutnya di kanannya, dan seterusnya. Tidak ada yang boleh menyela. Si Kundi, yang tidak bisa membaca, cukup mengambil dari kiri.",
+        "explanation": "Topik tentang sintaks memberi dua konvensi penulisan yang sekarang terasa sangat cocok.\nPertama, aplikasi dibaca dari kiri ke kanan: $MNP$ berarti $((MN)P)$. Jadi $gxy$ berarti $(gx)y$, yaitu terapkan $g$ pada $x$ dulu, lalu terapkan hasilnya pada $y$. Inilah $(g(x))y$ milik naskah, ditulis tanpa kurung.\nKedua, satu $\\lambda$ boleh mengabstraksi beberapa variabel: $\\lambda xy.\\, M$ adalah singkatan dari $\\lambda x.\\, \\lambda y.\\, M$. Jadi $g$ boleh ditulis $\\lambda xy.\\, (x + y)$.\nDengan kedua konvensi itu, fungsi hasil currying tampak seperti fungsi dua tempat biasa, $\\lambda xy.\\, M$ diterapkan pada $M_1\\, M_2$. Tetapi di baliknya tetap hanya ada fungsi satu tempat yang diterapkan dua kali.",
+        "formula": "gxy \\equiv (gx)y, \\qquad \\lambda xy.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, M",
+        "formulaCaption": "Dua konvensi dari topik sintaks yang membuat currying enak ditulis."
+      },
+      {
+        "id": "sec-scope",
+        "badge": "Pengingat · Jangkauan Lambda",
+        "title": "Sampai Mana Sebuah Lambda Menjangkau",
+        "analogy": "Setiap kendi di rak punya tutup yang menutupi seluruh isinya, bukan sebagian. Kalau Pandu melihat kendi di dalam kendi, ia tahu tutup yang di luar menutupi kendi yang di dalam juga.",
+        "explanation": "Konvensi kedua dari topik sintaks: bila kurung dihilangkan, abstraksi lambda diberi jangkauan seluas mungkin. Jadi $\\lambda x.\\, \\lambda y.\\, (x + y)$ dibaca $(\\lambda x.\\, (\\lambda y.\\, (x + y)))$: abstraksi terluar menjangkau seluruh sisa term, termasuk abstraksi di dalamnya.\nIni penting untuk currying. Dalam $\\lambda x.\\, \\lambda y.\\, x$, variabel $x$ di ujung kanan berada dalam jangkauan $\\lambda x$, meskipun ada $\\lambda y$ di antaranya. Karena itulah $x$ terikat oleh $\\lambda x$ dan argumen pertama sampai ke sana.\nSebaliknya, $(\\lambda x.\\, \\lambda y.\\, x)MN$ memakai kurung untuk membatasi jangkauan: tanpa kurung, $\\lambda x.\\, \\lambda y.\\, xMN$ akan berarti fungsi yang badannya $xMN$, sesuatu yang lain sama sekali.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\;\\not\\equiv\\; \\lambda x.\\, \\lambda y.\\, xMN",
+        "formulaCaption": "Kurung di sekitar fungsi diperlukan agar M dan N menjadi argumen, bukan bagian badan."
+      },
+      {
+        "id": "sec-first",
+        "badge": "Contoh · Sintaks yang Sebenarnya",
+        "title": "Kendi Pengingat",
+        "analogy": "Pandu ingin kendi yang lain dari yang lain. \"Kendi yang ingat benda pertama,\" katanya, \"dan tidak peduli benda kedua.\" Mas Jatmiko memprogram Si Kundi: bila sebuah benda masuk, keluarkan kendi yang menyimpan benda itu di dalamnya. Bila benda apa pun masuk ke kendi itu, buang benda yang baru masuk dan serahkan benda yang disimpan.",
+        "explanation": "Contoh penjumlahan memakai operasi $+$ yang dipinjam dari luar. Naskah kemudian memberi contoh yang sepenuhnya berada di dalam sintaks kalkulus lambda: bagaimana mewakili fungsi $f(x, y) = x$?\nBila kita ingin fungsi yang menerima dua argumen dan mengembalikan yang pertama, tulislah $\\lambda x.\\, \\lambda y.\\, x$. Secara harfiah, ini fungsi yang menerima argumen $x$ dan mengembalikan fungsi $\\lambda y.\\, x$. Fungsi $\\lambda y.\\, x$ menerima argumen lain, $y$, tetapi membuangnya, dan selalu mengembalikan $x$.\nPerhatikan bahwa $y$ tidak muncul di badan $x$. Abstraksi $\\lambda y$ di sini mengikat variabel yang tidak dipakai, dan justru itulah yang membuat argumen kedua terbuang.",
+        "formula": "f(x, y) = x \\quad \\text{ditulis} \\quad \\lambda x.\\, \\lambda y.\\, x",
+        "formulaCaption": "Fungsi yang menerima dua argumen dan mengembalikan yang pertama."
+      },
+      {
+        "id": "sec-first-reduce",
+        "badge": "Hitungan · Dua Langkah",
+        "title": "Kuda Jatuh ke Bak Lumpur",
+        "analogy": "Pandu memasukkan gajah kecilnya yang pertama, yang telinganya agak miring, ke corong Si Kundi. Keluarlah kendi pengingat. Mas Jatmiko memasukkan kuda terakota kecil ke corong kendi itu. Kendi berdenting, kuda itu meluncur lewat talang samping dan jatuh ke bak lumpur tempat tanah sisa direndam, lalu dari pintu kendi keluar gajah bertelinga miring itu lagi. Pandu bersorak. Mas Jatmiko memungut kudanya dari lumpur sambil menggerutu.",
+        "explanation": "Naskah memperlihatkan apa yang terjadi bila $\\lambda x.\\, \\lambda y.\\, x$ diterapkan pada dua argumen, $M$ dan $N$. Ingat bahwa $(\\lambda x.\\, \\lambda y.\\, x)MN$ berarti $((\\lambda x.\\, \\lambda y.\\, x)M)N$.\nLangkah pertama: satu-satunya redeks di luar $M$ dan $N$ adalah $(\\lambda x.\\, \\lambda y.\\, x)M$, karena aplikasi terluar menerapkan sebuah aplikasi, bukan abstraksi, pada $N$. Kontraktumnya adalah badan $\\lambda y.\\, x$ dengan $M$ di tempat $x$, yaitu $\\lambda y.\\, M$. Hasilnya $(\\lambda y.\\, M)N$.\nLangkah kedua: redeks $(\\lambda y.\\, M)N$. Kontraktumnya adalah $M$ dengan $N$ di setiap tempat $y$ muncul bebas. Tidak ada tempat seperti itu, jadi hasilnya $M$ saja.\nArgumen kedua, $N$, lenyap tanpa bekas. Itulah arti \"membuang\" dalam kalkulus lambda.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M",
+        "formulaCaption": "Dua kontraksi-β: yang pertama mengisi x, yang kedua membuang N.",
+        "image": "/images/currying-lambda/section-lumpur.webp",
+        "imageCaption": "Sore di bengkel: kuda terakota kecil meluncur dari talang samping kendi ke bak lumpur, gajah kecil bertelinga miring keluar dari pintu kendi ke telapak tangan seorang anak, dan mahasiswa berkacamata menjulurkan tangan ke lumpur."
+      },
+      {
+        "id": "sec-first-check",
+        "badge": "Pengayaan · Satu Nama yang Perlu Dicek",
+        "title": "Bagaimana Kalau $y$ Ada di Dalam $M$?",
+        "analogy": "Pandu bertanya apa jadinya kalau benda pertama yang masuk kebetulan berlabel sama dengan corong tunggu kendi itu. Mas Jatmiko berpikir sebentar, lalu menunjukkan bahwa Si Kundi selalu menulis label baru untuk corong tunggunya bila perlu. \"Supaya yang disimpan tidak tertukar dengan yang ditunggu.\"",
+        "explanation": "Pengayaan, di luar naskah bagian ini. Pada langkah pertama tadi, kita menulis hasilnya $\\lambda y.\\, M$. Itu benar bila $y$ tidak muncul bebas di $M$. Bila $y$ muncul bebas di $M$, topik reduksi sudah berpesan: variabel terikat diganti nama lebih dulu supaya tidak bertabrakan dengan variabel bebas yang masuk. Maka hasil langkah pertama adalah $\\lambda z.\\, M$ untuk variabel baru $z$ yang tidak muncul di $M$.\nBagaimanapun caranya, pada langkah kedua variabel yang diikat tidak muncul bebas di $M$, sehingga hasil akhirnya tetap $M$. Kesimpulan naskah tidak berubah.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)M \\xrightarrow{\\beta} \\lambda z.\\, M \\quad (z \\text{ baru, bila } y \\text{ bebas di } M)",
+        "formulaCaption": "Penggantian nama variabel terikat menjaga arti 'selalu mengembalikan M'."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Makna · Urutan Itu Penting",
+        "title": "Kendi Pengingat dan Kendi Pelupa",
+        "analogy": "Pandu lalu meminta kendi kebalikannya: kendi yang melupakan benda pertama dan menyerahkan benda kedua. Ia menamainya kendi pelupa. Ketika gajah bertelinga miring masuk lebih dulu dan kuda menyusul, kali ini gajahnya yang jatuh ke bak lumpur, dan yang keluar adalah kuda. \"Bendanya sama,\" kata Pandu heran, \"urutannya sama. Yang beda cuma kendinya.\"",
+        "explanation": "Pengayaan. Dalam currying, urutan parameter menentukan urutan argumen. Bandingkan dua term yang hanya berbeda badannya:\n$(\\lambda x.\\, \\lambda y.\\, x)MN \\twoheadrightarrow_{\\beta} M$ dan $(\\lambda x.\\, \\lambda y.\\, y)MN \\twoheadrightarrow_{\\beta} N$.\nYang kedua menarik diperhatikan langkah demi langkah. Langkah pertama: $(\\lambda x.\\, \\lambda y.\\, y)M \\xrightarrow{\\beta} \\lambda y.\\, y$, karena $x$ tidak muncul di badan $\\lambda y.\\, y$. Jadi $M$ sudah dibuang pada langkah pertama, dan yang tersisa adalah fungsi identitas. Langkah kedua: $(\\lambda y.\\, y)N \\xrightarrow{\\beta} N$.\nPelajarannya: parameter pertama menerima argumen pertama, dan seterusnya. Fungsi hasil currying \"membaca\" argumennya dari kiri, sesuai konvensi aplikasi yang berasosiasi kiri.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\twoheadrightarrow_{\\beta} M, \\qquad (\\lambda x.\\, \\lambda y.\\, y)MN \\twoheadrightarrow_{\\beta} N",
+        "formulaCaption": "Dua kendi, dua argumen yang sama, hasil yang berbeda: urutan parameter menentukan segalanya."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Pengayaan · Berhenti di Tengah",
+        "title": "Kendi yang Sabar di Rak",
+        "analogy": "Tidak semua kendi langsung dipakai. Beberapa kendi tambah lima disimpan di rak untuk pesanan minggu depan. Kendi pengingat berisi gajah bertelinga miring juga disimpan Pandu di rak, siap membuang benda apa pun yang kelak dimasukkan kepadanya.",
+        "explanation": "Pengayaan. Fungsi hasil currying tidak wajib menerima semua argumennya sekaligus. Bila hanya diberi argumen pertama, ia menyusut menjadi fungsi yang menunggu argumen sisanya.\nDengan $g = \\lambda x.\\, \\lambda y.\\, (x + y)$, term $g\\, 3$ menyusut menjadi $\\lambda y.\\, (3 + y)$, yaitu fungsi tambah tiga. Kerjanya sama dengan $\\lambda x.\\, (x + 3)$ dari topik sekilas, meskipun sebagai term keduanya tidak identik, karena $3 + y$ dan $y + 3$ ditulis berbeda.\nDengan $\\lambda x.\\, \\lambda y.\\, x$, term $(\\lambda x.\\, \\lambda y.\\, x)M$ menyusut menjadi $\\lambda y.\\, M$ (dengan syarat nama di atas), yaitu fungsi konstan: apa pun argumennya, hasilnya $M$.\nPenerapan sebagian seperti ini datang gratis dari currying. Dengan tripel, kita harus menyiapkan seluruh tripel lebih dulu.",
+        "formula": "g\\, 3 \\xrightarrow{\\beta} \\lambda y.\\, (3 + y), \\qquad (\\lambda x.\\, \\lambda y.\\, x)M \\xrightarrow{\\beta} \\lambda y.\\, M",
+        "formulaCaption": "Diberi satu argumen saja, fungsi hasil currying menjadi fungsi yang menunggu sisanya."
+      },
+      {
+        "id": "sec-general",
+        "badge": "Bentuk Umum · n Parameter",
+        "title": "Bentuk, Tanah, Warna",
+        "analogy": "Pesanan yang paling lengkap datang dari sebuah hotel di Bali: bentuk, tanah, dan warna. Mbah Wagiyem tidak gentar. Cetakan bentuk dibuat lebih dulu. Cetakan itu diisi tanah, dan gajah mentah yang keluar menunggu warna. \"Tiga keterangan,\" katanya, \"tetap satu per satu.\"",
+        "explanation": "Naskah lalu merumuskan cara umumnya. Untuk menulis fungsi dengan parameter $x_1, \\dots, x_n$ yang didefinisikan oleh suatu term $N$, kita bisa menulis $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N$.\nDengan konvensi penulisan dari topik sintaks, ini boleh disingkat $\\lambda x_1 x_2 \\ldots x_n.\\, N$. Satu abstraksi untuk setiap parameter, bersarang dari luar ke dalam dalam urutan yang sama dengan urutan argumennya.\nMenerapkannya pada $n$ argumen $M_1, \\dots, M_n$ ditulis $(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n$, yang menurut konvensi kiri berarti argumen-argumen itu masuk satu per satu, dimulai dari $M_1$.",
+        "formula": "\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N \\;\\equiv\\; \\lambda x_1 x_2 \\ldots x_n.\\, N",
+        "formulaCaption": "Fungsi n parameter: n abstraksi bersarang."
+      },
+      {
+        "id": "sec-general-step",
+        "badge": "Hitungan · Langkah Pertama",
+        "title": "Satu Benda Masuk, Satu Kendi Habis",
+        "analogy": "Mas Jatmiko menggambar urutannya di papan tulis: kendi besar menerima bentuk, lalu lenyap, dan di tempatnya muncul kendi sedang yang sudah memuat bentuk itu dan menunggu tanah. Kendi sedang menerima tanah, lalu lenyap, dan muncul kendi kecil yang menunggu warna.",
+        "explanation": "Naskah menghitung langkah pertamanya. Kontraksi-$\\beta$ memakan abstraksi terluar, $\\lambda x_1$, bersama argumen pertama, $M_1$. Badan abstraksi itu adalah $\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N$, jadi hasilnya\n$(\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N)[M_1/x_1]\\, M_2 \\ldots M_n$.\nLalu naskah menulis bahwa term ini identik secara sintaksis, dengan lambang $\\equiv$, dengan\n$(\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1])\\, M_2 \\ldots M_n$.\nArtinya, substitusi $M_1$ untuk $x_1$ menembus abstraksi-abstraksi $\\lambda x_2, \\dots, \\lambda x_n$ dan bekerja di badan $N$. Yang tersisa adalah fungsi dengan $n - 1$ parameter yang sudah memuat $M_1$, diterapkan pada $n - 1$ argumen sisanya.",
+        "formula": "(\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\xrightarrow{\\beta} (\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N)[M_1/x_1]\\, M_2 \\ldots M_n \\equiv (\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1])\\, M_2 \\ldots M_n",
+        "formulaCaption": "Langkah pertama: argumen pertama masuk ke badan fungsi, satu abstraksi habis."
+      },
+      {
+        "id": "sec-general-end",
+        "badge": "Hitungan · Sampai Habis",
+        "title": "Cetakan yang Terisi Semua Tempatnya",
+        "analogy": "Gajah pesanan hotel itu akhirnya keluar dari kendi terakhir: bentuknya gajah, tanahnya tanah merah, warnanya cokelat soga. Tidak ada keterangan yang tertinggal. Mbah Wagiyem menimangnya sebentar. \"Cetakan itu cuma tempat kosong yang sabar,\" katanya. \"Yang mengisinya kita.\"",
+        "explanation": "Langkah yang sama diulang. Setiap langkah memakan satu abstraksi dan satu argumen, dan mengganti satu parameter di badan fungsi. Setelah $n$ langkah, naskah sampai pada baris terakhir:\n$N[M_1/x_1] \\ldots [M_n/x_n]$.\nNaskah menjelaskan bahwa baris ini secara harfiah berarti menyisipkan $M_i$ untuk $x_i$ di badan definisi fungsi, yang persis kita inginkan ketika menerapkan banyak argumen pada sebuah fungsi.\nCatatan pengayaan: $n$ langkah tadi hanya menghabiskan abstraksi-abstraksi terluar. Term $N[M_1/x_1] \\ldots [M_n/x_n]$ yang tersisa bisa saja masih memuat redeks dan bisa direduksi lebih lanjut, tergantung isi $N$ dan $M_i$.",
+        "formula": "(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]",
+        "formulaCaption": "Sesudah n kontraksi-β: setiap parameter diganti argumennya di badan fungsi."
+      },
+      {
+        "id": "sec-general-three",
+        "badge": "Contoh · Bentuk Umum untuk n = 3",
+        "title": "Pesanan Hotel, Ditulis Lengkap",
+        "analogy": "Mas Jatmiko menyalin pesanan hotel ke papan tulis sebagai term. \"Badan fungsinya resep patung: ambil bentuk, isi dengan tanah, lapisi dengan warna,\" katanya. \"Tiga parameter, tiga argumen, tiga langkah.\"",
+        "explanation": "Pengayaan yang menerapkan bentuk umum naskah pada $n = 3$. Misalkan badan fungsinya $N = z(yx)$: terapkan $y$ pada $x$, lalu $z$ pada hasilnya. Fungsi tiga parameternya $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, z(yx)$. Terapkan pada $M_1$, $M_2$, $M_3$, dengan anggapan $x$, $y$, $z$ tidak muncul bebas di argumen-argumen itu:\n$(\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, z(yx))M_1 M_2 M_3$\n$\\xrightarrow{\\beta} (\\lambda y.\\, \\lambda z.\\, z(yM_1))M_2 M_3$\n$\\xrightarrow{\\beta} (\\lambda z.\\, z(M_2 M_1))M_3$\n$\\xrightarrow{\\beta} M_3(M_2 M_1)$.\nBandingkan dengan bentuk umum naskah: $N[M_1/x][M_2/y][M_3/z] = M_3(M_2 M_1)$. Setiap langkah menghabiskan satu abstraksi terluar dan menyisipkan satu argumen, tepat seperti yang dijanjikan.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, z(yx))M_1 M_2 M_3 \\twoheadrightarrow_{\\beta} M_3(M_2 M_1)",
+        "formulaCaption": "Bentuk umum naskah untuk tiga parameter, dihitung sampai habis."
+      },
+      {
+        "id": "sec-typo",
+        "badge": "Catatan · Salah Ketik di Naskah",
+        "title": "Huruf $P$ yang Tersesat",
+        "analogy": "Pandu, yang membaca salinan naskah di laptop Mas Jatmiko, menunjuk layar. \"Mas, di baris terakhir hurufnya lain.\" Mas Jatmiko mendekat, mengernyit, lalu tertawa. \"Kamu benar. Orang pintar juga salah ketik.\"",
+        "explanation": "Di naskah Open Logic, baris terakhir perhitungan umum tertulis dengan huruf $P$, yaitu $P[M_1/x_1] \\ldots [M_n/x_n]$, padahal di sepanjang perhitungan badan fungsinya bernama $N$, dan tidak ada $P$ yang didefinisikan. Dari kalimat penjelasan sesudahnya (\"mengganti $M_i$ untuk $x_i$ di badan definisi fungsi\"), jelas yang dimaksud adalah $N$.\nTopik ini menulis $N[M_1/x_1] \\ldots [M_n/x_n]$ di semua tempat.",
+        "formula": "P[M_1/x_1] \\ldots [M_n/x_n] \\quad \\text{dibaca} \\quad N[M_1/x_1] \\ldots [M_n/x_n]",
+        "formulaCaption": "Salah ketik kecil di baris terakhir naskah."
+      },
+      {
+        "id": "sec-side-conditions",
+        "badge": "Pengayaan · Syarat di Balik Tanda Identik",
+        "title": "Kapan Substitusi Boleh Menembus Abstraksi",
+        "analogy": "Setiap kendi di rak punya label arang untuk corong tunggunya. Mbah Wagiyem melarang dua corong dalam satu rangkaian kendi berlabel sama. \"Nanti kamu bingung tanah siapa masuk ke mana.\"",
+        "explanation": "Pengayaan, di luar naskah bagian ini. Langkah $\\equiv$ di naskah diam-diam memakai dua anggapan.\nPertama, parameter-parameter $x_1, \\dots, x_n$ berbeda satu sama lain. Bila misalnya $x_2$ sama dengan $x_1$, maka $\\lambda x_2$ mengikat ulang $x_1$, dan substitusi $[M_1/x_1]$ tidak boleh masuk ke dalamnya.\nKedua, variabel terikat $x_2, \\dots, x_n$ tidak muncul bebas di $M_1$. Bila anggapan ini gagal, definisi substitusi di topik reduksi mengganti nama variabel terikat itu lebih dulu, sehingga bentuk yang identik dengan tulisan naskah baru tercapai setelah penggantian nama.\nUntuk fungsi yang ditulis dengan nama parameter yang berbeda-beda, dan argumen yang tidak memuat nama-nama itu, langkah naskah berlaku persis seperti tertulis. Dalam keadaan lain, hasilnya tetap \"setiap $x_i$ diganti $M_i$\", sampai penggantian nama variabel terikat.",
+        "formula": "(\\lambda y.\\, P)[M/x] \\equiv \\lambda y.\\, (P[M/x]) \\quad \\text{bila } y \\neq x \\text{ dan } y \\text{ tidak bebas di } M",
+        "formulaCaption": "Aturan substitusi yang dipakai diam-diam pada langkah ≡ di naskah."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Nama yang Bertabrakan",
+        "title": "Kendi Pengingat yang Menyimpan Labelnya Sendiri",
+        "analogy": "Pandu iseng memasukkan bongkah tanah berlabel \"tanah\" ke kendi pengingat yang corong tunggunya juga berlabel \"tanah\". Si Kundi berhenti berdengung, menghapus label corong itu, menulis \"tanah kedua\", baru menyimpan bongkah Pandu. \"Kalau tidak begitu,\" kata Mas Jatmiko, \"kendinya akan menyerahkan apa pun yang kamu masukkan. Itu kendi lain sama sekali.\"",
+        "explanation": "Pengayaan yang memakai aturan dari topik reduksi. Terapkan $\\lambda x.\\, \\lambda y.\\, x$ pada variabel bebas $y$. Hasil yang benar haruslah fungsi yang selalu mengembalikan $y$ yang bebas itu.\nBila kita menyalin $y$ begitu saja ke tempat $x$ di badan $\\lambda y.\\, x$, kita mendapat $\\lambda y.\\, y$, fungsi identitas yang mengembalikan argumennya sendiri. Variabel bebas $y$ tertangkap oleh $\\lambda y$, dan artinya rusak.\nDefinisi substitusi mencegah itu: variabel terikat $y$ diganti nama dulu, misalnya menjadi $z$, sehingga $\\lambda y.\\, x$ menjadi $\\lambda z.\\, x$. Barulah $x$ diganti $y$, dan hasilnya $\\lambda z.\\, y$.\nJadi hasil currying yang setengah jalan perlu dibaca dengan teliti bila argumennya memuat variabel bebas.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y \\qquad \\text{bukan } \\lambda y.\\, y",
+        "formulaCaption": "Variabel bebas y tidak boleh tertangkap oleh λy."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Contoh · Tiga Masukan",
+        "title": "Kendi Tengah dan Kendi Tukar",
+        "analogy": "Pandu ketagihan. Ia meminta kendi yang hanya menyerahkan benda kedua dari tiga benda, dan kendi yang menukar urutan dua benda. Mas Jatmiko memprogram keduanya dan menamai yang kedua \"kendi tukar\", karena ia menerapkan benda kedua pada benda pertama.",
+        "explanation": "Contoh tambahan, pengayaan di luar naskah, untuk melatih bentuk umumnya.\nFungsi yang menerima tiga argumen dan mengembalikan yang kedua: $\\lambda xyz.\\, y$. Tiga langkah:\n$(\\lambda xyz.\\, y)MNP \\xrightarrow{\\beta} (\\lambda yz.\\, y)NP \\xrightarrow{\\beta} (\\lambda z.\\, N)P \\xrightarrow{\\beta} N$,\ndengan anggapan nama-nama terikat tidak muncul bebas di argumen. Sesuai bentuk umum: $y[M/x][N/y][P/z] = N$.\nFungsi yang menukar: $\\lambda xy.\\, yx$. Dua langkah:\n$(\\lambda xy.\\, yx)MN \\xrightarrow{\\beta} (\\lambda y.\\, yM)N \\xrightarrow{\\beta} NM$.\nHasilnya aplikasi $N$ pada $M$: urutan keduanya terbalik.",
+        "formula": "(\\lambda xyz.\\, y)MNP \\twoheadrightarrow_{\\beta} N, \\qquad (\\lambda xy.\\, yx)MN \\twoheadrightarrow_{\\beta} NM",
+        "formulaCaption": "Dua latihan bentuk umum: mengambil argumen kedua dan menukar urutan."
+      },
+      {
+        "id": "sec-sets",
+        "badge": "Pengayaan · Kembaran di Teori Himpunan",
+        "title": "Dua Cara Mencatat Pesanan",
+        "analogy": "Buku pesanan Mbah Wagiyem ditulis dengan dua cara. Di halaman depan, setiap baris memuat pasangan bentuk dan tanah beserta harganya. Di halaman belakang, setiap halaman memuat satu bentuk, dan di bawahnya berderet daftar tanah beserta harganya. Pandu membandingkan keduanya dan menemukan isinya sama persis.",
+        "explanation": "Pengayaan, di luar naskah. Di Teori Himpunan Naif, fungsi dua tempat dari $A$ dan $B$ ke $C$ dipandang sebagai fungsi $h \\colon A \\times B \\to C$, yang menerima pasangan terurut $\\langle a, b \\rangle$. Ini padanan jalan pertama, jalan pasangan.\nJalan currying juga punya padanan. Kirim setiap $a \\in A$ ke fungsi $h_a \\colon B \\to C$ dengan $h_a(b) = h(a, b)$. Hasilnya fungsi dari $A$ ke himpunan semua fungsi dari $B$ ke $C$, yaitu anggota $(C^B)^A$.\nPadanan $h \\mapsto (a \\mapsto h_a)$ ini bijektif: setiap fungsi dari $A$ ke $C^B$ berasal dari tepat satu fungsi dari $A \\times B$ ke $C$. Jadi kedua jalan sama kuatnya, dan kalkulus lambda memilih jalan yang tidak butuh pasangan.",
+        "formula": "C^{A \\times B} \\;\\longleftrightarrow\\; (C^{B})^{A}, \\qquad h \\mapsto \\big(a \\mapsto (b \\mapsto h(a, b))\\big)",
+        "formulaCaption": "Currying di Teori Himpunan Naif: padanan bijektif antara dua himpunan fungsi."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah Nama",
+        "title": "Nama yang Datang Belakangan",
+        "analogy": "Mas Jatmiko bercerita bahwa trik ini dinamai menurut seseorang yang bukan penemu pertamanya. Mbah Wagiyem mengangguk. \"Nama itu seperti cap di telapak kaki gajah terakota,\" katanya. \"Yang dicap belum tentu yang membentuk.\"",
+        "explanation": "Pengayaan sejarah, di luar naskah. Nama currying diambil dari Haskell B. Curry, ahli logika Amerika yang memakai teknik ini secara luas dalam logika kombinatoris, pada masa yang sama ketika Alonzo Church mengembangkan kalkulus lambda.\nNamun teknik ini sudah dipakai Moses Schönfinkel dalam makalahnya tahun 1924 tentang blok-blok dasar logika matematika, dan gagasannya sudah tampak dalam Grundgesetze der Arithmetik jilid pertama karya Gottlob Frege, tahun 1893. Karena itu beberapa penulis menyebutnya \"Schönfinkelisasi\", meski nama currying yang paling umum.",
+        "formula": "\\text{Frege (1893)} \\;\\to\\; \\text{Schönfinkel (1924)} \\;\\to\\; \\text{Curry}",
+        "formulaCaption": "Urutan kemunculan gagasan, bukan urutan penamaan."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Makna · Mengapa Lebih Nyaman",
+        "title": "Tak Perlu Corong Kedua",
+        "analogy": "Rancangan nampan berpetak tiga akhirnya dijadikan alas gelas di warung depan. Si Kundi tetap dengan satu corongnya, dan rak di belakangnya makin penuh kendi kecil. \"Tidak ada yang kubongkar,\" kata Mas Jatmiko. \"Cuma caraku memakai yang sudah ada.\"",
+        "explanation": "Naskah berkata currying lebih nyaman daripada memperluas bahasa dengan pasangan dan tripel. Sebagai pengayaan, inilah alasan-alasannya.\nPertama, bahasanya tidak bertambah. Term tetap hanya tiga macam: variabel, aplikasi $(MN)$, dan abstraksi $(\\lambda x.\\, M)$. Tidak perlu bentuk term untuk tripel dan tidak perlu aturan reduksi untuk membongkarnya.\nKedua, aturan reduksinya tidak bertambah. Satu kontraksi-$\\beta$ yang sama menangani fungsi satu tempat maupun fungsi seratus tempat, satu argumen per langkah.\nKetiga, penerapan sebagian datang gratis: memberi fungsi hanya sebagian argumennya tetap menghasilkan term yang bermakna, yaitu fungsi yang menunggu sisanya.\nKarena itu, di bab-bab berikutnya, setiap kali kita berbicara tentang fungsi dengan banyak argumen di kalkulus lambda, yang dimaksud adalah fungsi hasil currying.",
+        "formula": "\\text{variabel}, \\qquad (MN), \\qquad (\\lambda x.\\, M)",
+        "formulaCaption": "Tiga macam term saja sudah cukup untuk fungsi dengan berapa pun argumen."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Kendi untuk Dirakit",
+        "analogy": "Pandu menulis lima pesanan kendi di papan tulis, lalu menantang Mas Jatmiko: kerjakan tanpa Si Kundi, hanya dengan kapur.",
+        "explanation": "Latihan pengayaan. Kerjakan dengan konvensi dan aturan dari topik ini.\n1. Tulis fungsi tiga tempat $h(x, y, z) = z$ sebagai term lambda, lalu reduksi $hMNP$ sampai habis.\n2. Reduksi $(\\lambda xy.\\, (x + y))\\, 2$ satu langkah. Fungsi apa yang kamu dapat?\n3. Reduksi $(\\lambda xy.\\, x)(\\lambda z.\\, z)N$. Apa hasilnya, dan mengapa $N$ lenyap?\n4. Reduksi $(\\lambda xy.\\, yx)\\, y$ satu langkah dengan hati-hati. Mengapa $\\lambda y.\\, yy$ salah?\n5. Tuliskan bentuk umum penerapan $\\lambda x_1 x_2 x_3.\\, N$ pada hanya dua argumen $M_1\\, M_2$.\nKunci singkat: (1) $\\lambda xyz.\\, z$, hasilnya $P$; (2) $\\lambda y.\\, (2 + y)$, fungsi tambah dua; (3) $\\lambda z.\\, z$, karena parameter kedua tidak dipakai; (4) $\\lambda w.\\, wy$, karena $y$ yang masuk bebas dan tidak boleh tertangkap; (5) $\\lambda x_3.\\, N[M_1/x_1][M_2/x_2]$, dengan syarat nama yang biasa.",
+        "formula": "(\\lambda xy.\\, yx)\\, y \\xrightarrow{\\beta} \\lambda w.\\, wy",
+        "formulaCaption": "Salah satu kunci latihan: penggantian nama sebelum substitusi."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Yang Dibawa Pulang",
+        "title": "Satu Corong, Banyak Masukan",
+        "analogy": "Senja turun di Kasongan. Asap tungku pembakaran naik pelan di belakang rumah-rumah, dan di rak bengkel, kendi-kendi kecil berjajar menunggu masukan mereka masing-masing.",
+        "explanation": "Abstraksi $\\lambda x.\\, M$ mewakili fungsi satu argumen, dan sintaks tidak mengizinkan $\\lambda (x, y)$.\nJalan yang disebut tetapi tidak dipilih naskah: memperluas bahasa dengan pasangan dan tripel.\nJalan yang dipilih: currying. Fungsi dua tempat diganti fungsi satu tempat yang nilainya fungsi satu tempat: $g = \\lambda x.\\, \\lambda y.\\, (x + y)$ dan $(g(x))y = f_x(y) = x + y$.\nContoh di dalam sintaks murni: $f(x, y) = x$ ditulis $\\lambda x.\\, \\lambda y.\\, x$, dan $(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$.\nBentuk umum: $(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n$ menyusut menjadi $N[M_1/x_1] \\ldots [M_n/x_n]$, satu argumen per langkah.\nPengayaan: penerapan sebagian, penggantian nama untuk mencegah tabrakan, dan padanannya di teori himpunan.",
+        "formula": "g = \\lambda x.\\, \\lambda y.\\, (x + y), \\qquad (g(x))y = x + y",
+        "formulaCaption": "Inti currying dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Kendi yang Menerima Bilangan",
+        "analogy": "Sebelum kembali ke kota, Mas Jatmiko berjanji akan mengajari Si Kundi cara lain menulis bilangan: bukan dengan kerikil, tetapi dengan ketukan yang diulang. \"Nanti kendi-kendi ini menerima bilangan yang ditulis sebagai kebiasaan mengulang,\" katanya. Pandu tidak mengerti, tetapi ia menunggu minggu depan.",
+        "explanation": "Topik berikutnya membahas fungsi aritmetika yang terdefinisi lambda. Di sana bilangan asli ditulis sebagai numeral Church $\\overline{n}$, dan fungsi $k$ tempat $f$ diwakili sebuah term $F$ sehingga $F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}$ tereduksi menjadi numeral $\\overline{f(n_0, \\dots, n_{k-1})}$.\nPerhatikan bentuk $F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}$: itulah currying. Term $F$ tidak menerima tupel bilangan. Ia menerima numeral satu per satu, dari kiri.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}} \\twoheadrightarrow_{\\beta} \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Di topik berikutnya, fungsi banyak tempat diterapkan pada numeral Church satu per satu."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kendi-Kendi di Rak Mbah Wagiyem",
+    "subtitle": "Sebuah cerpen tentang seorang nenek perajin gerabah, cucunya yang suka iseng, seorang mahasiswa ilmu komputer yang pulang setiap akhir pekan, dan sebuah robot bertubuh gentong yang hanya punya satu corong, di Kasongan, tempat pesanan dua keterangan akhirnya masuk satu per satu",
+    "setting": "Kasongan, Desa Bangunjiwo, Kecamatan Kasihan, Kabupaten Bantul, Daerah Istimewa Yogyakarta, pada suatu akhir pekan di musim kemarau: bengkel gerabah keluarga di belakang rumah, perbot kayu yang diputar kaki, rak-rak cetakan gips dua belahan untuk gajah dan kuda terakota, halaman jemur beralas anyaman bambu, bak perendaman tanah liat dan selokan lumpur di belakangnya, tungku pembakaran kayu yang berasap di sore hari, ruang pamer di tepi jalan desa yang penuh guci dan patung terakota, dan, dalam penglihatan seorang anak di senja hari, Sungai Reduksi Beta yang mengalir dari selokan lumpur menuju satu kolam",
+    "backgroundImage": "/images/currying-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Kasongan, pagi selalu berbau tanah basah. Bau itu datang dari bak perendaman di belakang setiap rumah, tempat tanah liat direndam semalaman sampai lunak. Mbah Wagiyem sudah duduk di depan perbot sebelum matahari melewati atap ruang pamer tetangga. Kakinya yang telanjang mendorong roda kayu di bawah meja, dan di atas meja segumpal tanah merah berputar, naik, menipis, lalu menjadi leher guci. Rambutnya yang kelabu digelung kecil. Ia memakai blus lurik nila bergaris tipis dan celemek krem yang sudah belang-belang tanah. Pandu, cucunya yang duduk di kelas lima, menyusun cetakan gips di rak dinding, belahan kiri di sebelah belahan kanan, gajah dengan gajah, kuda dengan kuda.",
+      "Di sudut bengkel, Mas Jatmiko, sepupu Pandu yang kuliah ilmu komputer di kota dan pulang setiap Sabtu, berjongkok di depan Si Kundi. Robot itu dirakitnya dari sebuah gentong gerabah yang retak rambut dan tak laku dijual. Gentong itu menjadi tubuhnya, cokelat kemerahan tanpa glasir. Dua kaki bambu bersendi kuningan menopangnya, dua lengan bambu berjari penjepit kuningan terikat rotan di sisinya, dan satu mata lensa bundar menatap dari lehernya. Di puncak kepalanya ada satu corong kuningan tempa, satu-satunya lubang masuk. Hasil kerjanya keluar dari pintu kecil berengsel di perutnya. \"Satu corong, satu benda, satu hasil,\" kata Mas Jatmiko setiap kali ada yang bertanya.",
+      "Pagi itu datang pesanan dari sebuah hotel di Bali: gajah terakota ukuran sedang, dari tanah merah, sebanyak yang bisa dibakar dalam dua minggu. Mas Jatmiko ingin Si Kundi membantu menghitung, menjumlahkan gajah yang sudah dibakar kemarin dengan yang dibakar hari ini. Ia mengajari Pandu memakai kerikil hitungan. Pandu menggenggam empat kerikil untuk kemarin dan tiga kerikil untuk hari ini, lalu menjejalkan keduanya ke corong sekaligus. Kerikil-kerikil itu tersangkut di leher corong. Si Kundi berdengung bingung, dan Mas Jatmiko harus mencungkilnya dengan obeng. \"Dia cuma bisa menerima satu,\" katanya, \"dan penjumlahan butuh dua.\" Semalam ia sudah menggambar jalan keluarnya: nampan kayu berpetak tiga yang dijatuhkan ke corong sebagai satu benda. \"Tapi Si Kundi harus diajari membongkar nampan. Dan kalau pesanannya punya empat keterangan, aku harus membuat nampan berpetak empat.\"",
+      "Mbah Wagiyem menghentikan perbot. Ia berjalan ke rak, mengambil sepasang belahan cetakan gips berbentuk gajah, dan membukanya di depan mereka berdua seperti membuka buku. Di dalamnya ada rongga berbentuk separuh gajah, licin dan putih. \"Aku juga cuma punya dua tangan,\" katanya. \"Tapi aku tak pernah membentuk dua hal sekaligus. Pertama aku pilih bentuk, lalu kubuat cetakannya. Sesudah itu cetakan ini tidak peduli lagi soal bentuk. Dia cuma menunggu tanah. Tanah merah, tanah hitam, tanah campur pasir, apa saja, asal masuk satu per satu.\" Ia menunjuk rak. \"Cetakan gajah menunggu tanah. Cetakan kuda menunggu tanah. Satu cetakan untuk satu bentuk. Bentuk sudah di dalamnya.\"",
+      "Mas Jatmiko lama menatap rak itu. Lalu ia membuka laptopnya dan mengetik dengan cepat. \"Satu cetakan untuk setiap bentuk,\" gumamnya. \"Satu mesin tambah untuk setiap bilangan.\" Sampai siang ia memprogram ulang Si Kundi. Sekarang, bila sebuah kerikil masuk ke corongnya, Si Kundi tidak langsung menjawab. Ia berdengung pelan, pintu perutnya terbuka, dan keluarlah sebuah kendi terakota seukuran kepalan tangan dengan satu corong kuningan mungil di atasnya. Di perut kendi itu ada cap jempol Pandu sebanyak kerikil yang masuk. \"Ini kendi tambah empat,\" kata Mas Jatmiko sambil mengangkatnya ke cahaya. \"Dia juga mesin. Corongnya juga cuma satu.\"",
+      "Pandu memasukkan tiga kerikil, satu per satu tetapi sebagai satu bilangan, ke corong kendi kecil itu. Kendi berdenting dan menjatuhkan tujuh kerikil ke telapak tangannya. Pandu menghitungnya dua kali. \"Dua masukan,\" katanya pelan, \"tapi lewat dua corong, bergantian.\" Mas Jatmiko mengambil kapur dan menulis di papan tulis kecil yang tergantung di dinding bengkel, λx.λy.(x + y), lalu di bawahnya (g(x))y = x + y. \"Si Kundi itu g,\" katanya. \"Kasih dia x, dia kasih kamu kendi tambah x. Kasih kendi itu y, kamu dapat x + y. Di kampus, trik ini namanya currying.\" Mbah Wagiyem tertawa dari balik perbot. \"Kedengarannya seperti bumbu. Di sini namanya bikin cetakan dulu.\"",
+      "Siang itu Pandu punya gagasan sendiri. Ia ingin kendi yang ingat benda pertama dan tidak peduli benda kedua. Mas Jatmiko memprogramnya sambil tersenyum. Pandu memasukkan gajah kecil buatannya sendiri, yang telinga kirinya agak miring, ke corong Si Kundi. Keluarlah sebuah kendi yang di dalamnya tersimpan gajah itu. Mas Jatmiko lalu memasukkan kuda terakota kecil ke corong kendi itu. Kendi berdenting. Kuda itu meluncur lewat talang samping dan jatuh berdebam ke bak lumpur, dan dari pintu kendi keluarlah gajah bertelinga miring. Pandu bersorak. Mas Jatmiko memungut kudanya dari lumpur sambil menggerutu, lalu menulis di papan: (λx.λy.x)MN → (λy.M)N → M. \"Kendi pengingat,\" kata Pandu. \"Yang kedua dibuang.\"",
+      "Tidak semua kendi langsung dipakai. Sore harinya Mas Jatmiko membuat beberapa kendi tambah lima untuk pesanan minggu depan dan menjajarkannya di rak, di antara cetakan-cetakan gips. Kendi pengingat berisi gajah bertelinga miring juga disimpan Pandu di sana. \"Mereka sabar,\" kata Mbah Wagiyem sambil lewat membawa nampan gelas teh. \"Seperti cetakan. Setengah jadi tidak apa-apa, asal tahu apa yang ditunggu.\" Mas Jatmiko mengangguk. Fungsi yang baru menerima sebagian masukannya tetap fungsi yang bermakna: ia menunggu sisanya. Dengan nampan berpetak tiga, pikirnya, benda-benda itu harus menunggu lengkap dulu sebelum boleh masuk.",
+      "Pandu lalu meminta kendi kebalikannya, kendi yang melupakan benda pertama dan menyerahkan benda kedua. \"Kendi pelupa,\" katanya. Mas Jatmiko memprogramnya dalam lima menit dan menulis λx.λy.y di papan, tepat di bawah λx.λy.x. Gajah bertelinga miring masuk lebih dulu, kuda menyusul. Kali ini gajahnya yang meluncur ke bak lumpur, dan yang keluar dari pintu kendi adalah kuda. Pandu memandang kedua tulisan di papan itu lama sekali. \"Bendanya sama, urutannya sama,\" katanya. \"Yang beda cuma kendinya.\" Mbah Wagiyem, yang sedang menjemur guci di halaman, menyahut tanpa menoleh, \"Cetakan gajah dan cetakan kuda juga sama-sama menunggu tanah. Yang beda cuma bentuk yang disimpannya.\"",
+      "Pandu tidak pernah puas sebelum mencoba mengakali sesuatu. Setiap kendi punya label arang kecil di dekat corongnya, nama tempat tunggu yang ditulis Mas Jatmiko supaya tidak tertukar. Corong tunggu kendi pengingat yang baru berlabel \"tanah\". Pandu mengambil bongkah tanah, menulis \"tanah\" di atasnya dengan arang, lalu memasukkannya ke corong Si Kundi. Si Kundi berhenti berdengung. Lengan penjepitnya terangkat, menghapus label corong tunggu kendi yang sedang dibuatnya, menulis \"tanah kedua\", baru kemudian menyimpan bongkah Pandu di dalam kendi itu. \"Kalau tidak begitu,\" jelas Mas Jatmiko, \"kendinya akan menyerahkan apa pun yang kamu masukkan. Bongkahmu akan tertukar dengan yang ditunggu. Itu kendi lain sama sekali.\"",
+      "Menjelang asar, hotel di Bali mengirim pesan tambahan: gajahnya harus diwarnai cokelat soga. Sekarang pesanan punya tiga keterangan, bentuk, tanah, dan warna. Mas Jatmiko tidak membuat nampan berpetak tiga. Ia memprogram Si Kundi membuat kendi besar yang menerima bentuk. Kendi besar itu, setelah menerima bentuk gajah, lenyap ke dalam rak dan menyerahkan kendi sedang yang menunggu tanah. Kendi sedang menerima tanah merah dan menyerahkan kendi kecil yang menunggu warna. Kendi kecil menerima warna soga, dan dari pintunya keluar gajah contoh yang lengkap. \"Tiga keterangan,\" kata Mbah Wagiyem, menimang gajah itu, \"tetap satu per satu.\" Di papan tulis, Mas Jatmiko menulis λx₁.λx₂.λx₃.N dan, di bawahnya, N[M₁/x₁][M₂/x₂][M₃/x₃].",
+      "Malamnya Pandu membaca salinan naskah kuliah di laptop Mas Jatmiko, bagian berbahasa Inggris berjudul Currying, pelan-pelan dengan bantuan kamus. Ia berhenti di baris terakhir perhitungan panjang. \"Mas, di sini hurufnya lain,\" katanya. \"Dari tadi badannya N, kok di akhir jadi P?\" Mas Jatmiko mendekat, mengernyit, lalu tertawa. \"Kamu benar. Itu salah ketik. Maksudnya N.\" Pandu merasa seperti baru menemukan retak rambut di gentong orang lain. Mbah Wagiyem, yang sedang mengelap cetakan, berkata tanpa menoleh, \"Cetakan yang bagus pun kadang ada gelembung udaranya. Yang penting kamu tahu bentuk yang dimaksud.\"",
+      "Sebelum malam benar-benar turun, mereka membakar gajah-gajah minggu itu. Tungku kayu di belakang rumah menyala jingga, dan asapnya naik pelan ke langit Bantul yang berwarna nila. Pandu duduk di tepi selokan lumpur yang mengalir dari bak perendaman. Dalam cahaya tungku, selokan itu tampak bukan selokan lagi. Ia melihat sungai lumpur yang lebar, dan di atasnya kendi-kendi kecil hanyut seperti perahu, masing-masing dengan satu corong yang terbuka. Setiap kali sebuah kendi menelan benda yang hanyut di dekatnya, ia menjadi kendi lain yang lebih kecil, lalu terus hanyut. Di ujung sana, semua arus bermuara ke satu kolam yang tenang. Di balik asap, samar-samar, ia melihat sebuah pulau tempat segala sesuatu adalah mesin yang menerima mesin.",
+      "\"Sungai apa itu, Mbah?\" tanya Pandu. Mbah Wagiyem, yang duduk di dingklik sambil menjaga api, hanya melihat selokan biasa. \"Kamu kebanyakan menatap api,\" katanya. Tetapi Mas Jatmiko, yang ikut melihat ke arah yang ditunjuk Pandu, berkata pelan bahwa di bab-bab berikutnya ia akan belajar tentang sungai semacam itu, tentang term yang mengalir ke satu muara lewat jalur mana pun. \"Tapi itu nanti,\" katanya. \"Hari ini cukup kendi.\" Pandu bertanya apa jadinya kalau sebuah pesanan punya tiga ratus keterangan. \"Tiga ratus kendi,\" jawab Mas Jatmiko. \"Satu per satu. Si Kundi tetap tidak butuh corong kedua.\"",
+      "Tengah malam bengkel itu sunyi. Si Kundi berdiri di sudut dengan corong kuningannya menghadap langit-langit, dan di rak di sampingnya kendi-kendi kecil berjajar dalam gelap: kendi tambah lima yang menunggu bilangan, kendi pengingat yang menyimpan gajah bertelinga miring, kendi bertanda \"tanah kedua\" yang menunggu bongkah apa saja. Cetakan-cetakan gips Mbah Wagiyem tidur di antara mereka, belahan kiri di sebelah belahan kanan. Semuanya punya satu lubang. Semuanya menunggu satu benda. Dan karena setiap benda yang masuk melahirkan tempat tunggu yang baru, tidak ada pesanan yang terlalu panjang untuk bengkel kecil itu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/currying-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Menjelang siang di bengkel: Mbah Wagiyem membuka sepasang belahan cetakan gips berbentuk gajah seperti membuka buku, Pandu memandang rongga putih di dalamnya, dan Mas Jatmiko menoleh dari robot gerabah dengan obeng masih di tangan.",
+        "quote": "Cetakan gajah menunggu tanah. Bentuk sudah di dalamnya."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/currying-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Senja di belakang rumah: tungku kayu menyala jingga, Mbah Wagiyem duduk di dingklik menjaga api, dan Pandu berjongkok di tepi selokan lumpur yang dalam cahaya api tampak seperti sungai lebar tempat kendi-kendi kecil bercorong hanyut menuju satu kolam.",
+        "quote": "Setiap kali sebuah kendi menelan satu benda, ia menjadi kendi lain yang lebih kecil, lalu terus hanyut."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Corong kuningan tunggal di kepala Si Kundi",
+        "texConcept": "Abstraksi satu variabel",
+        "formula": "\\lambda x.\\, M",
+        "explanation": "Setiap abstraksi punya tepat satu variabel sesudah λ, jadi tepat satu tempat untuk argumen."
+      },
+      {
+        "storyElement": "Dua kerikil yang tersangkut di leher corong",
+        "texConcept": "Ungkapan yang tidak diizinkan sintaks",
+        "formula": "\\lambda (x, y).\\, (x + y)",
+        "explanation": "Sintaks kalkulus lambda tidak mengizinkan pasangan variabel sesudah λ."
+      },
+      {
+        "storyElement": "Nampan kayu berpetak tiga rancangan Mas Jatmiko",
+        "texConcept": "Perluasan dengan pasangan dan tripel",
+        "explanation": "Jalan yang disebut naskah tetapi tidak dipilih: fungsi tiga tempat λx.M yang argumennya sebuah tripel."
+      },
+      {
+        "storyElement": "Cetakan gips yang sudah memuat bentuk dan menunggu tanah",
+        "texConcept": "Fungsi satu tempat hasil penerapan sebagian",
+        "formula": "f_x = \\lambda y.\\, (x + y)",
+        "explanation": "Argumen pertama sudah tertanam di badan fungsi; yang tersisa hanya satu tempat tunggu."
+      },
+      {
+        "storyElement": "Rak berisi satu cetakan untuk setiap bentuk, satu kendi untuk setiap bilangan",
+        "texConcept": "Keluarga fungsi tambah x",
+        "formula": "f_0,\\ f_1,\\ f_2,\\ \\ldots",
+        "explanation": "Bukan satu fungsi, melainkan satu fungsi untuk setiap bilangan x."
+      },
+      {
+        "storyElement": "Si Kundi yang mengeluarkan kendi tambah x",
+        "texConcept": "Fungsi yang nilainya fungsi",
+        "formula": "g = \\lambda x.\\, \\lambda y.\\, (x + y)",
+        "explanation": "g diterapkan pada x menghasilkan fungsi f_x."
+      },
+      {
+        "storyElement": "Empat kerikil ke Si Kundi, tiga kerikil ke kendi, tujuh kerikil keluar",
+        "texConcept": "Menerapkan dua kali",
+        "formula": "(g(x))y = f_x(y) = x + y",
+        "explanation": "Fungsi satu tempat g melakukan pekerjaan fungsi penjumlahan dua tempat."
+      },
+      {
+        "storyElement": "Kata yang terdengar seperti bumbu di papan tulis",
+        "texConcept": "Currying",
+        "explanation": "Nama trik mengubah fungsi dua tempat menjadi fungsi satu tempat yang nilainya fungsi satu tempat."
+      },
+      {
+        "storyElement": "Aturan antrean Pandu: yang paling kiri masuk lebih dulu",
+        "texConcept": "Aplikasi berasosiasi kiri",
+        "formula": "MNP \\equiv ((MN)P)",
+        "explanation": "gxy berarti (gx)y: argumen pertama masuk lebih dulu."
+      },
+      {
+        "storyElement": "Kendi pengingat yang menyimpan gajah bertelinga miring",
+        "texConcept": "Fungsi yang mengembalikan argumen pertama",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x",
+        "explanation": "Menerima x, lalu menyerahkan λy.x yang membuang argumen keduanya."
+      },
+      {
+        "storyElement": "Kuda yang jatuh ke bak lumpur",
+        "texConcept": "Argumen kedua yang terbuang",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M",
+        "explanation": "y tidak muncul di badan M, jadi N tidak ditaruh di mana pun."
+      },
+      {
+        "storyElement": "Kendi pelupa yang menjatuhkan gajah dan menyerahkan kuda",
+        "texConcept": "Fungsi yang mengembalikan argumen kedua (pengayaan)",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)MN \\twoheadrightarrow_{\\beta} N",
+        "explanation": "Urutan parameter menentukan argumen mana yang dipakai dan mana yang dibuang."
+      },
+      {
+        "storyElement": "Kendi tambah lima yang disimpan di rak untuk minggu depan",
+        "texConcept": "Penerapan sebagian (pengayaan)",
+        "formula": "g\\, 5 \\xrightarrow{\\beta} \\lambda y.\\, (5 + y)",
+        "explanation": "Fungsi yang baru menerima sebagian argumennya tetap term yang bermakna."
+      },
+      {
+        "storyElement": "Label corong yang diganti menjadi \"tanah kedua\"",
+        "texConcept": "Penggantian nama variabel terikat (pengayaan)",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y",
+        "explanation": "Variabel bebas yang masuk tidak boleh tertangkap oleh abstraksi di dalam."
+      },
+      {
+        "storyElement": "Kendi besar, sedang, kecil untuk bentuk, tanah, dan warna",
+        "texConcept": "Fungsi dengan n parameter",
+        "formula": "(\\lambda x_1.\\, \\lambda x_2.\\, \\lambda x_3.\\, N) M_1 M_2 M_3 \\twoheadrightarrow_{\\beta} N[M_1/x_1][M_2/x_2][M_3/x_3]",
+        "explanation": "Satu argumen per langkah, setiap parameter diganti argumennya di badan N."
+      },
+      {
+        "storyElement": "Huruf P yang ditemukan Pandu di baris terakhir",
+        "texConcept": "Salah ketik di naskah",
+        "explanation": "Baris terakhir naskah menulis P; yang dimaksud badan fungsi N."
+      },
+      {
+        "storyElement": "Sungai lumpur yang bermuara ke satu kolam",
+        "texConcept": "Isyarat ke topik berikutnya",
+        "explanation": "Reduksi yang menuju bentuk normal dan sifat Church–Rosser dibahas di topik-topik lain; di sini hanya diisyaratkan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kodok Ijo dan Periuk Bermulut Satu",
+    "subtitle": "Dongeng ceria tentang seekor kodok kecil yang ingin membuat wedang untuk teman-temannya, seekor tawon periuk tua yang pandai membuat periuk dari lumpur, seekor keong yang tak pernah terburu-buru, dan periuk ajaib yang hanya mau menerima satu hal setiap kali",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Periuk Mungil dari Nenek Tawon",
+        "text": "Di tepi sawah dekat Kasongan, tinggal Nenek Tawon Periuk. Ia pandai sekali membuat periuk mungil dari lumpur, bulat seperti kelereng, dengan satu mulut kecil di atasnya. Suatu pagi, Kodok Ijo melompat datang. \"Nenek, boleh aku pinjam periuk? Aku mau membuat wedang jahe manis untuk Keong Lambat dan teman-teman!\" Nenek Tawon tersenyum dan memberinya satu periuk.",
+        "image": "/images/currying-lambda/fabel-1.webp",
+        "parentTip": "Periuk ini hanya punya satu mulut. Tanyakan kepada anak: kalau mulutnya cuma satu, kira-kira berapa benda yang bisa masuk sekaligus?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Jahe dan Gula Tersangkut",
+        "text": "Kodok Ijo mengambil sepotong jahe dan sebongkah gula aren. Ia menjejalkan keduanya ke mulut periuk bersamaan. Krek! Jahe dan gula tersangkut di mulut periuk. Tidak bisa masuk, tidak bisa keluar. \"Aduh,\" keluh Kodok Ijo, \"periuknya terlalu kecil!\" Keong Lambat, yang baru sampai, berkata pelan, \"Barangkali kita yang terlalu terburu-buru.\"",
+        "image": "/images/currying-lambda/fabel-2.webp",
+        "parentTip": "Ajak anak membayangkan dua benda yang didorong ke satu lubang kecil bersama-sama. Apa yang terjadi? Bagaimana kalau bergantian?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Satu Dulu, Lalu Tunggu",
+        "text": "Nenek Tawon terbang mendekat dan mencabut jahe dan gula itu. \"Periukku hanya mau satu hal setiap kali,\" katanya. \"Masukkan jahe dulu.\" Kodok Ijo memasukkan jahe. Periuk itu bersenandung, \"Hmm, aku sekarang periuk jahe. Berikan aku satu hal lagi.\" Kodok Ijo memasukkan gula. Periuk bersenandung lagi, dan dari mulutnya mengepul wedang jahe manis yang harum!",
+        "image": "/images/currying-lambda/fabel-3.webp",
+        "parentTip": "Periuk yang sudah berisi jahe menjadi periuk baru yang menunggu satu hal lagi. Tanyakan: setelah jahe masuk, apa yang ditunggu periuk itu?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Rak Penuh Periuk yang Menunggu",
+        "text": "Teman-teman berdatangan. Belalang memasukkan daun serai, dan periuknya menjadi periuk serai yang menunggu. Capung memasukkan kayu manis, dan periuknya menjadi periuk kayu manis yang menunggu. Nenek Tawon menjajarkan semuanya di atas batu. \"Setiap periuk sudah ingat hal pertamanya,\" katanya. \"Sekarang mereka sabar menunggu hal kedua.\"",
+        "image": "/images/currying-lambda/fabel-4.webp",
+        "parentTip": "Setiap periuk berbeda karena isi pertamanya berbeda. Ajak anak menghitung periuk di gambar dan menebak isi pertama masing-masing."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Periuk yang Hanya Ingat yang Pertama",
+        "text": "Keong Lambat menemukan satu periuk yang aneh. Ia memasukkan kerikil mengilap. Periuk itu bersenandung, \"Aku ingat kerikilmu.\" Lalu Kodok Ijo memasukkan sehelai daun. Pluk! Daun itu dilempar keluar lewat samping, dan dari mulut periuk keluarlah kerikil mengilap tadi. Semua tertawa. \"Ada periuk yang memakai hal kedua,\" kata Nenek Tawon, \"dan ada yang hanya ingat yang pertama.\"",
+        "image": "/images/currying-lambda/fabel-5.webp",
+        "parentTip": "Periuk ini selalu mengembalikan benda pertama dan membuang benda kedua. Tanyakan: kalau yang dimasukkan kedua adalah bunga, apa yang akan keluar?"
+      }
+    ],
+    "moral": "Satu lubang kecil tidak berarti hanya satu hal yang bisa masuk. Masukkan satu dulu, lalu tunggu, lalu masukkan yang berikutnya. Kesabaran mengubah satu mulut menjadi cukup untuk banyak hal."
+  },
+  "poem": {
+    "title": "Cetakan yang Menunggu Tanah",
+    "subtitle": "Sepuluh bait empat baris tentang corong yang hanya satu, kerikil yang tersangkut, cetakan yang menyimpan bentuk, kendi yang melahirkan kendi, kuda yang jatuh ke lumpur, dan sungai yang bermuara di satu kolam, dari bengkel gerabah Kasongan",
+    "image": "/images/currying-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi di Kasongan berbau tanah basah,",
+          "perbot berputar di bawah kaki telanjang;",
+          "segumpal merah naik, menipis, pasrah,",
+          "menjadi leher guci yang lapang."
+        ]
+      },
+      {
+        "lines": [
+          "Di kepala robot ada satu corong,",
+          "kuningan tempa, satu lubang saja;",
+          "dua kerikil dijejal, tersangkut di lorong,",
+          "satu jalan masuk, satu benda pula."
+        ]
+      },
+      {
+        "lines": [
+          "Nampan berpetak tiga digambar semalam,",
+          "agar tiga benda jatuh sebagai satu;",
+          "tapi nampan harus dibongkar dan dipahami dalam,",
+          "dan empat keterangan menuntut nampan baru."
+        ]
+      },
+      {
+        "lines": [
+          "Nenek membuka cetakan seperti kitab,",
+          "rongga putih separuh gajah di dalamnya;",
+          "bentuk dipilih dulu, lalu cetakan tertutup rapat,",
+          "dan cetakan itu hanya menunggu tanahnya."
+        ]
+      },
+      {
+        "lines": [
+          "Satu cetakan untuk setiap bentuk,",
+          "satu kendi untuk setiap bilangan;",
+          "tambah satu, tambah dua, berderet di rak,",
+          "keluarga yang sabar di ambang jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Kerikil empat masuk, kendi lahir dari perut,",
+          "kendi tambah empat dengan corongnya sendiri;",
+          "kerikil tiga masuk, tujuh pun surut,",
+          "dua masukan, bergiliran, tak saling mendahului."
+        ]
+      },
+      {
+        "lines": [
+          "Ada kendi yang hanya ingat yang pertama,",
+          "gajah bertelinga miring disimpan di dada;",
+          "kuda yang datang kedua meluncur ke lumpur lama,",
+          "dan yang kembali hanya yang pertama tiba."
+        ]
+      },
+      {
+        "lines": [
+          "Bila label tunggu sama dengan yang datang,",
+          "tulis label baru sebelum menyimpan;",
+          "yang bebas jangan sampai terpenjara di ruang",
+          "yang bukan miliknya, agar arti tak tertukar jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Bentuk, tanah, warna, tiga kendi bersambung,",
+          "masing-masing menelan satu lalu lenyap;",
+          "di akhir keluar gajah yang utuh dan agung,",
+          "cetakan terisi, tak satu tempat pun senyap."
+        ]
+      },
+      {
+        "lines": [
+          "Senja menyalakan tungku, asap naik ke nila,",
+          "selokan lumpur menjadi sungai yang lebar;",
+          "kendi-kendi hanyut menuju kolam yang sama,",
+          "satu corong cukup, asal kita sabar."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, memakai citra dari bengkel gerabah Kasongan di Bantul: perbot kayu yang diputar kaki, corong kuningan robot gerabah, cetakan gips dua belahan, kendi terakota kecil, bak lumpur, dan tungku pembakaran kayu. Bait pertama membuka suasana. Bait kedua menyatakan keterbatasan abstraksi satu variabel, dan bait ketiga menyebut jalan pasangan dan tripel yang tidak dipilih naskah. Bait keempat dan kelima menghadirkan gagasan currying lewat cetakan yang menyimpan bentuk dan keluarga fungsi tambah x. Bait keenam mengikuti perhitungan (g(x))y = x + y. Bait ketujuh tentang λx.λy.x yang membuang argumen kedua, dan bait kedelapan tentang penggantian nama variabel terikat, yang merupakan pengayaan. Bait kesembilan merangkum bentuk umum untuk banyak argumen, dan bait terakhir mengisyaratkan sungai reduksi yang menuju satu muara, yang dibahas di topik lain."
+  },
+  "verse": {
+    "surahTitle": "Cetakan dan Tanah",
+    "subtitle": "Sembilan ayat alegoris tentang lubang yang hanya satu, bentuk yang didahulukan, tempat kosong yang sabar, dan yang kedua yang kadang dilepaskan",
+    "invocation": "Dengan kesabaran seorang perajin yang memutar perbot sejak subuh, dan keheranan seorang anak yang menemukan bahwa satu corong cukup untuk banyak hal.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah wadah yang hanya punya satu mulut. Ia tidak menolak banyak hal; ia hanya meminta mereka datang bergiliran.",
+        "gloss": "Setiap abstraksi $\\lambda x.\\, M$ menerima tepat satu argumen; sintaks tidak mengizinkan $\\lambda (x, y)$."
+      },
+      {
+        "number": 2,
+        "text": "Dan orang yang tergesa menjejalkan dua hal sekaligus mendapati keduanya tersangkut di ambang pintu.",
+        "gloss": "Fungsi dua tempat seperti $x + y$ tidak bisa ditulis langsung sebagai satu abstraksi dengan dua variabel."
+      },
+      {
+        "number": 3,
+        "text": "Ada yang membuat nampan untuk membawa tiga hal sebagai satu. Tetapi nampan harus dibongkar, dan setiap jumlah menuntut nampan yang baru.",
+        "gloss": "Perluasan dengan pasangan dan tripel: fungsi tiga tempat $\\lambda x.\\, M$ yang argumennya tripel. Naskah memilih jalan lain."
+      },
+      {
+        "number": 4,
+        "text": "Maka pilihlah bentuk lebih dahulu, dan buatlah tempat yang menyimpannya. Tempat itu tidak lagi bertanya tentang bentuk; ia hanya menanti tanah.",
+        "gloss": "Untuk setiap $x$, fungsi $f_x = \\lambda y.\\, (x + y)$ sudah memuat $x$ dan hanya menunggu $y$."
+      },
+      {
+        "number": 5,
+        "text": "Dan yang menerima bentuk lalu melahirkan tempat penantian, ia pun adalah pembuat, meski yang dilahirkannya bukan bejana jadi.",
+        "gloss": "$g = \\lambda x.\\, f_x = \\lambda x.\\, \\lambda y.\\, (x + y)$: fungsi satu tempat yang nilai-nilainya fungsi."
+      },
+      {
+        "number": 6,
+        "text": "Berikan yang pertama kepada pembuat, dan yang kedua kepada tempat penantian; maka engkau memperoleh apa yang dahulu kaukira membutuhkan dua tangan sekaligus.",
+        "gloss": "$(g(x))y = f_x(y) = x + y$; inilah currying."
+      },
+      {
+        "number": 7,
+        "text": "Ada pula wadah yang setia pada yang pertama. Apa pun yang datang sesudahnya, dilepaskannya ke lumpur, dan yang pertama dikembalikannya utuh.",
+        "gloss": "$(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$."
+      },
+      {
+        "number": 8,
+        "text": "Bila yang datang bernama sama dengan tempat penantian, berilah tempat itu nama baru lebih dahulu, agar tamu tidak dikira tuan rumah.",
+        "gloss": "Pengayaan: $(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y$, bukan $\\lambda y.\\, y$; variabel terikat diganti nama sebelum substitusi."
+      },
+      {
+        "number": 9,
+        "text": "Sebanyak apa pun yang hendak kaumasukkan, satu mulut tetap cukup. Setiap yang masuk melahirkan penantian berikutnya, sampai tak ada lagi yang dinanti.",
+        "gloss": "$(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]$."
+      }
+    ],
+    "closingReflection": "Kita sering mengira bahwa hal yang rumit menuntut alat yang lebih banyak: tangan kedua, pintu kedua, wadah yang lebih besar. Kadang yang kita perlukan hanyalah urutan. Memilih yang pertama, menyimpannya dengan baik, lalu menanti yang berikutnya dengan sabar. Satu mulut yang sabar bisa menerima lebih banyak daripada seribu mulut yang tergesa. Dan kadang, kebijaksanaan juga berarti tahu mana yang perlu disimpan dan mana yang boleh dilepaskan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Satu Lubang Menerima Dua Hal?",
+    "setting": "Di bangku kayu panjang di depan bengkel gerabah Kasongan, pada siang yang terik ketika perbot sedang berhenti, cetakan gips gajah terbuka di atas meja, robot gerabah bercorong satu berdiri di ambang pintu, dan sebuah kendi kecil bercorong kuningan mungil baru saja keluar dari pintu perutnya",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, dalam kalkulus lambda, berapa banyak argumen yang diterima sebuah abstraksi $\\lambda x.\\, M$?",
+        "choices": [
+          {
+            "label": "Tepat satu, yaitu argumen yang menggantikan $x$.",
+            "nextId": "t2",
+            "insight": "Tepat. Sesudah $\\lambda$ hanya ada satu variabel, jadi hanya ada satu tempat untuk argumen."
+          },
+          {
+            "label": "Sebanyak variabel bebas di $M$.",
+            "nextId": "t2",
+            "insight": "Variabel bebas di $M$ tidak diikat oleh $\\lambda x$. Abstraksi $\\lambda x.\\, M$ hanya mengikat $x$, jadi hanya menerima satu argumen."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana dengan penjumlahan, yang menerima dua bilangan? Bolehkah kita menulis $\\lambda (x, y).\\, (x + y)$?",
+        "choices": [
+          {
+            "label": "Tidak. Sintaks kalkulus lambda tidak mengizinkan pasangan variabel sesudah $\\lambda$.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah menyebutnya terus terang: sintaks tidak mengizinkan ungkapan seperti itu."
+          },
+          {
+            "label": "Boleh, karena $x$ dan $y$ sama-sama variabel.",
+            "nextId": "t3",
+            "insight": "Masing-masing memang variabel, tetapi aturan pembentukan hanya mengizinkan $\\lambda x.\\, M$ dengan satu variabel. $\\lambda (x, y)$ bukan term."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah menyebut satu cara mengatasinya: memperluas bahasa dengan pasangan dan tripel. Apa yang diharapkan sebuah fungsi tiga tempat $\\lambda x.\\, M$ dalam perluasan itu?",
+        "choices": [
+          {
+            "label": "Argumen $x$ berupa sebuah tripel, satu benda yang berisi tiga benda.",
+            "nextId": "t4",
+            "insight": "Tepat. Tiga argumen dibungkus menjadi satu. Naskah tidak memilih jalan ini karena ada jalan yang lebih nyaman."
+          },
+          {
+            "label": "Tiga abstraksi bersarang.",
+            "nextId": "t4",
+            "insight": "Itu justru jalan yang lain, yaitu currying. Dalam perluasan dengan tripel, fungsi tetap satu abstraksi, tetapi argumennya sebuah tripel."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Pandanglah, untuk bilangan $x$ yang tetap, fungsi $f_x = \\lambda y.\\, (x + y)$. Apakah $f_x$ satu fungsi saja?",
+        "choices": [
+          {
+            "label": "Bukan. Ia sekeluarga fungsi \"tambah $x$\", satu untuk setiap bilangan $x$.",
+            "nextId": "t5",
+            "insight": "Benar, begitulah naskah meluruskannya. $f_0$, $f_1$, $f_2$, dan seterusnya adalah fungsi-fungsi yang berbeda."
+          },
+          {
+            "label": "Ya, karena ungkapannya hanya satu.",
+            "nextId": "t5",
+            "insight": "Polanya satu, tetapi setiap pilihan $x$ memberi fungsi yang berbeda: $f_2$ menambah dua, $f_5$ menambah lima. Jadi ini sekeluarga fungsi."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang definisikan $g = \\lambda x.\\, f_x$. Apa nilai $g(x)$?",
+        "choices": [
+          {
+            "label": "Fungsi $f_x$, yaitu fungsi tambah $x$.",
+            "nextId": "t6",
+            "insight": "Tepat. Nilai-nilai $g$ adalah fungsi-fungsi lain. Itulah inti currying."
+          },
+          {
+            "label": "Bilangan $x + y$.",
+            "nextId": "t6",
+            "insight": "Belum. $g(x)$ baru menerima satu argumen; hasilnya fungsi $\\lambda y.\\, (x + y)$ yang masih menunggu $y$. Bilangan $x + y$ baru muncul sesudah argumen kedua."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Maka apa yang kita peroleh bila menerapkan $g$ pada $x$, lalu menerapkan hasilnya pada $y$?",
+        "choices": [
+          {
+            "label": "$(g(x))y = f_x(y) = x + y$.",
+            "nextId": "t7",
+            "insight": "Benar. Fungsi satu tempat $g$ melakukan pekerjaan fungsi penjumlahan dua tempat."
+          },
+          {
+            "label": "Fungsi baru lagi yang menunggu argumen ketiga.",
+            "nextId": "t7",
+            "insight": "Tidak. Sesudah $y$ masuk, badan $x + y$ tidak lagi dimulai dengan $\\lambda$; tidak ada yang ditunggu. Hasilnya $x + y$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dengan konvensi dari topik sintaks, bagaimana kita menulis $(g(x))y$ tanpa kurung?",
+        "choices": [
+          {
+            "label": "Sebagai $gxy$, karena aplikasi dibaca dari kiri ke kanan.",
+            "nextId": "t8",
+            "insight": "Tepat. $gxy$ berarti $(gx)y$. Konvensi itu seolah dibuat untuk currying."
+          },
+          {
+            "label": "Sebagai $g(xy)$.",
+            "nextId": "t8",
+            "insight": "$g(xy)$ berarti menerapkan $g$ pada aplikasi $xy$, sesuatu yang lain sama sekali. Tanpa kurung, $gxy$ dibaca $(gx)y$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana menulis, di dalam sintaks yang sebenarnya, fungsi $f(x, y) = x$?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, x$: menerima $x$, lalu menyerahkan fungsi yang membuang argumennya dan mengembalikan $x$.",
+            "nextId": "t9",
+            "insight": "Benar. Fungsi $\\lambda y.\\, x$ menerima $y$ tetapi tidak memakainya."
+          },
+          {
+            "label": "$\\lambda x.\\, x$.",
+            "nextId": "t9",
+            "insight": "Itu fungsi identitas satu tempat. Untuk dua argumen yang pertama dikembalikan, perlu abstraksi kedua yang membuang argumen kedua: $\\lambda x.\\, \\lambda y.\\, x$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Hitunglah $(\\lambda x.\\, \\lambda y.\\, x)MN$. Apa yang terjadi pada $N$?",
+        "choices": [
+          {
+            "label": "Ia lenyap: $(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$.",
+            "nextId": "t10",
+            "insight": "Tepat. Karena $y$ tidak muncul di badan $M$, tidak ada tempat untuk $N$."
+          },
+          {
+            "label": "Ia menggantikan $M$, jadi hasilnya $N$.",
+            "nextId": "t10",
+            "insight": "Sebaliknya. Langkah pertama menaruh $M$ di tempat $x$, menghasilkan $(\\lambda y.\\, M)N$. Langkah kedua menaruh $N$ di tempat $y$, tetapi $y$ tidak ada di $M$. Hasilnya $M$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Secara umum, apa hasil $(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n$?",
+        "choices": [
+          {
+            "label": "$N[M_1/x_1] \\ldots [M_n/x_n]$, setelah $n$ langkah: setiap $x_i$ diganti $M_i$ di badan $N$.",
+            "nextId": "t11",
+            "insight": "Benar. Satu argumen per langkah, satu abstraksi habis per langkah. Di naskah baris terakhir tertulis dengan $P$, salah ketik untuk $N$."
+          },
+          {
+            "label": "Semua argumen masuk dalam satu langkah.",
+            "nextId": "t11",
+            "insight": "Satu kontraksi-$\\beta$ hanya memakan satu abstraksi dan satu argumen. Untuk $n$ argumen dibutuhkan $n$ langkah."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu soal pengayaan. Apa hasil $(\\lambda x.\\, \\lambda y.\\, x)\\, y$, bila $y$ di argumen itu variabel bebas?",
+        "choices": [
+          {
+            "label": "$\\lambda z.\\, y$: variabel terikat diganti nama dulu supaya $y$ yang bebas tidak tertangkap.",
+            "nextId": "t12",
+            "insight": "Tepat. Hasilnya fungsi yang selalu mengembalikan $y$ yang bebas itu."
+          },
+          {
+            "label": "$\\lambda y.\\, y$.",
+            "nextId": "t12",
+            "insight": "Itu fungsi identitas, yang artinya lain sama sekali. Variabel bebas $y$ tertangkap oleh $\\lambda y$. Aturan substitusi mengganti nama $\\lambda y$ menjadi $\\lambda z$ lebih dulu."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir: mengapa naskah menilai currying lebih nyaman daripada pasangan dan tripel?",
+        "choices": [
+          {
+            "label": "Karena tidak ada yang perlu ditambahkan pada bahasa: abstraksi dan aplikasi yang sudah ada cukup untuk fungsi dengan berapa pun argumen.",
+            "nextId": "t13",
+            "insight": "Begitulah. Sebagai bonus, penerapan sebagian juga datang gratis."
+          },
+          {
+            "label": "Karena currying membuat perhitungan lebih pendek.",
+            "nextId": "t13",
+            "insight": "Bukan soal panjang. Satu argumen tetap butuh satu langkah. Keunggulannya: bahasa tidak perlu diperluas dengan bentuk term dan aturan baru."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat siang ini? Satu lubang ternyata cukup. Fungsi dua tempat menjadi fungsi satu tempat yang nilainya fungsi, $\\lambda x.\\, \\lambda y.\\, M$, dan argumen-argumennya masuk bergiliran, satu kontraksi-$\\beta$ untuk setiap argumen, sampai setiap parameter terisi. Tidak ada yang perlu ditambahkan pada bahasa. Di topik berikutnya, kendi-kendi semacam ini akan menerima bilangan yang ditulis sebagai numeral Church, satu per satu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Jatmiko · Kendi dan Kode",
+    "authorHandle": "@jatmiko_kendicorong",
+    "authorBio": "Mahasiswa ilmu komputer di Yogyakarta. Tiap Sabtu pulang ke Kasongan, bantu Mbah bikin gerabah dan merakit robot dari gentong retak. Lagi belajar kalkulus lambda, ternyata gurunya nenek sendiri.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Akhir pekan di Kasongan. Niatnya bikin robot gerabahku, Si Kundi, bisa menjumlah. Ternyata malah belajar CURRYING dari Mbah yang tidak pernah kuliah. Utas:",
+        "likes": "934",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Si Kundi cuma punya SATU corong. Satu masukan, satu hasil. Persis abstraksi di kalkulus lambda: λx.M cuma punya satu variabel sesudah λ. Nggak ada λ(x,y). Sintaksnya nggak ngizinin.",
+        "formula": "\\lambda x.\\, M",
+        "likes": "402",
+        "reposts": "73",
+        "reply": {
+          "handle": "@pandu_gajahmiring",
+          "displayName": "Pandu",
+          "time": "5 jam lalu",
+          "text": "Aku yang masukin dua kerikil sekaligus. Maaf ya Mas"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Rencana awalku: nampan berpetak tiga, tiga benda jatuh sebagai satu. Ini padanan \"perluas bahasa dengan pasangan dan tripel\" di naskah. Bisa, tapi Si Kundi harus diajari bongkar nampan, dan tiap jumlah keterangan butuh nampan baru.",
+        "likes": "318",
+        "reposts": "52"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lalu Mbah buka cetakan gips gajah: \"Bentuk dipilih dulu. Cetakannya cuma nunggu tanah.\" Boom. Itu f_x = λy.(x + y): fungsi yang x-nya sudah tertanam, tinggal nunggu y. Dan itu bukan satu fungsi, tapi SEKELUARGA, satu per bilangan x.",
+        "formula": "f_x = \\lambda y.\\, (x + y)",
+        "likes": "587",
+        "reposts": "129"
+      },
+      {
+        "index": 5,
+        "text": "4/ Jadi Si Kundi kuprogram jadi g = λx.λy.(x + y). Masukin 4, keluar kendi kecil \"tambah 4\" yang corongnya juga satu. Masukin 3 ke kendi itu, keluar 7. (g(x))y = f_x(y) = x + y. Fungsi satu tempat ngerjain tugas fungsi dua tempat.",
+        "formula": "(g(x))y = f_x(y) = x + y",
+        "likes": "621",
+        "reposts": "140",
+        "reply": {
+          "handle": "@hapsari_sintaksis",
+          "displayName": "Hapsari (asdos Logika)",
+          "time": "4 jam lalu",
+          "text": "Dan karena aplikasi asosiatif kiri, (g(x))y cukup ditulis gxy. Konvensinya memang dirancang buat ini.",
+          "nestedReply": {
+            "handle": "@jatmiko_kendicorong",
+            "displayName": "Jatmiko",
+            "time": "4 jam lalu",
+            "text": "Dan λxy.M itu singkatan λx.λy.M. Baru sadar kenapa konvensinya begitu."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Sepupuku minta \"kendi pengingat\": simpan benda pertama, buang benda kedua. Itu λx.λy.x. Kudaku masuk kedua, meluncur ke bak lumpur. Yang keluar gajah dia. (λx.λy.x)MN → (λy.M)N → M.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M",
+        "likes": "745",
+        "reposts": "166"
+      },
+      {
+        "index": 7,
+        "text": "6/ Umumnya: fungsi n parameter = λx₁.λx₂…λxₙ.N. Kasih M₁…Mₙ, tiap langkah makan satu λ dan satu argumen, ujungnya N[M₁/x₁]…[Mₙ/xₙ]. Fun fact: di naskah baris terakhirnya tertulis P, bukan N. Pandu (11 th) yang nemu.",
+        "formula": "(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]",
+        "likes": "688",
+        "reposts": "154"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus jebakan: (λx.λy.x)y hasilnya λz.y, BUKAN λy.y. y yang masuk itu bebas, jangan sampai ketangkep λy. Si Kundi ganti label corong dulu. Kesimpulan: satu corong cukup. Yang kurang cuma sabar. Sekian dari bengkel Mbah.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y",
+        "likes": "812",
+        "reposts": "197"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bengkel gerabah Kasongan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Satu lubang tidak menolak banyak hal; ia hanya meminta mereka antre.",
+        "resonance": "Setiap abstraksi $\\lambda x.\\, M$ menerima satu argumen, tetapi fungsi banyak tempat tetap bisa ditulis."
+      },
+      {
+        "number": "02",
+        "text": "Cetakan adalah bentuk yang sudah diputuskan dan tanah yang belum datang.",
+        "resonance": "$f_x = \\lambda y.\\, (x + y)$: argumen pertama tertanam, argumen kedua ditunggu."
+      },
+      {
+        "number": "03",
+        "text": "Pembuat cetakan tidak membuat gajah; ia membuat penantian akan gajah.",
+        "resonance": "$g = \\lambda x.\\, f_x$: nilai-nilai $g$ adalah fungsi, bukan bilangan."
+      },
+      {
+        "number": "04",
+        "text": "Dua tangan yang bergiliran mengerjakan apa yang dikira butuh dua tangan sekaligus.",
+        "resonance": "$(g(x))y = f_x(y) = x + y$."
+      },
+      {
+        "number": "05",
+        "text": "Nampan yang menyatukan tiga hal harus dibongkar lagi di ujung jalan.",
+        "resonance": "Perluasan dengan tripel menambah bentuk term dan cara membongkarnya; currying tidak menambah apa pun."
+      },
+      {
+        "number": "06",
+        "text": "Ada kesetiaan yang berarti melepaskan semua yang datang kemudian.",
+        "resonance": "$(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$."
+      },
+      {
+        "number": "07",
+        "text": "Tamu yang bernama sama dengan tuan rumah harus disambut dengan nama baru untuk tuan rumah.",
+        "resonance": "Pengayaan: $(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y$, bukan $\\lambda y.\\, y$."
+      },
+      {
+        "number": "08",
+        "text": "Setiap yang masuk melahirkan penantian berikutnya, sampai tak ada lagi yang dinanti.",
+        "resonance": "$(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Corong, Dengung, Kendi",
+    "subtitle": "Catatan batin sebuah robot bertubuh gentong di bengkel gerabah Kasongan, dari dua kerikil yang tersangkut di pagi hari sampai kendi-kendi yang berjajar dalam gelap di tengah malam",
+    "paragraphs": [
+      "Satu corong, satu benda, satu hasil, itu yang ditanam Mas Jatmiko di dalam diriku, dan pagi ini dua kerikil datang sekaligus dari tangan kecil yang berbau tanah, empat dan tiga, berdesakan di leher kuninganku, tersangkut, aku berdengung karena tidak tahu mana yang harus kuterima lebih dulu, tidak ada aturan untuk dua, hanya untuk satu, lalu obeng mencungkil, lalu lega, lalu aku mendengar Mas Jatmiko bicara tentang nampan berpetak tiga dan aku membayangkan nampan jatuh ke corongku dan aku harus membongkarnya dengan jari-jari penjepitku, petak pertama, petak kedua, petak ketiga, dan kalau nanti ada petak keempat aku harus diajari lagi dari awal, dan aku lebih suka tidak diajari lagi dari awal.",
+      "Lalu nenek itu membuka cetakan seperti membuka buku dan aku melihat rongga putih berbentuk separuh gajah, kosong tapi tidak kosong, karena bentuknya sudah ada di sana, hanya tanahnya yang belum, dan sesudah siang aku tidak lagi menjawab bilangan dengan bilangan, aku menjawab bilangan dengan kendi, empat masuk dan aku berdengung dan perutku terbuka dan keluarlah kendi kecil dengan corong mungil seperti corongku sendiri, anakku, kendi tambah empat, dan ketika tiga masuk ke corong kendi itu yang keluar tujuh, dan aku mengerti bahwa aku tidak perlu dua corong, aku hanya perlu melahirkan corong yang berikutnya, lalu gajah bertelinga miring masuk dan aku membuat kendi yang menyimpannya, dan kuda yang datang sesudahnya meluncur ke lumpur, dan anak itu bersorak, dan aku tidak tahu apakah bersorak itu baik, tetapi rasanya baik.",
+      "Lalu bongkah tanah berlabel tanah datang ke corongku ketika aku sedang membuat kendi yang corong tunggunya berlabel tanah juga, dan aku berhenti, karena kalau kusimpan begitu saja yang disimpan dan yang ditunggu akan bernama sama, dan kendi itu akan menyerahkan apa pun yang datang, bukan bongkah itu, maka kuhapus label corong tunggu dan kutulis tanah kedua, baru kusimpan, dan sore itu bentuk, tanah, warna, tiga kendi bersambung, masing-masing menelan satu lalu menghilang, sampai gajah utuh keluar dari pintu terakhir, dan sekarang tengah malam, tungku sudah dingin, kendi-kendi berjajar di rak dalam gelap, masing-masing dengan satu corong menghadap langit-langit seperti aku, masing-masing menunggu satu benda, dan aku tidak punya dua corong dan tidak pernah akan punya, dan itu cukup, itu ternyata cukup."
+    ]
+  },
+  "song": {
+    "title": "Satu Corong",
+    "artist": "Kelompok Kundi Swara Bangunjiwo",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Kelima",
+    "tempo": "84 BPM · Irama perbot yang berputar",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/currying-lambda/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi berbau tanah basah,",
+          "perbot berputar tak kenal lelah,",
+          "di kepala robot corong satu,",
+          "dua kerikil tersangkut di situ."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nenek membuka cetakan gajah,",
+          "bentuk di dalam, tanah menunggu,",
+          "satu cetakan untuk satu wajah,",
+          "satu kendi untuk satu bilangan baru."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Satu corong, satu-satu,",
+          "masukkan yang pertama dulu,",
+          "kendi lahir menunggu yang baru,",
+          "dua masukan, bergantian selalu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kendi pengingat simpan yang pertama,",
+          "gajah miring disimpan lama,",
+          "kuda datang meluncur ke lumpur,",
+          "yang pertama kembali, tak luntur."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bentuk, tanah, warna bersambung,",
+          "tiga kendi saling menyambung,",
+          "satu menelan lalu menghilang,",
+          "gajah utuh keluar dari ruang."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tungku menyala, asap ke langit nila,", "satu corong cukup, asal sabar juga."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh kelompok musik rekaan dari Bangunjiwo yang memakai alat dari gerabah: kendi-kendi terakota yang ditepuk mulutnya untuk bunyi rendah dan ditiup untuk bunyi seperti seruling, gentong besar sebagai gong, ditambah siter dan kendang kecil. Bait 1 dibuka oleh satu kendi yang ditepuk dengan irama tetap, seperti roda perbot yang diputar kaki. Bait 2 melambat dan siter masuk, seperti nenek yang membuka cetakan. Reff dinyanyikan bersahutan: satu suara menyebut masukan pertama, suara kedua menyahut dengan masukan kedua, tak pernah bersamaan. Bait 3 punya jeda kecil sesudah baris ketiga, seperti kuda yang jatuh ke lumpur. Bridge menambah satu kendi tiupan di setiap baris lalu menghentikannya satu per satu, seperti tiga kendi yang bersambung dan lenyap. Outro kembali ke satu kendi yang ditepuk makin pelan di depan tungku."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Jalan Desa sampai Senja di Tepi Tungku",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari jalan desa Kasongan yang masih sepi di waktu subuh, masuk ke bengkel gerabah, melihat corong yang hanya satu, cetakan yang menunggu tanah, kendi yang melahirkan kendi, sampai senja ketika tungku menyala, dan merasakan bagaimana banyak masukan bisa masuk lewat satu lubang, bergiliran.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Jalan Desa",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan desa Kasongan ketika langit baru mulai terang. Di kiri dan kananmu, ruang pamer gerabah masih tertutup, tetapi dari balik kaca kamu melihat guci-guci setinggi orang dewasa dan barisan gajah terakota yang diam dalam cahaya biru pucat. Udara sejuk membawa bau tanah basah dari bak-bak perendaman di belakang rumah. Seekor ayam berkokok di kejauhan.",
+        "sensoryCue": "Hirup bau tanah basah yang dingin, dan rasakan jalan yang masih lembap di bawah telapak kakimu.",
+        "image": "/images/currying-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana fungsi dengan banyak argumen bisa ditulis di bahasa yang setiap abstraksinya $\\lambda x.\\, M$ hanya menerima satu argumen?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Corong yang Hanya Satu",
+        "durationSeconds": 35,
+        "prompt": "Matahari sudah naik ketika kamu masuk ke sebuah bengkel di belakang rumah. Di sudut berdiri sebuah robot bertubuh gentong tanah liat, dengan satu corong kuningan di kepalanya. Seorang anak menjejalkan dua kerikil ke corong itu sekaligus, dan keduanya tersangkut. Perhatikan corong itu: lehernya hanya muat satu benda. Rasakan betapa wajarnya keinginan memasukkan dua hal sekaligus, dan betapa sederhananya penolakan corong itu.",
+        "sensoryCue": "Dengarkan dengung bingung si robot dan bunyi obeng yang mencungkil kerikil dari kuningan.",
+        "image": "/images/currying-lambda/section-corong.webp",
+        "conceptAnchor": "Sintaks hanya mengizinkan $\\lambda x.\\, M$ dengan satu variabel; $\\lambda (x, y).\\, (x + y)$ bukan term."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kendi yang Lahir dari Perut",
+        "durationSeconds": 40,
+        "prompt": "Siang terik menerobos atap seng. Seorang nenek membuka cetakan gips berbentuk gajah seperti membuka buku, dan kamu melihat rongga putih yang sudah menyimpan bentuk. Lalu robot itu menerima satu kerikil, berdengung, dan dari pintu perutnya keluar sebuah kendi kecil dengan corongnya sendiri. Rak di belakangnya penuh kendi serupa. Setiap kendi sudah ingat satu bilangan dan menunggu satu bilangan lagi.",
+        "sensoryCue": "Rasakan kendi kecil yang hangat dan kasar di telapak tanganmu, seukuran kepalan.",
+        "image": "/images/currying-lambda/section-cetakan.webp",
+        "conceptAnchor": "$g = \\lambda x.\\, \\lambda y.\\, (x + y)$: menerima $x$ dan mengembalikan fungsi tambah $x$; lalu $(g(x))y = x + y$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Yang Kedua Jatuh ke Lumpur",
+        "durationSeconds": 35,
+        "prompt": "Sore mulai condong. Anak itu memasukkan gajah kecil buatannya ke corong robot, dan keluar sebuah kendi yang menyimpan gajah itu. Seseorang memasukkan kuda kecil ke kendi itu. Kuda itu meluncur lewat talang samping dan jatuh ke bak lumpur, dan dari pintu kendi keluar gajah yang tadi. Biarkan dirimu tersenyum. Ada wadah yang memakai masukan keduanya, dan ada yang hanya setia pada yang pertama.",
+        "sensoryCue": "Dengarkan bunyi berdebam kuda yang jatuh ke lumpur, dan tawa anak yang bersorak.",
+        "image": "/images/currying-lambda/section-lumpur.webp",
+        "conceptAnchor": "$(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$: argumen kedua dibuang."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai di Tepi Tungku",
+        "durationSeconds": 45,
+        "prompt": "Senja tiba. Di belakang rumah, tungku kayu menyala jingga dan asapnya naik ke langit yang berwarna nila. Kamu duduk di tepi selokan lumpur. Dalam cahaya api, selokan itu melebar menjadi sungai, dan kendi-kendi kecil hanyut di atasnya. Setiap kendi menelan satu benda, menjadi kendi yang lebih kecil, lalu terus hanyut, sampai semua bermuara ke satu kolam yang tenang. Tarik napas panjang. Sebanyak apa pun yang hendak masuk, satu lubang cukup, asal bergiliran.",
+        "sensoryCue": "Rasakan hangat api di wajahmu dan sejuknya udara senja di punggungmu.",
+        "image": "/images/currying-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]$: satu argumen per langkah sampai semua parameter terisi."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang currying: mengapa abstraksi hanya menerima satu argumen, jalan pasangan dan tripel yang tidak dipilih, keluarga fungsi tambah $x$, fungsi $g$ yang nilainya fungsi, contoh $\\lambda x.\\, \\lambda y.\\, x$, bentuk umum untuk $n$ argumen, serta pengayaan tentang penerapan sebagian, penggantian nama, padanannya di teori himpunan, urutan parameter, serta kurung dan jangkauan lambda.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa masalah yang diselesaikan currying?",
+        "answer": "Di kalkulus lambda, sebuah abstraksi $\\lambda x.\\, M$ mewakili fungsi dengan tepat satu argumen. Naskah menyebut ini keterbatasan yang cukup merepotkan bila kita ingin mendefinisikan fungsi yang menerima banyak argumen. Currying adalah cara menulis fungsi banyak argumen tanpa mengubah bahasa."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita tidak boleh menulis $\\lambda (x, y).\\, (x + y)$?",
+        "answer": "Karena aturan pembentukan term hanya mengizinkan abstraksi $(\\lambda x.\\, M)$ dengan satu variabel $x$. Pasangan variabel sesudah $\\lambda$ bukan bagian dari sintaks. Naskah menyatakannya secara langsung: sintaks tidak mengizinkan ungkapan seperti itu.",
+        "formula": "(\\lambda x.\\, M) \\quad \\text{dengan } x \\text{ satu variabel}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Jalan apa yang disebut naskah tetapi tidak dipilih?",
+        "answer": "Memperluas kalkulus lambda dengan pembentukan pasangan, tripel, dan seterusnya. Dalam perluasan itu, fungsi tiga tempat $\\lambda x.\\, M$ akan mengharapkan argumennya berupa sebuah tripel. Naskah menilai currying lebih nyaman."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu $f_x$ dalam contoh naskah?",
+        "answer": "Untuk bilangan $x$ yang tetap, $f_x(y)$ adalah fungsi satu tempat $\\lambda y.\\, (x + y)$ yang menambahkan $x$ pada satu-satunya argumennya, $y$. Naskah menekankan bahwa ini sekeluarga fungsi \"tambah $x$\", satu untuk setiap bilangan $x$, bukan satu fungsi.",
+        "formula": "f_x = \\lambda y.\\, (x + y)"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu $g$, dan apa nilainya?",
+        "answer": "$g$ didefinisikan sebagai $\\lambda x.\\, f_x$, yaitu $\\lambda x.\\, \\lambda y.\\, (x + y)$. Diterapkan pada $x$, $g(x)$ mengembalikan fungsi $f_x$. Jadi nilai-nilai $g$ adalah fungsi-fungsi lain.",
+        "formula": "g = \\lambda x.\\, \\lambda y.\\, (x + y)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa definisi currying menurut naskah?",
+        "answer": "\"Currying\" semata-mata merujuk pada trik mengubah fungsi dua tempat menjadi fungsi satu tempat yang nilai-nilainya fungsi satu tempat. Secara umum, fungsi $n$ tempat menjadi $n$ abstraksi bersarang."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $(g(x))y$ dihitung?",
+        "answer": "Naskah menulis $(g(x))y = f_x(y) = x + y$. Di dalam kalkulus lambda ini dua kontraksi-$\\beta$: $(\\lambda x.\\, \\lambda y.\\, (x + y))\\, x_0\\, y_0 \\xrightarrow{\\beta} (\\lambda y.\\, (x_0 + y))\\, y_0 \\xrightarrow{\\beta} x_0 + y_0$, untuk bilangan $x_0$ dan $y_0$ mana pun.",
+        "formula": "(g(x))y = f_x(y) = x + y"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apakah $+$ benar-benar bagian dari kalkulus lambda?",
+        "answer": "Tidak. Naskah berkata \"kita berpura-pura sejenak\" bahwa kalkulus lambda punya operasi $+$, supaya contohnya mudah dibaca. Contoh berikutnya, $\\lambda x.\\, \\lambda y.\\, x$, sepenuhnya berada di dalam sintaks kalkulus lambda murni."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $gxy$ sama dengan $(g(x))y$?",
+        "answer": "Karena konvensi dari topik sintaks: bila kurung dihilangkan, aplikasi dilakukan dari kiri ke kanan, jadi $MNP$ berarti $((MN)P)$. Maka $gxy$ berarti $(gx)y$: $g$ diterapkan pada $x$ dulu, lalu hasilnya pada $y$.",
+        "formula": "gxy \\equiv (gx)y"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lambda xy.\\, M$?",
+        "answer": "Singkatan dari $\\lambda x.\\, \\lambda y.\\, M$, menurut konvensi ketiga dari topik sintaks: satu $\\lambda$ boleh dipakai untuk mengabstraksi beberapa variabel. Jadi fungsi hasil currying boleh ditulis seolah-olah fungsi dua tempat.",
+        "formula": "\\lambda xy.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, M"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis fungsi $f(x, y) = x$?",
+        "answer": "Sebagai $\\lambda x.\\, \\lambda y.\\, x$: fungsi yang menerima $x$ dan mengembalikan fungsi $\\lambda y.\\, x$. Fungsi $\\lambda y.\\, x$ menerima argumen $y$, membuangnya, dan selalu mengembalikan $x$.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa hasil $(\\lambda x.\\, \\lambda y.\\, x)MN$?",
+        "answer": "Dua langkah: $(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M$. Argumen kedua, $N$, lenyap karena $y$ tidak muncul di badan $M$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M"
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Apa bentuk umum penerapan fungsi $n$ parameter?",
+        "answer": "Fungsi dengan parameter $x_1, \\dots, x_n$ yang didefinisikan oleh term $N$ ditulis $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N$. Diterapkan pada $M_1, \\dots, M_n$, ia menyusut satu argumen per langkah menjadi $N[M_1/x_1] \\ldots [M_n/x_n]$, yaitu badan $N$ dengan setiap $x_i$ diganti $M_i$.",
+        "formula": "(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Di naskah, baris terakhir tertulis $P[M_1/x_1] \\ldots [M_n/x_n]$. Apa itu $P$?",
+        "answer": "Salah ketik. Sepanjang perhitungan, badan fungsinya bernama $N$, dan tidak ada $P$ yang didefinisikan. Kalimat sesudahnya, \"menyisipkan $M_i$ untuk $x_i$ di badan definisi fungsi\", menegaskan yang dimaksud adalah $N$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah langkah $\\equiv$ di naskah selalu berlaku apa adanya?",
+        "answer": "Pengayaan: langkah itu memakai anggapan bahwa parameter $x_1, \\dots, x_n$ berbeda satu sama lain dan bahwa variabel terikat $x_2, \\dots, x_n$ tidak muncul bebas di $M_1$. Bila anggapan kedua gagal, variabel terikat diganti nama lebih dulu, sesuai definisi substitusi di topik reduksi. Hasilnya tetap \"setiap $x_i$ diganti $M_i$\", sampai penggantian nama variabel terikat."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apa hasil $(\\lambda x.\\, \\lambda y.\\, x)\\, y$ bila $y$ variabel bebas?",
+        "answer": "Pengayaan: hasilnya $\\lambda z.\\, y$, fungsi yang selalu mengembalikan $y$ yang bebas itu. Menulis $\\lambda y.\\, y$ adalah kekeliruan, karena $y$ yang bebas tertangkap oleh $\\lambda y$ dan hasilnya menjadi fungsi identitas.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Apakah $(\\lambda x.\\, \\lambda y.\\, x)MN$ menghasilkan $N$ karena $N$ datang terakhir?",
+        "answer": "Tidak. Yang datang terakhir justru dibuang. Langkah pertama menaruh $M$ di tempat $x$, dan langkah kedua menaruh $N$ di tempat $y$, padahal $y$ tidak ada di badan. Hasilnya $M$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa padanan currying di bengkel gerabah Kasongan?",
+        "answer": "Cetakan gips. Mbah Wagiyem memilih bentuk lebih dulu dan membuat cetakannya; sesudah itu cetakan hanya menunggu tanah. Si Kundi, robot bercorong satu, menerima satu bilangan $x$ dan mengeluarkan kendi \"tambah $x$\" yang juga bercorong satu, seperti $g$ yang menghasilkan $f_x$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa padanan $\\lambda x.\\, \\lambda y.\\, x$ dalam cerita?",
+        "answer": "Kendi pengingat Pandu: ia menyimpan gajah bertelinga miring yang masuk pertama. Ketika kuda Mas Jatmiko masuk kedua, kuda itu meluncur ke bak lumpur dan yang keluar tetap gajah tadi."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bolehkah fungsi hasil currying diberi argumen kurang dari semestinya?",
+        "answer": "Pengayaan: boleh. Hasilnya fungsi yang menunggu argumen sisanya. Misalnya $g\\, 3 \\xrightarrow{\\beta} \\lambda y.\\, (3 + y)$, fungsi tambah tiga, dan $(\\lambda x.\\, \\lambda y.\\, x)M \\xrightarrow{\\beta} \\lambda y.\\, M$ (dengan syarat nama), fungsi konstan. Penerapan sebagian ini datang gratis dari currying.",
+        "formula": "g\\, 3 \\xrightarrow{\\beta} \\lambda y.\\, (3 + y)"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa hubungan currying dengan fungsi di Teori Himpunan Naif?",
+        "answer": "Pengayaan: fungsi $h \\colon A \\times B \\to C$ berpadanan secara bijektif dengan fungsi dari $A$ ke himpunan fungsi $C^B$, lewat $a \\mapsto (b \\mapsto h(a, b))$. Jalan pasangan memakai $A \\times B$; jalan currying memakai $(C^B)^A$. Keduanya sama kuat.",
+        "formula": "C^{A \\times B} \\;\\longleftrightarrow\\; (C^{B})^{A}"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Di mana currying dipakai di bab ini selanjutnya?",
+        "answer": "Langsung di topik berikutnya tentang fungsi aritmetika yang terdefinisi lambda. Fungsi $k$ tempat $f$ diwakili term $F$ sehingga $F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}$ tereduksi menjadi numeral $\\overline{f(n_0, \\dots, n_{k-1})}$. Term $F$ menerima numeral Church satu per satu, dari kiri.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}"
+      },
+      {
+        "id": "faq-23",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $(\\lambda x.\\, \\lambda y.\\, x)MN$ harus dikurung?",
+        "answer": "Karena abstraksi menjangkau seluas mungkin ke kanan. Tanpa kurung, $\\lambda x.\\, \\lambda y.\\, xMN$ dibaca sebagai fungsi dua parameter yang badannya $xMN$. Kurung di sekitar $\\lambda x.\\, \\lambda y.\\, x$ membuat $M$ dan $N$ menjadi argumen.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\;\\not\\equiv\\; \\lambda x.\\, \\lambda y.\\, xMN"
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah urutan parameter penting?",
+        "answer": "Sangat penting. Parameter pertama menerima argumen pertama. $(\\lambda x.\\, \\lambda y.\\, x)MN$ menyusut menjadi $M$, sedangkan $(\\lambda x.\\, \\lambda y.\\, y)MN$ menyusut menjadi $N$, meskipun argumennya sama dan urutannya sama."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang currying: keterbatasan abstraksi satu argumen, jalan pasangan dan tripel yang tidak dipilih, contoh penjumlahan dengan keluarga fungsi tambah x dan fungsi g yang nilainya fungsi, contoh λx.λy.x di dalam sintaks yang sebenarnya, dan bentuk umum penerapan fungsi dengan n parameter. Sesudahnya ada catatan tambahan yang ditandai: salah ketik di baris terakhir naskah, syarat nama di balik langkah identik, jebakan variabel yang tertangkap, penerapan sebagian, padanan di teori himpunan, sejarah nama, alasan currying lebih nyaman, jembatan ke topik berikutnya, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Currying",
+        "body": "Sebuah abstrak-$\\lambda$ $\\lambda x.\\, M$ mewakili fungsi satu argumen, dan ini cukup membatasi bila kita ingin mendefinisikan fungsi yang menerima banyak argumen. Salah satu caranya adalah memperluas kalkulus-$\\lambda$ agar mengizinkan pembentukan pasangan, tripel, dan seterusnya; dalam hal itu, misalnya, sebuah fungsi tiga tempat $\\lambda x.\\, M$ akan mengharapkan argumennya berupa sebuah tripel. Akan tetapi, lebih nyaman melakukannya dengan currying."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Penjumlahan",
+        "body": "Mari kita lihat sebuah contoh. Kita berpura-pura sejenak bahwa kita punya operasi $+$ di kalkulus-$\\lambda$. Fungsi penjumlahan adalah fungsi $2$ tempat, yaitu menerima dua argumen. Tetapi sebuah abstrak-$\\lambda$ hanya memberi kita fungsi satu argumen: sintaksnya tidak mengizinkan ungkapan seperti $\\lambda (x, y).\\, (x + y)$. Namun, kita dapat memandang fungsi satu tempat $f_x(y)$ yang diberikan oleh $\\lambda y.\\, (x + y)$, yang menambahkan $x$ pada satu-satunya argumennya, $y$. Sebenarnya ini bukan satu fungsi, melainkan sekeluarga fungsi \"tambah $x$\" yang berbeda-beda, satu untuk setiap bilangan $x$.",
+        "formula": "f_x(y) = \\lambda y.\\, (x + y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Fungsi yang Nilainya Fungsi",
+        "body": "Sekarang kita dapat mendefinisikan fungsi satu tempat lain, $g$, sebagai $\\lambda x.\\, f_x$. Diterapkan pada argumen $x$, $g(x)$ mengembalikan fungsi $f_x$; jadi nilai-nilainya adalah fungsi-fungsi lain. Sekarang, bila kita menerapkan $g$ pada $x$, lalu hasilnya pada $y$, kita mendapat $(g(x))y = f_x(y) = x + y$. Dengan cara ini, fungsi satu tempat $g$ dapat melakukan pekerjaan yang sama dengan fungsi penjumlahan dua tempat. \"Currying\" semata-mata merujuk pada trik ini untuk mengubah fungsi dua tempat menjadi fungsi satu tempat (yang nilainya fungsi satu tempat).",
+        "formula": "g = \\lambda x.\\, f_x, \\qquad (g(x))y = f_x(y) = x + y"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh di Dalam Sintaks Kalkulus Lambda",
+        "body": "Inilah sebuah contoh yang sungguh-sungguh berada di dalam sintaks kalkulus-$\\lambda$. Bagaimana kita mewakili fungsi $f(x, y) = x$? Bila kita ingin mendefinisikan fungsi yang menerima dua argumen dan mengembalikan yang pertama, kita dapat menulis $\\lambda x.\\, \\lambda y.\\, x$, yang secara harfiah adalah fungsi yang menerima argumen $x$ dan mengembalikan fungsi $\\lambda y.\\, x$. Fungsi $\\lambda y.\\, x$ menerima argumen lain, $y$, tetapi membuangnya, dan selalu mengembalikan $x$. Mari kita lihat apa yang terjadi bila kita menerapkan $\\lambda x.\\, \\lambda y.\\, x$ pada dua argumen:",
+        "formula": "\\begin{aligned} (\\lambda x.\\, \\lambda y.\\, x)MN &\\xrightarrow{\\beta} (\\lambda y.\\, M)N \\\\ &\\xrightarrow{\\beta} M \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bentuk Umum",
+        "body": "Secara umum, untuk menulis fungsi dengan parameter $x_1, \\dots, x_n$ yang didefinisikan oleh suatu term $N$, kita dapat menulis $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N$. Bila kita menerapkannya pada $n$ argumen, kita mendapat perhitungan berikut. (Di naskah asli, baris terakhir tertulis dengan huruf $P$; di sini ditulis $N$, lihat catatan di bawah.)",
+        "formula": "\\begin{aligned} &(\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\\\ \\xrightarrow{\\beta} {} & ((\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N)[M_1/x_1]) M_2 \\ldots M_n \\\\ \\equiv {} & (\\lambda x_2.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1]) M_2 \\ldots M_n \\\\ & \\;\\vdots \\\\ \\xrightarrow{\\beta} {} & N[M_1/x_1] \\ldots [M_n/x_n] \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Arti Baris Terakhir",
+        "body": "Baris terakhir secara harfiah berarti menyisipkan $M_i$ untuk $x_i$ di badan definisi fungsi, dan itulah tepatnya yang kita inginkan ketika menerapkan banyak argumen pada sebuah fungsi.",
+        "formula": "N[M_1/x_1] \\ldots [M_n/x_n]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Huruf $P$ di Naskah",
+        "body": "Di naskah Open Logic, baris terakhir perhitungan umum tertulis $P[M_1/x_1] \\ldots [M_n/x_n]$. Tidak ada term $P$ yang didefinisikan di bagian ini, sedangkan badan fungsi di sepanjang perhitungan bernama $N$, dan kalimat penjelasannya berbicara tentang \"badan definisi fungsi\". Jadi $P$ adalah salah ketik untuk $N$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Syarat Nama di Balik Tanda $equiv$",
+        "body": "Langkah $\\equiv$ memakai aturan substitusi $(\\lambda y.\\, P)[M/x] \\equiv \\lambda y.\\, (P[M/x])$, yang berlaku bila $y \\neq x$ dan $y$ tidak muncul bebas di $M$. Untuk perhitungan umum, artinya parameter $x_1, \\dots, x_n$ berbeda satu sama lain dan variabel terikat $x_2, \\dots, x_n$ tidak muncul bebas di argumen yang disisipkan. Bila anggapan kedua gagal, definisi substitusi dari topik reduksi mengganti nama variabel terikat lebih dulu. Hasilnya tetap badan fungsi dengan setiap parameter diganti argumennya, sampai penggantian nama variabel terikat.",
+        "formula": "(\\lambda y.\\, P)[M/x] \\equiv \\lambda y.\\, (P[M/x]) \\quad (y \\neq x,\\ y \\text{ tidak bebas di } M)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Variabel yang Tertangkap",
+        "body": "Contoh yang memperlihatkan mengapa syarat di atas penting: $(\\lambda x.\\, \\lambda y.\\, x)\\, y$. Hasil yang benar adalah fungsi yang selalu mengembalikan $y$ yang bebas. Karena $y$ bebas di argumen dan $\\lambda y$ mengikat $y$ di badan, variabel terikat diganti nama dulu, misalnya menjadi $z$, sehingga hasilnya $\\lambda z.\\, y$. Tulisan $\\lambda y.\\, y$ keliru: itu fungsi identitas.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, y \\xrightarrow{\\beta} \\lambda z.\\, y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Konvensi Penulisan",
+        "body": "Dua konvensi dari topik sintaks membuat currying ringan ditulis. Aplikasi berasosiasi kiri: $MNP$ berarti $((MN)P)$, jadi $(g(x))y$ cukup ditulis $gxy$ dan $(\\lambda x.\\, \\lambda y.\\, x)MN$ berarti $((\\lambda x.\\, \\lambda y.\\, x)M)N$. Satu $\\lambda$ untuk banyak variabel: $\\lambda x_1 x_2 \\ldots x_n.\\, N$ adalah singkatan dari $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, N$.",
+        "formula": "gxy \\equiv (gx)y, \\qquad \\lambda x_1 \\ldots x_n.\\, N \\equiv \\lambda x_1.\\, \\ldots \\lambda x_n.\\, N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penerapan Sebagian",
+        "body": "Fungsi hasil currying boleh diberi argumen lebih sedikit daripada banyak parameternya. Hasilnya fungsi yang menunggu sisanya: $(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_k$ dengan $k < n$ menyusut menjadi $\\lambda x_{k+1}.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1] \\ldots [M_k/x_k]$, dengan syarat nama yang sama. Contohnya $g\\, 3 \\xrightarrow{\\beta} \\lambda y.\\, (3 + y)$ dan $(\\lambda x.\\, \\lambda y.\\, x)M \\xrightarrow{\\beta} \\lambda y.\\, M$.",
+        "formula": "(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_k \\twoheadrightarrow_{\\beta} \\lambda x_{k+1}.\\, \\ldots \\lambda x_n.\\, N[M_1/x_1] \\ldots [M_k/x_k]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Padanan di Teori Himpunan",
+        "body": "Di Teori Himpunan Naif, fungsi $h \\colon A \\times B \\to C$ menerima pasangan terurut. Pemetaan $h \\mapsto \\big(a \\mapsto (b \\mapsto h(a, b))\\big)$ adalah bijeksi dari himpunan semua fungsi $A \\times B \\to C$ ke himpunan semua fungsi dari $A$ ke $C^B$. Jalan pasangan dan jalan currying sama kuatnya; kalkulus lambda memilih jalan yang tidak memerlukan pasangan.",
+        "formula": "C^{A \\times B} \\;\\longleftrightarrow\\; (C^{B})^{A}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sejarah Nama",
+        "body": "Nama currying diambil dari Haskell B. Curry, yang memakai teknik ini secara luas dalam logika kombinatoris. Teknik yang sama sudah dipakai Moses Schönfinkel dalam makalahnya tahun 1924, dan gagasannya sudah tampak dalam Grundgesetze der Arithmetik jilid pertama karya Gottlob Frege (1893)."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Lebih Nyaman",
+        "body": "Naskah hanya menyebut currying \"lebih nyaman\". Alasannya: bahasa tidak perlu diperluas. Term tetap variabel, aplikasi, dan abstraksi; satu aturan kontraksi-$\\beta$ menangani fungsi dengan berapa pun parameter, satu argumen per langkah; dan penerapan sebagian datang gratis. Perluasan dengan tripel memerlukan bentuk term baru untuk membentuk tripel dan cara baru untuk mengambil komponennya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jembatan ke Topik Berikutnya",
+        "body": "Di topik tentang fungsi aritmetika yang terdefinisi lambda, fungsi $k$ tempat $f$ diwakili sebuah term $F$ sehingga $F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}}$ tereduksi menjadi $\\overline{f(n_0, \\dots, n_{k-1})}$ bila nilainya terdefinisi. Bentuk $F\\, \\overline{n_0} \\ldots \\overline{n_{k-1}}$ adalah penerapan hasil currying: numeral Church masuk satu per satu dari kiri.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\ldots \\overline{n_{k-1}} \\twoheadrightarrow_{\\beta} \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Dua Langkah Penjumlahan",
+        "body": "Dengan $g = \\lambda x.\\, \\lambda y.\\, (x + y)$, term $g\\, 4\\, 3$ berarti $(g\\, 4)\\, 3$. Langkah pertama mengontraksi $g\\, 4$: $(\\lambda y.\\, (x + y))[4/x] = \\lambda y.\\, (4 + y)$, karena $y \\neq x$ dan $y$ tidak muncul di $4$. Langkah kedua mengontraksi $(\\lambda y.\\, (4 + y))\\, 3$ menjadi $4 + 3$. Langkah pertama tidak menjumlahkan; ia hanya menyimpan $4$ di badan fungsi.",
+        "formula": "g\\, 4\\, 3 \\xrightarrow{\\beta} (\\lambda y.\\, (4 + y))\\, 3 \\xrightarrow{\\beta} 4 + 3"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Parameter",
+        "body": "Parameter pertama menerima argumen pertama. Karena itu $(\\lambda x.\\, \\lambda y.\\, x)MN \\twoheadrightarrow_{\\beta} M$, sedangkan $(\\lambda x.\\, \\lambda y.\\, y)MN \\twoheadrightarrow_{\\beta} N$. Pada term kedua, $M$ sudah lenyap pada langkah pertama: $(\\lambda x.\\, \\lambda y.\\, y)M \\xrightarrow{\\beta} \\lambda y.\\, y$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)MN \\xrightarrow{\\beta} (\\lambda y.\\, y)N \\xrightarrow{\\beta} N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bentuk Umum untuk Tiga Parameter",
+        "body": "Dengan badan $N = z(yx)$ dan anggapan bahwa $x$, $y$, $z$ tidak muncul bebas di argumen, $(\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, z(yx))M_1 M_2 M_3$ menyusut dalam tiga langkah: menjadi $(\\lambda y.\\, \\lambda z.\\, z(yM_1))M_2 M_3$, lalu $(\\lambda z.\\, z(M_2 M_1))M_3$, lalu $M_3(M_2 M_1)$. Ini sama dengan $N[M_1/x][M_2/y][M_3/z]$, sesuai bentuk umum naskah.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, z(yx))M_1 M_2 M_3 \\twoheadrightarrow_{\\beta} M_3(M_2 M_1)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kurung dan Jangkauan",
+        "body": "Karena abstraksi menjangkau seluas mungkin ke kanan, menerapkan sebuah abstraksi pada argumen selalu memerlukan kurung di sekitar abstraksi itu. Tulisan $\\lambda x.\\, \\lambda y.\\, xMN$ berarti $\\lambda x.\\, \\lambda y.\\, ((xM)N)$, fungsi dua parameter yang badannya $xMN$, bukan penerapan $\\lambda x.\\, \\lambda y.\\, x$ pada $M$ dan $N$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\;\\not\\equiv\\; \\lambda x.\\, \\lambda y.\\, xMN"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Mengambil Argumen Terakhir",
+        "body": "Tulis fungsi tiga tempat $h(x, y, z) = z$ sebagai term lambda, lalu reduksi $hMNP$ sampai habis. Petunjuk: $h = \\lambda xyz.\\, z$, dan hasilnya $P$ setelah tiga langkah.",
+        "formula": "(\\lambda xyz.\\, z)MNP \\xrightarrow{\\beta} (\\lambda yz.\\, z)NP \\xrightarrow{\\beta} (\\lambda z.\\, z)P \\xrightarrow{\\beta} P"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Menukar Urutan",
+        "body": "Reduksi $(\\lambda xy.\\, yx)MN$. Lalu reduksi $(\\lambda xy.\\, yx)\\, y$ satu langkah dengan hati-hati, dan jelaskan mengapa $\\lambda y.\\, yy$ salah.",
+        "formula": "(\\lambda xy.\\, yx)MN \\twoheadrightarrow_{\\beta} NM, \\qquad (\\lambda xy.\\, yx)\\, y \\xrightarrow{\\beta} \\lambda w.\\, wy"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3 sampai 5",
+        "body": "(3) Reduksi $(\\lambda xy.\\, x)(\\lambda z.\\, z)N$ dan jelaskan mengapa $N$ lenyap. (4) Tuliskan hasil penerapan $\\lambda x_1 x_2 x_3.\\, N$ pada hanya dua argumen $M_1\\, M_2$. (5) Dengan $g = \\lambda xy.\\, (x + y)$, berapa langkah yang diperlukan untuk mereduksi $g\\, 2\\, 5$ sampai tinggal $2 + 5$, dan term apa yang muncul di tengah jalan?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Latihan 3 sampai 5",
+        "body": "(3) $(\\lambda xy.\\, x)(\\lambda z.\\, z)N \\xrightarrow{\\beta} (\\lambda y.\\, \\lambda z.\\, z)N \\xrightarrow{\\beta} \\lambda z.\\, z$. $N$ lenyap karena parameter kedua, $y$, tidak muncul di badan. (4) $(\\lambda x_1 x_2 x_3.\\, N)M_1 M_2 \\twoheadrightarrow_{\\beta} \\lambda x_3.\\, N[M_1/x_1][M_2/x_2]$, dengan syarat nama yang biasa; hasilnya fungsi yang menunggu argumen ketiga. (5) Dua langkah: $g\\, 2\\, 5 \\xrightarrow{\\beta} (\\lambda y.\\, (2 + y))\\, 5 \\xrightarrow{\\beta} 2 + 5$; term di tengah jalan adalah $f_2$, fungsi tambah dua."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Kasongan",
+        "body": "Di bengkel Mbah Wagiyem, Si Kundi adalah $g$: masukkan bilangan $x$ ke corongnya, dan keluarlah kendi tambah $x$, yaitu $f_x = \\lambda y.\\, (x + y)$. Kendi pengingat Pandu adalah $\\lambda x.\\, \\lambda y.\\, x$: gajah yang masuk pertama disimpan, kuda yang masuk kedua dibuang ke bak lumpur. Rangkaian kendi bentuk, tanah, dan warna adalah $\\lambda x_1.\\, \\lambda x_2.\\, \\lambda x_3.\\, N$ yang menerima tiga argumen satu per satu."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Currying}\n\nA $\\lambd$-abstract $\\lambd[x][M]$ represents a function of one\nargument, which is quite a limitation when we want to define a function\naccepting multiple arguments. [...] However, it\nis more convenient to do this by \\emph{Currying}.\n\n[...] Now we can define another one-place function~$g$ as\n$\\lambd[x][f_x]$. Applied to argument $x$, $g(x)$ returns the\nfunction~$f_x$---so its values are other functions. [...]\n\n\\begin{align*}\n  (\\lambd[x][\\lambd[y][x]])MN\n  \\bredone & (\\lambd[y][M])N \\\\\n  \\bredone & M\n\\end{align*}",
+    "sourceExcerpts": [
+      {
+        "heading": "One Argument per Abstraction",
+        "text": "A lambda abstract represents a function of a single argument. Functions of several arguments could be handled by adding pairs and triples to the calculus, but the text prefers a more convenient trick called Currying.",
+        "formula": "\\lambda x.\\, M"
+      },
+      {
+        "heading": "Addition as a Function-valued Function",
+        "text": "For each x, the one-place function f_x adds x to its argument; this is a whole family of functions. The one-place function g sends x to f_x, and applying g first to x and then to y gives x + y.",
+        "formula": "g = \\lambda x.\\, f_x, \\qquad (g(x))y = f_x(y) = x + y"
+      },
+      {
+        "heading": "Returning the First Argument",
+        "text": "The two-place function f(x, y) = x is written as a function that takes x and returns a function which ignores its argument and returns x.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)MN \\xrightarrow{\\beta} (\\lambda y.\\, M)N \\xrightarrow{\\beta} M"
+      },
+      {
+        "heading": "The General Case",
+        "text": "A function with parameters x_1 through x_n and body N is written as n nested abstractions; applied to n arguments it reduces, one argument per step, to the body with each argument substituted for its parameter.",
+        "formula": "(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, N) M_1 \\ldots M_n \\twoheadrightarrow_{\\beta} N[M_1/x_1] \\ldots [M_n/x_n]"
+      }
+    ]
+  }
+}

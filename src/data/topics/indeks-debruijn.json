@@ -1,0 +1,1617 @@
+{
+  "sectionId": "lam-syn-deb",
+  "slug": "indeks-debruijn",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Kamar Sero Tanpa Nama",
+  "originalTitle": "The De Bruijn Index",
+  "texPath": "content/lambda-calculus/syntax/de-bruijn.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/de-bruijn.tex",
+  "concepts": [
+    {
+      "id": "deb-recall-alpha",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Setara-$\\alpha$",
+      "formula": "\\lambda x.\\, fx \\;=_\\alpha\\; \\lambda y.\\, fy \\qquad \\lambda x.\\, fx \\;\\neq\\; \\lambda x.\\, gx",
+      "summary": "Dari topik konversi-$\\alpha$: $M \\rightarrow_\\alpha M'$ berarti $M'$ diperoleh dari $M$ dengan mengganti nama satu variabel terikat secara sah, dan $M =_\\alpha N$ berarti ada rantai penggantian seperti itu dari $M$ ke $N$. Term yang setara-$\\alpha$ \"bermakna sama\", walaupun tulisannya berbeda.",
+      "connectionNote": "Sero Tete Djalil dan sero Om Sahrun punya kamar yang sama persis; yang berbeda hanya nama kamarnya: Pari dan Bulan di Banggai, Teripang dan Kima di Bangkurung."
+    },
+    {
+      "id": "deb-goal",
+      "kind": "Penjelasan",
+      "label": "Sintaks yang Tidak Membedakan Nama Terikat",
+      "summary": "Naskah mengamati bahwa kita bisa memberi sintaks untuk term lambda yang sama sekali tidak membedakan term-term yang setara-$\\alpha$. Cara yang paling terkenal adalah mengganti variabel dengan indeks De Bruijn-nya.",
+      "connectionNote": "Si Tonggak tidak pernah tahu nama kamar. Ia hanya tahu berapa pagar yang harus dilewati, jadi baginya dua sero itu memang satu."
+    },
+    {
+      "id": "deb-index",
+      "kind": "Definisi",
+      "label": "Indeks De Bruijn",
+      "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, 0\\,1",
+      "summary": "Dalam term De Bruijn, parameter tidak bernama. Rujukan ke sebuah parameter di dalam badan fungsi ditulis sebagai bilangan: banyaknya abstraksi yang berada di antara kemunculan itu dan abstraksi yang mengikatnya. Di $\\lambda x.\\, \\lambda y.\\, yx$, tak ada abstraksi di antara $y$ dan $\\lambda y$, jadi $y$ menjadi $0$; ada satu abstraksi, yaitu $\\lambda y$, di antara $x$ dan $\\lambda x$, jadi $x$ menjadi $1$.",
+      "connectionNote": "\"Nol berarti kamar bernama terdekat yang memelukmu. Satu berarti lewati satu kamar bernama lagi ke luar.\" Begitu Si Tonggak membaca setiap tanda di sero."
+    },
+    {
+      "id": "deb-count-rule",
+      "kind": "Penjelasan",
+      "label": "Cara Menghitung Indeks",
+      "summary": "Mulailah dari kemunculan variabel, lalu berjalan ke luar melewati abstraksi-abstraksi yang membungkusnya, satu per satu. Setiap $\\lambda$ yang dilewati sebelum tiba di $\\lambda$ pengikatnya menambah satu. Aplikasi tidak dihitung; hanya abstraksi. Cara membaca langkah demi langkah ini pengayaan; naskah cukup menyebut \"banyaknya tingkat abstraksi di antaranya\".",
+      "connectionNote": "Rifa menyusuri sero dari bunuhan ke luar dengan jari di atas pagar: yang dihitung hanya kamar bernama yang dilewati, bukan bunuhan yang tak bernama dan bukan tiang-tiang di dalam kamar yang sama."
+    },
+    {
+      "id": "deb-terms",
+      "kind": "Definisi",
+      "label": "Term De Bruijn",
+      "formula": "n \\qquad PQ \\qquad \\lambda.\\, N",
+      "summary": "Term De Bruijn didefinisikan secara induktif: (1) $n$, dengan $n$ bilangan asli sembarang; (2) $PQ$, dengan $P$ dan $Q$ term De Bruijn; (3) $\\lambda.\\, N$, dengan $N$ term De Bruijn. Perhatikan bahwa $\\lambda$ tidak lagi membawa variabel.",
+      "connectionNote": "Surat Sero versi Si Tonggak hanya memuat tiga hal: bilangan takik, dua hal yang dijajarkan, dan lingkaran kamar tanpa nama."
+    },
+    {
+      "id": "deb-relative",
+      "kind": "Contoh",
+      "label": "Satu Pengikat, Beberapa Bilangan",
+      "formula": "\\lambda x.\\, x\\,(\\lambda y.\\, xy) \\;\\;\\leadsto\\;\\; \\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)",
+      "summary": "Indeks bergantung pada tempat kemunculan. Kedua $x$ di $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$ diikat oleh $\\lambda x$ yang sama, tetapi yang pertama menjadi $0$ dan yang kedua menjadi $1$, karena yang kedua berada di dalam $\\lambda y$. Contoh ini pengayaan.",
+      "connectionNote": "Kamar Pari disebut \"nol\" oleh tanda yang tergantung di pagarnya sendiri, tetapi \"satu\" oleh tanda di dalam kamar Bulan."
+    },
+    {
+      "id": "deb-same-number",
+      "kind": "Contoh",
+      "label": "Satu Bilangan, Beberapa Pengikat",
+      "formula": "\\lambda x.\\, x\\,(\\lambda x.\\, x) \\;\\;\\leadsto\\;\\; \\lambda.\\, 0\\,(\\lambda.\\, 0)",
+      "summary": "Sebaliknya, bilangan yang sama bisa menunjuk pengikat yang berbeda. Dua angka $0$ di $\\lambda.\\, 0\\,(\\lambda.\\, 0)$ masing-masing menunjuk $\\lambda$ terdekat di atasnya, dan itu dua $\\lambda$ yang berlainan. Contoh ini pengayaan.",
+      "connectionNote": "\"Nol\" di kamar luar dan \"nol\" di kamar tengah menunjuk dua kamar yang berbeda, karena masing-masing menunjuk kamar tempat tanda itu tergantung."
+    },
+    {
+      "id": "deb-list",
+      "kind": "Definisi",
+      "label": "Daftar $\\Gamma$, $\\Gamma(x)$, dan $x, \\Gamma$",
+      "formula": "\\Gamma = x, y, z:\\quad \\Gamma(x) = 0,\\;\\; \\Gamma(z) = 2 \\qquad w, \\Gamma = w, x, y, z",
+      "summary": "$\\Gamma$ adalah daftar variabel yang diberi nomor mulai dari nol. $\\Gamma(x)$ menyatakan posisi variabel $x$ di $\\Gamma$. Notasi $x, \\Gamma$ menyatakan daftar yang diperoleh dengan mendorong $x$ ke kepala $\\Gamma$. Contoh naskah: bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma(x) = 0$, $\\Gamma(z) = 2$, dan $w, \\Gamma$ adalah $w, x, y, z$.",
+      "connectionNote": "Bilah bambu bertakik milik Si Tonggak: setiap kali ia masuk ke kamar baru, nama kamar itu ditaruh di ujung paling depan, dan semua yang lain bergeser satu takik."
+    },
+    {
+      "id": "deb-translate",
+      "kind": "Definisi",
+      "label": "Terjemahan $F_\\Gamma$",
+      "formula": "\\begin{aligned} F_\\Gamma(x) &= \\Gamma(x) \\\\ F_\\Gamma(PQ) &= F_\\Gamma(P)\\,F_\\Gamma(Q) \\\\ F_\\Gamma(\\lambda x.\\, N) &= \\lambda.\\, F_{x,\\Gamma}(N) \\end{aligned}",
+      "summary": "Terjemahan dari term lambda biasa ke term De Bruijn didefinisikan dengan rekursi pada term: variabel diganti posisinya di $\\Gamma$; aplikasi diterjemahkan bagian demi bagian; dan abstraksi $\\lambda x.\\, N$ menjadi $\\lambda.$ diikuti terjemahan $N$ dengan daftar $x, \\Gamma$.",
+      "connectionNote": "Cara Si Tonggak menyalin Surat Sero: masuk kamar, dorong nama kamar ke depan bilah; bertemu tanda, baca takiknya."
+    },
+    {
+      "id": "deb-free",
+      "kind": "Penjelasan",
+      "label": "Variabel Bebas Harus Ada di Daftar",
+      "formula": "F_{f}(\\lambda x.\\, fx) = \\lambda.\\, 1\\,0",
+      "summary": "$F_\\Gamma(x) = \\Gamma(x)$ hanya bermakna bila $x$ ada di $\\Gamma$. Karena variabel terikat selalu didorong ke $\\Gamma$ saat melewati abstraksinya, yang perlu disediakan dari awal hanyalah variabel bebas. Itulah sebabnya proposisi naskah mensyaratkan $\\Gamma$ memuat $\\mathrm{FV}(M)$. Di dalam term, bilangan yang tidak kurang dari banyaknya abstraksi yang membungkusnya menunjuk ke daftar awal itu.",
+      "connectionNote": "Tanjung, rumpon, dan dermaga ada di luar sero. Di Surat Sero versi bilangan, mereka mendapat takik sesudah semua kamar: di bunuhan, Tanjung adalah takik dua."
+    },
+    {
+      "id": "deb-capture",
+      "kind": "Contoh",
+      "label": "Tangkapan Menjadi Kelihatan",
+      "formula": "F_{y}(\\lambda x.\\, xy) = \\lambda.\\, 0\\,1 \\qquad F_{y}(\\lambda y.\\, yy) = \\lambda.\\, 0\\,0",
+      "summary": "Mengganti $x$ dengan $y$ di $\\lambda x.\\, xy$ bukan penggantian nama yang sah, karena $y$ bebas di badan $xy$. Terjemahan De Bruijn memperlihatkannya: $\\lambda x.\\, xy$ menjadi $\\lambda.\\, 0\\,1$, sedangkan $\\lambda y.\\, yy$ menjadi $\\lambda.\\, 0\\,0$. Sebaliknya, $\\lambda z.\\, zy$, yang sah, juga menjadi $\\lambda.\\, 0\\,1$. Contoh ini pengayaan.",
+      "connectionNote": "Ketika kamar tengah Om Sahrun dinamai \"Tanjung\", tanda \"bawa ke Tanjung\" berubah dari takik dua menjadi takik nol: hasil tangkapan akan dibawa ke kamar sendiri, bukan ke tanjung."
+    },
+    {
+      "id": "deb-duplicate",
+      "kind": "Penjelasan",
+      "label": "Nama Ganda di Daftar",
+      "formula": "F(\\lambda x.\\, \\lambda x.\\, x) = \\lambda.\\, \\lambda.\\, 0",
+      "summary": "Bila term memakai nama terikat yang sama dua kali, daftar bisa memuat nama ganda, misalnya $x, x$. Agar terjemahan menunjuk $\\lambda x$ yang benar, yaitu yang terdekat, \"posisi $x$\" harus dibaca sebagai posisi kemunculan pertama $x$ dari kepala daftar. Naskah tidak menyebut hal ini secara eksplisit; ini tafsiran kita.",
+      "connectionNote": "Dua kamar bernama sama, \"Bulan\" di luar dan \"Bulan\" di dalam: Si Tonggak selalu memilih Bulan yang paling dekat di bilahnya."
+    },
+    {
+      "id": "deb-recover",
+      "kind": "Definisi",
+      "label": "Memulihkan Nama: $G_\\Gamma$",
+      "formula": "\\begin{aligned} G_\\Gamma(n) &= \\Gamma[n] \\\\ G_\\Gamma(PQ) &= G_\\Gamma(P)\\,G_\\Gamma(Q) \\\\ G_\\Gamma(\\lambda.\\, N) &= \\lambda x.\\, G_{x,\\Gamma}(N) \\end{aligned}",
+      "summary": "Term lambda biasa dipulihkan dari term De Bruijn dengan $G_\\Gamma$. Di sini $\\Gamma[n]$ menyatakan variabel di posisi $n$; misalnya bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma[1]$ adalah $y$. Pada persamaan terakhir, $x$ dipilih sembarang asal tidak ada di $\\Gamma$.",
+      "connectionNote": "Awak sero Om Sahrun lebih suka nama. Rifa mengembalikan nama kamar satu per satu, dan setiap nama baru harus belum ada di bilah, supaya tak tertukar dengan Tanjung."
+    },
+    {
+      "id": "deb-recover-example",
+      "kind": "Contoh",
+      "label": "Dari $\\lambda.\\, \\lambda.\\, 1\\,0$ Kembali ke Nama",
+      "formula": "G(\\lambda.\\, \\lambda.\\, 1\\,0) = \\lambda x.\\, \\lambda y.\\, xy",
+      "summary": "Mulai dengan daftar kosong. Untuk $\\lambda$ pertama pilih $x$; daftarnya menjadi $x$. Untuk $\\lambda$ kedua pilih nama yang tidak ada di daftar, misalnya $y$; daftarnya menjadi $y, x$. Maka $1$ menjadi $x$ dan $0$ menjadi $y$. Pilihan lain, misalnya $u$ dan $v$, memberi $\\lambda u.\\, \\lambda v.\\, uv$, term yang setara-$\\alpha$.",
+      "connectionNote": "Rifa memilih \"Teripang\" untuk kamar luar dan \"Kima\" untuk kamar tengah; Om Sahrun boleh saja memilih nama lain, asal bukan Tanjung, Rumpon, atau Dermaga."
+    },
+    {
+      "id": "deb-fresh",
+      "kind": "Penjelasan",
+      "label": "Mengapa Nama yang Dipulihkan Harus Baru",
+      "formula": "G_{a}(\\lambda.\\, 1) = \\lambda x.\\, a \\quad\\text{tetapi bukan}\\quad \\lambda a.\\, a",
+      "summary": "Syarat \"$x$ tidak ada di $\\Gamma$\" mencegah tangkapan. Di $G_{a}(\\lambda.\\, 1)$, bilangan $1$ harus menjadi variabel bebas $a$. Bila nama $a$ juga dipilih untuk $\\lambda$, hasilnya $\\lambda a.\\, a$, fungsi identitas, yang artinya lain sama sekali. Contoh ini pengayaan.",
+      "connectionNote": "Seandainya kamar tengah dipulihkan dengan nama \"Tanjung\", tanda takik dua akan kembali terbaca \"bawa ke Tanjung\" yang salah."
+    },
+    {
+      "id": "deb-prop",
+      "kind": "Proposisi",
+      "label": "Ganti Nama Terikat Tak Mengubah Terjemahan",
+      "formula": "M \\rightarrow_\\alpha M',\\;\\; \\mathrm{FV}(M) \\subseteq \\Gamma \\;\\;\\Longrightarrow\\;\\; F_\\Gamma(M) \\equiv F_\\Gamma(M')",
+      "summary": "Bila $M \\rightarrow_\\alpha M'$ dan $\\Gamma$ adalah daftar sembarang yang memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$, dengan $\\equiv$ berarti identik huruf demi huruf. Naskah memberi hasil ini tanpa bukti.",
+      "connectionNote": "Surat Sero Tete Djalil dan Surat Sero Om Sahrun yang sudah diganti namanya dengan benar, setelah disalin Si Tonggak, menjadi dua lembar yang persis sama."
+    },
+    {
+      "id": "deb-chain",
+      "kind": "Penjelasan",
+      "label": "Dari Satu Langkah ke Setara-$\\alpha$",
+      "summary": "Setara-$\\alpha$ adalah rantai langkah $\\rightarrow_\\alpha$, dan menurut topik konversi-$\\alpha$ setiap langkah tidak mengubah himpunan variabel bebas. Jadi daftar $\\Gamma$ yang memuat $\\mathrm{FV}(M)$ memuat variabel bebas setiap term di rantai itu, dan proposisi bisa dipakai di setiap langkah: $M =_\\alpha N$ mengakibatkan $F_\\Gamma(M) \\equiv F_\\Gamma(N)$. Kontraposisinya berguna: bila terjemahannya berbeda, kedua term tidak setara-$\\alpha$.",
+      "connectionNote": "Berapa kali pun nama kamar diganti dengan sah, lembar bilangan Si Tonggak tak pernah berubah."
+    },
+    {
+      "id": "deb-naskah-problem",
+      "kind": "Contoh",
+      "label": "Soal Setara-$\\alpha$ dari Naskah, Diperiksa dengan Bilangan",
+      "formula": "\\lambda x.\\, \\lambda y.\\, x \\leadsto \\lambda.\\, \\lambda.\\, 1 \\qquad \\lambda y.\\, \\lambda x.\\, y \\leadsto \\lambda.\\, \\lambda.\\, 1 \\qquad F_{a}(\\lambda c.\\, \\lambda b.\\, a) = \\lambda.\\, \\lambda.\\, 2",
+      "summary": "Naskah konversi-$\\alpha$ bertanya apakah $\\lambda x.\\, \\lambda y.\\, x$ setara-$\\alpha$ dengan $\\lambda y.\\, \\lambda x.\\, y$, dan dengan $\\lambda c.\\, \\lambda b.\\, a$. Dengan $\\Gamma = a$, yang memuat variabel bebas ketiganya, terjemahannya berturut-turut $\\lambda.\\, \\lambda.\\, 1$, $\\lambda.\\, \\lambda.\\, 1$, dan $\\lambda.\\, \\lambda.\\, 2$. Pasangan pertama memang setara-$\\alpha$ (rantai penggantiannya mudah ditulis); pasangan kedua tidak, karena terjemahannya berbeda.",
+      "connectionNote": "Dua sero yang lembar bilangannya berbeda pasti bukan sero yang sama, walaupun nama kamarnya terdengar mirip."
+    },
+    {
+      "id": "deb-converse",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya dan Perjalanan Pulang-Pergi",
+      "summary": "Naskah hanya menyatakan satu arah. Arah sebaliknya juga benar dan terkenal: bila $F_\\Gamma(M) \\equiv F_\\Gamma(N)$, maka $M =_\\alpha N$. Begitu pula $G_\\Gamma(F_\\Gamma(M)) =_\\alpha M$, dan untuk daftar tanpa nama ganda, $F_\\Gamma(G_\\Gamma(N)) \\equiv N$. Ketiganya pengayaan; buktinya dengan induksi pada term, dan tidak kita tuliskan di sini.",
+      "connectionNote": "Dari lembar bilangan ke nama, lalu kembali ke bilangan: lembarnya sama seperti semula. Dari nama ke bilangan ke nama: namanya mungkin lain, tetapi seronya sama."
+    },
+    {
+      "id": "deb-price",
+      "kind": "Penjelasan",
+      "label": "Harga yang Dibayar",
+      "summary": "Term De Bruijn sukar dibaca manusia, dan bilangannya harus disesuaikan bila sebuah term dipindahkan ke bawah abstraksi lain, misalnya saat substitusi. Karena itu buku-buku tetap menulis nama, sementara banyak program pembukti teorema memakai bilangan di dalamnya. Gagasan ini diperkenalkan Nicolaas Govert de Bruijn pada 1972 untuk proyek Automath. Semua ini pengayaan.",
+      "connectionNote": "Awak Om Sahrun tetap memanggil kamar dengan nama; lembar bilangan disimpan di dada Si Tonggak sebagai pegangan yang tak bisa salah."
+    },
+    {
+      "id": "deb-practice",
+      "kind": "Latihan",
+      "label": "Lima Sero untuk Dicoba",
+      "summary": "(1) Terjemahkan $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz)$. (2) Terjemahkan $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. (3) Hitung $F_{y, z}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$. (4) Pulihkan $G(\\lambda.\\, \\lambda.\\, 0\\,1)$ dan $G_{x, y}(\\lambda.\\, \\lambda.\\, 0\\,1\\,2)$. (5) Apakah $\\lambda a.\\, \\lambda b.\\, ac$ setara-$\\alpha$ dengan $\\lambda b.\\, \\lambda a.\\, bc$? Kuncinya ada di Materi Lengkap.",
+      "connectionNote": "Lima lembar latihan yang ditinggalkan Tante Nirwana di meja beranda, di samping dua sero bambu kecil."
+    },
+    {
+      "id": "deb-next",
+      "kind": "Penjelasan",
+      "label": "Menuju Term sebagai Kelas",
+      "summary": "Indeks De Bruijn adalah satu jalan untuk berhenti membedakan term yang setara-$\\alpha$. Topik berikutnya menempuh jalan lain yang dipakai naskah seterusnya: term dianggap sampai setara-$\\alpha$, yaitu yang dibicarakan adalah kelas kesetaraannya.",
+      "connectionNote": "Om Sahrun dan Tete Djalil sepakat: yang mereka bangun adalah satu rancangan sero, apa pun nama kamarnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 07",
+    "headline": "Lupakan Nama Kamarnya, Hitung Pagarnya",
+    "subheadline": "Dalam indeks De Bruijn, parameter tidak diberi nama. Setiap kemunculan variabel diganti bilangan: banyaknya abstraksi di antara kemunculan itu dan λ yang mengikatnya, sehingga λx.λy.yx ditulis λ.λ.0 1. Term yang hanya berbeda nama terikat, seperti λx.x dan λy.y, menjadi tulisan yang persis sama. Di pesisir Pulau Banggai, Sulawesi Tengah, seorang kakek pembuat sero, cucunya yang duduk di kelas tujuh, seorang guru matematika, dan robot penjaga sero dari bambu belajar menulis Surat Sero tanpa nama kamar, supaya rancangan yang dikirim ke pulau seberang tak pernah salah baca.",
+    "heroImage": "/images/indeks-debruijn/hero.webp",
+    "takeaways": [
+      {
+        "title": "Bilangan menggantikan nama",
+        "detail": "Indeks De Bruijn sebuah kemunculan variabel adalah banyaknya abstraksi yang berada di antara kemunculan itu dan $\\lambda$ pengikatnya. Contoh naskah: $\\lambda x.\\, \\lambda y.\\, yx$ menjadi $\\lambda.\\, \\lambda.\\, 0\\,1$."
+      },
+      {
+        "title": "Tiga bentuk term De Bruijn",
+        "detail": "Term De Bruijn adalah bilangan asli $n$, aplikasi $PQ$, atau abstraksi tanpa nama $\\lambda.\\, N$. Tak ada variabel sama sekali."
+      },
+      {
+        "title": "Terjemahan dengan daftar",
+        "detail": "$F_\\Gamma(x) = \\Gamma(x)$, $F_\\Gamma(PQ) = F_\\Gamma(P)\\,F_\\Gamma(Q)$, dan $F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$. Setiap masuk ke abstraksi, variabelnya didorong ke kepala daftar $\\Gamma$."
+      },
+      {
+        "title": "Nama bisa dipulihkan",
+        "detail": "$G_\\Gamma(n) = \\Gamma[n]$, $G_\\Gamma(PQ) = G_\\Gamma(P)\\,G_\\Gamma(Q)$, dan $G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)$, dengan $x$ nama apa saja yang belum ada di $\\Gamma$."
+      },
+      {
+        "title": "Setara-$\\alpha$ menjadi identik",
+        "detail": "Bila $M \\rightarrow_\\alpha M'$ dan $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$. Jadi $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ sama-sama menjadi $\\lambda.\\, 0$."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa mengganti setiap variabel terikat dalam sebuah term lambda dengan jaraknya ke abstraksi pengikatnya, menyediakan daftar untuk variabel yang bebas, memulihkan term bernama dari term bernomor dengan nama-nama baru, dan memeriksa apakah dua term hanya berbeda nama terikat dengan membandingkan terjemahannya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kursi Ketiga dari Jendela",
+      "body": "Bayangkan kamu menitipkan pesan kepada adikmu yang baru pertama kali masuk ke kelasmu: \"Tolong ambilkan bukuku dari laci Dimas.\" Adikmu tidak kenal Dimas. Ia berdiri di pintu, bingung. Lalu kamu mengganti pesannya: \"Ambil dari laci meja ketiga dari jendela.\" Kali ini ia langsung tahu.\nPesan kedua tidak memakai nama sama sekali. Ia memakai hitungan dari sebuah titik. Keuntungannya besar: kalau besok Dimas pindah tempat duduk dan mejanya ditempati Rani, pesan itu tetap benar tentang meja yang sama. Nama penghuni boleh berganti; hitungannya tidak.\nDalam kalkulus lambda, variabel terikat mirip nama penghuni itu. $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ hanya berbeda nama, dan kita sudah menyebut keduanya setara-$\\alpha$. Topik ini memperkenalkan cara menulis term tanpa nama variabel terikat sama sekali: setiap variabel diganti hitungan, yaitu berapa abstraksi yang harus dilewati untuk sampai ke abstraksi yang mengikatnya."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sero di Pesisir Banggai",
+        "title": "Pagi di Sero Tete Djalil",
+        "analogy": "Air baru mulai surut ketika Tete Djalil menarik perahu ketintingnya ke rataan karang di depan kampung. Di sana berdiri sero miliknya: pagar bambu yang dipancang di air dangkal, memanjang dari arah pantai lalu melengkung menjadi kamar-kamar yang makin ke dalam makin kecil. Ikan yang tergiring pagar masuk ke kamar luar, lalu kamar tengah, lalu bunuhan, kamar terdalam tempat ikan diambil dengan serok. Di antara tiang-tiang itu berdiri satu tiang yang bisa menoleh: Si Tonggak, robot penjaga sero dari bambu, rotan, dan kuningan. Cucu Tete Djalil, Rifa, sudah berdiri di bunuhan dengan air sebatas lutut. Di beranda rumah panggung, Tante Nirwana, guru matematika SMP di Banggai, memeriksa lembar-lembar kertas yang basah kena percikan.",
+        "explanation": "Topik sebelumnya membahas konversi-$\\alpha$: mengganti nama variabel terikat, misalnya dari $\\lambda x.\\, fx$ menjadi $\\lambda y.\\, fy$, tanpa mengubah makna term. Term yang bisa diubah satu ke yang lain dengan cara itu disebut setara-$\\alpha$.\nNaskah Open Logic lalu mengamati sesuatu yang menarik. Karena term yang setara-$\\alpha$ \"bermakna sama\", kita bisa menulis term dengan sintaks yang sama sekali tidak membedakan mereka. Cara yang paling terkenal adalah indeks De Bruijn: setiap variabel diganti bilangan.\nTopik ini mengikuti naskah langkah demi langkah: gagasan indeks, definisi term De Bruijn, terjemahan dari term biasa ke term De Bruijn, terjemahan kebalikannya, dan sebuah proposisi tentang konversi-$\\alpha$ yang dinyatakan tanpa bukti.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, 0\\,1",
+        "formulaCaption": "Contoh pertama dari naskah: nama-nama variabel hilang, yang tersisa hitungan.",
+        "image": "/images/indeks-debruijn/hero.webp",
+        "imageCaption": "Pagi di rataan karang Banggai: seorang kakek bertopi anyaman menarik perahu ketinting, cucunya berdiri di kamar terdalam sero dengan serok, dan robot bambu setinggi tiang pagar menoleh dari antara pancang-pancang."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Konversi-α",
+        "title": "Nama Boleh Diganti, Asal Sah",
+        "analogy": "\"Sero ini kubangun empat puluh tahun lalu,\" kata Tete Djalil. \"Kamar luar kunamai Pari, karena hari pertama ada ikan pari masuk. Kamar tengah kunamai Bulan, karena kupasang waktu purnama.\" Rifa tertawa. \"Kalau Tete menamainya Teripang dan Kima, seronya tetap sama, kan?\" Tete Djalil mengangguk. \"Pagar tetap pagar. Nama cuma panggilan.\"",
+        "explanation": "Ingat dua hal dari topik konversi-$\\alpha$. Pertama, penggantian variabel terikat: bila sebuah term memuat $\\lambda x.\\, N$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka mengganti bagian itu dengan $\\lambda y.\\, N[y/x]$ adalah satu langkah, ditulis $M \\rightarrow_\\alpha M'$.\nKedua, konversi-$\\alpha$ adalah rantai langkah-langkah seperti itu. Relasi ini ternyata relasi ekuivalensi, dan dua term yang terhubung olehnya disebut setara-$\\alpha$, ditulis $M =_\\alpha N$. Setara-$\\alpha$ juga tidak mengubah himpunan variabel bebas: bila $M =_\\alpha N$, maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$.\nContoh naskah: $\\lambda x.\\, fx$ setara-$\\alpha$ dengan $\\lambda y.\\, fy$, tetapi tidak dengan $\\lambda x.\\, gx$, karena $f$ dan $g$ adalah variabel bebas yang menunjuk hal berbeda di lingkungan luar.",
+        "formula": "\\lambda x.\\, fx \\;\\rightarrow_\\alpha\\; \\lambda y.\\, fy \\qquad \\lambda x.\\, fx \\;\\neq_\\alpha\\; \\lambda x.\\, gx",
+        "formulaCaption": "Mengganti nama terikat diperbolehkan; mengganti nama bebas tidak."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Masalah · Tulisan Berbeda, Makna Sama",
+        "title": "Dua Surat untuk Satu Sero",
+        "analogy": "Om Sahrun, sepupu Tete Djalil dari Pulau Bangkurung, ingin membangun sero yang sama. Tete Djalil meminta Rifa menyalin Surat Sero, lembar petunjuk kapan pintu mana dibuka, untuk dikirim ke sana. \"Tapi di keluarga Om Sahrun,\" kata Tante Nirwana, \"kamar-kamar itu akan dipanggil Teripang dan Kima.\" Rifa pun menyalin ulang semuanya, mengganti setiap \"Pari\" dengan \"Teripang\" dan setiap \"Bulan\" dengan \"Kima\". Dua lembar itu terlihat berbeda, padahal isinya satu.",
+        "explanation": "Setara-$\\alpha$ itu wajar: term yang setara-$\\alpha$ bermakna sama. Tetapi dalam tulisan, mereka tetap berbeda. $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ adalah dua untaian lambang yang tidak identik, walaupun keduanya fungsi identitas.\nAkibatnya, setiap kali kita ingin tahu apakah dua term \"sama\", kita harus mencari rantai penggantian nama di antara keduanya. Untuk term kecil itu mudah. Untuk term besar dengan puluhan abstraksi bersarang, pekerjaan itu melelahkan dan rawan salah.\nNaskah menyebut jalan keluarnya: kita bisa memberi sintaks untuk term lambda yang tidak membedakan term-term yang setara-$\\alpha$. Dalam sintaks seperti itu, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ ditulis persis sama.",
+        "formula": "\\lambda x.\\, x \\;\\not\\equiv\\; \\lambda y.\\, y \\qquad\\text{walaupun}\\qquad \\lambda x.\\, x \\;=_\\alpha\\; \\lambda y.\\, y",
+        "formulaCaption": "Lambang ≡ berarti identik huruf demi huruf. Dua term ini tidak identik, tetapi setara-α."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Parameter Tanpa Nama",
+        "title": "Si Tonggak Tidak Kenal Nama",
+        "analogy": "Si Tonggak tidak pernah belajar nama kamar. Di dadanya ada bilah bambu bertakik, dan setiap tanda tali yang tergantung di pagar sero ia baca sebagai hitungan. \"Nol,\" katanya dengan suara seperti bambu diketuk, \"kamar bernama terdekat yang memelukmu. Satu: lewati satu kamar bernama lagi ke luar. Dua: lewati dua.\" Tete Djalil sudah lama tahu kebiasaan itu. \"Robot itu tidak pernah salah kamar,\" katanya, \"karena ia tidak peduli namanya.\"",
+        "explanation": "Saat menulis $\\lambda x.\\, M$, kita menyatakan secara eksplisit bahwa $x$ adalah parameter fungsi itu, supaya di dalam $M$ kita bisa memakai $x$ untuk merujuk parameter tersebut.\nDalam indeks De Bruijn, parameter tidak bernama. Rujukan ke parameter di dalam badan fungsi ditulis dengan sebuah bilangan, yaitu banyaknya tingkat abstraksi di antara rujukan itu dan abstraksi yang memperkenalkan parameternya.\nJadi yang dicatat bukan \"parameter yang bernama $x$\", melainkan \"parameter milik abstraksi yang berada sekian tingkat di luar tempat ini\". Nama lenyap; yang tersisa hanya struktur: siapa terikat oleh siapa.",
+        "formula": "\\lambda x.\\, \\underbrace{\\cdots\\, x \\,\\cdots}_{\\text{di dalam } k \\text{ abstraksi lain}} \\;\\;\\leadsto\\;\\; \\lambda.\\, \\cdots\\, k \\,\\cdots",
+        "formulaCaption": "Bila di antara sebuah x dan λx pengikatnya ada k abstraksi lain, x itu diganti bilangan k."
+      },
+      {
+        "id": "sec-example-naskah",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Dari λx.λy.yx ke λ.λ.0 1",
+        "analogy": "Rifa berdiri di bunuhan dan memandang ke luar. Bunuhan tak pernah diberi nama, karena tak ada petunjuk yang menunjuknya. Di luarnya kamar tengah, kamar Bulan, lalu kamar luar, kamar Pari. Di tiang bunuhan tergantung dua tanda tali: satu berwarna nila, menunjuk kamar Bulan; satu berwarna soga, menunjuk kamar Pari. \"Tanda nila: kamar bernama terdekat, tak ada kamar bernama di antaranya. Nol,\" gumam Rifa. \"Tanda soga: ada satu kamar bernama di antaranya, kamar Bulan. Satu.\"",
+        "explanation": "Naskah memberi contoh $\\lambda x.\\, \\lambda y.\\, yx$. Abstraksi luar mengikat variabel $x$; abstraksi dalam mengikat variabel $y$; dan subterm $yx$ berada di dalam cakupan abstraksi dalam.\nTidak ada abstraksi di antara $y$ dan abstraksi pengikatnya, $\\lambda y$. Maka $y$ ditulis $0$.\nAda satu abstraksi, yaitu $\\lambda y$, di antara $x$ dan abstraksi pengikatnya, $\\lambda x$. Maka $x$ ditulis $1$.\nJadi $yx$ ditulis $0\\,1$, dan seluruh term ditulis $\\lambda.\\, \\lambda.\\, 0\\,1$. Perhatikan bahwa urutan bilangan mengikuti urutan kemunculan di badan term: $y$ dulu, lalu $x$.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, \\underset{0}{y}\\,\\underset{1}{x} \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, 0\\,1",
+        "formulaCaption": "y diikat λ terdekat, nol abstraksi di antaranya; x diikat λ di luarnya, satu abstraksi di antaranya.",
+        "image": "/images/indeks-debruijn/section-pagar.webp",
+        "imageCaption": "Pagi, dilihat dari atas: tepat tiga kamar pagar bambu yang bersarang di air dangkal berwarna pirus, kamar luar memeluk kamar tengah dan kamar tengah memeluk bunuhan, pagar penaju yang memanjang dari arah pantai, dan dua tanda tali, nila dan soga, di sebuah tiang di bunuhan."
+      },
+      {
+        "id": "sec-counting",
+        "badge": "Cara · Menghitung dari Dalam ke Luar",
+        "title": "Jari di Atas Pagar",
+        "analogy": "Tante Nirwana mengajari Rifa cara yang tak pernah salah. \"Letakkan jarimu di tanda yang mau kamu baca. Lalu jalan ke luar. Setiap kali melewati kamar bernama yang bukan kamar tujuanmu, hitung satu. Berhenti begitu sampai di kamar yang dituju.\" Rifa mencobanya dari tiang-tiang bunuhan. \"Bunuhan sendiri tidak dihitung, ya, Tante?\" \"Tidak. Bunuhan tak bernama. Yang dihitung hanya kamar bernama yang kamu lewati.\"",
+        "explanation": "Untuk menghitung indeks sebuah kemunculan variabel, berjalanlah dari kemunculan itu ke arah luar term, melewati abstraksi-abstraksi yang membungkusnya satu per satu.\n1. Mulai dengan hitungan $0$.\n2. Lihat abstraksi terdekat yang membungkus kemunculan itu. Bila abstraksi itu mengikat variabel tersebut, berhenti: hitungan saat ini adalah indeksnya.\n3. Bila tidak, tambah hitungan dengan satu dan pindah ke abstraksi berikutnya di luarnya.\nAplikasi tidak ikut dihitung; hanya abstraksi. Resep langkah demi langkah ini pengayaan, tetapi isinya persis definisi naskah: banyaknya abstraksi di antara kemunculan dan pengikatnya. Sebentar lagi kita lihat cara yang lebih rapi dengan daftar.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz) \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, \\lambda.\\, 2\\,0\\,(1\\,0)",
+        "formulaCaption": "Contoh tambahan: x melewati λz dan λy (dua), y melewati λz (satu), z tidak melewati apa pun (nol)."
+      },
+      {
+        "id": "sec-defn-terms",
+        "badge": "Definisi · Term De Bruijn",
+        "title": "Tiga Bentuk Tanpa Satu Nama Pun",
+        "analogy": "Malam itu Tante Nirwana menyalin Surat Sero versi Si Tonggak ke buku tulis. Isinya hanya tiga jenis hal. Bilangan, untuk setiap tanda tali. Dua hal yang dijajarkan, untuk petunjuk \"lakukan ini dengan itu\". Dan lingkaran yang mewakili pagar kamar, tanpa nama di atasnya. \"Lihat,\" katanya kepada Rifa, \"tidak ada satu huruf pun.\"",
+        "explanation": "Naskah mendefinisikan term De Bruijn secara induktif:\n1. $n$, dengan $n$ bilangan asli sembarang, adalah term De Bruijn.\n2. $PQ$, dengan $P$ dan $Q$ term De Bruijn, adalah term De Bruijn.\n3. $\\lambda.\\, N$, dengan $N$ term De Bruijn, adalah term De Bruijn.\nBandingkan dengan definisi term biasa: variabel $x$, aplikasi $(MN)$, dan abstraksi $(\\lambda x.\\, M)$. Variabel diganti bilangan, dan abstraksi tidak lagi membawa nama. Naskah menulis $\\lambda.\\, N$ tanpa kurung penuh; konvensi membaca aplikasi dari kiri dan cakupan $\\lambda$ seluas mungkin tetap berlaku.",
+        "formula": "\\begin{aligned} &n \\in \\mathbb{N} \\;\\Rightarrow\\; n \\text{ term De Bruijn} \\\\ &P, Q \\text{ term De Bruijn} \\;\\Rightarrow\\; PQ \\text{ term De Bruijn} \\\\ &N \\text{ term De Bruijn} \\;\\Rightarrow\\; \\lambda.\\, N \\text{ term De Bruijn} \\end{aligned}",
+        "formulaCaption": "Definisi induktif term De Bruijn dari naskah."
+      },
+      {
+        "id": "sec-numbers-not-values",
+        "badge": "Makna · Bilangan sebagai Alamat",
+        "title": "Angka yang Bukan Hitungan Ikan",
+        "analogy": "Rifa sempat salah paham. \"Tanda satu artinya satu ikan?\" Tete Djalil tertawa sampai terbatuk. \"Bukan. Satu itu alamat, bukan jumlah. Sama seperti nomor rumah: rumah nomor tiga tidak berisi tiga orang.\" Si Tonggak mengetuk bilah di dadanya dua kali, tanda setuju.",
+        "explanation": "Bilangan di dalam term De Bruijn bukan bilangan yang dihitung atau dijumlahkan. Ia berperan sebagai alamat: \"parameter milik abstraksi ke-$n$ dari sini, dihitung mulai nol\".\nJadi $0\\,1$ bukan \"nol dikali satu\" atau \"nol lalu satu sebagai angka\". Ia adalah aplikasi: variabel yang beralamat $0$ diterapkan pada variabel yang beralamat $1$, persis seperti $yx$ di term aslinya.\nPerbedaan ini penting kelak. Ketika kalkulus lambda dipakai untuk menyatakan bilangan, misalnya dengan numeral Church, bilangan itu berupa term seperti $\\lambda f.\\, \\lambda x.\\, f(fx)$, yang dalam sintaks De Bruijn menjadi $\\lambda.\\, \\lambda.\\, 1\\,(1\\,0)$. Bilangan-bilangan kecil di dalamnya tetap alamat, bukan nilai dua. Contoh ini pengayaan.",
+        "formula": "\\lambda f.\\, \\lambda x.\\, f(fx) \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, 1\\,(1\\,0)",
+        "formulaCaption": "Numeral Church untuk dua, dalam sintaks De Bruijn. Angka 1 dan 0 di sini alamat, bukan nilai."
+      },
+      {
+        "id": "sec-relative",
+        "badge": "Pengayaan · Satu Pengikat, Beberapa Bilangan",
+        "title": "Kamar Pari Punya Dua Panggilan",
+        "analogy": "Di kamar luar, kamar Pari, tergantung sebuah tanda yang menunjuk kamar Pari itu sendiri: \"nol\". Di kamar tengah, kamar Bulan, tergantung tanda lain yang juga menunjuk kamar Pari. Si Tonggak membacanya \"satu\". Rifa protes. \"Kamarnya sama, kok angkanya beda?\" \"Karena kamu berdiri di tempat yang beda,\" jawab Tante Nirwana.",
+        "explanation": "Indeks De Bruijn bukan nama tetap milik sebuah abstraksi. Ia bergantung pada tempat kemunculan variabel.\nAmbil $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$. Kemunculan $x$ yang pertama berada langsung di bawah $\\lambda x$, tanpa abstraksi lain di antaranya: indeksnya $0$. Kemunculan $x$ yang kedua berada di dalam $\\lambda y$: ada satu abstraksi di antaranya, jadi indeksnya $1$. Adapun $y$ berada langsung di bawah $\\lambda y$: indeksnya $0$.\nHasilnya $\\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)$. Satu abstraksi yang sama, $\\lambda x$, dirujuk dengan dua bilangan yang berbeda. Contoh ini bukan dari naskah, tetapi langsung mengikuti definisinya.",
+        "formula": "\\lambda x.\\, \\underset{0}{x}\\,(\\lambda y.\\, \\underset{1}{x}\\,\\underset{0}{y}) \\;\\;\\leadsto\\;\\; \\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)",
+        "formulaCaption": "Dua kemunculan x yang diikat λ yang sama mendapat indeks berbeda karena kedalamannya berbeda."
+      },
+      {
+        "id": "sec-same-number",
+        "badge": "Pengayaan · Satu Bilangan, Beberapa Pengikat",
+        "title": "Nol di Sini, Nol di Sana",
+        "analogy": "\"Kalau begitu,\" kata Rifa, \"tanda nol di kamar luar dan tanda nol di kamar tengah itu menunjuk kamar yang sama?\" Si Tonggak menggeleng pelan, kepalanya berderit. Tante Nirwana menjelaskan. \"Nol selalu berarti kamar bernama terdekat yang memeluk tanda itu. Nol di kamar luar berarti kamar luar. Nol di kamar tengah berarti kamar tengah.\"",
+        "explanation": "Kebalikannya juga terjadi: bilangan yang sama bisa menunjuk abstraksi yang berbeda.\nAmbil $\\lambda x.\\, x\\,(\\lambda x.\\, x)$. Kemunculan $x$ yang pertama diikat $\\lambda x$ yang luar; kemunculan yang kedua diikat $\\lambda x$ yang dalam, karena di topik variabel bebas kita belajar bahwa $\\lambda x$ yang dalam mengikat kemunculan $x$ yang bebas di cakupannya. Kedua kemunculan berjarak nol dari pengikatnya masing-masing.\nMaka terjemahannya $\\lambda.\\, 0\\,(\\lambda.\\, 0)$. Dua angka $0$, dua pengikat. Karena itu, untuk membaca sebuah indeks kita harus tahu di mana ia berada, bukan hanya berapa nilainya. Contoh ini pengayaan.",
+        "formula": "\\lambda x.\\, x\\,(\\lambda x.\\, x) \\;\\;\\leadsto\\;\\; \\lambda.\\, 0\\,(\\lambda.\\, 0)",
+        "formulaCaption": "Dua kemunculan bernama sama, diikat dua λ berbeda, sama-sama berindeks 0."
+      },
+      {
+        "id": "sec-list",
+        "badge": "Definisi · Daftar Variabel",
+        "title": "Bilah Bambu Bertakik",
+        "analogy": "Rahasia Si Tonggak ada di bilah bambu di dadanya. Setiap kali ia melangkah masuk ke sebuah kamar, ia mengikat nama kamar itu di takik paling depan, dan semua nama yang sudah ada bergeser satu takik ke belakang. Masuk kamar luar: Pari di takik nol. Masuk kamar tengah: Bulan di takik nol, Pari bergeser ke takik satu. \"Jadi bilangan tanda itu,\" kata Rifa pelan, \"adalah nomor takik tempat nama kamarnya terikat.\"",
+        "explanation": "Untuk menerjemahkan dengan rapi, naskah memakai sebuah daftar variabel $\\Gamma$ yang diberi nomor mulai dari nol. $\\Gamma(x)$ menyatakan posisi variabel $x$ di $\\Gamma$.\nContoh naskah: bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma(x) = 0$ dan $\\Gamma(z) = 2$.\nNotasi $x, \\Gamma$ menyatakan daftar yang diperoleh dengan mendorong $x$ ke kepala $\\Gamma$. Melanjutkan contoh tadi, $w, \\Gamma$ adalah $w, x, y, z$. Perhatikan bahwa setelah $w$ didorong, posisi setiap anggota lama bertambah satu: di $w, \\Gamma$, posisi $x$ menjadi $1$.\nPergeseran inilah yang membuat hitungan abstraksi bekerja otomatis: setiap kali kita masuk ke sebuah abstraksi, variabelnya didorong ke kepala daftar, dan semua variabel yang lebih luar bergeser menjauh satu langkah.",
+        "formula": "\\Gamma = x, y, z:\\quad \\Gamma(x) = 0,\\;\\; \\Gamma(z) = 2 \\qquad w, \\Gamma = w, x, y, z",
+        "formulaCaption": "Daftar diberi nomor dari nol; mendorong w ke kepala menggeser semua posisi lama satu langkah.",
+        "image": "/images/indeks-debruijn/section-daftar.webp",
+        "imageCaption": "Siang di panggung bambu di tepi sero: robot bambu menggenggam sebilah bambu panjang bertakik, sementara gadis berkerudung jingga menunjuk ke arah tanjung, rumpon, dan dermaga di kejauhan."
+      },
+      {
+        "id": "sec-translation",
+        "badge": "Definisi · Terjemahan F",
+        "title": "Resep Menyalin Surat Sero",
+        "analogy": "Tante Nirwana menuliskan cara kerja Si Tonggak sebagai tiga aturan di papan tulis kecil. \"Bertemu tanda: tulis nomor takik nama itu. Bertemu dua hal dijajarkan: salin masing-masing, lalu jajarkan lagi. Masuk ke kamar: tulis lingkaran tanpa nama, ikat nama kamar di takik depan, lalu teruskan menyalin isinya.\" Rifa membacanya dua kali. \"Cuma tiga?\" \"Cuma tiga. Term lambda juga cuma punya tiga bentuk.\"",
+        "explanation": "Naskah memberi terjemahan formal dari term lambda biasa ke term De Bruijn:\n$F_\\Gamma(x) = \\Gamma(x)$,\n$F_\\Gamma(PQ) = F_\\Gamma(P)\\,F_\\Gamma(Q)$,\n$F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$.\nAturan pertama mengganti variabel dengan posisinya di daftar. Aturan kedua menerjemahkan aplikasi bagian demi bagian, dengan daftar yang sama untuk kedua bagian. Aturan ketiga adalah jantungnya: abstraksi kehilangan namanya, dan badannya diterjemahkan dengan daftar baru $x, \\Gamma$.\nDefinisi ini rekursi pada pembentukan term, yang bisa dilakukan karena setiap term punya tepat satu cara dibaca, seperti dibuktikan di topik keterbacaan tunggal.",
+        "formula": "\\begin{aligned} F_\\Gamma(x) &= \\Gamma(x) \\\\ F_\\Gamma(PQ) &= F_\\Gamma(P)\\,F_\\Gamma(Q) \\\\ F_\\Gamma(\\lambda x.\\, N) &= \\lambda.\\, F_{x,\\Gamma}(N) \\end{aligned}",
+        "formulaCaption": "Terjemahan dari term lambda biasa ke term De Bruijn, persis seperti di naskah."
+      },
+      {
+        "id": "sec-translation-walk",
+        "badge": "Contoh · Menjalankan F",
+        "title": "Si Tonggak Menyalin Langkah demi Langkah",
+        "analogy": "Rifa meminta Si Tonggak menyalin ulang tanda-tanda di bunuhan sambil bersuara. \"Masuk kamar luar. Pari di takik nol.\" Berderit. \"Masuk kamar tengah. Bulan di takik nol, Pari di takik satu.\" Berderit lagi. \"Tanda nila, Bulan: takik nol. Tanda soga, Pari: takik satu.\" Rifa mencatat: lingkaran, lingkaran, nol, satu. Persis seperti yang ia hitung dengan jari tadi pagi.",
+        "explanation": "Mari menjalankan $F$ pada contoh naskah $\\lambda x.\\, \\lambda y.\\, yx$. Term ini tertutup, jadi kita mulai dengan daftar kosong, yang di sini kita tulis $\\langle\\,\\rangle$ (notasi ini pengayaan).\nLangkah 1. $F_{\\langle\\rangle}(\\lambda x.\\, \\lambda y.\\, yx) = \\lambda.\\, F_{x}(\\lambda y.\\, yx)$.\nLangkah 2. $F_{x}(\\lambda y.\\, yx) = \\lambda.\\, F_{y, x}(yx)$.\nLangkah 3. $F_{y, x}(yx) = F_{y, x}(y)\\,F_{y, x}(x)$.\nLangkah 4. Di daftar $y, x$, posisi $y$ adalah $0$ dan posisi $x$ adalah $1$. Jadi $F_{y, x}(y)\\,F_{y, x}(x) = 0\\,1$.\nDigabung: $F_{\\langle\\rangle}(\\lambda x.\\, \\lambda y.\\, yx) = \\lambda.\\, \\lambda.\\, 0\\,1$, sama dengan hasil hitungan \"banyaknya abstraksi di antaranya\".",
+        "formula": "F_{\\langle\\rangle}(\\lambda x.\\, \\lambda y.\\, yx) = \\lambda.\\, F_{x}(\\lambda y.\\, yx) = \\lambda.\\, \\lambda.\\, F_{y,x}(yx) = \\lambda.\\, \\lambda.\\, 0\\,1",
+        "formulaCaption": "Setiap abstraksi mendorong variabelnya ke kepala daftar; variabel dibaca dari posisinya."
+      },
+      {
+        "id": "sec-free",
+        "badge": "Makna · Variabel Bebas",
+        "title": "Tanjung, Rumpon, dan Dermaga",
+        "analogy": "Surat Sero tidak hanya bicara tentang kamar. Ada petunjuk seperti \"bila air pasang tinggi, bawa hasil bunuhan ke arah Tanjung\", atau \"ikat perahu di Rumpon\". Tanjung, Rumpon, dan Dermaga bukan kamar; mereka ada di luar sero. Si Tonggak mengikat ketiga nama itu di bilahnya sejak awal, sebelum masuk kamar mana pun: Tanjung di takik nol, Rumpon di takik satu, Dermaga di takik dua. Begitu ia masuk kamar luar dan kamar tengah, Tanjung bergeser sampai takik dua.",
+        "explanation": "Aturan $F_\\Gamma(x) = \\Gamma(x)$ hanya bermakna bila $x$ memang ada di $\\Gamma$. Untuk variabel terikat, ini selalu terpenuhi: saat $F$ melewati $\\lambda x$, variabel $x$ didorong ke daftar.\nVariabel bebas tidak pernah didorong oleh abstraksi mana pun. Maka mereka harus sudah ada di daftar sejak awal. Inilah sebabnya proposisi naskah mensyaratkan $\\Gamma$ memuat $\\mathrm{FV}(M)$, himpunan variabel bebas $M$.\nContoh: untuk $\\lambda x.\\, fx$, variabel $f$ bebas, jadi kita mulai dengan daftar $f$. Maka $F_{f}(\\lambda x.\\, fx) = \\lambda.\\, F_{x, f}(fx) = \\lambda.\\, 1\\,0$. Angka $1$ di sini berada di bawah hanya satu abstraksi, jadi ia tidak mungkin menunjuk abstraksi di dalam term. Ia menunjuk ke luar term: ke posisi $1 - 1 = 0$ di daftar awal, yaitu $f$.",
+        "formula": "F_{f}(\\lambda x.\\, fx) = \\lambda.\\, F_{x, f}(fx) = \\lambda.\\, 1\\,0",
+        "formulaCaption": "Variabel bebas disediakan di daftar awal; di dalam term ia mendapat indeks yang melampaui abstraksi-abstraksi di atasnya."
+      },
+      {
+        "id": "sec-free-example",
+        "badge": "Contoh · Lingkungan yang Sama, Lingkungan yang Lain",
+        "title": "f dan g di Daftar yang Sama",
+        "analogy": "Om Sahrun bertanya lewat telepon video, \"Kalau suratku menyebut Dermaga dan surat Tete menyebut Tanjung, apakah sama?\" Rifa memeriksa bilah Si Tonggak. Di bunuhan, Tanjung bertakik dua, Dermaga bertakik empat. \"Tidak sama, Om. Tempat yang dituju lain. Yang boleh beda cuma nama kamar.\"",
+        "explanation": "Kembali ke contoh naskah dari topik konversi-$\\alpha$. Karena variabel bebas bisa berbeda di antara term yang dibandingkan, kita pakai satu daftar yang memuat semuanya, misalnya $\\Gamma = f, g$.\n$F_{f,g}(\\lambda x.\\, fx) = \\lambda.\\, 1\\,0$, karena di daftar $x, f, g$ posisi $f$ adalah $1$.\n$F_{f,g}(\\lambda y.\\, fy) = \\lambda.\\, 1\\,0$ juga. Nama parameter tidak meninggalkan jejak.\n$F_{f,g}(\\lambda x.\\, gx) = \\lambda.\\, 2\\,0$, karena di daftar $x, f, g$ posisi $g$ adalah $2$.\nDua yang pertama identik, yang ketiga berbeda: persis seperti kesimpulan naskah bahwa $\\lambda x.\\, fx$ setara-$\\alpha$ dengan $\\lambda y.\\, fy$ tetapi tidak dengan $\\lambda x.\\, gx$.",
+        "formula": "F_{f,g}(\\lambda x.\\, fx) = F_{f,g}(\\lambda y.\\, fy) = \\lambda.\\, 1\\,0 \\qquad F_{f,g}(\\lambda x.\\, gx) = \\lambda.\\, 2\\,0",
+        "formulaCaption": "Nama terikat lenyap dalam terjemahan; nama bebas tetap dibedakan lewat posisinya di daftar."
+      },
+      {
+        "id": "sec-free-walk",
+        "badge": "Contoh · Daftar Awal yang Bergeser",
+        "title": "Dermaga di Takik Empat",
+        "analogy": "Rifa ingin melihat sendiri bagaimana tempat di luar sero \"terdorong\" ke belakang. Ia meminta Si Tonggak berdiri di darat dulu, lalu berjalan pelan ke bunuhan sambil menyebut isi bilahnya. \"Di darat: Tanjung nol, Rumpon satu, Dermaga dua.\" Masuk kamar Pari: \"Pari nol, Tanjung satu, Rumpon dua, Dermaga tiga.\" Masuk kamar Bulan: \"Bulan nol, Pari satu, Tanjung dua, Rumpon tiga, Dermaga empat.\" Rifa tertawa. \"Dermaganya tidak pindah, tapi nomornya naik terus.\"",
+        "explanation": "Mari menjalankan $F$ pada term dengan variabel bebas, langkah demi langkah. Ambil $\\lambda x.\\, \\lambda y.\\, xyz$, dengan $z$ bebas, dan daftar awal $z$.\nLangkah 1. $F_{z}(\\lambda x.\\, \\lambda y.\\, xyz) = \\lambda.\\, F_{x, z}(\\lambda y.\\, xyz)$.\nLangkah 2. $F_{x, z}(\\lambda y.\\, xyz) = \\lambda.\\, F_{y, x, z}(xyz)$.\nLangkah 3. Ingat $xyz$ berarti $(xy)z$. Di daftar $y, x, z$, posisi $x$ adalah $1$, posisi $y$ adalah $0$, dan posisi $z$ adalah $2$. Jadi $F_{y, x, z}(xyz) = 1\\,0\\,2$.\nHasilnya $\\lambda.\\, \\lambda.\\, 1\\,0\\,2$. Variabel bebas $z$ mula-mula di posisi $0$, lalu terdorong dua kali sampai posisi $2$, tepat sebanyak abstraksi yang dilewati. Di bawah dua abstraksi, bilangan $0$ dan $1$ menunjuk abstraksi-abstraksi itu, dan bilangan $2$ ke atas menunjuk daftar awal.",
+        "formula": "F_{z}(\\lambda x.\\, \\lambda y.\\, xyz) = \\lambda.\\, F_{x,z}(\\lambda y.\\, xyz) = \\lambda.\\, \\lambda.\\, F_{y,x,z}(xyz) = \\lambda.\\, \\lambda.\\, 1\\,0\\,2",
+        "formulaCaption": "Variabel bebas ikut bergeser setiap kali sebuah abstraksi dilewati."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Jebakan · Tangkapan",
+        "title": "Kamar yang Dinamai Tanjung",
+        "analogy": "Dua hari kemudian datang kabar dari Bangkurung. Om Sahrun ingin menghormati almarhum ayahnya, yang dijuluki Tanjung, dan menamai kamar tengahnya \"Tanjung\". Petunjuk di kamar tengah, \"bawa hasil bunuhan ke arah Tanjung\", kini terbaca lain oleh awaknya: hasil tangkapan hampir dibawa ke kamar tengah sendiri. Si Tonggak, yang menyalin surat baru itu, langsung berbunyi nyaring. \"Takik dua menjadi takik nol,\" katanya.",
+        "explanation": "Penggantian nama variabel terikat punya syarat: dari $\\lambda x.\\, N$ ke $\\lambda y.\\, N[y/x]$ hanya boleh bila $y \\notin \\mathrm{FV}(N)$. Kalau syarat ini dilanggar, variabel bebas bernama $y$ di $N$ tertangkap oleh $\\lambda y$ yang baru.\nAmbil $\\lambda x.\\, xy$, dengan $y$ bebas. Mengganti $x$ dengan $z$ sah, menghasilkan $\\lambda z.\\, zy$. Mengganti $x$ dengan $y$ tidak sah, menghasilkan $\\lambda y.\\, yy$.\nTerjemahan dengan daftar $y$ memperlihatkan perbedaannya dengan gamblang: $F_{y}(\\lambda x.\\, xy) = \\lambda.\\, 0\\,1$ dan $F_{y}(\\lambda z.\\, zy) = \\lambda.\\, 0\\,1$, tetapi $F_{y}(\\lambda y.\\, yy) = \\lambda.\\, 0\\,0$. Angka $1$ yang menunjuk ke luar term berubah menjadi $0$ yang menunjuk ke dalam. Contoh ini pengayaan.",
+        "formula": "F_{y}(\\lambda x.\\, xy) = F_{y}(\\lambda z.\\, zy) = \\lambda.\\, 0\\,1 \\qquad F_{y}(\\lambda y.\\, yy) = \\lambda.\\, 0\\,0",
+        "formulaCaption": "Penggantian nama yang sah tidak mengubah terjemahan; tangkapan mengubahnya."
+      },
+      {
+        "id": "sec-duplicate",
+        "badge": "Pengayaan · Nama Ganda",
+        "title": "Dua Kamar Bernama Bulan",
+        "analogy": "Keponakan Om Sahrun yang masih kecil mengusulkan nama \"Bulan\" untuk kamar luar dan \"Bulan\" juga untuk kamar tengah, \"biar adil\". Semua tertawa, tetapi Si Tonggak tetap bisa menyalin. Di bilahnya ada dua Bulan; setiap tanda \"Bulan\" ia baca sebagai Bulan yang paling dekat ke depan bilah, Bulan kamar tengah. \"Kalau mau menunjuk Bulan yang luar,\" katanya, \"tanda itu harus digantung di kamar luar.\"",
+        "explanation": "Term seperti $\\lambda x.\\, \\lambda x.\\, x$ sah. Kemunculan $x$ di situ diikat $\\lambda x$ yang dalam. Saat menerjemahkan, daftar menjadi $x, x$: nama $x$ muncul dua kali.\nNaskah mendefinisikan $\\Gamma(x)$ sebagai \"posisi variabel $x$ di $\\Gamma$\", tanpa membahas daftar yang memuat $x$ lebih dari sekali. Agar terjemahan menunjuk pengikat yang benar, posisi itu harus dibaca sebagai posisi kemunculan pertama $x$, dihitung dari kepala daftar. Dengan tafsiran ini, $F(\\lambda x.\\, \\lambda x.\\, x) = \\lambda.\\, \\lambda.\\, 0$.\nTafsiran ini cocok dengan cara $\\lambda x$ terdalam mengikat kemunculan bebas $x$ di cakupannya. Contoh lain: $F(\\lambda x.\\, (\\lambda x.\\, x)x) = \\lambda.\\, (\\lambda.\\, 0)\\, 0$. Bagian ini catatan kita, bukan isi naskah.",
+        "formula": "F(\\lambda x.\\, \\lambda x.\\, x) = \\lambda.\\, \\lambda.\\, 0 \\qquad F(\\lambda x.\\, (\\lambda x.\\, x)x) = \\lambda.\\, (\\lambda.\\, 0)\\, 0",
+        "formulaCaption": "Dengan nama ganda di daftar, yang dipakai adalah kemunculan terdekat dari kepala daftar."
+      },
+      {
+        "id": "sec-recover",
+        "badge": "Definisi · Memulihkan Nama",
+        "title": "Nama-Nama untuk Awak Bangkurung",
+        "analogy": "Awak sero Om Sahrun tidak mau menghafal bilangan. \"Kami panggil kamar dengan nama,\" kata salah satu dari mereka lewat telepon. Rifa tersenyum. Ia mengambil lembar bilangan Si Tonggak dan mulai memberi nama lagi. Lingkaran pertama: ia menulis \"Teripang\" dan mengikatnya di takik depan. Lingkaran kedua: \"Kima\". Lalu setiap bilangan ia ganti dengan nama di takik itu.",
+        "explanation": "Naskah memberi juga terjemahan balik, dari term De Bruijn ke term lambda biasa:\n$G_\\Gamma(n) = \\Gamma[n]$,\n$G_\\Gamma(PQ) = G_\\Gamma(P)\\,G_\\Gamma(Q)$,\n$G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)$.\nDi sini $\\Gamma$ lagi-lagi daftar variabel bernomor mulai nol, dan $\\Gamma[n]$ menyatakan variabel di posisi $n$. Contoh naskah: bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma[1]$ adalah $y$.\nVariabel $x$ pada persamaan terakhir dipilih sembarang, asal tidak ada di $\\Gamma$. Jadi $G$ bukan satu-satunya cara memulihkan nama: pilihan nama yang berbeda memberi term yang berbeda tulisannya. Perhatikan bedanya notasi $\\Gamma(x)$, posisi sebuah variabel, dengan $\\Gamma[n]$, variabel di sebuah posisi.",
+        "formula": "\\begin{aligned} G_\\Gamma(n) &= \\Gamma[n] \\\\ G_\\Gamma(PQ) &= G_\\Gamma(P)\\,G_\\Gamma(Q) \\\\ G_\\Gamma(\\lambda.\\, N) &= \\lambda x.\\, G_{x,\\Gamma}(N) \\quad (x \\notin \\Gamma) \\end{aligned}",
+        "formulaCaption": "Terjemahan balik dari naskah. Nama baru boleh apa saja asal belum ada di daftar."
+      },
+      {
+        "id": "sec-recover-example",
+        "badge": "Contoh · Menjalankan G",
+        "title": "Dari Lingkaran ke Teripang dan Kima",
+        "analogy": "Om Sahrun membaca surat bernama yang baru. \"Teripang, Kima. Bagus.\" Lalu ia iseng bertanya, \"Kalau aku pakai nama lain, misalnya Lola dan Batu Karang, masih sah?\" Rifa memeriksa bilah. \"Sah, Om, asal bukan Tanjung, Rumpon, atau Dermaga. Nama-nama itu sudah dipakai di luar sero.\"",
+        "explanation": "Mari memulihkan $\\lambda.\\, \\lambda.\\, 1\\,0$ dengan daftar kosong.\nLangkah 1. Untuk $\\lambda$ pertama, pilih nama yang tidak ada di daftar kosong, misalnya $x$: $G_{\\langle\\rangle}(\\lambda.\\, \\lambda.\\, 1\\,0) = \\lambda x.\\, G_{x}(\\lambda.\\, 1\\,0)$.\nLangkah 2. Untuk $\\lambda$ kedua, pilih nama yang tidak ada di daftar $x$, misalnya $y$: $G_{x}(\\lambda.\\, 1\\,0) = \\lambda y.\\, G_{y, x}(1\\,0)$.\nLangkah 3. Di daftar $y, x$, posisi $1$ berisi $x$ dan posisi $0$ berisi $y$: $G_{y, x}(1\\,0) = xy$.\nHasilnya $\\lambda x.\\, \\lambda y.\\, xy$. Seandainya kita memilih $u$ dan $v$, hasilnya $\\lambda u.\\, \\lambda v.\\, uv$, term yang setara-$\\alpha$. Satu term De Bruijn berpadanan dengan satu keluarga term bernama yang setara-$\\alpha$.",
+        "formula": "G_{\\langle\\rangle}(\\lambda.\\, \\lambda.\\, 1\\,0) = \\lambda x.\\, G_{x}(\\lambda.\\, 1\\,0) = \\lambda x.\\, \\lambda y.\\, G_{y,x}(1\\,0) = \\lambda x.\\, \\lambda y.\\, xy",
+        "formulaCaption": "Memulihkan nama: setiap λ diberi nama baru yang didorong ke kepala daftar."
+      },
+      {
+        "id": "sec-fresh",
+        "badge": "Jebakan · Nama yang Sudah Terpakai",
+        "title": "Mengapa Bukan Tanjung",
+        "analogy": "Rifa membayangkan apa yang terjadi bila ia memulihkan kamar tengah dengan nama \"Tanjung\". Tanda bertakik dua, yang seharusnya berarti tanjung di luar sero, akan ia tulis \"Tanjung\", dan awak Bangkurung akan membacanya sebagai kamar tengah. \"Kesalahan yang sama dengan kemarin,\" katanya, \"cuma datang dari arah sebaliknya.\"",
+        "explanation": "Syarat \"$x$ tidak ada di $\\Gamma$\" pada $G$ adalah cermin dari syarat $y \\notin \\mathrm{FV}(N)$ pada penggantian nama. Keduanya mencegah tangkapan.\nAmbil daftar $a$ dan term De Bruijn $\\lambda.\\, 1$. Bilangan $1$, yang berada di bawah satu abstraksi, menunjuk posisi $0$ di daftar awal, yaitu $a$. Dengan nama baru $x$: $G_{a}(\\lambda.\\, 1) = \\lambda x.\\, G_{x, a}(1) = \\lambda x.\\, a$, fungsi yang selalu mengembalikan $a$.\nSeandainya kita melanggar syarat dan memilih nama $a$ untuk $\\lambda$, daftarnya menjadi $a, a$ dan hasilnya $\\lambda a.\\, a$, fungsi identitas. Artinya berubah total. Contoh ini pengayaan.",
+        "formula": "G_{a}(\\lambda.\\, 1) = \\lambda x.\\, a \\qquad\\text{bukan}\\qquad \\lambda a.\\, a",
+        "formulaCaption": "Nama baru yang sudah ada di daftar akan menangkap variabel yang seharusnya bebas."
+      },
+      {
+        "id": "sec-dangling",
+        "badge": "Pengayaan · Bilangan yang Menunjuk ke Luar Daftar",
+        "title": "Tanda yang Menunjuk Kamar yang Tak Ada",
+        "analogy": "Suatu sore Rifa menemukan sebuah tanda tua di tiang bunuhan bertakik lima. Si Tonggak memeriksa bilahnya: Bulan, Pari, Tanjung, Rumpon, Dermaga, hanya sampai takik empat. \"Takik lima tidak ada,\" katanya. \"Tanda ini menunjuk tempat yang tidak pernah diikat di bilahku.\" Tete Djalil mengingat-ingat. \"Dulu ada bagan di ujung karang itu. Sudah lama roboh.\" Tanda itu akhirnya dilepas.",
+        "explanation": "Definisi term De Bruijn membolehkan bilangan asli apa saja, tetapi $G_\\Gamma(n) = \\Gamma[n]$ hanya terdefinisi bila posisi $n$ ada di daftar. Misalnya $G_{\\langle\\rangle}(\\lambda.\\, 3)$ tidak terdefinisi: di bawah satu abstraksi daftarnya hanya berisi satu nama, jadi posisi $3$ tidak ada.\nAturannya sederhana. Sebuah bilangan $n$ yang berada di bawah $k$ abstraksi menunjuk salah satu abstraksi itu bila $n < k$, dan menunjuk posisi $n - k$ di daftar awal bila $n \\geq k$. Term De Bruijn yang setiap bilangannya memenuhi $n < k$ adalah padanan term tertutup: ia bisa dipulihkan dengan daftar kosong.\nNaskah tidak membahas hal ini; bagian ini pengayaan yang langsung mengikuti definisi $G$.",
+        "formula": "G_{\\langle\\rangle}(\\lambda.\\, \\lambda.\\, 1\\,0) = \\lambda x.\\, \\lambda y.\\, xy \\qquad G_{\\langle\\rangle}(\\lambda.\\, 3) \\text{ tidak terdefinisi}",
+        "formulaCaption": "Di bawah k abstraksi, bilangan n < k menunjuk abstraksi; bilangan n ≥ k menunjuk daftar awal, bila posisinya ada."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Dari Naskah",
+        "title": "Dua Surat, Satu Lembar Bilangan",
+        "analogy": "Sore itu, menjelang magrib, di beranda yang menghadap laut, Rifa meletakkan dua sero bambu kecil buatan Tete Djalil berdampingan. Kamar-kamar sero yang satu diikat pita soga dan nila, nama keluarga Banggai. Kamar-kamar sero yang lain diikat pita hijau dan kuning, nama keluarga Bangkurung. Si Tonggak menyalin keduanya. Dua bilah bertakik keluar dari celah di dadanya, dan Rifa menumpuknya di bawah cahaya senja. Tidak ada satu takik pun yang berbeda.",
+        "explanation": "Naskah menutup dengan sebuah hasil yang diberikan tanpa bukti:\nProposisi. Bila $M \\rightarrow_\\alpha M'$, dan $\\Gamma$ adalah daftar sembarang yang memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$.\nDi sini $\\equiv$ berarti identik secara sintaksis, huruf demi huruf. Proposisi ini mengatakan bahwa satu langkah penggantian nama terikat tidak mengubah terjemahan sedikit pun.\nSyarat \"$\\Gamma$ memuat $\\mathrm{FV}(M)$\" memastikan $F_\\Gamma(M)$ terdefinisi. Karena $M \\rightarrow_\\alpha M'$ tidak mengubah variabel bebas, $\\Gamma$ juga memuat $\\mathrm{FV}(M')$, jadi $F_\\Gamma(M')$ pun terdefinisi.",
+        "formula": "M \\rightarrow_\\alpha M',\\;\\; \\mathrm{FV}(M) \\subseteq \\Gamma \\;\\;\\Longrightarrow\\;\\; F_\\Gamma(M) \\equiv F_\\Gamma(M')",
+        "formulaCaption": "Proposisi naskah. Lambang ⊆ di sini berarti setiap variabel bebas M ada di daftar Γ.",
+        "image": "/images/indeks-debruijn/section-nama.webp",
+        "imageCaption": "Senja di beranda rumah panggung yang menghadap laut: dua model sero bambu kecil berdampingan, kamar-kamar yang satu diikat pita soga dan nila, yang lain pita hijau dan kuning, sementara seorang gadis menumpuk dua bilah bambu bertakik yang sama persis dan robot bambu berdiri di sampingnya."
+      },
+      {
+        "id": "sec-chain",
+        "badge": "Makna · Dari Satu Langkah ke Rantai",
+        "title": "Berapa Kali pun Nama Diganti",
+        "analogy": "\"Kalau Om Sahrun besok ganti nama lagi, lalu lusa ganti lagi?\" tanya Rifa. Tante Nirwana mengangkat dua lembar bilangan itu. \"Setiap penggantian yang sah tidak mengubah lembarnya. Dua kali, sepuluh kali, sama saja. Lembar bilangan seperti sidik jari sero.\"",
+        "explanation": "Proposisi naskah berbicara tentang satu langkah. Setara-$\\alpha$ adalah rantai langkah: $M = M_0 \\rightarrow_\\alpha M_1 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha M_k = N$, atau $M$ sendiri bila rantainya kosong.\nMenurut topik konversi-$\\alpha$, setiap langkah mempertahankan himpunan variabel bebas, jadi $\\mathrm{FV}(M_0) = \\mathrm{FV}(M_1) = \\dots = \\mathrm{FV}(M_k)$. Maka daftar $\\Gamma$ yang memuat $\\mathrm{FV}(M)$ memuat variabel bebas setiap term di rantai, dan proposisi bisa dipakai pada setiap langkah: $F_\\Gamma(M_0) \\equiv F_\\Gamma(M_1) \\equiv \\dots \\equiv F_\\Gamma(M_k)$.\nKesimpulannya: bila $M =_\\alpha N$ dan $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(N)$. Kontraposisinya sangat berguna: bila $F_\\Gamma(M) \\not\\equiv F_\\Gamma(N)$, maka $M$ dan $N$ tidak setara-$\\alpha$. Langkah perluasan ini sederhana, tetapi tidak ditulis di naskah.",
+        "formula": "M =_\\alpha N,\\;\\; \\mathrm{FV}(M) \\subseteq \\Gamma \\;\\;\\Longrightarrow\\;\\; F_\\Gamma(M) \\equiv F_\\Gamma(N)",
+        "formulaCaption": "Perluasan proposisi ke rantai penggantian, lewat kekekalan variabel bebas."
+      },
+      {
+        "id": "sec-naskah-problem",
+        "badge": "Contoh · Soal dari Naskah",
+        "title": "Memeriksa Setara-α dengan Bilangan",
+        "analogy": "Tante Nirwana membuka buku latihannya dan menemukan soal lama dari topik konversi-$\\alpha$. \"Dulu Tante mencari rantai penggantian nama untuk soal ini,\" katanya. \"Sekarang biar Si Tonggak yang menghitung.\" Robot itu mengetuk bilahnya tiga kali, lalu mengeluarkan tiga lembar kecil.",
+        "explanation": "Naskah konversi-$\\alpha$ bertanya: apakah $\\lambda x.\\, \\lambda y.\\, x$ setara-$\\alpha$ dengan $\\lambda y.\\, \\lambda x.\\, y$? Dan dengan $\\lambda c.\\, \\lambda b.\\, a$?\nVariabel bebas ketiga term itu hanya $a$, jadi kita pakai $\\Gamma = a$.\n$F_{a}(\\lambda x.\\, \\lambda y.\\, x) = \\lambda.\\, \\lambda.\\, 1$ dan $F_{a}(\\lambda y.\\, \\lambda x.\\, y) = \\lambda.\\, \\lambda.\\, 1$.\n$F_{a}(\\lambda c.\\, \\lambda b.\\, a) = \\lambda.\\, \\lambda.\\, 2$, karena di daftar $b, c, a$ posisi $a$ adalah $2$.\nPasangan kedua terjemahannya berbeda, jadi menurut kontraposisi tadi $\\lambda x.\\, \\lambda y.\\, x$ tidak setara-$\\alpha$ dengan $\\lambda c.\\, \\lambda b.\\, a$. Untuk pasangan pertama, terjemahan yang sama belum membuktikan kesetaraan, karena naskah hanya memberi satu arah; tetapi rantainya mudah: $\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda z.\\, \\lambda y.\\, z \\rightarrow_\\alpha \\lambda z.\\, \\lambda x.\\, z \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$.",
+        "formula": "F_{a}(\\lambda x.\\, \\lambda y.\\, x) = F_{a}(\\lambda y.\\, \\lambda x.\\, y) = \\lambda.\\, \\lambda.\\, 1 \\qquad F_{a}(\\lambda c.\\, \\lambda b.\\, a) = \\lambda.\\, \\lambda.\\, 2",
+        "formulaCaption": "Terjemahan yang berbeda membuktikan bahwa dua term tidak setara-α."
+      },
+      {
+        "id": "sec-converse",
+        "badge": "Pengayaan · Arah Sebaliknya",
+        "title": "Perjalanan Pulang-Pergi",
+        "analogy": "Rifa mencoba permainan kecil. Ia mengambil Surat Sero bernama, menyuruh Si Tonggak menyalinnya menjadi bilangan, lalu memulihkan nama dengan nama-nama pilihannya sendiri: \"Kepiting\" dan \"Lumba\". Hasilnya surat dengan nama lain, tetapi sero yang sama. Lalu ia membalik urutannya: dari bilangan ke nama, lalu ke bilangan lagi. Lembar terakhir persis lembar pertama.",
+        "explanation": "Naskah hanya menyatakan satu arah: penggantian nama tidak mengubah terjemahan. Bagian ini pengayaan tentang hasil-hasil yang dikenal luas, dan kita tidak membuktikannya di sini.\nArah sebaliknya juga benar: bila $F_\\Gamma(M) \\equiv F_\\Gamma(N)$, maka $M =_\\alpha N$. Dengan kedua arah, setara-$\\alpha$ tepat sama dengan \"terjemahan De Bruijn-nya identik\".\nPerjalanan pulang-pergi juga berperilaku baik. Bila $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $G_\\Gamma(F_\\Gamma(M)) =_\\alpha M$: nama mungkin berubah, term tetap sama sampai setara-$\\alpha$. Dan bila $\\Gamma$ tidak memuat nama ganda serta setiap bilangan di $N$ menunjuk posisi yang ada, maka $F_\\Gamma(G_\\Gamma(N)) \\equiv N$.\nKetiga pernyataan ini bisa dibuktikan dengan induksi pada pembentukan term, dengan memakai definisi $F$ dan $G$.",
+        "formula": "F_\\Gamma(M) \\equiv F_\\Gamma(N) \\iff M =_\\alpha N \\qquad G_\\Gamma(F_\\Gamma(M)) =_\\alpha M",
+        "formulaCaption": "Hasil-hasil pengayaan; naskah hanya menyatakan arah dari kiri ke kanan untuk satu langkah."
+      },
+      {
+        "id": "sec-price",
+        "badge": "Pengayaan · Harga dan Sejarah",
+        "title": "Mengapa Buku Tetap Memakai Nama",
+        "analogy": "Awak sero di Bangkurung memasang Surat Sero bernama di dinding gubuk jaga, sedangkan lembar bilangan disimpan Si Tonggak di dadanya. \"Manusia lebih cepat membaca nama,\" kata Tete Djalil, \"robot lebih jarang salah dengan bilangan. Dua-duanya perlu.\"",
+        "explanation": "Term De Bruijn punya harga. Pertama, ia sukar dibaca manusia: $\\lambda.\\, (\\lambda.\\, 1\\,(0\\,0))\\,(\\lambda.\\, 1\\,(0\\,0))$ jauh lebih gelap daripada $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$.\nKedua, bilangan bergantung pada kedalaman. Bila sebuah term dipindahkan ke bawah abstraksi lain, misalnya saat substitusi, bilangan yang menunjuk ke luar term itu harus dinaikkan supaya tetap menunjuk hal yang sama. Aturan penyesuaian ini tidak dibahas naskah.\nKarena itu, buku-buku, termasuk naskah ini, tetap menulis term dengan nama, sedangkan banyak program pembukti teorema dan penerjemah bahasa pemrograman memakai bilangan di dalamnya.\nSejarah singkat: gagasan ini diperkenalkan matematikawan Belanda Nicolaas Govert de Bruijn (1918–2012) dalam makalah tahun 1972, untuk Automath, salah satu sistem komputer pertama untuk memeriksa bukti matematika. Semua isi bagian ini pengayaan.",
+        "formula": "\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx) \\;\\;\\leadsto\\;\\; \\lambda.\\, (\\lambda.\\, 1\\,(0\\,0))\\,(\\lambda.\\, 1\\,(0\\,0))",
+        "formulaCaption": "Term dari soal-soal bab ini, dalam dua sintaks. Yang kanan lebih sukar dibaca manusia, tetapi tak bisa salah nama."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Sero untuk Dicoba",
+        "analogy": "Sebelum tidur, Tante Nirwana meninggalkan lima soal di meja beranda, ditindih sebuah kerang. \"Kerjakan tanpa Si Tonggak,\" tulisnya di ujung kertas. Rifa melirik robot itu. Si Tonggak memalingkan kepalanya ke arah laut, pura-pura tidak melihat.",
+        "explanation": "1. Terjemahkan term tertutup $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz)$ ke term De Bruijn.\n2. Terjemahkan $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$, term yang muncul di soal-soal topik term lambda dan variabel bebas.\n3. Term $\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y$ dari soal topik variabel bebas punya variabel bebas $y$ dan $z$. Hitung $F_{y, z}$ term itu.\n4. Pulihkan $G_{\\langle\\rangle}(\\lambda.\\, \\lambda.\\, 0\\,1)$ dan $G_{x, y}(\\lambda.\\, \\lambda.\\, 0\\,1\\,2)$. Nama apa saja yang tidak boleh kamu pilih pada soal kedua?\n5. Apakah $\\lambda a.\\, \\lambda b.\\, ac$ setara-$\\alpha$ dengan $\\lambda b.\\, \\lambda a.\\, bc$? Bandingkan terjemahannya, lalu tuliskan rantai penggantian namanya.\nKunci jawaban ada di Materi Lengkap.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz) \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, \\lambda.\\, ?",
+        "formulaCaption": "Soal pertama, untuk pemanasan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dibawa Pulang",
+        "title": "Sidik Jari Sebuah Term",
+        "analogy": "Keesokan paginya, perahu motor ke Bangkurung berangkat membawa dua lembar: Surat Sero bernama untuk dinding gubuk jaga, dan lembar bilangan untuk disalin ke robot penjaga yang sedang dibuat anak Om Sahrun. Tete Djalil melambai dari dermaga. \"Kalau mereka mau ganti nama lagi,\" katanya, \"biar saja. Seronya tidak akan berubah.\"",
+        "explanation": "Indeks De Bruijn mengganti setiap kemunculan variabel dengan banyaknya abstraksi di antara kemunculan itu dan abstraksi pengikatnya. Term De Bruijn hanya tiga macam: bilangan $n$, aplikasi $PQ$, dan abstraksi tanpa nama $\\lambda.\\, N$.\nTerjemahan $F_\\Gamma$ mengerjakan penggantian itu dengan daftar: setiap abstraksi mendorong variabelnya ke kepala daftar, dan setiap variabel dibaca dari posisinya. Variabel bebas harus sudah ada di daftar sejak awal.\nTerjemahan balik $G_\\Gamma$ memulihkan nama, dengan syarat setiap nama baru belum ada di daftar.\nProposisi naskah: penggantian nama terikat tidak mengubah terjemahan. Akibatnya, term yang setara-$\\alpha$ punya terjemahan yang identik, dan term yang terjemahannya berbeda pasti tidak setara-$\\alpha$.",
+        "formula": "\\lambda x.\\, x \\;\\leadsto\\; \\lambda.\\, 0 \\qquad \\lambda y.\\, y \\;\\leadsto\\; \\lambda.\\, 0",
+        "formulaCaption": "Dua nama, satu terjemahan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Jalan Lain Menuju Hal yang Sama",
+        "analogy": "Malam terakhir liburan, Rifa bertanya kepada Tante Nirwana, \"Kalau bilangan sebagus itu, kenapa kita masih belajar nama?\" Tante Nirwana menunjuk dua sero bambu kecil di meja. \"Karena ada cara lain untuk berkata 'dua sero ini satu': kita sepakat saja bahwa yang kita bicarakan adalah rancangannya, bukan papan namanya.\"",
+        "explanation": "Indeks De Bruijn adalah satu jalan untuk berhenti membedakan term yang setara-$\\alpha$: ganti sintaksnya, sehingga perbedaan nama terikat tak bisa lagi ditulis.\nTopik berikutnya menempuh jalan lain yang dipakai naskah sepanjang sisa bagian ini. Term tetap ditulis dengan nama, tetapi yang dibicarakan adalah kelas kesetaraannya terhadap setara-$\\alpha$. Dengan cara itu, substitusi yang kadang tak terdefinisi menjadi selalu terdefinisi, karena kita bebas memilih wakil kelas yang nama terikatnya tidak bertabrakan.\nSetelah itu, bab ini melangkah ke reduksi-$\\beta$, tempat term benar-benar mulai \"menghitung\".",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac \\;=_\\alpha\\; \\lambda b.\\, \\lambda a.\\, bc \\;=_\\alpha\\; \\cdots",
+        "formulaCaption": "Topik berikutnya: term sebagai kelas setara-α."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Surat Sero untuk Pulau Seberang",
+    "subtitle": "Sebuah cerpen tentang seorang kakek pembuat sero, cucunya yang duduk di kelas tujuh, seorang guru matematika yang pulang berlibur, dan sebuah robot penjaga sero dari bambu, di pesisir Pulau Banggai, tempat rancangan sero yang dikirim ke pulau seberang nyaris salah dibaca karena satu nama kamar, lalu diselamatkan oleh bilah bambu bertakik yang tidak mengenal nama",
+    "setting": "Pesisir Pulau Banggai, Kabupaten Banggai Laut, Sulawesi Tengah, pada libur sekolah akhir tahun: rumah-rumah panggung kayu menghadap rataan karang yang dangkal dan berwarna pirus saat surut, sero milik keluarga, yaitu pagar bambu yang dipancang di air dengan pagar penaju dari arah pantai dan kamar-kamar yang makin ke dalam makin kecil sampai bunuhan, perahu ketinting bercadik, ubi banggai rebus untuk sarapan, ikan capungan banggai yang bersembunyi di antara duri bulu babi, dermaga kecil tempat perahu motor ke Pulau Bangkurung berangkat, dan, dalam mimpi seorang anak, Laut Bintang di Pulau Abstraksi tempat sero cahaya berdiri tanpa satu pun nama kamar",
+    "backgroundImage": "/images/indeks-debruijn/cerpen-latar.webp",
+    "paragraphs": [
+      "Di pesisir Pulau Banggai, surut pagi datang seperti tirai yang ditarik pelan. Air mundur dari rataan karang, dan satu per satu pancang bambu muncul ke permukaan: pagar panjang yang memanjang dari arah pantai, lalu melengkung menjadi kamar-kamar yang makin ke dalam makin kecil. Itu sero milik Tete Djalil, dibangun empat puluh tahun lalu dan diperbaiki setiap musim barat. Di antara pancang-pancangnya berdiri satu pancang yang bisa menoleh. Namanya Si Tonggak, robot penjaga sero setinggi tiang pagar, bertubuh batang bambu petung yang disambung pasak kayu, berlengan rotan berlilit kawat kuningan, dengan topi anyaman pandan yang di atasnya terpasang sekeping panel surya kecil. Di dadanya tergantung sebilah bambu panjang penuh takik, dan di sanalah ia menyimpan segala yang perlu diingatnya.",
+      "Sero Tete Djalil punya penaju, pagar lurus yang menggiring ikan; dua sayap yang membuka seperti lengan; lalu tiga kamar bersarang. Kamar luar ia namai Pari, karena pada hari pertama sero itu berdiri, seekor ikan pari terperangkap di sana. Kamar tengah ia namai Bulan, karena dipasang pada malam purnama. Kamar terdalam, tempat ikan diambil dengan serok saat air paling surut, disebut bunuhan saja. Tak pernah ada yang memberinya nama, karena tak ada petunjuk yang perlu menunjuknya. Semua petunjuk itu ditulis Tete Djalil, atau lebih tepatnya didiktekan kepada cucunya, di selembar kertas yang ia sebut Surat Sero: kapan pintu kamar Pari dibuka, kapan ikan kecil dikembalikan ke kamar Bulan, ke mana hasil bunuhan dibawa bila pasang datang lebih cepat.",
+      "Cucu itu bernama Rifa, dua belas tahun, baru naik ke kelas tujuh. Ia berkerudung jingga yang warnanya sudah pudar dimakan garam, berkaus lengan panjang biru tua, dan selalu membawa serok kecil bergagang rotan. Liburan akhir tahun itu Tante Nirwana, adik ibunya, pulang dari kota Banggai, tempatnya mengajar matematika di sebuah SMP. Tante Nirwana berkacamata bingkai cokelat dan berkerudung krem, dan ke mana pun ia membawa papan tulis kecil dan sebatang kapur. Dulu ia kuliah di Palu, dan kata Rifa, ia satu-satunya orang di kampung yang bisa membuat soal cerita dari apa saja, termasuk dari seekor kepiting yang salah jalan.",
+      "Kabar datang pada hari kedua liburan. Om Sahrun, sepupu Tete Djalil yang tinggal di Pulau Bangkurung, ingin membangun sero yang sama persis di rataan karang depan kampungnya. \"Kirimkan saja Surat Seromu,\" katanya lewat telepon video yang gambarnya patah-patah. \"Tapi di keluarga kami, kamar-kamar itu akan kami panggil Teripang dan Kima.\" Tete Djalil tertawa. \"Namai apa saja. Pagar tetap pagar.\" Maka Rifa duduk di beranda dengan Surat Sero lama dan selembar kertas baru, menyalin kalimat demi kalimat, mengganti setiap Pari dengan Teripang dan setiap Bulan dengan Kima. Di bagian yang menyebut tanjung, rumpon, dan dermaga, ia tidak mengubah apa pun. Tempat-tempat itu ada di luar sero, dan Pulau Bangkurung juga punya tanjung, rumpon, dan dermaganya sendiri.",
+      "Surat itu berangkat dengan perahu motor sore. Dua hari kemudian, telepon berdering lagi. Om Sahrun terdengar ragu. Ia ingin menghormati almarhum ayahnya, yang semasa hidup dijuluki Tanjung karena rumahnya di ujung tanjung, dan memutuskan menamai kamar tengahnya Tanjung, bukan Kima. Anaknya sudah mengganti nama itu di surat. Lalu pagi tadi, ketika pasang datang lebih cepat, awaknya membaca petunjuk yang tertulis di bagian bunuhan: bila pasang tinggi, bawa hasil bunuhan ke arah Tanjung. Mereka nyaris memindahkan seluruh hasil tangkapan ke kamar tengah sendiri, padahal maksud Tete Djalil adalah tanjung di luar sero, tempat perahu pengumpul ikan biasa menunggu.",
+      "Tante Nirwana meminta surat Om Sahrun difoto dan dikirim. Ia membacanya lama, lalu menyerahkan ponselnya kepada Si Tonggak. Robot itu memindai foto itu dengan matanya yang berupa dua keping kaca di balik bingkai kuningan, lalu bilah di dadanya bergetar. Bunyinya nyaring, seperti bambu dipukul di ujung. \"Takik dua menjadi takik nol,\" katanya. Rifa memandang tantenya. Tante Nirwana mengangguk pelan. \"Nama Tanjung sudah dipakai di luar sero. Begitu kamar tengah diberi nama yang sama, petunjuk yang tadinya menunjuk ke luar jadi tertangkap oleh kamar itu. Di kuliah dulu, Tante belajar bahwa orang-orang yang menulis fungsi dengan lambang lambda juga tersandung hal seperti ini.\"",
+      "Sore itu Tante Nirwana meminta Si Tonggak memperlihatkan bagaimana ia sebenarnya membaca Surat Sero. Ternyata robot itu tidak pernah belajar nama kamar. Setiap kali ia melangkah masuk ke sebuah kamar, ia mengikat sehelai tali di takik paling depan bilahnya, dan semua tali yang sudah ada bergeser satu takik ke belakang. Setiap tanda di sero, setiap petunjuk di surat, ia baca sebagai nomor takik. Nol berarti kamar bernama terdekat yang memeluk tempat tanda itu. Satu berarti lewati satu kamar bernama lagi ke luar. \"Jadi di bunuhan,\" kata Rifa pelan, \"kamar Bulan itu nol dan kamar Pari itu satu, karena ada satu kamar bernama di antaranya.\" Si Tonggak mengetuk bilahnya dua kali, tanda setuju.",
+      "\"Lalu tanjung, rumpon, dan dermaga?\" tanya Rifa. Si Tonggak memperlihatkan tiga tali yang sudah terikat di bilahnya bahkan sebelum ia melangkah ke air: tanjung di takik nol, rumpon di takik satu, dermaga di takik dua. Ketika ia masuk ke kamar Pari lalu kamar Bulan, ketiganya bergeser dua takik ke belakang. Di bunuhan, tanjung ada di takik dua, rumpon di takik tiga, dermaga di takik empat. Tante Nirwana menulis di papan kecilnya: daftar luar, lalu kamar-kamar yang didorong ke depan satu per satu. \"Di matematika,\" katanya, \"daftar seperti ini disebut gamma. Dan bilangan yang dibaca Si Tonggak itu punya nama: indeks De Bruijn, dari seorang matematikawan Belanda.\"",
+      "Malam itu mereka menyalin Surat Sero ke dalam bahasa Si Tonggak. Setiap kamar menjadi lingkaran tanpa nama. Setiap petunjuk yang menyebut kamar atau tempat menjadi nomor takik. Surat Tete Djalil, dengan Pari dan Bulan, disalin lebih dulu. Lalu surat Om Sahrun yang pertama, dengan Teripang dan Kima. Rifa menumpuk kedua lembar itu di bawah lampu minyak dan menahan napas. Tidak ada satu bilangan pun yang berbeda. \"Tentu saja,\" kata Tante Nirwana. \"Mengganti nama kamar dengan nama yang belum dipakai tidak mengubah jarak ke kamar mana pun. Dua surat itu sebenarnya satu.\"",
+      "Lalu mereka menyalin surat Om Sahrun yang terbaru, yang kamar tengahnya bernama Tanjung. Di bagian bunuhan, petunjuk ke tanjung yang tadinya bertakik dua kini bertakik nol. Kesalahannya terpampang seperti karang yang muncul saat surut. \"Di surat bernama, kesalahan itu bersembunyi,\" kata Tante Nirwana, \"karena tulisannya tetap sama: Tanjung. Di lembar bilangan, ia tidak bisa bersembunyi. Nol dan dua itu berbeda, tak peduli siapa yang membacanya.\" Rifa menatap lama dua bilangan itu. Untuk pertama kalinya ia mengerti mengapa Tete Djalil selalu bilang robot itu tak pernah salah kamar: Si Tonggak tidak pernah peduli nama.",
+      "Satu hal membuat Rifa penasaran. Di kamar Pari ada sebuah tanda yang menunjuk kamar Pari itu sendiri, dan Si Tonggak membacanya nol. Di kamar Bulan ada tanda lain yang juga menunjuk kamar Pari, dan Si Tonggak membacanya satu. \"Kamarnya sama, kok bilangannya beda?\" Tante Nirwana tersenyum. \"Karena bilangan itu bukan nama kamar. Ia jarak dari tempat tanda itu tergantung. Kamu juga begitu: di rumah kamu dipanggil 'Kak' oleh adikmu, di sekolah dipanggil 'Rifa', di dermaga dipanggil 'cucunya Tete Djalil'. Orangnya satu, panggilannya tergantung dari mana orang memanggil.\"",
+      "Esoknya giliran masalah sebaliknya. Awak sero di Bangkurung tidak mau menghafal bilangan. \"Kami panggil kamar dengan nama,\" kata salah satu dari mereka. Maka Rifa mengambil lembar bilangan dan memberi nama lagi. Untuk lingkaran pertama ia memilih Teripang, lalu mengikatnya di takik depan bilah. Untuk lingkaran kedua ia memilih Kima. Setiap bilangan ia ganti dengan nama yang terikat di takik itu. Tante Nirwana hanya mengingatkan satu hal: \"Nama baru harus belum ada di bilah. Jangan Tanjung, jangan Rumpon, jangan Dermaga.\" Om Sahrun, yang menonton lewat telepon, akhirnya tertawa. \"Kalau begitu kamar tengahku Kima saja. Nama ayahku biar untuk perahu baru.\"",
+      "Malam terakhir sebelum surat berangkat, Rifa tertidur di beranda dengan kepala di atas lembar bilangan. Ia bermimpi berjalan di atas laut yang airnya hitam dan penuh bintang. Di tengah laut itu berdiri sero yang pagarnya bukan bambu, melainkan garis-garis cahaya emas, kamar di dalam kamar di dalam kamar, tak berujung ke dalam. Tak ada satu pun nama di pagarnya. Yang ada hanya bilangan-bilangan kecil yang berkedip di ujung setiap tanda, dan setiap kali ia melangkah masuk ke kamar baru, semua bilangan di sekitarnya bertambah satu, serempak, seperti napas. Di kejauhan sebuah pulau bercahaya, dan dari pulau itu mengalir sungai yang semua kelokannya tampak menuju satu muara. Ia tahu, tanpa diberi tahu, bahwa pulau itu bernama Pulau Abstraksi, dan bahwa di sana nama tidak pernah dibutuhkan.",
+      "Pagi-pagi perahu motor ke Bangkurung berangkat membawa dua lembar. Yang satu Surat Sero bernama, dengan Teripang dan Kima, untuk dipasang di dinding gubuk jaga. Yang lain lembar bilangan, untuk disalin ke bilah robot penjaga yang sedang dirakit anak Om Sahrun dari bambu dan kaleng bekas. Tete Djalil melambai dari dermaga sambil mengunyah ubi banggai rebus. \"Kalau mereka mau ganti nama lagi, biar saja,\" katanya. \"Asal jangan pakai nama yang sudah dipakai di luar sero.\" Di rataan karang, Si Tonggak menoleh ke arah perahu yang menjauh, lalu kembali menatap pagar-pagarnya, menghitung dalam diam.",
+      "Dua minggu kemudian, foto pertama dari Bangkurung tiba: sero baru yang berdiri di air pirus, tiga kamar bersarang, dan di bunuhannya, ikan-ikan baronang berkilau di dalam serok. Di bawah foto itu Om Sahrun menulis satu kalimat: \"Tak ada yang tersesat ke kamar Kima.\" Rifa menunjukkan foto itu kepada Si Tonggak. Robot itu memandangnya lama, lalu mengetuk bilahnya sekali. Rifa tahu artinya. Di mata Si Tonggak, sero di Bangkurung dan sero di Banggai bukan dua sero yang mirip. Mereka satu sero, yang kebetulan dipanggil dengan nama-nama yang berbeda."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 1,
+        "image": "/images/indeks-debruijn/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di dalam sero: Rifa berdiri di bunuhan dengan air sebatas lutut dan serok bergagang rotan di tangan, Tete Djalil memeriksa tali pengikat di pagar kamar tengah, dan Si Tonggak menoleh dari antara pancang-pancang bambu.",
+        "quote": "Namai apa saja. Pagar tetap pagar."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/indeks-debruijn/cerpen-intermezzo-2.webp",
+        "caption": "Malam di beranda rumah panggung: Tante Nirwana menunjuk papan tulis kecil di bawah lampu minyak, Rifa memegang dua lembar kertas yang ditumpuk, dan bilah bambu bertakik di dada Si Tonggak berpendar lembut.",
+        "quote": "Di lembar bilangan, ia tidak bisa bersembunyi."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kamar sero yang memeluk kamar lain di dalamnya",
+        "texConcept": "Abstraksi",
+        "formula": "\\lambda x.\\, N",
+        "explanation": "Kamar luar memeluk kamar tengah seperti $\\lambda x$ memeluk badannya $N$. Kamar-kamar yang bersarang adalah abstraksi yang bersarang."
+      },
+      {
+        "storyElement": "Nama kamar: Pari dan Bulan",
+        "texConcept": "Parameter (variabel yang diikat abstraksi)",
+        "formula": "\\lambda x.\\, \\lambda y.\\, \\cdots",
+        "explanation": "Nama kamar adalah parameter: ia dipakai supaya petunjuk di dalam bisa merujuk kamar itu, seperti $x$ di $\\lambda x.\\, M$."
+      },
+      {
+        "storyElement": "Tanda tali di tiang yang menunjuk sebuah kamar",
+        "texConcept": "Kemunculan variabel terikat",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx",
+        "explanation": "Setiap tanda adalah satu kemunculan variabel, yang merujuk abstraksi pengikatnya."
+      },
+      {
+        "storyElement": "Bunuhan yang tak bernama",
+        "texConcept": "Badan term, yang bukan abstraksi",
+        "explanation": "Yang dihitung hanya abstraksi. Bunuhan adalah tempat tanda-tanda tergantung, seperti badan $yx$; ia tidak mengikat apa pun, jadi tidak diberi nama dan tidak dihitung."
+      },
+      {
+        "storyElement": "Bacaan Si Tonggak: nol untuk kamar bernama terdekat, satu untuk kamar sesudahnya",
+        "texConcept": "Indeks De Bruijn",
+        "formula": "\\lambda.\\, \\lambda.\\, 0\\,1",
+        "explanation": "Indeks adalah banyaknya abstraksi di antara kemunculan dan pengikatnya. Di bunuhan, kamar Bulan bernilai $0$ dan kamar Pari bernilai $1$."
+      },
+      {
+        "storyElement": "Bilah bambu bertakik; nama kamar diikat di takik depan saat masuk",
+        "texConcept": "Daftar $\\Gamma$ dan $x, \\Gamma$",
+        "formula": "w, \\Gamma = w, x, y, z",
+        "explanation": "Mendorong variabel ke kepala daftar menggeser semua posisi lama satu langkah, persis seperti tali-tali yang bergeser satu takik."
+      },
+      {
+        "storyElement": "Cara Si Tonggak menyalin Surat Sero ke lembar bilangan",
+        "texConcept": "Terjemahan $F_\\Gamma$",
+        "formula": "F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)",
+        "explanation": "Masuk kamar: tulis lingkaran tanpa nama dan dorong nama kamar ke bilah. Bertemu tanda: tulis nomor takiknya."
+      },
+      {
+        "storyElement": "Tanjung, rumpon, dan dermaga yang diikat di bilah sebelum masuk air",
+        "texConcept": "Daftar awal yang memuat $\\mathrm{FV}(M)$",
+        "formula": "F_{f}(\\lambda x.\\, fx) = \\lambda.\\, 1\\,0",
+        "explanation": "Tempat di luar sero adalah variabel bebas. Mereka harus ada di daftar sejak awal, karena tak ada abstraksi yang akan mendorongnya."
+      },
+      {
+        "storyElement": "Di bunuhan, tanjung bertakik dua",
+        "texConcept": "Indeks yang menunjuk ke luar term",
+        "explanation": "Di bawah dua abstraksi, indeks $0$ dan $1$ menunjuk abstraksi-abstraksi itu; indeks $2$ ke atas menunjuk daftar awal."
+      },
+      {
+        "storyElement": "Mengganti Pari dan Bulan dengan Teripang dan Kima",
+        "texConcept": "Konversi-α yang sah",
+        "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]",
+        "explanation": "Nama baru belum dipakai di dalam sero, jadi syarat $y \\notin \\mathrm{FV}(N)$ terpenuhi."
+      },
+      {
+        "storyElement": "Dua lembar bilangan yang tidak berbeda satu bilangan pun",
+        "texConcept": "Proposisi naskah",
+        "formula": "M \\rightarrow_\\alpha M' \\;\\Rightarrow\\; F_\\Gamma(M) \\equiv F_\\Gamma(M')",
+        "explanation": "Penggantian nama terikat yang sah tidak mengubah terjemahan De Bruijn sedikit pun."
+      },
+      {
+        "storyElement": "Kamar tengah yang dinamai Tanjung",
+        "texConcept": "Tangkapan variabel bebas",
+        "formula": "\\lambda x.\\, xy \\;\\text{ dan }\\; \\lambda y.\\, yy",
+        "explanation": "Nama baru sudah dipakai secara bebas di dalam cakupan, jadi syarat $y \\notin \\mathrm{FV}(N)$ dilanggar dan variabel bebas tertangkap."
+      },
+      {
+        "storyElement": "Takik dua menjadi takik nol",
+        "texConcept": "Terjemahan yang berubah karena tangkapan",
+        "formula": "F_{y}(\\lambda x.\\, xy) = \\lambda.\\, 0\\,1 \\qquad F_{y}(\\lambda y.\\, yy) = \\lambda.\\, 0\\,0",
+        "explanation": "Tangkapan mengubah terjemahan, jadi kesalahan yang tersembunyi di balik nama menjadi kelihatan."
+      },
+      {
+        "storyElement": "Kamar Pari dibaca nol di kamarnya sendiri, satu dari kamar Bulan",
+        "texConcept": "Indeks bergantung pada tempat kemunculan",
+        "formula": "\\lambda x.\\, x\\,(\\lambda y.\\, xy) \\leadsto \\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)",
+        "explanation": "Satu abstraksi yang sama dirujuk dengan bilangan berbeda dari kedalaman yang berbeda."
+      },
+      {
+        "storyElement": "Rifa memberi nama lagi untuk awak Bangkurung",
+        "texConcept": "Terjemahan balik $G_\\Gamma$",
+        "formula": "G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)",
+        "explanation": "Setiap lingkaran diberi nama baru yang didorong ke kepala daftar, dan setiap bilangan diganti nama di posisinya."
+      },
+      {
+        "storyElement": "Jangan Tanjung, jangan Rumpon, jangan Dermaga",
+        "texConcept": "Syarat $x \\notin \\Gamma$ pada $G$",
+        "explanation": "Nama baru yang sudah ada di daftar akan menangkap variabel yang seharusnya bebas."
+      },
+      {
+        "storyElement": "Sero di Bangkurung dan sero di Banggai: satu sero, nama berbeda",
+        "texConcept": "Setara-α dan terjemahan yang identik",
+        "formula": "M =_\\alpha N \\;\\Rightarrow\\; F_\\Gamma(M) \\equiv F_\\Gamma(N)",
+        "explanation": "Term yang setara-$\\alpha$ punya terjemahan De Bruijn yang sama. Dengan arah sebaliknya, yang merupakan pengayaan, keduanya setara."
+      },
+      {
+        "storyElement": "Laut Bintang dan sero cahaya tanpa nama di Pulau Abstraksi",
+        "texConcept": "Sintaks yang tidak membedakan term setara-α",
+        "explanation": "Di dunia yang hanya mengenal jarak, nama terikat tidak pernah dibutuhkan. Sungai yang menuju satu muara mengisyaratkan reduksi dan sifat Church–Rosser di topik-topik berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Capu dan Pagar-Pagar Bambu",
+    "subtitle": "Dongeng ceria tentang seekor ikan capungan kecil dari pesisir Banggai yang tersesat di dalam sero, seekor kepiting tua yang tidak hafal nama siapa pun, dan cara pulang dengan menghitung pagar",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Capu Ingin Berpetualang",
+        "text": "Di laut dangkal Pulau Banggai, tinggal seekor ikan kecil bernama Capu. Badannya perak dengan garis-garis hitam dan bintik-bintik putih, siripnya panjang seperti bendera. Capu tinggal bersama Mama di antara duri-duri bulu babi yang panjang. \"Duri ini rumah kita,\" kata Mama. \"Di sini kita aman.\" Tapi pagi itu Capu melihat pagar-pagar bambu berdiri di air. \"Mama, aku mau lihat ke sana!\" Dan Capu berenang pergi.",
+        "image": "/images/indeks-debruijn/fabel-1.webp",
+        "parentTip": "Ikan capungan banggai hanya hidup di sekitar Kepulauan Banggai, Sulawesi Tengah, dan suka bersembunyi di antara duri bulu babi. Tanyakan kepada anak: di mana tempat paling aman di rumah kita?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kamar di Dalam Kamar",
+        "text": "Pagar bambu itu ternyata sero, rumah jebakan ikan buatan nelayan. Capu masuk lewat celah, lalu masuk lagi, lalu masuk lagi. Sekarang di sekelilingnya ada pagar, di luar pagar itu ada pagar lagi, dan di luarnya ada pagar lagi. \"Mama?\" panggil Capu. Banyak ikan lewat, tapi tak ada yang tahu siapa Mama Capu. \"Mamaku ikan capungan,\" kata Capu. \"Di sini banyak ikan capungan,\" jawab seekor baronang.",
+        "image": "/images/indeks-debruijn/fabel-2.webp",
+        "parentTip": "Sero punya kamar-kamar yang bersarang: kamar besar memeluk kamar yang lebih kecil. Ajak anak menyusun tiga wadah dari yang besar sampai yang kecil, lalu masukkan satu ke dalam yang lain."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Om Kepiting Tidak Hafal Nama",
+        "text": "Di pojok kamar, seekor kepiting tua sedang membersihkan capitnya. \"Om Kepiting, Om tahu Mamaku?\" Om Kepiting menggeleng. \"Om sudah tua. Om tidak hafal nama siapa-siapa. Tapi Om hafal pagar.\" Ia mengetuk pagar terdekat dengan capitnya. Tok. \"Ini pagar kamarmu sendiri. Kita sebut nol.\" Tok, tok. \"Pagar kamar di luarnya, kita sebut satu.\"",
+        "image": "/images/indeks-debruijn/fabel-3.webp",
+        "parentTip": "Om Kepiting menghitung mulai dari nol, yaitu kamar tempat Capu berada. Dalam matematika, cara menunjuk dengan hitungan seperti ini bisa menggantikan nama. Coba tanyakan: berapa pintu dari kamarmu sampai ke dapur?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pesan dari Udang",
+        "text": "Tak lama, seekor udang kecil meloncat datang. \"Capu! Mamamu titip pesan. Mama ada di kamar satu dari tempatmu!\" Capu berpikir. Kamar nol adalah kamarnya sendiri. Kamar satu berarti lewati satu pagar ke luar. Capu berenang ke celah pagar, satu... dan di balik pagar itu, di antara rumput laut, Mama sedang menunggu dengan mata berbinar.",
+        "image": "/images/indeks-debruijn/fabel-4.webp",
+        "parentTip": "Pesan udang tidak menyebut nama kamar, hanya hitungan dari tempat Capu. Kalau Capu berdiri di kamar lain, hitungannya akan berbeda. Ajak anak bermain: sembunyikan mainan, lalu beri petunjuk dengan hitungan langkah dari tempatnya berdiri."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pulang Bersama Mama",
+        "text": "Sore harinya, Tete Djalil dan cucunya datang memeriksa sero. Mereka melihat ikan-ikan kecil dan pelan-pelan membuka pintu pagar. \"Pulanglah, ikan kecil. Kalian belum waktunya ditangkap.\" Capu dan Mama berenang keluar, kembali ke rumah duri bulu babi. Malam itu Capu bercerita, \"Ma, di sero tak ada yang tahu namaku. Tapi aku tetap bisa menemukan Mama, karena aku menghitung pagar!\"",
+        "image": "/images/indeks-debruijn/fabel-5.webp",
+        "parentTip": "Nelayan yang bijak melepaskan ikan yang masih kecil agar laut tetap penuh ikan. Tanyakan kepada anak: bagaimana Capu bisa menemukan Mama walaupun tak ada yang tahu namanya?"
+      }
+    ],
+    "moral": "Kita bisa menemukan sesuatu tanpa tahu namanya, asal tahu berapa langkah jaraknya dari tempat kita berdiri. Tetapi ingat, hitungannya berubah kalau kita pindah tempat."
+  },
+  "poem": {
+    "title": "Pagar yang Dihitung",
+    "subtitle": "Sepuluh bait empat baris tentang kamar-kamar sero yang bersarang, nama yang boleh diganti, bilah bambu bertakik, tanjung di luar pagar, dan bilangan yang tidak pernah salah kamar, dari sebuah rataan karang di Pulau Banggai",
+    "image": "/images/indeks-debruijn/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Surut pagi di rataan Banggai,",
+          "pancang bambu bangun dari air;",
+          "kamar memeluk kamar sampai ke bunuhan,",
+          "ikan masuk, tak tahu jalan keluar."
+        ]
+      },
+      {
+        "lines": [
+          "Tete menamai kamar luar Pari,",
+          "kamar tengah Bulan, waktu purnama;",
+          "di pulau seberang jadi Teripang dan Kima,",
+          "pagar yang sama, panggilan berbeda."
+        ]
+      },
+      {
+        "lines": [
+          "Si Tonggak tak pernah belajar nama,",
+          "di dadanya bilah bambu bertakik;",
+          "nol: kamar bernama yang terdekat,",
+          "satu: lewati satu kamar lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Masuk kamar, ikat nama di depan,",
+          "semua yang lama mundur satu takik;",
+          "bertemu tanda, baca nomornya,",
+          "begitulah surat disalin tanpa huruf."
+        ]
+      },
+      {
+        "lines": [
+          "Tanjung, rumpon, dan dermaga",
+          "diikat di bilah sebelum ke air;",
+          "mereka tak punya kamar di sero,",
+          "tapi tetap punya takik untuk dipanggil."
+        ]
+      },
+      {
+        "lines": [
+          "Satu kamar bisa dipanggil nol,",
+          "bisa dipanggil satu, dari tempat lain;",
+          "bukan namanya yang berubah-ubah,",
+          "tapi jauh dekatnya dari yang memanggil."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu datang kabar dari Bangkurung:",
+          "kamar tengah dinamai Tanjung;",
+          "petunjuk ke luar jadi tertangkap,",
+          "takik dua menjadi takik nol."
+        ]
+      },
+      {
+        "lines": [
+          "Di surat bernama, salah bersembunyi",
+          "di balik tulisan yang tampak sama;",
+          "di lembar bilangan ia terbuka",
+          "seperti karang saat air surut."
+        ]
+      },
+      {
+        "lines": [
+          "Pulihkan nama, pilihlah yang baru,",
+          "jangan pinjam nama di luar pagar;",
+          "Teripang, Kima, atau apa saja,",
+          "seronya tetap satu, tak bertambah."
+        ]
+      },
+      {
+        "lines": [
+          "Malam di Laut Bintang, pagar cahaya,",
+          "kamar di dalam kamar tanpa papan nama;",
+          "di kejauhan sungai menuju satu muara,",
+          "dan di sana, nama tak lagi diminta."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, memakai citra dari sero di pesisir Pulau Banggai: pancang bambu yang muncul saat surut, kamar-kamar yang bersarang sampai bunuhan, bilah bambu bertakik di dada robot penjaga, serta tanjung, rumpon, dan dermaga di luar pagar. Bait pertama memperkenalkan abstraksi yang bersarang. Bait kedua menyatakan konversi-α: nama kamar boleh diganti tanpa mengubah sero. Bait ketiga adalah indeks De Bruijn: banyaknya abstraksi di antara kemunculan dan pengikatnya. Bait keempat menggambarkan terjemahan F dengan daftar yang didorong di kepala. Bait kelima tentang variabel bebas yang harus ada di daftar sejak awal. Bait keenam tentang indeks yang bergantung pada tempat kemunculan. Bait ketujuh dan kedelapan menceritakan tangkapan variabel bebas dan bagaimana terjemahan membuatnya kelihatan. Bait kesembilan adalah terjemahan balik G dengan syarat nama baru. Bait terakhir membayangkan sintaks tanpa nama di Pulau Abstraksi dan mengisyaratkan reduksi dan sifat Church–Rosser lewat sungai yang menuju satu muara."
+  },
+  "verse": {
+    "surahTitle": "Kamar yang Tak Bernama",
+    "subtitle": "Sembilan ayat alegoris tentang nama yang hanya panggilan, jarak yang tak bisa dipalsukan, tempat di luar pagar, dan nama baru yang tidak meminjam",
+    "invocation": "Dengan ketelitian seorang nelayan yang membaca surut dari warna air, dan kerendahan hati seorang anak yang mengaku tak mengerti mengapa satu kamar bisa dipanggil dengan dua bilangan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kamar-kamar yang saling memeluk di air dangkal. Nama yang kau berikan kepadanya hanyalah panggilan; pagar tetap berdiri di tempatnya.",
+        "gloss": "Term yang setara-$\\alpha$, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$, bermakna sama walaupun tulisannya berbeda."
+      },
+      {
+        "number": 2,
+        "text": "Maka ada cara menulis yang tidak mengenal panggilan. Ia hanya bertanya: berapa kamar yang harus dilewati sampai tiba?",
+        "gloss": "Indeks De Bruijn mengganti setiap kemunculan variabel dengan banyaknya abstraksi di antara kemunculan itu dan pengikatnya."
+      },
+      {
+        "number": 3,
+        "text": "Yang terdekat disebut nol, dan yang sesudahnya satu. Tak ada yang lebih rendah hati daripada hitungan yang dimulai dari dirinya sendiri.",
+        "gloss": "Di $\\lambda x.\\, \\lambda y.\\, yx$, $y$ menjadi $0$ dan $x$ menjadi $1$; seluruh term ditulis $\\lambda.\\, \\lambda.\\, 0\\,1$."
+      },
+      {
+        "number": 4,
+        "text": "Setiap kali engkau masuk ke kamar baru, semua yang lama mundur selangkah. Bukan karena mereka bergerak, tetapi karena engkau melangkah lebih dalam.",
+        "gloss": "$F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$: mendorong $x$ ke kepala daftar menggeser semua posisi lama satu langkah."
+      },
+      {
+        "number": 5,
+        "text": "Dan satu kamar dipanggil dengan bilangan yang berbeda oleh yang berdiri di tempat berbeda. Janganlah heran; jarak selalu milik dua tempat.",
+        "gloss": "Di $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$, kedua $x$ diikat $\\lambda x$ yang sama, tetapi terjemahannya $\\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)$."
+      },
+      {
+        "number": 6,
+        "text": "Tempat-tempat di luar pagar tidak dipanggil oleh kamar mana pun. Ikatlah nama mereka sebelum engkau turun ke air, supaya mereka tak terlupa.",
+        "gloss": "Variabel bebas harus sudah ada di daftar awal: proposisi naskah mensyaratkan $\\Gamma$ memuat $\\mathrm{FV}(M)$."
+      },
+      {
+        "number": 7,
+        "text": "Celakalah panggilan yang meminjam nama tempat di luar. Ia menarik ke dalam apa yang seharusnya tetap di luar, dan tulisannya tak menunjukkan kesalahannya.",
+        "gloss": "Mengganti $x$ dengan $y$ di $\\lambda x.\\, xy$ menangkap $y$ yang bebas; terjemahannya berubah dari $\\lambda.\\, 0\\,1$ menjadi $\\lambda.\\, 0\\,0$."
+      },
+      {
+        "number": 8,
+        "text": "Bila engkau hendak memulihkan nama, pilihlah yang belum pernah dipakai. Nama yang baru tidak merampas tempat siapa pun.",
+        "gloss": "$G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)$ dengan $x$ yang tidak ada di $\\Gamma$."
+      },
+      {
+        "number": 9,
+        "text": "Dan ketahuilah, dua rumah yang dipanggil dengan nama berbeda, bila jaraknya sama di setiap pintu, adalah satu rumah.",
+        "gloss": "Bila $M \\rightarrow_\\alpha M'$ dan $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$."
+      }
+    ],
+    "closingReflection": "Kita terbiasa mengenali sesuatu lewat namanya, dan sering lupa bahwa nama adalah kesepakatan yang bisa berubah. Kamar yang sama bisa disebut Pari di satu pulau dan Teripang di pulau lain; seseorang dipanggil Kak di rumah dan dipanggil dengan nama lengkap di sekolah. Yang tidak berubah adalah hubungan: siapa memeluk siapa, berapa langkah dari sini ke sana. Belajar melihat hubungan di balik nama membuat kita lebih jarang salah paham, dan lebih cepat menyadari ketika satu nama diam-diam dipakai untuk dua hal."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Kita Menulis Fungsi Tanpa Memberi Nama pada Parameternya?",
+    "setting": "Di panggung bambu di tepi sero, pada sore yang berangin ketika air mulai pasang, sebuah model sero bambu kecil tergeletak di antara dua orang, sebilah bambu bertakik bersandar di tiang, dan perahu-perahu ketinting kembali dari rumpon",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ setara-$\\alpha$. Apakah keduanya term yang identik, huruf demi huruf?",
+        "choices": [
+          {
+            "label": "Tidak identik. Tulisannya berbeda, walaupun keduanya bermakna sama: fungsi identitas.",
+            "nextId": "t2",
+            "insight": "Tepat. Setara-$\\alpha$ bukan identitas sintaksis. Karena itulah naskah mencari sintaks yang sama sekali tidak membedakan term-term seperti ini."
+          },
+          {
+            "label": "Identik, karena setara-$\\alpha$ berarti sama.",
+            "nextId": "t2",
+            "insight": "Setara-$\\alpha$ berarti bermakna sama. Sebagai untaian lambang, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ berbeda: satu memakai $x$, yang lain $y$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dalam sintaks De Bruijn, parameter tidak bernama. Lalu dengan apa sebuah kemunculan variabel merujuk parameternya?",
+        "choices": [
+          {
+            "label": "Dengan bilangan: banyaknya abstraksi di antara kemunculan itu dan abstraksi yang mengikatnya.",
+            "nextId": "t3",
+            "insight": "Benar, itulah indeks De Bruijn. Nama diganti jarak, diukur dalam tingkat abstraksi."
+          },
+          {
+            "label": "Dengan bilangan urut: parameter pertama yang ditulis diberi $0$, yang kedua $1$, dan seterusnya.",
+            "nextId": "t3",
+            "insight": "Bukan urutan penulisan dari luar, melainkan jarak dari dalam. Di $\\lambda x.\\, \\lambda y.\\, yx$, parameter yang ditulis pertama, $x$, justru bernilai $1$ di badan term."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, menjadi apakah $\\lambda x.\\, \\lambda y.\\, yx$?",
+        "choices": [
+          {
+            "label": "$\\lambda.\\, \\lambda.\\, 0\\,1$, karena tak ada abstraksi di antara $y$ dan $\\lambda y$, dan ada satu, $\\lambda y$, di antara $x$ dan $\\lambda x$.",
+            "nextId": "t4",
+            "insight": "Tepat, itulah contoh naskah. Bilangan mengikuti urutan kemunculan di badan: $y$ dulu, lalu $x$."
+          },
+          {
+            "label": "$\\lambda.\\, \\lambda.\\, 1\\,0$.",
+            "nextId": "t4",
+            "insight": "Itu terjemahan $\\lambda x.\\, \\lambda y.\\, xy$. Di $yx$, yang muncul pertama adalah $y$, yang terikat $\\lambda$ terdekat, jadi hasilnya $\\lambda.\\, \\lambda.\\, 0\\,1$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Di $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$, kedua kemunculan $x$ diikat $\\lambda x$ yang sama. Apakah keduanya mendapat bilangan yang sama?",
+        "choices": [
+          {
+            "label": "Tidak. Yang pertama menjadi $0$, yang kedua menjadi $1$, karena yang kedua berada di dalam $\\lambda y$. Hasilnya $\\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)$.",
+            "nextId": "t5",
+            "insight": "Benar. Indeks bukan nama tetap milik sebuah abstraksi; ia bergantung pada tempat kemunculan."
+          },
+          {
+            "label": "Ya, keduanya $0$, karena pengikatnya sama.",
+            "nextId": "t5",
+            "insight": "Pengikatnya memang sama, tetapi jaraknya berbeda. Dari kemunculan kedua, kita harus melewati $\\lambda y$ dulu untuk sampai ke $\\lambda x$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah memakai daftar $\\Gamma$ yang bernomor dari nol. Bila $\\Gamma$ adalah $x, y, z$, apakah $w, \\Gamma$, dan berapa posisi $x$ di sana?",
+        "choices": [
+          {
+            "label": "$w, \\Gamma$ adalah $w, x, y, z$, dan posisi $x$ menjadi $1$.",
+            "nextId": "t6",
+            "insight": "Tepat. Mendorong $w$ ke kepala menggeser semua posisi lama satu langkah. Inilah yang membuat hitungan abstraksi berjalan otomatis."
+          },
+          {
+            "label": "$w, \\Gamma$ adalah $x, y, z, w$, dan posisi $x$ tetap $0$.",
+            "nextId": "t6",
+            "insight": "Dalam notasi naskah, $x, \\Gamma$ berarti $x$ didorong ke kepala, bukan ditambahkan di ujung. Jadi $w, \\Gamma$ adalah $w, x, y, z$, dan $x$ berpindah ke posisi $1$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Terjemahannya: $F_\\Gamma(x) = \\Gamma(x)$, $F_\\Gamma(PQ) = F_\\Gamma(P)\\,F_\\Gamma(Q)$, $F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$. Mengapa aturan abstraksi memakai $x, \\Gamma$ dan bukan $\\Gamma$ saja?",
+        "choices": [
+          {
+            "label": "Supaya di dalam badan $N$, variabel $x$ berada di posisi $0$ dan semua variabel yang lebih luar bergeser satu: tepat seperti hitungan abstraksi di antaranya.",
+            "nextId": "t7",
+            "insight": "Benar. Daftar mencatat abstraksi-abstraksi yang membungkus tempat kita berada, yang terdekat di kepala."
+          },
+          {
+            "label": "Supaya nama $x$ tidak hilang dari term De Bruijn.",
+            "nextId": "t7",
+            "insight": "Nama $x$ justru hilang dari hasilnya: $\\lambda.\\, N'$ tanpa nama. Daftar hanya dipakai selama menerjemahkan, untuk menghitung posisi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang $\\lambda x.\\, fx$, dengan $f$ bebas. Bisakah kita menghitung $F$-nya dengan daftar kosong?",
+        "choices": [
+          {
+            "label": "Tidak. $f$ tak akan pernah didorong oleh abstraksi mana pun, jadi ia harus ada di daftar sejak awal. Dengan daftar $f$, hasilnya $\\lambda.\\, 1\\,0$.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah sebabnya proposisi naskah mensyaratkan $\\Gamma$ memuat $\\mathrm{FV}(M)$."
+          },
+          {
+            "label": "Bisa, hasilnya $\\lambda.\\, 0$, karena $f$ diabaikan.",
+            "nextId": "t8",
+            "insight": "Variabel bebas tidak boleh diabaikan; ia bagian dari term. Aturan $F_\\Gamma(f) = \\Gamma(f)$ hanya bermakna bila $f$ ada di $\\Gamma$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengganti $x$ dengan $y$ di $\\lambda x.\\, xy$ menghasilkan $\\lambda y.\\, yy$. Apa kata terjemahan De Bruijn, dengan daftar $y$?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, xy$ menjadi $\\lambda.\\, 0\\,1$, sedangkan $\\lambda y.\\, yy$ menjadi $\\lambda.\\, 0\\,0$. Terjemahannya berbeda, jadi ini bukan penggantian nama yang sah.",
+            "nextId": "t9",
+            "insight": "Benar. Syarat $y \\notin \\mathrm{FV}(N)$ dilanggar: $y$ yang bebas tertangkap. Terjemahan De Bruijn membuat tangkapan itu kelihatan."
+          },
+          {
+            "label": "Keduanya menjadi $\\lambda.\\, 0\\,1$, karena hanya nama yang berubah.",
+            "nextId": "t9",
+            "insight": "Bukan hanya nama yang berubah. Di $\\lambda y.\\, yy$, kemunculan $y$ yang kedua kini diikat $\\lambda y$, jadi bilangannya menjadi $0$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Untuk memulihkan nama, $G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)$ dengan $x$ yang tidak ada di $\\Gamma$. Apa yang terjadi bila syarat itu dilanggar pada $G_{a}(\\lambda.\\, 1)$?",
+        "choices": [
+          {
+            "label": "Dengan nama $a$ untuk $\\lambda$, hasilnya $\\lambda a.\\, a$, padahal seharusnya $\\lambda x.\\, a$: variabel bebas $a$ tertangkap.",
+            "nextId": "t10",
+            "insight": "Tepat. Syarat nama baru pada $G$ adalah cermin dari syarat $y \\notin \\mathrm{FV}(N)$ pada penggantian nama."
+          },
+          {
+            "label": "Tidak apa-apa; nama apa pun memberi term yang setara-$\\alpha$.",
+            "nextId": "t10",
+            "insight": "Nama apa pun boleh asal tidak ada di $\\Gamma$. $\\lambda a.\\, a$ adalah fungsi identitas, sedangkan $\\lambda x.\\, a$ fungsi yang selalu mengembalikan $a$. Keduanya tidak setara-$\\alpha$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Proposisi naskah: bila $M \\rightarrow_\\alpha M'$ dan $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$. Apakah proposisi itu membuktikan bahwa dua term dengan terjemahan yang sama pasti setara-$\\alpha$?",
+        "choices": [
+          {
+            "label": "Tidak. Proposisi itu hanya satu arah. Arah sebaliknya memang benar, tetapi tidak dinyatakan naskah. Yang langsung kita dapat adalah kontraposisinya: terjemahan berbeda berarti tidak setara-$\\alpha$.",
+            "nextId": "t11",
+            "insight": "Tepat. Membedakan apa yang dinyatakan naskah dari apa yang benar tetapi belum dibuktikan adalah kebiasaan baik."
+          },
+          {
+            "label": "Ya, proposisi itu menyatakan kesetaraan dua arah.",
+            "nextId": "t11",
+            "insight": "Bacalah lagi bentuknya: \"bila ... maka ...\". Arah sebaliknya juga benar, tetapi itu hasil lain yang tidak ada di naskah."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dengan $\\Gamma = a$, terjemahan $\\lambda x.\\, \\lambda y.\\, x$ adalah $\\lambda.\\, \\lambda.\\, 1$, dan terjemahan $\\lambda c.\\, \\lambda b.\\, a$ adalah $\\lambda.\\, \\lambda.\\, 2$. Apa kesimpulanmu?",
+        "choices": [
+          {
+            "label": "Keduanya tidak setara-$\\alpha$, karena terjemahannya berbeda.",
+            "nextId": "t12",
+            "insight": "Benar. Setara-$\\alpha$ adalah rantai langkah yang masing-masing tidak mengubah terjemahan, jadi term yang setara-$\\alpha$ pasti terjemahannya sama."
+          },
+          {
+            "label": "Keduanya setara-$\\alpha$, karena sama-sama punya dua abstraksi.",
+            "nextId": "t12",
+            "insight": "Jumlah abstraksi sama, tetapi yang dirujuk berbeda: $\\lambda x.\\, \\lambda y.\\, x$ merujuk parameternya sendiri, $\\lambda c.\\, \\lambda b.\\, a$ merujuk variabel bebas $a$. Terjemahannya berbeda, jadi keduanya tidak setara-$\\alpha$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita bawa pulang sore ini? Bahwa nama parameter bisa dibuang sama sekali: setiap kemunculan cukup menyebut berapa abstraksi yang harus dilewati untuk sampai ke pengikatnya. Bahwa term De Bruijn hanya tiga macam: bilangan, aplikasi, dan abstraksi tanpa nama. Bahwa terjemahan $F_\\Gamma$ bekerja dengan mendorong setiap parameter ke kepala daftar, dan variabel bebas harus disediakan di daftar sejak awal. Bahwa terjemahan balik $G_\\Gamma$ memilih nama-nama baru yang belum ada di daftar. Dan bahwa penggantian nama terikat yang sah tidak mengubah terjemahan, sehingga tangkapan, yang tersembunyi di balik nama, menjadi kelihatan dalam bilangan. Topik berikutnya menempuh jalan lain menuju tujuan yang sama: tetap memakai nama, tetapi membicarakan kelas term yang setara-$\\alpha$."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rifa · Sero dan Bilangan",
+    "authorHandle": "@rifa_serobanggai",
+    "authorBio": "Kelas 7 di Banggai. Liburan bantu Tete di sero. Sekarang lagi belajar matematika dari robot bambu dan tanteku yang guru.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Liburan ini sero Tete hampir bikin hasil tangkapan Om di Bangkurung salah tempat. Gara-gara SATU nama kamar. Terus tanteku bilang ini ada di matematika namanya indeks De Bruijn. Utas:",
+        "likes": "812",
+        "reposts": "167"
+      },
+      {
+        "index": 2,
+        "text": "1/ Di matematika ada fungsi yang ditulis pakai lambda, misalnya $\\lambda x.\\, \\lambda y.\\, yx$. Huruf $x$ dan $y$ itu kayak nama kamar sero: cuma panggilan. Diganti $\\lambda a.\\, \\lambda b.\\, ba$ juga artinya sama.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;=_\\alpha\\; \\lambda a.\\, \\lambda b.\\, ba",
+        "likes": "455",
+        "reposts": "82"
+      },
+      {
+        "index": 3,
+        "text": "2/ Robot penjaga sero kami, Si Tonggak, nggak pernah hafal nama kamar. Dia cuma hitung: nol = kamar bernama terdekat, satu = lewati satu kamar lagi. Jadi $\\lambda x.\\, \\lambda y.\\, yx$ ditulis $\\lambda.\\, \\lambda.\\, 0\\,1$. Nggak ada huruf sama sekali.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\leadsto\\; \\lambda.\\, \\lambda.\\, 0\\,1",
+        "likes": "603",
+        "reposts": "121",
+        "reply": {
+          "handle": "@bu_nirwana_mtk",
+          "displayName": "Nirwana",
+          "time": "2 jam lalu",
+          "text": "Tepatnya: banyaknya abstraksi DI ANTARA kemunculan dan pengikatnya. Makanya yang terdekat nol, bukan satu."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Caranya pakai daftar. Tiap masuk lambda, nama variabelnya ditaruh paling depan, yang lain mundur satu. Terus tiap ketemu variabel, tulis posisinya di daftar. Di bilah bambu Si Tonggak, itu takik.",
+        "formula": "F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)",
+        "likes": "388",
+        "reposts": "64"
+      },
+      {
+        "index": 5,
+        "text": "4/ Yang bikin aku kaget: satu kamar bisa dipanggil beda angka. Di $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$, dua $x$ itu kamar yang sama, tapi jadi $0$ dan $1$. Soalnya angkanya itu JARAK, bukan nama.",
+        "formula": "\\lambda x.\\, x\\,(\\lambda y.\\, xy) \\;\\leadsto\\; \\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)",
+        "likes": "521",
+        "reposts": "97"
+      },
+      {
+        "index": 6,
+        "text": "5/ Nah, kejadiannya: Om Sahrun namain kamar tengahnya \"Tanjung\". Padahal di surat ada petunjuk \"bawa ke Tanjung\" yang maksudnya tanjung di LUAR sero. Kayak $\\lambda x.\\, xy$ diganti jadi $\\lambda y.\\, yy$: $y$ yang bebas ketangkep.",
+        "formula": "F_{y}(\\lambda x.\\, xy) = \\lambda.\\, 0\\,1 \\qquad F_{y}(\\lambda y.\\, yy) = \\lambda.\\, 0\\,0",
+        "likes": "694",
+        "reposts": "152",
+        "reply": {
+          "handle": "@sahrun_bangkurung",
+          "displayName": "Sahrun",
+          "time": "2 jam lalu",
+          "text": "Awak saya sudah angkat serok mau pindahkan ikan ke kamar sendiri. Untung anak saya telepon dulu."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Balikin angka jadi nama juga bisa: tiap lambda dikasih nama BARU yang belum ada di daftar. Jangan pinjam Tanjung, Rumpon, Dermaga. Kalau pinjam, ketangkep lagi, dari arah sebaliknya.",
+        "formula": "G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N) \\quad (x \\notin \\Gamma)",
+        "likes": "347",
+        "reposts": "58"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan dari naskah: ganti nama terikat yang sah nggak ngubah terjemahan angkanya. Surat Tete (Pari, Bulan) dan surat Om (Teripang, Kima) disalin Si Tonggak jadi lembar yang PERSIS sama. Surat yang ada \"Tanjung\"-nya beda sendiri. Ketahuan deh.",
+        "formula": "M \\rightarrow_\\alpha M' \\;\\Rightarrow\\; F_\\Gamma(M) \\equiv F_\\Gamma(M')",
+        "likes": "772",
+        "reposts": "184",
+        "reply": {
+          "handle": "@bu_nirwana_mtk",
+          "displayName": "Nirwana",
+          "time": "1 jam lalu",
+          "text": "Dan ingat: naskahnya cuma satu arah. Arah sebaliknya juga benar, tapi itu PR kuliahmu nanti.",
+          "nestedReply": {
+            "handle": "@rifa_serobanggai",
+            "displayName": "Rifa",
+            "time": "1 jam lalu",
+            "text": "Tante, aku baru kelas 7"
+          }
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sero di pesisir Pulau Banggai.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Nama kamar hanyalah panggilan; pagarnya yang menentukan.",
+        "resonance": "Term yang hanya berbeda nama variabel terikat setara-$\\alpha$; $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ bermakna sama."
+      },
+      {
+        "number": "02",
+        "text": "Yang tak bisa dipalsukan oleh nama adalah jarak.",
+        "resonance": "Indeks De Bruijn: banyaknya abstraksi di antara kemunculan dan pengikatnya. $\\lambda x.\\, \\lambda y.\\, yx$ menjadi $\\lambda.\\, \\lambda.\\, 0\\,1$."
+      },
+      {
+        "number": "03",
+        "text": "Hitungan yang benar dimulai dari nol, dari tempatmu sendiri.",
+        "resonance": "Kemunculan yang tidak dipisahkan abstraksi lain dari pengikatnya berindeks $0$."
+      },
+      {
+        "number": "04",
+        "text": "Setiap langkah ke dalam membuat semua yang di luar mundur satu.",
+        "resonance": "$F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$: mendorong $x$ ke kepala daftar menggeser semua posisi lama."
+      },
+      {
+        "number": "05",
+        "text": "Satu kamar punya banyak panggilan, tergantung siapa yang memanggil dari mana.",
+        "resonance": "$\\lambda x.\\, x\\,(\\lambda y.\\, xy)$ menjadi $\\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)$: pengikat yang sama, indeks yang berbeda."
+      },
+      {
+        "number": "06",
+        "text": "Ikat dulu nama-nama di luar pagar sebelum turun ke air.",
+        "resonance": "Variabel bebas harus ada di daftar awal: $\\Gamma$ memuat $\\mathrm{FV}(M)$."
+      },
+      {
+        "number": "07",
+        "text": "Nama pinjaman menangkap yang seharusnya bebas.",
+        "resonance": "Tangkapan mengubah terjemahan: $\\lambda x.\\, xy$ menjadi $\\lambda.\\, 0\\,1$, tetapi $\\lambda y.\\, yy$ menjadi $\\lambda.\\, 0\\,0$."
+      },
+      {
+        "number": "08",
+        "text": "Dua rumah dengan jarak yang sama di setiap pintu adalah satu rumah.",
+        "resonance": "Bila $M \\rightarrow_\\alpha M'$ dan $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Takik, Tali, Takik",
+    "subtitle": "Catatan batin sebuah robot penjaga sero dari bambu di pesisir Pulau Banggai, dari surut pagi yang memunculkan pancang sampai foto dari pulau seberang dan mimpi tentang laut yang penuh bintang",
+    "paragraphs": [
+      "Surut, pancang muncul satu per satu, air mundur dari kakiku yang sama dengan kaki pancang lain, aku berdiri di antara mereka dan tak ada ikan yang tahu bahwa satu pancang di sini bisa menoleh, di dadaku bilah bambu panjang, takik, takik, takik, dan sebelum aku turun ke air tadi aku sudah mengikat tiga tali di takik terdepan, tanjung, rumpon, dermaga, tempat-tempat yang tidak punya kamar di sero ini tetapi tetap harus bisa dipanggil, dan anak berkerudung jingga itu sudah di bunuhan dengan serok rotan, airnya sebatas lutut, dan lelaki tua itu memanggil kamar-kamar dengan nama, Pari, Bulan, nama yang tak pernah kuhafal, karena aku tak perlu, aku masuk kamar luar dan mengikat sehelai tali di takik terdepan, semua tali lama mundur satu takik, aku masuk kamar tengah dan mengikat sehelai lagi, mundur lagi, dan setiap tanda di tiang kubaca sebagai nomor takik, nol untuk kamar bernama yang paling dekat, satu untuk yang sesudahnya, dua untuk tanjung yang sudah terdorong jauh ke belakang.",
+      "Lalu foto itu, surat dari pulau seberang, huruf-huruf yang sama, Tanjung, Tanjung, tetapi ketika kusalin ke takik, tali tanjung tidak lagi di takik dua, ia terbaca di takik nol, karena ada kamar yang diberi nama yang sama dan kamar itu lebih dekat, lebih dekat selalu menang di bilahku, dan bilahku berbunyi sendiri, nyaring, seperti bambu dipukul di ujung, aku tidak tahu mengapa manusia memakai satu nama untuk dua hal, tetapi aku tahu bahwa nol bukan dua, dan perempuan berkacamata itu mengerti dengan cepat, lalu malamnya di bawah lampu minyak mereka menyalin semua surat ke dalam takik, surat Pari dan Bulan, surat Teripang dan Kima, dan dua lembar itu sama, tentu sama, nama yang diganti dengan nama yang belum dipakai tidak menggeser satu tali pun, dan anak itu menahan napas seolah-olah ada keajaiban, padahal yang ada hanya jarak yang tidak bisa berbohong.",
+      "Esoknya anak itu mengembalikan nama, satu lingkaran satu nama baru, dan setiap nama baru ia periksa di bilahku dulu, bukan tanjung, bukan rumpon, bukan dermaga, anak pintar, dan ia memilih Teripang lalu Kima, dan aku tidak keberatan, nama apa pun boleh asal tidak merebut takik yang sudah terisi, dan perahu berangkat, dan dua minggu kemudian sebuah foto datang, sero baru di air pirus, tiga kamar, ikan baronang berkilau di serok, dan aku memandangnya lama, menghitung pagarnya dari bunuhan ke luar, nol, satu, lalu tanjung mereka di takik dua, sama, sama, semuanya sama, dan aku mengetuk bilahku sekali, dan malam itu, kalau robot boleh bermimpi, aku bermimpi tentang laut hitam penuh bintang dan sero dari garis-garis cahaya, kamar di dalam kamar tanpa satu papan nama pun, dan setiap kali aku melangkah lebih dalam semua bilangan di sekelilingku bertambah satu, serempak, seperti napas, dan di sana tak ada yang pernah salah kamar."
+    ]
+  },
+  "song": {
+    "title": "Hitung Pagarnya",
+    "artist": "Sanggar Rebana Pesisir Banggai",
+    "album": "Almanak Sintaks Kalkulus Lambda · Lagu Ketujuh",
+    "tempo": "96 BPM · Irama dayung perahu ketinting",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/indeks-debruijn/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Surut pagi di rataan karang,",
+          "pancang bambu berdiri terang,",
+          "kamar Pari, kamar Bulan,",
+          "bunuhan di tengah jadi tujuan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Tonggak tak hafal nama,",
+          "bilah bertakik di dada,",
+          "nol yang paling dekat padamu,",
+          "satu bila lewat satu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Hitung pagarnya, lupakan namanya,",
+          "jarak tak pernah salah kamar,",
+          "masuk ke dalam, semua mundur satu,",
+          "yang di luar tetap menunggu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tanjung, rumpon, dermaga,",
+          "diikat dulu sebelum ke segara,",
+          "jangan pinjam nama mereka,",
+          "nanti tertangkap di kamar kita."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Teripang, Kima, Pari, Bulan,", "namanya lain, seronya satu jalan."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Perahu berangkat ke pulau seberang,", "bilangan tak berubah walau nama berganti orang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh sanggar rebana rekaan dari pesisir Banggai, dengan rebana, gendang kecil, gitar, dan suara dayung yang diketukkan ke bibir perahu. Bait 1 dibuka pelan oleh satu rebana, seperti air surut yang memunculkan pancang satu per satu. Bait 2 memakai ketukan kayu kering untuk setiap takik di bilah Si Tonggak. Pada reff, setiap kali baris 'masuk ke dalam, semua mundur satu' dinyanyikan, semua alat bergeser satu ketukan ke belakang bersama-sama, sehingga pendengar merasakan daftar yang bergeser. Bait 3 dinyanyikan lebih rendah, dengan satu suara tinggi yang bersahutan dari jauh untuk tempat-tempat di luar sero. Bridge hanya diiringi gitar. Outro meredup seperti perahu motor yang menjauh ke Pulau Bangkurung."
+  },
+  "guidedImagery": {
+    "title": "Dari Surut Subuh sampai Laut Bintang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari rataan karang di subuh hari, masuk ke kamar-kamar sero di pagi yang terang, naik ke panggung bambu di siang hari, duduk di beranda pada malam berlampu, sampai bermimpi tentang laut yang penuh bintang, dan merasakan bagaimana sebuah nama bisa diganti oleh jarak.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Surut Subuh di Rataan Karang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pantai Pulau Banggai, tepat sebelum matahari terbit. Air laut sedang mundur. Di depanmu, rataan karang perlahan muncul, dan satu per satu pancang bambu menyembul dari air yang berwarna nila gelap. Pancang-pancang itu membentuk pagar panjang yang melengkung menjadi kamar-kamar. Di ufuk timur, garis emas tipis mulai muncul di atas laut.",
+        "sensoryCue": "Rasakan pasir basah yang dingin di telapak kakimu dan dengarkan air yang mundur berdesir di antara karang.",
+        "image": "/images/indeks-debruijn/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah term lambda ditulis tanpa nama variabel terikat, sehingga term yang setara-$\\alpha$ tertulis sama persis?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tiga Kamar Bersarang",
+        "durationSeconds": 35,
+        "prompt": "Pagi sudah terang. Kamu berjalan di air sebatas lutut, masuk lewat celah pagar ke kamar luar, lalu ke kamar tengah, lalu ke bunuhan. Dari atas, sero itu tampak seperti tiga lengkung yang saling memeluk di air pirus. Di tiang bunuhan tergantung dua tanda tali, satu nila, satu soga. Letakkan jarimu di tanda nila, lalu jalan ke luar: tak ada kamar bernama yang dilewati. Nol. Sekarang tanda soga: satu kamar dilewati. Satu.",
+        "sensoryCue": "Rasakan hangatnya air dangkal di betismu dan kasarnya tali ijuk di ujung jarimu.",
+        "image": "/images/indeks-debruijn/section-pagar.webp",
+        "conceptAnchor": "Indeks De Bruijn: $\\lambda x.\\, \\lambda y.\\, yx$ menjadi $\\lambda.\\, \\lambda.\\, 0\\,1$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Bilah Bambu di Siang Hari",
+        "durationSeconds": 40,
+        "prompt": "Matahari tinggi. Kamu naik ke panggung bambu di tepi sero. Di sampingmu, sebuah robot bambu mengangkat bilah panjang bertakik. Ia menunjuk ke kejauhan: tanjung di kiri, rumpon yang mengapung di tengah, dermaga di kanan. Tiga nama itu sudah terikat di takik terdepan. Sekarang bayangkan robot itu melangkah masuk ke sebuah kamar: satu tali baru diikat di depan, dan ketiga nama tadi bergeser satu takik ke belakang. Masuk lagi, bergeser lagi.",
+        "sensoryCue": "Rasakan terik matahari di bahumu dan angin laut yang membawa bau garam.",
+        "image": "/images/indeks-debruijn/section-daftar.webp",
+        "conceptAnchor": "Daftar $\\Gamma$: $F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$. Variabel bebas harus ada di daftar sejak awal."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lampu Minyak di Beranda",
+        "durationSeconds": 40,
+        "prompt": "Malam turun. Kamu duduk di beranda rumah panggung, di bawah lampu minyak yang berkedip. Di depanmu dua lembar kertas: satu menyebut kamar dengan nama Pari dan Bulan, satu lagi dengan nama Teripang dan Kima. Keduanya disalin menjadi bilangan. Tumpuk kedua lembar bilangan itu dan angkat ke arah cahaya. Tidak ada satu garis pun yang berbeda. Lalu datang lembar ketiga, yang salah satu kamarnya diberi nama tempat di luar sero. Satu bilangan berubah, dan kesalahan yang tadinya bersembunyi kini terlihat jelas.",
+        "sensoryCue": "Rasakan hangat cahaya lampu di wajahmu dan dengarkan ombak kecil yang memukul tiang rumah di bawahmu.",
+        "image": "/images/indeks-debruijn/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Bila $M \\rightarrow_\\alpha M'$ dan $\\Gamma$ memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$; tangkapan mengubah terjemahan."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Laut Bintang",
+        "durationSeconds": 45,
+        "prompt": "Matamu terpejam, dan kamu bermimpi. Kamu berjalan di atas laut yang hitam dan penuh bintang. Di depanmu berdiri sero dari garis-garis cahaya emas, kamar di dalam kamar, tanpa satu papan nama pun. Setiap kali kamu melangkah lebih dalam, semua bilangan kecil yang berkedip di sekelilingmu bertambah satu, serempak, seperti napas. Tarik napas, langkah masuk, semuanya bertambah. Hembuskan. Di kejauhan sebuah pulau bercahaya, dan sungai dari pulau itu berkelok menuju satu muara. Kamu belum perlu ke sana. Cukup tahu bahwa di sini, nama tidak pernah dibutuhkan.",
+        "sensoryCue": "Rasakan angin malam yang sejuk dan kesunyian laut yang hanya diisi kedip bintang.",
+        "image": "/images/indeks-debruijn/puisi-art.webp",
+        "conceptAnchor": "Sintaks De Bruijn tidak membedakan term yang setara-$\\alpha$. Topik berikutnya menempuh jalan lain: term sebagai kelas setara-$\\alpha$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang indeks De Bruijn: gagasan dan cara menghitungnya, definisi term De Bruijn, daftar $\\Gamma$, terjemahan $F_\\Gamma$ dan kebalikannya $G_\\Gamma$, variabel bebas, tangkapan, serta proposisi naskah tentang konversi-$\\alpha$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu indeks De Bruijn?",
+        "answer": "Cara menulis term lambda tanpa nama variabel terikat. Setiap kemunculan variabel diganti bilangan, yaitu banyaknya abstraksi yang berada di antara kemunculan itu dan abstraksi yang mengikatnya.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\leadsto\\; \\lambda.\\, \\lambda.\\, 0\\,1"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa naskah memperkenalkan indeks De Bruijn di sini?",
+        "answer": "Karena term yang setara-$\\alpha$ \"bermakna sama\" tetapi ditulis berbeda. Naskah menunjukkan bahwa kita bisa memberi sintaks yang sama sekali tidak membedakan term-term yang setara-$\\alpha$, dan indeks De Bruijn adalah cara yang paling terkenal."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa saja term De Bruijn?",
+        "answer": "Didefinisikan secara induktif: setiap bilangan asli $n$; aplikasi $PQ$ dari dua term De Bruijn; dan abstraksi $\\lambda.\\, N$ dari sebuah term De Bruijn $N$. Tak ada variabel, dan $\\lambda$ tidak membawa nama.",
+        "formula": "n \\qquad PQ \\qquad \\lambda.\\, N"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa yang terdekat bernilai 0, bukan 1?",
+        "answer": "Karena indeks menghitung abstraksi yang berada di antara kemunculan dan pengikatnya. Bila pengikatnya adalah abstraksi terdekat, tak ada abstraksi di antaranya, jadi hitungannya $0$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah aplikasi ikut dihitung?",
+        "answer": "Tidak. Hanya abstraksi yang dihitung. Di $\\lambda x.\\, (\\lambda y.\\, y)\\,x$, kemunculan $x$ terakhir tidak berada di dalam $\\lambda y$, jadi indeksnya $0$: hasilnya $\\lambda.\\, (\\lambda.\\, 0)\\,0$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apakah term De Bruijn bisa dipulihkan menjadi term bernama?",
+        "answer": "Bisa, dengan terjemahan $G_\\Gamma$. Setiap $\\lambda$ diberi nama baru yang belum ada di daftar, dan setiap bilangan diganti nama di posisi itu. Nama yang dipilih bebas, jadi hasilnya hanya tunggal sampai setara-$\\alpha$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\Gamma(x)$ dan $\\Gamma[n]$?",
+        "answer": "$\\Gamma$ adalah daftar variabel bernomor mulai nol. $\\Gamma(x)$ adalah posisi variabel $x$ di $\\Gamma$, sedangkan $\\Gamma[n]$ adalah variabel di posisi $n$. Bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma(z) = 2$ dan $\\Gamma[1] = y$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $x, \\Gamma$?",
+        "answer": "Daftar yang diperoleh dengan mendorong $x$ ke kepala $\\Gamma$. Bila $\\Gamma$ adalah $x, y, z$, maka $w, \\Gamma$ adalah $w, x, y, z$. Semua posisi lama bertambah satu.",
+        "formula": "w, \\Gamma = w, x, y, z"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bunyi definisi $F_\\Gamma$?",
+        "answer": "$F_\\Gamma(x) = \\Gamma(x)$; $F_\\Gamma(PQ) = F_\\Gamma(P)\\,F_\\Gamma(Q)$; $F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$.",
+        "formula": "F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bunyi definisi $G_\\Gamma$?",
+        "answer": "$G_\\Gamma(n) = \\Gamma[n]$; $G_\\Gamma(PQ) = G_\\Gamma(P)\\,G_\\Gamma(Q)$; $G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)$, dengan $x$ variabel apa saja yang tidak ada di $\\Gamma$.",
+        "formula": "G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\equiv$, $=_\\alpha$, dan $\\rightarrow_\\alpha$?",
+        "answer": "$M \\equiv N$ berarti identik huruf demi huruf. $M \\rightarrow_\\alpha M'$ berarti satu langkah penggantian nama variabel terikat. $M =_\\alpha N$ berarti setara-$\\alpha$: ada rantai langkah seperti itu dari $M$ ke $N$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis $0\\,1$ agar tidak terbaca sebagai bilangan sepuluh atau \"nol satu\"?",
+        "answer": "Bilangan-bilangan yang dijajarkan adalah aplikasi, jadi diberi jarak: $0\\,1$ berarti variabel beralamat $0$ diterapkan pada variabel beralamat $1$. Bila perlu, kurung dipakai seperti biasa, misalnya $1\\,(0\\,0)$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah satu abstraksi selalu dirujuk dengan bilangan yang sama?",
+        "answer": "Tidak. Indeks bergantung pada tempat kemunculan. Di $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$, kedua $x$ diikat $\\lambda x$ yang sama, tetapi terjemahannya $\\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)$.",
+        "formula": "\\lambda x.\\, x\\,(\\lambda y.\\, xy) \\;\\leadsto\\; \\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah bilangan yang sama selalu merujuk abstraksi yang sama?",
+        "answer": "Tidak. Di $\\lambda.\\, 0\\,(\\lambda.\\, 0)$, terjemahan $\\lambda x.\\, x\\,(\\lambda x.\\, x)$, kedua angka $0$ merujuk abstraksi yang berbeda, masing-masing yang terdekat."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah daftar awal dikosongkan untuk term yang punya variabel bebas?",
+        "answer": "Tidak. Variabel bebas tak pernah didorong oleh abstraksi, jadi $F_\\Gamma(x) = \\Gamma(x)$ tak terdefinisi bila $x$ bebas dan tak ada di $\\Gamma$. Karena itu proposisi naskah mensyaratkan $\\Gamma$ memuat $\\mathrm{FV}(M)$. Misalnya $F_{f}(\\lambda x.\\, fx) = \\lambda.\\, 1\\,0$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah nama yang dipilih G sudah ada di daftar?",
+        "answer": "Tidak. Nama itu akan menangkap variabel yang seharusnya bebas. $G_{a}(\\lambda.\\, 1)$ harus menjadi $\\lambda x.\\, a$; dengan nama $a$, hasilnya $\\lambda a.\\, a$, fungsi identitas.",
+        "formula": "G_{a}(\\lambda.\\, 1) = \\lambda x.\\, a"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bila $F_\\Gamma(M) \\equiv F_\\Gamma(N)$, apakah naskah sudah membuktikan $M =_\\alpha N$?",
+        "answer": "Belum. Proposisi naskah hanya satu arah: penggantian nama tidak mengubah terjemahan. Arah sebaliknya juga benar, tetapi itu pengayaan yang tidak dinyatakan naskah. Yang langsung kita peroleh adalah kontraposisinya: terjemahan yang berbeda berarti tidak setara-$\\alpha$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana bila daftar memuat nama yang sama dua kali, seperti pada $\\lambda x.\\, \\lambda x.\\, x$?",
+        "answer": "Naskah tidak membahasnya. Agar terjemahan menunjuk pengikat yang benar, \"posisi $x$\" harus dibaca sebagai posisi kemunculan pertama $x$ dari kepala daftar. Dengan begitu $F(\\lambda x.\\, \\lambda x.\\, x) = \\lambda.\\, \\lambda.\\, 0$."
+      },
+      {
+        "id": "faq-18b",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap term De Bruijn bisa dipulihkan dengan daftar kosong?",
+        "answer": "Tidak. $G_\\Gamma(n) = \\Gamma[n]$ hanya terdefinisi bila posisi $n$ ada. Bilangan $n$ di bawah $k$ abstraksi menunjuk salah satu abstraksi itu bila $n < k$; bila tidak, ia menunjuk daftar awal. Jadi $G_{\\langle\\rangle}(\\lambda.\\, 3)$ tak terdefinisi. Catatan ini pengayaan."
+      },
+      {
+        "id": "faq-18c",
+        "category": "Dasar",
+        "question": "Apakah bilangan di term De Bruijn bisa dijumlahkan?",
+        "answer": "Tidak dalam arti biasa. Bilangan itu alamat, bukan nilai: $0\\,1$ adalah aplikasi variabel beralamat $0$ pada variabel beralamat $1$, terjemahan dari sesuatu seperti $yx$. Bilangan sebagai nilai di kalkulus lambda ditulis sebagai term, misalnya numeral Church."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa padanan indeks De Bruijn dalam cerita sero?",
+        "answer": "Bacaan Si Tonggak: nol untuk kamar bernama terdekat yang memeluk sebuah tanda, satu bila harus melewati satu kamar bernama lagi. Nama kamar, Pari dan Bulan atau Teripang dan Kima, tidak pernah ia hafal."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Apa padanan daftar $\\Gamma$?",
+        "answer": "Bilah bambu bertakik di dada Si Tonggak. Setiap masuk kamar, nama kamar diikat di takik terdepan dan semua tali lama bergeser satu takik. Tanjung, rumpon, dan dermaga diikat sebelum turun ke air: itulah variabel bebas di daftar awal."
+      },
+      {
+        "id": "faq-21",
+        "category": "Analogi",
+        "question": "Apa padanan tangkapan dalam cerita?",
+        "answer": "Om Sahrun menamai kamar tengahnya \"Tanjung\", padahal Tanjung sudah dipakai untuk tempat di luar sero. Petunjuk \"bawa ke Tanjung\" berpindah makna, dan di bilah Si Tonggak takik dua menjadi takik nol, persis seperti $\\lambda.\\, 0\\,1$ menjadi $\\lambda.\\, 0\\,0$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa buku tetap menulis term dengan nama?",
+        "answer": "Term De Bruijn sukar dibaca manusia, dan bilangannya harus disesuaikan bila sebuah term dipindahkan ke bawah abstraksi lain, misalnya saat substitusi. Banyak program pembukti teorema memakai bilangan di dalamnya, sedangkan manusia tetap menulis nama. Ini pengayaan."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Siapa De Bruijn?",
+        "answer": "Nicolaas Govert de Bruijn (1918–2012), matematikawan Belanda. Ia memperkenalkan indeks ini dalam makalah tahun 1972 untuk Automath, salah satu sistem komputer pertama untuk memeriksa bukti matematika. Ini pengayaan sejarah."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa hubungan topik ini dengan topik berikutnya?",
+        "answer": "Indeks De Bruijn berhenti membedakan term setara-$\\alpha$ dengan mengganti sintaksnya. Topik berikutnya menempuh jalan lain yang dipakai naskah seterusnya: term tetap ditulis dengan nama, tetapi yang dibicarakan adalah kelas setara-$\\alpha$-nya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang indeks De Bruijn: gagasan parameter tanpa nama beserta contoh naskah, definisi term De Bruijn, terjemahan dari term lambda biasa ke term De Bruijn, terjemahan balik, dan proposisi tentang konversi-α yang dinyatakan tanpa bukti. Sesudahnya ada catatan tambahan yang ditandai: cara menghitung indeks, indeks yang bergantung pada tempat, variabel bebas dan daftar awal, tangkapan yang menjadi kelihatan, nama ganda di daftar, syarat nama baru, perluasan proposisi ke rantai, arah sebaliknya, harga dan sejarah, latihan beserta kuncinya, dan contoh berjalan dari sero di Pulau Banggai.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Indeks De Bruijn",
+        "body": "Kesetaraan-$\\alpha$ sangat wajar, karena term yang setara-$\\alpha$ \"bermakna sama\". Bahkan, kita bisa memberi sintaks untuk term lambda yang tidak membedakan term-term yang bisa diubah satu ke yang lain dengan konversi-$\\alpha$. Yang paling terkenal mengganti variabel dengan indeks De Bruijn-nya."
+      },
+      {
+        "kind": "explain",
+        "title": "Parameter Tanpa Nama",
+        "body": "Saat kita menulis $\\lambda x.\\, M$, kita menyatakan secara eksplisit bahwa $x$ adalah parameter fungsi itu, sehingga kita bisa memakai $x$ di dalam $M$ untuk merujuk parameter tersebut. Dalam indeks De Bruijn, parameter tidak bernama, dan rujukan kepadanya di badan fungsi dinyatakan dengan sebuah bilangan yang menyatakan banyaknya tingkat abstraksi di antara keduanya."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "Perhatikan contoh $\\lambda x.\\, \\lambda y.\\, yx$: abstraksi luar mengikat variabel $x$; abstraksi dalam mengikat variabel $y$; subterm $yx$ berada di cakupan abstraksi dalam. Tidak ada abstraksi di antara $y$ dan abstraksinya, $\\lambda y$, tetapi ada satu abstraksi di antara $x$ dan abstraksinya, $\\lambda x$. Maka kita menulis $0\\,1$ untuk $yx$, dan $\\lambda.\\, \\lambda.\\, 0\\,1$ untuk seluruh term.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\leadsto\\; \\lambda.\\, \\lambda.\\, 0\\,1"
+      },
+      {
+        "kind": "defn",
+        "title": "Term De Bruijn",
+        "body": "Term De Bruijn didefinisikan secara induktif sebagai berikut: (1) $n$, dengan $n$ bilangan asli sembarang. (2) $PQ$, dengan $P$ dan $Q$ keduanya term De Bruijn. (3) $\\lambda.\\, N$, dengan $N$ term De Bruijn.",
+        "formula": "n \\qquad PQ \\qquad \\lambda.\\, N"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Terjemahan formal dari term lambda biasa ke term berindeks De Bruijn adalah sebagai berikut."
+      },
+      {
+        "kind": "defn",
+        "title": "Terjemahan $F_\\Gamma$",
+        "body": "$F_\\Gamma(x) = \\Gamma(x)$, $F_\\Gamma(PQ) = F_\\Gamma(P)\\,F_\\Gamma(Q)$, dan $F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N)$, dengan $\\Gamma$ sebuah daftar variabel yang diberi nomor mulai dari nol, dan $\\Gamma(x)$ menyatakan posisi variabel $x$ di $\\Gamma$. Misalnya, bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma(x)$ adalah $0$ dan $\\Gamma(z)$ adalah $2$. Notasi $x, \\Gamma$ menyatakan daftar yang dihasilkan dengan mendorong $x$ ke kepala $\\Gamma$; misalnya, melanjutkan $\\Gamma$ pada contoh tadi, $w, \\Gamma$ adalah $w, x, y, z$.",
+        "formula": "\\begin{aligned} F_\\Gamma(x) &= \\Gamma(x) \\\\ F_\\Gamma(PQ) &= F_\\Gamma(P)\\,F_\\Gamma(Q) \\\\ F_\\Gamma(\\lambda x.\\, N) &= \\lambda.\\, F_{x,\\Gamma}(N) \\end{aligned}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Memulihkan term lambda standar dari term De Bruijn dilakukan sebagai berikut."
+      },
+      {
+        "kind": "defn",
+        "title": "Terjemahan Balik $G_\\Gamma$",
+        "body": "$G_\\Gamma(n) = \\Gamma[n]$, $G_\\Gamma(PQ) = G_\\Gamma(P)\\,G_\\Gamma(Q)$, dan $G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)$, dengan $\\Gamma$ lagi-lagi daftar variabel yang diberi nomor mulai dari nol, dan $\\Gamma[n]$ menyatakan variabel di posisi $n$. Misalnya, bila $\\Gamma$ adalah $x, y, z$, maka $\\Gamma[1]$ adalah $y$. Variabel $x$ pada persamaan terakhir dipilih sebagai variabel apa saja yang tidak ada di $\\Gamma$.",
+        "formula": "\\begin{aligned} G_\\Gamma(n) &= \\Gamma[n] \\\\ G_\\Gamma(PQ) &= G_\\Gamma(P)\\,G_\\Gamma(Q) \\\\ G_\\Gamma(\\lambda.\\, N) &= \\lambda x.\\, G_{x,\\Gamma}(N) \\end{aligned}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Di sini kami memberikan beberapa hasil tanpa membuktikannya."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Bila $M \\rightarrow_\\alpha M'$, dan $\\Gamma$ adalah daftar sembarang yang memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$.",
+        "formula": "M \\rightarrow_\\alpha M',\\;\\; \\mathrm{FV}(M) \\subseteq \\Gamma \\;\\;\\Longrightarrow\\;\\; F_\\Gamma(M) \\equiv F_\\Gamma(M')"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menghitung Indeks Langkah demi Langkah",
+        "body": "Dari sebuah kemunculan variabel, berjalanlah ke luar melewati abstraksi-abstraksi yang membungkusnya. Mulai dari $0$; setiap abstraksi yang bukan pengikatnya menambah satu; berhenti di pengikatnya. Aplikasi tidak dihitung. Misalnya $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz)$ menjadi $\\lambda.\\, \\lambda.\\, \\lambda.\\, 2\\,0\\,(1\\,0)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Indeks Bergantung pada Tempat",
+        "body": "Satu abstraksi bisa dirujuk dengan bilangan berbeda dari kedalaman berbeda: $\\lambda x.\\, x\\,(\\lambda y.\\, xy)$ menjadi $\\lambda.\\, 0\\,(\\lambda.\\, 1\\,0)$. Sebaliknya, bilangan yang sama bisa merujuk abstraksi berbeda: $\\lambda x.\\, x\\,(\\lambda x.\\, x)$ menjadi $\\lambda.\\, 0\\,(\\lambda.\\, 0)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Variabel Bebas dan Daftar Awal",
+        "body": "Variabel terikat selalu didorong ke daftar saat $F$ melewati abstraksinya; variabel bebas tidak. Karena itu daftar awal harus memuat $\\mathrm{FV}(M)$. Di dalam term, bilangan yang tidak kurang dari banyaknya abstraksi yang membungkusnya menunjuk daftar awal. Contoh naskah konversi-$\\alpha$ dengan $\\Gamma = f, g$: $F_{f,g}(\\lambda x.\\, fx) = F_{f,g}(\\lambda y.\\, fy) = \\lambda.\\, 1\\,0$, sedangkan $F_{f,g}(\\lambda x.\\, gx) = \\lambda.\\, 2\\,0$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tangkapan Menjadi Kelihatan",
+        "body": "Penggantian $\\lambda x.\\, xy \\to \\lambda y.\\, yy$ melanggar syarat $y \\notin \\mathrm{FV}(N)$. Dengan $\\Gamma = y$: $F_{y}(\\lambda x.\\, xy) = \\lambda.\\, 0\\,1$ dan $F_{y}(\\lambda z.\\, zy) = \\lambda.\\, 0\\,1$, tetapi $F_{y}(\\lambda y.\\, yy) = \\lambda.\\, 0\\,0$. Penggantian yang sah tidak mengubah terjemahan; tangkapan mengubahnya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nama Ganda di Daftar",
+        "body": "Naskah tidak membahas daftar yang memuat satu nama lebih dari sekali, seperti saat menerjemahkan $\\lambda x.\\, \\lambda x.\\, x$. Tafsiran yang membuat terjemahan benar: $\\Gamma(x)$ adalah posisi kemunculan pertama $x$ dari kepala daftar. Maka $F(\\lambda x.\\, \\lambda x.\\, x) = \\lambda.\\, \\lambda.\\, 0$ dan $F(\\lambda x.\\, (\\lambda x.\\, x)x) = \\lambda.\\, (\\lambda.\\, 0)\\, 0$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Nama Baru pada G",
+        "body": "Syarat $x \\notin \\Gamma$ mencegah tangkapan dari arah sebaliknya. $G_{a}(\\lambda.\\, 1) = \\lambda x.\\, G_{x,a}(1) = \\lambda x.\\, a$. Bila nama $a$ dipilih untuk $\\lambda$, hasilnya $\\lambda a.\\, a$, term yang tidak setara-$\\alpha$ dengan $\\lambda x.\\, a$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Satu Langkah ke Rantai",
+        "body": "Setara-$\\alpha$ adalah rantai langkah $\\rightarrow_\\alpha$, dan setiap langkah mempertahankan $\\mathrm{FV}$ (lema di topik konversi-$\\alpha$). Jadi $\\Gamma$ yang memuat $\\mathrm{FV}(M)$ memuat variabel bebas setiap term di rantai, dan proposisi berlaku di setiap langkah: bila $M =_\\alpha N$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(N)$. Kontraposisinya: terjemahan berbeda berarti tidak setara-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arah Sebaliknya dan Pulang-Pergi",
+        "body": "Tidak dinyatakan naskah, tetapi benar dan dikenal luas: bila $F_\\Gamma(M) \\equiv F_\\Gamma(N)$ maka $M =_\\alpha N$; bila $\\Gamma$ memuat $\\mathrm{FV}(M)$ maka $G_\\Gamma(F_\\Gamma(M)) =_\\alpha M$; dan bila $\\Gamma$ tanpa nama ganda serta setiap bilangan di $N$ menunjuk posisi yang ada, maka $F_\\Gamma(G_\\Gamma(N)) \\equiv N$. Buktinya dengan induksi pada pembentukan term."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Harga dan Sejarah",
+        "body": "Term De Bruijn sukar dibaca manusia, dan bilangan yang menunjuk ke luar sebuah subterm harus dinaikkan bila subterm itu dipindahkan ke bawah abstraksi lain, misalnya saat substitusi. Gagasan ini diperkenalkan Nicolaas Govert de Bruijn (1918–2012) pada 1972 untuk sistem pemeriksa bukti Automath, dan kini dipakai di dalam banyak program pembukti teorema."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menerjemahkan Term Tertutup",
+        "body": "Terjemahkan $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz)$ dan $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$ ke term De Bruijn."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dengan Variabel Bebas",
+        "body": "Variabel bebas $\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y$ adalah $y$ dan $z$. Hitung $F_{y, z}$ term itu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Memulihkan Nama",
+        "body": "Hitung $G_{\\langle\\rangle}(\\lambda.\\, \\lambda.\\, 0\\,1)$ dan $G_{x, y}(\\lambda.\\, \\lambda.\\, 0\\,1\\,2)$, dengan $\\langle\\,\\rangle$ daftar kosong. Nama apa yang tidak boleh dipilih pada soal kedua?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Memeriksa Setara-$\\alpha$",
+        "body": "Apakah $\\lambda a.\\, \\lambda b.\\, ac$ setara-$\\alpha$ dengan $\\lambda b.\\, \\lambda a.\\, bc$? Bandingkan terjemahannya dengan $\\Gamma = c$, lalu tuliskan rantai penggantian namanya. Apakah $\\lambda x.\\, \\lambda y.\\, x$ setara-$\\alpha$ dengan $\\lambda c.\\, \\lambda b.\\, a$?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kunci Latihan 1 dan 2",
+        "body": "Latihan 1: $\\lambda.\\, \\lambda.\\, \\lambda.\\, 2\\,0\\,(1\\,0)$ dan $\\lambda.\\, (\\lambda.\\, 1\\,(0\\,0))\\,(\\lambda.\\, 1\\,(0\\,0))$. Latihan 2: di bawah $\\lambda x$ daftarnya $x, y, z$; subterm $\\lambda y.\\, (\\lambda z.\\, xy)z$ memakai daftar $y, x, y, z$, dan di dalam $\\lambda z$ daftarnya $z, y, x, y, z$, sehingga $xy$ menjadi $2\\,1$ dan $z$ terakhir (di daftar $y, x, y, z$) menjadi $3$; $y$ paling kanan (di daftar $x, y, z$) menjadi $1$. Hasilnya $\\lambda.\\, (\\lambda.\\, (\\lambda.\\, 2\\,1)\\,3)\\,1$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kunci Latihan 3 dan 4",
+        "body": "Latihan 3: dengan nama $x$ lalu $y$, $G_{\\langle\\rangle}(\\lambda.\\, \\lambda.\\, 0\\,1) = \\lambda x.\\, \\lambda y.\\, yx$. Pada soal kedua, nama untuk $\\lambda$ pertama tidak boleh $x$ atau $y$; misalnya $z$, lalu untuk $\\lambda$ kedua bukan $z$, $x$, atau $y$, misalnya $u$. Hasilnya $\\lambda z.\\, \\lambda u.\\, uzx$. Latihan 4: keduanya menjadi $\\lambda.\\, \\lambda.\\, 1\\,2$; rantainya $\\lambda a.\\, \\lambda b.\\, ac \\rightarrow_\\alpha \\lambda d.\\, \\lambda b.\\, dc \\rightarrow_\\alpha \\lambda d.\\, \\lambda a.\\, dc \\rightarrow_\\alpha \\lambda b.\\, \\lambda a.\\, bc$, jadi setara-$\\alpha$. Dengan $\\Gamma = a$, $\\lambda x.\\, \\lambda y.\\, x$ menjadi $\\lambda.\\, \\lambda.\\, 1$ dan $\\lambda c.\\, \\lambda b.\\, a$ menjadi $\\lambda.\\, \\lambda.\\, 2$, jadi tidak setara-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Sero di Pulau Banggai",
+        "body": "Kamar-kamar sero yang bersarang adalah abstraksi; nama kamar, Pari dan Bulan, adalah parameter; tanda tali di tiang adalah kemunculan variabel. Si Tonggak membaca setiap tanda sebagai banyaknya kamar bernama yang dilewati sampai tiba di kamar yang dituju: itulah indeks De Bruijn. Bilah bertakiknya adalah daftar $\\Gamma$, dengan tanjung, rumpon, dan dermaga sebagai variabel bebas di daftar awal. Mengganti nama kamar dengan Teripang dan Kima tidak mengubah lembar bilangannya; menamai kamar tengah \"Tanjung\" mengubahnya, karena itu tangkapan."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The De Bruijn Index}\n\n$\\alpha$-Equivalence is very natural, as terms that are\n$\\alpha$-equivalent ``mean the same.'' In fact, it is possible to give\na syntax for lambda terms which does not distinguish terms that can be\n$\\alpha$-converted to each other. The best known replaces variables by\ntheir \\emph{De Bruijn index}.\n\nWhen we write $\\lambd[x][M]$, we explicitly state that $x$ is the\nparameter of the function, so that we can use $x$ in $M$ to refer to\nthis parameter. In the de Bruijn index, however, parameters have no\nname and reference to them in the function body is denoted by a number\ndenoting the levels of abstraction between them. For example, consider\nthe example of $\\lambd[x][\\lambd[y][y x]]$: the outer abstraction\nbinds the variable~$x$; the inner abstraction binds the variable\n$y$; the sub-term $y x$ lies in the scope of the inner abstraction:\nthere is no abstraction between $y$ and its abstract~$\\lambd[y]$, but\none abstract between $x$ and its abstract~$\\lambd[x]$. Thus we write\n$0\\, 1$ for $y x$, and $\\lambd[][\\lambd[][0\\,1]]$ for the entire term.\n\n\\begin{defn}\n  De Bruijn terms are inductively defined as follows:\n  \\begin{enumerate}\n  \\item $n$, where $n$ is any natural number.\n  \\item $PQ$, where $P$ and $Q$ are both De Bruijn terms.\n  \\item $\\lambd[][N]$, where $N$ is a De Bruijn term.\n  \\end{enumerate}\n\\end{defn}\n\nA formalized translation from ordinary lambda terms to De Bruijn\nindexed terms is as follows:\n\\begin{defn}\n  \\begin{align*}\n    F_\\Gamma(x) &= \\Gamma(x) \\\\\n    F_\\Gamma(PQ) &= F_\\Gamma(P)F_\\Gamma(Q) \\\\\n    F_\\Gamma(\\lambd[x][N]) &= \\lambd[][F_{x,\\Gamma}(N)]\n  \\end{align*}\n  where $\\Gamma$ is a list of variables indexed from zero, and\n  $\\Gamma(x)$ denotes the position of the variable $x$ in $\\Gamma$.\n  For example, if $\\Gamma$ is $x,y,z$, then $\\Gamma(x)$ is $0$ and\n  $\\Gamma(z)$ is $2$.\n  \n  $x,\\Gamma$ denotes the list resulting from pushing $x$ to the head of\n  $\\Gamma$; for instance, continuing the $\\Gamma$ in the last example,\n  $w,\\Gamma$ is $w,x,y,z$.\n\\end{defn}\n\nRecovering a standard lambda term from a de Bruijn term is done as\nfollows:\n\n\\begin{defn}\n  \\begin{align*}\n    G_\\Gamma(n) &= \\Gamma[n] \\\\\n    G_\\Gamma(PQ) &= G_\\Gamma(P) G_\\Gamma(Q) \\\\\n    G_\\Gamma(\\lambd[][N]) &= \\lambd[x][G_{x,\\Gamma}(N)]\n  \\end{align*}\n  where $\\Gamma$ is again a list of variables indexed from zero, and\n  $\\Gamma[n]$ denotes the variable in position~$n$. For example,\n  if $\\Gamma$ is $x,y,z$, then $\\Gamma[1]$ is $y$.\n\n  The variable $x$ in the last equation is chosen to be any variable that\n  is not in $\\Gamma$.\n\\end{defn}\n\nHere we give some results without proving them:\n\n\\begin{prop}\n  If $M \\aconvone M'$, and $\\Gamma$ is any list containing $\\FV{M}$, then\n  $F_\\Gamma(M) \\eqs F_\\Gamma(M')$.\n\\end{prop}",
+    "sourceExcerpts": [
+      {
+        "heading": "Parameters Without Names",
+        "text": "Alpha-equivalent terms mean the same, so a syntax can be chosen that does not distinguish them. De Bruijn indices drop parameter names and refer to a parameter by the number of abstraction levels between the reference and its abstract.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\leadsto\\; \\lambda.\\, \\lambda.\\, 0\\,1"
+      },
+      {
+        "heading": "De Bruijn Terms",
+        "text": "De Bruijn terms are natural numbers, applications of two De Bruijn terms, and nameless abstractions of a De Bruijn term.",
+        "formula": "n \\qquad PQ \\qquad \\lambda.\\, N"
+      },
+      {
+        "heading": "Translating Back and Forth",
+        "text": "The translation F uses a zero-indexed list of variables, pushing each abstracted variable to the head; the reverse translation G reads variables off the list and chooses, for each abstraction, a variable not already on the list.",
+        "formula": "F_\\Gamma(\\lambda x.\\, N) = \\lambda.\\, F_{x,\\Gamma}(N) \\qquad G_\\Gamma(\\lambda.\\, N) = \\lambda x.\\, G_{x,\\Gamma}(N)"
+      },
+      {
+        "heading": "Alpha-Conversion Leaves No Trace",
+        "text": "Stated without proof: a change of bound variable does not change the translation, provided the list contains the free variables of the term.",
+        "formula": "M \\xrightarrow{\\alpha} M' \\;\\Rightarrow\\; F_\\Gamma(M) \\equiv F_\\Gamma(M')"
+      }
+    ]
+  }
+}

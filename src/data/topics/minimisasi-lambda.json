@@ -1,0 +1,1663 @@
+{
+  "sectionId": "lam-rep-min",
+  "slug": "minimisasi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Batu Biru yang Pasti Datang",
+  "originalTitle": "Minimization",
+  "texPath": "content/lambda-calculus/lambda-definability/minimization.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/minimization.tex",
+  "concepts": [
+    {
+      "id": "lmn-define",
+      "kind": "Definisi",
+      "label": "Fungsi Terdefinisi Lambda",
+      "formula": "F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{f(n_1, \\dots, n_k)}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f \\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_1, \\dots, n_k$, term $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tereduksi ke numeral $\\overline{f(n_1, \\dots, n_k)}$ bila nilai itu terdefinisi, dan tak punya bentuk normal bila tidak. Di bagian ini semua fungsi yang dibicarakan total, jadi yang dipakai hanya separuh pertama syarat itu.",
+      "connectionNote": "Si Talang lulus ujian bila untuk setiap pesanan ia menyebut nomor batu yang benar."
+    },
+    {
+      "id": "lmn-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x)",
+      "summary": "Bilangan $n$ diwakili term $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$, yang menerapkan $f$ sebanyak $n$ kali pada $x$. Jadi $\\overline{0} \\equiv \\lambda f x.\\, x$ dan $\\overline{2} \\equiv \\lambda f x.\\, f(f\\, x)$. Numeral sudah dalam bentuk normal, sehingga hasil akhir perhitungan bisa dikenali.",
+      "connectionNote": "Untai Kemiri di sisi Si Talang: batu ketiga adalah tiga biji kemiri yang sudah dimasukkan ke batang kuningan."
+    },
+    {
+      "id": "lmn-succ",
+      "kind": "Definisi",
+      "label": "Term Penerus $\\mathrm{Succ}$",
+      "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a f x)",
+      "summary": "$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a f x)$ mendefinisikan-$\\lambda$ fungsi penerus: $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$. Di dalam $\\mathrm{Search}$, $\\mathrm{Succ}\\, y$ adalah langkah ke kandidat berikutnya.",
+      "connectionNote": "Satu biji kemiri lagi setiap kali sebutir batu lewat tanpa diambil."
+    },
+    {
+      "id": "lmn-truth",
+      "kind": "Definisi",
+      "label": "Nilai Kebenaran $\\mathrm{true}$ dan $\\mathrm{false}$",
+      "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x, \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+      "summary": "Nilai kebenaran ditulis sebagai pemilih: $\\mathrm{true}$ memilih argumen pertama dan $\\mathrm{false}$ memilih argumen kedua. Jadi $\\mathrm{true}\\, M\\, N \\twoheadrightarrow M$ dan $\\mathrm{false}\\, M\\, N \\twoheadrightarrow N$. Inilah yang membuat sebuah term bisa bercabang tanpa kata \"jika\".",
+      "connectionNote": "Pintu jungkit di kaki talang: miring ke kiri berarti batu masuk keranjang, miring ke kanan berarti batu dilewatkan."
+    },
+    {
+      "id": "lmn-iszero",
+      "kind": "Definisi",
+      "label": "Term $\\mathrm{IsZero}$",
+      "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+      "summary": "$\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$ mendefinisikan-$\\lambda$ relasi \"sama dengan nol\": $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow \\mathrm{true}$ dan $\\mathrm{IsZero}\\, \\overline{j+1} \\twoheadrightarrow \\mathrm{false}$. Nilai awalnya $\\mathrm{true}$, dan setiap langkah pengulangan menggantinya dengan $\\mathrm{false}$.",
+      "connectionNote": "Mata lensa Si Talang yang menilai satu batu: cocok atau belum cocok, tidak ada pilihan ketiga."
+    },
+    {
+      "id": "lmn-y",
+      "kind": "Definisi",
+      "label": "Kombinator Titik Tetap $Y$",
+      "formula": "Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))",
+      "summary": "Kombinator $Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))$ dari bagian titik tetap (kombinator Turing) memenuhi $Y g \\twoheadrightarrow g(Y g)$ untuk setiap term $g$. Dengan $Y$, sebuah term yang \"memanggil dirinya sendiri\" bisa dibangun tanpa nama.",
+      "connectionNote": "Sepasang Penjepit Kembar milik Kak Ansel: dua penjepit kuningan yang sama persis, yang bersama-sama memasukkan salinan Lembar Cari ke saku kosongnya sendiri."
+    },
+    {
+      "id": "lmn-general",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif Umum",
+      "formula": "\\mathrm{Zero},\\ \\mathrm{Succ},\\ P^n_i \\;+\\; \\text{komposisi},\\ \\text{rekursi primitif},\\ \\text{minimisasi reguler}",
+      "summary": "Fungsi rekursif umum adalah fungsi yang bisa diperoleh dari fungsi dasar (nol, penerus, proyeksi) dengan komposisi, rekursi primitif, dan minimisasi reguler. Semuanya total. Dibanding fungsi rekursif primitif, bahannya bertambah satu: pencarian yang dijamin berujung.",
+      "connectionNote": "Kotak Empat Bahan milik Kak Ansel: gerak dasar, gabungan, ulangan berhitung, dan pencarian yang pasti ketemu."
+    },
+    {
+      "id": "lmn-regular",
+      "kind": "Definisi",
+      "label": "Fungsi Reguler",
+      "formula": "\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)",
+      "summary": "Fungsi $f(x_1, \\dots, x_k, y)$ disebut reguler bila ia total dan untuk setiap $x_1, \\dots, x_k$ ada $y$ dengan $f(x_1, \\dots, x_k, y) = 0$. Untuk fungsi reguler, pencarian nol pertama selalu berujung.",
+      "connectionNote": "Jaminan Mama Sabina: untuk setiap pesanan biasa, pantai Penggajawa pasti punya batu yang cocok."
+    },
+    {
+      "id": "lmn-mu",
+      "kind": "Definisi",
+      "label": "Minimisasi Reguler",
+      "formula": "h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)",
+      "summary": "Bila $f$ reguler, fungsi $h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$ memberi bilangan $y$ terkecil dengan $f(x_1, \\dots, x_k, y) = 0$. Karena $f$ reguler, $h$ total. Cara menghitungnya: periksa $y = 0, 1, 2, \\dots$ berurutan dan berhenti pada nol pertama.",
+      "connectionNote": "Aturan giliran batu: ambil batu pertama di talang yang cocok dengan pesanan, tanpa melompati satu pun."
+    },
+    {
+      "id": "lmn-lemma",
+      "kind": "Proposisi",
+      "label": "Lema Minimisasi",
+      "formula": "f \\text{ reguler dan terdefinisi-}\\lambda \\;\\Longrightarrow\\; h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0) \\text{ terdefinisi-}\\lambda",
+      "summary": "Bila $f(x_1, \\dots, x_k, y)$ reguler dan terdefinisi-$\\lambda$, maka $h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$ juga terdefinisi-$\\lambda$. Inilah isi utama bagian ini.",
+      "connectionNote": "Janji Kak Ansel: untuk pesanan yang pasti ada batunya, Si Talang pasti menyebut batu pertama yang cocok."
+    },
+    {
+      "id": "lmn-search",
+      "kind": "Definisi",
+      "label": "Term Pencari $\\mathrm{Search}$",
+      "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))",
+      "summary": "$\\mathrm{Search}$ menerima empat hal: $g$ (pencari untuk langkah berikutnya), $f$ (fungsi uji), $\\vec{x}$ (argumen tetap), dan $y$ (kandidat sekarang). Ia menguji apakah $f\\, \\vec{x}\\, y$ nol; bila ya hasilnya $y$, bila tidak hasilnya $g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)$.",
+      "connectionNote": "Lembar Cari anyaman pandan bersaku empat: saku untuk lembar berikutnya, saku untuk uji pesanan, saku untuk pesanan, dan saku untuk nomor batu."
+    },
+    {
+      "id": "lmn-H",
+      "kind": "Definisi",
+      "label": "Term $H$ untuk $h$",
+      "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}",
+      "summary": "Bila $F$ mendefinisikan-$\\lambda$ $f$, term $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$ mendefinisikan-$\\lambda$ $h$. Kombinator $Y$ mengisi saku $g$ dengan pencari itu sendiri, $F$ mengisi saku uji, dan pencarian dimulai dari $\\overline{0}$.",
+      "connectionNote": "Si Talang dinyalakan: Lembar Cari sudah berisi dirinya sendiri, uji pesanan Om Bosko diselipkan, dan untai kemiri masih kosong."
+    },
+    {
+      "id": "lmn-unfold",
+      "kind": "Penjelasan",
+      "label": "Satu Putaran $Y\\, \\mathrm{Search}$",
+      "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; ((Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}))",
+      "summary": "Karena $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$, satu putaran pencari menghasilkan $\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; ((Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}))$: uji kandidat $\\overline{m}$, lalu pilih antara $\\overline{m}$ dan pencarian dari kandidat berikutnya.",
+      "connectionNote": "Satu batu menggelinding ke pintu jungkit, dan di belakangnya sudah siap lembar yang sama untuk batu sesudahnya."
+    },
+    {
+      "id": "lmn-found",
+      "kind": "Penjelasan",
+      "label": "Bila Kandidat Cocok",
+      "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{m}",
+      "summary": "Bila $f(n_1, \\dots, n_k, m) = 0$, maka $F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\overline{0}$, $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow \\mathrm{true}$, dan $\\mathrm{true}$ memilih $\\overline{m}$. Pencarian berhenti dan menyebut $m$.",
+      "connectionNote": "Pintu jungkit miring ke kiri, batu masuk keranjang, dan Si Talang menunjukkan untai kemirinya."
+    },
+    {
+      "id": "lmn-next",
+      "kind": "Penjelasan",
+      "label": "Bila Kandidat Belum Cocok",
+      "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m+1}",
+      "summary": "Bila $f(n_1, \\dots, n_k, m) \\neq 0$, maka $F\\, \\vec{n}\\, \\overline{m}$ tereduksi ke numeral $\\overline{j+1}$ untuk suatu $j$, $\\mathrm{IsZero}$ menghasilkan $\\mathrm{false}$, dan $\\mathrm{false}$ memilih pencarian dari kandidat $\\mathrm{Succ}\\, \\overline{m}$, yang tereduksi ke $\\overline{m+1}$.",
+      "connectionNote": "Pintu jungkit miring ke kanan, batu dilewatkan, satu biji kemiri ditambahkan, dan lembar yang sama dibaca lagi."
+    },
+    {
+      "id": "lmn-ends",
+      "kind": "Penjelasan",
+      "label": "Karena Reguler, Pencarian Sampai",
+      "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{0} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}",
+      "summary": "Karena $f$ reguler, ada $y$ dengan $f(n_1, \\dots, n_k, y) = 0$; misalkan $p$ yang terkecil, yaitu $p = h(n_1, \\dots, n_k)$. Pencarian dari $\\overline{0}$ melewati $\\overline{0}, \\overline{1}, \\dots, \\overline{p-1}$ lewat kasus \"belum cocok\" dan berhenti di $\\overline{p}$ lewat kasus \"cocok\". Jadi hasilnya $\\overline{h(n_1, \\dots, n_k)}$.",
+      "connectionNote": "Karena pantai pasti punya batu yang cocok, talang pasti sampai pada batu itu, dan yang disebut selalu batu pertama yang cocok."
+    },
+    {
+      "id": "lmn-prop",
+      "kind": "Proposisi",
+      "label": "Setiap Fungsi Rekursif Umum Terdefinisi Lambda",
+      "formula": "h \\text{ rekursif umum} \\;\\Longrightarrow\\; h \\text{ terdefinisi-}\\lambda",
+      "summary": "Fungsi dasar terdefinisi-$\\lambda$, dan fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan minimisasi reguler. Karena setiap fungsi rekursif umum dibangun dari fungsi dasar dengan ketiga cara itu, setiap fungsi rekursif umum terdefinisi-$\\lambda$.",
+      "connectionNote": "Setiap pekerjaan yang bisa dirakit dari Kotak Empat Bahan bisa dikerjakan Si Talang."
+    },
+    {
+      "id": "lmn-ex-monus",
+      "kind": "Contoh",
+      "label": "Contoh: Mencari $y$ dengan $x \\mathbin{\\dot{-}} y = 0$",
+      "formula": "\\mu y\\, (x \\mathbin{\\dot{-}} y = 0) = x",
+      "summary": "Pengayaan. Dengan $\\mathrm{Sub} \\equiv \\lambda a b.\\, b\\, \\mathrm{Pred}\\, a$ dari bagian pasangan, $\\mathrm{Sub}\\, \\overline{x}\\, \\overline{y} \\twoheadrightarrow \\overline{x \\mathbin{\\dot{-}} y}$ (pengurangan terpotong). Fungsi $x \\mathbin{\\dot{-}} y$ reguler, dan $(Y\\, \\mathrm{Search})\\, \\mathrm{Sub}\\, \\overline{2}\\, \\overline{0}$ melewati $\\overline{0}$ dan $\\overline{1}$ lalu berhenti di $\\overline{2}$.",
+      "connectionNote": "Pesanan yang paling sederhana: batu yang cocok adalah batu ke-x sendiri."
+    },
+    {
+      "id": "lmn-ex-half",
+      "kind": "Contoh",
+      "label": "Contoh: Separuh yang Dibulatkan ke Atas",
+      "formula": "\\mu y\\, (x \\mathbin{\\dot{-}} (y + y) = 0) = \\lceil x/2 \\rceil",
+      "summary": "Pengayaan. Fungsi $f(x, y) = x \\mathbin{\\dot{-}} (y + y)$ reguler, terdefinisi-$\\lambda$ oleh $\\lambda x y.\\, \\mathrm{Sub}\\, x\\, (\\mathrm{Add}\\, y\\, y)$, dan $\\mu y\\, (f(x, y) = 0) = \\lceil x/2 \\rceil$. Untuk $x = 3$, pencarian melewati $y = 0$ dan $y = 1$ lalu berhenti di $y = 2$.",
+      "connectionNote": "Membagi tiga karung batu untuk dua truk: berapa karung paling sedikit per truk agar semuanya terangkut."
+    },
+    {
+      "id": "lmn-nonregular",
+      "kind": "Penjelasan",
+      "label": "Pencarian yang Tak Dijamin",
+      "formula": "f(x, y) = 1 \\text{ untuk semua } x, y",
+      "summary": "Bila $f$ tidak reguler, misalnya $f(x, y) = 1$ untuk semua $x, y$, lema tidak berlaku. Term $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{0}$ hanya terus bergeser ke kandidat berikutnya dan tidak pernah sampai ke numeral. Kasus fungsi parsial dibahas di bagian sesudah ini dan ternyata lebih rumit.",
+      "connectionNote": "Pesanan batu merah dari Om Bosko: Penggajawa tidak punya batu merah, dan talang akan bergulir tanpa akhir."
+    },
+    {
+      "id": "lmn-church",
+      "kind": "Penjelasan",
+      "label": "Kombinator Mana Pun",
+      "formula": "Y_C\\, g =_\\beta g(Y_C\\, g)",
+      "summary": "Naskah berkata $Y$ boleh kombinator titik tetap mana pun. Dengan kombinator Turing, langkah-langkah di bukti berupa reduksi $\\twoheadrightarrow$. Dengan kombinator Curry $Y_C$, yang berlaku hanya $=_\\beta$; karena hasil akhirnya numeral (bentuk normal), sifat Church–Rosser tetap menjamin $H\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}$.",
+      "connectionNote": "Dua macam penjepit kembar: yang satu langsung menyelipkan lembar, yang lain hanya menjamin hasilnya sama di ujung."
+    },
+    {
+      "id": "lmn-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Menelusuri Pencarian",
+      "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{3}\\, \\overline{0} \\twoheadrightarrow\\ ?",
+      "summary": "Pengayaan. Dengan $F \\equiv \\lambda x y.\\, \\mathrm{Sub}\\, x\\, (\\mathrm{Add}\\, y\\, y)$, tuliskan kandidat-kandidat yang dilewati $(Y\\, \\mathrm{Search})\\, F\\, \\overline{3}\\, \\overline{0}$, nilai $F\\, \\overline{3}\\, \\overline{m}$ untuk setiap kandidat, dan numeral yang akhirnya dihasilkan.",
+      "connectionNote": "Menelusuri talang batu demi batu sambil menghitung kemiri."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Minimisasi",
+    "headline": "Batu Biru yang Pasti Datang",
+    "subheadline": "Bila f reguler dan terdefinisi lambda, fungsi h(x⃗) = μy (f(x⃗, y) = 0) juga terdefinisi lambda. Kuncinya term pencari Search yang menguji kandidat y dengan IsZero, lalu menyebut y atau menyerahkan y + 1 kepada salinan dirinya yang disediakan kombinator titik tetap Y. Di pantai batu biru Penggajawa, Ende, Si Talang, robot pemilah dari bambu dan kuningan, mencari batu pertama yang cocok dengan pesanan. Sekarang kamu bisa menulis pencarian yang pasti berujung sebagai term lambda, menelusuri mengapa ia menemukan bilangan terkecil, dan menjelaskan mengapa setiap fungsi rekursif umum terdefinisi lambda.",
+    "heroImage": "/images/minimisasi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pencarian yang dijamin bisa ditulis sebagai term",
+        "detail": "Bila $f(x_1, \\dots, x_k, y)$ reguler dan terdefinisi-$\\lambda$, maka $h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$ terdefinisi-$\\lambda$. Ini bahan terakhir untuk fungsi rekursif umum."
+      },
+      {
+        "title": "Satu pencari untuk semua uji",
+        "detail": "$\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$ adalah term tertutup yang menerima fungsi uji sebagai argumen."
+      },
+      {
+        "title": "Titik tetap menggantikan nama",
+        "detail": "$H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$. Karena $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$, saku $g$ berisi pencari itu sendiri."
+      },
+      {
+        "title": "Nilai kebenaran sebagai pemilih",
+        "detail": "$\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow \\mathrm{true}$ memilih kandidat sekarang; $\\mathrm{IsZero}\\, \\overline{j+1} \\twoheadrightarrow \\mathrm{false}$ memilih pencarian dari kandidat berikutnya."
+      },
+      {
+        "title": "Reguler menjamin sampai, urutan menjamin terkecil",
+        "detail": "Kandidat $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$ diperiksa berurutan, dan karena $f$ reguler, pencarian berhenti di nol pertama: $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{0} \\twoheadrightarrow \\overline{h(\\vec{n})}$."
+      },
+      {
+        "title": "Setiap fungsi rekursif umum terdefinisi lambda",
+        "detail": "Fungsi dasar terdefinisi-$\\lambda$, dan keterdefinisian-$\\lambda$ bertahan di bawah komposisi, rekursi primitif, dan minimisasi reguler. Maka semua fungsi rekursif umum punya term lambda."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pantai Tanpa Pasir",
+      "body": "Di pantai selatan Flores, di barat kota Ende, ada pantai yang hampir tidak berpasir. Yang menutupinya batu-batu bulat yang digosok ombak Laut Sawu selama entah berapa lama, dan banyak di antaranya berwarna biru kehijauan. Orang menyebutnya Pantai Penggajawa, atau cukup pantai batu hijau.\nWarga di sekitarnya memungut batu-batu itu, memilahnya menurut warna dan ukuran, dan mengisinya ke karung-karung yang dijajarkan di tepi jalan Trans-Flores. Pengepul datang dengan truk, dan batu-batu itu berlayar ke Surabaya dan Bali untuk menghias taman dan halaman.\nSetiap pesanan punya syarat: warna tertentu, ukuran tertentu. Pemilah yang berpengalaman tahu satu hal yang tidak tertulis di catatan mana pun: untuk pesanan-pesanan biasa, pantai ini selalu punya batunya. Yang perlu dilakukan hanya memeriksa batu satu per satu sampai menemukan yang pertama cocok.\nTopik ini tentang pencarian seperti itu di dalam kalkulus lambda: pencarian yang dijamin berujung, ditulis hanya dengan fungsi."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pantai Batu Biru",
+        "title": "Sore di Pantai Penggajawa",
+        "analogy": "Di tepi jalan Trans-Flores, di barat kota Ende, pantai Penggajawa tidak berpasir. Yang menutupinya adalah batu bulat sebesar kelereng sampai sebesar kepalan, banyak di antaranya berwarna biru kehijauan seperti laut dangkal. Sore itu Mama Sabina duduk di atas tikar pandan, memilah batu ke dalam karung menurut warna dan ukuran. Yasinta, anaknya, baru pulang sekolah dan masih berbaju putih di balik kemeja denim nila. Di depan mereka, Kak Ansel, sepupu Yasinta yang baru lulus teknik mesin dari Universitas Flores, menegakkan robot buatannya: Si Talang, pemilah dari bambu, rotan, dan kuningan, dengan talang miring di punggungnya tempat batu bergulir satu per satu.",
+        "explanation": "Bagian ini termasuk bab keterdefinisian lambda. Bagian-bagian sebelumnya sudah menunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$, bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif, bagaimana benar-salah ditulis sebagai term, dan bahwa ada kombinator titik tetap $Y$.\nSekarang bahan terakhir untuk fungsi rekursif umum: minimisasi reguler. Bila $f(x_1, \\dots, x_k, y)$ reguler dan terdefinisi-$\\lambda$, fungsi $h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$ juga terdefinisi-$\\lambda$.\nKita akan membaca lema itu, membangun term pencari $\\mathrm{Search}$ dengan kombinator titik tetap, menelusuri mengapa ia menemukan $y$ terkecil, lalu menutup dengan proposisi bahwa setiap fungsi rekursif umum terdefinisi-$\\lambda$. Sesudah bagian ini kamu bisa menulis pencarian yang pasti berujung sebagai term lambda dan menjelaskan mengapa term itu benar.",
+        "formula": "h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0) \\quad\\leadsto\\quad H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}",
+        "formulaCaption": "Dari minimisasi reguler ke term lambda: pencari yang memanggil dirinya sendiri, dimulai dari nol.",
+        "image": "/images/minimisasi-lambda/hero.webp",
+        "imageCaption": "Sore keemasan di pantai batu biru Penggajawa: seorang ibu berkerudung nila pudar dan bersarung ikat memilah batu di atas tikar pandan, anak perempuannya berbaju sekolah putih dan berkemeja denim nila berjongkok di dekat karung, seorang pemuda berkacamata berkaus soga menegakkan robot pemilah dari bambu dan rotan bertalang miring, dan sebuah truk pengepul menunggu di tepi jalan di atas pantai."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Ujian untuk Si Talang",
+        "analogy": "\"Robotmu baru boleh kerja di koperasi,\" kata Mama Sabina, \"kalau setiap pesanan ia jawab dengan batu yang benar.\" Kak Ansel mengangguk. \"Itu persis syarat yang saya pelajari, Mama. Diberi pesanan, ia harus menyebut nomor batu yang tepat. Tidak boleh kira-kira.\"",
+        "explanation": "Ingat definisinya. Term $F$ mendefinisikan-$\\lambda$ fungsi $f \\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_1, \\dots, n_k$,\n$F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{f(n_1, \\dots, n_k)}$\nbila $f(n_1, \\dots, n_k)$ terdefinisi, dan $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak punya bentuk normal bila tidak. Lambang $\\twoheadrightarrow$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih.\nFungsi rekursif umum semuanya total, jadi di bagian ini yang perlu dijaga hanya separuh pertama: setiap pemanggilan harus sampai ke numeral yang benar. Karena sifat Church–Rosser, numeral itu satu-satunya bentuk normal yang mungkin.",
+        "formula": "F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{f(n_1, \\dots, n_k)}",
+        "formulaCaption": "Syarat yang harus dipenuhi term untuk fungsi total."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral dan Penerus",
+        "title": "Untai Kemiri",
+        "analogy": "Si Talang tidak membaca angka. Di sisinya ada batang kuningan tegak, dan setiap kali sebutir batu lewat tanpa diambil, ia menyelipkan satu biji kemiri ke batang itu. \"Batu ketiga bagi dia,\" kata Kak Ansel, \"adalah tiga kemiri. Angka bagi dia adalah berapa kali ia mengulang satu gerakan.\"",
+        "explanation": "Bilangan $n$ diwakili numeral Church $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$: term yang menerapkan $f$ sebanyak $n$ kali pada $x$. Jadi $\\overline{0} \\equiv \\lambda f x.\\, x$ dan $\\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))$. Numeral sudah normal.\nPenerus didefinisikan oleh $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a f x)$. Untuk numeral, $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$: satu penerapan $f$ lagi, satu kemiri lagi.\nDi dalam term pencari nanti, kandidat $y$ selalu berupa numeral, dan langkah ke kandidat berikutnya ditulis $\\mathrm{Succ}\\, y$.",
+        "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x), \\qquad \\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}",
+        "formulaCaption": "Numeral Church dan penerusnya: satu kemiri lagi."
+      },
+      {
+        "id": "sec-recall-truth",
+        "badge": "Pengingat · Benar, Salah, Nol",
+        "title": "Pintu Jungkit",
+        "analogy": "Di kaki talang ada pintu kayu kecil yang bisa miring dua arah, seperti jungkat-jungkit. Miring ke kiri, batu jatuh ke keranjang pesanan. Miring ke kanan, batu terus menggelinding ke potongan talang berikutnya. \"Pintu ini tidak tahu apa-apa tentang batu,\" kata Kak Ansel. \"Ia hanya memilih kiri atau kanan. Yang menentukan arahnya adalah mata Si Talang.\"",
+        "explanation": "Nilai kebenaran ditulis sebagai pemilih: $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$. Maka $\\mathrm{true}\\, M\\, N \\twoheadrightarrow M$ dan $\\mathrm{false}\\, M\\, N \\twoheadrightarrow N$.\nRelasi \"sama dengan nol\" didefinisikan-$\\lambda$ oleh $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$. Untuk $\\overline{0}$, langkah $\\lambda x.\\, \\mathrm{false}$ tak pernah diterapkan, jadi hasilnya $\\mathrm{true}$. Untuk $\\overline{j+1}$, langkah itu diterapkan paling sedikit sekali, jadi hasilnya $\\mathrm{false}$.\nGabungannya, $\\mathrm{IsZero}\\, N\\, M_1\\, M_2$, adalah \"jika $N$ nol maka $M_1$, selain itu $M_2$\". Itulah cabang yang dipakai $\\mathrm{Search}$.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{0}\\, M_1\\, M_2 \\twoheadrightarrow M_1, \\qquad \\mathrm{IsZero}\\, \\overline{j+1}\\, M_1\\, M_2 \\twoheadrightarrow M_2",
+        "formulaCaption": "Nol memilih yang pertama, selain nol memilih yang kedua.",
+        "image": "/images/minimisasi-lambda/section-jungkit.webp",
+        "imageCaption": "Pagi terang, dari dekat: sebutir batu biru kehijauan menggelinding di talang bambu ke sebuah pintu jungkit kayu kecil, dengan keranjang pandan di sisi kiri dan potongan talang lanjutan di sisi kanan, serta satu lensa kaca berbingkai kuningan yang mengamati batu dari atas."
+      },
+      {
+        "id": "sec-iszero-trace",
+        "badge": "Contoh · Pintu yang Dicoba",
+        "title": "Dua Batu Uji untuk Pintu Jungkit",
+        "analogy": "Sebelum memasang pintu jungkit, Kak Ansel mengujinya dengan dua keadaan. Pertama, mata melaporkan nol: pintu harus miring ke kiri. Kedua, mata melaporkan dua: pintu harus miring ke kanan. \"Kalau dua uji ini lulus,\" katanya, \"pintunya bisa dipercaya untuk semua batu.\"",
+        "explanation": "Mari telusuri $\\mathrm{IsZero}$ langkah demi langkah. Untuk $\\overline{0} \\equiv \\lambda f x.\\, x$:\n$\\mathrm{IsZero}\\, \\overline{0} \\to_\\beta \\overline{0}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\to_\\beta (\\lambda x.\\, x)\\, \\mathrm{true} \\to_\\beta \\mathrm{true}$.\nUntuk $\\overline{2} \\equiv \\lambda f x.\\, f(f\\, x)$:\n$\\mathrm{IsZero}\\, \\overline{2} \\twoheadrightarrow (\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}) \\to_\\beta \\mathrm{false}$.\nPada langkah terakhir, langkah luar membuang argumennya tanpa menilainya. Untuk numeral $\\overline{j+1}$ mana pun, yang terjadi sama: langkah paling luar $\\lambda x.\\, \\mathrm{false}$ menghasilkan $\\mathrm{false}$. Penelusuran ini adalah latihan tambahan atas definisi di bagian nilai kebenaran.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow \\mathrm{true}, \\qquad \\mathrm{IsZero}\\, \\overline{2} \\twoheadrightarrow \\mathrm{false}",
+        "formulaCaption": "Dua uji untuk IsZero: nol dan bukan nol."
+      },
+      {
+        "id": "sec-recall-y",
+        "badge": "Pengingat · Titik Tetap",
+        "title": "Sepasang Penjepit Kembar",
+        "analogy": "Kak Ansel mengeluarkan dua penjepit kuningan yang sama persis dari sakunya. \"Masing-masing sendirian tidak berguna,\" katanya. \"Tapi kalau yang satu menjepit yang lain, keduanya bisa menyelipkan salinan sebuah lembar ke dalam saku lembar itu sendiri.\" Yasinta memutar-mutar penjepit itu. \"Dua benda yang sama, saling memegang.\"",
+        "explanation": "Dari bagian titik tetap: $Y \\equiv U U$ dengan $U \\equiv \\lambda u x.\\, x(u u x)$. Untuk setiap term $g$,\n$Y g \\equiv (\\lambda u x.\\, x(u u x))\\, U\\, g \\twoheadrightarrow (\\lambda x.\\, x(U U x))\\, g \\twoheadrightarrow g(U U g) \\equiv g(Y g)$.\nJadi $Y g \\twoheadrightarrow g(Y g)$: $Y g$ adalah titik tetap $g$. Kombinator ini berasal dari Alan Turing. Artinya, bila $g$ adalah \"resep yang meminta pencari langkah berikutnya sebagai argumen\", maka $Y g$ adalah resep itu yang argumennya sudah berisi dirinya sendiri.",
+        "formula": "Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x)), \\qquad Y g \\twoheadrightarrow g(Y g)",
+        "formulaCaption": "Kombinator Turing: dua bagian yang sama, dan satu sifat yang dipakai."
+      },
+      {
+        "id": "sec-recall-general",
+        "badge": "Pengingat · Fungsi Rekursif Umum",
+        "title": "Kotak Empat Bahan",
+        "analogy": "Di bengkel koperasi, Kak Ansel menyimpan sebuah kotak kayu dengan empat sekat. \"Sekat pertama gerak dasar: kosongkan, tambah satu kemiri, ambil barang ke-sekian. Sekat kedua cara menggabung. Sekat ketiga cara mengulang sebanyak hitungan yang sudah diketahui. Sekat keempat masih kosong.\" Ia mengetuk sekat itu. \"Ini untuk pencarian.\"",
+        "explanation": "Fungsi rekursif umum adalah fungsi yang bisa diperoleh dari fungsi dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan proyeksi $P^n_i$ dengan komposisi, rekursi primitif, dan minimisasi reguler.\nBagian sebelumnya sudah mengisi tiga sekat: fungsi dasar terdefinisi-$\\lambda$ (dengan $\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda f x.\\, x$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i$), serta fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif.\nYang tersisa hanya sekat keempat. Bila sekat itu terisi, setiap fungsi rekursif umum terdefinisi-$\\lambda$.",
+        "formula": "\\text{fungsi dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi reguler}",
+        "formulaCaption": "Empat bahan fungsi rekursif umum; tiga sudah terbukti bisa ditiru term lambda."
+      },
+      {
+        "id": "sec-regular",
+        "badge": "Definisi · Reguler",
+        "title": "Jaminan Mama Sabina",
+        "analogy": "\"Pesanan biru laut seukuran telur ayam,\" kata Om Bosko sambil membaca catatannya. Mama Sabina tidak menoleh. \"Ada. Selalu ada. Dua puluh tahun saya memilah di sini, tidak pernah pantai ini kehabisan biru laut.\" Kak Ansel mencatat kalimat itu. \"Itu yang di buku disebut reguler,\" katanya pelan kepada Yasinta. \"Untuk setiap pesanan, pasti ada batu yang cocok.\"",
+        "explanation": "Fungsi $f(x_1, \\dots, x_k, y)$ disebut reguler bila ia total dan untuk setiap $x_1, \\dots, x_k$ ada $y$ dengan $f(x_1, \\dots, x_k, y) = 0$.\nUntuk fungsi reguler, bilangan $\\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$, yaitu $y$ terkecil dengan $f(x_1, \\dots, x_k, y) = 0$, selalu ada. Karena itu fungsi $h$ yang didefinisikan dengan minimisasi reguler selalu total, dan fungsi rekursif umum tetap fungsi total.\nPerhatikan bahwa reguler adalah syarat pada $f$, bukan sifat yang otomatis. Jaminan Mama Sabina adalah pengetahuan tentang pantai, dan pengetahuan seperti itu harus benar lebih dulu sebelum pencarian dijalankan.",
+        "formula": "\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)",
+        "formulaCaption": "Reguler: untuk setiap argumen tetap, nol itu pasti ada."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Masalah · Yang Harus Ditunjukkan",
+        "title": "Satu Sekat Lagi",
+        "analogy": "Yasinta memandangi kotak berpintu empat itu. \"Jadi Kakak harus membuat Si Talang bisa mencari.\" \"Lebih tepatnya,\" kata Kak Ansel, \"aku harus menunjukkan: kalau Si Talang sudah punya mata untuk menilai satu batu, dan pantainya dijamin punya batu yang cocok, maka ia bisa menyebut batu pertama yang cocok. Hanya dengan bambu, rotan, dan kuningan yang sama.\"",
+        "explanation": "Yang perlu ditunjukkan: bila $f$ reguler dan terdefinisi-$\\lambda$, maka fungsi yang didefinisikan dari $f$ dengan minimisasi reguler juga terdefinisi-$\\lambda$.\nDalam bahasa term: dari term $F$ yang memenuhi $F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{f(n_1, \\dots, n_k, m)}$ untuk semua bilangan, kita harus membangun term $H$ dengan $H\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}$.\nKesulitannya: kita tidak tahu sebelumnya berapa kandidat yang harus diperiksa. Rekursi primitif mengulang sebanyak bilangan yang sudah diberikan, sedangkan pencarian berhenti kapan saja ia ketemu.",
+        "formula": "F \\text{ mendefinisikan-}\\lambda\\ f \\;\\Longrightarrow\\; \\exists H\\; (H \\text{ mendefinisikan-}\\lambda\\ h)",
+        "formulaCaption": "Dari term untuk fungsi uji ke term untuk pencariannya."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Minimisasi",
+        "title": "Lema Minimisasi",
+        "analogy": "Kak Ansel menulis lema itu di papan tulis kecil yang ia sandarkan ke karung batu. Om Bosko, yang menunggu karung terakhir diangkat ke truk, ikut membaca sambil menggaruk kumisnya. \"Panjang betul kalimatnya untuk urusan cari batu.\" \"Karena ia harus benar untuk semua pesanan, Om,\" jawab Kak Ansel.",
+        "explanation": "Lema. Bila $f(x_1, \\dots, x_k, y)$ reguler dan terdefinisi-$\\lambda$, maka $h$ yang didefinisikan oleh\n$h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$\njuga terdefinisi-$\\lambda$.\nDua syarat pada $f$ sama-sama dipakai. Terdefinisi-$\\lambda$ memberi term $F$ yang bisa menguji setiap kandidat. Reguler menjamin pencarian sampai pada suatu nol, sehingga term untuk $h$ sampai pada numeral.",
+        "formula": "h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)",
+        "formulaCaption": "Fungsi yang dibuat dengan minimisasi reguler dari fungsi terdefinisi lambda tetap terdefinisi lambda."
+      },
+      {
+        "id": "sec-search-read",
+        "badge": "Bukti · Term Pencari",
+        "title": "Lembar Cari",
+        "analogy": "Petunjuk kerja Si Talang bukan kertas, melainkan selembar anyaman pandan yang dianyam Mama Sabina, dengan empat saku kecil berjajar di atasnya. Di bawah saku-saku itu Kak Ansel menggambar dengan arang: mata, pintu jungkit, dan satu panah yang kembali ke saku pertama. \"Isinya satu kalimat,\" katanya. \"Nilai batu ini. Kalau cocok, sebut nomornya. Kalau tidak, serahkan pekerjaan kepada lembar di saku pertama, dengan nomor batu ditambah satu.\"",
+        "explanation": "Misalkan $F$ mendefinisikan-$\\lambda$ fungsi reguler $f(\\vec{x}, y)$. Untuk mendefinisikan-$\\lambda$ $h$, naskah memakai sebuah fungsi pencari dan kombinator titik tetap:\n$\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$.\nSecara informal, $\\mathrm{Search}$ adalah fungsi yang merujuk dirinya sendiri: mulai dari $y$, uji apakah $f\\, \\vec{x}\\, y$ nol; bila ya kembalikan $y$, bila tidak panggil dirinya sendiri dengan $\\mathrm{Succ}\\, y$. Tetapi \"dirinya sendiri\" tidak bisa disebut dengan nama di dalam kalkulus lambda, jadi tempatnya diisi variabel $g$.",
+        "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))",
+        "formulaCaption": "Term pencari: uji kandidat, lalu pilih antara kandidat itu dan pencarian berikutnya.",
+        "image": "/images/minimisasi-lambda/section-lembar.webp",
+        "imageCaption": "Siang di bawah naungan atap daun kelapa: selembar anyaman pandan dengan tepat empat saku kecil berjajar, satu saku paling kiri masih kosong, tangan pemuda berkemeja abu-abu memegang sepasang penjepit kuningan kembar di atasnya, dan tangan anak perempuan berkemeja denim nila menunjuk saku yang kosong, dengan batu-batu biru kehijauan dan untai biji kemiri di meja kayu."
+      },
+      {
+        "id": "sec-search-pockets",
+        "badge": "Bukti · Urutan Abstraksi",
+        "title": "Empat Saku, Kiri ke Kanan",
+        "analogy": "Yasinta menyentuh saku-saku itu satu per satu. \"Saku pertama untuk lembar berikutnya. Saku kedua untuk uji pesanan. Saku ketiga untuk pesanannya. Saku keempat untuk nomor batu.\" Kak Ansel tersenyum. \"Dan urutannya penting. Yang paling sering berganti ditaruh paling kanan: nomor batu.\"",
+        "explanation": "Tulisan $\\lambda f\\, \\vec{x}\\, y$ adalah singkatan dari $\\lambda f.\\, \\lambda x_1.\\, \\dots \\lambda x_k.\\, \\lambda y$. Jadi $\\mathrm{Search}$ adalah term yang menerima argumen satu per satu dalam urutan ini:\n$g$: pencari untuk langkah berikutnya (nanti diisi oleh titik tetap);\n$f$: fungsi uji (nanti diisi oleh $F$);\n$x_1, \\dots, x_k$: argumen yang tetap selama pencarian;\n$y$: kandidat sekarang, sebuah numeral.\nPerhatikan bahwa $f$ di sini adalah variabel terikat, bukan fungsi $f$ dari lema. Satu term $\\mathrm{Search}$ melayani fungsi uji apa pun: pencari yang sama untuk semua pesanan.",
+        "formula": "\\lambda f\\, \\vec{x}\\, y.\\, M \\;\\equiv\\; \\lambda f.\\, \\lambda x_1.\\, \\cdots \\lambda x_k.\\, \\lambda y.\\, M",
+        "formulaCaption": "Singkatan abstraksi berurutan."
+      },
+      {
+        "id": "sec-body",
+        "badge": "Bukti · Badan Pencari",
+        "title": "Satu Kalimat di Bawah Saku",
+        "analogy": "\"Kalimat di bawah saku itu punya tiga bagian,\" kata Kak Ansel sambil menunjuk gambar arangnya. \"Mata menilai batu. Kalau nilainya nol, pintu miring ke kiri, dan yang keluar adalah nomor batu itu. Kalau bukan nol, pintu miring ke kanan, dan yang keluar adalah pekerjaan yang sama untuk batu berikutnya.\"",
+        "explanation": "Badan $\\mathrm{Search}$ adalah $\\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$. Bacalah dari kiri:\n$\\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)$ menilai kandidat $y$ dan menghasilkan $\\mathrm{true}$ atau $\\mathrm{false}$;\nargumen pertama sesudahnya, $y$, adalah yang dipilih bila nilainya nol;\nargumen kedua, $g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)$, adalah yang dipilih bila bukan: pencari berikutnya dengan fungsi uji dan argumen yang sama, tetapi kandidat ditambah satu.\nTidak ada \"jika\" di dalam kalkulus lambda. Cabang itu terjadi karena nilai kebenaran adalah pemilih.",
+        "formula": "\\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; \\underbrace{y}_{\\text{bila nol}}\\; \\underbrace{(g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))}_{\\text{bila bukan nol}}",
+        "formulaCaption": "Badan term pencari: uji, lalu pilih."
+      },
+      {
+        "id": "sec-h",
+        "badge": "Bukti · Term untuk h",
+        "title": "Menyalakan Si Talang",
+        "analogy": "Kak Ansel memasang penjepit kembar di saku pertama, menyelipkan kartu uji pesanan Om Bosko ke saku kedua, dan mengosongkan batang kemiri. \"Sekarang lembar ini lengkap. Saku pertamanya berisi dirinya sendiri, uji pesanannya sudah ada, dan kita mulai dari batu nol.\"",
+        "explanation": "Term untuk $h$ adalah\n$H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$,\ndengan $Y$ kombinator titik tetap. Bacalah dari dalam: $Y\\, \\mathrm{Search}$ mengisi saku $g$ dengan pencari itu sendiri; $F$ mengisi saku fungsi uji; $\\vec{x}$ diteruskan; dan kandidat pertama adalah $\\overline{0}$.\nNaskah menyimpulkan bahwa $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{0}$ mengembalikan $m$ terkecil dengan $f(n_1, \\dots, n_k, m) = 0$. Sisa bukti memeriksa klaim itu.",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}",
+        "formulaCaption": "Term yang mendefinisikan-λ h: pencari yang lengkap, dimulai dari nol."
+      },
+      {
+        "id": "sec-unfold",
+        "badge": "Bukti · Satu Putaran",
+        "title": "Lembar yang Membuka Dirinya",
+        "analogy": "Begitu batu pertama menggelinding, penjepit kembar bekerja: lembar di saku pertama dikeluarkan sebagai salinan, dan salinan itu menunggu di belakang pintu jungkit. \"Setiap batu mendapat satu putaran,\" kata Kak Ansel. \"Dan setiap putaran menyiapkan lembar yang sama untuk batu berikutnya.\"",
+        "explanation": "Sifat kombinator Turing memberi $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$. Maka untuk numeral-numeral $\\vec{n} = \\overline{n_1}, \\dots, \\overline{n_k}$ dan $\\overline{m}$:\n$(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m}$,\nlalu reduksi-$\\beta$ mengganti $g$ dengan $Y\\, \\mathrm{Search}$, $f$ dengan $F$, $\\vec{x}$ dengan $\\vec{n}$, dan $y$ dengan $\\overline{m}$:\n$\\twoheadrightarrow \\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; ((Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}))$.\nPenelusuran ini adalah rincian yang tersirat dalam naskah.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; ((Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}))",
+        "formulaCaption": "Satu putaran pencari: uji kandidat m, dengan pencarian dari kandidat berikutnya siap di cabang kedua."
+      },
+      {
+        "id": "sec-found",
+        "badge": "Bukti · Bila Cocok",
+        "title": "Pintu Miring ke Kiri",
+        "analogy": "Batu keempat, biru laut seukuran telur ayam, berhenti di bawah lensa. Pintu jungkit miring ke kiri dan batu jatuh ke keranjang. Si Talang mengangkat batang kemirinya: tiga biji. \"Batu nomor tiga,\" kata Yasinta, \"kalau yang pertama kita sebut nomor nol.\"",
+        "explanation": "Misalkan $f(n_1, \\dots, n_k, m) = 0$. Karena $F$ mendefinisikan-$\\lambda$ $f$, $F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\overline{0}$. Maka\n$\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m}) \\twoheadrightarrow \\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow \\mathrm{true}$,\ndan $\\mathrm{true}\\; \\overline{m}\\; (\\dots) \\twoheadrightarrow \\overline{m}$. Jadi\n$(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{m}$ bila $f(n_1, \\dots, n_k, m) = 0$.\nCabang kedua dibuang tanpa pernah dikerjakan.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{m}",
+        "formulaCaption": "Bila f bernilai nol pada kandidat m, pencarian berhenti dan menyebut m."
+      },
+      {
+        "id": "sec-notfound",
+        "badge": "Bukti · Bila Belum Cocok",
+        "title": "Pintu Miring ke Kanan",
+        "analogy": "Batu pertama hijau pucat, terlalu kecil. Pintu jungkit miring ke kanan, batu menggelinding ke potongan talang berikutnya, dan satu biji kemiri masuk ke batang kuningan. Lalu lembar yang sama dibaca lagi untuk batu sesudahnya.",
+        "explanation": "Misalkan $f(n_1, \\dots, n_k, m) \\neq 0$, katakanlah $f(n_1, \\dots, n_k, m) = j + 1$. Maka $F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\overline{j+1}$ dan $\\mathrm{IsZero}\\, \\overline{j+1} \\twoheadrightarrow \\mathrm{false}$. Pemilih $\\mathrm{false}$ membuang $\\overline{m}$ dan mengambil cabang kedua:\n$(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}) \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m+1}$.\nLangkah terakhir memakai $\\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\overline{m+1}$ di dalam term. Jadi pencarian dari $m$ berubah menjadi pencarian dari $m + 1$, dengan fungsi uji dan argumen yang sama.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m+1}",
+        "formulaCaption": "Bila f tidak nol pada kandidat m, pencarian bergeser ke m + 1."
+      },
+      {
+        "id": "sec-regular-ends",
+        "badge": "Bukti · Pasti Sampai",
+        "title": "Tidak Ada Talang Tanpa Ujung",
+        "analogy": "\"Kenapa Kakak yakin ia pasti berhenti?\" tanya Yasinta. Kak Ansel menunjuk ibunya. \"Karena Mama sudah menjamin: batu yang cocok pasti ada. Misalkan yang pertama ada di nomor p. Sebelum p, semua batu dilewatkan. Di p, pintu miring ke kiri. Tidak ada kemungkinan lain.\"",
+        "explanation": "Karena $f$ reguler, ada $y$ dengan $f(n_1, \\dots, n_k, y) = 0$. Misalkan $p$ yang terkecil, jadi $p = h(n_1, \\dots, n_k)$.\nUntuk $m = p$, kasus \"cocok\" memberi $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{p} \\twoheadrightarrow \\overline{p}$. Untuk $m < p$, $f(\\vec{n}, m) \\neq 0$, jadi kasus \"belum cocok\" memberi $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m+1}$.\nDengan induksi turun dari $m = p$ sampai $m = 0$, setiap $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m}$ dengan $m \\le p$ tereduksi ke $\\overline{p}$. Khususnya untuk $m = 0$. Naskah meringkas langkah ini dalam satu kalimat; induksinya adalah rincian tambahan.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{0} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}",
+        "formulaCaption": "Karena f reguler, pencarian dari nol sampai pada numeral h(n₁, …, nₖ)."
+      },
+      {
+        "id": "sec-least",
+        "badge": "Makna · Yang Terkecil",
+        "title": "Aturan Giliran Batu",
+        "analogy": "Di koperasi ada aturan lama: batu diambil menurut giliran, tanpa melompat. \"Supaya tidak ada yang memilih-milih yang paling cantik dan meninggalkan sisanya,\" kata Mama Sabina. Kak Ansel tertawa. \"Aturan giliran itu yang membuat Si Talang selalu menyebut batu pertama yang cocok, bukan sembarang batu yang cocok.\"",
+        "explanation": "Mengapa yang dihasilkan $y$ terkecil, bukan sembarang $y$ dengan $f(\\vec{n}, y) = 0$? Karena kandidat diperiksa berurutan mulai dari $\\overline{0}$, dan pencarian berhenti pada kandidat pertama yang lolos.\nBila ada beberapa $y$ dengan $f(\\vec{n}, y) = 0$, misalnya $y = 3$ dan $y = 7$, pencarian tak pernah sampai ke $7$: ia berhenti di $3$. Urutan $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$ dijamin oleh dua hal dalam term: $H$ memulai dari $\\overline{0}$, dan setiap langkah hanya menambah satu lewat $\\mathrm{Succ}$.\nInilah kemampuan yang dilatih bagian ini: memburu bilangan terkecil yang membuat fungsi bernilai nol, dan menuliskan perburuan itu sebagai term.",
+        "formula": "f(\\vec{n}, 3) = f(\\vec{n}, 7) = 0,\\ f(\\vec{n}, y) \\neq 0 \\text{ untuk } y < 3 \\;\\Longrightarrow\\; H\\, \\vec{n} \\twoheadrightarrow \\overline{3}",
+        "formulaCaption": "Pencarian berurutan selalu berhenti di nol yang pertama."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Fungsi Rekursif Umum",
+        "title": "Sekat Keempat Terisi",
+        "analogy": "Malam itu, di bengkel koperasi, Kak Ansel memasukkan Lembar Cari ke sekat keempat kotak kayunya. \"Sekarang lengkap,\" katanya. \"Apa pun pekerjaan yang bisa dirakit dari empat bahan ini, menghitung, mengulang, menggabung, atau mencari yang pasti ada, bisa dikerjakan Si Talang.\"",
+        "explanation": "Proposisi. Setiap fungsi rekursif umum terdefinisi-$\\lambda$.\nBukti naskah: menurut lema fungsi dasar, semua fungsi dasar terdefinisi-$\\lambda$. Menurut lema komposisi, lema rekursi primitif, dan lema minimisasi di atas, fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan minimisasi reguler.\nJadi setiap fungsi rekursif umum punya term lambda yang mendefinisikannya. Inilah kemampuan kedua bagian ini: merangkum mengapa setiap fungsi hitung yang total dan dibangun dari keempat bahan itu punya term.",
+        "formula": "h \\text{ rekursif umum} \\;\\Longrightarrow\\; h \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Proposisi penutup bagian ini."
+      },
+      {
+        "id": "sec-prop-proof",
+        "badge": "Bukti · Induksi pada Pembentukan",
+        "title": "Dari Bahan ke Rakitan",
+        "analogy": "Yasinta mencoba menjelaskan ulang kepada ibunya. \"Pekerjaan paling sederhana, Mama, Si Talang sudah bisa. Lalu setiap kali dua pekerjaan yang sudah bisa digabung, hasilnya juga bisa. Setiap kali diulang, juga bisa. Setiap kali dipakai untuk mencari yang pasti ada, juga bisa. Jadi tidak ada pekerjaan rakitan yang tertinggal.\"",
+        "explanation": "Bukti naskah yang singkat itu sebenarnya induksi pada cara fungsi rekursif umum dibangun. Setiap fungsi rekursif umum punya riwayat pembentukan: barisan fungsi yang masing-masing fungsi dasar atau diperoleh dari fungsi-fungsi sebelumnya dengan komposisi, rekursi primitif, atau minimisasi reguler.\nKasus dasar: fungsi dasar terdefinisi-$\\lambda$. Langkah induksi: bila fungsi-fungsi bahan sudah terdefinisi-$\\lambda$, fungsi hasil juga, menurut lema yang sesuai. Untuk minimisasi, fungsi bahan $f$ reguler karena begitulah minimisasi reguler didefinisikan.\nLema komposisi hanya menuntut fungsi bahannya total dan terdefinisi-$\\lambda$, dan semua fungsi rekursif umum memang total, jadi induksi berjalan mulus. Penataan sebagai induksi ini adalah penjelasan tambahan atas satu kalimat naskah.",
+        "formula": "\\text{dasar} \\;\\to\\; \\text{komposisi} \\;\\to\\; \\text{rekursi primitif} \\;\\to\\; \\text{minimisasi reguler}",
+        "formulaCaption": "Setiap langkah pembentukan mempertahankan keterdefinisian lambda."
+      },
+      {
+        "id": "sec-example-monus",
+        "badge": "Contoh · Pengayaan",
+        "title": "Pesanan Paling Sederhana",
+        "analogy": "Untuk menguji robotnya, Kak Ansel memberi pesanan yang jawabannya sudah ia tahu: \"Ambil batu pertama yang nomornya tidak kurang dari dua.\" Si Talang melewatkan batu nol, melewatkan batu satu, dan mengambil batu dua. \"Jawabannya memang dua,\" kata Yasinta. \"Tapi sekarang kita tahu cara ia sampai ke sana.\"",
+        "explanation": "Pengayaan, bukan dari naskah. Dari bagian pasangan, $\\mathrm{Sub} \\equiv \\lambda a b.\\, b\\, \\mathrm{Pred}\\, a$ memenuhi $\\mathrm{Sub}\\, \\overline{x}\\, \\overline{y} \\twoheadrightarrow \\overline{x \\mathbin{\\dot{-}} y}$, dengan $x \\mathbin{\\dot{-}} y$ pengurangan terpotong (nol bila $y \\ge x$).\nFungsi $f(x, y) = x \\mathbin{\\dot{-}} y$ reguler: untuk setiap $x$, $f(x, x) = 0$. Dan $\\mu y\\, (x \\mathbin{\\dot{-}} y = 0) = x$. Untuk $x = 2$:\n$m = 0$: $\\mathrm{Sub}\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\overline{2}$, bukan nol, lanjut;\n$m = 1$: $\\mathrm{Sub}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\overline{1}$, bukan nol, lanjut;\n$m = 2$: $\\mathrm{Sub}\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{0}$, berhenti.\nJadi $(Y\\, \\mathrm{Search})\\, \\mathrm{Sub}\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\overline{2}$.",
+        "formula": "(Y\\, \\mathrm{Search})\\, \\mathrm{Sub}\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, \\mathrm{Sub}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, \\mathrm{Sub}\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{2}",
+        "formulaCaption": "Tiga kandidat, dua dilewatkan, satu diambil."
+      },
+      {
+        "id": "sec-example-half",
+        "badge": "Contoh · Pengayaan",
+        "title": "Tiga Karung, Dua Truk",
+        "analogy": "Om Bosko datang dengan dua truk dan tiga karung batu. \"Berapa karung paling sedikit untuk satu truk, supaya dua truk yang sama muatannya bisa mengangkut semuanya?\" Kak Ansel tidak menghitung di kepala. Ia menyuruh Si Talang mencoba nol karung per truk, lalu satu, lalu dua. Dua karung per truk cukup untuk tiga karung.",
+        "explanation": "Pengayaan, bukan dari naskah. Ambil $f(x, y) = x \\mathbin{\\dot{-}} (y + y)$, yang terdefinisi-$\\lambda$ oleh $F \\equiv \\lambda x y.\\, \\mathrm{Sub}\\, x\\, (\\mathrm{Add}\\, y\\, y)$. Fungsi ini reguler, sebab $f(x, x) = 0$.\nBilangan $\\mu y\\, (x \\mathbin{\\dot{-}} (y + y) = 0)$ adalah $y$ terkecil dengan $2y \\ge x$, yaitu $\\lceil x/2 \\rceil$. Untuk $x = 3$: $y = 0$ memberi $3$, $y = 1$ memberi $1$, $y = 2$ memberi $0$. Jadi $H\\, \\overline{3} \\twoheadrightarrow \\overline{2}$.\nPerhatikan bahwa $f(3, 3) = 0$ juga, tetapi pencarian tak pernah sampai ke sana.",
+        "formula": "\\mu y\\, (x \\mathbin{\\dot{-}} (y + y) = 0) = \\lceil x/2 \\rceil, \\qquad H\\, \\overline{3} \\twoheadrightarrow \\overline{2}",
+        "formulaCaption": "Separuh yang dibulatkan ke atas, ditemukan lewat pencarian."
+      },
+      {
+        "id": "sec-nonregular",
+        "badge": "Jebakan · Tanpa Jaminan",
+        "title": "Pesanan Batu Merah",
+        "analogy": "Menjelang magrib Om Bosko menelepon dari Ende. \"Ada pembeli di Bali minta batu merah.\" Mama Sabina menggeleng. \"Di Penggajawa tidak ada batu merah.\" Kak Ansel, penasaran, tetap menyalakan Si Talang dengan pesanan itu. Batu demi batu lewat, kemiri demi kemiri bertambah, dan pintu jungkit terus miring ke kanan. Setelah batang kemiri penuh, Kak Ansel mematikan robotnya. \"Bukan robotnya yang salah,\" katanya. \"Pesanannya yang tidak punya jaminan.\"",
+        "explanation": "Lema hanya berbicara tentang $f$ yang reguler. Bila $f$ tidak reguler, misalnya $f(x, y) = 1$ untuk semua $x, y$, maka $\\mu y\\, (f(x, y) = 0)$ tak terdefinisi.\nTerm $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{0}$ untuk $f$ seperti itu hanya bergeser ke $\\overline{1}$, lalu $\\overline{2}$, dan seterusnya, tanpa pernah sampai ke numeral. (Pengayaan: reduksi paling kiri atas term ini tak pernah berhenti, dan menurut teorema normalisasi itu berarti term ini tak punya bentuk normal.)\nUntuk fungsi parsial, urusannya lebih rumit daripada sekadar membuang syarat reguler. Bagian sesudah ini menjelaskan mengapa, dan naskah mencatat teoremanya tanpa bukti.",
+        "formula": "f(x, y) = 1 \\;\\Longrightarrow\\; (Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{0} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{1} \\twoheadrightarrow \\cdots",
+        "formulaCaption": "Tanpa jaminan reguler, pencarian bisa bergeser tanpa akhir.",
+        "image": "/images/minimisasi-lambda/section-merah.webp",
+        "imageCaption": "Senja biru di pantai batu: robot pemilah bambu bertalang miring terus menggulirkan batu-batu biru, hijau, dan putih ke kanan, batang kuningan di sisinya hampir penuh biji kemiri, keranjang pesanan di kiri masih kosong, seorang pemuda berkacamata berkaus soga berjongkok dengan tangan di sakelar, dan laut yang menggelap di belakang mereka."
+      },
+      {
+        "id": "sec-church-y",
+        "badge": "Jebakan · Kombinator Mana",
+        "title": "Penjepit Lain, Hasil Sama",
+        "analogy": "Yasinta menemukan penjepit lain di laci bengkel, buatan kakak kelas Kak Ansel. \"Yang ini juga bisa?\" \"Bisa,\" jawab Kak Ansel, \"tapi caranya lain. Penjepitku langsung menyelipkan lembar. Penjepit itu hanya menjamin bahwa di ujung pekerjaan, hasilnya sama.\"",
+        "explanation": "Naskah berkata $Y$ boleh kombinator titik tetap mana pun. Dengan kombinator Turing, $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$, sehingga setiap langkah bukti adalah reduksi $\\twoheadrightarrow$.\nDengan kombinator Curry $Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(x x))(\\lambda x.\\, g(x x))$, yang berlaku hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$, bukan $Y_C\\, g \\twoheadrightarrow g(Y_C\\, g)$. Penelusuran di atas lalu memberi $H\\, \\vec{n} =_\\beta \\overline{h(\\vec{n})}$.\nItu tetap cukup. Numeral adalah bentuk normal, dan menurut sifat Church–Rosser, term yang sama-$\\beta$ dengan bentuk normal tereduksi ke bentuk normal itu. Catatan ini adalah tambahan; naskah tidak membahasnya.",
+        "formula": "H\\, \\vec{n} =_\\beta \\overline{h(\\vec{n})} \\;\\text{ dan }\\; \\overline{h(\\vec{n})} \\text{ normal} \\;\\Longrightarrow\\; H\\, \\vec{n} \\twoheadrightarrow \\overline{h(\\vec{n})}",
+        "formulaCaption": "Dengan kombinator Curry, sifat Church–Rosser menutup celahnya."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Pengayaan · Urutan Kerja",
+        "title": "Jangan Membuka Lembar Berikutnya Dulu",
+        "analogy": "Versi pertama Si Talang punya kebiasaan buruk: sebelum menilai batu di depannya, ia sudah membuka lembar untuk batu berikutnya, lalu lembar sesudahnya, dan seterusnya. Tumpukan lembar bertambah, tetapi tak satu batu pun dinilai. Kak Ansel membongkar urutan kerjanya. \"Nilai dulu, baru buka.\"",
+        "explanation": "Term $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m}$ memuat salinan pencari di cabang kedua, dan salinan itu sendiri bisa dibuka lagi dan lagi lewat $Y$. Jadi ada barisan reduksi yang tak pernah berhenti: terus membuka cabang kedua tanpa pernah menilai $F\\, \\vec{n}\\, \\overline{m}$.\nPernyataan $\\twoheadrightarrow \\overline{m}$ di bukti berarti ada barisan reduksi yang sampai ke $\\overline{m}$, bukan bahwa setiap barisan sampai. Barisan yang berhasil adalah yang lebih dulu menilai $\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})$, lalu membiarkan pemilih membuang cabang yang tak terpakai.\nPengayaan: teorema normalisasi menjamin bahwa selalu mereduksi redeks paling kiri dan paling luar akan menemukan bentuk normal bila ada. Teorema ini tidak dibuktikan di naskah.",
+        "formula": "\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; (\\underbrace{(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m})}_{\\text{jangan dibuka lebih dulu}})",
+        "formulaCaption": "Nilai dulu kandidatnya; cabang yang dibuang tak perlu dikerjakan."
+      },
+      {
+        "id": "sec-name-clash",
+        "badge": "Jebakan · Dua f",
+        "title": "Saku Uji Bukan Pesanan Tertentu",
+        "analogy": "\"Saku kedua itu untuk pesanan Om Bosko, kan?\" tanya Yasinta. \"Untuk uji pesanan apa pun,\" jawab Kak Ansel. \"Hari ini uji biru laut, besok uji putih susu. Lembarnya sama. Yang berganti isi sakunya.\"",
+        "explanation": "Naskah memakai huruf $f$ untuk dua hal: fungsi reguler $f(\\vec{x}, y)$ di lema, dan variabel terikat $f$ di dalam $\\mathrm{Search}$. Keduanya berbeda.\nDi dalam $\\mathrm{Search}$, $f$ hanya tempat: $\\mathrm{Search}$ adalah term tertutup yang sama untuk semua fungsi uji. Fungsi dari lema baru masuk lewat term $F$ di dalam $H$, ketika $(Y\\, \\mathrm{Search})$ diterapkan pada $F$.\nKarena itu satu term pencari cukup untuk semua minimisasi reguler. Yang berbeda dari satu fungsi ke fungsi lain hanya $F$.",
+        "formula": "\\mathrm{Search} \\text{ tertutup}, \\qquad H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, \\underbrace{F}_{\\text{berganti}}\\, \\vec{x}\\, \\overline{0}",
+        "formulaCaption": "Pencari tetap; hanya term uji yang berganti."
+      },
+      {
+        "id": "sec-total",
+        "badge": "Jebakan · Mata yang Harus Selalu Menjawab",
+        "title": "Lensa yang Berembun",
+        "analogy": "Suatu pagi lensa Si Talang berembun. Batu pertama berhenti di bawahnya, dan robot itu diam: tidak kiri, tidak kanan. Batu-batu lain menumpuk di talang. \"Pencarian hanya bisa jalan,\" kata Kak Ansel sambil mengelap lensa, \"kalau mata selalu menjawab untuk setiap batu.\"",
+        "explanation": "Bukti memakai bahwa $F\\, \\vec{n}\\, \\overline{m}$ tereduksi ke numeral untuk setiap kandidat $m$ yang diperiksa. Itu terjamin karena $f$ reguler, dan reguler mencakup total.\nSeandainya $f(\\vec{n}, m)$ tak terdefinisi untuk suatu $m$ sebelum nol pertama, $\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})$ tak pernah sampai ke $\\mathrm{true}$ atau $\\mathrm{false}$, dan pencarian macet di kandidat itu. Pada minimisasi untuk fungsi parsial, hal ini justru sesuai dengan definisinya: nilai $\\mu$ tak terdefinisi bila ada $f(\\vec{x}, z)$ tak terdefinisi untuk $z$ sebelum nol pertama.\nDi bagian ini hal itu tidak terjadi, karena semua fungsinya total.",
+        "formula": "F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\overline{f(\\vec{n}, m)} \\text{ untuk setiap } m",
+        "formulaCaption": "Fungsi uji harus selalu memberi numeral."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Pengayaan · Dua Cara Menulis",
+        "title": "Dibandingkan dengan Bab Pengantar",
+        "analogy": "Kak Ansel membuka buku catatannya dari semester lalu. Di situ ada pencari lain, untuk bab pengantar: pencarinya dibuat khusus untuk satu pesanan, dan pemilihnya lain. \"Dua cara, satu gagasan,\" katanya. \"Uji, pilih, ulangi lewat titik tetap.\"",
+        "explanation": "Bab pengantar kalkulus lambda juga membuktikan ketertutupan terhadap minimisasi, tetapi dengan cara lain: ia membangun pencari khusus yang bergantung pada $x$, memakai pemilih $D$ dari bagian rekursi primitif, dan membahas minimisasi tak terbatas untuk fungsi yang mungkin parsial.\nBab ini memakai satu term pencari tertutup, $\\mathrm{Search}$, yang menerima fungsi uji dan argumen sebagai masukan, memakai $\\mathrm{IsZero}$ dan nilai kebenaran sebagai pemilih, dan membatasi diri pada minimisasi reguler.\nKedua versi sama-sama bertumpu pada titik tetap: term lambda tak bisa menyebut namanya sendiri, jadi ia diberi salinan dirinya sebagai argumen.",
+        "formula": "\\text{uji} \\;\\to\\; \\text{pilih} \\;\\to\\; \\text{ulangi lewat } Y",
+        "formulaCaption": "Pola yang sama di balik kedua bukti."
+      },
+      {
+        "id": "sec-ackermann",
+        "badge": "Pengayaan · Melampaui Rekursi Primitif",
+        "title": "Pekerjaan yang Tak Bisa Dihitung Sebelumnya",
+        "analogy": "\"Kalau tiga sekat pertama sudah bisa banyak,\" tanya Yasinta, \"kenapa perlu sekat keempat?\" Kak Ansel berpikir sebentar. \"Ada pekerjaan yang jumlah ulangannya tumbuh begitu cepat, sampai tak ada cara mengulang sebanyak hitungan yang bisa mengejarnya. Pekerjaan seperti itu baru bisa dirakit kalau kita boleh mencari.\"",
+        "explanation": "Pengayaan. Di tahap fungsi rekursif kamu sudah bertemu fungsi yang terhitung dan total tetapi tidak rekursif primitif, misalnya fungsi Ackermann. Fungsi seperti itu tidak bisa dibangun hanya dengan komposisi dan rekursi primitif.\nDengan minimisasi reguler, fungsi seperti itu bisa dibangun: fungsi Ackermann rekursif umum. Maka menurut proposisi bagian ini, fungsi Ackermann terdefinisi-$\\lambda$.\nJadi lema minimisasi bukan sekadar pelengkap administratif. Ia menambah kemampuan yang sungguh baru pada term lambda yang sudah kita tulis.",
+        "formula": "\\text{rekursif primitif} \\;\\subsetneq\\; \\text{rekursif umum} \\;\\subseteq\\; \\text{terdefinisi-}\\lambda",
+        "formulaCaption": "Minimisasi reguler memperluas apa yang bisa ditulis."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Empat Pesanan di Papan Koperasi",
+        "analogy": "Sebelum pulang, Kak Ansel menulis empat soal di papan koperasi untuk Yasinta. \"Kerjakan di atas tikar, pakai batu dan kemiri kalau perlu.\"",
+        "explanation": "1. Dengan $F \\equiv \\lambda x y.\\, \\mathrm{Sub}\\, x\\, (\\mathrm{Add}\\, y\\, y)$, telusuri $(Y\\, \\mathrm{Search})\\, F\\, \\overline{4}\\, \\overline{0}$: kandidat mana yang dilewati dan numeral apa hasilnya?\n2. Tuliskan $\\mathrm{Search}$ tanpa singkatan $\\lambda f\\, \\vec{x}\\, y$ untuk $k = 1$.\n3. Fungsi $f(x, y) = 1 \\mathbin{\\dot{-}} y$ reguler. Berapa $\\mu y\\, (f(x, y) = 0)$ untuk setiap $x$? Berapa putaran pencari yang diperlukan?\n4. Jelaskan mengapa $f(x, y) = x + 1$ tidak reguler, dan apa artinya bagi lema.\nKunci singkat: (1) melewati $0$ dan $1$, berhenti di $\\overline{2}$; (2) $\\lambda g.\\, \\lambda f.\\, \\lambda x_1.\\, \\lambda y.\\, \\mathrm{IsZero}\\,(f\\, x_1\\, y)\\; y\\; (g\\, f\\, x_1\\, (\\mathrm{Succ}\\, y))$; (3) selalu $1$, satu kandidat dilewatkan; (4) nilainya selalu $x + 1 \\ge 1$, tak pernah nol, jadi lema tidak berlaku.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{4}\\, \\overline{0} \\twoheadrightarrow\\ ?",
+        "formulaCaption": "Latihan menelusuri, menulis ulang, dan memeriksa syarat reguler."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Yang Dikunci",
+        "title": "Gulir, Nilai, Pilih",
+        "analogy": "Di bawah lampu bengkel, Yasinta merangkum untuk dirinya sendiri: batu menggelinding, mata menilai, pintu memilih, lembar yang sama dibaca lagi, dan karena pantai pasti punya batunya, talang pasti berhenti pada batu pertama yang cocok.",
+        "explanation": "Lema: bila $f$ reguler dan terdefinisi-$\\lambda$ oleh $F$, maka $h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0)$ terdefinisi-$\\lambda$ oleh $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$.\nTerm pencari $\\mathrm{Search}$ menguji kandidat dengan $\\mathrm{IsZero}$, memilih lewat $\\mathrm{true}$ dan $\\mathrm{false}$, dan menyerahkan kandidat berikutnya kepada salinan dirinya yang disediakan $Y$.\nKasus cocok berhenti di $\\overline{m}$; kasus belum cocok bergeser ke $\\overline{m+1}$; reguler menjamin pergeseran itu sampai pada nol pertama.\nProposisi: setiap fungsi rekursif umum terdefinisi-$\\lambda$.",
+        "formula": "H\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}",
+        "formulaCaption": "Hasil akhir bagian ini dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Pesanan yang Tak Dijamin dan Jalan Pulang",
+        "analogy": "Truk Om Bosko menyalakan lampunya dan perlahan naik ke jalan Trans-Flores. Yasinta masih memikirkan pesanan batu merah. \"Bagaimana kalau pembeli tidak tahu apakah batunya ada?\" Kak Ansel tersenyum. \"Itu soal bab berikutnya. Dan sesudahnya, ada pertanyaan sebaliknya: apakah semua yang bisa dikerjakan Si Talang memang bisa dihitung dengan cara biasa?\"",
+        "explanation": "Bagian berikutnya membahas fungsi rekursif parsial, yang memakai minimisasi tanpa syarat reguler. Di sana muncul masalah baru: dengan fungsi parsial, komposisi lewat $\\lambda x.\\, F(G x)$ bisa punya bentuk normal meskipun $G x$ tidak. Naskah mencatat bahwa semua fungsi rekursif parsial tetap terdefinisi-$\\lambda$, tanpa bukti.\nSesudah itu datang arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ rekursif parsial. Bersama-sama, kedua arah menyatakan bahwa kalkulus lambda dan fungsi rekursif menangkap gagasan keterhitungan yang sama.",
+        "formula": "\\text{rekursif umum} \\subseteq \\text{terdefinisi-}\\lambda, \\quad \\text{lalu}: \\ \\text{rekursif parsial} = \\text{terdefinisi-}\\lambda",
+        "formulaCaption": "Dari bagian ini ke dua bagian terakhir bab."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Empat Saku di Lembar Pandan",
+    "subtitle": "Sebuah cerpen tentang seorang siswi SMA, ibunya yang sudah dua puluh tahun memilah batu, sepupunya yang baru lulus teknik mesin, seorang pengepul berkumis tebal, dan sebuah robot pemilah dari bambu, di pantai batu biru Penggajawa, tempat sebuah pesanan yang mustahil mengajarkan arti jaminan",
+    "setting": "Pantai Penggajawa, Kecamatan Nangapanda, Kabupaten Ende, Flores, Nusa Tenggara Timur: pantai berbatu bulat biru kehijauan, putih, dan abu-abu yang menghadap Laut Sawu, tikar pandan dan karung-karung batu yang dijajarkan di tepi jalan Trans-Flores, pondok koperasi pemilah beratap daun kelapa dengan bengkel kecil di belakangnya, kebun kemiri di lereng di atas jalan, truk pengepul yang menunggu di bahu jalan, dan, dalam mimpi seorang anak, Sungai Reduksi Beta di Pulau Abstraksi tempat batu-batu bergulir di dasar sungai menuju muara",
+    "backgroundImage": "/images/minimisasi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Penggajawa, sore selalu datang dengan suara batu. Ombak Laut Sawu menarik batu-batu bulat ke bawah lalu mendorongnya lagi, dan bunyinya seperti ribuan kelereng yang diaduk dalam baskom. Yasinta pulang sekolah, masih berbaju putih di balik kemeja denim nila, rambut keritingnya diikat kain merah soga. Ia langsung turun ke pantai, ke tikar pandan tempat ibunya duduk. Mama Sabina sudah dua puluh tahun memilah batu di sini. Tangannya bergerak tanpa melihat: biru ke karung kiri, hijau ke karung tengah, putih ke karung kanan, yang terlalu kecil dikembalikan ke ombak.",
+      "Menjelang pukul empat, truk Om Bosko berhenti di bahu jalan di atas pantai. Om Bosko, pengepul dari Ende yang berkumis tebal dan bertopi pet hitam, turun sambil membuka buku catatannya. \"Pesanan minggu ini,\" katanya. \"Surabaya minta biru laut seukuran telur ayam. Bali minta putih susu seukuran kepalan.\" Mama Sabina mengangguk. Di koperasi mereka ada aturan lama: batu diambil menurut giliran dari tumpukan, tanpa melompat. Batu pertama yang cocok dengan pesanan, itulah yang masuk karung. \"Supaya tidak ada yang memilih-milih,\" kata Mama Sabina setiap kali ada pemilah baru.",
+      "Hari itu ada yang lain. Dari belakang truk turun Kak Ansel, sepupu Yasinta, yang baru lulus teknik mesin dari Universitas Flores. Berkacamata bingkai hitam, berkaus merah soga di balik kemeja kerja abu-abu yang lengannya digulung, obeng kuningan kecil terselip di saku. Bersama Om Bosko ia menurunkan sebuah robot setinggi pinggang dari bambu, rotan, dan sendi kuningan. Di punggungnya ada talang bambu miring, di kaki talang ada pintu kayu kecil yang bisa miring dua arah, di sisinya batang kuningan tegak, dan matanya hanya satu lensa kaca berbingkai kuningan. \"Namanya Si Talang,\" kata Kak Ansel. \"Untuk koperasi. Kalau Mama mengizinkan.\"",
+      "Mama Sabina memandangi robot itu lama. \"Ia bisa memilah?\" \"Ia bisa mencari,\" jawab Kak Ansel. \"Diberi satu pesanan, ia mengambil batu dari tumpukan menurut giliran, menilainya satu per satu, dan berhenti pada batu pertama yang cocok.\" Ia menoleh kepada Yasinta. \"Sebenarnya ini juga tugas terakhirku di kampus. Dosenku memberi satu lema dari kalkulus lambda: setiap pencarian yang pasti berujung bisa ditulis sebagai fungsi. Aku ingin melihat lema itu bekerja di pantai.\" Yasinta belum pernah mendengar kata kalkulus lambda, tapi ia suka melihat benda yang bergerak sendiri.",
+      "Kak Ansel mulai dengan pintu kecil di kaki talang. \"Ini pintu jungkit. Ia tidak tahu apa-apa tentang batu. Ia hanya miring ke kiri atau ke kanan. Kiri, batu masuk keranjang pesanan. Kanan, batu menggelinding ke potongan talang berikutnya.\" Ia mengetuk lensa. \"Yang menentukan arah adalah mata. Mata hanya menjawab satu hal: nol atau bukan nol. Nol berarti cocok.\" Yasinta tertawa. \"Kenapa tidak cocok dan tidak cocok saja?\" \"Karena di buku, yang dihitung adalah fungsi yang bernilai nol pada jawabannya. Dan pintu ini adalah benar dan salah, yang tugasnya memilih satu dari dua.\"",
+      "Lalu Kak Ansel mengeluarkan selembar anyaman pandan kecil dengan empat saku berjajar. \"Mama, ingat lembar yang saya minta dianyam bulan lalu?\" Mama Sabina tersenyum; ia yang menganyamnya. Di bawah saku-saku itu Kak Ansel sudah menggambar dengan arang: sebuah mata, sebuah pintu jungkit, dan satu panah yang kembali ke saku paling kiri. \"Ini Lembar Cari, petunjuk kerja Si Talang. Saku kedua untuk uji pesanan. Saku ketiga untuk pesanannya. Saku keempat untuk nomor batu.\" \"Saku pertama?\" tanya Yasinta. Saku itu kosong. \"Saku pertama untuk lembar yang harus dibaca sesudah batu ini, kalau batu ini tidak cocok.\"",
+      "Yasinta mengernyit. \"Tapi lembar sesudahnya kan lembar yang sama.\" \"Persis,\" kata Kak Ansel. \"Dan di situ masalahnya. Aku tidak bisa menulis di lembar ini: baca lembar ini lagi. Di kalkulus lambda, sebuah fungsi tidak punya nama untuk menunjuk dirinya sendiri.\" Ia mengeluarkan dua penjepit kuningan yang sama persis. \"Sepasang Penjepit Kembar. Yang satu menjepit yang lain, dan bersama-sama mereka menyelipkan salinan lembar ini ke saku pertamanya sendiri. Di buku, pasangan ini disebut kombinator titik tetap. Dua bagian yang sama, saling memegang.\" Ia memasang penjepit di saku pertama, dan untuk sesaat lembar itu tampak seperti berisi dirinya sendiri.",
+      "Percobaan pertama dimulai. Kak Ansel menyelipkan kartu uji biru laut seukuran telur ke saku kedua, pesanan Surabaya ke saku ketiga, dan memastikan batang kuningan masih kosong. Mama Sabina menuang segenggam batu ke ujung atas talang. Batu pertama menggelinding: hijau pucat, terlalu kecil. Lensa berkedip, pintu miring ke kanan, dan satu biji kemiri diselipkan ke batang kuningan. Batu kedua putih. Kanan, kemiri kedua. Batu ketiga biru, tapi sebesar kelereng. Kanan, kemiri ketiga. Batu keempat biru laut, sebesar telur ayam. Pintu miring ke kiri, dan batu itu jatuh pelan ke keranjang pandan.",
+      "Si Talang mengangkat batang kuningannya: tiga biji kemiri. \"Batu nomor tiga,\" kata Yasinta, \"kalau yang pertama tadi kita sebut nomor nol.\" \"Dan bukan sembarang batu biru laut,\" kata Kak Ansel, \"tapi yang pertama menurut giliran. Aturan koperasi Mama tertulis di dalam robot ini.\" Yasinta lalu bertanya hal yang dari tadi mengganggunya. \"Bagaimana Kakak tahu ia pasti berhenti? Bagaimana kalau batu biru laut itu tidak pernah datang?\" Kak Ansel menunjuk ibunya. \"Tanya Mama.\" Mama Sabina tidak mengangkat kepala dari karungnya. \"Biru laut seukuran telur selalu ada di pantai ini. Dua puluh tahun, tidak pernah habis.\"",
+      "\"Itulah syarat lemanya,\" kata Kak Ansel. \"Di buku disebut reguler: untuk setiap pesanan, pasti ada batu yang cocok. Kalau syarat itu benar, Si Talang pasti sampai pada batu pertama yang cocok, karena ia memeriksa tanpa melompat. Kalau syarat itu tidak benar, lema tidak menjanjikan apa-apa.\" Yasinta memandang tumpukan batu yang masih banyak, lalu ke pantai yang membentang sampai tanjung. \"Jadi yang membuat robot ini berhenti bukan robotnya sendiri.\" \"Sebagian robotnya,\" jawab Kak Ansel, \"dan sebagian pantainya.\"",
+      "Menjelang magrib, telepon Om Bosko berdering. Ia mendengarkan, lalu tertawa. \"Ada pembeli di Bali minta batu merah.\" Mama Sabina menggeleng. \"Di Penggajawa tidak ada batu merah.\" Kak Ansel, penasaran, tetap menyalakan Si Talang dengan kartu uji merah. Batu demi batu lewat. Biru, kanan. Hijau, kanan. Putih, kanan. Kemiri demi kemiri bertambah di batang kuningan, dan keranjang pesanan tetap kosong. Langit menggelap dari biru ke nila. Ketika batang kemiri hampir penuh, Kak Ansel mematikan sakelarnya. \"Bukan robotnya yang salah,\" katanya. \"Pesanannya yang tidak punya jaminan. Lema itu jujur: ia hanya berjanji untuk pesanan yang pasti ada batunya.\"",
+      "Malam itu Yasinta bermimpi tentang sungai. Airnya berkilau seperti tinta emas di atas kertas gelap, dan di dasarnya batu-batu bulat bergulir pelan, satu per satu, menuju muara. Di tepi sungai berdiri papan-papan anyaman pandan bersaku empat, masing-masing berisi papan yang sama. Setiap kali sebutir batu lewat, sebuah lensa di atas air berkedip. Ada alur yang berbelok ke muara tenang, dan di sana sebutir batu biru bersinar emas di keranjang. Ada juga alur lain, untuk batu merah, yang terus mengalir ke dalam kabut bertekstur serat kertas, tanpa muara. Seseorang di mimpi itu berkata bahwa nama sungai itu Sungai Reduksi Beta, di Pulau Abstraksi.",
+      "Pagi berikutnya, di bengkel kecil di belakang pondok koperasi, Kak Ansel membuka sebuah kotak kayu bersekat empat. \"Sekat pertama gerak dasar: kosongkan, tambah satu kemiri, ambil barang ke-sekian. Sekat kedua cara menggabung dua pekerjaan. Sekat ketiga cara mengulang sebanyak hitungan yang sudah diketahui. Semua ini sudah kubuktikan bisa ditiru Si Talang.\" Ia memasukkan Lembar Cari ke sekat keempat. \"Dan ini pencarian yang pasti ketemu. Sekarang apa pun pekerjaan yang bisa dirakit dari empat bahan ini, bisa dikerjakan Si Talang. Di buku namanya fungsi rekursif umum.\"",
+      "Yasinta mencoba menjelaskan ulang kepada ibunya sambil memilah. \"Pekerjaan paling sederhana, Si Talang sudah bisa. Setiap kali dua pekerjaan yang sudah bisa digabung, hasilnya juga bisa. Setiap kali diulang, juga bisa. Setiap kali dipakai untuk mencari yang pasti ada, juga bisa. Jadi tidak ada pekerjaan rakitan yang tertinggal.\" Mama Sabina mengangguk pelan, seperti mengakui pola anyaman yang benar. \"Dan batu merah?\" tanyanya. Kak Ansel menggaruk kepala. \"Itu urusan bab berikutnya, Mama. Pencarian tanpa jaminan jauh lebih licin. Dosenku bilang buktinya lebih rumit.\"",
+      "Sore itu Om Bosko datang lagi dengan pesanan Bali: putih susu seukuran kepalan. Yasinta sendiri yang menyelipkan kartu uji ke saku kedua, memeriksa bahwa penjepit kembar masih terpasang di saku pertama, dan mengosongkan batang kemiri. Batu-batu menggelinding, pintu jungkit berkali-kali miring ke kanan, lalu sekali ke kiri. Lima kemiri. Yasinta mencatat angka itu di buku koperasi, di bawah tulisan tangan ibunya. Di kejauhan ombak terus mengaduk batu-batu Laut Sawu, dan Yasinta tahu, untuk pesanan biasa, pantai ini akan selalu punya batu yang pertama cocok."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/minimisasi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Malam di pondok koperasi di bawah satu lampu gantung: seorang gadis berambut keriting berikat kain merah soga menghitung biji kemiri yang terselip di batang kuningan sebuah robot pemilah bambu, seorang pemuda berkacamata berkaus soga duduk di sebelahnya memegang selembar anyaman pandan bersaku empat, dan karung-karung batu biru kehijauan bersandar di dinding bambu.",
+        "quote": "Di kalkulus lambda, sebuah fungsi tidak punya nama untuk menunjuk dirinya sendiri."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/minimisasi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi Yasinta: Sungai Reduksi Beta di Pulau Abstraksi, air berkilau seperti tinta emas di atas kertas gelap, batu-batu bulat bergulir di dasar sungai, papan-papan anyaman pandan bersaku empat berdiri di tepian, satu alur berbelok ke muara tenang tempat sebutir batu biru bersinar emas di keranjang, dan alur lain mengalir terus ke dalam kabut bertekstur serat kertas.",
+        "quote": "Untuk batu merah, sungai itu terus mengalir ke dalam kabut, tanpa muara."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Mencari batu pertama yang cocok, menurut giliran, tanpa melompat",
+        "texConcept": "Minimisasi",
+        "formula": "h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0)",
+        "explanation": "h(x⃗) adalah y terkecil dengan f(x⃗, y) = 0; batu ke-y adalah batu pertama yang cocok."
+      },
+      {
+        "storyElement": "Jaminan Mama Sabina: untuk pesanan biasa, batunya selalu ada",
+        "texConcept": "Fungsi reguler",
+        "formula": "\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)",
+        "explanation": "Untuk setiap argumen tetap, ada y dengan f(x⃗, y) = 0, jadi pencarian pasti berujung."
+      },
+      {
+        "storyElement": "Pesanan Om Bosko (warna dan ukuran)",
+        "texConcept": "Argumen tetap x⃗",
+        "formula": "\\vec{x} = x_1, \\dots, x_k",
+        "explanation": "Pesanan tidak berubah selama pencarian; yang berganti hanya nomor batu."
+      },
+      {
+        "storyElement": "Mata lensa yang menjawab nol atau bukan nol",
+        "texConcept": "Term uji F",
+        "formula": "F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{f(n_1, \\dots, n_k)}",
+        "explanation": "F mendefinisikan-λ f; F x⃗ m selalu tereduksi ke numeral nilai uji."
+      },
+      {
+        "storyElement": "Biji kemiri di batang kuningan",
+        "texConcept": "Numeral Church",
+        "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x)",
+        "explanation": "Nomor batu ditulis sebagai banyaknya pengulangan; tiga kemiri adalah 3̄."
+      },
+      {
+        "storyElement": "Satu kemiri lagi setiap batu yang dilewatkan",
+        "texConcept": "Penerus Succ",
+        "formula": "\\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\overline{m+1}",
+        "explanation": "Kandidat berikutnya adalah Succ y."
+      },
+      {
+        "storyElement": "Pintu jungkit: kiri ke keranjang, kanan ke talang berikutnya",
+        "texConcept": "true dan false sebagai pemilih",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x, \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "explanation": "true memilih argumen pertama, false memilih argumen kedua."
+      },
+      {
+        "storyElement": "Mata menilai, pintu memilih",
+        "texConcept": "IsZero",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+        "explanation": "IsZero 0̄ ↠ true, dan IsZero untuk numeral bukan nol ↠ false."
+      },
+      {
+        "storyElement": "Lembar Cari anyaman pandan",
+        "texConcept": "Term pencari Search",
+        "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))",
+        "explanation": "Satu kalimat: uji kandidat, sebut bila cocok, serahkan kandidat berikutnya kepada g bila tidak."
+      },
+      {
+        "storyElement": "Empat saku berjajar dari kiri ke kanan",
+        "texConcept": "Abstraksi berurutan λg. λf x⃗ y",
+        "formula": "\\lambda g.\\, \\lambda f.\\, \\lambda x_1.\\, \\cdots \\lambda x_k.\\, \\lambda y",
+        "explanation": "Saku lembar berikutnya, saku uji, saku pesanan, saku nomor batu."
+      },
+      {
+        "storyElement": "Saku pertama yang kosong",
+        "texConcept": "Variabel g sebagai pengganti nama",
+        "formula": "g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)",
+        "explanation": "Term tak bisa menyebut dirinya; tempatnya diisi variabel yang nanti diisi titik tetap."
+      },
+      {
+        "storyElement": "Sepasang Penjepit Kembar",
+        "texConcept": "Kombinator titik tetap Y (Turing)",
+        "formula": "Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))",
+        "explanation": "Dua bagian U yang sama; Y g ↠ g(Y g)."
+      },
+      {
+        "storyElement": "Lembar yang saku pertamanya berisi dirinya sendiri",
+        "texConcept": "Y Search",
+        "formula": "Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})",
+        "explanation": "Pencari yang lengkap: g sudah berisi pencari itu sendiri."
+      },
+      {
+        "storyElement": "Menyalakan robot dengan kartu uji, pesanan, dan batang kemiri kosong",
+        "texConcept": "Term H",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}",
+        "explanation": "F mengisi saku uji, x⃗ diteruskan, dan pencarian dimulai dari 0̄."
+      },
+      {
+        "storyElement": "Batu keempat jatuh ke keranjang, tiga kemiri diangkat",
+        "texConcept": "Kasus cocok",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{m}",
+        "explanation": "Bila f(n⃗, m) = 0, pencarian berhenti dan menyebut m."
+      },
+      {
+        "storyElement": "Batu dilewatkan, satu kemiri ditambah, lembar dibaca lagi",
+        "texConcept": "Kasus belum cocok",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m+1}",
+        "explanation": "Bila f(n⃗, m) ≠ 0, pencarian bergeser ke m + 1."
+      },
+      {
+        "storyElement": "Pesanan batu merah yang membuat talang bergulir tanpa akhir",
+        "texConcept": "f tidak reguler",
+        "formula": "f(x, y) = 1",
+        "explanation": "Lema tidak berlaku; pencarian tak pernah sampai ke numeral."
+      },
+      {
+        "storyElement": "Kotak kayu bersekat empat",
+        "texConcept": "Fungsi rekursif umum",
+        "formula": "\\mathrm{Zero}, \\mathrm{Succ}, P^n_i + \\text{komposisi}, \\text{rekursi primitif}, \\mu_{\\text{reguler}}",
+        "explanation": "Fungsi dasar ditambah tiga cara membangun; semuanya sudah bisa ditiru term lambda."
+      },
+      {
+        "storyElement": "Lembar Cari masuk sekat keempat",
+        "texConcept": "Proposisi: setiap fungsi rekursif umum terdefinisi-λ",
+        "formula": "h \\text{ rekursif umum} \\Rightarrow h \\text{ terdefinisi-}\\lambda",
+        "explanation": "Dengan sekat keempat terisi, semua rakitan dari keempat bahan punya term."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Lelo Mencari Pasir Hangat",
+    "subtitle": "Dongeng ceria tentang seekor burung gosong kecil yang mencari tempat hangat untuk menimbun telur pertamanya di ujung pantai berpasir hitam, seekor biawak yang suka melompat ke sana kemari, dan seekor elang tua yang tahu pantai mana yang selalu hangat",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Telur Pertama Lelo",
+        "text": "Di ujung pantai batu biru, ada sepotong pantai kecil berpasir hitam. Di situ tinggal Lelo, seekor burung gosong kecil berkaki jingga. Burung gosong tidak mengerami telurnya. Mereka menimbunnya di pasir yang hangat, dan pasir itulah yang menjaga telur sampai menetas. Pagi itu Lelo akan menimbun telur pertamanya. \"Tapi di mana pasir yang cukup hangat?\" tanyanya.",
+        "image": "/images/minimisasi-lambda/fabel-1.webp",
+        "parentTip": "Burung gosong memang menimbun telurnya di tanah atau pasir yang hangat. Tanyakan kepada anak: kalau kamu Lelo, bagaimana cara mencari pasir yang hangat?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Saran Om Biawak",
+        "text": "Om Biawak lewat sambil menjulurkan lidah. \"Gampang! Lompat saja ke mana-mana. Coba di sini, lalu di sana, lalu jauh di sana!\" Lelo mencoba. Ia melompat ke dekat batu besar, lalu ke tepi ombak, lalu kembali ke dekat semak. Lama-lama ia bingung. \"Tempat ini sudah kucoba atau belum, ya?\" Ada tempat yang ia coba dua kali, dan ada yang terlewat.",
+        "image": "/images/minimisasi-lambda/fabel-2.webp",
+        "parentTip": "Melompat ke sana kemari membuat kita lupa mana yang sudah dicoba. Tanyakan: apa yang bisa Lelo lakukan supaya tidak ada tempat yang terlewat?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dari Batu Besar, Satu Langkah Sekali",
+        "text": "Dari atas pohon, Tete Elang berseru. \"Lelo, mulailah dari batu besar. Coba pasir tepat di sebelahnya. Kalau belum hangat, maju satu langkah, lalu coba lagi. Jangan melompat.\" Lelo menurut. Langkah pertama, pasirnya dingin. Maju satu langkah, masih sejuk. Maju satu langkah lagi, agak hangat, tapi belum cukup. Setiap langkah, Lelo meletakkan satu kerikil kecil di belakangnya supaya ia ingat sudah berapa langkah.",
+        "image": "/images/minimisasi-lambda/fabel-3.webp",
+        "parentTip": "Mencoba berurutan dari satu titik awal, satu langkah demi satu langkah, memastikan tidak ada yang terlewat. Ajak anak menghitung kerikil di belakang Lelo."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pasir yang Pertama Hangat",
+        "text": "Pada langkah keempat, kaki Lelo terasa hangat sekali. \"Ini dia!\" Lelo menggali lubang, menimbun telurnya, dan menepuk-nepuk pasir di atasnya. Tete Elang mendarat di batu. \"Bagaimana kau tahu pasti akan menemukan pasir hangat?\" tanya Lelo. \"Karena matahari selalu menghangatkan pasir hitam di pantai ini sebelum siang,\" jawab Tete Elang. \"Selalu ada tempat yang hangat. Kau hanya perlu berjalan sampai menemukan yang pertama.\"",
+        "image": "/images/minimisasi-lambda/fabel-4.webp",
+        "parentTip": "Lelo yakin pencariannya akan berhasil karena ada jaminan: pasir hitam di pantai itu selalu hangat di suatu tempat. Tanyakan: mengapa penting tahu dulu bahwa yang dicari pasti ada?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kalau Tidak Ada Jaminan",
+        "text": "Om Biawak datang lagi. \"Kalau begitu, besok aku mau mencari pasir yang sedingin es dengan caramu!\" Tete Elang tertawa. \"Di pantai ini tidak ada pasir sedingin es. Kau bisa berjalan selamanya dan tak pernah menemukannya.\" Om Biawak menggaruk kepala. Lelo duduk di dekat telurnya dan berpikir: berjalan satu langkah sekali pasti menemukan yang pertama, asal yang dicari memang ada.",
+        "image": "/images/minimisasi-lambda/fabel-5.webp",
+        "parentTip": "Cara Lelo hanya berhasil kalau yang dicari memang ada. Ajak anak membedakan: mencari sesuatu yang pasti ada dan mencari sesuatu yang mungkin tidak ada."
+      }
+    ],
+    "moral": "Mencari dengan tertib, mulai dari satu tempat dan maju satu langkah sekali, pasti menemukan tempat pertama yang kita cari, asal tempat itu memang ada. Karena itu, sebelum mulai mencari, ada baiknya bertanya kepada yang sudah lama mengenal pantai: apakah yang kita cari memang selalu ada?"
+  },
+  "poem": {
+    "title": "Talang di Tepi Laut Sawu",
+    "subtitle": "Sepuluh bait empat baris tentang pantai batu biru Penggajawa, batu yang bergulir menurut giliran, pintu jungkit dua arah, lembar pandan yang saku pertamanya berisi dirinya sendiri, dan sebuah pesanan yang tak punya batu",
+    "image": "/images/minimisasi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Laut Sawu mengaduk batu-batu bulat,",
+          "biru, hijau, putih di tikar pandan;",
+          "di tepi jalan karung berjajar rapat,",
+          "menunggu pesanan dari seberang lautan."
+        ]
+      },
+      {
+        "lines": [
+          "Batu ke-nol turun dari ujung talang,",
+          "lensa berkedip, belum, belum cocok;",
+          "satu kemiri diselipkan ke batang,",
+          "batu berikutnya sudah menunggu di pojok."
+        ]
+      },
+      {
+        "lines": [
+          "Pintu jungkit tak tahu warna laut,",
+          "ia hanya memilih kiri atau kanan;",
+          "nol berarti jatuh ke keranjang rajut,",
+          "selain nol, terus menggelinding ke depan."
+        ]
+      },
+      {
+        "lines": [
+          "Empat saku di selembar anyaman,",
+          "uji, pesanan, nomor batu yang berjalan;",
+          "saku pertama kosong, menanti kawan:",
+          "lembar yang sama untuk batu berikutnya."
+        ]
+      },
+      {
+        "lines": [
+          "Tak ada nama untuk menunjuk diri,",
+          "maka dua penjepit kembar saling memegang;",
+          "lembar terselip ke sakunya sendiri,",
+          "dan pencarian bisa kembali tanpa hilang."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga kemiri, lalu pintu ke kiri:",
+          "biru laut seukuran telur ayam;",
+          "bukan sembarang, tapi yang pertama kali,",
+          "menurut giliran, tanpa ada yang diam."
+        ]
+      },
+      {
+        "lines": [
+          "Mama berkata, batu ini selalu ada,",
+          "dua puluh tahun pantai tak kehabisan;",
+          "itulah jaminan yang membuat talang reda,",
+          "pencarian berujung pada yang pertama sepadan."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu datang pesanan batu merah,",
+          "di Penggajawa tak sebutir pun ada;",
+          "kemiri bertambah, pintu tak pernah berubah,",
+          "keranjang kosong sampai senja berganti nila."
+        ]
+      },
+      {
+        "lines": [
+          "Dalam mimpi sungai mengalir emas,",
+          "batu-batu bergulir menuju muara;",
+          "yang dijamin sampai, yang lain lepas",
+          "ke dalam kabut tanpa ujung dan suara."
+        ]
+      },
+      {
+        "lines": [
+          "Kotak empat sekat kini penuh isinya:",
+          "dasar, gabung, ulang, dan cari yang pasti;",
+          "apa pun yang dirakit dari keempatnya,",
+          "bisa ditulis dengan fungsi, sampai nanti."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris berima longgar, memakai citra pantai batu Penggajawa di selatan Flores: ombak Laut Sawu yang mengaduk batu, tikar pandan, karung di tepi jalan, talang bambu, pintu jungkit, dan untai kemiri. Bait pertama memperkenalkan pesanan sebagai argumen tetap. Bait kedua adalah pencarian yang mulai dari nol dan penerus sebagai satu kemiri lagi. Bait ketiga adalah nilai kebenaran sebagai pemilih: IsZero memilih kiri bila nol, kanan bila bukan. Bait keempat adalah term Search dengan empat abstraksinya, g, f, x⃗, dan y, dengan saku pertama sebagai variabel g. Bait kelima adalah kombinator titik tetap Turing, Y = UU, dua bagian kembar yang membuat Y Search berisi dirinya sendiri. Bait keenam adalah kasus cocok dan sifat terkecil dari minimisasi. Bait ketujuh adalah syarat reguler yang menjamin pencarian berujung. Bait kedelapan adalah fungsi yang tidak reguler, di luar jangkauan lema. Bait kesembilan adalah mimpi Sungai Reduksi Beta. Bait terakhir adalah proposisi penutup: setiap fungsi rekursif umum terdefinisi lambda."
+  },
+  "verse": {
+    "surahTitle": "Yang Dicari Pasti Ada",
+    "subtitle": "Sembilan ayat alegoris tentang mencari dengan tertib dari yang pertama, pilihan antara berhenti dan melanjutkan, lembar yang berisi dirinya sendiri, dan jaminan yang harus ada sebelum pencarian dimulai",
+    "invocation": "Dengan ketekunan seorang pemilah batu yang tidak melompati satu pun, dan kejujuran seorang ibu yang tahu mana yang selalu ada dan mana yang tidak pernah ada.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pemilah yang mencari tanpa melompat. Ia mulai dari yang pertama dan tidak meninggalkan satu pun di belakangnya.",
+        "gloss": "Kandidat diperiksa berurutan: $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$; $H$ memulai dari $\\overline{0}$."
+      },
+      {
+        "number": 2,
+        "text": "Setiap yang ia periksa hanya ditanya satu hal, dan jawabannya hanya dua: sudah, atau belum.",
+        "gloss": "$\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})$ tereduksi ke $\\mathrm{true}$ atau $\\mathrm{false}$."
+      },
+      {
+        "number": 3,
+        "text": "Bila sudah, ia berhenti dan menyebut yang di tangannya. Bila belum, ia melepasnya dan mengambil yang berikutnya.",
+        "gloss": "$\\mathrm{true}$ memilih $\\overline{m}$; $\\mathrm{false}$ memilih pencarian dari $\\mathrm{Succ}\\, \\overline{m}$."
+      },
+      {
+        "number": 4,
+        "text": "Petunjuknya hanya satu kalimat, dan kalimat itu menunjuk kepada dirinya tanpa menyebut namanya.",
+        "gloss": "$\\mathrm{Search}$ memakai variabel $g$ sebagai tempat dirinya sendiri."
+      },
+      {
+        "number": 5,
+        "text": "Maka dibuatlah sepasang yang serupa, yang saling memegang, sehingga petunjuk itu menemukan dirinya di dalam sakunya sendiri.",
+        "gloss": "$Y \\equiv U U$ dan $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$."
+      },
+      {
+        "number": 6,
+        "text": "Petunjuk yang sama melayani setiap pesanan. Yang berganti hanya ujian yang diselipkan kepadanya.",
+        "gloss": "$\\mathrm{Search}$ tertutup; $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$ hanya berganti $F$."
+      },
+      {
+        "number": 7,
+        "text": "Dan yang membuat pencarian itu berujung bukanlah kesabaran pemilah, melainkan kepastian bahwa yang dicari memang ada.",
+        "gloss": "Syarat reguler: $\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)$."
+      },
+      {
+        "number": 8,
+        "text": "Adapun pesanan yang tak punya barangnya, tak ada ketekunan yang bisa menyelesaikannya.",
+        "gloss": "Untuk $f$ yang tidak reguler, lema tidak berlaku dan pencarian bisa bergeser tanpa akhir."
+      },
+      {
+        "number": 9,
+        "text": "Kumpulkanlah yang dasar, yang digabung, yang diulang, dan yang dicari dengan jaminan; tak satu pun rakitan darinya yang tak bisa dituliskan.",
+        "gloss": "Setiap fungsi rekursif umum terdefinisi-$\\lambda$."
+      }
+    ],
+    "closingReflection": "Mencari sering dianggap urusan keberuntungan, padahal mencari yang baik punya aturan yang ketat: mulai dari yang pertama, periksa satu per satu, berhenti tepat pada yang pertama cocok. Kalkulus lambda menuliskan aturan itu hanya dengan fungsi, dan memberi petunjuk kerja sebuah salinan dirinya sendiri lewat titik tetap. Namun pelajaran yang paling tinggal dari pantai batu itu barangkali ini: ketekunan saja tidak cukup. Pencarian berujung karena ada jaminan bahwa yang dicari memang ada, dan jaminan itu harus diketahui sebelum pencarian dimulai."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Sebuah Term Mencari?",
+    "setting": "Di atas tikar pandan di pantai batu Penggajawa, pada sore yang berangin, ketika ombak Laut Sawu mengaduk batu-batu bulat, robot pemilah bambu berdiri dengan talang miringnya, dan sebutir batu biru laut baru saja jatuh ke keranjang pesanan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila $h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0)$, bagaimana orang menghitung $h(\\vec{n})$?",
+        "choices": [
+          {
+            "label": "Memeriksa $f(\\vec{n}, 0), f(\\vec{n}, 1), f(\\vec{n}, 2), \\dots$ berurutan dan berhenti pada nol pertama.",
+            "nextId": "t2",
+            "insight": "Tepat. Minimisasi adalah pencarian berurutan yang mulai dari nol."
+          },
+          {
+            "label": "Memilih sembarang $y$ dengan $f(\\vec{n}, y) = 0$.",
+            "nextId": "t2",
+            "insight": "Belum. Yang diminta adalah $y$ terkecil. Sembarang nol belum tentu yang pertama."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dan apa yang menjamin bahwa pencarian itu berhenti?",
+        "choices": [
+          {
+            "label": "Syarat reguler: untuk setiap $\\vec{n}$ ada $y$ dengan $f(\\vec{n}, y) = 0$.",
+            "nextId": "t3",
+            "insight": "Benar. Tanpa jaminan itu, pencarian bisa berjalan tanpa akhir."
+          },
+          {
+            "label": "Ketekunan orang yang mencari.",
+            "nextId": "t3",
+            "insight": "Ketekunan perlu, tetapi tidak cukup. Bila yang dicari tidak ada, ketekunan hanya memperpanjang pencarian tanpa akhir."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lema bagian ini berkata: bila $f$ reguler dan terdefinisi-$\\lambda$, maka $h$ terdefinisi-$\\lambda$. Apa artinya $h$ terdefinisi-$\\lambda$, untuk $h$ yang total?",
+        "choices": [
+          {
+            "label": "Ada term $H$ dengan $H\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}$ untuk semua bilangan.",
+            "nextId": "t4",
+            "insight": "Tepat. Setiap pemanggilan harus sampai ke numeral yang benar."
+          },
+          {
+            "label": "Ada term $H$ yang sama dengan $h$.",
+            "nextId": "t4",
+            "insight": "Term dan fungsi bilangan hidup di dunia yang berbeda. Yang diminta adalah hubungan lewat numeral: $H$ yang diberi numeral tereduksi ke numeral nilainya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sebuah pencarian ingin berkata: bila belum ketemu, kerjakan aku lagi untuk kandidat berikutnya. Bisakah term lambda menyebut dirinya sendiri?",
+        "choices": [
+          {
+            "label": "Tidak bisa. Term lambda tidak punya nama untuk dirinya.",
+            "nextId": "t5",
+            "insight": "Benar. Karena itu $\\mathrm{Search}$ menerima dirinya sebagai argumen $g$, dan titik tetaplah yang mengisinya."
+          },
+          {
+            "label": "Bisa, dengan menulis nama term di badannya.",
+            "nextId": "t5",
+            "insight": "Definisi seperti itu tidak pernah selesai: mengganti nama dengan isinya hanya memunculkan nama itu lagi. Bagian titik tetap menunjukkan hal ini pada faktorial."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Perhatikan $\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$. Apa yang terjadi bila $f\\, \\vec{x}\\, y$ bernilai nol?",
+        "choices": [
+          {
+            "label": "$\\mathrm{IsZero}$ menghasilkan $\\mathrm{true}$, yang memilih $y$.",
+            "nextId": "t6",
+            "insight": "Tepat. Pencarian berhenti dan menyebut kandidat sekarang."
+          },
+          {
+            "label": "$\\mathrm{IsZero}$ menghasilkan $\\mathrm{true}$, yang memilih $g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)$.",
+            "nextId": "t6",
+            "insight": "Terbalik. $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ memilih argumen pertama, yaitu $y$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dan bila bukan nol?",
+        "choices": [
+          {
+            "label": "$\\mathrm{false}$ memilih $g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)$: pencari berikutnya dengan kandidat ditambah satu.",
+            "nextId": "t7",
+            "insight": "Benar. Uji yang sama, argumen yang sama, kandidat bergeser satu."
+          },
+          {
+            "label": "Term itu macet karena tidak ada cabang untuk bukan nol.",
+            "nextId": "t7",
+            "insight": "Ada. Cabang kedua, $g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)$, memang disediakan untuk itu."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$. Mengapa $Y$ diterapkan pada $\\mathrm{Search}$?",
+        "choices": [
+          {
+            "label": "Supaya saku $g$ berisi pencari itu sendiri, sebab $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$.",
+            "nextId": "t8",
+            "insight": "Tepat. Titik tetap menggantikan nama yang tidak boleh dipakai."
+          },
+          {
+            "label": "Supaya pencarian mulai dari $\\overline{0}$.",
+            "nextId": "t8",
+            "insight": "Yang membuat pencarian mulai dari nol adalah argumen terakhir, $\\overline{0}$. Tugas $Y$ adalah mengisi $g$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa hasilnya pasti bilangan terkecil, bukan sembarang bilangan yang membuat fungsi bernilai nol?",
+        "choices": [
+          {
+            "label": "Karena kandidat diperiksa mulai dari $\\overline{0}$ dan hanya bergeser satu lewat $\\mathrm{Succ}$, lalu berhenti pada nol pertama.",
+            "nextId": "t9",
+            "insight": "Benar. Urutan yang tak melompat itulah yang memberi sifat terkecil."
+          },
+          {
+            "label": "Karena $Y$ selalu mencari titik tetap terkecil.",
+            "nextId": "t9",
+            "insight": "Bukan. $Y$ tidak tahu apa-apa tentang bilangan. Sifat terkecil datang dari titik awal $\\overline{0}$ dan langkah $\\mathrm{Succ}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Seandainya $f(x, y) = 1$ untuk semua $x, y$. Apa kata lema tentang $\\mu y\\, (f(x, y) = 0)$?",
+        "choices": [
+          {
+            "label": "Lema tidak berkata apa-apa, karena $f$ tidak reguler.",
+            "nextId": "t10",
+            "insight": "Tepat. Pencarian untuk $f$ seperti itu hanya bergeser tanpa akhir, dan kasus parsial dibahas di bagian berikutnya."
+          },
+          {
+            "label": "Lema menjamin hasilnya $\\overline{0}$.",
+            "nextId": "t10",
+            "insight": "Tidak. Tak ada nilai bawaan. Untuk $f$ yang tak pernah nol, minimisasinya tak terdefinisi, dan lema ini tidak menyentuhnya."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata $Y$ boleh kombinator titik tetap mana pun. Dengan kombinator Curry, berlaku hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$. Apakah bukti runtuh?",
+        "choices": [
+          {
+            "label": "Tidak. Kita peroleh $H\\, \\vec{n} =_\\beta \\overline{h(\\vec{n})}$, dan karena numeral normal, sifat Church–Rosser memberi reduksi ke numeral itu.",
+            "nextId": "t11",
+            "insight": "Benar. Celah kecil itu ditutup oleh keunikan bentuk normal."
+          },
+          {
+            "label": "Ya, karena reduksi tidak lagi bisa ditulis.",
+            "nextId": "t11",
+            "insight": "Tidak perlu runtuh. Kesamaan-$\\beta$ dengan bentuk normal sudah cukup, berkat sifat Church–Rosser."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir: mengapa dari lema ini kita boleh menyimpulkan bahwa setiap fungsi rekursif umum terdefinisi lambda?",
+        "choices": [
+          {
+            "label": "Karena fungsi dasar terdefinisi lambda, dan keterdefinisian lambda bertahan di bawah komposisi, rekursi primitif, dan minimisasi reguler.",
+            "nextId": "t12",
+            "insight": "Tepat. Induksi pada cara fungsi dibangun menyelesaikan sisanya."
+          },
+          {
+            "label": "Karena setiap fungsi rekursif umum bisa dibuat hanya dengan minimisasi.",
+            "nextId": "t12",
+            "insight": "Tidak. Keempat bahan dipakai: fungsi dasar, komposisi, rekursi primitif, dan minimisasi reguler. Lema ini mengisi bahan yang terakhir."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita sudah melihat bagaimana sebuah term mencari: ia menguji satu kandidat, memilih lewat nilai kebenaran, dan menyerahkan kandidat berikutnya kepada salinan dirinya. Dan kita sudah melihat batasnya: ia hanya dijamin selesai bila yang dicari memang ada. Pertanyaan tentang pencarian tanpa jaminan kita simpan untuk percakapan berikutnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ansel · Bengkel Koperasi Penggajawa",
+    "authorHandle": "@ansel_talang",
+    "authorBio": "Baru lulus teknik mesin di Ende. Merakit Si Talang, robot pemilah batu dari bambu dan kuningan, untuk koperasi pemilah di pantai batu biru Penggajawa. Tugas terakhir: satu lema kalkulus lambda.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tugas terakhirku: buktikan bahwa minimisasi REGULER dari fungsi terdefinisi lambda tetap terdefinisi lambda. Aku membuktikannya sambil merakit robot pemilah batu di pantai Penggajawa. Utas:",
+        "likes": "1.084",
+        "reposts": "231"
+      },
+      {
+        "index": 2,
+        "text": "1/ Minimisasi: h(x⃗) = μy (f(x⃗, y) = 0), y terkecil dengan f bernilai nol. Kayak aturan koperasi di sini: ambil batu menurut giliran, periksa satu-satu, masukkan karung batu PERTAMA yang cocok dengan pesanan. Nggak boleh lompat.",
+        "formula": "h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0)",
+        "likes": "466",
+        "reposts": "72",
+        "reply": {
+          "handle": "@yasinta_pgj",
+          "displayName": "Yasinta",
+          "time": "3 jam lalu",
+          "text": "Aturan Mama tuh, biar nggak ada yang pilih-pilih batu cantik"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ REGULER artinya untuk setiap pesanan pasti ada batu yang cocok. Tanteku sudah 20 tahun memilah di sini dan bilang biru laut seukuran telur tidak pernah habis. Itu jaminan yang bikin pencarian pasti selesai.",
+        "formula": "\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)",
+        "likes": "389",
+        "reposts": "55"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kuncinya satu term: Search. Ia terima 4 hal berurutan: g (pencari berikutnya), f (uji), x⃗ (pesanan), y (nomor batu). Uji dulu. Nol? sebut y. Bukan nol? serahkan y + 1 ke g. Di robot, ini lembar pandan bersaku empat.",
+        "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))",
+        "likes": "612",
+        "reposts": "118"
+      },
+      {
+        "index": 5,
+        "text": "4/ Cabangnya tanpa \"if\": IsZero ngasih true atau false, dan true/false itu PEMILIH. true ambil argumen pertama, false ambil yang kedua. Di robot, ini pintu jungkit kayu: kiri ke keranjang, kanan ke talang berikutnya.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+        "likes": "337",
+        "reposts": "49"
+      },
+      {
+        "index": 6,
+        "text": "5/ Masalah: g itu harusnya Search sendiri, tapi term lambda nggak punya nama buat dirinya. Solusi: kombinator titik tetap Y (versi Turing), Y Search ↠ Search (Y Search). Jadi H = λx⃗. (Y Search) F x⃗ 0̄. Di robot: sepasang penjepit kembar yang nyelipin lembar ke sakunya sendiri.",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}",
+        "likes": "701",
+        "reposts": "140",
+        "reply": {
+          "handle": "@omboskoende",
+          "displayName": "Om Bosko",
+          "time": "2 jam lalu",
+          "text": "Saya cuma mau batu biru, Nak, kenapa jadi penjepit"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Tes lucu: ada pembeli minta batu MERAH. Penggajawa nggak punya batu merah. Robot tetap kunyalakan: batu lewat, kemiri nambah, keranjang kosong sampai magrib. Bukan bug. Fungsinya nggak reguler, jadi lema nggak janji apa-apa. Kasus parsial ada di bab berikutnya dan lebih ribet.",
+        "likes": "958",
+        "reposts": "203"
+      },
+      {
+        "index": 8,
+        "text": "7/ Penutup: fungsi dasar bisa, komposisi bisa, rekursi primitif bisa, sekarang minimisasi reguler juga bisa. Jadi SETIAP fungsi rekursif umum terdefinisi lambda. Kotak empat bahan di bengkel koperasi akhirnya penuh.",
+        "formula": "h \\text{ rekursif umum} \\Rightarrow h \\text{ terdefinisi-}\\lambda",
+        "likes": "1.322",
+        "reposts": "287"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pantai batu biru Penggajawa.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang pertama cocok hanya bisa ditemukan oleh yang tidak melompat.",
+        "resonance": "Kandidat diperiksa berurutan dari $\\overline{0}$, jadi hasilnya $y$ terkecil."
+      },
+      {
+        "number": "02",
+        "text": "Ketekunan menyelesaikan pencarian hanya bila yang dicari memang ada.",
+        "resonance": "Syarat reguler: $\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)$."
+      },
+      {
+        "number": "03",
+        "text": "Pintu tidak perlu tahu warna batu; cukup tahu kiri atau kanan.",
+        "resonance": "$\\mathrm{true}\\, M\\, N \\twoheadrightarrow M$ dan $\\mathrm{false}\\, M\\, N \\twoheadrightarrow N$."
+      },
+      {
+        "number": "04",
+        "text": "Pertanyaan yang baik untuk setiap batu hanya satu: nol atau bukan.",
+        "resonance": "$\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})$ menentukan cabang."
+      },
+      {
+        "number": "05",
+        "text": "Petunjuk yang tak bisa menyebut dirinya tetap bisa membawa dirinya.",
+        "resonance": "$Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$."
+      },
+      {
+        "number": "06",
+        "text": "Satu lembar petunjuk untuk semua pesanan; yang berganti hanya ujiannya.",
+        "resonance": "$\\mathrm{Search}$ tertutup; $H$ berganti hanya $F$."
+      },
+      {
+        "number": "07",
+        "text": "Pesanan tanpa barang bukan kesalahan pencari.",
+        "resonance": "Untuk $f$ yang tidak reguler, lema tidak berlaku."
+      },
+      {
+        "number": "08",
+        "text": "Bila keempat bahan bisa ditiru, semua rakitannya bisa ditulis.",
+        "resonance": "Setiap fungsi rekursif umum terdefinisi-$\\lambda$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Gulir, Nilai, Pilih",
+    "subtitle": "Pikiran Si Talang mengalir dari batu pertama di ujung talang, lewat pintu yang miring ke kanan berkali-kali, sampai keranjang yang tetap kosong pada senja pesanan batu merah",
+    "paragraphs": [
+      "sakelar, lensa hangat, kartu uji biru laut seukuran telur di saku kedua, pesanan Surabaya di saku ketiga, batang kemiri kosong, nol, batu pertama turun dari ujung talang, menggelinding, berhenti, lihat, hijau pucat, kecil, bukan nol, pintu ke kanan, satu kemiri, baca lembar di saku pertama, saku pertama berisi lembar yang sama, lembar yang sama berkata lihat batu berikutnya, batu kedua, putih, bukan nol, kanan, dua kemiri, baca lagi, yang dibaca adalah aku, aku berkata lihat, batu ketiga biru tapi sekecil kelereng, bukan nol, kanan, tiga kemiri, jangan buka lembar sesudahnya dulu, lihat dulu, itu kata Kak Ansel, lihat dulu",
+      "batu keempat, biru laut, sebesar telur ayam, berat pas di talang, lihat, nol, pintu ke kiri, batu jatuh ke keranjang pandan, bunyinya pelan, berhenti, angkat batang kemiri, tiga, anak berambut keriting berikat kain merah berkata nomor tiga, ibu bersarung ikat tidak menoleh, ia sudah tahu, ia selalu tahu biru laut ada, itulah sebabnya aku berhenti, bukan karena aku pintar, karena pantai ini punya batunya, lembar di saku pertama tetap di sana, tidak dibuka, tidak perlu, cabang kanan dibuang utuh, seperti batu yang tak pernah disentuh",
+      "magrib, kartu uji baru, merah, pesanan dari Bali, batu turun, biru, bukan nol, kanan, hijau, bukan nol, kanan, putih, kanan, kemiri, kemiri, kemiri, lembar membaca lembar membaca lembar, laut menggelap dari biru ke nila, keranjang kosong, batang kuningan makin berat, tidak ada batu merah di pantai ini, kata ibu itu, tapi aku tidak tahu kata-kata, aku hanya tahu lihat dan pilih, kanan, kanan, kanan, lalu tangan Kak Ansel di sakelar, gelap, dan di dalam gelap satu hal yang tidak bisa kukatakan sendiri: aku tidak rusak, aku hanya mencari sesuatu yang tidak pernah ada"
+    ]
+  },
+  "song": {
+    "title": "Gulir, Nilai, Ambil",
+    "artist": "Sanggar Lagu Pesisir Nangapanda",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Ketujuh",
+    "tempo": "96 BPM · Pop pesisir dengan gitar kayu",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/minimisasi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Ombak Sawu mengaduk batu,",
+          "biru hijau di tikar pandan,",
+          "dari ujung talang satu-satu,",
+          "menurut giliran, tanpa lompatan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lensa melihat, nol atau bukan,",
+          "pintu jungkit kiri dan kanan,",
+          "bukan nol, kemiri ditambahkan,",
+          "nol, batu masuk keranjang pesanan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gulir, nilai, ambil yang pertama,",
+          "lembar pandan saku empatnya,",
+          "penjepit kembar saling menjaga,",
+          "pencari membawa dirinya sendiri."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Mama bilang biru selalu ada,",
+          "dua puluh tahun tak pernah habis,",
+          "karena jaminan talang pun reda,",
+          "batu pertama cocok, pencarian manis."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lalu datang pesanan merah,",
+          "di pantai ini tak ada sebutir,",
+          "kemiri bertambah, keranjang pasrah,",
+          "tanpa jaminan, talang terus bergulir."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dasar, gabung, ulang, dan cari,",
+          "empat sekat penuh kini,",
+          "apa pun yang dirakit darinya,",
+          "bisa ditulis dengan fungsi saja."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebagai pop pesisir Flores dengan gitar kayu, bas sederhana, dan tepukan tangan, dengan bunyi batu yang diaduk ombak sebagai ketukan latar. Bait pertama adalah pencarian yang mulai dari kandidat pertama dan memeriksa berurutan. Bait kedua adalah IsZero dan nilai kebenaran sebagai pemilih, serta Succ sebagai satu kemiri lagi. Reff merangkum term Search dengan empat abstraksinya dan kombinator titik tetap Y yang membuat pencari membawa dirinya sendiri. Bait ketiga adalah syarat reguler dan sifat terkecil. Bridge adalah fungsi yang tidak reguler, di luar jangkauan lema. Outro adalah proposisi penutup: setiap fungsi rekursif umum terdefinisi lambda. Iramanya sengaja ringan dan berulang, seperti batu-batu yang menggelinding satu per satu di talang."
+  },
+  "guidedImagery": {
+    "title": "Dari Jalan Pantai ke Senja yang Tenang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tepi jalan Trans-Flores turun ke pantai batu biru Penggajawa pada pagi hari, melihat batu bergulir di talang dan pintu kecil yang memilih, duduk di bawah naungan bersama selembar anyaman pandan bersaku empat, bermimpi tentang sebuah sungai, lalu pulang pada senja yang tenang, dan merasakan bagaimana sebuah pencarian yang pasti berujung bisa ditulis sebagai aturan yang membawa dirinya sendiri.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Turun ke Pantai Batu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi jalan beraspal di selatan Flores pada pagi yang masih sejuk. Di bawahmu terbentang pantai tanpa pasir: batu-batu bulat biru kehijauan, putih, dan abu-abu, tersusun rapat sampai ke bibir ombak. Karung-karung berjajar di bahu jalan. Kamu menuruni jalan setapak pelan-pelan, dan setiap langkahmu membuat batu-batu kecil bergeser dan berbunyi.",
+        "sensoryCue": "Dengarkan bunyi ombak yang menarik dan mendorong batu, seperti kelereng yang diaduk dalam baskom.",
+        "image": "/images/minimisasi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila $f$ reguler dan terdefinisi-$\\lambda$, bagaimana menulis term untuk $h(\\vec{x}) = \\mu y\\, (f(\\vec{x}, y) = 0)$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Batu di Talang",
+        "durationSeconds": 40,
+        "prompt": "Di dekat tikar pandan berdiri sebuah robot dari bambu dan kuningan. Bayangkan sebutir batu biru kehijauan menggelinding di talang bambu di punggungnya, pelan, lalu berhenti di depan sebuah pintu kayu kecil. Satu lensa kaca di atasnya mengamati. Pintu itu miring ke kanan, dan batu meneruskan perjalanannya. Sebutir biji kemiri diselipkan ke batang kuningan. Batu berikutnya sudah menunggu.",
+        "sensoryCue": "Rasakan cahaya pagi yang terang di punggung tanganmu dan bau garam yang kering.",
+        "image": "/images/minimisasi-lambda/section-jungkit.webp",
+        "conceptAnchor": "Satu putaran: $\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})$ memilih antara $\\overline{m}$ dan pencarian dari $\\mathrm{Succ}\\, \\overline{m}$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lembar Bersaku Empat",
+        "durationSeconds": 45,
+        "prompt": "Matahari naik, dan kamu berteduh di bawah atap daun kelapa. Di meja kayu terbentang selembar anyaman pandan dengan empat saku kecil. Sentuhlah saku-saku itu satu per satu dari kanan: nomor batu, pesanan, uji. Saku paling kiri kosong. Bayangkan sepasang penjepit kuningan yang sama persis menyelipkan salinan lembar itu ke dalam saku kosongnya sendiri, sehingga lembar itu kini membawa dirinya.",
+        "sensoryCue": "Rasakan serat pandan yang halus dan sedikit bergelombang di bawah ujung jarimu.",
+        "image": "/images/minimisasi-lambda/section-lembar.webp",
+        "conceptAnchor": "$\\mathrm{Search}$ menerima $g$, $f$, $\\vec{x}$, dan $y$; $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$ mengisi $g$ dengan pencari itu sendiri."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sungai di Pulau Abstraksi",
+        "durationSeconds": 45,
+        "prompt": "Pejamkan mata lebih dalam. Kamu berada di tepi sungai yang airnya berkilau seperti tinta emas di atas kertas gelap. Di dasarnya batu-batu bulat bergulir pelan, satu per satu, ke arah muara. Di tepian berdiri papan-papan anyaman bersaku empat. Ikuti satu alur: ia berbelok ke muara yang tenang, dan di sana sebutir batu biru bersinar emas. Alur lain mengalir terus ke dalam kabut. Kamu tidak perlu mengikutinya.",
+        "sensoryCue": "Rasakan air sungai yang sejuk dan tenang, tanpa arus yang menarikmu.",
+        "image": "/images/minimisasi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Karena $f$ reguler, pencarian dari $\\overline{0}$ sampai di muara: $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{0} \\twoheadrightarrow \\overline{h(\\vec{n})}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Senja dan Keranjang yang Terisi",
+        "durationSeconds": 40,
+        "prompt": "Buka matamu perlahan di pantai yang sama pada sore hari. Cahaya keemasan menyentuh karung-karung di tepi jalan. Di keranjang pandan di kaki talang, sebutir batu biru laut sebesar telur ayam sudah menunggu: yang pertama cocok, ditemukan tanpa melompati satu pun. Tarik napas panjang. Setiap pencarian yang dijamin berujung bisa ditulis sebagai fungsi, dan hari ini kamu sudah melihat caranya.",
+        "sensoryCue": "Rasakan hangat matahari sore di wajahmu dan angin yang mulai turun dari lereng.",
+        "image": "/images/minimisasi-lambda/hero.webp",
+        "conceptAnchor": "Setiap fungsi rekursif umum terdefinisi-$\\lambda$: fungsi dasar, komposisi, rekursi primitif, dan minimisasi reguler semuanya bisa ditiru term lambda."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang minimisasi dalam kalkulus lambda: apa yang dibuktikan lema, apa arti reguler, bagaimana term $\\mathrm{Search}$ dan $H$ dibaca, bagaimana $\\mathrm{IsZero}$ memilih, mengapa hasilnya bilangan terkecil, apa peran kombinator titik tetap, jebakan urutan reduksi dan fungsi yang tidak reguler, serta proposisi bahwa setiap fungsi rekursif umum terdefinisi lambda.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Dua hal. Lema: bila $f(x_1, \\dots, x_k, y)$ reguler dan terdefinisi-$\\lambda$, maka $h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$ terdefinisi-$\\lambda$. Proposisi: setiap fungsi rekursif umum terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ reguler, terdefinisi-}\\lambda \\;\\Longrightarrow\\; \\mu y\\, (f(\\vec{x}, y) = 0) \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $\\mu y\\, (f(\\vec{x}, y) = 0)$?",
+        "answer": "Bilangan $y$ terkecil dengan $f(\\vec{x}, y) = 0$. Cara menghitungnya: periksa $y = 0, 1, 2, \\dots$ berurutan dan berhenti pada nol pertama."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti fungsi reguler?",
+        "answer": "Fungsi $f(\\vec{x}, y)$ reguler bila ia total dan untuk setiap $\\vec{x}$ ada $y$ dengan $f(\\vec{x}, y) = 0$. Dengan begitu, minimisasinya selalu terdefinisi.",
+        "formula": "\\forall \\vec{x}\\; \\exists y\\; (f(\\vec{x}, y) = 0)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu fungsi rekursif umum?",
+        "answer": "Fungsi yang bisa diperoleh dari fungsi dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan proyeksi $P^n_i$ dengan komposisi, rekursi primitif, dan minimisasi reguler. Semuanya total."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa minimisasi perlu bukti tersendiri, padahal rekursi primitif sudah?",
+        "answer": "Rekursi primitif mengulang sebanyak bilangan yang sudah diberikan, dan numeral Church memang pengulang. Pencarian tidak tahu sebelumnya berapa kali harus mengulang, jadi pengulangan lewat numeral saja tidak cukup. Di sini dibutuhkan term yang bisa memanggil dirinya sendiri, dan itu disediakan titik tetap."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa yang sekarang bisa saya lakukan sesudah bagian ini?",
+        "answer": "Menulis term lambda untuk pencarian bilangan terkecil yang membuat fungsi reguler bernilai nol, menelusuri reduksinya kandidat demi kandidat, dan menjelaskan mengapa setiap fungsi rekursif umum punya term lambda."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathrm{Search}$?",
+        "answer": "$\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$. Ia menerima pencari berikutnya $g$, fungsi uji $f$, argumen $\\vec{x}$, dan kandidat $y$. Bila $f\\, \\vec{x}\\, y$ nol, hasilnya $y$; bila tidak, hasilnya $g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y)$.",
+        "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lambda f\\, \\vec{x}\\, y$?",
+        "answer": "Singkatan dari $\\lambda f.\\, \\lambda x_1.\\, \\dots \\lambda x_k.\\, \\lambda y$: abstraksi berurutan atas $f$, lalu $x_1$ sampai $x_k$, lalu $y$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $H$?",
+        "answer": "$H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$. Diberi argumen $\\vec{x}$, ia menjalankan pencari lengkap $Y\\, \\mathrm{Search}$ dengan term uji $F$, argumen $\\vec{x}$, dan kandidat awal $\\overline{0}$.",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mathrm{IsZero}$ bekerja?",
+        "answer": "$\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$. Numeral $\\overline{n}$ menerapkan langkah $\\lambda x.\\, \\mathrm{false}$ sebanyak $n$ kali pada $\\mathrm{true}$. Untuk $n = 0$ tak ada langkah, jadi hasilnya $\\mathrm{true}$; untuk $n \\ge 1$ hasilnya $\\mathrm{false}$.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\twoheadrightarrow$, $\\equiv$, dan $=_\\beta$?",
+        "answer": "$M \\twoheadrightarrow N$: $M$ tereduksi-$\\beta$ ke $N$ dalam nol langkah atau lebih. $M \\equiv N$: keduanya term yang sama persis (sebagai tulisan, atau sebagai definisi singkatan). $M =_\\beta N$: keduanya bisa dihubungkan lewat reduksi dan kebalikannya, misalnya karena tereduksi ke term yang sama."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $f$ di dalam $\\mathrm{Search}$ sama dengan fungsi $f$ di lema?",
+        "answer": "Bukan. Di dalam $\\mathrm{Search}$, $f$ adalah variabel terikat. Fungsi dari lema masuk lewat term $F$, ketika $Y\\, \\mathrm{Search}$ diterapkan pada $F$. Karena itu satu term $\\mathrm{Search}$ melayani semua fungsi uji."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap barisan reduksi dari H n⃗ sampai ke numeral?",
+        "answer": "Tidak. Cabang kedua memuat salinan pencari yang bisa dibuka lewat $Y$ tanpa akhir. Pernyataan $\\twoheadrightarrow$ berarti ada barisan reduksi yang sampai, yaitu yang lebih dulu menilai $\\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})$ lalu membuang cabang yang tak dipilih."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kalau $f$ tidak reguler?",
+        "answer": "Lema tidak berlaku. Untuk $f(x, y) = 1$ misalnya, term pencari hanya bergeser ke kandidat berikutnya tanpa pernah sampai ke numeral. Fungsi parsial dibahas di bagian berikutnya, dan penanganannya lebih rumit.",
+        "formula": "f(x, y) = 1"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Mengapa hasilnya $y$ terkecil, bukan sembarang $y$ dengan $f(\\vec{x}, y) = 0$?",
+        "answer": "Karena pencarian mulai dari $\\overline{0}$, bergeser hanya satu lewat $\\mathrm{Succ}$, dan berhenti pada kandidat pertama yang lolos. Nol-nol yang lebih besar tak pernah diperiksa."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah cukup bila $F\\, \\vec{n}\\, \\overline{m}$ tereduksi ke numeral hanya untuk $m$ tertentu?",
+        "answer": "Bukti memakai bahwa $F\\, \\vec{n}\\, \\overline{m}$ tereduksi ke numeral untuk setiap kandidat yang diperiksa, yaitu semua $m$ sampai nol pertama. Itu terjamin karena reguler mencakup total: $F$ mendefinisikan-$\\lambda$ fungsi total."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa padanan Search dalam cerita pantai Penggajawa?",
+        "answer": "Lembar Cari, anyaman pandan bersaku empat milik Si Talang: saku untuk lembar berikutnya ($g$), saku uji pesanan ($f$), saku pesanan ($\\vec{x}$), dan saku nomor batu ($y$). Kalimat di bawahnya: nilai batu ini, sebut nomornya bila cocok, serahkan batu berikutnya kepada lembar di saku pertama bila tidak."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa padanan syarat reguler dalam cerita?",
+        "answer": "Jaminan Mama Sabina bahwa untuk pesanan biasa, pantai Penggajawa selalu punya batu yang cocok. Pesanan batu merah tidak punya jaminan itu, dan robotnya bergulir tanpa akhir sampai dimatikan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa kombinator titik tetap diperlukan?",
+        "answer": "Karena term lambda tak bisa menyebut namanya sendiri. $\\mathrm{Search}$ menerima \"dirinya\" sebagai argumen $g$, dan $Y$ mengisinya: $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$.",
+        "formula": "Y g \\twoheadrightarrow g(Y g)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bolehkah memakai kombinator Curry sebagai ganti kombinator Turing?",
+        "answer": "Boleh, seperti kata naskah. Dengan kombinator Curry yang berlaku hanya $=_\\beta$, jadi penelusuran memberi $H\\, \\vec{n} =_\\beta \\overline{h(\\vec{n})}$. Karena numeral bentuk normal, sifat Church–Rosser memberi $H\\, \\vec{n} \\twoheadrightarrow \\overline{h(\\vec{n})}$. Catatan ini tambahan, bukan dari naskah."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana proposisi tentang fungsi rekursif umum dibuktikan?",
+        "answer": "Dengan induksi pada cara fungsi dibangun. Fungsi dasar terdefinisi-$\\lambda$; keterdefinisian-$\\lambda$ bertahan di bawah komposisi, rekursi primitif, dan minimisasi reguler menurut tiga lema. Maka setiap fungsi rekursif umum terdefinisi-$\\lambda$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Adakah fungsi yang butuh minimisasi reguler dan tak cukup dengan rekursi primitif?",
+        "answer": "Ada, misalnya fungsi Ackermann yang kamu temui di tahap fungsi rekursif: total dan terhitung, tetapi tidak rekursif primitif. Ia rekursif umum, jadi menurut proposisi bagian ini ia terdefinisi-$\\lambda$. (Pengayaan.)"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa beda pembuktian di sini dengan bab pengantar kalkulus lambda?",
+        "answer": "Bab pengantar membangun pencari khusus yang bergantung pada $x$, memakai pemilih $D$, dan membahas minimisasi tak terbatas. Bab ini memakai satu term tertutup $\\mathrm{Search}$ dengan $\\mathrm{IsZero}$ dan nilai kebenaran, dan membatasi diri pada minimisasi reguler."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa langkah berikutnya sesudah bagian ini?",
+        "answer": "Bagian berikutnya menyatakan bahwa semua fungsi rekursif parsial terdefinisi-$\\lambda$ (tanpa bukti), dan bagian terakhir bab membuat sketsa arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ rekursif parsial."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang minimisasi dalam bab keterdefinisian lambda: lema minimisasi reguler dan buktinya, serta proposisi bahwa setiap fungsi rekursif umum terdefinisi lambda, beserta pengingat nilai kebenaran, $\\mathrm{IsZero}$, dan kombinator titik tetap dari bagian-bagian sebelumnya. Sesudahnya ada catatan untuk pemula: satu putaran pencari, dua kasus, mengapa pencarian pasti sampai, sifat terkecil, dua huruf $f$, urutan reduksi, kombinator Curry, induksi di balik proposisi, tiga contoh, dan empat latihan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Pengingat: Terdefinisi Lambda",
+        "body": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f \\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk semua $n_1, \\dots, n_k$, term $F\\, \\overline{n_1} \\cdots \\overline{n_k}$ tereduksi ke $\\overline{f(n_1, \\dots, n_k)}$ bila $f(n_1, \\dots, n_k)$ terdefinisi, dan tak punya bentuk normal bila tidak. Di sini $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$ adalah numeral Church.",
+        "formula": "F\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow \\overline{f(n_1, \\dots, n_k)}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Nilai Kebenaran dan IsZero",
+        "body": "Dari bagian nilai kebenaran: $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$ adalah pemilih, dan $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$ mendefinisikan-$\\lambda$ relasi \"sama dengan nol\". Penerus didefinisikan-$\\lambda$ oleh $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f x.\\, f(a f x)$.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Kombinator Titik Tetap",
+        "body": "Dari bagian titik tetap: $Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))$, kombinator Turing, memenuhi $Y g \\twoheadrightarrow g(Y g)$ untuk setiap $g$. Kombinator Curry (naskah bagian titik tetap menyebutnya versi Church) $Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(x x))(\\lambda x.\\, g(x x))$ hanya memenuhi $Y_C\\, g =_\\beta g(Y_C\\, g)$.",
+        "formula": "Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Minimisasi",
+        "body": "Fungsi rekursif umum adalah fungsi yang bisa diperoleh dari fungsi dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, $P^n_i$ dengan komposisi, rekursi primitif, dan minimisasi reguler. Untuk menunjukkan bahwa semua fungsi rekursif umum terdefinisi-$\\lambda$, kita harus menunjukkan bahwa fungsi yang didefinisikan dengan minimisasi reguler dari fungsi terdefinisi-$\\lambda$ juga terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (min)",
+        "body": "Bila $f(x_1, \\dots, x_k, y)$ reguler dan terdefinisi-$\\lambda$, maka $h$ yang didefinisikan oleh $h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)$ juga terdefinisi-$\\lambda$.",
+        "formula": "h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (term pencari)",
+        "body": "Misalkan term lambda $F$ mendefinisikan-$\\lambda$ fungsi reguler $f(\\vec{x}, y)$. Untuk mendefinisikan-$\\lambda$ $h$, kita memakai fungsi pencari dan kombinator titik tetap: $\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$ dan $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$, dengan $Y$ kombinator titik tetap mana pun.",
+        "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (gagasan)",
+        "body": "Secara informal, $\\mathrm{Search}$ adalah fungsi yang merujuk dirinya sendiri: mulai dari $y$, uji apakah $f\\, \\vec{x}\\, y$ nol; bila ya, kembalikan $y$; bila tidak, panggil dirinya sendiri dengan $\\mathrm{Succ}\\, y$. Jadi $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{0}$ mengembalikan $m$ terkecil dengan $f(n_1, \\dots, n_k, m) = 0$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (dua kasus)",
+        "body": "Secara khusus, perhatikan bahwa $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{m}$ bila $f(n_1, \\dots, n_k, m) = 0$, dan $\\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m+1}$ bila tidak.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m} \\twoheadrightarrow \\overline{m}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (penutup)",
+        "body": "Karena $f$ reguler, $f(n_1, \\dots, n_k, y) = 0$ untuk suatu $y$, sehingga $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{0} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}$.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{0} \\twoheadrightarrow \\overline{h(n_1, \\dots, n_k)}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Setiap fungsi rekursif umum terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti proposisi",
+        "body": "Menurut lema fungsi dasar, semua fungsi dasar terdefinisi-$\\lambda$, dan menurut lema komposisi, lema rekursi primitif, dan lema minimisasi, fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan minimisasi reguler."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu Putaran Pencari",
+        "body": "Rincian yang tersirat: karena $Y\\, \\mathrm{Search} \\twoheadrightarrow \\mathrm{Search}\\, (Y\\, \\mathrm{Search})$, reduksi-$\\beta$ berikutnya mengganti $g$, $f$, $x_1, \\dots, x_k$, dan $y$, sehingga $(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; ((Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}))$. Banyaknya langkah penggantian itu $k + 3$.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{IsZero}\\,(F\\, \\vec{n}\\, \\overline{m})\\; \\overline{m}\\; ((Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m}))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kasus Cocok",
+        "body": "Bila $f(\\vec{n}, m) = 0$: $F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\overline{0}$, lalu $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow \\mathrm{true}$, dan $\\mathrm{true}\\; \\overline{m}\\; N \\twoheadrightarrow \\overline{m}$. Cabang $N$ dibuang tanpa dikerjakan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kasus Belum Cocok",
+        "body": "Bila $f(\\vec{n}, m) = j + 1$: $F\\, \\vec{n}\\, \\overline{m} \\twoheadrightarrow \\overline{j+1}$, lalu $\\mathrm{IsZero}\\, \\overline{j+1} \\twoheadrightarrow \\mathrm{false}$, dan $\\mathrm{false}\\; \\overline{m}\\; N \\twoheadrightarrow N = (Y\\, \\mathrm{Search})\\, F\\, \\vec{n}\\, (\\mathrm{Succ}\\, \\overline{m})$. Di dalam term itu, $\\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\overline{m+1}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Pasti Sampai",
+        "body": "Naskah meringkas langkah terakhir dalam satu kalimat. Rinciannya: misalkan $p = h(\\vec{n})$. Kasus cocok memberi reduksi ke $\\overline{p}$ dari kandidat $\\overline{p}$. Untuk $m < p$, kasus belum cocok memberi reduksi dari kandidat $\\overline{m}$ ke kandidat $\\overline{m+1}$. Dengan induksi turun dari $p$ ke $0$, pencarian dari $\\overline{0}$ tereduksi ke $\\overline{p}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Yang Terkecil",
+        "body": "Hasilnya $y$ terkecil karena kandidat diperiksa berurutan mulai dari $\\overline{0}$ dan hanya bergeser satu lewat $\\mathrm{Succ}$. Nol-nol sesudah nol pertama tak pernah diperiksa."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Huruf f",
+        "body": "Di dalam $\\mathrm{Search}$, $f$ variabel terikat, sehingga $\\mathrm{Search}$ term tertutup. Fungsi reguler dari lema masuk lewat $F$. Satu term pencari melayani semua minimisasi reguler."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Reduksi",
+        "body": "Cabang kedua memuat salinan pencari yang bisa dibuka tanpa akhir. Pernyataan $\\twoheadrightarrow$ berarti ada barisan reduksi yang sampai ke numeral. Barisan itu menilai $F\\, \\vec{n}\\, \\overline{m}$ lebih dulu. Pengayaan: teorema normalisasi menjamin bahwa reduksi paling kiri selalu menemukan bentuk normal bila ada."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kombinator Mana Pun",
+        "body": "Dengan kombinator Curry hanya berlaku $=_\\beta$, jadi penelusuran memberi $H\\, \\vec{n} =_\\beta \\overline{h(\\vec{n})}$. Karena numeral normal dan sifat Church–Rosser berlaku, $H\\, \\vec{n} \\twoheadrightarrow \\overline{h(\\vec{n})}$. Catatan ini tidak ada di naskah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Induksi di Balik Proposisi",
+        "body": "Bukti proposisi adalah induksi pada riwayat pembentukan fungsi rekursif umum. Lema komposisi hanya menuntut fungsi bahan total dan terdefinisi-$\\lambda$, dan semua fungsi rekursif umum total, jadi setiap langkah induksi sah."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Pengurangan Terpotong (Pengayaan)",
+        "body": "Dengan $\\mathrm{Sub} \\equiv \\lambda a b.\\, b\\, \\mathrm{Pred}\\, a$, $\\mathrm{Sub}\\, \\overline{x}\\, \\overline{y} \\twoheadrightarrow \\overline{x \\mathbin{\\dot{-}} y}$. Fungsi $x \\mathbin{\\dot{-}} y$ reguler dan $\\mu y\\, (x \\mathbin{\\dot{-}} y = 0) = x$. Untuk $x = 2$, pencarian menilai $\\mathrm{Sub}\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\overline{2}$, $\\mathrm{Sub}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\overline{1}$, $\\mathrm{Sub}\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{0}$, lalu berhenti di $\\overline{2}$.",
+        "formula": "(Y\\, \\mathrm{Search})\\, \\mathrm{Sub}\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\overline{2}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Separuh Dibulatkan ke Atas (Pengayaan)",
+        "body": "Dengan $F \\equiv \\lambda x y.\\, \\mathrm{Sub}\\, x\\, (\\mathrm{Add}\\, y\\, y)$, fungsi $f(x, y) = x \\mathbin{\\dot{-}} (y + y)$ reguler, dan $\\mu y\\, (f(x, y) = 0) = \\lceil x/2 \\rceil$. Untuk $x = 3$: nilai uji $3$, $1$, $0$ pada $y = 0, 1, 2$, jadi $H\\, \\overline{3} \\twoheadrightarrow \\overline{2}$.",
+        "formula": "\\mu y\\, (x \\mathbin{\\dot{-}} (y + y) = 0) = \\lceil x/2 \\rceil"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Tak Reguler (Pengayaan)",
+        "body": "Untuk $f(x, y) = 1$, terdefinisi-$\\lambda$ oleh $\\lambda x y.\\, \\overline{1}$, tidak ada $y$ dengan $f(x, y) = 0$. Lema tidak berlaku, dan pencarian $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{0}$ hanya bergeser dari kandidat ke kandidat tanpa pernah sampai ke numeral.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{0} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, F\\, \\overline{n}\\, \\overline{1} \\twoheadrightarrow \\cdots"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menelusuri",
+        "body": "Dengan $F \\equiv \\lambda x y.\\, \\mathrm{Sub}\\, x\\, (\\mathrm{Add}\\, y\\, y)$, telusuri $(Y\\, \\mathrm{Search})\\, F\\, \\overline{4}\\, \\overline{0}$. (Jawaban: melewati $\\overline{0}$ dan $\\overline{1}$, berhenti di $\\overline{2}$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Tanpa Singkatan",
+        "body": "Tuliskan $\\mathrm{Search}$ untuk $k = 1$ tanpa singkatan. (Jawaban: $\\lambda g.\\, \\lambda f.\\, \\lambda x_1.\\, \\lambda y.\\, \\mathrm{IsZero}\\,(f\\, x_1\\, y)\\; y\\; (g\\, f\\, x_1\\, (\\mathrm{Succ}\\, y))$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Satu Lompatan",
+        "body": "Untuk $f(x, y) = 1 \\mathbin{\\dot{-}} y$, berapa $\\mu y\\, (f(x, y) = 0)$, dan berapa kandidat yang dilewatkan? (Jawaban: selalu $1$; satu kandidat, yaitu $\\overline{0}$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Memeriksa Syarat",
+        "body": "Tunjukkan bahwa $f(x, y) = x + 1$ tidak reguler, dan jelaskan apa artinya bagi lema. (Jawaban: nilainya selalu paling sedikit $1$, jadi tak pernah nol; lema tidak berlaku.)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Pantai Penggajawa",
+        "body": "Si Talang adalah $H$. Lembar Cari bersaku empat adalah $\\mathrm{Search}$ dengan abstraksi $g$, $f$, $\\vec{x}$, $y$. Penjepit Kembar adalah $Y$. Pintu jungkit adalah $\\mathrm{IsZero}$ dengan $\\mathrm{true}$ dan $\\mathrm{false}$. Untai kemiri adalah numeral kandidat. Jaminan Mama Sabina adalah syarat reguler, dan pesanan batu merah adalah fungsi yang tidak reguler."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Minimization}\n\nThe general recursive functions are those that can be obtained from\nthe basic functions $\\Zero$, $\\Succ$, $\\Proj{n}{i}$ by composition,\nprimitive recursion, and regular minimization. To show that all\ngeneral recursive functions are !!{lambda definable} we have to show\nthat any function defined by regular minimization from !!a{lambda\n  definable} function is itself !!{lambda definable}.\n\n\\begin{lem}\n  \\ollabel{lem:min} If $f(x_1, \\dots, x_k, y)$ is regular and\n  !!{lambda definable}, then $h$~defined by\n  \\[\n  h(x_1, \\dots, x_k) = \\umin{y}{f(x_1,\\dots,x_k, y) = 0}\n  \\]\n  is also !!{lambda definable}.\n\\end{lem}\n\n\\begin{proof}\n  Suppose the lambda term~$F$ $\\lambda$-defines the regular\n  function $f(\\vec x, y)$. To !!{lambda define}~$h$ we use a search\n  function and a fixpoint combinator:\n  \\begin{align*}\n    \\fn{Search} & \\ident \\lambd[g][\\lambd[f\\,\\vec{x}\\,y][\n        \\fn{IsZero} (f\\, \\vec{x}\\, y)\\, y\\, (g\\, f\\, \\vec{x} (\\fn{Succ}\\, y))]]\\\\\n    H & \\ident \\lambd[\\vec x][(Y \\, \\fn{Search}) F\\, \\vec{x}\\, \\num{0}],\n  \\end{align*}\n  where $Y$ is any fixpoint combinator. Informally speaking,\n  $\\fn{Search}$ is a self-referencing function: starting with~$y$,\n  test whether $f\\, \\vec x\\, y$ is zero: if so, return~$y$, otherwise call\n  itself with $\\fn{Succ}\\, y$. Thus $(Y \\, \\fn{Search}) F\n  \\num{n_1}\\dots\\num{n_k}\\,\\num{0}$ returns the least~$m$ for which $f(n_1,\n  \\dots, n_k, m) = 0$.\n  \n  Specifically, observe that\n  \\begin{align*}\n    (Y \\, \\fn{Search}) F \\num{n_1}\n    \\dots\\num{n_k}\\, \\num{m} & \\red \\num{m}\n    \\intertext{if $f(n_1, \\dots,\n      n_k, m) = 0$, or}\n    & \\red (Y \\, \\fn{Search}) F\\, \\num{n_1} \\dots\\num{n_k}\\, \\num{m+1}\n    \\intertext{otherwise. Since $f$ is regular, $f(n_1, \\dots, n_k, y)\n      = 0$ for some $y$, and so}\n    (Y \\, \\fn{Search}) F \\num{n_1} \\dots\\num{n_k}\\,\\num{0}\n    & \\red \\num{h(n_1, \\dots, n_k)}.\n    \\end{align*}\n\\end{proof}\n\n\n\\begin{prop}\n  Every general recursive function is !!{lambda definable}.\n\\end{prop}\n\n\\begin{proof}\n By \\olref[prf]{lem:basic}, all basic functions are\n !!{lambda definable}, and by \\olref[prf]{lem:comp},\n \\olref[prf]{lem:prim}, and \\olref{lem:min}, the !!{lambda definable}\n functions are closed under composition, primitive recursion, and\n regular minimization.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Minimization",
+        "text": "To show that all general recursive functions are lambda definable, it remains to show that a function defined by regular minimization from a lambda definable function is itself lambda definable.",
+        "formula": "h(x_1, \\dots, x_k) = \\mu y\\, (f(x_1, \\dots, x_k, y) = 0)"
+      },
+      {
+        "heading": "The Search Function",
+        "text": "Search is a self-referencing function: starting with y, it tests whether f x⃗ y is zero; if so it returns y, otherwise it calls itself with Succ y.",
+        "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))"
+      },
+      {
+        "heading": "Defining h",
+        "text": "With any fixpoint combinator Y, the term H applies Y Search to F, the arguments, and the numeral 0, and returns the least m with f(n₁, …, nₖ, m) = 0.",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}"
+      },
+      {
+        "heading": "General Recursive Functions",
+        "text": "The basic functions are lambda definable, and the lambda definable functions are closed under composition, primitive recursion, and regular minimization.",
+        "formula": "h \\text{ rekursif umum} \\Rightarrow h \\text{ terdefinisi-}\\lambda"
+      }
+    ]
+  }
+}

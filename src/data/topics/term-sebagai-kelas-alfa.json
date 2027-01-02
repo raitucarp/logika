@@ -1,0 +1,1614 @@
+{
+  "sectionId": "lam-syn-tr",
+  "slug": "term-sebagai-kelas-alfa",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Satu Laci untuk Segala Warna",
+  "originalTitle": "Terms as α-Equivalence Classes",
+  "texPath": "content/lambda-calculus/syntax/term-revisited.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/term-revisited.tex",
+  "concepts": [
+    {
+      "id": "tr-recall-alpha",
+      "kind": "Pengingat",
+      "label": "Ganti Nama Variabel Terikat",
+      "formula": "\\lambda x.\\, N \\to_\\alpha \\lambda y.\\, N[y/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N))",
+      "summary": "Dari topik konversi-$\\alpha$: bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka $\\lambda x.\\, N$ boleh diganti $\\lambda y.\\, N[y/x]$. Relasi $\\to_\\alpha$ ini kompatibel: boleh dilakukan di dalam abstraksi dan di salah satu sisi aplikasi. Rangkaian langkah seperti itu menghasilkan kesetaraan-$\\alpha$, $M =_\\alpha N$, yang refleksif, simetris, dan transitif, serta tidak mengubah variabel bebas.",
+      "connectionNote": "Di sanggar Ompung Tiurma, mengganti warna sebuah bingkai tenun bersama semua petak miliknya tidak mengubah polanya. Yang tidak boleh diganti adalah warna pesanan keluarga."
+    },
+    {
+      "id": "tr-recall-class",
+      "kind": "Pengingat",
+      "label": "Kelas Ekuivalensi",
+      "formula": "[M]_\\alpha = \\{ M' : M' =_\\alpha M \\}",
+      "summary": "Dari teori himpunan naif: setiap relasi ekuivalensi membagi himpunannya menjadi kelas-kelas yang saling lepas. Kelas ekuivalensi $M$ berisi semua term yang setara-$\\alpha$ dengan $M$. Dua term berada di kelas yang sama tepat bila keduanya setara-$\\alpha$. Lambang $[M]_\\alpha$ di atas hanya alat bantu topik ini; naskah tidak memakainya.",
+      "connectionNote": "Satu laci di Lemari Pola memuat satu pola. Semua kain yang bisa diwarnai ulang menjadi satu sama lain masuk laci yang sama."
+    },
+    {
+      "id": "tr-decision",
+      "kind": "Definisi",
+      "label": "Term Dipandang hingga Kesetaraan-$\\alpha$",
+      "formula": "\\lambda a.\\, \\lambda b.\\, ac \\;\\text{berarti}\\; \\{\\lambda a.\\, \\lambda b.\\, ac,\\ \\lambda b.\\, \\lambda a.\\, bc,\\ \\dots\\}",
+      "summary": "Mulai bagian ini, term dipandang hingga kesetaraan-$\\alpha$. Bila kita menulis sebuah term, yang kita maksud adalah kelas kesetaraan-$\\alpha$ tempat term itu berada. Contoh naskah: $\\lambda a.\\, \\lambda b.\\, ac$ menyatakan himpunan semua term yang setara-$\\alpha$ dengannya, seperti $\\lambda a.\\, \\lambda b.\\, ac$ sendiri, $\\lambda b.\\, \\lambda a.\\, bc$, dan seterusnya.",
+      "connectionNote": "Ketika Ompung Tiurma menunjuk selembar kain dan berkata “pola ini”, yang ia maksud adalah seisi laci, bukan lembar yang ditunjuknya."
+    },
+    {
+      "id": "tr-example-class",
+      "kind": "Contoh",
+      "label": "Memeriksa Anggota Kelas $\\lambda a.\\, \\lambda b.\\, ac$",
+      "formula": "\\lambda a.\\, \\lambda b.\\, ac \\to_\\alpha \\lambda d.\\, \\lambda b.\\, dc \\to_\\alpha \\lambda d.\\, \\lambda a.\\, dc \\to_\\alpha \\lambda b.\\, \\lambda a.\\, bc",
+      "summary": "Pengayaan yang menguji contoh naskah. Nama $a$ dan $b$ tidak bisa langsung ditukar, karena di tengah jalan keduanya akan bertabrakan. Pakai nama ketiga $d$: ganti $a$ menjadi $d$, lalu $b$ menjadi $a$, lalu $d$ menjadi $b$. Setiap langkah memenuhi syarat $\\to_\\alpha$. Sebaliknya, $\\lambda a.\\, \\lambda b.\\, ad$ bukan anggota kelas itu: variabel bebas $c$ tidak boleh diganti.",
+      "connectionNote": "Taruli menukar warna dua bingkai dengan meminjam kumparan ketiga dari punggung Si Kumparan, supaya kedua bingkai tidak pernah berwarna sama di tengah jalan."
+    },
+    {
+      "id": "tr-letters",
+      "kind": "Pengingat",
+      "label": "Huruf Kapital Kini Menyebut Kelas",
+      "formula": "N, P, Q, R, M \\;\\mapsto\\; \\text{kelas};\\qquad x, y, z \\;\\mapsto\\; \\text{variabel}",
+      "summary": "Di bagian-bagian sebelumnya, huruf seperti $N$ dan $Q$ menyebut sebuah term. Mulai sekarang huruf-huruf itu menyebut sebuah kelas, dan kelas-kelas inilah, bukan term, yang menjadi bahan kajian selanjutnya. Huruf seperti $x$ dan $y$ tetap menyebut variabel.",
+      "connectionNote": "Nama pola di buku catatan Ompung menyebut sebuah laci. Nama warna tetap menyebut warna."
+    },
+    {
+      "id": "tr-rep",
+      "kind": "Definisi",
+      "label": "Wakil Sebuah Kelas",
+      "formula": "\\underline{M} \\in M, \\qquad \\underline{M}_0,\\ \\underline{M}_1 \\in M",
+      "summary": "Notasi $\\underline{M}$ menyatakan sembarang anggota kelas $M$, yaitu sebuah wakilnya. Bila perlu lebih dari satu wakil, naskah menulis $\\underline{M}_0$, $\\underline{M}_1$, dan seterusnya. Wakil adalah term lambda biasa; kelasnya adalah term-$\\Lambda$.",
+      "connectionNote": "Setiap laci Lemari Pola menyimpan satu kain wakil. Kain mana pun dari pola itu boleh menjadi wakil."
+    },
+    {
+      "id": "tr-abs",
+      "kind": "Definisi",
+      "label": "Abstraksi pada Kelas",
+      "formula": "\\lambda x.\\, N := \\text{kelas yang memuat } \\lambda x.\\, \\underline{N}",
+      "summary": "Naskah memakai ulang notasi term supaya kalimatnya sederhana. Untuk kelas $N$, $\\lambda x.\\, N$ didefinisikan sebagai kelas yang memuat $\\lambda x.\\, \\underline{N}$: ambil sembarang wakil $N$, pasang $\\lambda x$ di depannya, lalu ambil kelas hasilnya.",
+      "connectionNote": "Memasang bingkai warna $x$ pada sebuah pola: ambil kain wakilnya, tenun bingkai di sekelilingnya, lalu simpan hasilnya di laci yang sesuai."
+    },
+    {
+      "id": "tr-app",
+      "kind": "Definisi",
+      "label": "Aplikasi pada Kelas",
+      "formula": "PQ := \\text{kelas yang memuat } \\underline{P}\\,\\underline{Q}",
+      "summary": "Untuk kelas $P$ dan $Q$, $PQ$ didefinisikan sebagai kelas yang memuat $\\underline{P}\\,\\underline{Q}$: ambil sembarang wakil masing-masing, terapkan yang satu pada yang lain, lalu ambil kelas hasilnya.",
+      "connectionNote": "Menyambung dua pola: ambil satu kain wakil dari tiap laci, jahit keduanya berdampingan, dan catat laci sambungannya."
+    },
+    {
+      "id": "tr-wd-compat",
+      "kind": "Proposisi",
+      "label": "Terdefinisi dengan Baik karena Kompatibel",
+      "formula": "\\underline{N}_0 =_\\alpha \\underline{N}_1 \\;\\Rightarrow\\; \\lambda x.\\, \\underline{N}_0 =_\\alpha \\lambda x.\\, \\underline{N}_1",
+      "summary": "Kedua definisi di atas memilih wakil. Agar sah, kelas hasilnya tidak boleh bergantung pada wakil yang dipilih. Naskah menyebut ini tidak sulit dilihat karena konversi-$\\alpha$ kompatibel: rangkaian ganti nama di dalam $\\underline{N}_0$ tetap sah di dalam $\\lambda x.\\, \\underline{N}_0$, dan rangkaian di dalam $\\underline{P}$ atau $\\underline{Q}$ tetap sah di dalam $\\underline{P}\\,\\underline{Q}$.",
+      "connectionNote": "Dua kain sepola yang sama-sama diberi bingkai $x$ tetap sepola: pewarnaan ulang di dalam kain tidak terganggu oleh bingkai di luarnya."
+    },
+    {
+      "id": "tr-fv",
+      "kind": "Definisi",
+      "label": "Variabel Bebas sebuah Kelas",
+      "formula": "\\mathrm{FV}(M) := \\mathrm{FV}(\\underline{M})",
+      "summary": "Variabel bebas sebuah kelas kesetaraan-$\\alpha$ $M$, ditulis $\\mathrm{FV}(M)$, didefinisikan sebagai $\\mathrm{FV}(\\underline{M})$, yaitu variabel bebas dari wakil mana pun.",
+      "connectionNote": "Daftar warna pesanan sebuah pola dibaca dari kain wakilnya. Kain wakil mana pun memberi daftar yang sama."
+    },
+    {
+      "id": "tr-fv-wd",
+      "kind": "Proposisi",
+      "label": "Semua Wakil Sepakat soal Variabel Bebas",
+      "formula": "\\underline{M}_0 =_\\alpha \\underline{M}_1 \\;\\Rightarrow\\; \\mathrm{FV}(\\underline{M}_0) = \\mathrm{FV}(\\underline{M}_1)",
+      "summary": "Definisi $\\mathrm{FV}$ pada kelas terdefinisi dengan baik karena $\\mathrm{FV}(\\underline{M}_0) = \\mathrm{FV}(\\underline{M}_1)$ untuk dua wakil mana pun. Itulah teorema di topik konversi-$\\alpha$: term yang setara-$\\alpha$ punya variabel bebas yang sama. Misalnya $\\mathrm{FV}(\\lambda a.\\, \\lambda b.\\, ac) = \\{c\\}$, dan wakil lain seperti $\\lambda b.\\, \\lambda a.\\, bc$ juga memberi $\\{c\\}$.",
+      "connectionNote": "Di Telaga Kembar, semua bayangan sebuah kain berganti warna bingkai, tetapi petak pesanan keluarga tetap hijau daun di setiap bayangan."
+    },
+    {
+      "id": "tr-sub",
+      "kind": "Definisi",
+      "label": "Substitusi pada Kelas",
+      "formula": "M[R/y] := \\underline{M}[\\underline{R}/y]",
+      "summary": "Substitusi $R$ untuk $y$ di dalam $M$, ditulis $M[R/y]$, didefinisikan sebagai $\\underline{M}[\\underline{R}/y]$, untuk sembarang wakil $\\underline{M}$ dan $\\underline{R}$ yang membuat substitusi itu terdefinisi.",
+      "connectionNote": "Menyisipkan pola lain di setiap petak pesanan: pilih kain wakil yang warna bingkainya tidak bentrok, baru sisipkan."
+    },
+    {
+      "id": "tr-sub-wd",
+      "kind": "Proposisi",
+      "label": "Wakil yang Cocok Selalu Ada, Hasilnya Sekelas",
+      "formula": "\\underline{M}_0[\\underline{R}_0/y] =_\\alpha \\underline{M}_1[\\underline{R}_1/y]",
+      "summary": "Definisi substitusi pada kelas juga terdefinisi dengan baik, berkat akibat (korolari) di topik konversi-$\\alpha$. Ada dua bagian: selalu ada pasangan wakil yang membuat substitusinya terdefinisi, dan dua pasangan wakil mana pun yang membuatnya terdefinisi memberi hasil yang setara-$\\alpha$. Jadi substitusi pada kelas selalu terdefinisi.",
+      "connectionNote": "Ompung Tiurma selalu bisa menemukan kain sepola yang bingkainya tidak bentrok, dan kain mana pun yang dipilihnya, hasil akhirnya masuk laci yang sama."
+    },
+    {
+      "id": "tr-main-example",
+      "kind": "Contoh",
+      "label": "Contoh Naskah: $(\\lambda x.\\, x)[y/x]$",
+      "formula": "(\\lambda x.\\, x)[y/x] = (\\lambda z.\\, z)[y/x] = \\lambda z.\\, z[y/x] = \\lambda z.\\, z",
+      "summary": "Naskah menunjukkan betapa definisi ini menyederhanakan penalaran. Sebagai substitusi pada term, $(\\lambda x.\\, x)[y/x]$ tidak terdefinisi, karena variabel terikatnya sama dengan variabel yang diganti. Sebagai substitusi pada kelas, langkah kedua sah: $\\lambda x.\\, x$ boleh diganti $\\lambda z.\\, z$ karena keduanya sekelas. Sesudah itu substitusi menembus $\\lambda z$, dan $z[y/x] = z$.",
+      "connectionNote": "Pesanan “ganti warna pesanan merah dengan kuning” pada pola yang merahnya milik bingkai: ganti dulu bingkainya menjadi nila, dan ternyata tidak ada petak pesanan yang perlu diubah."
+    },
+    {
+      "id": "tr-convention",
+      "kind": "Definisi",
+      "label": "Wakil Dianggap Selalu Memenuhi Syarat",
+      "formula": "(\\lambda x.\\, N)[R/y] \\quad\\text{dengan}\\quad x \\neq y,\\ x \\notin \\mathrm{FV}(R)",
+      "summary": "Dengan alasan yang sama, mulai sekarang wakil yang kita pilih dianggap selalu memenuhi syarat substitusi. Misalnya, bila kita melihat $(\\lambda x.\\, N)[R/y]$, wakil $\\lambda x.\\, N$ dianggap dipilih sehingga $x \\neq y$ dan $x \\notin \\mathrm{FV}(R)$. Maka $(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y]$ tanpa syarat tambahan.",
+      "connectionNote": "Ompung tidak pernah lagi bertanya apakah warna bingkai bentrok. Ia langsung mengambil kain sepola yang bingkainya aman."
+    },
+    {
+      "id": "tr-lambda-terms",
+      "kind": "Definisi",
+      "label": "Term-$\\Lambda$",
+      "formula": "\\Lambda\\text{-term} = \\text{kelas kesetaraan-}\\alpha \\text{ dari term-}\\lambda",
+      "summary": "Agak janggal menyebut $\\lambda x.\\, x$ sebuah “kelas”. Karena itu naskah menamai kelas-kelas ini term-$\\Lambda$, dengan lambda kapital, atau cukup “term” di sisa bagian ini, untuk membedakannya dari term-$\\lambda$ yang sudah kita kenal.",
+      "connectionNote": "Di sanggar, orang cukup berkata “pola”, bukan “laci berisi semua kain yang bisa diwarnai ulang menjadi satu sama lain”."
+    },
+    {
+      "id": "tr-editorial",
+      "kind": "Penjelasan",
+      "label": "Term-$\\lambda$ Belum Bisa Ditinggalkan",
+      "formula": "f(M) := \\text{kelas dari } f(\\underline{M})",
+      "summary": "Catatan penyunting di naskah: kita belum bisa berpisah dengan term-$\\lambda$. Seluruh definisi term-$\\Lambda$ bertumpu pada term-$\\lambda$, dan belum ada cara mendefinisikan fungsi langsung pada term-$\\Lambda$. Jadi setiap fungsi seperti itu harus didefinisikan dulu pada term-$\\lambda$, lalu “diproyeksikan” ke term-$\\Lambda$, seperti yang dilakukan untuk substitusi. Naskah menganggap pembaca dapat memahami secara intuitif bagaimana hal itu dilakukan. Ungkapan di atas hanya ringkasan topik ini untuk fungsi yang hasilnya term; bila hasilnya himpunan variabel, seperti $\\mathrm{FV}$, nilainya diambil langsung.",
+      "connectionNote": "Lemari Pola tetap menyimpan kain sungguhan. Tanpa kain, tidak ada yang bisa ditenun, diberi bingkai, atau disisipi."
+    },
+    {
+      "id": "tr-not-wd",
+      "kind": "Pengayaan",
+      "label": "Contoh yang Tidak Terdefinisi dengan Baik",
+      "formula": "\\lambda x.\\, x =_\\alpha \\lambda y.\\, y, \\quad\\text{tetapi}\\quad x \\neq y",
+      "summary": "Pengayaan, di luar naskah. Tidak setiap aturan pada wakil menghasilkan fungsi pada kelas. Aturan “ambil variabel yang diikat $\\lambda$ terluar” memberi $x$ untuk wakil $\\lambda x.\\, x$ dan $y$ untuk wakil $\\lambda y.\\, y$, padahal keduanya sekelas. Jadi aturan itu tidak terdefinisi dengan baik pada term-$\\Lambda$. Sebaliknya, banyaknya $\\lambda$, panjang term, dan $\\mathrm{FV}$ tidak berubah oleh ganti nama, sehingga terdefinisi dengan baik.",
+      "connectionNote": "“Warna bingkai terluar pola ini” bukan pertanyaan yang punya satu jawaban. “Berapa banyak bingkainya” punya."
+    },
+    {
+      "id": "tr-trap-free",
+      "kind": "Jebakan",
+      "label": "Variabel Bebas Tidak Ikut Diganti",
+      "formula": "\\lambda x.\\, fx =_\\alpha \\lambda y.\\, fy, \\qquad \\lambda x.\\, fx \\neq_\\alpha \\lambda x.\\, gx",
+      "summary": "Memandang term hingga kesetaraan-$\\alpha$ tidak berarti semua nama boleh diganti. Hanya variabel terikat yang boleh diganti nama. Contoh dari topik konversi-$\\alpha$: $\\lambda x.\\, fx$ dan $\\lambda y.\\, fy$ sekelas, tetapi $\\lambda x.\\, fx$ dan $\\lambda x.\\, gx$ berbeda kelas, karena keduanya merujuk ke variabel lingkungan yang berbeda, $f$ dan $g$.",
+      "connectionNote": "Warna bingkai boleh diganti sesuka penenun. Warna pesanan keluarga Pak Hotlan tidak."
+    },
+    {
+      "id": "tr-trap-identity",
+      "kind": "Jebakan",
+      "label": "Sekelas Tidak Sama dengan Identik",
+      "formula": "\\lambda x.\\, x \\not\\equiv \\lambda y.\\, y \\;\\text{sebagai term-}\\lambda, \\qquad \\lambda x.\\, x = \\lambda y.\\, y \\;\\text{sebagai term-}\\Lambda",
+      "summary": "Sebagai untaian lambang, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ berbeda: hurufnya tidak sama. Sebagai term-$\\Lambda$, keduanya satu benda yang sama. Ketika membaca bab-bab selanjutnya, tanda “$=$” di antara term berarti kesamaan kelas, sedangkan pernyataan tentang huruf yang sebenarnya tertulis selalu soal wakil.",
+      "connectionNote": "Dua kain di laci yang sama berbeda warna benangnya, tetapi keduanya pola yang sama."
+    },
+    {
+      "id": "tr-debruijn",
+      "kind": "Pengayaan",
+      "label": "Indeks De Bruijn sebagai Wakil Baku",
+      "formula": "\\lambda x.\\, \\lambda y.\\, yx \\;\\mapsto\\; \\lambda.\\, \\lambda.\\, 0\\; 1",
+      "summary": "Pengayaan yang memakai topik indeks De Bruijn. Di sana naskah menyatakan, tanpa bukti, bahwa terjemahan $F_\\Gamma$ memberi hasil identik untuk term yang berbeda satu langkah ganti nama. Karena itu penulisan De Bruijn bisa dipandang sebagai satu nama baku untuk setiap term-$\\Lambda$: cara lain untuk berhenti mempedulikan nama variabel terikat.",
+      "connectionNote": "Bang Parlin membayangkan laci yang tidak menyimpan kain, hanya susunan bingkai tanpa warna. Ompung Tiurma tetap lebih suka menyimpan kain."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 08",
+    "headline": "Satu Laci untuk Segala Warna",
+    "subheadline": "Term yang hanya berbeda nama variabel terikat, seperti λa.λb.ac dan λb.λa.bc, mulai sekarang dipandang sebagai satu benda: sebuah kelas kesetaraan-α, atau term-Λ. Sekarang kamu bisa memilih wakil yang paling nyaman dari sebuah kelas, menghitung variabel bebas dan substitusi pada kelas tanpa takut hasilnya bergantung pada pilihanmu, dan membuat substitusi seperti (λx.x)[y/x] selalu terdefinisi. Semuanya di Sipirok, Tapanuli Selatan, tempat seorang nenek penenun, cucunya, seorang insinyur muda, dan robot berpunggung kumparan benang menjaga Lemari Pola: satu laci untuk satu pola, berapa pun warna kainnya.",
+    "heroImage": "/images/term-sebagai-kelas-alfa/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sebuah term kini berarti kelasnya",
+        "detail": "Mulai bagian ini, menulis $\\lambda a.\\, \\lambda b.\\, ac$ berarti menyebut himpunan semua term yang setara-$\\alpha$ dengannya, termasuk $\\lambda b.\\, \\lambda a.\\, bc$. Huruf seperti $N, P, Q, R$ menyebut kelas; $x, y$ tetap variabel."
+      },
+      {
+        "title": "Wakil boleh dipilih sesuka hati",
+        "detail": "$\\underline{M}$ adalah sembarang anggota kelas $M$. Abstraksi dan aplikasi pada kelas didefinisikan lewat wakil: $\\lambda x.\\, N$ adalah kelas $\\lambda x.\\, \\underline{N}$, dan $PQ$ adalah kelas $\\underline{P}\\,\\underline{Q}$."
+      },
+      {
+        "title": "Terdefinisi dengan baik",
+        "detail": "Definisi lewat wakil hanya sah bila hasilnya tidak bergantung pada wakil. Untuk abstraksi dan aplikasi, itu dijamin karena konversi-$\\alpha$ kompatibel; untuk $\\mathrm{FV}$, karena term yang setara-$\\alpha$ punya variabel bebas yang sama."
+      },
+      {
+        "title": "Substitusi pada kelas selalu terdefinisi",
+        "detail": "$M[R/y]$ adalah $\\underline{M}[\\underline{R}/y]$ untuk wakil yang membuat substitusinya terdefinisi. Wakil seperti itu selalu ada, dan hasilnya sekelas. Contoh: $(\\lambda x.\\, x)[y/x] = (\\lambda z.\\, z)[y/x] = \\lambda z.\\, z$."
+      },
+      {
+        "title": "Wakil dianggap selalu cocok",
+        "detail": "Saat menulis $(\\lambda x.\\, N)[R/y]$, kita menganggap wakilnya dipilih sehingga $x \\neq y$ dan $x \\notin \\mathrm{FV}(R)$. Maka substitusi langsung menembus abstraksi."
+      },
+      {
+        "title": "Term-$\\Lambda$ dan term-$\\lambda$",
+        "detail": "Kelas-kelas ini disebut term-$\\Lambda$, atau cukup term. Tetapi term-$\\lambda$ belum bisa ditinggalkan: setiap fungsi pada term-$\\Lambda$ tetap didefinisikan dulu pada term-$\\lambda$, lalu diproyeksikan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Satu Lagu, Banyak Kunci Nada",
+      "body": "Bayangkan sebuah lagu daerah yang kamu kenal sejak kecil. Di sekolah, lagu itu dinyanyikan dalam nada rendah supaya anak-anak kuat. Di gereja atau di acara keluarga, pemusiknya memainkan lagu yang sama dalam nada lebih tinggi. Di radio, penyanyinya memilih nadanya sendiri lagi. Setiap kali, nama-nama nadanya berubah: yang tadinya do menjadi sol, yang tadinya re menjadi la. Tetapi tak seorang pun berkata bahwa itu tiga lagu yang berbeda.\nYang membuatnya tetap lagu yang sama adalah susunannya: jarak antarnada, lompatan-lompatannya, tempat nada tinggi dan nada rendah. Nama nada hanyalah label yang dipilih pemain. Selama labelnya diganti secara taat asas, lagunya tidak berubah. Ada satu syarat: bila di sampingnya ada gong yang nadanya sudah tertentu, nada lagu tidak boleh digeser sembarangan, karena gong itu tidak ikut bergeser.\nKalkulus lambda punya keadaan yang sama. Term λx.x dan λy.y hanya berbeda label, yaitu nama variabel terikatnya. Bagian ini memutuskan untuk berhenti membedakan keduanya: yang kita pelajari adalah lagunya, bukan label nadanya. Variabel bebas adalah gongnya. Ia tidak pernah ikut diganti."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sanggar Tenun",
+        "title": "Pagi Berkabut di Sipirok",
+        "analogy": "Kabut pagi masih menggantung di atas atap-atap seng Sipirok, kota kecil di dataran tinggi Tapanuli Selatan. Di kejauhan, lereng Gunung Sibualbuali baru tampak separuh. Di sebuah rumah kayu di pinggir kota, bunyi alat tenun sudah terdengar: Ompung Tiurma duduk di depan alat tenun bukan mesin, menenun kain bermotif bingkai bersusun. Cucunya, Taruli, menggulung benang ke kumparan. Di sudut ruangan, Bang Parlin, insinyur muda yang pulang dari Medan, membersihkan lensa Si Kumparan, robot bambu dan rotan yang di punggungnya berputar roda berisi enam kumparan benang. Di dinding berdiri Lemari Pola, lemari bambu berlaci kuningan. Aturannya hanya satu: satu laci untuk satu pola, berapa pun warna kainnya.",
+        "explanation": "Topik ini mengikuti bagian Terms as $\\alpha$-Equivalence Classes dari naskah Open Logic. Di topik-topik sebelumnya kita belajar bahwa term seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ berbeda sebagai untaian lambang, tetapi setara-$\\alpha$: yang satu didapat dari yang lain dengan mengganti nama variabel terikat.\nBagian ini mengambil keputusan penting: mulai sekarang, term dipandang hingga kesetaraan-$\\alpha$. Sebuah term berarti kelas kesetaraan-$\\alpha$-nya. Akibatnya, abstraksi, aplikasi, variabel bebas, dan substitusi harus didefinisikan ulang untuk kelas, dan kita harus memastikan definisi-definisi itu tidak bergantung pada anggota kelas yang kebetulan kita pilih.\nDi akhir topik ini kamu bisa memperlakukan term yang hanya berbeda nama terikat sebagai satu benda, memilih wakil yang paling nyaman untuk menghitung, dan menjelaskan mengapa hasilnya tidak bergantung pada wakil itu.",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac \\;=\\; \\lambda b.\\, \\lambda a.\\, bc \\quad \\text{sebagai term-}\\Lambda",
+        "formulaCaption": "Dua untaian lambang yang berbeda, satu term-Λ.",
+        "image": "/images/term-sebagai-kelas-alfa/hero.webp",
+        "imageCaption": "Pagi berkabut di sanggar tenun Sipirok: seorang nenek penenun di depan alat tenun kayu, cucunya menggulung benang, seorang insinyur muda berkacamata membersihkan lensa robot bambu berpunggung roda kumparan, dan sebuah lemari bambu berlaci kuningan di dinding."
+      },
+      {
+        "id": "sec-recall-alpha",
+        "badge": "Pengingat · Konversi-α",
+        "title": "Mengganti Nama yang Hanya Milik Dalam",
+        "analogy": "Ompung Tiurma menjelaskan motif bingkai kepada Taruli. Setiap bingkai tenun punya satu warna. Di dalam bingkai, petak-petak yang berwarna sama dengan bingkai itu adalah milik bingkai itu. Bila warna bingkai diganti, semua petak miliknya ikut diganti, dan polanya tidak berubah. Tetapi warna baru tidak boleh warna yang sudah dipakai petak lain di dalamnya. “Nanti petak orang lain ikut terbawa,” kata Ompung.",
+        "explanation": "Dari topik konversi-$\\alpha$. Sebuah ganti nama variabel terikat, $\\to_\\alpha$, mengganti satu kemunculan $\\lambda x.\\, N$ di dalam sebuah term dengan $\\lambda y.\\, N[y/x]$, asalkan $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi.\nRelasi ini kompatibel: bila $N \\to_\\alpha N'$ maka $\\lambda x.\\, N \\to_\\alpha \\lambda x.\\, N'$; bila $P \\to_\\alpha P'$ maka $PQ \\to_\\alpha P'Q$; bila $Q \\to_\\alpha Q'$ maka $PQ \\to_\\alpha PQ'$.\nKonversi-$\\alpha$ adalah relasi refleksif dan transitif terkecil yang memuat $\\to_\\alpha$. Topik itu membuktikan bahwa konversi-$\\alpha$ juga simetris, jadi sebuah relasi ekuivalensi. Kita menulis $M =_\\alpha N$ dan menyebut keduanya setara-$\\alpha$. Teorema pentingnya: bila $M =_\\alpha N$, maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$.",
+        "formula": "\\lambda x.\\, N \\to_\\alpha \\lambda y.\\, N[y/x] \\quad \\text{bila } x \\neq y,\\ y \\notin \\mathrm{FV}(N),\\ N[y/x] \\text{ terdefinisi}",
+        "formulaCaption": "Satu langkah ganti nama variabel terikat."
+      },
+      {
+        "id": "sec-recall-class",
+        "badge": "Pengingat · Kelas Ekuivalensi",
+        "title": "Relasi yang Membagi Menjadi Laci",
+        "analogy": "Taruli pernah belajar pecahan di sekolah: satu per dua, dua per empat, tiga per enam. Tulisannya berbeda, tetapi semuanya setengah. Ompung tersenyum ketika Taruli menunjuk Lemari Pola dan berkata, “Jadi laci ini seperti setengah, dan kain-kainnya seperti pecahan-pecahannya.”",
+        "explanation": "Dari teori himpunan naif: relasi ekuivalensi $R$ pada himpunan $A$ membagi $A$ menjadi kelas-kelas ekuivalensi yang saling lepas. Kelas $x$ adalah $[x]_R = \\{ y \\in A : Rxy \\}$. Dua anggota berada di kelas yang sama tepat bila keduanya berelasi. Himpunan semua kelas disebut himpunan kuosien $A/R$.\nTopik bilangan rasional memakai gagasan yang sama: bilangan rasional adalah kelas ekuivalensi pasangan bilangan bulat, sehingga $\\tfrac{1}{2}$ dan $\\tfrac{2}{4}$ adalah satu bilangan. Topik model kanonik dengan identitas juga memakainya: anggota model faktor adalah kelas term tertutup.\nKarena $=_\\alpha$ relasi ekuivalensi pada himpunan term lambda, ia membagi term-term itu menjadi kelas-kelas. Topik ini menulis kelas $M$ sebagai $[M]_\\alpha$ bila perlu. Naskah sendiri tidak memakai lambang itu, karena sebentar lagi $M$ sendiri akan menyebut kelasnya.",
+        "formula": "[M]_\\alpha = \\{ M' : M' =_\\alpha M \\}",
+        "formulaCaption": "Kelas kesetaraan-α sebuah term: semua term yang setara-α dengannya."
+      },
+      {
+        "id": "sec-decision",
+        "badge": "Definisi · Keputusan Baru",
+        "title": "Mulai Sekarang, Term adalah Kelasnya",
+        "analogy": "“Kalau orang memesan pola ini,” kata Ompung sambil menepuk laci ketiga, “mereka tidak memesan kain yang ada di dalam laci. Mereka memesan polanya. Kainnya boleh merah bingkainya, boleh nila, boleh kuning. Aku yang memilih.” Taruli memandangi laci itu lama. Ia baru sadar: nama di catatan pesanan menyebut laci, bukan kain.",
+        "explanation": "Inilah kalimat pembuka naskah: mulai sekarang kita akan memandang term hingga kesetaraan-$\\alpha$. Artinya, bila kita menulis sebuah term, yang kita maksud adalah kelas kesetaraan-$\\alpha$ tempat term itu berada.\nContoh naskah: kita menulis $\\lambda a.\\, \\lambda b.\\, ac$ untuk himpunan semua term yang setara-$\\alpha$ dengannya, seperti $\\lambda a.\\, \\lambda b.\\, ac$ sendiri, $\\lambda b.\\, \\lambda a.\\, bc$, dan seterusnya. Anggota lain misalnya $\\lambda d.\\, \\lambda e.\\, dc$ atau $\\lambda u.\\, \\lambda v.\\, uc$.\nPerhatikan apa yang sama di semua anggota itu: $\\lambda$ pertama mengikat variabel yang muncul di posisi kiri aplikasi di dalam, $\\lambda$ kedua mengikat variabel yang tidak muncul sama sekali, dan $c$ tetap bebas. Yang berbeda hanyalah nama-nama yang diikat.",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac \\;\\text{menyatakan}\\; \\{\\lambda a.\\, \\lambda b.\\, ac,\\ \\lambda b.\\, \\lambda a.\\, bc,\\ \\lambda d.\\, \\lambda e.\\, dc,\\ \\dots\\}",
+        "formulaCaption": "Satu tulisan, satu himpunan term yang setara-α.",
+        "image": "/images/term-sebagai-kelas-alfa/section-telaga.webp",
+        "imageCaption": "Senja di Telaga Kembar, Pulau Abstraksi: seorang gadis mengangkat selembar kain tenun di atas air, dan bayangannya memantul menjadi banyak kain kembar dengan warna bingkai yang berbeda-beda, sementara satu petak hijau daun tetap sama di setiap bayangan."
+      },
+      {
+        "id": "sec-example-class",
+        "badge": "Contoh · Memeriksa Anggota",
+        "title": "Menukar Dua Nama dengan Nama Ketiga",
+        "analogy": "Taruli ingin menukar warna dua bingkai: bingkai luar yang merah menjadi kuning, bingkai dalam yang kuning menjadi merah. Kalau langsung mengganti merah menjadi kuning, bingkai luar dan bingkai dalam akan sama-sama kuning, dan tidak ada yang tahu lagi petak mana milik siapa. Si Kumparan memutar rodanya dan menyodorkan kumparan nila. “Pinjam warna ketiga dulu,” kata Bang Parlin.",
+        "explanation": "Pengayaan yang memeriksa contoh naskah langkah demi langkah. Apakah $\\lambda b.\\, \\lambda a.\\, bc$ benar-benar setara-$\\alpha$ dengan $\\lambda a.\\, \\lambda b.\\, ac$?\nMengganti $a$ langsung menjadi $b$ tidak boleh. Syaratnya, $(\\lambda b.\\, ac)[b/a]$ harus terdefinisi, padahal $b \\in \\mathrm{FV}(b)$: nama $b$ akan tertangkap oleh $\\lambda b$.\nJadi pakai nama ketiga $d$. Langkah 1: $\\lambda a.\\, \\lambda b.\\, ac \\to_\\alpha \\lambda d.\\, \\lambda b.\\, dc$, sah karena $d \\notin \\mathrm{FV}(\\lambda b.\\, ac) = \\{a, c\\}$. Langkah 2, di dalam abstraksi luar: $\\lambda b.\\, dc \\to_\\alpha \\lambda a.\\, dc$, sah karena $a \\notin \\{d, c\\}$. Langkah 3: $\\lambda d.\\, \\lambda a.\\, dc \\to_\\alpha \\lambda b.\\, \\lambda a.\\, bc$, sah karena $b \\notin \\{d, c\\}$.\nSebaliknya, $\\lambda a.\\, \\lambda b.\\, ad$ tidak sekelas: variabel bebasnya $\\{d\\}$, bukan $\\{c\\}$, dan konversi-$\\alpha$ tidak pernah mengubah variabel bebas.",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac \\to_\\alpha \\lambda d.\\, \\lambda b.\\, dc \\to_\\alpha \\lambda d.\\, \\lambda a.\\, dc \\to_\\alpha \\lambda b.\\, \\lambda a.\\, bc",
+        "formulaCaption": "Tiga langkah ganti nama, lewat nama ketiga d."
+      },
+      {
+        "id": "sec-letters",
+        "badge": "Notasi · Huruf Kapital",
+        "title": "Nama Pola Menyebut Laci",
+        "analogy": "Di buku catatan sanggar, Ompung menulis pesanan dengan nama pola: Bingkai Bersusun, Tangga Sipirok, Mata Air. Setiap nama menyebut satu laci. Nama warna, seperti merah, nila, atau hijau daun, tetap menyebut warna.",
+        "explanation": "Naskah melanjutkan: di bagian-bagian sebelumnya, huruf seperti $N$ dan $Q$ dipakai untuk menyebut sebuah term. Mulai sekarang huruf-huruf itu menyebut sebuah kelas. Kelas-kelas inilah, bukan term, yang akan menjadi bahan kajian kita selanjutnya. Huruf seperti $x$ dan $y$ tetap menyebut variabel.\nJadi bila bab-bab berikutnya menulis $M$, $N$, $P$, $Q$, atau $R$, bacalah sebagai sebuah kelas kesetaraan-$\\alpha$. Pernyataan seperti “$M = N$” berarti kedua kelas sama, yaitu wakil-wakilnya setara-$\\alpha$.",
+        "formula": "M = N \\quad\\Longleftrightarrow\\quad \\underline{M} =_\\alpha \\underline{N}",
+        "formulaCaption": "Kesamaan term-Λ adalah kesetaraan-α wakil-wakilnya."
+      },
+      {
+        "id": "sec-rep",
+        "badge": "Notasi · Wakil",
+        "title": "Satu Kain Wakil di Setiap Laci",
+        "analogy": "Setiap laci Lemari Pola berisi satu kain wakil, dilipat rapi. Kain itu bukan kain yang paling indah atau paling tua. Ia hanya satu contoh. Bila kain wakil dipinjam pembeli untuk dilihat, Ompung menaruh kain lain yang sepola di laci itu, dan lacinya tetap laci yang sama.",
+        "explanation": "Naskah memperkenalkan notasi $\\underline{M}$ untuk sembarang anggota kelas $M$. Bila perlu lebih dari satu anggota, kita menulis $\\underline{M}_0$, $\\underline{M}_1$, dan seterusnya. Anggota yang dipilih seperti ini disebut wakil kelas.\nKata “sembarang” penting. Wakil tidak dipilih menurut aturan tetap. Siapa pun yang memakai notasi $\\underline{M}$ boleh memilih anggota mana saja. Karena itu setiap definisi yang memakai wakil harus diperiksa: apakah hasilnya tetap sama bila wakil lain yang dipilih? Definisi yang lolos pemeriksaan ini disebut terdefinisi dengan baik.",
+        "formula": "\\underline{M} \\in M, \\qquad \\underline{M}_0, \\underline{M}_1 \\in M \\;\\Rightarrow\\; \\underline{M}_0 =_\\alpha \\underline{M}_1",
+        "formulaCaption": "Dua wakil dari kelas yang sama selalu setara-α.",
+        "image": "/images/term-sebagai-kelas-alfa/section-wakil.webp",
+        "imageCaption": "Pagi di sanggar: laci ketiga Lemari Pola terbuka, seorang gadis mengangkat kain wakil yang terlipat, dan di meja di sampingnya terbentang tiga kain sepola dengan warna bingkai merah, nila, dan kuning."
+      },
+      {
+        "id": "sec-def-abs",
+        "badge": "Definisi · Abstraksi pada Kelas",
+        "title": "Memasang Bingkai pada Sebuah Pola",
+        "analogy": "Pesanan hari itu meminta pola Mata Air diberi bingkai tambahan berwarna kuning. Taruli mengambil kain wakil Mata Air dari lacinya dan menenun bingkai kuning di sekelilingnya. “Kalau tadi kamu ambil kain Mata Air yang lain?” tanya Bang Parlin. Taruli berpikir sebentar. “Hasilnya tetap Mata Air berbingkai kuning.”",
+        "explanation": "Naskah memakai ulang notasi term supaya kalimatnya sederhana, dengan definisi berikut pada kelas. Butir pertama: $\\lambda x.\\, N$ didefinisikan sebagai kelas yang memuat $\\lambda x.\\, \\underline{N}$.\nCara membacanya: ambil sembarang wakil $\\underline{N}$ dari kelas $N$. Bentuk term $\\lambda x.\\, \\underline{N}$. Kelas yang memuat term itu adalah $\\lambda x.\\, N$.\nContoh: bila $N$ adalah kelas $\\lambda b.\\, xb$, wakil $\\lambda b.\\, xb$ memberi $\\lambda x.\\, \\lambda b.\\, xb$, sedangkan wakil $\\lambda e.\\, xe$ memberi $\\lambda x.\\, \\lambda e.\\, xe$. Kedua hasil setara-$\\alpha$, jadi kelasnya sama.",
+        "formula": "\\lambda x.\\, N := \\text{kelas yang memuat } \\lambda x.\\, \\underline{N}",
+        "formulaCaption": "Butir pertama definisi naskah: abstraksi pada kelas."
+      },
+      {
+        "id": "sec-def-app",
+        "badge": "Definisi · Aplikasi pada Kelas",
+        "title": "Menyambung Dua Pola",
+        "analogy": "Keluarga Pak Hotlan juga meminta dua pola dijahit berdampingan menjadi satu kain panjang: Tangga Sipirok di kiri, Bingkai Bersusun di kanan. Taruli mengambil satu kain wakil dari tiap laci dan menjahitnya. Ompung mencatat kain sambungan itu di laci baru.",
+        "explanation": "Butir kedua definisi naskah: $PQ$ didefinisikan sebagai kelas yang memuat $\\underline{P}\\,\\underline{Q}$.\nAmbil sembarang wakil $\\underline{P}$ dari $P$ dan sembarang wakil $\\underline{Q}$ dari $Q$. Bentuk aplikasi $\\underline{P}\\,\\underline{Q}$. Kelas yang memuatnya adalah $PQ$.\nContoh: bila $P$ kelas $\\lambda x.\\, x$ dan $Q$ kelas $\\lambda y.\\, yc$, wakil $\\lambda x.\\, x$ dan $\\lambda y.\\, yc$ memberi $(\\lambda x.\\, x)(\\lambda y.\\, yc)$, sedangkan wakil $\\lambda u.\\, u$ dan $\\lambda v.\\, vc$ memberi $(\\lambda u.\\, u)(\\lambda v.\\, vc)$. Keduanya setara-$\\alpha$.",
+        "formula": "PQ := \\text{kelas yang memuat } \\underline{P}\\,\\underline{Q}",
+        "formulaCaption": "Butir kedua definisi naskah: aplikasi pada kelas."
+      },
+      {
+        "id": "sec-well-defined",
+        "badge": "Proposisi · Terdefinisi dengan Baik",
+        "title": "Mengapa Pilihan Wakil Tidak Mengubah Hasil",
+        "analogy": "Bang Parlin menguji Si Kumparan. Ia memberi robot itu dua kain Mata Air yang berbeda warna bingkainya, lalu meminta keduanya diberi bingkai kuning. Lensa prisma Si Kumparan menyala emas, lalu memutar roda kumparannya: dua kain hasil itu bisa diwarnai ulang menjadi satu sama lain. Keduanya masuk laci yang sama.",
+        "explanation": "Definisi lewat wakil selalu menimbulkan pertanyaan: apakah hasilnya bergantung pada wakil? Naskah menjawab singkat: tidak sulit melihat bahwa keduanya terdefinisi dengan baik, karena konversi-$\\alpha$ kompatibel.\nUntuk abstraksi: misalkan $\\underline{N}_0$ dan $\\underline{N}_1$ dua wakil $N$, jadi $\\underline{N}_0 =_\\alpha \\underline{N}_1$. Ada rangkaian langkah ganti nama dari $\\underline{N}_0$ ke $\\underline{N}_1$. Setiap langkah itu tetap sah bila dilakukan di dalam $\\lambda x.\\, \\underline{N}_0$, menurut butir pertama kompatibilitas. Maka $\\lambda x.\\, \\underline{N}_0 =_\\alpha \\lambda x.\\, \\underline{N}_1$, jadi kelasnya sama.\nUntuk aplikasi: bila $\\underline{P}_0 =_\\alpha \\underline{P}_1$ dan $\\underline{Q}_0 =_\\alpha \\underline{Q}_1$, ganti nama dulu di sisi kiri lalu di sisi kanan: $\\underline{P}_0\\,\\underline{Q}_0 =_\\alpha \\underline{P}_1\\,\\underline{Q}_0 =_\\alpha \\underline{P}_1\\,\\underline{Q}_1$.",
+        "formula": "\\underline{P}_0\\,\\underline{Q}_0 =_\\alpha \\underline{P}_1\\,\\underline{Q}_0 =_\\alpha \\underline{P}_1\\,\\underline{Q}_1",
+        "formulaCaption": "Kompatibilitas di kiri, lalu di kanan."
+      },
+      {
+        "id": "sec-compat-detail",
+        "badge": "Pengayaan · Dari Satu Langkah ke Banyak Langkah",
+        "title": "Kompatibilitas Menjalar ke Seluruh Rangkaian",
+        "analogy": "Taruli bertanya apakah bingkai luar bisa mengganggu pewarnaan ulang di dalam. Ompung menjawab dengan menenun: ia mewarnai ulang bingkai dalam satu per satu, dan bingkai kuning di luar tetap diam, tak tersentuh.",
+        "explanation": "Pengayaan yang merinci kata “kompatibel” dalam naskah. Definisi kompatibilitas di topik konversi-$\\alpha$ diberikan untuk satu langkah $\\to_\\alpha$. Yang kita perlukan adalah versi untuk $=_\\alpha$, yaitu rangkaian langkah.\nBuktinya dengan induksi pada panjang rangkaian. Rangkaian nol langkah: $\\underline{N}_0$ dan $\\underline{N}_1$ identik, jadi $\\lambda x.\\, \\underline{N}_0$ dan $\\lambda x.\\, \\underline{N}_1$ juga identik. Rangkaian $k + 1$ langkah: langkah-langkah pertama memberi $\\lambda x.\\, \\underline{N}_0 =_\\alpha \\lambda x.\\, N'$ menurut hipotesis induksi, dan langkah terakhir $N' \\to_\\alpha \\underline{N}_1$ memberi $\\lambda x.\\, N' \\to_\\alpha \\lambda x.\\, \\underline{N}_1$ menurut butir pertama definisi induktif $\\to_\\alpha$. Transitivitas menyambungnya.\nArgumen yang sama, dengan butir kedua dan ketiga, berlaku untuk sisi kiri dan kanan aplikasi. Ingat juga bahwa konversi-$\\alpha$ simetris, jadi arah rangkaian tidak jadi soal.",
+        "formula": "N =_\\alpha N' \\;\\Rightarrow\\; \\lambda x.\\, N =_\\alpha \\lambda x.\\, N', \\quad PQ =_\\alpha P'Q \\text{ bila } P =_\\alpha P'",
+        "formulaCaption": "Kompatibilitas untuk kesetaraan-α, bukan hanya untuk satu langkah."
+      },
+      {
+        "id": "sec-not-wd",
+        "badge": "Pengayaan · Aturan yang Gagal",
+        "title": "Pertanyaan yang Tidak Punya Satu Jawaban",
+        "analogy": "Taruli ingin menulis di buku catatan: “Warna bingkai terluar pola Mata Air: merah.” Ompung menggeleng. “Kain yang di laci merah bingkainya. Kain yang kemarin dibawa Inang Rosdiana nila. Dua-duanya Mata Air. Jadi pola Mata Air tidak punya warna bingkai terluar.” Tetapi “banyaknya bingkai” boleh dicatat: semua kain Mata Air punya dua bingkai.",
+        "explanation": "Pengayaan, di luar naskah, untuk menunjukkan mengapa pemeriksaan “terdefinisi dengan baik” bukan basa-basi.\nMisalkan kita mencoba mendefinisikan $g(M)$ = variabel yang diikat oleh $\\lambda$ terluar dari $\\underline{M}$. Untuk kelas $\\lambda x.\\, x$, wakil $\\lambda x.\\, x$ memberi $g = x$, sedangkan wakil $\\lambda y.\\, y$ memberi $g = y$. Dua wakil sah, dua jawaban berbeda. Jadi $g$ tidak terdefinisi dengan baik, dan tidak ada fungsi $g$ pada term-$\\Lambda$ yang didefinisikan seperti itu.\nSebaliknya, banyaknya $\\lambda$ di dalam wakil, panjang wakil, dan himpunan variabel bebasnya tidak pernah berubah oleh satu langkah ganti nama, sehingga tidak berubah pula oleh rangkaian langkah. Ketiganya terdefinisi dengan baik pada kelas.",
+        "formula": "g(\\lambda x.\\, x) \\overset{?}{=} x \\quad\\text{atau}\\quad g(\\lambda y.\\, y) \\overset{?}{=} y",
+        "formulaCaption": "Aturan yang jawabannya bergantung pada wakil tidak mendefinisikan fungsi pada kelas."
+      },
+      {
+        "id": "sec-fv-def",
+        "badge": "Definisi · Variabel Bebas sebuah Kelas",
+        "title": "Daftar Warna Pesanan",
+        "analogy": "Di setiap kain, ada petak yang warnanya tidak dimiliki bingkai mana pun. Warnanya ditentukan dari luar: oleh pembeli, oleh keluarga yang memesan. Ompung menyebutnya warna pesanan. Untuk pola Bingkai Bersusun pesanan Pak Hotlan, daftar warna pesanannya hanya satu: hijau daun.",
+        "explanation": "Definisi naskah: variabel bebas sebuah kelas kesetaraan-$\\alpha$ $M$, ditulis $\\mathrm{FV}(M)$, didefinisikan sebagai $\\mathrm{FV}(\\underline{M})$.\nIngat definisi $\\mathrm{FV}$ untuk term dari topik variabel bebas: $\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.\nContoh: $\\mathrm{FV}(\\lambda a.\\, \\lambda b.\\, ac) = (\\{a, c\\} \\setminus \\{b\\}) \\setminus \\{a\\} = \\{c\\}$. Bila kita memakai wakil $\\lambda b.\\, \\lambda a.\\, bc$, perhitungannya $(\\{b, c\\} \\setminus \\{a\\}) \\setminus \\{b\\} = \\{c\\}$. Sama.",
+        "formula": "\\mathrm{FV}(M) := \\mathrm{FV}(\\underline{M})",
+        "formulaCaption": "Variabel bebas sebuah kelas dibaca dari wakil mana pun."
+      },
+      {
+        "id": "sec-fv-wd",
+        "badge": "Proposisi · FV Terdefinisi dengan Baik",
+        "title": "Semua Kain Sepola Sepakat",
+        "analogy": "Taruli mengambil semua kain Bingkai Bersusun yang ada di sanggar: yang berbingkai merah, nila, kuning. Di setiap kain, petak pesanan keluarga tetap hijau daun. Pewarnaan ulang bingkai tidak pernah menyentuhnya.",
+        "explanation": "Naskah: definisi ini terdefinisi dengan baik karena $\\mathrm{FV}(\\underline{M}_0) = \\mathrm{FV}(\\underline{M}_1)$, seperti ditunjukkan di topik konversi-$\\alpha$.\nTeorema yang dirujuk berbunyi: bila $M =_\\alpha N$, maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$. Buktinya langsung dari lema satu langkah, bila $P \\to_\\alpha Q$ maka $\\mathrm{FV}(P) = \\mathrm{FV}(Q)$, yang dibuktikan dengan induksi pada derivasi $P \\to_\\alpha Q$.\nJadi wakil mana pun yang dipilih, himpunan variabel bebasnya sama, dan $\\mathrm{FV}(M)$ adalah satu himpunan yang pasti untuk setiap kelas $M$.",
+        "formula": "\\underline{M}_0 =_\\alpha \\underline{M}_1 \\;\\Rightarrow\\; \\mathrm{FV}(\\underline{M}_0) = \\mathrm{FV}(\\underline{M}_1)",
+        "formulaCaption": "Teorema dari topik konversi-α yang menjamin definisi FV pada kelas."
+      },
+      {
+        "id": "sec-sub-def",
+        "badge": "Definisi · Substitusi pada Kelas",
+        "title": "Menyisipkan Pola di Petak Pesanan",
+        "analogy": "Pak Hotlan mengubah pesanannya: petak hijau daun diganti dengan sisipan kecil pola Tangga Sipirok. Ompung menjelaskan kepada Taruli: di setiap petak pesanan hijau daun, tenunkan sisipan itu. Tapi hati-hati: bila salah satu bingkai berwarna sama dengan warna pesanan di dalam sisipan, warna sisipan itu akan terbaca sebagai milik bingkai.",
+        "explanation": "Naskah memakai ulang notasi substitusi untuk kelas. Definisi: substitusi $R$ untuk $y$ di dalam $M$, ditulis $M[R/y]$, didefinisikan sebagai $\\underline{M}[\\underline{R}/y]$, untuk sembarang $\\underline{M}$ dan $\\underline{R}$ yang membuat substitusi itu terdefinisi.\nIngat dari topik substitusi bahwa pada term, $(\\lambda z.\\, P)[N/y]$ hanya terdefinisi bila $y \\neq z$ dan $z \\notin \\mathrm{FV}(N)$. Syarat pertama mencegah kemunculan terikat ikut diganti. Syarat kedua mencegah variabel bebas $N$ tertangkap oleh $\\lambda z$.\nDefinisi pada kelas tidak memaksa kita memakai wakil tertentu. Ia mengizinkan wakil mana pun, asalkan substitusinya terdefinisi.",
+        "formula": "M[R/y] := \\underline{M}[\\underline{R}/y] \\quad \\text{untuk wakil yang membuatnya terdefinisi}",
+        "formulaCaption": "Definisi naskah: substitusi pada kelas."
+      },
+      {
+        "id": "sec-sub-wd",
+        "badge": "Proposisi · Substitusi Terdefinisi dengan Baik",
+        "title": "Kain yang Cocok Selalu Ada",
+        "analogy": "“Bagaimana kalau semua kain di laci bingkainya bentrok?” tanya Taruli. Ompung tertawa. “Tidak mungkin semua. Warna bingkai bisa selalu kuganti dengan warna yang belum dipakai siapa pun. Kumparan Si Kumparan cukup banyak.”",
+        "explanation": "Naskah: definisi ini juga terdefinisi dengan baik, seperti ditunjukkan oleh akibat (korolari) di topik konversi-$\\alpha$. Akibat itu punya dua bagian.\nPertama, keberadaan: untuk setiap $M$, $R$, dan $y$, ada pasangan $M'$ dan $R'$ dengan $M' =_\\alpha M$, $R' =_\\alpha R$, dan $M'[R'/y]$ terdefinisi. Jadi wakil yang cocok selalu ada, dan $M[R/y]$ tidak pernah tak terdefinisi. Di sinilah substitusi ketat dari topik substitusi bertemu lagi dengan substitusi di topik sekilas Bab 41, yang mengganti nama variabel terikat lebih dulu.\nKedua, ketunggalan hingga kesetaraan-$\\alpha$: bila ada pasangan lain $M'' =_\\alpha M$ dan $R'' =_\\alpha R$ dengan $M''[R''/y]$ terdefinisi, maka $M'[R'/y] =_\\alpha M''[R''/y]$. Jadi semua pilihan yang sah jatuh ke kelas yang sama.\nAkibat itu sendiri diturunkan dari teorema di topik yang sama, yang dibuktikan dengan induksi pada pembentukan $M$: untuk abstraksi $\\lambda x.\\, N$, pilih variabel baru $z$ yang berbeda dari $x$ dan $y$ serta tidak bebas di $N$ maupun di $R$, lalu ganti nama $x$ menjadi $z$.",
+        "formula": "M'[R'/y] =_\\alpha M''[R''/y] \\quad \\text{bila } M' =_\\alpha M'' =_\\alpha M,\\ R' =_\\alpha R'' =_\\alpha R",
+        "formulaCaption": "Bagian ketunggalan: semua pasangan wakil yang sah memberi hasil sekelas."
+      },
+      {
+        "id": "sec-example-main",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Substitusi yang Tadinya Ditolak",
+        "analogy": "Inang Rosdiana datang membawa pesanan lain: “Ganti warna pesanan merah dengan kuning” untuk pola Satu Bingkai. Tetapi kain wakil di laci itu berbingkai merah, dan satu-satunya petak di dalamnya juga merah, milik bingkai. Tidak ada petak pesanan merah sama sekali. Taruli bingung: apa yang harus diganti? Ompung mengambil kain Satu Bingkai yang bingkainya nila. “Lihat. Tidak ada yang perlu diubah. Polanya tetap Satu Bingkai.”",
+        "explanation": "Naskah memberi contoh betapa definisi ini menyederhanakan penalaran kita. Perhatikan rangkaian kesamaan di bawah.\nBaris pertama, $(\\lambda x.\\, x)[y/x]$, tidak terdefinisi bila kita masih memandangnya sebagai substitusi pada term: menurut definisi substitusi, $(\\lambda x.\\, P)[N/x]$ memerlukan variabel terikat yang berbeda dari $x$.\nTetapi kini kita memandangnya sebagai substitusi pada kelas. Itulah sebabnya baris kedua boleh terjadi: $\\lambda x.\\, x$ boleh diganti $\\lambda z.\\, z$, karena keduanya termasuk kelas yang sama. Baris ketiga memakai definisi substitusi untuk abstraksi, sah karena $z \\neq x$ dan $z \\notin \\mathrm{FV}(y)$. Baris keempat: $z[y/x] = z$ karena $z \\neq x$.\nHasilnya $\\lambda z.\\, z$, kelas yang sama dengan $\\lambda x.\\, x$. Masuk akal: $\\lambda x.\\, x$ tidak punya variabel bebas, jadi tidak ada yang bisa diganti.",
+        "formula": "\\begin{aligned} (\\lambda x.\\, x)[y/x] &= (\\lambda z.\\, z)[y/x] \\\\ &= \\lambda z.\\, z[y/x] \\\\ &= \\lambda z.\\, z \\end{aligned}",
+        "formulaCaption": "Rangkaian kesamaan dari naskah.",
+        "image": "/images/term-sebagai-kelas-alfa/section-bingkai.webp",
+        "imageCaption": "Siang di sanggar: robot bambu berpunggung roda kumparan menukar kumparan merah dengan kumparan nila di alat tenun, seorang nenek penenun menunjuk bingkai kain yang kini berwarna nila, dan seorang perempuan berkerudung krem memegang pesanan tanpa tulisan."
+      },
+      {
+        "id": "sec-why-eq2",
+        "badge": "Penjelasan · Baris Kedua",
+        "title": "Mengapa Boleh Berganti Wakil di Tengah Jalan",
+        "analogy": "Taruli bertanya kepada Bang Parlin, “Bukankah tadi kita bicara tentang kain berbingkai merah? Kenapa tiba-tiba kain nila?” Bang Parlin menjawab, “Pesanannya untuk pola Satu Bingkai, bukan untuk kain yang itu. Kain merah dan kain nila sama-sama Satu Bingkai.”",
+        "explanation": "Kunci contoh tadi adalah baris kedua. Sebagai untaian lambang, $\\lambda x.\\, x$ dan $\\lambda z.\\, z$ berbeda. Tetapi tanda $=$ di antara keduanya adalah kesamaan kelas: keduanya term-$\\Lambda$ yang sama. Jadi $(\\lambda x.\\, x)[y/x]$ dan $(\\lambda z.\\, z)[y/x]$ adalah substitusi yang sama, dikerjakan pada kelas yang sama.\nInilah gunanya definisi substitusi pada kelas yang mengizinkan wakil mana pun: kita boleh mengganti wakil yang bermasalah dengan wakil yang tidak bermasalah, kapan saja, tanpa meninggalkan kelasnya.\nPerhatikan juga apa yang tidak terjadi. Kita tidak pernah menulis $\\lambda x.\\, y$. Hasil itu akan salah, karena menukar kemunculan terikat $x$ dengan $y$ mengubah fungsi identitas menjadi fungsi konstan.",
+        "formula": "(\\lambda x.\\, x)[y/x] \\neq \\lambda x.\\, y",
+        "formulaCaption": "Kemunculan terikat tidak pernah diganti."
+      },
+      {
+        "id": "sec-convention",
+        "badge": "Konvensi · Wakil yang Selalu Cocok",
+        "title": "Tak Perlu Lagi Memeriksa Bentrokan",
+        "analogy": "Sejak hari itu, setiap kali ada pesanan sisipan, Ompung tidak lagi bertanya apakah warna bingkai bentrok. Tangannya langsung mengambil kain sepola yang bingkainya aman, seolah kain itu memang yang sejak awal ada di laci.",
+        "explanation": "Naskah: dengan alasan yang sama, mulai sekarang kita akan menganggap wakil yang kita pilih selalu memenuhi syarat yang diperlukan untuk substitusi.\nContoh naskah: bila kita melihat $(\\lambda x.\\, N)[R/y]$, kita menganggap wakil $\\lambda x.\\, N$ dipilih sehingga $x \\neq y$ dan $x \\notin \\mathrm{FV}(R)$. Dengan anggapan itu, butir keempat definisi substitusi langsung berlaku: $(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y]$.\nKonvensi ini sah karena dua hal dari bagian sebelumnya: wakil yang cocok selalu ada, dan pilihan wakil yang cocok tidak mengubah hasil.",
+        "formula": "(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y] \\quad \\text{(dengan } x \\neq y,\\ x \\notin \\mathrm{FV}(R)\\text{ dianggap)}",
+        "formulaCaption": "Aturan substitusi untuk abstraksi, kini tanpa kasus tak terdefinisi."
+      },
+      {
+        "id": "sec-example-capture",
+        "badge": "Contoh · Penangkapan yang Dihindari",
+        "title": "Petak Hijau yang Hampir Tertelan",
+        "analogy": "Inilah kejadian pagi itu. Kain wakil Bingkai Bersusun yang diambil Taruli ternyata berbingkai hijau daun, warna yang sama dengan warna pesanan keluarga Pak Hotlan. Kalau sisipan yang memuat petak hijau daun ditenun begitu saja, petak hijau itu akan menyatu dengan bingkai hijau. Lensa Si Kumparan berkedip: petak pesanan tertelan bingkai. Taruli mengganti kainnya dengan yang berbingkai nila.",
+        "explanation": "Pengayaan yang memakai konvensi tadi. Hitung $(\\lambda y.\\, xy)[y/x]$ pada kelas.\nSebagai substitusi pada term dengan wakil $\\lambda y.\\, xy$, hasilnya tidak terdefinisi: variabel $y$ yang disisipkan bebas, dan ia akan tertangkap oleh $\\lambda y$. Hasil naif $\\lambda y.\\, yy$ jelas salah: fungsi “terapkan $x$ pada masukan” berubah menjadi “terapkan masukan pada dirinya”.\nPada kelas, pilih wakil yang cocok, misalnya $\\lambda z.\\, xz$, dengan $z \\neq x$ dan $z \\notin \\mathrm{FV}(y)$. Maka $(\\lambda z.\\, xz)[y/x] = \\lambda z.\\, (xz)[y/x] = \\lambda z.\\, yz$.\nHasilnya fungsi “terapkan $y$ pada masukan”, persis yang diharapkan dari mengganti $x$ bebas dengan $y$. Wakil lain yang cocok, misalnya $\\lambda w.\\, xw$, memberi $\\lambda w.\\, yw$, yang sekelas dengan $\\lambda z.\\, yz$.",
+        "formula": "(\\lambda y.\\, xy)[y/x] = (\\lambda z.\\, xz)[y/x] = \\lambda z.\\, yz",
+        "formulaCaption": "Pilih wakil yang variabel terikatnya tidak bentrok, baru substitusikan."
+      },
+      {
+        "id": "sec-example-nested",
+        "badge": "Contoh · Dua Lapis Abstraksi",
+        "title": "Menyisipkan ke Dalam Bingkai Bersusun",
+        "analogy": "Pesanan terakhir Pak Hotlan: petak hijau daun di pola Bingkai Bersusun diganti sisipan yang memuat dua warna pesanan lain, merah tua dan kuning padi. Kain wakil yang ada di laci berbingkai merah tua di luar dan kuning padi di dalam. Dua-duanya bentrok. Si Kumparan memutar roda dua kali: bingkai luar menjadi nila, bingkai dalam menjadi ungu. Baru sisipan ditenun.",
+        "explanation": "Pengayaan. Hitung $(\\lambda a.\\, \\lambda b.\\, ac)[ab/c]$ pada kelas. Di sini $R = ab$ dengan $\\mathrm{FV}(R) = \\{a, b\\}$, dan yang diganti adalah $y = c$.\nWakil $\\lambda a.\\, \\lambda b.\\, ac$ tidak cocok: variabel terikat $a$ dan $b$ keduanya bebas di $R$, jadi keduanya akan menangkap. Pilih wakil lain, misalnya $\\lambda d.\\, \\lambda e.\\, dc$. Sekarang $d, e \\neq c$ dan $d, e \\notin \\{a, b\\}$.\nMaka $(\\lambda d.\\, \\lambda e.\\, dc)[ab/c] = \\lambda d.\\, (\\lambda e.\\, dc)[ab/c] = \\lambda d.\\, \\lambda e.\\, (dc)[ab/c] = \\lambda d.\\, \\lambda e.\\, d(ab)$.\nPeriksa variabel bebasnya: $\\mathrm{FV}(\\lambda d.\\, \\lambda e.\\, d(ab)) = \\{a, b\\}$. Sesuai teorema substitusi dari topik substitusi: $(\\{c\\} \\setminus \\{c\\}) \\cup \\{a, b\\} = \\{a, b\\}$.",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, ac)[ab/c] = \\lambda d.\\, \\lambda e.\\, d(ab)",
+        "formulaCaption": "Dua variabel terikat diganti nama sekaligus agar tidak menangkap a dan b."
+      },
+      {
+        "id": "sec-lambda-terms",
+        "badge": "Definisi · Nama Baru",
+        "title": "Term-Λ, dengan Lambda Kapital",
+        "analogy": "Tidak ada yang berkata “tolong ambilkan laci berisi semua kain yang bisa diwarnai ulang menjadi kain ini”. Orang di sanggar cukup berkata “pola”. Kata itu pendek, tetapi semua orang tahu maksudnya seisi laci.",
+        "explanation": "Naskah menutup bagian ini dengan soal nama. Karena agak janggal menyebut $\\lambda x.\\, x$ sebuah “kelas”, mari kita sebut kelas-kelas ini term-$\\Lambda$, atau cukup “term” di sisa bagian (part) ini, untuk membedakannya dari term-$\\lambda$ yang sudah kita kenal.\nLambang $\\Lambda$ adalah huruf Yunani lambda kapital. Jadi di bab-bab berikutnya tentang reduksi, sifat Church–Rosser, dan keterdefinisian lambda, kata “term” berarti term-$\\Lambda$, yaitu kelas kesetaraan-$\\alpha$, kecuali bila dikatakan lain.",
+        "formula": "\\text{term-}\\Lambda \\;=\\; \\{\\, [M]_\\alpha : M \\text{ term-}\\lambda \\,\\}",
+        "formulaCaption": "Term-Λ adalah kelas-kelas kesetaraan-α dari term-λ."
+      },
+      {
+        "id": "sec-editorial",
+        "badge": "Catatan Naskah · Belum Berpisah",
+        "title": "Lemari Pola Tetap Menyimpan Kain",
+        "analogy": "Bang Parlin pernah mengusulkan agar Lemari Pola hanya menyimpan gambar susunan bingkai, tanpa kain. Ompung menolak. “Dengan apa kamu menunjukkan pola kepada pembeli? Dengan apa kamu menenun sisipan? Pola itu ada karena kainnya ada.”",
+        "explanation": "Naskah memuat catatan penyunting. Kita belum bisa berpisah dengan term-$\\lambda$. Seluruh definisi term-$\\Lambda$ bertumpu pada term-$\\lambda$, dan naskah belum memberi cara mendefinisikan fungsi langsung pada term-$\\Lambda$.\nAkibatnya, setiap fungsi seperti itu harus didefinisikan dulu pada term-$\\lambda$, lalu “diproyeksikan” ke term-$\\Lambda$, seperti yang baru saja kita lakukan untuk substitusi. Naskah menganggap pembaca dapat memahami secara intuitif bagaimana kita bisa mendefinisikan fungsi pada term-$\\Lambda$.\nPola umumnya sudah kita lihat tiga kali: definisikan pada wakil, lalu buktikan bahwa hasilnya tidak bergantung pada wakil.",
+        "formula": "\\text{term-}\\lambda \\xrightarrow{\\;f\\;} \\text{term-}\\lambda \\quad\\leadsto\\quad \\text{term-}\\Lambda \\xrightarrow{\\;f\\;} \\text{term-}\\Lambda",
+        "formulaCaption": "Fungsi didefinisikan pada term-λ, lalu diproyeksikan ke kelas. Tanda ⇝ hanya berarti “diangkat menjadi”."
+      },
+      {
+        "id": "sec-trap-free",
+        "badge": "Jebakan · Nama Bebas",
+        "title": "Warna Pesanan Tidak Boleh Diganti",
+        "analogy": "Taruli sempat berpikir: kalau semua nama boleh diganti, kenapa tidak mengganti hijau daun juga? Ompung menatapnya. “Hijau daun itu permintaan keluarga Pak Hotlan. Itu bukan milik kain ini. Kalau kamu ganti, kamu menenun pesanan orang lain.”",
+        "explanation": "Kesalahan umum: mengira bahwa memandang term hingga kesetaraan-$\\alpha$ berarti semua nama variabel boleh diganti. Tidak. Hanya variabel terikat yang boleh diganti nama, dan itu pun dengan syarat.\nContoh dari topik konversi-$\\alpha$: $\\lambda x.\\, fx$ setara-$\\alpha$ dengan $\\lambda y.\\, fy$. Keduanya fungsi yang menerima argumen dan mengembalikan $f$ dari argumen itu, merujuk ke variabel lingkungan $f$. Tetapi $\\lambda x.\\, fx$ tidak setara-$\\alpha$ dengan $\\lambda x.\\, gx$: keduanya merujuk ke variabel lingkungan yang berbeda, dan berperilaku berbeda di lingkungan tempat $f$ dan $g$ berbeda.\nTanda cepatnya: dua term yang variabel bebasnya berbeda pasti berbeda kelas.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, fx) = \\{f\\} \\neq \\{g\\} = \\mathrm{FV}(\\lambda x.\\, gx)",
+        "formulaCaption": "Variabel bebas berbeda, kelas berbeda."
+      },
+      {
+        "id": "sec-trap-careless",
+        "badge": "Jebakan · Wakil yang Dipilih Asal",
+        "title": "Menenun Tanpa Memeriksa Bingkai",
+        "analogy": "Kain percobaan pertama Taruli pagi itu masih tergantung di dinding sanggar: petak pesanan yang hijau menghilang ke dalam bingkai hijau. Ompung sengaja tidak membuangnya. “Biar kamu ingat,” katanya.",
+        "explanation": "Konvensi “wakil dianggap selalu cocok” adalah janji yang harus ditepati ketika kita benar-benar menghitung. Bila kita menulis wakil yang tidak cocok lalu menerapkan aturan abstraksi begitu saja, hasilnya salah.\nContoh klasik: $(\\lambda y.\\, x)[y/x]$. Bila wakil $\\lambda y.\\, x$ dipakai tanpa pemeriksaan, aturan abstraksi memberi $\\lambda y.\\, y$, fungsi identitas. Padahal $\\lambda y.\\, x$ adalah fungsi yang membuang argumennya dan mengembalikan $x$; mengganti $x$ dengan $y$ seharusnya memberi fungsi yang membuang argumennya dan mengembalikan $y$ yang bebas.\nCara benar: pilih wakil $\\lambda z.\\, x$. Maka $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$.",
+        "formula": "(\\lambda y.\\, x)[y/x] = \\lambda z.\\, y \\neq \\lambda y.\\, y",
+        "formulaCaption": "Contoh dari topik substitusi, kini diselesaikan pada kelas."
+      },
+      {
+        "id": "sec-debruijn",
+        "badge": "Pengayaan · Jalan Lain",
+        "title": "Laci Tanpa Warna: Indeks De Bruijn",
+        "analogy": "Bang Parlin menggambar di buku catatannya: bingkai-bingkai tanpa warna, dan setiap petak diberi tanda berapa lapis bingkai di luarnya. “Kalau begini, setiap pola cuma punya satu gambar,” katanya. Ompung melirik. “Lalu pembeli memilih warna dari gambar tanpa warna?”",
+        "explanation": "Pengayaan yang menghubungkan dengan topik indeks De Bruijn. Di sana, variabel diganti dengan bilangan yang menyatakan berapa lapis abstraksi di antara kemunculan variabel dan $\\lambda$ pengikatnya. Misalnya $\\lambda x.\\, \\lambda y.\\, yx$ ditulis $\\lambda.\\, \\lambda.\\, 0\\; 1$.\nNaskah menyatakan, tanpa bukti, bahwa bila $M \\to_\\alpha M'$ dan $\\Gamma$ daftar yang memuat $\\mathrm{FV}(M)$, maka terjemahannya identik: $F_\\Gamma(M) \\equiv F_\\Gamma(M')$. Jadi semua anggota satu kelas punya terjemahan De Bruijn yang sama.\nDengan kata lain, term De Bruijn bisa dipandang sebagai satu nama baku untuk setiap term-$\\Lambda$. Naskah memilih jalan kelas ekuivalensi karena term bernama lebih mudah dibaca manusia.",
+        "formula": "F_\\Gamma(\\lambda x.\\, x) = \\lambda.\\, 0 = F_\\Gamma(\\lambda y.\\, y)",
+        "formulaCaption": "Dua wakil, satu terjemahan De Bruijn."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Konvensi Variabel dan Gagasan yang Lebih Tua",
+        "analogy": "Ompung bercerita bahwa aturan satu laci satu pola bukan buatannya. Ia mewarisinya dari ibunya, yang menyimpan kain di peti kayu, satu lipatan untuk satu pola. Bang Parlin menambahkan: di buku-buku kalkulus lambda, aturan serupa juga diwariskan, dan diberi nama.",
+        "explanation": "Pengayaan sejarah, di luar naskah. Kebiasaan menganggap term setara-$\\alpha$ sebagai identik, dan menganggap variabel terikat selalu dipilih berbeda dari variabel bebas yang sedang dibicarakan, dikenal luas sebagai konvensi variabel. Henk Barendregt merumuskannya secara eksplisit dalam bukunya tahun 1981, The Lambda Calculus: Its Syntax and Semantics, sehingga sering disebut konvensi Barendregt.\nNicolaas Govert de Bruijn memperkenalkan penulisan dengan indeks pada 1972, untuk sistem pemeriksa bukti Automath, justru supaya mesin tidak perlu mengurus ganti nama.\nGagasan mengelompokkan benda-benda yang setara lalu memperlakukan kelompoknya sebagai satu benda jauh lebih tua. Carl Friedrich Gauss sudah bekerja dengan bilangan bulat yang kongruen, yaitu bersisa bagi sama, dalam Disquisitiones Arithmeticae tahun 1801.",
+        "formula": "\\text{de Bruijn (1972)} \\;\\to\\; \\text{Barendregt (1981)}",
+        "formulaCaption": "Dua tonggak cara menangani nama variabel terikat."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Laci untuk Diperiksa",
+        "analogy": "Sebelum magrib, Ompung menyerahkan lima kain kepada Taruli. “Periksa sendiri: mana yang sepola, dan apa hasil sisipannya.”",
+        "explanation": "Latihan pengayaan. Kerjakan pada kelas, dengan wakil yang cocok.\n1. Apakah $\\lambda x.\\, \\lambda y.\\, xy$ dan $\\lambda y.\\, \\lambda x.\\, yx$ sekelas? Bagaimana dengan $\\lambda x.\\, \\lambda y.\\, xy$ dan $\\lambda x.\\, \\lambda y.\\, yx$?\n2. Hitung $\\mathrm{FV}(\\lambda u.\\, (\\lambda v.\\, uw)v)$ dengan dua wakil berbeda.\n3. Hitung $(\\lambda x.\\, \\lambda y.\\, zy)[x/z]$.\n4. Hitung $(\\lambda z.\\, z)[y/z]$ dan jelaskan mengapa hasilnya tidak memuat $y$.\n5. Tunjukkan bahwa aturan “ambil variabel terikat yang muncul paling kiri” tidak terdefinisi dengan baik pada kelas.\nKunci singkat: (1) ya, lewat nama ketiga; tidak, walaupun keduanya tanpa variabel bebas, karena pada yang pertama variabel ikatan luar yang diterapkan, pada yang kedua variabel ikatan dalam; (2) $\\{v, w\\}$ dari kedua wakil, misalnya $\\lambda u.\\, (\\lambda v.\\, uw)v$ dan $\\lambda s.\\, (\\lambda t.\\, sw)v$; (3) dengan wakil $\\lambda s.\\, \\lambda t.\\, zt$ hasilnya $\\lambda s.\\, \\lambda t.\\, xt$; (4) hasilnya $\\lambda z.\\, z$, karena $\\mathrm{FV}(\\lambda z.\\, z) = \\varnothing$; (5) wakil $\\lambda x.\\, x$ memberi $x$, wakil $\\lambda y.\\, y$ memberi $y$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, zy)[x/z] = \\lambda s.\\, \\lambda t.\\, xt",
+        "formulaCaption": "Salah satu kunci latihan: variabel bebas x tidak boleh tertangkap oleh λx."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Yang Dibawa Pulang",
+        "title": "Satu Laci, Banyak Kain",
+        "analogy": "Malam turun di Sipirok. Lampu sanggar menyala kuning, dan Lemari Pola berdiri tenang di dinding. Di setiap laci ada satu kain wakil, dan di balik setiap laci ada banyak kain yang tidak perlu disimpan, karena semuanya pola yang sama.",
+        "explanation": "Mulai bagian ini, term dipandang hingga kesetaraan-$\\alpha$: menulis sebuah term berarti menyebut kelasnya, dan $\\lambda a.\\, \\lambda b.\\, ac$ menyatakan himpunan yang memuat $\\lambda b.\\, \\lambda a.\\, bc$.\nHuruf $N, P, Q, R, M$ menyebut kelas; $x, y$ tetap variabel; $\\underline{M}$ adalah sembarang wakil kelas $M$.\nAbstraksi dan aplikasi pada kelas: $\\lambda x.\\, N$ adalah kelas $\\lambda x.\\, \\underline{N}$, dan $PQ$ adalah kelas $\\underline{P}\\,\\underline{Q}$. Terdefinisi dengan baik karena konversi-$\\alpha$ kompatibel.\nVariabel bebas: $\\mathrm{FV}(M) = \\mathrm{FV}(\\underline{M})$. Terdefinisi dengan baik karena term setara-$\\alpha$ punya variabel bebas yang sama.\nSubstitusi: $M[R/y] = \\underline{M}[\\underline{R}/y]$ untuk wakil yang membuatnya terdefinisi. Wakil itu selalu ada dan hasilnya sekelas, jadi substitusi pada kelas selalu terdefinisi. Contoh: $(\\lambda x.\\, x)[y/x] = \\lambda z.\\, z$.\nKonvensi: wakil dianggap selalu memenuhi syarat substitusi. Nama: term-$\\Lambda$, atau cukup term. Term-$\\lambda$ tetap menjadi dasar setiap definisi.",
+        "formula": "M[R/y] := \\underline{M}[\\underline{R}/y], \\qquad (\\lambda x.\\, x)[y/x] = \\lambda z.\\, z",
+        "formulaCaption": "Inti bagian ini dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Sungai yang Mengalir dari Laci",
+        "analogy": "Dalam perjalanan pulang, Taruli berhenti di tepi kota dan memandang ke lembah. Di balik kabut, ia membayangkan Sungai Reduksi Beta di Pulau Abstraksi: arus yang membawa kain-kain dari satu bentuk ke bentuk lain. Arus itu tidak peduli warna bingkai. Ia hanya peduli pola.",
+        "explanation": "Topik berikutnya membahas reduksi-$\\beta$. Di sana sebuah redeks $(\\lambda x.\\, N)Q$ diganti dengan $N[Q/x]$. Perhatikan bahwa aturan itu memakai substitusi, dan berkat bagian ini substitusinya adalah substitusi pada kelas: selalu terdefinisi, tanpa syarat nama.\nKarena itulah keputusan bagian ini penting. Tanpa memandang term hingga kesetaraan-$\\alpha$, setiap langkah reduksi harus didahului pemeriksaan bentrokan nama. Dengan term-$\\Lambda$, kita cukup menulis $(\\lambda x.\\, N)Q \\to_\\beta N[Q/x]$ dan percaya bahwa wakilnya dipilih dengan benar.",
+        "formula": "(\\lambda x.\\, N)Q \\to_\\beta N[Q/x]",
+        "formulaCaption": "Di topik berikutnya, reduksi-β memakai substitusi pada kelas."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Petak Hijau di Bingkai Hijau",
+    "subtitle": "Sebuah cerpen tentang seorang nenek penenun, cucunya yang tergesa, seorang insinyur muda yang pulang dari Medan, dan robot berpunggung kumparan benang, di Sipirok, tempat satu laci cukup untuk semua kain yang hanya berbeda warna bingkai",
+    "setting": "Sipirok, Kabupaten Tapanuli Selatan, Sumatera Utara, pada suatu hari di musim hujan: rumah kayu bertiang di pinggir kota yang menjadi sanggar tenun keluarga, alat tenun bukan mesin dan alat tenun gedogan, gulungan benang di keranjang rotan, Lemari Pola dari bambu dan kuningan dengan laci-laci tanpa tulisan, kabut pagi dari lereng Gunung Sibualbuali, deretan pohon aren dan kebun kopi di belakang rumah, warung holat Inang Rosdiana di dekat pasar, dan, dalam penglihatan seorang gadis di waktu senja, Telaga Kembar di Pulau Abstraksi yang memantulkan semua kembaran warna sebuah kain",
+    "backgroundImage": "/images/term-sebagai-kelas-alfa/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Sipirok, pagi datang dari atas. Kabut turun pelan dari lereng Sibualbuali, menyelimuti atap-atap seng, kebun kopi, dan deretan pohon aren yang batangnya hitam berserabut. Di rumah kayu bertiang di pinggir kota, Ompung Tiurma sudah duduk di depan alat tenun bukan mesin sebelum kabut sempat tipis. Rambutnya yang kelabu digelung rendah. Ia memakai blus lengan panjang berwarna nila tua, dan selembar selendang tenun merah soga tersampir di bahu kirinya. Kacamata baca berbingkai emas tipis bertengger di ujung hidungnya. Bunyi alat tenunnya teratur, seperti jam dinding yang tak pernah terlambat. Di sampingnya, Taruli, cucunya yang berumur dua belas tahun, menggulung benang ke kumparan kayu. Rambutnya dikepang satu, bajunya kuning kunyit, roknya nila gelap.",
+      "Di sudut sanggar, Bang Parlin berjongkok di depan Si Kumparan. Nama lengkapnya Parlindungan Siregar. Ia baru setahun lulus dari jurusan teknik di Medan dan memilih pulang ke Sipirok. Rambutnya pendek, kacamatanya berbingkai hitam persegi, dan kemeja kerja hijau zaitunnya selalu digulung sampai siku, dengan obeng kuningan terselip di saku dada. Si Kumparan dirakitnya sendiri: tubuh dari bilah-bilah bambu setinggi pinggang, dada dari anyaman rotan, sendi-sendi kuningan yang diikat tali ijuk, tiga roda kayu kecil, dan satu mata prisma kaca bundar. Di punggungnya berputar sebuah roda berisi enam kumparan benang: merah, nila, kuning padi, hijau daun, ungu, dan putih. Si Kumparan bisa menukar kumparan di alat tenun lebih cepat daripada tangan siapa pun.",
+      "Di dinding sanggar berdiri Lemari Pola. Bang Parlin membuatnya dari bambu betung dan kuningan, atas permintaan Ompung, untuk menggantikan peti kayu tua peninggalan ibu Ompung. Lacinya banyak, dan tak satu pun bertulisan. Ompung hafal setiap laci dari letaknya. Aturannya hanya satu: satu laci untuk satu pola. Di setiap laci tersimpan satu kain wakil, dilipat rapi. “Kenapa cuma satu kain, Ompung?” tanya Taruli suatu kali. “Kita punya banyak kain Mata Air. Yang merah, yang nila, yang kuning.” Ompung tidak berhenti menenun. “Karena semuanya Mata Air. Kalau orang memesan Mata Air, mereka memesan polanya, bukan warnanya. Satu contoh cukup.”",
+      "Pagi itu Ompung mengajari Taruli cara membaca pola bingkai. “Setiap bingkai punya satu warna,” katanya sambil menunjuk selembar kain. “Di dalam bingkai, petak yang warnanya sama dengan bingkai adalah milik bingkai itu. Kalau warna bingkai kuganti, semua petak miliknya ikut kuganti. Polanya tidak berubah.” Ia menunjuk sebuah petak kecil yang warnanya tidak sama dengan bingkai mana pun. “Nah, petak seperti ini bukan milik siapa-siapa di dalam kain. Warnanya ditentukan dari luar, oleh yang memesan. Ini warna pesanan. Warna pesanan tidak boleh kamu sentuh.” Taruli mengangguk, tapi pikirannya sudah melayang ke pesanan yang baru datang.",
+      "Pesanan itu dibawa Inang Rosdiana, pemilik warung holat di dekat pasar, yang sering menjadi perantara antara sanggar dan pembeli. Perempuan berumur empat puluhan itu berkerudung krem dan bercelemek merah soga di atas gaun hijau tua, dan tangannya masih berbau kuah ikan mas dan kulit kayu balakka. “Keluarga Pak Hotlan baru punya cucu,” katanya. “Mereka minta parompa dengan pola Bingkai Bersusun. Satu permintaan saja: petak kecil di tengah harus hijau daun. Itu warna keluarga mereka.” Taruli langsung berdiri. Ia membuka laci Bingkai Bersusun, mengambil kain wakilnya, dan membentangkannya di alat tenun kedua. Ia ingin menyelesaikan bagian tengahnya sebelum Ompung selesai dengan kainnya sendiri.",
+      "Baru beberapa baris, Si Kumparan berhenti berdengung. Mata prismanya berkedip, memantulkan cahaya hijau ke langit-langit. Bang Parlin menoleh. Taruli memandang kainnya dan wajahnya memucat. Kain wakil Bingkai Bersusun itu ternyata berbingkai luar hijau daun. Petak pesanan yang baru ditenunnya, hijau daun juga, menyatu dengan bingkai. Tak seorang pun bisa lagi membedakan mana petak keluarga Pak Hotlan dan mana petak milik bingkai. “Petak pesanannya tertelan,” kata Bang Parlin pelan. “Sekarang petak itu terbaca sebagai milik bingkai. Kalau nanti bingkainya diwarnai ulang, petak keluarga itu ikut berganti warna.”",
+      "Ompung bangkit dari alat tenunnya dan menghampiri. Ia tidak marah. Ia hanya menyentuh kain itu dengan ujung jari. “Kain wakil itu bukan pola, Taruli,” katanya. “Ia hanya satu contoh dari pola. Kamu boleh memakai kain mana pun dari laci yang sama. Pilih yang bingkainya tidak bentrok dengan pesanan.” Ia memberi isyarat kepada Si Kumparan. Robot itu memutar roda di punggungnya, melepas kumparan hijau daun dari bingkai luar, dan memasang kumparan nila. Semua petak milik bingkai luar ikut menjadi nila. Petak tengah dibiarkan kosong, menunggu. “Nah. Ini tetap Bingkai Bersusun. Sekarang tenunkan hijau daunmu.”",
+      "Siang itu Bang Parlin membuka buku catatannya di meja. “Aku mau menunjukkan sesuatu,” katanya kepada Taruli. Ia menulis λa.λb.ac. “Anggap setiap λ sebuah bingkai. λa bingkai luar berwarna a, λb bingkai dalam berwarna b. Di dalamnya ada petak a, milik bingkai luar, dan petak c. Petak c tidak dimiliki bingkai mana pun. Itu warna pesanan.” Ia menulis λb.λa.bc di bawahnya. “Ini kain yang sama dengan warna bingkai ditukar. Di kalkulus lambda, dua tulisan ini disebut setara-α. Dan mulai bab yang sedang kupelajari, orang berhenti membedakan keduanya. Menulis λa.λb.ac berarti menyebut seluruh laci.” Taruli membaca dua baris itu berulang-ulang, lalu tertawa kecil. “Jadi kamu belajar Lemari Pola di kampus?”",
+      "Sore harinya Inang Rosdiana kembali dengan pesanan kedua, dari keluarga lain. “Mereka minta pola Satu Bingkai, dan katanya: ganti warna pesanan merah dengan kuning.” Taruli membuka laci Satu Bingkai. Kain wakilnya berbingkai merah, dan satu-satunya petak di dalamnya juga merah, milik bingkai. Tidak ada petak pesanan merah sama sekali. “Ompung, apa yang harus diganti? Kalau merah bingkainya kuganti kuning, itu bukan mengganti warna pesanan.” Ompung mengambil kain Satu Bingkai yang lain dari tumpukan, yang bingkainya nila. “Di kain ini, lihat. Tidak ada merah. Tidak ada yang perlu diganti. Pesanannya selesai, dan polanya tetap Satu Bingkai.” Bang Parlin menulis di bukunya: (λx.x)[y/x] = (λz.z)[y/x] = λz.z.",
+      "Taruli mengambil buku catatan sanggar dan mulai menulis. “Pola Mata Air: dua bingkai. Warna pesanan: tidak ada. Warna bingkai terluar: merah.” Ompung membaca dari balik bahunya dan mencoret kata merah dengan pensil. “Yang dua baris pertama boleh. Yang ketiga tidak.” “Kenapa? Kain di laci memang merah bingkainya.” “Kain di laci merah. Kain yang kemarin kujual nila. Dua-duanya Mata Air. Jadi pola Mata Air tidak punya warna bingkai terluar. Yang boleh kamu tulis tentang sebuah pola hanya yang sama di semua kainnya.” Bang Parlin mengangguk. “Di bukuku itu disebut terdefinisi dengan baik.”",
+      "Menjelang sore, Bang Parlin bercerita bahwa ia pernah ingin Lemari Pola hanya menyimpan gambar susunan bingkai tanpa warna, supaya setiap pola punya satu gambar baku. Ompung tertawa. “Lalu kamu menenun dengan apa? Kamu menunjukkan pola kepada pembeli dengan apa? Memasang bingkai, menyambung dua pola, menyisipkan pesanan, semuanya dikerjakan pada kain. Pola hanya ada karena kainnya ada.” Bang Parlin menggaruk kepala. “Bukuku juga bilang begitu. Kita belum bisa berpisah dengan term-λ. Setiap pekerjaan pada kelas dikerjakan dulu pada wakilnya, lalu diangkat.”",
+      "Ketika matahari turun di balik bukit, Taruli berjalan ke tepi kota membawa kain pesanan Pak Hotlan yang sudah jadi. Kabut senja naik dari lembah, tipis seperti serat kertas. Di dalam kabut itu ia membayangkan Pulau Abstraksi, pulau yang pernah diceritakan Bang Parlin, dan di tengahnya Telaga Kembar. Ia mengangkat kainnya di atas air. Bayangannya pecah menjadi puluhan kain: berbingkai nila, ungu, kuning padi, putih, merah, semuanya bergoyang pelan di permukaan telaga. Tetapi di setiap bayangan, petak kecil di tengah tetap hijau daun. Jauh di balik telaga, di ujung pandangan, Sungai Reduksi Beta berkilau seperti pita, mengalir ke satu muara.",
+      "Malam itu Inang Rosdiana datang lagi, kali ini membawa rantang berisi holat, ikan mas berkuah bening kecokelatan dengan serutan kulit kayu balakka, dan sepiring daun ubi tumbuk. Mereka makan di lantai sanggar, di bawah lampu kuning. Ompung menceritakan kejadian pagi tadi, dan Inang Rosdiana tertawa sampai terbatuk. “Jadi petak keluarga Pak Hotlan sempat hilang ke dalam bingkai?” “Sempat,” kata Taruli malu. “Sekarang sudah kembali.” Si Kumparan berdiri di ambang pintu, roda kumparannya diam, mata prismanya redup.",
+      "Sebelum tidur, Taruli membuka laci Bingkai Bersusun. Kain wakil berbingkai hijau daun yang tadi pagi membuatnya bingung masih terlipat di sana. Ia mengambilnya, lalu menaruh kain percobaan yang berbingkai nila sebagai gantinya. “Ompung, tidak apa-apa kan kalau wakilnya kuganti?” Ompung tersenyum dari balik kacamata emasnya. “Tidak apa-apa. Lacinya tetap laci yang sama. Polanya tetap Bingkai Bersusun. Bedanya, lain kali kamu tidak perlu menukar kumparan dulu.” Taruli menutup laci itu pelan-pelan, seperti menutup buku.",
+      "Di luar, hujan mulai turun di atas kebun kopi dan pohon-pohon aren. Bang Parlin membereskan buku catatannya dan berkata bahwa minggu depan ia akan menunjukkan sesuatu yang baru: cara kain berubah menjadi kain lain, seperti air yang mengalir ke muara. “Sungai itu tidak peduli warna bingkai,” katanya. “Ia hanya peduli pola. Karena itu kita perlu Lemari Pola lebih dulu.” Taruli mematikan lampu sanggar. Dalam gelap, laci-laci kuningan itu berkilau sebentar, satu laci untuk satu pola, berapa pun warna kainnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/term-sebagai-kelas-alfa/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di sanggar: seorang gadis berkepang memandangi kain di alat tenun, tempat petak hijau daun di tengah menyatu dengan bingkai hijau daun, sementara robot bambu berpunggung roda kumparan mengedipkan mata prismanya dan seorang insinyur muda berkacamata persegi menoleh.",
+        "quote": "Petak pesanannya tertelan. Sekarang ia terbaca sebagai milik bingkai."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/term-sebagai-kelas-alfa/cerpen-intermezzo-2.webp",
+        "caption": "Malam di sanggar: di bawah lampu kuning, seorang nenek penenun, cucunya, seorang insinyur muda, dan seorang perempuan berkerudung krem makan dari rantang di lantai kayu, sementara Lemari Pola berkilau di dinding dan robot bambu berdiri diam di ambang pintu.",
+        "quote": "Lacinya tetap laci yang sama. Polanya tetap Bingkai Bersusun."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Satu kain tenun tertentu dengan warna bingkai tertentu",
+        "texConcept": "Sebuah term-λ",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac",
+        "explanation": "Satu untaian lambang dengan nama variabel terikat yang sudah dipilih."
+      },
+      {
+        "storyElement": "Bingkai tenun dan warnanya",
+        "texConcept": "Abstraksi λx dan variabel yang diikatnya",
+        "formula": "\\lambda x.\\, N",
+        "explanation": "Setiap λ mengikat satu nama; kemunculan nama itu di dalam badannya adalah milik λ tersebut."
+      },
+      {
+        "storyElement": "Petak yang warnanya sama dengan bingkai di luarnya",
+        "texConcept": "Kemunculan terikat",
+        "formula": "\\lambda a.\\, \\lambda b.\\, \\mathbf{a}c",
+        "explanation": "Kemunculan a di badan terikat oleh λa terluar."
+      },
+      {
+        "storyElement": "Petak warna pesanan keluarga",
+        "texConcept": "Variabel bebas",
+        "formula": "\\mathrm{FV}(\\lambda a.\\, \\lambda b.\\, ac) = \\{c\\}",
+        "explanation": "Variabel yang tidak diikat λ mana pun merujuk ke luar term dan tidak boleh diganti nama."
+      },
+      {
+        "storyElement": "Mewarnai ulang bingkai bersama semua petak miliknya",
+        "texConcept": "Konversi-α",
+        "formula": "\\lambda x.\\, N \\to_\\alpha \\lambda y.\\, N[y/x]",
+        "explanation": "Ganti nama variabel terikat secara taat asas, dengan nama baru yang belum bebas di badannya."
+      },
+      {
+        "storyElement": "Meminjam kumparan ketiga untuk menukar dua warna bingkai",
+        "texConcept": "Ganti nama lewat nama ketiga",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac =_\\alpha \\lambda b.\\, \\lambda a.\\, bc",
+        "explanation": "a dan b tidak bisa langsung ditukar; lewat d, tiga langkah ganti nama sampai ke tujuan."
+      },
+      {
+        "storyElement": "Laci Lemari Pola",
+        "texConcept": "Kelas kesetaraan-α, yaitu term-Λ",
+        "formula": "[M]_\\alpha",
+        "explanation": "Semua term yang setara-α dengan M dikumpulkan menjadi satu benda."
+      },
+      {
+        "storyElement": "“Satu laci untuk satu pola, berapa pun warna kainnya”",
+        "texConcept": "Memandang term hingga kesetaraan-α",
+        "explanation": "Menulis sebuah term berarti menyebut kelasnya, bukan untaian lambang tertentu."
+      },
+      {
+        "storyElement": "Kain wakil di setiap laci",
+        "texConcept": "Wakil kelas",
+        "formula": "\\underline{M}",
+        "explanation": "Sembarang anggota kelas M; anggota mana pun boleh dipilih."
+      },
+      {
+        "storyElement": "Memasang bingkai kuning pada kain wakil Mata Air",
+        "texConcept": "Abstraksi pada kelas",
+        "formula": "\\lambda x.\\, N := [\\lambda x.\\, \\underline{N}]_\\alpha",
+        "explanation": "Definisikan lewat wakil; terdefinisi dengan baik karena konversi-α kompatibel."
+      },
+      {
+        "storyElement": "Menjahit dua pola berdampingan",
+        "texConcept": "Aplikasi pada kelas",
+        "formula": "PQ := [\\underline{P}\\,\\underline{Q}]_\\alpha",
+        "explanation": "Ambil wakil masing-masing, terapkan, lalu ambil kelasnya."
+      },
+      {
+        "storyElement": "Petak pesanan hijau daun di setiap bayangan Telaga Kembar",
+        "texConcept": "FV terdefinisi dengan baik",
+        "formula": "\\mathrm{FV}(M) := \\mathrm{FV}(\\underline{M})",
+        "explanation": "Term yang setara-α punya variabel bebas yang sama, jadi wakil mana pun memberi jawaban yang sama."
+      },
+      {
+        "storyElement": "Petak pesanan hijau yang tertelan bingkai hijau",
+        "texConcept": "Penangkapan variabel",
+        "formula": "(\\lambda y.\\, xy)[y/x] \\neq \\lambda y.\\, yy",
+        "explanation": "Variabel bebas yang disisipkan tidak boleh jatuh ke dalam cakupan λ bernama sama."
+      },
+      {
+        "storyElement": "Mengganti kain wakil dengan yang berbingkai nila sebelum menenun pesanan",
+        "texConcept": "Substitusi pada kelas",
+        "formula": "M[R/y] := \\underline{M}[\\underline{R}/y]",
+        "explanation": "Pilih wakil yang membuat substitusi terdefinisi; wakil seperti itu selalu ada, dan hasilnya sekelas."
+      },
+      {
+        "storyElement": "Pesanan “ganti merah dengan kuning” pada pola Satu Bingkai",
+        "texConcept": "Contoh naskah",
+        "formula": "(\\lambda x.\\, x)[y/x] = (\\lambda z.\\, z)[y/x] = \\lambda z.\\, z",
+        "explanation": "Tak terdefinisi pada term, tetapi pada kelas boleh berganti wakil dan hasilnya kelas yang sama."
+      },
+      {
+        "storyElement": "Ompung yang langsung mengambil kain berbingkai aman",
+        "texConcept": "Konvensi wakil yang selalu cocok",
+        "formula": "(\\lambda x.\\, N)[R/y] \\text{ dengan } x \\neq y,\\ x \\notin \\mathrm{FV}(R)",
+        "explanation": "Wakil dianggap selalu memenuhi syarat substitusi."
+      },
+      {
+        "storyElement": "“Warna bingkai terluar pola Mata Air” yang dicoret Ompung",
+        "texConcept": "Aturan yang tidak terdefinisi dengan baik",
+        "explanation": "Sifat yang berbeda antarwakil bukan sifat kelasnya (pengayaan)."
+      },
+      {
+        "storyElement": "Lemari Pola yang tetap menyimpan kain sungguhan",
+        "texConcept": "Catatan penyunting: term-λ belum bisa ditinggalkan",
+        "explanation": "Setiap fungsi pada term-Λ didefinisikan dulu pada term-λ, lalu diproyeksikan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Rimbun dan Kalung Biji Saga",
+    "subtitle": "Dongeng ceria tentang seekor bunglon kecil di hutan Batang Toru yang suka berganti warna, seekor orangutan nenek yang sabar, seekor burung tiong yang pandai bicara, dan sebuah kalung merah yang tidak pernah ikut berganti warna",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bunglon yang Suka Berganti Warna",
+        "text": "Di hutan Batang Toru, tidak jauh dari Sipirok, tinggal seekor bunglon kecil bernama Si Rimbun. Si Rimbun suka sekali berganti warna. Di atas daun, ia menjadi hijau. Di atas kulit kayu, ia menjadi cokelat. Di atas bunga, ia menjadi kuning. Di lehernya selalu melingkar kalung biji saga yang merah mengilap, hadiah dari sahabatnya, Kak Tiong. Kalung itu tidak pernah ikut berganti warna.",
+        "image": "/images/term-sebagai-kelas-alfa/fabel-1.webp",
+        "parentTip": "Tanyakan kepada anak: kalau Si Rimbun berganti warna, apakah ia berubah menjadi bunglon lain? Apa yang tetap sama pada dirinya?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "“Kamu Siapa?”",
+        "text": "Suatu pagi, Si Rimbun yang sedang hijau menyapa Kak Tiong. Siangnya, Si Rimbun yang sedang cokelat menyapa lagi. Kak Tiong memiringkan kepala. “Kamu siapa? Tadi pagi aku bertemu bunglon hijau.” Si Rimbun tertawa. “Aku tetap Si Rimbun! Warnaku saja yang berganti.” Kak Tiong masih bingung. Bagaimana ia tahu bunglon cokelat ini sama dengan bunglon hijau tadi?",
+        "image": "/images/term-sebagai-kelas-alfa/fabel-2.webp",
+        "parentTip": "Ajak anak memikirkan teman yang kadang memakai baju berbeda-beda. Bagaimana kita tetap mengenalinya?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nasihat Ompung Mawas",
+        "text": "Ompung Mawas, orangutan tua berbulu jingga yang tinggal di pohon paling tinggi, mendengar percakapan mereka. “Tiong, jangan lihat warna kulitnya,” katanya pelan. “Lihat ekornya yang melingkar seperti pakis muda. Lihat caranya mengedipkan mata satu per satu. Dan lihat kalung biji saganya. Warna kulit boleh berganti. Kalung pemberianmu tidak pernah berganti.” Kak Tiong memandang leher Si Rimbun. Merah mengilap. “Kamu memang Si Rimbun!”",
+        "image": "/images/term-sebagai-kelas-alfa/fabel-3.webp",
+        "parentTip": "Warna kulit Si Rimbun seperti nama yang boleh diganti. Kalung merahnya seperti sesuatu dari luar yang selalu tetap. Tanyakan: mana yang bisa dipakai untuk mengenali Si Rimbun?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Petak Umpet di Bunga Merah",
+        "text": "Sore harinya mereka bermain petak umpet. Si Rimbun bersembunyi di rumpun bunga merah dan menjadi merah juga, merah semerah-merahnya. Kak Tiong mencari ke sana kemari. Ia mencari kalung biji saga, tetapi kalung merah itu hilang di antara kulit merah dan bunga merah. Lama sekali tidak ada yang menemukan Si Rimbun. Hari mulai gelap, dan Si Rimbun mulai merasa sendirian.",
+        "image": "/images/term-sebagai-kelas-alfa/fabel-4.webp",
+        "parentTip": "Kalau warna kulit sama persis dengan warna kalung, kalungnya tidak terlihat lagi. Tanyakan kepada anak: mengapa Kak Tiong tidak bisa menemukan Si Rimbun?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Warna Apa Saja, Asal Bukan Merah Kalung",
+        "text": "Si Rimbun keluar dari rumpun bunga. “Aku mengerti sekarang,” katanya. “Aku boleh menjadi warna apa saja, asal tidak sama dengan warna kalungku. Supaya teman-teman selalu bisa menemukanku.” Esoknya mereka bermain lagi. Si Rimbun menjadi ungu, lalu biru, lalu kuning. Setiap kali, kalung merahnya tampak jelas, dan Kak Tiong selalu berseru, “Ketemu!” Ompung Mawas tersenyum dari pohon tertinggi.",
+        "image": "/images/term-sebagai-kelas-alfa/fabel-5.webp",
+        "parentTip": "Bermainlah tebak warna bersama anak: boleh memilih warna apa pun, kecuali satu warna yang sudah dipakai benda kesayangan. Itulah aturan Si Rimbun."
+      }
+    ],
+    "moral": "Warna boleh berganti, dan kita tetap diri kita sendiri. Tetapi pilihlah warna yang tidak menyembunyikan hal yang membuat teman-teman mengenali kita."
+  },
+  "poem": {
+    "title": "Satu Laci untuk Segala Warna",
+    "subtitle": "Sepuluh bait empat baris tentang kabut Sipirok, bingkai yang memiliki petaknya, warna pesanan yang tak boleh disentuh, laci yang memuat banyak kain, dan telaga yang memantulkan semua kembaran",
+    "image": "/images/term-sebagai-kelas-alfa/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun dari lereng Sibualbuali,",
+          "menyelimuti kopi dan aren yang berbaris;",
+          "di rumah kayu alat tenun berbunyi lagi,",
+          "benang nila menyusup di antara garis."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap bingkai memiliki warnanya,",
+          "petak sewarna di dalamnya miliknya pula;",
+          "ganti warna bingkai, ganti seisinya,",
+          "polanya tetap, tak ada yang berbeda."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi ada petak yang bukan milik siapa,",
+          "warnanya datang dari keluarga pemesan;",
+          "hijau daun untuk cucu yang baru tiba,",
+          "tak boleh disentuh, tak boleh dilupakan."
+        ]
+      },
+      {
+        "lines": [
+          "Satu laci, satu pola, kata Ompung,",
+          "walau kainnya merah, nila, kuning padi;",
+          "yang ditunjuk satu, yang dimaksud segantung,",
+          "λa.λb.ac dan λb.λa.bc."
+        ]
+      },
+      {
+        "lines": [
+          "Di setiap laci sehelai kain wakil,",
+          "bukan yang terindah, hanya sehelai contoh;",
+          "pinjamkan ia, ganti dengan helai lain yang mungil,",
+          "laci tak berubah, tetap laci yang kokoh."
+        ]
+      },
+      {
+        "lines": [
+          "Pagi itu petak hijau jatuh ke bingkai hijau,",
+          "tertelan, terbaca sebagai milik dalam;",
+          "tukar kumparan, bingkai menjadi nila, silau",
+          "hijau pesanan kembali, tak lagi tenggelam."
+        ]
+      },
+      {
+        "lines": [
+          "Ganti merah dengan kuning, pinta pemesan,",
+          "padahal merahnya milik bingkai semata;",
+          "ambil kain sepola, bingkai nila di tangan,",
+          "tak ada yang diganti, polanya tetap sama."
+        ]
+      },
+      {
+        "lines": [
+          "Jangan catat warna bingkai terluar,",
+          "karena tiap kain menjawab lain;",
+          "catat yang sama di semua lembar,",
+          "banyaknya bingkai, warna pesanan yang dijalin."
+        ]
+      },
+      {
+        "lines": [
+          "Kain tetap disimpan, pola tak berdiri sendiri,",
+          "bingkai dan sisipan ditenun pada helai;",
+          "kerjakan pada wakil, lalu angkat ke laci,",
+          "begitulah pola lahir dari kain yang dirangkai."
+        ]
+      },
+      {
+        "lines": [
+          "Senja di Telaga Kembar, kain diangkat ke udara,",
+          "bayangannya pecah: nila, ungu, putih, merah;",
+          "di setiap bayangan hijau pesanan tetap terjaga,",
+          "dan jauh di sana sungai mengalir ke satu arah."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, memakai citra dari sanggar tenun di Sipirok, Tapanuli Selatan: kabut dari lereng Sibualbuali, pohon aren dan kebun kopi, alat tenun kayu, kumparan benang, dan Lemari Pola. Bait pertama membuka suasana. Bait kedua menggambarkan konversi-$\\alpha$: bingkai adalah abstraksi, petak sewarna adalah kemunculan terikat, dan mengganti warna bingkai bersama petaknya tidak mengubah pola. Bait ketiga tentang variabel bebas, warna pesanan yang tidak boleh diganti. Bait keempat menyatakan keputusan naskah: sebuah term berarti kelasnya, dengan contoh $\\lambda a.\\, \\lambda b.\\, ac$ dan $\\lambda b.\\, \\lambda a.\\, bc$. Bait kelima tentang wakil $\\underline{M}$. Bait keenam tentang penangkapan variabel dan cara menghindarinya dengan memilih wakil lain. Bait ketujuh mengikuti contoh naskah $(\\lambda x.\\, x)[y/x] = \\lambda z.\\, z$. Bait kedelapan tentang syarat terdefinisi dengan baik; contoh warna bingkai terluar adalah pengayaan. Bait kesembilan tentang catatan penyunting: fungsi pada term-$\\Lambda$ dikerjakan dulu pada term-$\\lambda$. Bait terakhir menghadirkan Telaga Kembar, tempat $\\mathrm{FV}$ tetap sama di semua wakil, dan mengisyaratkan reduksi di topik berikutnya."
+  },
+  "verse": {
+    "surahTitle": "Laci dan Kain",
+    "subtitle": "Sembilan ayat alegoris tentang nama yang hanya milik dalam, nama yang datang dari luar, satu yang dimaksud di balik banyak yang ditunjuk, dan kesabaran memilih contoh yang tepat",
+    "invocation": "Dengan ketelitian seorang nenek penenun yang hafal setiap laci tanpa tulisan, dan keheranan seorang gadis yang melihat banyak kain menjadi satu pola.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah nama-nama yang hanya hidup di dalam rumahnya. Gantilah semuanya dengan taat, dan rumah itu tidak berubah sedikit pun.",
+        "gloss": "Konversi-$\\alpha$: mengganti nama variabel terikat secara taat asas tidak mengubah term secara hakiki."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi nama yang datang dari luar adalah titipan. Barang siapa menggantinya, ia menenun pesanan orang lain.",
+        "gloss": "Variabel bebas tidak boleh diganti nama: $\\lambda x.\\, fx$ dan $\\lambda x.\\, gx$ berbeda kelas."
+      },
+      {
+        "number": 3,
+        "text": "Dan ketika satu lembar ditunjuk, yang dimaksud adalah seisi laci: semua lembar yang hanya berbeda nama-nama dalamnya.",
+        "gloss": "Mulai bagian ini, menulis sebuah term berarti menyebut kelas kesetaraan-$\\alpha$-nya."
+      },
+      {
+        "number": 4,
+        "text": "Ambillah contoh mana saja dari laci itu. Tak ada contoh yang lebih berhak daripada contoh lain.",
+        "gloss": "$\\underline{M}$ adalah sembarang wakil kelas $M$."
+      },
+      {
+        "number": 5,
+        "text": "Apa yang kau kerjakan pada satu contoh, kerjakanlah dengan jujur, maka apa pun contoh yang kau pilih, hasilnya jatuh ke laci yang sama.",
+        "gloss": "Abstraksi dan aplikasi pada kelas terdefinisi dengan baik karena konversi-$\\alpha$ kompatibel."
+      },
+      {
+        "number": 6,
+        "text": "Jangan bertanya kepada laci tentang sesuatu yang berbeda pada tiap lembarnya. Laci tidak punya jawaban untuk pertanyaan seperti itu.",
+        "gloss": "Sifat yang bergantung pada wakil, seperti nama variabel terikat terluar, bukan sifat kelas. Sebaliknya $\\mathrm{FV}(M)$ sama di semua wakil (pengayaan dan naskah)."
+      },
+      {
+        "number": 7,
+        "text": "Bila sebuah titipan hendak kau sisipkan dan namanya bentrok dengan nama dalam, janganlah memaksa. Ambillah lembar lain dari laci yang sama, yang nama dalamnya lapang.",
+        "gloss": "Substitusi pada kelas: pilih wakil yang membuat $\\underline{M}[\\underline{R}/y]$ terdefinisi; wakil seperti itu selalu ada."
+      },
+      {
+        "number": 8,
+        "text": "Dan yang tadinya ditolak menjadi diterima, sebab yang ditolak adalah lembarnya, bukan lacinya.",
+        "gloss": "$(\\lambda x.\\, x)[y/x]$ tak terdefinisi pada term, tetapi pada kelas sama dengan $(\\lambda z.\\, z)[y/x] = \\lambda z.\\, z$."
+      },
+      {
+        "number": 9,
+        "text": "Namun jangan kau buang lembar-lembar itu. Tanpa lembar, tak ada yang bisa ditenun, dan laci hanyalah ruang yang kosong.",
+        "gloss": "Catatan penyunting naskah: term-$\\lambda$ belum bisa ditinggalkan; setiap fungsi pada term-$\\Lambda$ didefinisikan dulu pada term-$\\lambda$."
+      }
+    ],
+    "closingReflection": "Kita sering terpaku pada satu contoh dan mengira contoh itu adalah keseluruhannya. Kita menyebut warna sebuah kain sebagai warna polanya, nama seseorang sebagai dirinya, satu cara menulis sebagai satu-satunya cara. Padahal banyak hal baru kelihatan utuh ketika kita berani memandang semua contohnya sekaligus, dan bertanya apa yang sama di antara mereka. Yang berbeda boleh kita pilih sesuai keperluan. Yang sama, itulah yang sebenarnya kita bicarakan. Dan yang datang dari luar, titipan orang lain, tetap kita jaga apa adanya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Dua Term Adalah Satu?",
+    "setting": "Di beranda kayu sanggar tenun Sipirok, pada siang yang gerimis ketika alat tenun sedang berhenti, Lemari Pola berdiri di balik pintu yang terbuka, tiga kain sepola terbentang di bangku dengan warna bingkai merah, nila, dan kuning, dan robot bambu berpunggung roda kumparan menunggu di sudut",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, apakah $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dua term yang sama?",
+        "choices": [
+          {
+            "label": "Sebagai untaian lambang berbeda, tetapi keduanya setara-$\\alpha$: yang satu didapat dari yang lain dengan mengganti nama variabel terikat.",
+            "nextId": "t2",
+            "insight": "Tepat. Ada dua pengertian “sama” di sini, dan bagian ini memilih salah satunya."
+          },
+          {
+            "label": "Tidak, karena hurufnya berbeda.",
+            "nextId": "t2",
+            "insight": "Sebagai untaian lambang memang berbeda. Tetapi keduanya fungsi identitas, dan hanya berbeda nama variabel terikat. Itulah kesetaraan-$\\alpha$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah lalu memutuskan: mulai sekarang kita memandang term hingga kesetaraan-$\\alpha$. Apa artinya bila kita menulis $\\lambda a.\\, \\lambda b.\\, ac$?",
+        "choices": [
+          {
+            "label": "Yang dimaksud adalah kelas kesetaraan-$\\alpha$-nya, himpunan semua term yang setara-$\\alpha$ dengannya, termasuk $\\lambda b.\\, \\lambda a.\\, bc$.",
+            "nextId": "t3",
+            "insight": "Benar. Satu tulisan menyebut satu kelas, seperti satu laci menyimpan satu pola."
+          },
+          {
+            "label": "Yang dimaksud adalah untaian lambang itu saja, persis seperti tertulis.",
+            "nextId": "t3",
+            "insight": "Itulah cara pandang lama. Mulai bagian ini, tulisan itu menyebut seluruh kelasnya, termasuk $\\lambda b.\\, \\lambda a.\\, bc$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $\\lambda a.\\, \\lambda b.\\, ad$? Apakah ia juga anggota kelas $\\lambda a.\\, \\lambda b.\\, ac$?",
+        "choices": [
+          {
+            "label": "Bukan. Variabel bebasnya $\\{d\\}$, bukan $\\{c\\}$, dan konversi-$\\alpha$ tidak pernah mengubah variabel bebas.",
+            "nextId": "t4",
+            "insight": "Tepat. Hanya nama yang terikat yang boleh diganti. $c$ adalah rujukan ke luar."
+          },
+          {
+            "label": "Ya, karena hanya satu huruf yang berbeda.",
+            "nextId": "t4",
+            "insight": "Huruf yang berbeda itu adalah variabel bebas. Menggantinya mengubah term yang dirujuk. Kelasnya lain."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah memperkenalkan notasi $\\underline{M}$. Apa yang dinyatakannya?",
+        "choices": [
+          {
+            "label": "Sembarang anggota kelas $M$, yang disebut wakilnya. Bila perlu beberapa, ditulis $\\underline{M}_0$, $\\underline{M}_1$, dan seterusnya.",
+            "nextId": "t5",
+            "insight": "Benar. Kata kuncinya “sembarang”: tidak ada wakil yang lebih berhak daripada yang lain."
+          },
+          {
+            "label": "Anggota kelas $M$ yang paling pendek atau paling baku.",
+            "nextId": "t5",
+            "insight": "Naskah tidak memilih wakil istimewa. $\\underline{M}$ boleh anggota mana saja."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang definisi abstraksi pada kelas: $\\lambda x.\\, N$ adalah kelas yang memuat $\\lambda x.\\, \\underline{N}$. Definisi ini memilih wakil. Apa yang harus kita periksa?",
+        "choices": [
+          {
+            "label": "Bahwa wakil lain dari $N$ memberi kelas yang sama, yaitu bahwa definisinya terdefinisi dengan baik.",
+            "nextId": "t6",
+            "insight": "Tepat. Definisi lewat wakil hanya sah bila hasilnya tidak bergantung pada wakil."
+          },
+          {
+            "label": "Bahwa $x$ tidak muncul di $N$.",
+            "nextId": "t6",
+            "insight": "Tidak ada syarat seperti itu; $x$ boleh muncul bebas di $N$ dan menjadi terikat. Yang perlu diperiksa adalah ketidaktergantungan pada wakil."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mengapa definisi itu memang terdefinisi dengan baik?",
+        "choices": [
+          {
+            "label": "Karena konversi-$\\alpha$ kompatibel: rangkaian ganti nama dari $\\underline{N}_0$ ke $\\underline{N}_1$ tetap sah di dalam $\\lambda x$, jadi $\\lambda x.\\, \\underline{N}_0 =_\\alpha \\lambda x.\\, \\underline{N}_1$.",
+            "nextId": "t7",
+            "insight": "Itulah alasan naskah. Alasan yang sama berlaku untuk aplikasi $PQ$."
+          },
+          {
+            "label": "Karena $\\lambda x$ selalu bisa diganti nama menjadi $\\lambda y$.",
+            "nextId": "t7",
+            "insight": "Itu benar, tetapi bukan alasannya. Yang berbeda antara dua wakil ada di dalam $\\underline{N}$, dan kompatibilitaslah yang membawa kesetaraannya ke dalam $\\lambda x$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Variabel bebas sebuah kelas, $\\mathrm{FV}(M)$, didefinisikan sebagai $\\mathrm{FV}(\\underline{M})$. Dari mana kita tahu jawabannya tidak bergantung pada wakil?",
+        "choices": [
+          {
+            "label": "Dari teorema di topik konversi-$\\alpha$: bila $M =_\\alpha N$ maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$.",
+            "nextId": "t8",
+            "insight": "Benar. Semua wakil sepakat tentang variabel bebasnya."
+          },
+          {
+            "label": "Karena variabel bebas selalu kosong pada term yang diganti nama.",
+            "nextId": "t8",
+            "insight": "Variabel bebas tidak kosong; $\\mathrm{FV}(\\lambda a.\\, \\lambda b.\\, ac) = \\{c\\}$. Yang benar: ganti nama tidak mengubahnya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Coba aturan ini: $g(M)$ adalah variabel yang diikat oleh $\\lambda$ terluar dari $\\underline{M}$. Apakah $g$ fungsi pada kelas?",
+        "choices": [
+          {
+            "label": "Bukan. Untuk kelas $\\lambda x.\\, x$, wakil $\\lambda x.\\, x$ memberi $x$ dan wakil $\\lambda y.\\, y$ memberi $y$.",
+            "nextId": "t9",
+            "insight": "Tepat. Aturan yang jawabannya bergantung pada wakil tidak terdefinisi dengan baik. Contoh ini pengayaan, di luar naskah."
+          },
+          {
+            "label": "Ya, karena setiap wakil punya $\\lambda$ terluar.",
+            "nextId": "t9",
+            "insight": "Setiap wakil memang punya jawaban, tetapi jawabannya berbeda-beda. Fungsi pada kelas harus memberi satu jawaban."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang substitusi: $M[R/y]$ adalah $\\underline{M}[\\underline{R}/y]$ untuk wakil yang membuatnya terdefinisi. Dua hal apa yang dijamin oleh akibat di topik konversi-$\\alpha$?",
+        "choices": [
+          {
+            "label": "Bahwa wakil yang cocok selalu ada, dan bahwa semua pasangan wakil yang cocok memberi hasil yang setara-$\\alpha$.",
+            "nextId": "t10",
+            "insight": "Benar: keberadaan dan ketunggalan hingga kesetaraan-$\\alpha$. Maka substitusi pada kelas selalu terdefinisi."
+          },
+          {
+            "label": "Bahwa setiap wakil membuat substitusinya terdefinisi.",
+            "nextId": "t10",
+            "insight": "Tidak setiap wakil. Wakil $\\lambda y.\\, xy$ tidak cocok untuk $[y/x]$. Yang dijamin: ada wakil yang cocok, dan semua yang cocok memberi hasil sekelas."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Contoh naskah: $(\\lambda x.\\, x)[y/x]$. Sebagai substitusi pada term, apa yang terjadi?",
+        "choices": [
+          {
+            "label": "Tidak terdefinisi, karena variabel terikatnya sama dengan variabel yang diganti.",
+            "nextId": "t11",
+            "insight": "Tepat. Definisi substitusi pada term menuntut variabel terikat berbeda dari $x$."
+          },
+          {
+            "label": "Hasilnya $\\lambda x.\\, y$.",
+            "nextId": "t11",
+            "insight": "Hasil itu salah: kemunculan terikat tidak boleh diganti. Pada term, substitusi ini tidak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan sebagai substitusi pada kelas?",
+        "choices": [
+          {
+            "label": "Ganti wakilnya: $(\\lambda x.\\, x)[y/x] = (\\lambda z.\\, z)[y/x] = \\lambda z.\\, z[y/x] = \\lambda z.\\, z$.",
+            "nextId": "t12",
+            "insight": "Benar. Baris kedua sah karena $\\lambda x.\\, x$ dan $\\lambda z.\\, z$ sekelas. Hasilnya kelas yang sama dengan $\\lambda x.\\, x$."
+          },
+          {
+            "label": "Tetap tidak terdefinisi.",
+            "nextId": "t12",
+            "insight": "Pada kelas kita boleh memilih wakil lain, $\\lambda z.\\, z$, yang membuat substitusinya terdefinisi. Hasilnya $\\lambda z.\\, z$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir: naskah menyebut kelas-kelas ini term-$\\Lambda$. Apakah itu berarti term-$\\lambda$ boleh kita lupakan?",
+        "choices": [
+          {
+            "label": "Belum. Definisi term-$\\Lambda$ bertumpu pada term-$\\lambda$, dan setiap fungsi pada term-$\\Lambda$ didefinisikan dulu pada term-$\\lambda$, lalu diproyeksikan.",
+            "nextId": "t13",
+            "insight": "Begitulah catatan penyunting naskah. Wakil tetap menjadi tempat kita bekerja."
+          },
+          {
+            "label": "Ya, mulai sekarang semua pekerjaan dilakukan langsung pada kelas.",
+            "nextId": "t13",
+            "insight": "Naskah mengatakan sebaliknya: kita belum bisa berpisah dengan term-$\\lambda$, karena belum ada cara mendefinisikan fungsi langsung pada kelas."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat siang ini? Dua term yang hanya berbeda nama terikat kini satu benda, sebuah term-$\\Lambda$. Kita boleh memilih wakil mana pun untuk menghitung, asalkan setiap definisi terdefinisi dengan baik: abstraksi dan aplikasi karena kompatibilitas, $\\mathrm{FV}$ karena ganti nama tidak mengubah variabel bebas, dan substitusi karena wakil yang cocok selalu ada dan hasilnya sekelas. Di topik berikutnya, reduksi-$\\beta$ akan memakai substitusi ini tanpa sekali pun khawatir soal bentrokan nama."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Parlin · Tenun dan Kode",
+    "authorHandle": "@parlin_kumparan",
+    "authorBio": "Insinyur muda, pulang dari Medan ke Sipirok. Merakit robot penukar kumparan untuk sanggar tenun Ompung. Sedang belajar kalkulus lambda, dan ternyata lemari pola nenekku sudah lebih dulu paham.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini di sanggar Ompung di Sipirok aku paham satu bab kalkulus lambda gara-gara LEMARI. Bab tentang term sebagai kelas kesetaraan-α. Utas:",
+        "likes": "812",
+        "reposts": "167"
+      },
+      {
+        "index": 2,
+        "text": "1/ Di kalkulus lambda, λx.x dan λy.y beda tulisan tapi setara-α: beda cuma di nama variabel terikat. Di sanggar, dua kain beda warna bingkai tapi polanya sama. Ompung simpan keduanya di SATU laci.",
+        "formula": "\\lambda x.\\, x =_\\alpha \\lambda y.\\, y",
+        "likes": "403",
+        "reposts": "58",
+        "reply": {
+          "handle": "@taruli_kepangsatu",
+          "displayName": "Taruli",
+          "time": "4 jam lalu",
+          "text": "Laci Mata Air isinya merah, tapi yang kemarin dijual nila. Dua-duanya Mata Air."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Keputusan naskahnya: mulai sekarang, nulis term = nyebut KELASNYA. λa.λb.ac itu bukan satu tulisan, tapi himpunan semua term yang setara-α dengannya, termasuk λb.λa.bc. Huruf N, P, Q sekarang nyebut kelas.",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac = \\lambda b.\\, \\lambda a.\\, bc",
+        "likes": "377",
+        "reposts": "61"
+      },
+      {
+        "index": 4,
+        "text": "3/ Setiap laci Ompung nyimpen satu kain wakil. Di naskah namanya M dengan garis bawah: sembarang anggota kelas M. Abstraksi dan aplikasi pada kelas didefinisikan lewat wakil. Sah karena konversi-α kompatibel.",
+        "formula": "\\lambda x.\\, N := [\\lambda x.\\, \\underline{N}]_\\alpha",
+        "likes": "298",
+        "reposts": "44"
+      },
+      {
+        "index": 5,
+        "text": "4/ Tadi pagi adikku nenun pesanan hijau daun di kain wakil yang bingkainya hijau daun juga. Petak pesanan KETELAN bingkai. Di kalkulus lambda ini namanya penangkapan variabel. Solusinya: ambil kain lain dari laci yang sama.",
+        "formula": "(\\lambda y.\\, xy)[y/x] = \\lambda z.\\, yz",
+        "likes": "521",
+        "reposts": "97",
+        "reply": {
+          "handle": "@warungholat_rosdiana",
+          "displayName": "Inang Rosdiana",
+          "time": "3 jam lalu",
+          "text": "Pantas tadi Taruli pucat waktu aku antar holat.",
+          "nestedReply": {
+            "handle": "@taruli_kepangsatu",
+            "displayName": "Taruli",
+            "time": "3 jam lalu",
+            "text": "Inang jangan bilang-bilang"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Contoh favoritku dari naskah: (λx.x)[y/x]. Di term, ini NGGAK terdefinisi. Di kelas, ganti wakil jadi λz.z, beres. Hasilnya λz.z, sekelas sama λx.x. Masuk akal: nggak ada variabel bebas yang bisa diganti.",
+        "formula": "(\\lambda x.\\, x)[y/x] = (\\lambda z.\\, z)[y/x] = \\lambda z.\\, z",
+        "likes": "466",
+        "reposts": "83"
+      },
+      {
+        "index": 7,
+        "text": "6/ Yang bikin semua ini sah: definisinya harus terdefinisi dengan baik. Adikku mau nyatet “warna bingkai terluar pola Mata Air”. Ompung coret. Tiap kain jawabannya beda, jadi itu bukan sifat pola. FV beda cerita: semua wakil sepakat.",
+        "formula": "\\mathrm{FV}(M) := \\mathrm{FV}(\\underline{M})",
+        "likes": "339",
+        "reposts": "52"
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir, catatan penyunting di naskah: term-λ belum bisa ditinggal. Semua fungsi pada kelas tetap didefinisikan dulu pada wakil, lalu diangkat. Persis kata Ompung waktu aku usul lemarinya isi gambar aja: “Kamu nenun pakai apa?” Selesai.",
+        "likes": "588",
+        "reposts": "119"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sanggar tenun Sipirok.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang ditunjuk satu lembar, yang dimaksud seisi laci.",
+        "resonance": "Menulis $\\lambda a.\\, \\lambda b.\\, ac$ berarti menyebut seluruh kelas kesetaraan-$\\alpha$-nya."
+      },
+      {
+        "number": "02",
+        "text": "Nama yang lahir di dalam rumah boleh diganti; nama titipan dari luar harus dijaga.",
+        "resonance": "Hanya variabel terikat yang boleh diganti nama; $\\mathrm{FV}$ tidak pernah berubah."
+      },
+      {
+        "number": "03",
+        "text": "Contoh yang baik bukan yang terindah, tetapi yang paling memudahkan pekerjaan hari ini.",
+        "resonance": "$\\underline{M}$ boleh anggota mana pun; pilih yang membuat substitusi terdefinisi."
+      },
+      {
+        "number": "04",
+        "text": "Jangan bertanya kepada pola tentang sesuatu yang hanya dimiliki satu kainnya.",
+        "resonance": "Sifat yang bergantung pada wakil, seperti nama terikat terluar, tidak terdefinisi dengan baik pada kelas."
+      },
+      {
+        "number": "05",
+        "text": "Warna yang sama dengan bingkainya akan ditelan bingkai itu.",
+        "resonance": "Variabel bebas yang disisipkan tertangkap oleh $\\lambda$ bernama sama; karena itu wakilnya diganti dulu."
+      },
+      {
+        "number": "06",
+        "text": "Yang ditolak oleh selembar kain bisa diterima oleh polanya.",
+        "resonance": "$(\\lambda x.\\, x)[y/x]$ tak terdefinisi pada term, tetapi pada kelas sama dengan $\\lambda z.\\, z$."
+      },
+      {
+        "number": "07",
+        "text": "Sesudah tahu contoh yang cocok selalu ada, kita berhenti mencarinya dengan cemas.",
+        "resonance": "Konvensi: wakil dianggap selalu memenuhi syarat substitusi, misalnya $x \\neq y$ dan $x \\notin \\mathrm{FV}(R)$."
+      },
+      {
+        "number": "08",
+        "text": "Pola hidup di laci, tetapi ditenun pada kain.",
+        "resonance": "Term-$\\lambda$ belum bisa ditinggalkan: setiap fungsi pada term-$\\Lambda$ didefinisikan dulu pada wakilnya."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Kumparan, Bingkai, Laci",
+    "subtitle": "Catatan batin sebuah robot penukar kumparan di sanggar tenun Sipirok, dari kabut pagi dan petak hijau yang tertelan sampai laci-laci kuningan yang berkilau dalam gelap",
+    "paragraphs": [
+      "Enam kumparan di punggungku, merah nila kuning padi hijau daun ungu putih, berputar setiap kali Ompung mengangkat jarinya, dan pagi ini kabut masuk lewat celah papan sehingga lensaku buram sebentar, lalu Bang Parlin menyekanya dengan ujung kemejanya yang berbau minyak mesin, lalu Taruli membuka laci ketiga, laci Bingkai Bersusun, dan menarik kain wakil yang bingkainya hijau daun, dan aku tahu, aku tahu sebelum ia menenun baris kedua, karena pesanan yang dibawa Inang Rosdiana berbunyi hijau daun untuk petak tengah, dan hijau daun di dalam bingkai hijau daun bukan lagi pesanan melainkan milik bingkai, tertelan, tertangkap, dan lensaku berkedip hijau ke langit-langit sebelum aku sempat memilih kata yang lebih sopan.",
+      "Lalu Ompung menyentuh kainnya dan berkata bahwa kain wakil bukan pola, hanya contoh, dan aku memutar rodaku, melepas hijau daun dari bingkai luar, memasang nila, dan setiap petak milik bingkai luar ikut menjadi nila, tidak satu pun tertinggal, karena begitulah aturan yang ditanam Bang Parlin di dalam diriku: ganti bingkai, ganti seisinya, jangan pernah pilih warna yang sudah dipakai petak lain di dalamnya, dan jangan pernah, jangan pernah menyentuh warna pesanan, dan siangnya Taruli mencoba menulis warna bingkai terluar sebuah pola di buku catatan dan Ompung mencoretnya, dan aku senang, karena pertanyaan itu membuatku pusing, setiap kain di laci Mata Air menjawab lain, merah, nila, kuning, dan aku tidak tahu jawaban mana yang harus kusimpan untuk seluruh laci.",
+      "Malam ini rodaku diam dan lensaku redup, aku berdiri di ambang pintu dan mendengar mereka makan holat dari rantang, bau kulit kayu balakka naik bersama uap, Inang Rosdiana tertawa sampai terbatuk, lalu Taruli membuka laci Bingkai Bersusun lagi dan menukar kain wakilnya dengan kain berbingkai nila, dan Ompung bilang lacinya tetap laci yang sama, dan aku menghitung, satu laci, satu pola, berapa banyak kain di dunia yang bisa masuk ke laci ini kalau kumparanku tidak hanya enam, tak terhingga barangkali, dan semuanya satu, dan Bang Parlin bilang minggu depan kain-kain akan mengalir ke muara seperti sungai, dan sungai itu tidak peduli warna bingkai, hanya peduli pola, dan aku belum mengerti, tetapi laci-laci kuningan itu berkilau sebentar dalam gelap sebelum Taruli mematikan lampu."
+    ]
+  },
+  "song": {
+    "title": "Satu Laci",
+    "artist": "Kelompok Kumparan Swara Sipirok",
+    "album": "Almanak Sintaks Kalkulus Lambda · Lagu Kedelapan",
+    "tempo": "78 BPM · Irama alat tenun yang berderak pelan",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/term-sebagai-kelas-alfa/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di atas Sipirok,",
+          "alat tenun berbunyi tok-tok,",
+          "bingkai merah, bingkai nila,",
+          "polanya satu, tetap sama."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Ganti warna bingkai dan seisinya,",
+          "petak pesanan biarkan saja,",
+          "hijau daun titipan keluarga,",
+          "tak boleh disentuh, tak boleh dipinta."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Satu laci, satu pola,",
+          "berapa pun warna kainnya,",
+          "ambil wakil mana saja,",
+          "hasilnya jatuh ke laci yang sama."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Petak hijau di bingkai hijau,",
+          "hilang tertelan, tiada yang tahu,",
+          "tukar kumparan, bingkai jadi nila,",
+          "hijau pesanan kembali menyala."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Ganti merah dengan kuning, katanya,",
+          "padahal merah milik bingkainya,",
+          "ambil kain yang bingkainya nila,",
+          "tak ada yang diganti, pola tetap sama."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Laci kuningan berkilau dalam gelap,", "satu laci, semua warna, lengkap."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh kelompok musik rekaan dari Sipirok yang memakai bunyi-bunyi sanggar tenun: derak kayu alat tenun sebagai ketukan dasar, kumparan bambu yang diketuk seperti kentongan kecil, dan gulungan benang yang digesek pelan di atas papan, ditambah suling bambu dan gitar. Bait 1 dibuka derak alat tenun yang teratur, seperti pagi di sanggar. Bait 2 melambat ketika menyebut petak pesanan, dan suling memainkan satu nada panjang yang tidak berubah, seperti warna titipan yang tak boleh disentuh. Reff dinyanyikan bersama, dan setiap baris diulang dengan kunci nada yang berbeda tetapi melodi yang sama, seperti kain-kain sepola yang berbeda warna. Bait 3 berhenti sejenak sesudah baris kedua, seperti petak yang tertelan, lalu bangkit lagi dengan ketukan kumparan. Bridge berbisik, seperti pesanan yang membingungkan, lalu lega di baris terakhir. Outro tinggal satu derak alat tenun yang makin pelan sampai lampu sanggar padam."
+  },
+  "guidedImagery": {
+    "title": "Dari Kabut Subuh di Jalan Sipirok sampai Laci yang Berkilau di Malam Hari",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari jalan kecil Sipirok yang masih berkabut di waktu subuh, masuk ke sanggar tenun, membuka laci yang menyimpan satu pola, menukar kumparan di alat tenun, berdiri di tepi telaga yang memantulkan banyak kain, sampai malam ketika laci-laci kuningan berkilau dalam gelap, dan merasakan bagaimana banyak kain bisa menjadi satu pola.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut Subuh di Jalan Sipirok",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan kecil di pinggir Sipirok ketika langit baru mulai terang. Kabut tebal turun dari lereng gunung, menyelimuti deretan pohon aren yang batangnya hitam berserabut dan kebun kopi yang daunnya basah. Dari kejauhan terdengar bunyi alat tenun kayu yang teratur, tok, tok, tok, dari sebuah rumah kayu bertiang.",
+        "sensoryCue": "Hirup udara dingin yang membawa bau tanah basah dan kopi, dan rasakan embun menempel di ujung jarimu.",
+        "image": "/images/term-sebagai-kelas-alfa/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: kapan dua term yang tulisannya berbeda, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$, boleh dipandang sebagai satu benda?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Laci yang Menyimpan Satu Pola",
+        "durationSeconds": 40,
+        "prompt": "Kamu masuk ke sanggar. Di dinding berdiri sebuah lemari bambu berlaci kuningan, tanpa satu tulisan pun. Kamu membuka salah satu laci. Di dalamnya hanya ada selembar kain terlipat, berbingkai merah. Di bangku di sampingmu terbentang dua kain lain dengan bingkai nila dan kuning, tetapi susunan bingkainya sama persis. Seseorang berbisik: ketiganya pola yang sama, dan laci ini cukup menyimpan satu.",
+        "sensoryCue": "Rasakan dinginnya pegangan laci kuningan di telapak tanganmu, dan halusnya kain terlipat di ujung jari.",
+        "image": "/images/term-sebagai-kelas-alfa/section-wakil.webp",
+        "conceptAnchor": "Mulai sekarang sebuah term berarti kelas kesetaraan-$\\alpha$-nya, dan $\\underline{M}$ adalah sembarang wakil kelas $M$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kumparan yang Ditukar",
+        "durationSeconds": 45,
+        "prompt": "Siang tiba. Di depan alat tenun, sebuah robot bambu dengan roda kumparan di punggungnya memutar rodanya. Ia melepas kumparan merah dari bingkai kain dan memasang kumparan nila. Kamu memperhatikan: setiap petak milik bingkai ikut berubah menjadi nila, tetapi satu petak kecil berwarna hijau daun di tengah tidak tersentuh sama sekali.",
+        "sensoryCue": "Dengarkan derak roda kumparan yang berputar, dan bunyi benang yang ditarik kencang.",
+        "image": "/images/term-sebagai-kelas-alfa/section-bingkai.webp",
+        "conceptAnchor": "Mengganti nama variabel terikat secara taat asas tidak mengubah kelas; variabel bebas, seperti petak pesanan, tidak pernah ikut diganti."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Telaga yang Memantulkan Semua Kembaran",
+        "durationSeconds": 45,
+        "prompt": "Senja turun, dan kamu berjalan ke tepi kota. Kabut berubah menjadi tepian sebuah telaga ajaib. Kamu mengangkat selembar kain di atas air. Bayangannya pecah menjadi puluhan kain dengan bingkai nila, ungu, kuning padi, dan putih, semuanya bergoyang pelan. Di setiap bayangan, petak hijau daun di tengah tetap sama. Jauh di sana, sebuah sungai berkilau seperti pita.",
+        "sensoryCue": "Rasakan angin senja yang sejuk di wajahmu, dan cahaya keemasan yang memantul dari permukaan air.",
+        "image": "/images/term-sebagai-kelas-alfa/section-telaga.webp",
+        "conceptAnchor": "$\\mathrm{FV}(M) = \\mathrm{FV}(\\underline{M})$ terdefinisi dengan baik: semua wakil sebuah kelas punya variabel bebas yang sama."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Laci Kuningan dalam Gelap",
+        "durationSeconds": 40,
+        "prompt": "Malam tiba di sanggar. Di bawah lampu kuning, orang-orang makan bersama di lantai kayu, dan bau kuah ikan yang hangat memenuhi ruangan. Seorang gadis membuka laci, menukar kain di dalamnya dengan kain lain yang sepola, lalu menutupnya pelan-pelan. Lacinya tetap laci yang sama. Ketika lampu dipadamkan, laci-laci kuningan berkilau sebentar dalam gelap.",
+        "sensoryCue": "Tarik napas panjang, hirup uap kuah yang hangat, lalu hembuskan pelan-pelan bersama padamnya lampu.",
+        "image": "/images/term-sebagai-kelas-alfa/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Substitusi pada kelas selalu terdefinisi, dan term-$\\lambda$ tetap menjadi tempat kita bekerja: fungsi pada term-$\\Lambda$ didefinisikan dulu pada wakilnya."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang term sebagai kelas kesetaraan-$\\alpha$: apa artinya memandang term hingga kesetaraan-$\\alpha$, notasi wakil $\\underline{M}$, abstraksi dan aplikasi pada kelas, arti terdefinisi dengan baik, $\\mathrm{FV}$ dan substitusi pada kelas, contoh $(\\lambda x.\\, x)[y/x]$, konvensi wakil yang selalu cocok, nama term-$\\Lambda$, serta pengayaan tentang indeks De Bruijn, konvensi variabel, dan jebakan-jebakannya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa keputusan utama bagian ini?",
+        "answer": "Mulai bagian ini, term dipandang hingga kesetaraan-$\\alpha$. Bila kita menulis sebuah term, yang kita maksud adalah kelas kesetaraan-$\\alpha$ tempat term itu berada, yaitu himpunan semua term yang setara-$\\alpha$ dengannya. Kelas-kelas inilah yang menjadi bahan kajian bab-bab berikutnya."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Anggota apa saja yang termasuk kelas $\\lambda a.\\, \\lambda b.\\, ac$?",
+        "answer": "Semua term yang setara-$\\alpha$ dengannya. Naskah menyebut $\\lambda a.\\, \\lambda b.\\, ac$ sendiri dan $\\lambda b.\\, \\lambda a.\\, bc$. Anggota lain misalnya $\\lambda d.\\, \\lambda e.\\, dc$. Yang sama di semua anggota: susunan pengikatannya, dan variabel bebas $c$.",
+        "formula": "\\{\\lambda a.\\, \\lambda b.\\, ac,\\ \\lambda b.\\, \\lambda a.\\, bc,\\ \\lambda d.\\, \\lambda e.\\, dc,\\ \\dots\\}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu wakil sebuah kelas?",
+        "answer": "Sembarang anggota kelas itu. Naskah menulisnya $\\underline{M}$ untuk kelas $M$, dan $\\underline{M}_0$, $\\underline{M}_1$, dan seterusnya bila perlu lebih dari satu. Wakil adalah term-$\\lambda$ biasa; tidak ada wakil yang istimewa."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana abstraksi dan aplikasi didefinisikan untuk kelas?",
+        "answer": "Lewat wakil. $\\lambda x.\\, N$ adalah kelas yang memuat $\\lambda x.\\, \\underline{N}$, dan $PQ$ adalah kelas yang memuat $\\underline{P}\\,\\underline{Q}$. Naskah memakai ulang notasi term supaya kalimatnya sederhana.",
+        "formula": "\\lambda x.\\, N := [\\lambda x.\\, \\underline{N}]_\\alpha, \\qquad PQ := [\\underline{P}\\,\\underline{Q}]_\\alpha"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa arti “terdefinisi dengan baik”?",
+        "answer": "Definisi yang memakai wakil disebut terdefinisi dengan baik bila hasilnya tidak bergantung pada wakil yang dipilih. Karena $\\underline{M}$ boleh anggota mana saja, setiap definisi seperti itu harus diperiksa: dua wakil berbeda harus memberi hasil yang sama, atau hasil yang sekelas bila hasilnya term."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu term-$\\Lambda$?",
+        "answer": "Nama yang diberikan naskah untuk kelas kesetaraan-$\\alpha$, dengan lambda kapital, karena agak janggal menyebut $\\lambda x.\\, x$ sebuah “kelas”. Di sisa bagian kalkulus lambda, term-$\\Lambda$ disebut cukup “term”, untuk membedakannya dari term-$\\lambda$ yang sudah kita kenal."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang dinyatakan huruf $N$, $P$, $Q$ mulai bagian ini?",
+        "answer": "Sebuah kelas, bukan lagi sebuah term. Naskah menyatakan bahwa di bagian-bagian sebelumnya huruf seperti $N$ dan $Q$ menyebut term, dan mulai sekarang menyebut kelas. Huruf seperti $x$ dan $y$ tetap menyebut variabel."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mathrm{FV}$ didefinisikan untuk kelas?",
+        "answer": "$\\mathrm{FV}(M) = \\mathrm{FV}(\\underline{M})$: variabel bebas sebuah kelas adalah variabel bebas dari wakil mana pun. Definisi ini terdefinisi dengan baik karena term yang setara-$\\alpha$ punya variabel bebas yang sama, teorema di topik konversi-$\\alpha$.",
+        "formula": "\\mathrm{FV}(M) := \\mathrm{FV}(\\underline{M})"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana substitusi didefinisikan untuk kelas?",
+        "answer": "$M[R/y]$ adalah $\\underline{M}[\\underline{R}/y]$, untuk sembarang wakil $\\underline{M}$ dan $\\underline{R}$ yang membuat substitusi itu terdefinisi. Akibat di topik konversi-$\\alpha$ menjamin bahwa wakil seperti itu selalu ada dan bahwa semua pilihan yang sah memberi hasil yang setara-$\\alpha$.",
+        "formula": "M[R/y] := \\underline{M}[\\underline{R}/y]"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $(\\lambda x.\\, x)[y/x]$ tidak terdefinisi pada term, tetapi terdefinisi pada kelas?",
+        "answer": "Pada term, aturan substitusi untuk abstraksi menuntut variabel terikat berbeda dari variabel yang diganti, dan di sini keduanya $x$. Pada kelas, $\\lambda x.\\, x$ boleh diganti wakil lain, $\\lambda z.\\, z$, yang memenuhi syarat. Maka $(\\lambda z.\\, z)[y/x] = \\lambda z.\\, z[y/x] = \\lambda z.\\, z$.",
+        "formula": "(\\lambda x.\\, x)[y/x] = (\\lambda z.\\, z)[y/x] = \\lambda z.\\, z"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa isi konvensi tentang wakil yang dipakai mulai sekarang?",
+        "answer": "Wakil yang kita pilih dianggap selalu memenuhi syarat substitusi. Misalnya, bila kita melihat $(\\lambda x.\\, N)[R/y]$, wakil $\\lambda x.\\, N$ dianggap dipilih sehingga $x \\neq y$ dan $x \\notin \\mathrm{FV}(R)$. Dengan begitu, $(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y]$.",
+        "formula": "(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y]"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa topik ini menulis $=_\\alpha$, padahal naskah menulis tanda sama dengan bertanda $\\alpha$?",
+        "answer": "Naskah menulis kesetaraan-$\\alpha$ sebagai tanda sama dengan yang diberi $\\alpha$ di atasnya. Topik-topik kalkulus lambda di situs ini memakai $=_\\alpha$ supaya seragam dengan $=_\\beta$ dan $=_\\eta$. Artinya sama. Tanda $\\equiv$ tanpa $\\alpha$ tetap berarti identik sebagai untaian lambang, dan $[M]_\\alpha$ adalah lambang bantu topik ini untuk kelas $M$.",
+        "formula": "M =_\\alpha N \\quad\\text{sama dengan}\\quad M =_\\alpha N"
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Apakah $\\lambda x.\\, N$ pada kelas mengharuskan $x$ tidak muncul di $N$?",
+        "answer": "Tidak. $x$ boleh muncul bebas di $N$; sesudah abstraksi, kemunculan itu terikat. Contoh: bila $N$ kelas $\\lambda b.\\, xb$, maka $\\lambda x.\\, N$ adalah kelas $\\lambda x.\\, \\lambda b.\\, xb$. Variabel $x$ itu sendiri bukan kelas; ia variabel biasa."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Kalau term dipandang hingga kesetaraan-$\\alpha$, bolehkah semua variabel diganti nama?",
+        "answer": "Tidak. Hanya variabel terikat. $\\lambda x.\\, fx$ dan $\\lambda y.\\, fy$ sekelas, tetapi $\\lambda x.\\, fx$ dan $\\lambda x.\\, gx$ berbeda kelas: keduanya merujuk ke variabel lingkungan yang berbeda. Dua term yang variabel bebasnya berbeda pasti berbeda kelas."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah $(\\lambda x.\\, x)[y/x]$ sama dengan $\\lambda x.\\, y$?",
+        "answer": "Bukan. Kemunculan $x$ di badan terikat oleh $\\lambda x$, jadi tidak boleh diganti. $\\lambda x.\\, y$ adalah fungsi konstan, sedangkan $\\lambda x.\\, x$ fungsi identitas. Hasil yang benar pada kelas adalah $\\lambda z.\\, z$, kelas yang sama dengan $\\lambda x.\\, x$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Dengan konvensi wakil, bolehkah saya menulis $(\\lambda y.\\, x)[y/x] = \\lambda y.\\, y$?",
+        "answer": "Tidak. Konvensi itu berarti kita memilih wakil yang cocok, bukan bahwa wakil apa pun boleh dipakai dengan aturan abstraksi. Wakil $\\lambda y.\\, x$ tidak cocok untuk $[y/x]$, karena $y \\in \\mathrm{FV}(y)$. Pilih $\\lambda z.\\, x$; hasilnya $\\lambda z.\\, y$, bukan fungsi identitas.",
+        "formula": "(\\lambda y.\\, x)[y/x] = (\\lambda z.\\, x)[y/x] = \\lambda z.\\, y"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah saya mendefinisikan fungsi apa saja pada kelas lewat wakilnya?",
+        "answer": "Hanya bila hasilnya tidak bergantung pada wakil. Aturan “ambil variabel yang diikat $\\lambda$ terluar” gagal: wakil $\\lambda x.\\, x$ memberi $x$, wakil $\\lambda y.\\, y$ memberi $y$. Aturan seperti itu tidak mendefinisikan fungsi pada term-$\\Lambda$. Contoh ini pengayaan, di luar naskah."
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Kalau $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ sama, apakah keduanya identik sebagai untaian lambang?",
+        "answer": "Tidak. Sebagai term-$\\lambda$ keduanya berbeda hurufnya. Sebagai term-$\\Lambda$ keduanya satu benda. Pernyataan tentang huruf yang benar-benar tertulis selalu soal wakil; pernyataan $M = N$ antara term-$\\Lambda$ berarti wakil-wakilnya setara-$\\alpha$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Adakah contoh kelas ekuivalensi di luar kalkulus lambda yang mirip?",
+        "answer": "Bilangan rasional. $\\tfrac{1}{2}$, $\\tfrac{2}{4}$, dan $\\tfrac{3}{6}$ berbeda tulisan, tetapi satu bilangan, karena bilangan rasional adalah kelas ekuivalensi pasangan bilangan bulat. Menjumlahkan pecahan juga didefinisikan lewat wakil, dan kita harus memeriksa bahwa hasilnya tidak bergantung pada pecahan yang dipilih, persis seperti substitusi pada term-$\\Lambda$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Bagaimana cerita sanggar tenun memetakan gagasan topik ini?",
+        "answer": "Bingkai tenun adalah $\\lambda$, warnanya adalah nama variabel terikat, dan petak sewarna di dalamnya adalah kemunculan terikat. Petak warna pesanan adalah variabel bebas. Satu laci Lemari Pola adalah satu kelas kesetaraan-$\\alpha$, dan kain wakilnya adalah $\\underline{M}$. Petak hijau yang tertelan bingkai hijau adalah penangkapan variabel."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Mengapa kompatibilitas konversi-$\\alpha$ menjamin abstraksi pada kelas terdefinisi dengan baik?",
+        "answer": "Bila $\\underline{N}_0 =_\\alpha \\underline{N}_1$, ada rangkaian langkah $\\to_\\alpha$ dari yang satu ke yang lain. Setiap langkah boleh dilakukan di dalam $\\lambda x$, menurut butir pertama definisi induktif $\\to_\\alpha$. Dengan induksi pada panjang rangkaian, $\\lambda x.\\, \\underline{N}_0 =_\\alpha \\lambda x.\\, \\underline{N}_1$. Rincian ini pengayaan; naskah hanya menyebut bahwa hal itu tidak sulit dilihat."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan indeks De Bruijn?",
+        "answer": "Naskah menyatakan, tanpa bukti, bahwa terjemahan De Bruijn $F_\\Gamma$ memberi hasil identik untuk dua term yang berbeda satu langkah ganti nama. Jadi semua anggota sebuah kelas punya terjemahan yang sama, dan penulisan De Bruijn dapat dipandang sebagai satu nama baku untuk setiap term-$\\Lambda$. Bagian ini memilih jalan kelas karena term bernama lebih mudah dibaca.",
+        "formula": "F_\\Gamma(\\lambda x.\\, x) = \\lambda.\\, 0 = F_\\Gamma(\\lambda y.\\, y)"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa itu konvensi variabel atau konvensi Barendregt?",
+        "answer": "Pengayaan, di luar naskah. Dalam buku kalkulus lambda karya Henk Barendregt, term yang setara-$\\alpha$ dianggap identik, dan dalam setiap pembahasan variabel terikat dianggap selalu dipilih berbeda dari variabel bebas yang sedang dibicarakan. Konvensi wakil di bagian ini adalah versi yang sama dari gagasan itu."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Mengapa keputusan ini penting untuk bab-bab berikutnya?",
+        "answer": "Karena reduksi-$\\beta$ memakai substitusi: $(\\lambda x.\\, N)Q \\to_\\beta N[Q/x]$. Dengan term-$\\Lambda$, substitusi ini selalu terdefinisi, sehingga setiap redeks bisa dikontraksi tanpa pemeriksaan bentrokan nama. Bukti sifat Church–Rosser dan keterdefinisian lambda pun menjadi jauh lebih ringkas."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang term sebagai kelas kesetaraan-α: keputusan memandang term hingga kesetaraan-α, huruf yang kini menyebut kelas, notasi wakil, definisi abstraksi dan aplikasi pada kelas, definisi variabel bebas dan substitusi pada kelas beserta alasan keduanya terdefinisi dengan baik, contoh (λx.x)[y/x], konvensi wakil yang selalu cocok, nama term-Λ, dan catatan penyunting. Sesudahnya ada catatan tambahan yang ditandai: notasi, rincian kompatibilitas, contoh yang tidak terdefinisi dengan baik, dua contoh substitusi, hubungan dengan indeks De Bruijn, sejarah konvensi variabel, latihan, dan jembatan ke topik berikutnya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Term sebagai Kelas Kesetaraan-$\\alpha$",
+        "body": "Mulai sekarang, kita akan memandang term hingga kesetaraan-$\\alpha$. Artinya, bila kita menulis sebuah term, yang kita maksud adalah kelas kesetaraan-$\\alpha$ tempat term itu berada. Misalnya, kita menulis $\\lambda a.\\, \\lambda b.\\, ac$ untuk himpunan semua term yang setara-$\\alpha$ dengannya, seperti $\\lambda a.\\, \\lambda b.\\, ac$, $\\lambda b.\\, \\lambda a.\\, bc$, dan seterusnya.",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac \\;:\\; \\{\\lambda a.\\, \\lambda b.\\, ac,\\ \\lambda b.\\, \\lambda a.\\, bc,\\ \\dots\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Huruf yang Kini Menyebut Kelas",
+        "body": "Selain itu, bila di bagian-bagian sebelumnya huruf seperti $N, Q$ dipakai untuk menyatakan sebuah term, mulai sekarang kita memakainya untuk menyatakan sebuah kelas, dan kelas-kelas inilah, bukan term, yang akan menjadi pokok kajian kita selanjutnya. Huruf seperti $x, y$ tetap menyatakan sebuah variabel."
+      },
+      {
+        "kind": "explain",
+        "title": "Notasi Wakil",
+        "body": "Kita juga memakai notasi $\\underline{M}$ untuk menyatakan sembarang anggota kelas $M$, dan $\\underline{M}_0, \\underline{M}_1$, dan seterusnya bila kita memerlukan lebih dari satu.",
+        "formula": "\\underline{M} \\in M"
+      },
+      {
+        "kind": "defn",
+        "title": "Abstraksi dan Aplikasi pada Kelas",
+        "tag": "Definisi",
+        "body": "Kita memakai ulang notasi dari term untuk menyederhanakan kalimat kita. Kita punya definisi berikut pada kelas:\n1. $\\lambda x.\\, N$ didefinisikan sebagai kelas yang memuat $\\lambda x.\\, \\underline{N}$.\n2. $PQ$ didefinisikan sebagai kelas yang memuat $\\underline{P}\\,\\underline{Q}$.",
+        "formula": "\\lambda x.\\, N \\ni \\lambda x.\\, \\underline{N}, \\qquad PQ \\ni \\underline{P}\\,\\underline{Q}"
+      },
+      {
+        "kind": "explain",
+        "title": "Terdefinisi dengan Baik",
+        "body": "Tidak sulit melihat bahwa keduanya terdefinisi dengan baik, karena konversi-$\\alpha$ kompatibel."
+      },
+      {
+        "kind": "defn",
+        "title": "Variabel Bebas sebuah Kelas",
+        "tag": "Definisi",
+        "body": "Variabel bebas sebuah kelas kesetaraan-$\\alpha$ $M$, atau $\\mathrm{FV}(M)$, didefinisikan sebagai $\\mathrm{FV}(\\underline{M})$.",
+        "formula": "\\mathrm{FV}(M) := \\mathrm{FV}(\\underline{M})"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengapa FV Terdefinisi dengan Baik",
+        "body": "Definisi ini terdefinisi dengan baik karena $\\mathrm{FV}(\\underline{M}_0) = \\mathrm{FV}(\\underline{M}_1)$, seperti ditunjukkan oleh teorema di bagian konversi-$\\alpha$: bila $M =_\\alpha N$, maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$."
+      },
+      {
+        "kind": "defn",
+        "title": "Substitusi pada Kelas",
+        "tag": "Definisi",
+        "body": "Kita juga memakai ulang notasi substitusi untuk kelas. Substitusi $R$ untuk $y$ di dalam $M$, atau $M[R/y]$, didefinisikan sebagai $\\underline{M}[\\underline{R}/y]$, untuk sembarang $\\underline{M}$ dan $\\underline{R}$ yang membuat substitusi itu terdefinisi.",
+        "formula": "M[R/y] := \\underline{M}[\\underline{R}/y]"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengapa Substitusi Terdefinisi dengan Baik",
+        "body": "Definisi ini juga terdefinisi dengan baik, seperti ditunjukkan oleh akibat (korolari) di bagian konversi-$\\alpha$: untuk setiap $M$, $R$, dan $y$, ada pasangan $M'$ dan $R'$ dengan $M' =_\\alpha M$, $R =_\\alpha R'$, dan $M'[R'/y]$ terdefinisi; lagi pula, bila ada pasangan lain $M'' =_\\alpha M$ dan $R'' =_\\alpha R$ dengan $M''[R''/y]$ terdefinisi, maka $M'[R'/y] =_\\alpha M''[R''/y]$. (Naskah menulis syarat pasangan kedua itu sebagai “$M'[R'/y]$ terdefinisi”; yang dimaksud jelas $M''[R''/y]$, dan syarat $R'' =_\\alpha R$ tersirat dari teorema yang mendasarinya.)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penalaran yang Menjadi Sederhana",
+        "body": "Perhatikan betapa definisi ini sangat menyederhanakan penalaran kita. Sebagai contoh, lihat rangkaian kesamaan di bawah. Baris pertama tidak terdefinisi bila kita masih memandangnya sebagai substitusi pada term; tetapi seperti disebut tadi, kini kita memandangnya sebagai substitusi pada kelas, dan itulah sebabnya baris kedua dapat terjadi: kita boleh mengganti $\\lambda x.\\, x$ dengan $\\lambda z.\\, z$ karena keduanya termasuk kelas yang sama.",
+        "formula": "\\begin{aligned} (\\lambda x.\\, x)[y/x] &= (\\lambda z.\\, z)[y/x] \\\\ &= \\lambda z.\\, z[y/x] \\\\ &= \\lambda z.\\, z \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Wakil yang Selalu Memenuhi Syarat",
+        "body": "Dengan alasan yang sama, mulai sekarang kita akan menganggap bahwa wakil yang kita pilih selalu memenuhi syarat yang diperlukan untuk substitusi. Misalnya, bila kita melihat $(\\lambda x.\\, N)[R/y]$, kita menganggap wakil $\\lambda x.\\, N$ dipilih sehingga $x \\neq y$ dan $x \\notin \\mathrm{FV}(R)$.",
+        "formula": "(\\lambda x.\\, N)[R/y], \\quad x \\neq y,\\ x \\notin \\mathrm{FV}(R)"
+      },
+      {
+        "kind": "explain",
+        "title": "Term-$\\Lambda$",
+        "body": "Karena agak janggal menyebut $\\lambda x.\\, x$ sebuah “kelas”, mari kita sebut kelas-kelas ini term-$\\Lambda$ (atau cukup “term” di sisa bagian ini) mulai sekarang, untuk membedakannya dari term-$\\lambda$ yang sudah kita kenal."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penyunting",
+        "body": "Kita belum bisa berpisah dengan term: seluruh definisi term-$\\Lambda$ bertumpu pada term-$\\lambda$, dan kita belum memberi cara untuk mendefinisikan fungsi pada term-$\\Lambda$. Artinya, semua fungsi seperti itu harus didefinisikan dulu pada term-$\\lambda$, lalu “diproyeksikan” ke term-$\\Lambda$, seperti yang kita lakukan untuk substitusi. Namun kita menganggap pembaca dapat memahami secara intuitif bagaimana kita bisa mendefinisikan fungsi pada term-$\\Lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Notasi di Topik Ini",
+        "body": "Catatan di luar naskah. Naskah menulis kesetaraan-$\\alpha$ sebagai tanda sama dengan yang diberi $\\alpha$ di atasnya; topik ini menulis $=_\\alpha$, seperti topik-topik kalkulus lambda lain di situs ini. Lambang $[M]_\\alpha$ untuk kelas $M$ juga tambahan topik ini, dipakai hanya ketika perlu membedakan term dari kelasnya. Naskah sendiri cukup menulis $M$, karena mulai bagian ini huruf kapital memang menyebut kelas."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Rincian Kompatibilitas",
+        "body": "Catatan di luar naskah. Definisi kompatibilitas di bagian konversi-$\\alpha$ diberikan untuk satu langkah $\\to_\\alpha$. Agar abstraksi pada kelas terdefinisi dengan baik, kita perlu: bila $\\underline{N}_0 =_\\alpha \\underline{N}_1$ maka $\\lambda x.\\, \\underline{N}_0 =_\\alpha \\lambda x.\\, \\underline{N}_1$. Ini diperoleh dengan induksi pada panjang rangkaian langkah dari $\\underline{N}_0$ ke $\\underline{N}_1$: setiap langkah $N' \\to_\\alpha N''$ memberi $\\lambda x.\\, N' \\to_\\alpha \\lambda x.\\, N''$, lalu transitivitas menyambungnya. Untuk aplikasi, ganti nama dulu di sisi kiri lalu di sisi kanan: $\\underline{P}_0\\,\\underline{Q}_0 =_\\alpha \\underline{P}_1\\,\\underline{Q}_0 =_\\alpha \\underline{P}_1\\,\\underline{Q}_1$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Aturan yang Tidak Terdefinisi dengan Baik",
+        "body": "Catatan di luar naskah. Aturan “ambil variabel yang diikat $\\lambda$ terluar dari $\\underline{M}$” memberi $x$ untuk wakil $\\lambda x.\\, x$ dan $y$ untuk wakil $\\lambda y.\\, y$, padahal keduanya wakil kelas yang sama. Jadi aturan itu tidak mendefinisikan fungsi pada term-$\\Lambda$. Sebaliknya, banyaknya $\\lambda$, panjang term, dan $\\mathrm{FV}$ tidak berubah oleh ganti nama, sehingga terdefinisi dengan baik. Contoh ini menunjukkan mengapa setiap definisi lewat wakil perlu diperiksa."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Dua Contoh Substitusi pada Kelas",
+        "body": "Catatan di luar naskah, memakai konvensi wakil. Pertama, $(\\lambda y.\\, xy)[y/x]$: wakil $\\lambda y.\\, xy$ tidak cocok karena $y$ yang disisipkan akan tertangkap; dengan wakil $\\lambda z.\\, xz$ hasilnya $\\lambda z.\\, yz$. Kedua, $(\\lambda a.\\, \\lambda b.\\, ac)[ab/c]$: kedua variabel terikat bebas di $ab$, jadi pilih wakil $\\lambda d.\\, \\lambda e.\\, dc$; hasilnya $\\lambda d.\\, \\lambda e.\\, d(ab)$, dengan variabel bebas $\\{a, b\\}$ sesuai teorema di bagian substitusi.",
+        "formula": "(\\lambda y.\\, xy)[y/x] = \\lambda z.\\, yz, \\qquad (\\lambda a.\\, \\lambda b.\\, ac)[ab/c] = \\lambda d.\\, \\lambda e.\\, d(ab)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Hubungan dengan Naskah Substitusi",
+        "body": "Catatan di luar naskah. Di bagian substitusi, penjelasan naskah menyebut bahwa hasil $(\\lambda x.\\, x)[y/x]$ “seharusnya” $\\lambda x.\\, x$, sedangkan definisi resminya membuat substitusi itu tidak terdefinisi, karena butir keempat menuntut variabel terikat berbeda dari $x$. Bagian ini mendamaikan keduanya: pada kelas, hasilnya $\\lambda z.\\, z$, yang memang kelas yang sama dengan $\\lambda x.\\, x$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Indeks De Bruijn",
+        "body": "Catatan di luar naskah, memakai bagian indeks De Bruijn. Di sana naskah menyatakan tanpa bukti bahwa bila $M \\to_\\alpha M'$ dan $\\Gamma$ daftar yang memuat $\\mathrm{FV}(M)$, maka $F_\\Gamma(M) \\equiv F_\\Gamma(M')$. Akibatnya semua anggota sebuah kelas punya terjemahan De Bruijn yang sama, sehingga term De Bruijn dapat dipandang sebagai satu wakil baku untuk setiap term-$\\Lambda$.",
+        "formula": "F_\\Gamma(\\lambda x.\\, \\lambda y.\\, yx) = \\lambda.\\, \\lambda.\\, 0\\; 1"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Sejarah Konvensi Variabel",
+        "body": "Catatan sejarah di luar naskah. Kebiasaan menganggap term setara-$\\alpha$ sebagai identik, dan menganggap variabel terikat selalu dipilih berbeda dari variabel bebas yang sedang dibicarakan, dirumuskan secara eksplisit oleh Henk Barendregt dalam The Lambda Calculus: Its Syntax and Semantics (1981), sehingga sering disebut konvensi Barendregt. Nicolaas Govert de Bruijn memperkenalkan indeks tanpa nama pada 1972, untuk pemeriksa bukti Automath, agar mesin tidak perlu mengurus ganti nama."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "tag": "Latihan",
+        "body": "Apakah $\\lambda x.\\, \\lambda y.\\, xy$ dan $\\lambda y.\\, \\lambda x.\\, yx$ term-$\\Lambda$ yang sama? Bagaimana dengan $\\lambda x.\\, \\lambda y.\\, xy$ dan $\\lambda x.\\, \\lambda y.\\, yx$? (Latihan tambahan, bukan dari naskah.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "tag": "Latihan",
+        "body": "Hitung $(\\lambda x.\\, \\lambda y.\\, zy)[x/z]$ dan $(\\lambda z.\\, z)[y/z]$ sebagai substitusi pada kelas, dengan menyebutkan wakil yang kamu pilih. (Latihan tambahan, bukan dari naskah.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3",
+        "tag": "Latihan",
+        "body": "Tunjukkan bahwa aturan “ambil variabel terikat yang muncul paling kiri dalam $\\underline{M}$” tidak terdefinisi dengan baik pada kelas, sedangkan “banyaknya kemunculan $\\lambda$ dalam $\\underline{M}$” terdefinisi dengan baik. (Latihan tambahan, bukan dari naskah.)"
+      },
+      {
+        "kind": "explain",
+        "title": "Jembatan ke Topik Berikutnya",
+        "body": "Topik berikutnya membahas reduksi-$\\beta$, yang mengganti redeks $(\\lambda x.\\, N)Q$ dengan $N[Q/x]$. Karena sekarang $N$ dan $Q$ adalah term-$\\Lambda$, substitusi itu selalu terdefinisi, dan reduksi dapat ditulis tanpa syarat nama apa pun.",
+        "formula": "(\\lambda x.\\, N)Q \\to_\\beta N[Q/x]"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Terms as $\\alpha$-Equivalence Classes}\n\nFrom now on, we will consider terms up to $\\alpha$-equivalence.  That\nmeans when we write a term, we mean the $\\alpha$-equivalence class it\nis in. [...]\n\nWe also adopt the notation $\\rep{M}$ to denote an arbitrary\n!!{element} of the class~$M$, [...]\n\n\\begin{defn}\n  \\begin{enumerate}\n  \\item $\\lambd[x][N]$ is defined as the class containing\n    $\\lambd[x][\\rep{N}]$.\n  \\item $PQ$ is defined to be the class containing $\\rep{P}\\rep{Q}$.\n  \\end{enumerate}\n\\end{defn}\n\n[...]\n\\begin{defn} \\ollabel{def:sub}\n  The \\emph{substitution} of $R$ for $y$ in $M$, or $\\Subst{M}{R}{y}$, is\n  defined to be $\\Subst{\\rep{M}}{\\rep{R}}{y}$, for any $\\rep{M}$ and\n  $\\rep{R}$ making the substition defined.\n\\end{defn}\n[...]",
+    "sourceExcerpts": [
+      {
+        "heading": "Terms up to α-Equivalence",
+        "text": "From this section on, a written term stands for its whole α-equivalence class. The term λa.λb.ac, for instance, denotes the set of all terms α-equivalent to it, such as λb.λa.bc. Capital letters now denote classes, while small letters still denote variables.",
+        "formula": "\\lambda a.\\, \\lambda b.\\, ac"
+      },
+      {
+        "heading": "Operations through Representatives",
+        "text": "An underlined letter denotes an arbitrary member of a class. Abstraction, application, free variables and substitution on classes are all defined through representatives, and each definition is checked to be independent of the representative chosen.",
+        "formula": "M[R/y] := \\underline{M}[\\underline{R}/y]"
+      },
+      {
+        "heading": "A Substitution Made Possible",
+        "text": "Substituting y for x in λx.x is undefined for terms, but on classes one may switch to the representative λz.z, after which the substitution passes through the abstraction and leaves λz.z.",
+        "formula": "(\\lambda x.\\, x)[y/x] = \\lambda z.\\, z"
+      },
+      {
+        "heading": "Lambda-Terms and Their Classes",
+        "text": "The classes are called Λ-terms, or simply terms from now on. Ordinary λ-terms cannot be discarded yet: every function on Λ-terms is first defined on λ-terms and then projected onto the classes.",
+        "formula": "\\Lambda\\text{-term}"
+      }
+    ]
+  }
+}

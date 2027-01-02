@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfiguration: NextConfig = {
   output: "export",
   trailingSlash: true,
+  // Thousands of formula-heavy pages: on a busy machine one page can pass the 60-second default without being stuck.
+  staticPageGenerationTimeout: 300,
   images: {
     unoptimized: true,
   },

@@ -1,0 +1,1646 @@
+{
+  "sectionId": "lam-syn-sub",
+  "slug": "substitusi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Titipan yang Tidak Boleh Tersesat",
+  "originalTitle": "Substitution",
+  "texPath": "content/lambda-calculus/syntax/substitution.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/substitution.tex",
+  "concepts": [
+    {
+      "id": "sub-env",
+      "kind": "Pengingat",
+      "label": "Variabel Bebas sebagai Rujukan ke Luar",
+      "formula": "\\mathrm{FV}(\\lambda x.\\, fx) = \\{f\\}",
+      "summary": "Dari topik variabel bebas: himpunan $\\mathrm{FV}(M)$ berisi variabel yang muncul bebas di $M$, yaitu yang tidak berada dalam cakupan $\\lambda$ bernama sama. Naskah memandang variabel bebas sebagai rujukan ke lingkungan. Di $\\lambda x.\\, fx$, variabel $x$ terikat oleh $\\lambda x$, sedangkan $f$ bebas: nilainya bergantung pada apa arti $f$ di luar term.",
+      "connectionNote": "Di Balai Sampul, token kayu yang tergeletak terbuka di lembar surat cetakan menunggu diisi dari luar. Token di dalam amplop yang segelnya sewarna sudah punya tuan: amplop itu sendiri."
+    },
+    {
+      "id": "sub-idea",
+      "kind": "Gagasan",
+      "label": "Mengisi Variabel Bebas dengan Term",
+      "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x",
+      "summary": "Karena variabel bebas merujuk ke luar, masuk akal menaruh nilai tertentu di tempatnya. Contoh naskah: $f$ di $\\lambda x.\\, fx$ diganti fungsi identitas $\\lambda y.\\, y$, hasilnya $\\lambda x.\\, (\\lambda y.\\, y)x$. Proses mengganti variabel bebas dengan term lambda disebut substitusi.",
+      "connectionNote": "Si Blanko mencabut token oker dari lembar Cak Mahfud dan menyelipkan salinan amplop bersegel soga di tempatnya. Token nila di sebelahnya tidak disentuh."
+    },
+    {
+      "id": "sub-notation",
+      "kind": "Notasi",
+      "label": "Cara Membaca $M[N/x]$",
+      "formula": "M[N/x]",
+      "summary": "$M[N/x]$ dibaca \"$M$ dengan $N$ menggantikan $x$\". Urutannya perlu diingat: yang baru ($N$) ditulis di atas garis miring, yang diganti ($x$) di bawahnya. Tanda kurung siku ditulis di belakang term yang diisi.",
+      "connectionNote": "Pesanan Cak Mahfud selalu ditulis dengan urutan yang sama: lembar mana yang diisi, lalu dengan apa, lalu token warna apa yang dicabut."
+    },
+    {
+      "id": "sub-def",
+      "kind": "Definisi",
+      "label": "Substitusi, Didefinisikan Secara Induktif",
+      "formula": "\\begin{aligned} x[N/x] &= N \\\\ y[N/x] &= y \\quad (x \\neq y) \\\\ (PQ)[N/x] &= (P[N/x])(Q[N/x]) \\\\ (\\lambda y.\\, P)[N/x] &= \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N)) \\end{aligned}",
+      "summary": "Substitusi $N$ untuk $x$ di $M$ didefinisikan mengikuti cara $M$ dibentuk. Variabel $x$ sendiri menjadi $N$. Variabel lain tetap. Aplikasi diisi di kedua bagiannya. Abstraksi $\\lambda y.\\, P$ diisi di badannya, asalkan $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$. Bila syarat itu gagal, substitusinya tak terdefinisi.",
+      "connectionNote": "Empat aturan itu dipahat Kakek Widuri di papan kayu di atas meja sortir, dan Si Blanko membacanya setiap pagi sebelum bekerja."
+    },
+    {
+      "id": "sub-rule-var",
+      "kind": "Aturan",
+      "label": "Aturan Variabel",
+      "formula": "x[N/x] = N, \\qquad y[N/x] = y \\;\\; (x \\neq y)",
+      "summary": "Dua aturan pertama menangani term yang hanya berupa satu variabel. Bila variabel itu tepat $x$, hasilnya $N$. Bila variabel itu lain, misalnya $y$ dengan $x \\neq y$, tidak ada yang berubah.",
+      "connectionNote": "Token nila dicabut dan diganti lembar pengisi. Token soga, oker, atau krem dibiarkan di tempatnya."
+    },
+    {
+      "id": "sub-rule-app",
+      "kind": "Aturan",
+      "label": "Aturan Aplikasi",
+      "formula": "(PQ)[N/x] = (P[N/x])(Q[N/x])",
+      "summary": "Untuk aplikasi $PQ$, substitusi dikerjakan di $P$ dan di $Q$ secara terpisah, lalu hasilnya dirangkai lagi dalam urutan yang sama. Hasilnya terdefinisi hanya bila kedua substitusi bagian terdefinisi.",
+      "connectionNote": "Dua lembar yang dijepit penjepit kuningan dilepas sebentar, masing-masing diisi, lalu dijepit lagi, yang kiri tetap di kiri."
+    },
+    {
+      "id": "sub-rule-abs",
+      "kind": "Aturan",
+      "label": "Aturan Abstraksi dan Dua Syaratnya",
+      "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad \\text{bila } x \\neq y \\text{ dan } y \\notin \\mathrm{FV}(N)",
+      "summary": "Substitusi masuk ke badan abstraksi $\\lambda y.\\, P$ hanya bila dua syarat terpenuhi: variabel yang diganti bukan variabel yang diikat ($x \\neq y$), dan variabel yang diikat tidak muncul bebas di term pengisi ($y \\notin \\mathrm{FV}(N)$). Bila salah satu gagal, naskah menyatakan hasilnya tak terdefinisi.",
+      "connectionNote": "Sebelum membuka amplop, Si Blanko memeriksa dua hal: apakah segelnya sewarna dengan token yang dicabut, dan apakah lembar pengisi memuat token terbuka yang sewarna dengan segel."
+    },
+    {
+      "id": "sub-partial",
+      "kind": "Makna",
+      "label": "Substitusi Bisa Tak Terdefinisi",
+      "formula": "(\\lambda x.\\, x)[y/x] \\;\\; \\text{tak terdefinisi}",
+      "summary": "Menurut definisi naskah, substitusi adalah operasi parsial: untuk sebagian pasangan $M$, $N$, $x$ hasilnya tidak ada. Ketiadaan itu merambat: bila substitusi di salah satu bagian tak terdefinisi, substitusi pada keseluruhan term juga tak terdefinisi. Karena itu teorema-teorema di bagian ini selalu memuat syarat \"bila terdefinisi\".",
+      "connectionNote": "Bila Si Blanko membunyikan loncengnya di tengah pekerjaan, seluruh surat dikembalikan utuh. Tidak ada surat yang setengah diisi."
+    },
+    {
+      "id": "sub-bound-guard",
+      "kind": "Syarat",
+      "label": "Jangan Mengganti Kemunculan Terikat",
+      "formula": "(\\lambda x.\\, x)[y/x] \\neq \\lambda x.\\, y",
+      "summary": "Syarat $x \\neq y$ ada karena kita tidak ingin mengganti kemunculan terikat dari $x$. Naskah memberi contoh $(\\lambda x.\\, x)[y/x]$: hasilnya tidak boleh $\\lambda x.\\, y$. Naskah menambahkan bahwa yang seharusnya adalah $\\lambda x.\\, x$ saja. Definisinya sendiri memilih jalan yang lebih ketat: untuk abstraksi yang mengikat $x$, substitusinya tak terdefinisi.",
+      "connectionNote": "Token nila di dalam amplop bersegel nila milik amplop itu. Siapa pun yang nanti menerima amplop itulah yang mengisinya, bukan Si Blanko."
+    },
+    {
+      "id": "sub-capture",
+      "kind": "Syarat",
+      "label": "Variabel yang Tertangkap",
+      "formula": "(\\lambda y.\\, x)[y/x] \\;\\; \\text{tak terdefinisi, bukan } \\lambda y.\\, y",
+      "summary": "Syarat $y \\notin \\mathrm{FV}(N)$ mencegah variabel bebas di $N$ tertangkap oleh $\\lambda y$. Contoh naskah: menaruh $y$ untuk $x$ di $\\lambda y.\\, x$ akan menghasilkan $\\lambda y.\\, y$, fungsi yang menerima argumen lalu mengembalikannya. Padahal $\\lambda y.\\, x$ adalah fungsi yang membuang argumennya dan selalu mengembalikan $x$. Yang kita inginkan adalah fungsi yang membuang argumennya dan mengembalikan variabel lingkungan $y$.",
+      "connectionNote": "Titipan untuk Pak Sholeh di Gang Lima hampir berubah menjadi titipan untuk siapa pun yang membuka amplop. Lonceng Si Blanko berbunyi."
+    },
+    {
+      "id": "sub-rename",
+      "kind": "Jalan Keluar",
+      "label": "Ganti Nama Dulu",
+      "formula": "\\lambda y.\\, x \\;\\leadsto\\; \\lambda z.\\, x, \\qquad (\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+      "summary": "Naskah menyebut bahwa untuk melakukan substitusi dengan benar, kita lebih dulu harus mengganti nama variabel terikat $y$. Ganti nama itu dibahas di topik konversi-$\\alpha$. Sebagai pengayaan: bila $\\lambda y.\\, x$ ditulis ulang sebagai $\\lambda z.\\, x$, substitusinya terdefinisi dan hasilnya $\\lambda z.\\, y$, fungsi yang membuang argumennya dan mengembalikan $y$.",
+      "connectionNote": "Widuri melelehkan segel soga dan menutup amplop itu lagi dengan segel krem. Isinya tidak berubah, hanya tuannya yang berganti nama."
+    },
+    {
+      "id": "sub-example",
+      "kind": "Contoh",
+      "label": "Fungsi Identitas Mengisi $f$",
+      "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x",
+      "summary": "Rinciannya: $x \\neq f$ dan $x \\notin \\mathrm{FV}(\\lambda y.\\, y) = \\varnothing$, jadi aturan abstraksi berlaku dan kita masuk ke badan $fx$. Aturan aplikasi memecahnya menjadi $f[\\lambda y.\\, y/f] = \\lambda y.\\, y$ dan $x[\\lambda y.\\, y/f] = x$. Dirangkai lagi: $\\lambda x.\\, (\\lambda y.\\, y)x$.",
+      "connectionNote": "Pesanan pertama hari itu: amplop bersegel nila berisi token oker dan token nila, dengan token oker diganti amplop kecil bersegel soga."
+    },
+    {
+      "id": "sub-exercises",
+      "kind": "Latihan",
+      "label": "Tiga Substitusi dari Naskah",
+      "formula": "(\\lambda y.\\, x(\\lambda w.\\, vwx))[(uv)/x] = \\lambda y.\\, uv(\\lambda w.\\, vw(uv))",
+      "summary": "Naskah meminta hasil tiga substitusi. Yang pertama terdefinisi dan hasilnya tertulis di atas. Yang kedua, $(\\lambda y.\\, x(\\lambda x.\\, x))[(\\lambda y.\\, xy)/x]$, tak terdefinisi karena di dalamnya ada $\\lambda x$. Yang ketiga, $(y(\\lambda v.\\, xv))[(\\lambda y.\\, vy)/x]$, tak terdefinisi karena $v$ bebas di term pengisi dan akan tertangkap oleh $\\lambda v$. Penyelesaian ini adalah pengayaan kami; naskah tidak memberikannya.",
+      "connectionNote": "Tiga surat latihan yang disiapkan Widuri untuk Salsa: satu lolos, dua membuat lonceng berbunyi karena alasan yang berbeda."
+    },
+    {
+      "id": "sub-induction",
+      "kind": "Metode",
+      "label": "Induksi pada Pembentukan Term",
+      "formula": "x \\qquad (PQ) \\qquad (\\lambda y.\\, P)",
+      "summary": "Keempat teorema di bagian ini dibuktikan dengan induksi pada pembentukan $M$: kita periksa kasus variabel, kasus aplikasi $PQ$, dan kasus abstraksi $\\lambda y.\\, P$, dengan hipotesis induksi berlaku untuk bagian-bagian yang lebih kecil. Ini induksi yang sama dengan yang dipakai untuk formula di logika proposisional.",
+      "connectionNote": "Salsa memeriksa surat dari lembar paling kecil dulu: token tunggal, lalu dua lembar yang dijepit, lalu amplop, selalu dari dalam ke luar."
+    },
+    {
+      "id": "sub-thm-notin",
+      "kind": "Teorema",
+      "label": "Bila $x$ Tidak Bebas, Variabel Bebasnya Tetap",
+      "formula": "x \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; \\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)",
+      "summary": "Bila $x$ tidak muncul bebas di $M$, substitusi $N$ untuk $x$ tidak mengubah himpunan variabel bebas, asalkan substitusinya terdefinisi. Naskah membuktikan kasus abstraksi dan meninggalkan kasus variabel dan aplikasi sebagai latihan.",
+      "connectionNote": "Surat yang tidak punya satu pun token nila terbuka keluar dari tangan Si Blanko dengan token terbuka yang sama persis seperti sebelumnya."
+    },
+    {
+      "id": "sub-thm-in",
+      "kind": "Teorema",
+      "label": "Bila $x$ Bebas, $x$ Pergi dan $\\mathrm{FV}(N)$ Datang",
+      "formula": "x \\in \\mathrm{FV}(M) \\;\\Rightarrow\\; \\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)",
+      "summary": "Bila $x$ muncul bebas di $M$, variabel bebas hasil substitusi adalah variabel bebas $M$ tanpa $x$, ditambah semua variabel bebas $N$, asalkan substitusinya terdefinisi. Bukti naskah untuk kasus abstraksi memuat beberapa salah ketik; versi yang diperbaiki ada di topik ini.",
+      "connectionNote": "Salsa menghitung: warna token terbuka di surat jadi sama dengan warna lama tanpa nila, ditambah warna token terbuka yang dibawa lembar pengisi."
+    },
+    {
+      "id": "sub-thm-clear",
+      "kind": "Teorema",
+      "label": "Sesudah Diganti, $x$ Tidak Bebas Lagi",
+      "formula": "x \\notin \\mathrm{FV}(N) \\;\\Rightarrow\\; x \\notin \\mathrm{FV}(M[N/x])",
+      "summary": "Bila substitusinya terdefinisi dan $x$ tidak bebas di $N$, maka $x$ tidak bebas di $M[N/x]$. Naskah menjadikannya latihan; buktinya langsung dari dua teorema sebelumnya.",
+      "connectionNote": "Sesudah Si Blanko selesai, tidak ada satu token nila pun yang masih terbuka, kecuali bila lembar pengisi sendiri membawa token nila."
+    },
+    {
+      "id": "sub-thm-inv",
+      "kind": "Teorema",
+      "label": "Mengganti lalu Mengembalikan",
+      "formula": "y \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; M[y/x][x/y] = M",
+      "summary": "Bila $M[y/x]$ terdefinisi dan $y$ tidak bebas di $M$, mengganti $x$ dengan $y$ lalu $y$ dengan $x$ mengembalikan $M$ persis. Teorema ini dipakai di topik konversi-$\\alpha$ untuk menunjukkan bahwa ganti nama variabel terikat bisa dibalik.",
+      "connectionNote": "Salsa menukar semua token nila terbuka dengan token soga, lalu menukarnya kembali, dan suratnya pulih seperti semula, asalkan sejak awal tidak ada token soga terbuka di surat itu."
+    },
+    {
+      "id": "sub-inv-why",
+      "kind": "Jebakan",
+      "label": "Mengapa $y \\notin \\mathrm{FV}(M)$ Diperlukan",
+      "formula": "(xy)[y/x][x/y] = (yy)[x/y] = xx \\neq xy",
+      "summary": "Tanpa syarat $y \\notin \\mathrm{FV}(M)$, teorema itu gagal. Ambil $M = xy$. Maka $M[y/x] = yy$, dan $yy[x/y] = xx$, yang bukan $M$. Kemunculan $y$ yang asli ikut berubah menjadi $x$ karena sesudah langkah pertama ia tidak bisa dibedakan lagi dari $y$ yang baru. Contoh ini pengayaan kami.",
+      "connectionNote": "Surat yang sejak awal punya token soga terbuka tidak bisa dipulihkan: sesudah token nila diganti soga, Salsa tidak tahu lagi soga mana yang asli."
+    },
+    {
+      "id": "sub-lemma-fv",
+      "kind": "Pengingat",
+      "label": "Lema Variabel Bebas yang Dipakai",
+      "formula": "y \\neq x \\Rightarrow (y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N))",
+      "summary": "Dari topik variabel bebas: bila $y \\neq x$, maka $y$ bebas di $\\lambda x.\\, N$ tepat bila $y$ bebas di $N$; dan $y$ bebas di $PQ$ tepat bila $y$ bebas di $P$ atau di $Q$. Dua fakta ini dipakai berkali-kali di dalam bukti.",
+      "connectionNote": "Membuka amplop bersegel soga tidak membuat token nila di dalamnya berubah status: token nila tetap terbuka bagi dunia luar."
+    },
+    {
+      "id": "sub-overview",
+      "kind": "Pengayaan",
+      "label": "Lebih Ketat daripada Topik Sekilas",
+      "formula": "(\\lambda y.\\, x)[y/x] \\;\\; \\text{tak terdefinisi di sini}",
+      "summary": "Di topik sekilas tentang reduksi, substitusi dibiarkan mengganti nama variabel terikat secara diam-diam bila perlu, sehingga selalu punya hasil. Bab ini memisahkan dua pekerjaan itu: substitusi hanya mengisi, dan bila pengisian akan menangkap variabel, hasilnya tak terdefinisi. Ganti nama dikerjakan tersendiri oleh konversi-$\\alpha$. Keduanya tidak bertentangan; bab ini hanya lebih rinci.",
+      "connectionNote": "Si Blanko tidak pernah mengganti segel sendiri. Itu pekerjaan Widuri, di meja yang lain, dengan lilin yang lain."
+    },
+    {
+      "id": "sub-beta",
+      "kind": "Jembatan",
+      "label": "Untuk Apa Substitusi",
+      "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]",
+      "summary": "Substitusi adalah bahan utama reduksi-$\\beta$: menerapkan $\\lambda x.\\, M$ pada $N$ berarti mengisi $x$ di $M$ dengan $N$. Karena itu syarat-syarat di bagian ini menentukan kapan sebuah langkah reduksi benar. Topik reduksi-$\\beta$ di bab ini akan memakainya.",
+      "connectionNote": "Setiap amplop yang sampai ke tangan penerimanya, lalu dibuka dan diisi, adalah satu langkah di Sungai Reduksi Beta yang dilihat Salsa dari tepi Kalimas."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 05",
+    "headline": "Mengisi yang Bebas, Menolak yang Tertangkap",
+    "subheadline": "Substitusi M[N/x] menaruh term N di setiap tempat x muncul bebas di M. Empat aturannya mengikuti cara term dibentuk, dan aturan keempat punya dua syarat: jangan menyentuh x yang terikat, dan jangan biarkan variabel bebas di N tertangkap oleh λ. Di akhir topik ini kamu bisa menghitung substitusi langkah demi langkah, mengenali kapan hasilnya tak terdefinisi, dan menentukan variabel bebas hasilnya tanpa menghitung ulang.",
+    "heroImage": "/images/substitusi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Substitusi mengisi variabel bebas",
+        "detail": "$M[N/x]$ adalah hasil menaruh $N$ di setiap kemunculan bebas $x$ di $M$. Contoh naskah: $(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x$."
+      },
+      {
+        "title": "Empat aturan, mengikuti pembentukan term",
+        "detail": "$x[N/x] = N$; $y[N/x] = y$ bila $x \\neq y$; $(PQ)[N/x] = (P[N/x])(Q[N/x])$; $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ dengan syarat."
+      },
+      {
+        "title": "Kemunculan terikat tidak disentuh",
+        "detail": "Syarat $x \\neq y$ mencegah $(\\lambda x.\\, x)[y/x]$ menjadi $\\lambda x.\\, y$. Di definisi naskah, substitusi ke dalam $\\lambda x$ tak terdefinisi."
+      },
+      {
+        "title": "Tidak boleh ada yang tertangkap",
+        "detail": "Syarat $y \\notin \\mathrm{FV}(N)$ mencegah $(\\lambda y.\\, x)[y/x]$ menjadi $\\lambda y.\\, y$, yang maknanya lain sama sekali. Jalan keluarnya: ganti dulu nama variabel terikat."
+      },
+      {
+        "title": "Variabel bebas hasilnya bisa diramal",
+        "detail": "Bila $x \\notin \\mathrm{FV}(M)$, $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$. Bila $x \\in \\mathrm{FV}(M)$, $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$."
+      },
+      {
+        "title": "Mengganti nama bisa dibalik",
+        "detail": "Bila $M[y/x]$ terdefinisi dan $y \\notin \\mathrm{FV}(M)$, maka $M[y/x][x/y] = M$. Fakta ini menjadi fondasi konversi-$\\alpha$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Surat Undangan yang Salah Alamat",
+      "body": "Bayangkan kamu menulis pesan untuk adikmu: \"Tolong berikan kue ini kepada Rina.\" Rina yang kamu maksud adalah tetangga sebelah. Adikmu lalu menyalin pesan itu ke dalam sebuah kartu ucapan yang dikirim ke teman sekelasnya, yang kebetulan juga bernama Rina. Di dalam kartu itu, kata \"Rina\" kini dibaca sebagai si penerima kartu.\nKalimatnya tidak berubah satu huruf pun. Tetapi artinya berubah: kue yang seharusnya untuk tetangga kini seolah-olah untuk teman sekelas. Nama yang tadinya menunjuk ke luar tertangkap oleh kartu yang punya Rina-nya sendiri.\nKalkulus lambda menghadapi masalah yang sama persis setiap kali kita mengisi sebuah variabel dengan term lain. Aturan yang menjaga agar tidak ada nama yang tertangkap itulah isi topik ini: substitusi."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Peneleh",
+        "title": "Pagi di Balai Sampul",
+        "analogy": "Di Kampung Peneleh, Kecamatan Genteng, Surabaya, gang-gangnya sempit dan bernomor, dan ujung-ujungnya membuka ke tepi Kalimas. Di salah satu gang berdiri rumah tua bergaya Indis berdinding kapur putih dengan daun jendela krepyak hijau pudar. Warga menyebutnya Balai Sampul: pos titipan kampung tempat orang menitipkan surat dan bingkisan untuk diantar. Ning Widuri mengelolanya. Kakeknya dulu punya percetakan kartu undangan di rumah ini, dan dari mesin cetak tangan peninggalannya Widuri merakit Si Blanko, robot bertubuh besi cor berlapis cat nila yang tugasnya satu: mengisi kolom kosong di surat cetakan. Pagi ini Salsa, keponakan Widuri, datang membawa dua bungkus nasi, dan Cak Mahfud, kurir bersepeda ontel, menyandarkan sepedanya di depan pintu.",
+        "explanation": "Topik ini mengikuti bagian Substitution dari bab Sintaks kalkulus lambda di naskah Open Logic. Di topik sebelumnya kamu belajar memilah variabel bebas dan terikat dan menghitung $\\mathrm{FV}(M)$. Sekarang kita memakai pengetahuan itu untuk sebuah operasi: mengganti variabel bebas dengan term lain.\nOperasi ini terdengar remeh, seperti \"cari dan ganti\" di pengolah kata. Ternyata tidak. Ada kemunculan yang tidak boleh diganti, dan ada penggantian yang diam-diam mengubah makna. Naskah menuliskan aturan yang menjaga keduanya, lalu membuktikan empat sifat tentang variabel bebas hasil substitusi.\nDi akhir topik ini kamu bisa menghitung substitusi dengan empat aturannya, menunjuk tepat di mana sebuah substitusi gagal, dan meramal variabel bebas hasilnya tanpa menghitung ulang.",
+        "formula": "M[N/x]",
+        "formulaCaption": "Bintang topik ini: M dengan N menggantikan x.",
+        "image": "/images/substitusi-lambda/hero.webp",
+        "imageCaption": "Pagi di Balai Sampul, Peneleh: seorang perempuan muda berkemeja nila menata amplop di meja jati panjang, seorang gadis kecil berkepang dua berjinjit di samping robot besi cor bercat nila yang membawa baki token kayu berwarna, dan seorang kurir berpeci menyandarkan sepeda ontelnya di ambang pintu."
+      },
+      {
+        "id": "sec-recall-terms",
+        "badge": "Pengingat · Term Lambda",
+        "title": "Tiga Cara Membuat Surat",
+        "analogy": "Surat cetakan di Balai Sampul hanya dibuat dengan tiga cara. Sebuah token kayu berwarna saja sudah surat. Dua surat yang dijepit dengan penjepit kuningan, yang kiri dan yang kanan, juga surat. Dan sebuah surat yang dimasukkan ke amplop lalu ditutup segel lilin berwarna juga surat. Tidak ada cara keempat. \"Setiap surat di sini bisa dibongkar lagi sampai tinggal token-token,\" kata Widuri kepada Salsa.",
+        "explanation": "Dari topik term lambda: himpunan term didefinisikan secara induktif. Setiap variabel adalah term. Bila $x$ variabel dan $M$ term, maka $(\\lambda x.\\, M)$ term, hasil sebuah abstraksi. Bila $M$ dan $N$ term, maka $(MN)$ term, hasil sebuah aplikasi.\nKarena definisinya induktif, setiap term bisa dibongkar menurut cara terakhir ia dibentuk, dan topik keterbacaan tunggal menjamin pembongkaran itu hanya punya satu jalan. Inilah yang memungkinkan kita mendefinisikan operasi pada term dengan menyebut apa yang terjadi di setiap cara pembentukan. Substitusi adalah salah satu operasi semacam itu.\nDi topik ini kita juga memakai konvensi penulisan ringkas: aplikasi mengelompok ke kiri, dan $\\lambda$ menjangkau sejauh mungkin ke kanan.",
+        "formula": "x \\qquad (\\lambda x.\\, M) \\qquad (MN)",
+        "formulaCaption": "Tiga cara pembentukan term: variabel, abstraksi, aplikasi."
+      },
+      {
+        "id": "sec-recall-fv",
+        "badge": "Pengingat · Variabel Bebas",
+        "title": "Token Terbuka dan Token Bertuan",
+        "analogy": "Di dalam amplop bersegel nila, token-token nila adalah milik amplop itu: nanti, siapa pun yang menerima amplop itulah yang menentukan isinya. Token berwarna lain di dalam amplop yang sama tetap terbuka, menunggu diisi dari luar. Salsa menghafalnya dengan kalimat pendek: \"Segel hanya memiliki warnanya sendiri.\"",
+        "explanation": "Himpunan variabel bebas sebuah term didefinisikan secara induktif: $\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.\nTopik variabel bebas juga memberi lema yang akan sering kita pakai: bila $y \\neq x$, maka $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$; dan $y \\in \\mathrm{FV}(PQ)$ tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$.\nTerm tanpa variabel bebas disebut term tertutup atau kombinator. Misalnya $\\lambda y.\\, y$ tertutup, sedangkan $\\lambda x.\\, fx$ punya satu variabel bebas, yaitu $f$.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}",
+        "formulaCaption": "Sebuah λx membuang x dari daftar variabel bebas badannya, dan tidak membuang yang lain."
+      },
+      {
+        "id": "sec-env",
+        "badge": "Gagasan · Rujukan ke Lingkungan",
+        "title": "Kolom yang Menunggu Diisi",
+        "analogy": "Token oker di lembar surat Cak Mahfud tidak berarti apa-apa sendirian. Ia berarti \"orang yang nanti Cak sebutkan\". Selama Cak Mahfud belum menyebut siapa, surat itu baru setengah jadi. Begitu Cak Mahfud berkata \"token oker ini maksudnya surat pengantar dari Bu RT\", surat itu bisa diselesaikan: token oker dicabut, dan surat pengantar diselipkan di tempatnya.",
+        "explanation": "Naskah membuka bagian ini dengan gagasan dari topik sebelumnya: variabel bebas adalah rujukan ke variabel lingkungan. Sebuah term yang punya variabel bebas bisa dipandang sebagai term yang baru sebagian ditentukan, karena perilakunya bergantung pada lingkungan.\nMaka masuk akal untuk benar-benar memakai nilai tertentu di tempat variabel bebas itu. Misalnya kita ingin mengganti $f$ di $\\lambda x.\\, fx$ dengan sebuah term tertentu, katakanlah fungsi identitas $\\lambda y.\\, y$. Proses mengganti variabel bebas dengan term lambda inilah yang disebut substitusi.\nPerhatikan kata kuncinya: variabel bebas. Variabel terikat tidak merujuk ke lingkungan, jadi tidak ada yang perlu diganti di sana.",
+        "formula": "\\lambda x.\\, fx \\qquad f \\in \\mathrm{FV}(\\lambda x.\\, fx), \\quad x \\notin \\mathrm{FV}(\\lambda x.\\, fx)",
+        "formulaCaption": "Hanya f yang merujuk ke luar; x adalah milik λx."
+      },
+      {
+        "id": "sec-first-example",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Amplop Kecil di Tempat Token Oker",
+        "analogy": "Pesanan pertama hari itu datang dari Cak Mahfud. Lembarnya sebuah amplop bersegel nila; di dalamnya dua token dijepit jadi satu, oker di kiri dan nila di kanan. \"Token oker diganti ini,\" katanya sambil menyerahkan amplop kecil bersegel soga yang isinya hanya satu token soga. Si Blanko membuka amplop besar, mencabut token oker dengan pinset kuningannya, dan menyelipkan salinan amplop kecil di tempat itu. Token nila tidak disentuh. Amplop besar ditutup lagi dengan segel nila yang sama.",
+        "explanation": "Hasil contoh naskah: mengganti $f$ di $\\lambda x.\\, fx$ dengan $\\lambda y.\\, y$ menghasilkan $\\lambda x.\\, (\\lambda y.\\, y)x$.\nPerhatikan tiga hal. Pertama, $f$ digantikan oleh seluruh term $\\lambda y.\\, y$, bukan oleh sebagian. Kedua, $x$ tetap $x$, karena yang diganti hanya $f$. Ketiga, kurung di sekitar $\\lambda y.\\, y$ diperlukan: tanpa kurung, $\\lambda x.\\, \\lambda y.\\, yx$ akan dibaca sebagai $\\lambda x.\\, \\lambda y.\\, (yx)$, term yang lain sama sekali.\nSecara bermakna, $\\lambda x.\\, fx$ menerima argumen dan mengembalikan $f$ dari argumen itu. Hasil substitusinya menerima argumen dan mengembalikan identitas dari argumen itu. Lingkungan sudah tidak diperlukan lagi: hasilnya term tertutup.",
+        "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x",
+        "formulaCaption": "Contoh pembuka naskah: fungsi identitas mengisi tempat f.",
+        "image": "/images/substitusi-lambda/section-blanko.webp",
+        "imageCaption": "Menjelang siang di meja sortir: pinset kuningan robot mencabut token kayu berpuncak oker dari dalam amplop krem bersegel lilin nila dan menggantinya dengan amplop kecil bersegel soga, sementara gadis kecil berkepang menahan napas dan perempuan berkemeja nila memegangi amplop besar agar tidak bergeser."
+      },
+      {
+        "id": "sec-def",
+        "badge": "Definisi · Substitusi",
+        "title": "Empat Aturan di Papan Kayu",
+        "analogy": "Di atas meja sortir tergantung papan jati berukir empat aturan, peninggalan kakek Widuri. Token yang dicari diganti lembar pengisi. Token lain dibiarkan. Dua lembar yang dijepit diisi satu per satu. Amplop dibuka dan diisi hanya bila dua syarat terpenuhi; bila tidak, pekerjaan dihentikan. Si Blanko membaca papan itu setiap pagi, meskipun ia sudah hafal.",
+        "explanation": "Substitusi term $N$ untuk variabel $x$ di term $M$, ditulis $M[N/x]$, didefinisikan secara induktif:\n1. $x[N/x] = N$.\n2. $y[N/x] = y$ bila $x \\neq y$.\n3. $(PQ)[N/x] = (P[N/x])(Q[N/x])$.\n4. $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$; selain itu tak terdefinisi.\nDefinisinya induktif karena mengikuti definisi term: dua aturan pertama untuk term yang berupa variabel, aturan ketiga untuk aplikasi, aturan keempat untuk abstraksi. Di aturan 3 dan 4, ruas kanan memakai substitusi pada term yang lebih kecil, jadi perhitungannya selalu berhenti.",
+        "formula": "\\begin{aligned} x[N/x] &= N \\\\ y[N/x] &= y \\quad (x \\neq y) \\\\ (PQ)[N/x] &= (P[N/x])(Q[N/x]) \\\\ (\\lambda y.\\, P)[N/x] &= \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N)) \\end{aligned}",
+        "formulaCaption": "Definisi substitusi dari naskah. Di luar syarat aturan keempat, hasilnya tak terdefinisi."
+      },
+      {
+        "id": "sec-rule-var",
+        "badge": "Aturan 1 dan 2 · Variabel",
+        "title": "Satu Token Saja",
+        "analogy": "Bila surat yang diberikan hanya satu token, pekerjaan Si Blanko paling mudah. Token nila dan yang dicari token nila: token itu dicabut, lembar pengisi yang diletakkan. Token soga dan yang dicari token nila: token soga dikembalikan apa adanya. Tidak perlu membuka amplop, tidak perlu memeriksa apa pun.",
+        "explanation": "Aturan 1 dan 2 adalah dasar induksinya. Untuk term yang hanya berupa satu variabel, hanya ada dua kemungkinan: variabel itu tepat $x$, atau variabel lain.\nBila tepat $x$, hasilnya $N$, apa pun $N$ itu, sepanjang atau serumit apa pun. Contoh: $x[\\lambda z.\\, zz/x] = \\lambda z.\\, zz$.\nBila variabel lain, misalnya $y$ dengan $x \\neq y$, hasilnya $y$. Contoh: $y[\\lambda z.\\, zz/x] = y$. Substitusi untuk $x$ tidak punya urusan dengan $y$.\nDua aturan ini selalu terdefinisi. Satu-satunya aturan yang bisa gagal adalah aturan keempat.",
+        "formula": "x[\\lambda z.\\, zz/x] = \\lambda z.\\, zz, \\qquad y[\\lambda z.\\, zz/x] = y",
+        "formulaCaption": "Aturan 1 dan aturan 2 dalam contoh."
+      },
+      {
+        "id": "sec-rule-app",
+        "badge": "Aturan 3 · Aplikasi",
+        "title": "Lepas Jepitan, Isi, Jepit Lagi",
+        "analogy": "Bila surat berupa dua lembar yang dijepit penjepit kuningan, Si Blanko melepas jepitannya, mengerjakan lembar kiri, lalu lembar kanan, lalu menjepit keduanya kembali. Yang kiri tetap di kiri. Bila salah satu lembar membuat loncengnya berbunyi, kedua lembar dikembalikan utuh dan jepitan tidak dipasang lagi.",
+        "explanation": "Aturan 3 menyebarkan substitusi ke kedua bagian aplikasi: $(PQ)[N/x] = (P[N/x])(Q[N/x])$.\nContoh: $(xy)[z/x] = (x[z/x])(y[z/x]) = zy$. Contoh yang lebih panjang: $(xyx)[uu/x]$. Karena $xyx$ singkatan dari $(xy)x$, kita dapat $((xy)[uu/x])(x[uu/x]) = (uu)y(uu)$. Kurung di sekitar $uu$ yang pertama boleh dibuang karena aplikasi mengelompok ke kiri: $(uu)y(uu) = uuy(uu)$. Kurung yang kedua wajib dipertahankan.\nBila $P[N/x]$ atau $Q[N/x]$ tak terdefinisi, $(PQ)[N/x]$ juga tak terdefinisi. Naskah menyatakannya di dalam bukti: karena $(PQ)[N/x]$ terdefinisi, ia haruslah $(P[N/x])(Q[N/x])$ dengan kedua substitusi terdefinisi.",
+        "formula": "(xyx)[uu/x] = uuy(uu)",
+        "formulaCaption": "Setiap kemunculan bebas x diganti; kurung menjaga agar uu tetap satu kesatuan."
+      },
+      {
+        "id": "sec-rule-abs",
+        "badge": "Aturan 4 · Abstraksi",
+        "title": "Sebelum Membuka Amplop",
+        "analogy": "Di depan setiap amplop, Si Blanko berhenti sejenak dan memeriksa dua hal. Pertama, apakah warna segel sama dengan warna token yang sedang dicabut? Kedua, apakah lembar pengisi membawa token terbuka yang sewarna dengan segel? Bila jawaban keduanya \"tidak\", ia membuka amplop, mengerjakan isinya, dan menutupnya lagi dengan segel yang sama. Bila salah satu jawabannya \"ya\", loncengnya berbunyi.",
+        "explanation": "Aturan 4 berbunyi: $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$, asalkan $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$. Bila salah satu syarat gagal, naskah menyatakan hasilnya tak terdefinisi.\nBila kedua syarat terpenuhi, substitusi menembus $\\lambda y$ dan bekerja di badan $P$. Abstraksinya tetap mengikat $y$ yang sama. Contoh: $(\\lambda z.\\, xz)[y/x]$. Di sini $x \\neq z$ dan $z \\notin \\mathrm{FV}(y) = \\{y\\}$, jadi hasilnya $\\lambda z.\\, (xz)[y/x] = \\lambda z.\\, yz$.\nDua syarat itu punya alasan yang berbeda. Syarat pertama menjaga kemunculan terikat dari $x$. Syarat kedua menjaga variabel bebas di $N$ agar tidak tertangkap. Dua bagian berikut membahas masing-masing.",
+        "formula": "(\\lambda z.\\, xz)[y/x] = \\lambda z.\\, yz \\qquad (x \\neq z,\\ z \\notin \\mathrm{FV}(y))",
+        "formulaCaption": "Kedua syarat terpenuhi, jadi substitusi masuk ke badan abstraksi."
+      },
+      {
+        "id": "sec-walk",
+        "badge": "Hitungan · Langkah demi Langkah",
+        "title": "Menghitung Contoh Naskah dengan Empat Aturan",
+        "analogy": "Salsa meminta Si Blanko mengulang pesanan Cak Mahfud pelan-pelan, satu gerakan setiap kali. Robot itu menurut: berhenti di depan amplop nila, memeriksa dua syarat, membuka, melepas jepitan, mengganti token oker, membiarkan token nila, menjepit lagi, menutup segel. Salsa menuliskan setiap gerakan di buku tulisnya dengan nomor aturannya.",
+        "explanation": "Mari kita hitung $(\\lambda x.\\, fx)[\\lambda y.\\, y/f]$ dengan menyebut aturan yang dipakai di setiap langkah.\nLangkah 1, aturan 4: term-nya abstraksi $\\lambda x.\\, P$ dengan $P = fx$. Syaratnya: $f \\neq x$, benar; dan $x \\notin \\mathrm{FV}(\\lambda y.\\, y)$. Karena $\\mathrm{FV}(\\lambda y.\\, y) = \\varnothing$, syarat ini juga benar. Jadi hasilnya $\\lambda x.\\, (fx)[\\lambda y.\\, y/f]$.\nLangkah 2, aturan 3: $(fx)[\\lambda y.\\, y/f] = (f[\\lambda y.\\, y/f])(x[\\lambda y.\\, y/f])$.\nLangkah 3, aturan 1: $f[\\lambda y.\\, y/f] = \\lambda y.\\, y$.\nLangkah 4, aturan 2: $x[\\lambda y.\\, y/f] = x$, karena $f \\neq x$.\nDirangkai: $\\lambda x.\\, (\\lambda y.\\, y)x$. Setiap langkah terdefinisi, jadi substitusinya terdefinisi.",
+        "formula": "\\begin{aligned} (\\lambda x.\\, fx)[\\lambda y.\\, y/f] &= \\lambda x.\\, (fx)[\\lambda y.\\, y/f] \\\\ &= \\lambda x.\\, (f[\\lambda y.\\, y/f])(x[\\lambda y.\\, y/f]) \\\\ &= \\lambda x.\\, (\\lambda y.\\, y)x \\end{aligned}",
+        "formulaCaption": "Aturan 4, lalu aturan 3, lalu aturan 1 dan 2."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Makna · Operasi Parsial",
+        "title": "Lonceng yang Menghentikan Semuanya",
+        "analogy": "Loncengnya kecil, dari kuningan, terpasang di puncak kepala Si Blanko. Bila ia berbunyi, semua pekerjaan pada surat itu dibatalkan, juga bagian yang sudah selesai. Surat dikembalikan ke keranjang dalam keadaan semula. \"Lebih baik tidak ada surat daripada surat yang salah alamat,\" kata kakek Widuri dulu.",
+        "explanation": "Definisi naskah menjadikan substitusi sebuah operasi parsial: untuk sebagian masukan, hasilnya tidak ada. Satu-satunya sumber kegagalan adalah aturan 4, tetapi kegagalan itu merambat ke atas.\nMisalnya $(y(\\lambda y.\\, x))[y/x]$. Menurut aturan 3, kita perlu $y[y/x]$ dan $(\\lambda y.\\, x)[y/x]$. Yang pertama $y$. Yang kedua gagal di aturan 4 karena $y \\in \\mathrm{FV}(y)$. Maka seluruh substitusi tak terdefinisi, meskipun bagian kirinya baik-baik saja.\nInilah sebabnya setiap teorema di bagian ini memuat syarat \"bila terdefinisi\". Ketika menyatakan sesuatu tentang $M[N/x]$, kita hanya berbicara tentang kasus ketika $M[N/x]$ memang ada.",
+        "formula": "(y(\\lambda y.\\, x))[y/x] \\;\\; \\text{tak terdefinisi}",
+        "formulaCaption": "Satu bagian yang gagal membuat seluruh substitusi tak terdefinisi."
+      },
+      {
+        "id": "sec-bound",
+        "badge": "Syarat Pertama · x ≠ y",
+        "title": "Token yang Sudah Punya Tuan",
+        "analogy": "Menjelang tengah hari, Salsa menemukan amplop bersegel nila yang di dalamnya hanya ada satu token nila. \"Kalau pesanannya mengganti token nila, yang ini diganti juga?\" tanyanya. Si Blanko mengangkat pinsetnya, lalu berhenti di udara. Widuri menggeleng. \"Token nila di dalam amplop nila bukan token nila milik dunia luar. Itu milik amplopnya. Orang yang nanti menerima amplop itulah yang akan mengisinya.\"",
+        "explanation": "Syarat $x \\neq y$ di aturan 4 ada karena kita tidak ingin mengganti kemunculan terikat dari $x$ di $M$ dengan $N$.\nContoh naskah: bila kita menghitung $(\\lambda x.\\, x)[y/x]$, hasilnya tidak boleh $\\lambda x.\\, y$. Alasannya mudah dilihat. $\\lambda x.\\, x$ adalah fungsi identitas. Kemunculan $x$ di badannya terikat oleh $\\lambda x$; ia tidak merujuk ke variabel $x$ mana pun di lingkungan. Jadi substitusi untuk $x$ yang bebas tidak punya urusan dengannya. Sementara itu $\\lambda x.\\, y$ adalah fungsi yang membuang argumennya dan mengembalikan $y$, fungsi yang lain sama sekali.\nDengan syarat $x \\neq y$, aturan 4 tidak berlaku pada $(\\lambda x.\\, x)[y/x]$, sehingga menurut definisi substitusi itu tak terdefinisi.",
+        "formula": "(\\lambda x.\\, x)[y/x] \\neq \\lambda x.\\, y",
+        "formulaCaption": "Kemunculan x di badan λx.x terikat, jadi tidak boleh diganti.",
+        "image": "/images/substitusi-lambda/section-amplop.webp",
+        "imageCaption": "Tengah hari di meja sortir: pinset kuningan robot berhenti di udara di atas amplop krem bersegel lilin nila, gadis kecil berkepang menunjuk amplop itu dengan ragu, dan perempuan berkemeja nila menggeleng pelan sambil tersenyum."
+      },
+      {
+        "id": "sec-bound-note",
+        "badge": "Catatan · Dua Jawaban yang Masuk Akal",
+        "title": "Dibiarkan atau Dihentikan?",
+        "analogy": "\"Kalau token nila di dalam amplop itu memang tidak boleh diganti, kenapa Si Blanko tidak membiarkannya saja dan mengembalikan amplopnya utuh?\" tanya Salsa. Widuri tertawa. \"Bisa saja. Banyak pos titipan melakukannya. Tapi Kakek memilih aturan yang lebih sederhana: di depan amplop yang segelnya sewarna, berhenti. Tidak ada yang salah alamat, dan aturannya tetap empat baris.\"",
+        "explanation": "Ada hal halus di sini. Naskah menulis bahwa hasil $(\\lambda x.\\, x)[y/x]$ \"seharusnya bukan $\\lambda x.\\, y$ melainkan $\\lambda x.\\, x$ saja\". Tetapi definisi yang ditulis naskah tidak menghasilkan $\\lambda x.\\, x$: syarat $x \\neq y$ gagal, jadi substitusinya tak terdefinisi.\nKedua pilihan sama-sama aman, karena keduanya menolak $\\lambda x.\\, y$. Banyak buku memakai aturan tambahan $(\\lambda x.\\, P)[N/x] = \\lambda x.\\, P$, yang cocok dengan kalimat naskah. Naskah sendiri memilih meninggalkannya tak terdefinisi. Di topik ini kita setia pada definisi naskah: bila abstraksi mengikat variabel yang sedang diganti, substitusinya tak terdefinisi.\nCatatan ini adalah tafsiran kami atas naskah. Akibatnya terasa di latihan kedua nanti.",
+        "formula": "\\text{naskah: } (\\lambda x.\\, P)[N/x] \\text{ tak terdefinisi} \\qquad \\text{buku lain: } (\\lambda x.\\, P)[N/x] = \\lambda x.\\, P",
+        "formulaCaption": "Dua konvensi yang sama-sama menolak λx.y. Topik ini mengikuti naskah."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Syarat Kedua · y ∉ FV(N)",
+        "title": "Titipan untuk Pak Sholeh",
+        "analogy": "Sore hari Cak Mahfud membawa pesanan baru: amplop bersegel soga yang isinya satu token nila. Artinya, kata Widuri, \"buang apa pun yang diserahkan kepadamu, lalu berikan si nila\". Cak Mahfud ingin token nila itu diganti token soga, karena di daftarnya sendiri token soga berarti Pak Sholeh di Gang Lima. Si Blanko membuka tutup lilinnya, memandang token soga di tangan Cak Mahfud, memandang segel soga di amplop, dan loncengnya berbunyi nyaring.",
+        "explanation": "Syarat kedua di aturan 4, $y \\notin \\mathrm{FV}(N)$, mencegah variabel bebas di $N$ tertangkap.\nContoh naskah: kita tidak bisa menaruh $y$ untuk $x$ di $\\lambda y.\\, x$, yaitu menghitung $(\\lambda y.\\, x)[y/x]$. Bila dipaksakan, hasilnya $\\lambda y.\\, y$. Kemunculan $y$ yang baru masuk ke dalam cakupan $\\lambda y$, dan $\\lambda y$ mengikatnya. Variabel yang tadinya bebas, yang merujuk ke lingkungan, sekarang terikat. Itulah yang disebut tertangkap.\nDefinisi mencegahnya dengan sederhana: karena $y \\in \\mathrm{FV}(y)$, syarat $y \\notin \\mathrm{FV}(N)$ gagal, dan substitusinya tak terdefinisi.",
+        "formula": "(\\lambda y.\\, x)[y/x] \\;\\; \\text{tak terdefinisi, karena } y \\in \\mathrm{FV}(y)",
+        "formulaCaption": "Bila dipaksakan, y yang baru akan terikat oleh λy.",
+        "image": "/images/substitusi-lambda/section-tangkap.webp",
+        "imageCaption": "Sore di Balai Sampul: lonceng kuningan di kepala robot bergetar, sebuah token kayu berpuncak soga tergantung di pinset di atas amplop bersegel lilin soga, kurir berpeci menggaruk kepala, dan gadis kecil berkepang menutup telinganya sambil tertawa."
+      },
+      {
+        "id": "sec-capture-meaning",
+        "badge": "Makna · Dua Fungsi yang Berbeda",
+        "title": "Buang Masukan atau Kembalikan Masukan",
+        "analogy": "Widuri menjelaskan kepada Cak Mahfud dengan cara yang paling sederhana. \"Amplop ini berkata: siapa pun yang menerimanya, abaikan dia, serahkan titipannya ke si nila. Kalau token nila kuganti token soga, amplopnya akan berkata: siapa pun yang menerimanya, serahkan titipannya ke si penerima itu sendiri. Pak Sholeh tidak akan pernah kebagian. Titipanmu tersesat.\"",
+        "explanation": "Naskah menjelaskan mengapa $\\lambda y.\\, y$ salah. Term $\\lambda y.\\, y$ mewakili fungsi yang menerima argumen lalu langsung mengembalikannya. Term $\\lambda y.\\, x$ mewakili fungsi yang selalu mengembalikan $x$, atau apa pun yang dirujuk $x$. Dua fungsi yang berbeda.\nYang sebenarnya kita inginkan dari \"$y$ menggantikan $x$ di $\\lambda y.\\, x$\" adalah sebuah fungsi yang menerima argumen, membuangnya, dan mengembalikan variabel lingkungan $y$. Variabel $y$ yang kita masukkan adalah $y$ milik lingkungan, bukan parameter abstraksi itu.\nJadi masalahnya bukan pada aturan yang terlalu rewel. Masalahnya, nama $y$ dipakai untuk dua hal berbeda sekaligus, dan menaruh yang satu di dalam cakupan yang lain membuat keduanya tertukar.",
+        "formula": "\\lambda y.\\, x: \\text{ buang argumen, kembalikan } x \\qquad \\lambda y.\\, y: \\text{ kembalikan argumen}",
+        "formulaCaption": "Penangkapan mengubah makna, bukan hanya tulisan."
+      },
+      {
+        "id": "sec-rename",
+        "badge": "Jalan Keluar · Ganti Nama Dulu",
+        "title": "Segel Krem",
+        "analogy": "Widuri mengambil amplop soga itu, memanaskan sebatang lilin krem di atas tungku kecil, melelehkan segel soga, dan menutup amplop itu lagi dengan segel krem. Di dalamnya ada token krem? Tidak ada. Jadi isi amplop tidak perlu diubah. \"Sekarang amplop ini berkata hal yang sama persis,\" katanya, \"hanya tuannya berganti nama.\" Si Blanko membaca ulang, tidak membunyikan lonceng, dan mengganti token nila dengan token soga.",
+        "explanation": "Naskah menutup penjelasannya dengan satu kalimat: untuk melakukan substitusi ini dengan benar, kita lebih dulu harus mengganti nama variabel terikat $y$. Ganti nama itu adalah konversi-$\\alpha$, topik berikutnya.\nSebagai pengayaan, inilah gambarannya. Term $\\lambda y.\\, x$ dan $\\lambda z.\\, x$ mewakili fungsi yang sama: buang argumen, kembalikan $x$. Bedanya hanya nama parameter. Sekarang hitung $(\\lambda z.\\, x)[y/x]$: syaratnya $x \\neq z$ dan $z \\notin \\mathrm{FV}(y) = \\{y\\}$, keduanya benar. Hasilnya $\\lambda z.\\, x[y/x] = \\lambda z.\\, y$: fungsi yang membuang argumennya dan mengembalikan variabel lingkungan $y$. Tepat yang kita inginkan.\nNama baru $z$ harus dipilih dengan cermat: tidak boleh $y$, dan tidak boleh sudah bebas di badan abstraksi. Aturannya dibahas rinci di topik konversi-$\\alpha$.",
+        "formula": "\\lambda y.\\, x \\;\\leadsto\\; \\lambda z.\\, x, \\qquad (\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+        "formulaCaption": "Ganti nama parameter dulu, baru substitusi. Pengayaan; rinciannya di topik berikutnya."
+      },
+      {
+        "id": "sec-exercise-1",
+        "badge": "Latihan Naskah · Soal 1",
+        "title": "Surat Latihan yang Lolos",
+        "analogy": "Widuri menyiapkan tiga surat latihan untuk Salsa. Yang pertama amplop bersegel soga berisi token nila yang dijepit dengan amplop kecil bersegel krem. Salsa memeriksa setiap segel sebelum membiarkan Si Blanko bekerja, dan lonceng tidak berbunyi sekali pun.",
+        "explanation": "Soal pertama naskah: $(\\lambda y.\\, x(\\lambda w.\\, vwx))[(uv)/x]$. Penyelesaian berikut adalah pengayaan kami.\nAturan 4 di luar: $x \\neq y$, dan $y \\notin \\mathrm{FV}(uv) = \\{u, v\\}$. Lolos. Kita masuk ke badan $x(\\lambda w.\\, vwx)$.\nAturan 3: bagian kiri $x[(uv)/x] = uv$. Bagian kanan $(\\lambda w.\\, vwx)[(uv)/x]$.\nAturan 4 di dalam: $x \\neq w$, dan $w \\notin \\{u, v\\}$. Lolos. Badan $vwx$ menjadi $vw(uv)$.\nDirangkai: $\\lambda y.\\, (uv)(\\lambda w.\\, vw(uv))$. Karena aplikasi mengelompok ke kiri, kurung di sekitar $uv$ yang pertama boleh dibuang: $\\lambda y.\\, uv(\\lambda w.\\, vw(uv))$. Kurung di akhir tidak boleh dibuang, karena $vwuv$ berarti $((vw)u)v$.",
+        "formula": "(\\lambda y.\\, x(\\lambda w.\\, vwx))[(uv)/x] = \\lambda y.\\, uv(\\lambda w.\\, vw(uv))",
+        "formulaCaption": "Dua kali aturan 4 lolos; setiap x bebas menjadi uv."
+      },
+      {
+        "id": "sec-exercise-2",
+        "badge": "Latihan Naskah · Soal 2",
+        "title": "Amplop Nila di Dalam Amplop Soga",
+        "analogy": "Surat latihan kedua tampak mirip: amplop soga, token nila di kiri. Tetapi di kanan ada amplop kecil bersegel nila. Salsa melihatnya sebelum Si Blanko sempat bergerak. \"Lonceng,\" katanya. Si Blanko membunyikannya, seolah mengiyakan.",
+        "explanation": "Soal kedua naskah: $(\\lambda y.\\, x(\\lambda x.\\, x))[(\\lambda y.\\, xy)/x]$. Penyelesaian ini pengayaan kami.\nAturan 4 di luar: $x \\neq y$, dan $y \\notin \\mathrm{FV}(\\lambda y.\\, xy) = \\{x\\}$. Lolos. Masuk ke badan $x(\\lambda x.\\, x)$.\nAturan 3: bagian kiri $x[(\\lambda y.\\, xy)/x] = \\lambda y.\\, xy$. Bagian kanan $(\\lambda x.\\, x)[(\\lambda y.\\, xy)/x]$. Di sini abstraksi mengikat $x$ sendiri, jadi syarat \"variabel yang diganti berbeda dari yang diikat\" gagal. Menurut definisi naskah, bagian ini tak terdefinisi, dan karena itu seluruh substitusi tak terdefinisi.\nDengan konvensi buku lain yang membiarkan $\\lambda x.\\, x$ utuh, hasilnya akan $\\lambda y.\\, (\\lambda y.\\, xy)(\\lambda x.\\, x)$. Soal ini menunjukkan mengapa perbedaan dua konvensi itu perlu diperhatikan.",
+        "formula": "(\\lambda y.\\, x(\\lambda x.\\, x))[(\\lambda y.\\, xy)/x] \\;\\; \\text{tak terdefinisi menurut naskah}",
+        "formulaCaption": "Gagal di (λx.x)[…/x]: abstraksi mengikat variabel yang sedang diganti."
+      },
+      {
+        "id": "sec-exercise-3",
+        "badge": "Latihan Naskah · Soal 3",
+        "title": "Token Krem yang Akan Tertangkap",
+        "analogy": "Surat latihan ketiga paling licik. Lembar pengisinya amplop bersegel soga yang di dalamnya ada token krem yang terbuka. Surat yang diisi punya amplop bersegel krem. Salsa lama memandanginya sebelum menemukan masalahnya: token krem dari lembar pengisi akan masuk ke amplop krem dan menjadi milik amplop itu.",
+        "explanation": "Soal ketiga naskah: $(y(\\lambda v.\\, xv))[(\\lambda y.\\, vy)/x]$. Penyelesaian ini pengayaan kami.\nAturan 3: bagian kiri $y[(\\lambda y.\\, vy)/x] = y$, karena $x \\neq y$. Bagian kanan $(\\lambda v.\\, xv)[(\\lambda y.\\, vy)/x]$.\nAturan 4: $x \\neq v$, lolos. Tetapi $\\mathrm{FV}(\\lambda y.\\, vy) = \\{v\\}$, jadi $v \\in \\mathrm{FV}(N)$. Syarat kedua gagal. Bila dipaksakan, hasilnya $\\lambda v.\\, (\\lambda y.\\, vy)v$, dan $v$ di dalam $\\lambda y.\\, vy$, yang tadinya merujuk ke lingkungan, akan diikat oleh $\\lambda v$. Maka seluruh substitusi tak terdefinisi.\nPerhatikan bahwa $y$ di term pengisi tidak bermasalah meskipun $y$ juga muncul bebas di term yang diisi: $y$ di $\\lambda y.\\, vy$ terikat, jadi tidak ada yang bisa tertangkap.",
+        "formula": "(y(\\lambda v.\\, xv))[(\\lambda y.\\, vy)/x] \\;\\; \\text{tak terdefinisi, karena } v \\in \\mathrm{FV}(\\lambda y.\\, vy)",
+        "formulaCaption": "Gagal di syarat kedua: v bebas di term pengisi akan tertangkap oleh λv."
+      },
+      {
+        "id": "sec-thm1",
+        "badge": "Teorema 1 · x Tidak Bebas",
+        "title": "Surat Tanpa Token Nila Terbuka",
+        "analogy": "Salsa memperhatikan sesuatu. Setiap kali surat yang diberikan tidak punya satu pun token nila terbuka, surat itu keluar dari tangan Si Blanko dengan warna-warna token terbuka yang sama persis seperti sebelumnya. Pesanan \"ganti nila\" tidak punya sasaran di surat itu.",
+        "explanation": "Teorema pertama naskah: bila $x \\notin \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$, asalkan ruas kiri terdefinisi.\nIntuisinya: bila $x$ tidak muncul bebas di $M$, substitusi tidak menemukan apa pun untuk diganti, jadi variabel bebasnya tidak berubah. Variabel bebas $N$ tidak pernah masuk.\nHati-hati: teorema ini tidak mengatakan $M[N/x] = M$. Teorema ini hanya berbicara tentang variabel bebas. Dan ada syarat \"bila terdefinisi\": misalnya $x \\notin \\mathrm{FV}(\\lambda x.\\, x)$, tetapi $(\\lambda x.\\, x)[N/x]$ tak terdefinisi menurut naskah, jadi teorema itu tidak mengatakan apa pun tentangnya.",
+        "formula": "x \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; \\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M) \\quad \\text{(bila terdefinisi)}",
+        "formulaCaption": "Teorema pertama: tidak ada x bebas, tidak ada yang berubah di variabel bebas."
+      },
+      {
+        "id": "sec-thm1-proof",
+        "badge": "Bukti · Teorema 1",
+        "title": "Tiga Kasus, dari Dalam ke Luar",
+        "analogy": "Salsa memeriksanya seperti Widuri mengajarinya: mulai dari surat paling kecil. Satu token saja. Lalu dua lembar yang dijepit, dengan anggapan tiap lembar sudah benar. Lalu amplop, dengan anggapan isinya sudah benar. Bila ketiga kasus beres, semua surat beres.",
+        "explanation": "Bukti dengan induksi pada pembentukan $M$. Naskah mengerjakan kasus abstraksi dan menyerahkan dua kasus lain sebagai latihan; kami melengkapinya.\nKasus variabel: $M = z$. Karena $x \\notin \\mathrm{FV}(z) = \\{z\\}$, $z \\neq x$. Menurut aturan 2, $M[N/x] = z$, jadi $\\mathrm{FV}(M[N/x]) = \\{z\\} = \\mathrm{FV}(M)$.\nKasus aplikasi: $M = PQ$. Karena $M[N/x]$ terdefinisi, ia sama dengan $(P[N/x])(Q[N/x])$ dengan kedua substitusi terdefinisi. Dari $x \\notin \\mathrm{FV}(PQ)$ didapat $x \\notin \\mathrm{FV}(P)$ dan $x \\notin \\mathrm{FV}(Q)$. Hipotesis induksi memberi $\\mathrm{FV}(P[N/x]) = \\mathrm{FV}(P)$ dan $\\mathrm{FV}(Q[N/x]) = \\mathrm{FV}(Q)$, jadi gabungannya $\\mathrm{FV}(PQ)$.\nKasus abstraksi: $M = \\lambda y.\\, P$. Karena terdefinisi, $M[N/x] = \\lambda y.\\, P[N/x]$ dengan $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $P[N/x]$ terdefinisi. Dari $x \\notin \\mathrm{FV}(\\lambda y.\\, P)$ dan $x \\neq y$, lema memberi $x \\notin \\mathrm{FV}(P)$. Maka $\\mathrm{FV}(\\lambda y.\\, P[N/x]) = \\mathrm{FV}(P[N/x]) \\setminus \\{y\\} = \\mathrm{FV}(P) \\setminus \\{y\\} = \\mathrm{FV}(\\lambda y.\\, P)$.",
+        "formula": "\\begin{aligned} \\mathrm{FV}((\\lambda y.\\, P)[N/x]) &= \\mathrm{FV}(\\lambda y.\\, P[N/x]) \\\\ &= \\mathrm{FV}(P[N/x]) \\setminus \\{y\\} \\\\ &= \\mathrm{FV}(P) \\setminus \\{y\\} \\\\ &= \\mathrm{FV}(\\lambda y.\\, P) \\end{aligned}",
+        "formulaCaption": "Kasus abstraksi: aturan 4, definisi FV, hipotesis induksi, definisi FV."
+      },
+      {
+        "id": "sec-thm2",
+        "badge": "Teorema 2 · x Bebas",
+        "title": "Nila Pergi, Warna Pengisi Datang",
+        "analogy": "Untuk surat yang punya token nila terbuka, Salsa membuat daftar: warna token terbuka sebelum pekerjaan, lalu sesudahnya. Nila selalu hilang dari daftar. Warna-warna token terbuka di lembar pengisi selalu muncul. Warna lain tetap di tempatnya. Setiap kali, tanpa kecuali.",
+        "explanation": "Teorema kedua naskah: bila $x \\in \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$, asalkan ruas kiri terdefinisi.\nIntuisinya: setiap kemunculan bebas $x$ diganti $N$. Karena $x$ memang muncul bebas, setidaknya satu salinan $N$ masuk, membawa semua variabel bebasnya. Dan karena syarat $y \\notin \\mathrm{FV}(N)$ dijaga, tidak satu pun variabel bebas $N$ tertangkap di perjalanan. Sementara itu $x$ sendiri lenyap, kecuali bila $x$ juga bebas di $N$, dan itu tertangkap oleh bagian $\\cup\\, \\mathrm{FV}(N)$.\nContoh: $M = \\lambda z.\\, xz$ dan $N = uv$. Maka $M[N/x] = \\lambda z.\\, uvz$, dengan variabel bebas $\\{u, v\\}$. Rumus teorema: $(\\{x\\} \\setminus \\{x\\}) \\cup \\{u, v\\} = \\{u, v\\}$. Cocok.",
+        "formula": "x \\in \\mathrm{FV}(M) \\;\\Rightarrow\\; \\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)",
+        "formulaCaption": "Teorema kedua, berlaku bila substitusinya terdefinisi."
+      },
+      {
+        "id": "sec-thm2-proof",
+        "badge": "Bukti · Teorema 2",
+        "title": "Tiga Kasus Lagi, dengan Satu Perbaikan",
+        "analogy": "Ketika Salsa menyalin bukti dari buku catatan kakek Widuri, ia menemukan satu baris yang tidak cocok dengan baris di atasnya. Widuri memeriksanya dan mengangguk: salah salin. Mereka menulis ulang baris itu bersama-sama, dan sekarang setiap langkah mengikuti dari langkah sebelumnya.",
+        "explanation": "Bukti dengan induksi pada pembentukan $M$.\nKasus variabel: karena $x \\in \\mathrm{FV}(M)$ dan $M$ variabel, $M = x$. Maka $M[N/x] = N$, dan $(\\{x\\} \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) = \\mathrm{FV}(N)$.\nKasus aplikasi $PQ$: kedua substitusi bagian terdefinisi, dan $x$ bebas di $P$, di $Q$, atau di keduanya. Bila di keduanya, hipotesis induksi dipakai dua kali. Bila hanya di $P$, pakai hipotesis induksi untuk $P$ dan teorema 1 untuk $Q$: hasilnya $(\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) \\cup \\mathrm{FV}(Q)$, yang sama dengan $(\\mathrm{FV}(PQ) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$ karena $x \\notin \\mathrm{FV}(Q)$. Kasus hanya di $Q$ serupa.\nKasus abstraksi $\\lambda y.\\, P$: $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, $P[N/x]$ terdefinisi, dan dari $x \\in \\mathrm{FV}(\\lambda y.\\, P)$ serta $x \\neq y$ didapat $x \\in \\mathrm{FV}(P)$. Perhitungannya ada di rumus di bawah. Baris ketiga memakai hipotesis induksi, baris keempat memakai $y \\notin \\mathrm{FV}(N)$. Naskah menulis baris ketiga dan alasan baris keempat secara keliru; versi ini sudah diperbaiki.",
+        "formula": "\\begin{aligned} \\mathrm{FV}((\\lambda y.\\, P)[N/x]) &= \\mathrm{FV}(P[N/x]) \\setminus \\{y\\} \\\\ &= ((\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)) \\setminus \\{y\\} \\\\ &= (\\mathrm{FV}(P) \\setminus \\{x, y\\}) \\cup \\mathrm{FV}(N) \\\\ &= (\\mathrm{FV}(\\lambda y.\\, P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) \\end{aligned}",
+        "formulaCaption": "Kasus abstraksi yang sudah diperbaiki: y ∉ FV(N) membuat ∖{y} tidak menyentuh FV(N)."
+      },
+      {
+        "id": "sec-thm3",
+        "badge": "Teorema 3 · x Tersapu Bersih",
+        "title": "Tidak Ada Nila yang Tertinggal",
+        "analogy": "\"Sesudah Si Blanko selesai, masih ada token nila terbuka?\" tanya Widuri. Salsa berpikir. \"Tidak ada, kecuali kalau lembar pengisinya sendiri membawa token nila terbuka.\" Widuri tersenyum. Itu jawaban yang lengkap.",
+        "explanation": "Teorema ketiga naskah: $x \\notin \\mathrm{FV}(M[N/x])$, asalkan substitusinya terdefinisi dan $x \\notin \\mathrm{FV}(N)$. Naskah menjadikan buktinya latihan; berikut bukti kami.\nAda dua kemungkinan. Bila $x \\notin \\mathrm{FV}(M)$, teorema 1 memberi $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$, yang tidak memuat $x$. Bila $x \\in \\mathrm{FV}(M)$, teorema 2 memberi $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$. Bagian pertama tidak memuat $x$ karena $x$ sudah dibuang, dan bagian kedua tidak memuat $x$ menurut anggapan. Selesai.\nSyarat $x \\notin \\mathrm{FV}(N)$ tidak bisa dibuang: $x[xx/x] = xx$, dan $x$ jelas bebas di $xx$.",
+        "formula": "x \\notin \\mathrm{FV}(N) \\;\\Rightarrow\\; x \\notin \\mathrm{FV}(M[N/x]) \\quad \\text{(bila terdefinisi)}",
+        "formulaCaption": "Teorema ketiga, langsung dari teorema 1 dan 2."
+      },
+      {
+        "id": "sec-thm4",
+        "badge": "Teorema 4 · Bolak-Balik",
+        "title": "Tukar Nila dengan Soga, lalu Kembalikan",
+        "analogy": "Menjelang senja Salsa bermain sendiri. Ia mengambil sebuah surat, meminta Si Blanko mengganti setiap token nila terbuka dengan token soga, lalu meminta sebaliknya: setiap token soga terbuka dengan token nila. Surat itu kembali persis seperti semula. Ia mencobanya pada surat lain, dan berhasil lagi. Pada surat ketiga gagal. Surat ketiga itu sejak awal sudah punya token soga terbuka.",
+        "explanation": "Teorema keempat naskah: bila $M[y/x]$ terdefinisi dan $y \\notin \\mathrm{FV}(M)$, maka $M[y/x][x/y] = M$.\nDi sini $M[y/x][x/y]$ berarti $(M[y/x])[x/y]$: mula-mula $y$ menggantikan $x$, lalu $x$ menggantikan $y$ pada hasilnya.\nTeorema ini akan dipakai di topik konversi-$\\alpha$. Di sana, mengganti $\\lambda x.\\, N$ dengan $\\lambda y.\\, N[y/x]$ disebut ganti variabel terikat. Teorema ini, bersama teorema 3, menjamin bahwa langkah itu bisa dibalik: dari $\\lambda y.\\, N[y/x]$ kita bisa kembali ke $\\lambda x.\\, N[y/x][x/y] = \\lambda x.\\, N$.",
+        "formula": "M[y/x] \\text{ terdefinisi},\\ y \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; M[y/x][x/y] = M",
+        "formulaCaption": "Teorema keempat: mengganti nama lalu mengembalikannya tidak mengubah apa pun."
+      },
+      {
+        "id": "sec-thm4-proof",
+        "badge": "Bukti · Teorema 4",
+        "title": "Bukti dengan Dua Syarat yang Perlu Dicatat",
+        "analogy": "Salsa memeriksa amplop-amplop di surat yang berhasil dipulihkan. Tidak satu pun bersegel nila, dan tidak satu pun bersegel soga. Kalau ada yang bersegel nila, Si Blanko sudah berhenti di langkah pertama. Kalau ada yang bersegel soga, ia berhenti karena token soga pengisi akan tertangkap.",
+        "explanation": "Bukti dengan induksi pada pembentukan $M$.\nKasus variabel $z$ (naskah: latihan). Bila $z = x$: $x[y/x] = y$ dan $y[x/y] = x$. Bila $z \\neq x$: karena $y \\notin \\mathrm{FV}(z)$, juga $z \\neq y$, jadi kedua substitusi membiarkan $z$.\nKasus aplikasi $PQ$: $(PQ)[y/x][x/y] = (P[y/x][x/y])(Q[y/x][x/y]) = PQ$, memakai hipotesis induksi untuk $P$ dan $Q$. Syarat $y \\notin \\mathrm{FV}(P)$ dan $y \\notin \\mathrm{FV}(Q)$ didapat dari $y \\notin \\mathrm{FV}(PQ)$.\nKasus abstraksi $\\lambda z.\\, N$: karena $(\\lambda z.\\, N)[y/x]$ terdefinisi, $z \\neq x$ dan $z \\notin \\mathrm{FV}(y)$, jadi $z \\neq y$. Maka $(\\lambda z.\\, N)[y/x] = \\lambda z.\\, N[y/x]$. Substitusi kedua juga lolos aturan 4, karena $z \\neq y$ dan $z \\notin \\mathrm{FV}(x) = \\{x\\}$. Hasilnya $\\lambda z.\\, N[y/x][x/y]$, dan hipotesis induksi, dengan $y \\notin \\mathrm{FV}(N)$ dari lema, memberi $\\lambda z.\\, N$. Naskah hanya menyebut $z \\neq y$; syarat $z \\neq x$ kami tambahkan karena substitusi kedua membutuhkannya.",
+        "formula": "\\begin{aligned} (\\lambda z.\\, N)[y/x][x/y] &= (\\lambda z.\\, N[y/x])[x/y] \\\\ &= \\lambda z.\\, N[y/x][x/y] \\\\ &= \\lambda z.\\, N \\end{aligned}",
+        "formulaCaption": "Kasus abstraksi: dua kali aturan 4, lalu hipotesis induksi."
+      },
+      {
+        "id": "sec-thm4-why",
+        "badge": "Jebakan · Soga yang Sudah Ada",
+        "title": "Mengapa Surat Ketiga Gagal",
+        "analogy": "Surat ketiga Salsa berupa dua token yang dijepit: nila di kiri, soga di kanan. Sesudah langkah pertama, keduanya soga. Sesudah langkah kedua, keduanya nila. Salsa memandangi dua token nila itu lama sekali. Tidak ada cara untuk tahu token mana yang tadinya soga.",
+        "explanation": "Syarat $y \\notin \\mathrm{FV}(M)$ di teorema 4 tidak bisa dibuang. Contoh kami: $M = xy$. Maka $y \\in \\mathrm{FV}(M)$, dan\n$(xy)[y/x] = yy$, lalu $(yy)[x/y] = xx$.\nHasilnya $xx$, bukan $xy$. Langkah pertama menyatukan dua variabel yang tadinya berbeda. Sesudah itu, langkah kedua tidak punya cara untuk memisahkan mereka lagi: ia mengganti semua $y$ bebas, termasuk yang asli.\nInilah alasan konversi-$\\alpha$ mensyaratkan nama baru $y$ tidak bebas di badan abstraksi: nama baru harus benar-benar baru.",
+        "formula": "(xy)[y/x][x/y] = (yy)[x/y] = xx \\neq xy",
+        "formulaCaption": "Tanpa syarat y ∉ FV(M), mengganti nama lalu mengembalikannya bisa merusak term."
+      },
+      {
+        "id": "sec-typo",
+        "badge": "Catatan · Salah Ketik di Naskah",
+        "title": "Baris-Baris yang Perlu Dibetulkan",
+        "analogy": "Buku catatan kakek Widuri penuh coretan. Ada huruf yang tertukar, ada baris yang tertulis dua kali. Widuri tidak pernah membuangnya. \"Catatan yang jujur tetap berguna asal kita membacanya dengan teliti,\" katanya. Salsa menempelkan kertas kecil di setiap baris yang sudah dibetulkan.",
+        "explanation": "Naskah sumber memuat beberapa salah ketik di bagian ini. Kami mencatatnya agar pembaca yang membandingkan tidak bingung.\nDi bukti teorema 1, naskah menulis \"$x \\notin \\mathrm{FV}(Q)$\"; yang dimaksud adalah syarat $y \\notin \\mathrm{FV}(N)$ dari aturan 4.\nDi bukti teorema 2, kasus aplikasi menulis $(PQ)[N/y]$; seharusnya $(PQ)[N/x]$. Kasus abstraksi menulis \"karena $y \\in \\mathrm{FV}(\\lambda x.\\, P)$, juga $y \\in \\mathrm{FV}(P)$\"; seharusnya \"karena $x \\in \\mathrm{FV}(\\lambda y.\\, P)$ dan $x \\neq y$, juga $x \\in \\mathrm{FV}(P)$\". Baris yang memakai hipotesis induksi tertulis $(\\mathrm{FV}(P) \\setminus \\{y\\}) \\cup (\\mathrm{FV}(N) \\setminus \\{x\\})$ dengan alasan \"$x \\notin \\mathrm{FV}(N)$\"; seharusnya $((\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)) \\setminus \\{y\\}$, dan alasan langkah berikutnya adalah $y \\notin \\mathrm{FV}(N)$.\nDi pernyataan teorema 3, \"ruas kanan\" maksudnya substitusi $M[N/x]$. Tak satu pun salah ketik ini mengubah kebenaran teoremanya.",
+        "formula": "((\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)) \\setminus \\{y\\} = (\\mathrm{FV}(P) \\setminus \\{x, y\\}) \\cup \\mathrm{FV}(N) \\quad \\text{karena } y \\notin \\mathrm{FV}(N)",
+        "formulaCaption": "Langkah yang benar di kasus abstraksi teorema 2."
+      },
+      {
+        "id": "sec-overview-diff",
+        "badge": "Pengayaan · Sekilas dan Rinci",
+        "title": "Satu Pekerjaan atau Dua Pekerjaan",
+        "analogy": "Di pos titipan lain di kota, kata Cak Mahfud, petugasnya mengganti segel sendiri bila perlu, lalu langsung mengisi. Cepat. Di Balai Sampul, dua pekerjaan itu dipisah: Si Blanko hanya mengisi, Widuri yang mengganti segel. \"Lebih lambat,\" kata Widuri, \"tapi kalau ada yang salah, kita tahu siapa yang keliru.\"",
+        "explanation": "Bila kamu membaca topik sekilas tentang reduksi di Bab 41, kamu mungkin ingat bahwa di sana substitusi mengganti nama variabel terikat yang bertabrakan secara otomatis, sehingga selalu punya hasil. Di bab ini, substitusi didefinisikan lebih ketat: ia hanya mengisi, dan bila pengisian akan menangkap variabel atau menyentuh kemunculan terikat, hasilnya tak terdefinisi.\nDua cara itu tidak bertentangan. Cara di Bab 41 adalah gabungan dua langkah yang di bab ini dipisah: ganti nama dengan konversi-$\\alpha$, lalu substitusi menurut empat aturan. Memisahkan keduanya membuat setiap langkah bisa dibuktikan sendiri-sendiri, dan itulah yang dilakukan bab ini di bagian-bagian berikutnya.\nDi topik term sebagai kelas-$\\alpha$ nanti, naskah akan menunjukkan bagaimana kedua cara dipertemukan kembali.",
+        "formula": "\\text{Bab 41: ganti nama + isi} \\qquad \\text{Bab 42: isi saja; ganti nama terpisah}",
+        "formulaCaption": "Bab ini memisahkan dua pekerjaan yang di topik sekilas digabung."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Keranjang Surat untuk Salsa",
+        "analogy": "Sebelum pulang, Widuri meninggalkan keranjang kecil berisi empat surat di meja Salsa. \"Besok pagi, sebelum Si Blanko menyala, tentukan sendiri mana yang lolos dan mana yang membuat lonceng berbunyi.\" Salsa menyelipkan buku tulisnya di bawah keranjang.",
+        "explanation": "Latihan berikut buatan kami, bukan dari naskah. Tentukan hasilnya, atau tunjukkan di mana substitusinya gagal.\n1. $(zx(\\lambda u.\\, ux))[\\lambda v.\\, v/x]$.\n2. $(\\lambda z.\\, xz)[zu/x]$.\n3. $(\\lambda u.\\, \\lambda v.\\, xuv)[w/x]$.\n4. Periksa teorema 2 untuk $M = x(\\lambda x.\\, x)$ dan $N = y$.\nKunci singkat: (1) $z(\\lambda v.\\, v)(\\lambda u.\\, u(\\lambda v.\\, v))$; (2) tak terdefinisi, karena $z \\in \\mathrm{FV}(zu)$; (3) $\\lambda u.\\, \\lambda v.\\, wuv$; (4) substitusinya tak terdefinisi menurut naskah, karena ada $\\lambda x$ di dalam, jadi teorema 2 tidak mengatakan apa-apa tentang kasus ini.",
+        "formula": "(\\lambda u.\\, \\lambda v.\\, xuv)[w/x] = \\lambda u.\\, \\lambda v.\\, wuv",
+        "formulaCaption": "Salah satu jawaban: dua kali aturan 4 lolos."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Yang Dibawa Pulang",
+        "title": "Sekarang Kamu Bisa",
+        "analogy": "Sore sudah habis. Si Blanko dimatikan, pinsetnya dilipat, loncengnya diam. Di papan jati, empat aturan kakek Widuri tetap tergantung. Salsa membacanya sekali lagi, dan untuk pertama kalinya ia merasa mengerti mengapa aturan keempat paling panjang.",
+        "explanation": "Sekarang kamu bisa menghitung $M[N/x]$ dengan empat aturan, menyebut aturan mana yang dipakai di setiap langkah.\nSekarang kamu bisa menunjuk tepat di mana sebuah substitusi gagal: di abstraksi yang mengikat variabel yang sedang diganti, atau di abstraksi yang akan menangkap variabel bebas dari term pengisi.\nSekarang kamu bisa menjelaskan mengapa penangkapan itu salah, dengan membandingkan makna $\\lambda y.\\, x$ dan $\\lambda y.\\, y$.\nSekarang kamu bisa meramal variabel bebas hasil substitusi: tetap bila $x$ tidak bebas, atau $(\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$ bila $x$ bebas.\nSekarang kamu bisa membuktikan, dengan induksi pada pembentukan term, bahwa mengganti $x$ dengan $y$ lalu mengembalikannya tidak mengubah term, asalkan $y$ tidak bebas di term itu.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad \\text{hanya bila } x \\neq y \\text{ dan } y \\notin \\mathrm{FV}(N)",
+        "formulaCaption": "Aturan yang paling perlu diingat."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Besok, Segel yang Diganti",
+        "analogy": "Dalam perjalanan pulang menyusuri Kalimas, Salsa bertanya kepada Cak Mahfud, \"Besok Cak bawa amplop soga lagi?\" Cak Mahfud tertawa. \"Kalau Ning Widuri mau mengajarimu mengganti segel, aku bawa sepuluh.\"",
+        "explanation": "Substitusi di bab ini sengaja dibuat parsial. Kekosongan yang ditinggalkannya diisi di topik berikutnya, konversi-$\\alpha$: mengganti nama variabel terikat tanpa mengubah makna term. Di sana keempat teorema topik ini dipakai. Teorema 1 dan 2 menunjukkan bahwa ganti nama tidak mengubah variabel bebas. Teorema 3 dan 4 menunjukkan bahwa ganti nama bisa dibalik.\nSesudah itu, reduksi-$\\beta$ akan memakai substitusi sebagai mesinnya: $(\\lambda x.\\, M)N$ direduksi menjadi $M[N/x]$. Setiap syarat yang kamu pelajari hari ini akan menentukan kapan langkah reduksi itu sah.",
+        "formula": "\\lambda x.\\, N \\;\\rightarrow_\\alpha\\; \\lambda y.\\, N[y/x] \\qquad (\\lambda x.\\, M)N \\;\\rightarrow_\\beta\\; M[N/x]",
+        "formulaCaption": "Dua tempat substitusi akan dipakai: konversi-α dan reduksi-β."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lonceng Kuningan di Gang Peneleh",
+    "subtitle": "Sebuah cerpen tentang pos titipan kampung, robot yang dirakit dari mesin cetak tangan, seorang kurir bersepeda ontel, dan seorang anak yang belajar bahwa tidak semua token boleh diganti.",
+    "setting": "Kampung Peneleh, Kecamatan Genteng, Kota Surabaya, Jawa Timur, pada suatu hari Sabtu di musim kemarau: gang-gang sempit bernomor yang ujungnya membuka ke tepi Kalimas, tembok panjang Makam Peneleh yang berlumut, Jembatan Peneleh di atas sungai, rumah-rumah lama berdaun jendela krepyak, dan Balai Sampul, pos titipan warga di sebuah rumah Indis tua dengan meja sortir dari kayu jati, rak bilik dari anyaman bambu, papan berukir empat aturan, dan pintu belakang yang menghadap sungai; dan, dalam penglihatan seorang anak di senja hari, Kalimas yang berubah menjadi Sungai Reduksi Beta",
+    "backgroundImage": "/images/substitusi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Sabtu pagi di Peneleh selalu dimulai dengan bunyi sapu lidi di gang. Salsa berjalan menyusuri tembok panjang Makam Peneleh yang berlumut, menenteng dua bungkus nasi pecel dalam kantong plastik, melewati rumah-rumah lama yang daun jendelanya baru dibuka, lalu berbelok ke gang yang ujungnya tampak berkilat oleh air Kalimas. Di rumah paling tua di gang itu, rumah bergaya Indis berdinding kapur putih dengan daun jendela krepyak hijau pudar, tantenya sudah menunggu. Ning Widuri berumur dua puluh tujuh tahun. Rambutnya yang ikal sebahu diikat rendah dengan ikat rambut kain berwarna soga. Ia memakai kemeja katun nila lengan panjang yang lengannya digulung sampai siku dan celemek kanvas krem dengan satu penjepit pensil kuningan di saku dadanya.",
+      "Warga menyebut rumah itu Balai Sampul. Dulu, kakek Widuri mencetak kartu undangan pernikahan dan khitanan di sini dengan mesin cetak tangan dari besi cor. Sekarang rumah itu menjadi pos titipan kampung: tempat orang menitipkan surat, bingkisan, dan pesanan untuk diantar ke gang-gang lain. Mesin cetak kakeknya tidak dibuang. Widuri merakitnya ulang menjadi robot setinggi dada yang ia beri nama Si Blanko. Tubuhnya besi cor bercat nila yang sudah aus di beberapa tempat, dengan hiasan kuningan yang menguning. Ia bergerak di atas empat roda besi kecil, punya dua lengan kayu jati bersendi dengan jari-jari pinset kuningan yang halus, satu mata lensa kaca bundar, dan satu lonceng kuningan kecil di puncak kepalanya. Di depan tubuhnya terpasang baki jati dangkal berisi barisan token kayu kecil tanpa tulisan, yang puncaknya dicat polos: nila, soga, oker, dan krem.",
+      "\"Token-token itu kolom kosong,\" jelas Widuri kepada Salsa, yang baru dua minggu membantu di Balai Sampul. Surat cetakan di sini tidak memakai titik-titik seperti blanko di kelurahan. Setiap kolom yang harus diisi ditandai sebuah token berwarna, dan warna yang sama berarti kolom yang sama. Surat bisa berupa satu token saja, atau dua lembar yang dijepit penjepit kuningan, yang kiri dan yang kanan, atau sebuah surat yang dimasukkan ke amplop krem lalu ditutup segel lilin berwarna. \"Kalau segelnya nila, semua token nila di dalam amplop itu milik amplopnya. Yang menerima amplop itulah yang nanti mengisinya. Token warna lain di dalam amplop yang sama tetap terbuka.\" Salsa mengulanginya pelan-pelan, lalu menyingkatnya menjadi kalimat yang mudah diingat: segel hanya memiliki warnanya sendiri.",
+      "Pukul delapan, Cak Mahfud menyandarkan sepeda ontel hitamnya di depan pintu. Kurir berumur lima puluh lima tahun itu bertubuh kurus, kulitnya gelap terbakar matahari, dan kumisnya pendek beruban. Ia selalu memakai peci beludru hitam, kaus bergaris merah-putih mendatar, celana hitam longgar yang digulung sampai betis, dan sandal karet hitam. Dari keranjang rotan di boncengannya ia mengeluarkan pesanan pertama: sebuah amplop bersegel nila yang isinya dua token dijepit jadi satu, oker di kiri dan nila di kanan. \"Token oker diganti ini,\" katanya, menyerahkan amplop kecil bersegel soga yang isinya hanya satu token soga. Si Blanko berdengung. Ia memeriksa segel nila, memeriksa amplop kecil, lalu membuka amplop besar, mencabut token oker dengan pinsetnya, dan menyelipkan salinan amplop kecil di tempat itu. Token nila tidak ia sentuh. Amplop besar ditutup lagi dengan segel nila yang sama.",
+      "\"Artinya apa, Tante?\" tanya Salsa. Widuri mengangkat amplop itu ke arah cahaya jendela. \"Tadinya surat ini berkata: siapa pun yang menerimaku, serahkan dia kepada si oker. Si oker itu siapa, surat ini tidak tahu. Harus ditanyakan ke luar, ke Cak Mahfud. Sekarang surat ini berkata: siapa pun yang menerimaku, serahkan dia kepada amplop kecil ini, dan amplop kecil ini mengembalikan apa saja yang diberikan kepadanya.\" Ia meletakkan amplop itu di rak bilik. \"Surat ini sudah tidak perlu bertanya ke mana-mana lagi. Semua tokennya sudah punya tuan.\"",
+      "Menjelang tengah hari, Salsa menemukan sebuah amplop bersegel nila yang isinya hanya satu token nila. \"Kalau pesanannya ganti nila, yang ini ikut diganti?\" Si Blanko mengangkat pinsetnya, lalu berhenti di udara, tepat di atas segel. Widuri menggeleng. \"Token nila di dalam amplop nila bukan token nila milik dunia luar.\" Salsa mengernyit. \"Tapi kan tidak apa-apa dibiarkan saja? Amplopnya dikembalikan utuh.\" Widuri tertawa. \"Bisa saja. Banyak pos titipan begitu. Tapi Kakek memilih aturan yang lebih pendek: di depan amplop yang segelnya sewarna dengan token yang dicari, berhenti. Lonceng. Tidak ada yang tersesat, dan aturannya tetap muat di satu papan.\" Ia menunjuk papan jati berukir di atas meja sortir, tempat empat aturan itu tergantung sejak Widuri masih kecil.",
+      "Mereka makan nasi pecel di ambang pintu belakang, memandang Kalimas yang cokelat dan tenang. Sebuah perahu titipan kecil dari kayu jati, salah satu dari tiga perahu tanpa awak milik koperasi kampung, meluncur pelan ke arah Jembatan Peneleh membawa bingkisan. Widuri bercerita tentang kakeknya. Dulu, katanya, ada satu undangan pernikahan yang salah cetak. Di kartu luarnya tertulis \"mohon hadir bersama Bapak\", maksudnya bapak si pengundang. Tetapi kalimat itu tercetak di dalam kartu kecil yang diselipkan untuk tamu, dan di kartu tamu, kata \"Bapak\" dibaca sebagai bapak si tamu. \"Separuh kampung datang membawa bapaknya masing-masing,\" kata Widuri. \"Sejak itu Kakek memahat aturan keempat.\"",
+      "Sore hari Cak Mahfud kembali dengan pesanan yang membuatnya sendiri ragu. Amplopnya bersegel soga, isinya satu token nila. \"Artinya, buang siapa pun yang menerima amplop ini, lalu serahkan titipannya ke si nila,\" baca Widuri. Cak Mahfud ingin token nila itu diganti token soga, karena di daftar catatannya sendiri token soga berarti Pak Sholeh di Gang Lima, langganan lamanya. Si Blanko membuka tutup lilinnya sedikit, memandang token soga yang dipegang Cak Mahfud, memandang segel soga di amplop, dan lonceng di kepalanya berbunyi nyaring sekali sampai Salsa menutup telinga sambil tertawa.",
+      "\"Lho, kenapa?\" Cak Mahfud menggaruk kepala di bawah pecinya. Widuri menjelaskan pelan. \"Amplop ini berkata: siapa pun yang menerimanya, abaikan dia, serahkan titipannya ke si nila. Kalau token nila diganti token soga, token soga itu masuk ke dalam amplop bersegel soga. Di dalam sana, soga sudah punya arti: si penerima amplop. Amplopnya akan berkata: serahkan titipannya ke si penerima itu sendiri. Pak Sholeh tidak kebagian apa-apa, Cak. Titipanmu tersesat.\" Cak Mahfud diam sebentar, lalu mengangguk pelan. \"Jadi yang salah bukan robotnya. Warnanya yang dipakai dua kali.\"",
+      "Widuri mengambil sebatang lilin krem, memanaskannya di atas tungku kecil, melelehkan segel soga dengan hati-hati, dan menutup amplop itu lagi dengan segel krem. Salsa mengintip isinya: tidak ada token krem di dalam. \"Jadi isinya tidak perlu diubah,\" kata Widuri. \"Amplop ini masih berkata hal yang sama: abaikan penerimanya, serahkan ke si nila. Hanya nama tuannya yang berganti.\" Ia menyerahkannya kembali kepada Si Blanko. Kali ini robot itu tidak membunyikan lonceng. Ia membuka amplop krem, mencabut token nila, dan memasang token soga. Sekarang amplop itu berkata: abaikan penerimanya, serahkan ke Pak Sholeh di Gang Lima. Tepat seperti yang dimaui Cak Mahfud.",
+      "Selagi Cak Mahfud mengantar titipan ke Gang Lima, Salsa membuka buku tulisnya dan membuat dua kolom untuk setiap surat yang dikerjakan Si Blanko hari itu: warna token terbuka sebelum, warna token terbuka sesudah. Pola yang ia temukan membuatnya bersemangat. Bila surat tidak punya token nila terbuka, kedua kolom selalu sama. Bila surat punya token nila terbuka, nila selalu hilang dari kolom kedua, warna-warna token terbuka dari lembar pengisi selalu muncul, dan warna lain tidak bergeser sedikit pun. Dan bila lembar pengisi tidak membawa token nila terbuka, tidak ada nila yang tersisa di mana pun.",
+      "Menjelang senja ia bermain sendiri. Ia meminta Si Blanko mengganti setiap token nila terbuka di sebuah surat dengan token soga, lalu sebaliknya, setiap token soga terbuka dengan token nila. Surat itu kembali persis seperti semula. Surat kedua juga. Surat ketiga tidak: surat itu dua token yang dijepit, nila di kiri dan soga di kanan. Sesudah langkah pertama, keduanya soga. Sesudah langkah kedua, keduanya nila. Salsa memandangi dua token nila itu lama sekali. \"Aku tidak bisa tahu lagi mana yang tadinya soga,\" katanya. Widuri mengangguk dari meja sebelah. \"Karena itu, kalau mau meminjam warna, pinjamlah warna yang belum ada di surat itu.\"",
+      "Cak Mahfud menawarkan boncengan pulang. Sepeda ontel itu berderit menyusuri jalan di tepi Kalimas, dan matahari yang rendah membuat air sungai berwarna emas dan nila. Salsa memandangi perahu-perahu titipan yang meluncur pulang, dan dalam cahaya senja itu ia seolah melihat sungai yang lain: sungai yang airnya penuh amplop krem bersegel warna-warni, hanyut pelan ke hilir. Setiap kali sebuah amplop menyentuh tangan penerimanya, amplop itu terbuka, token-token di dalamnya terisi, lalu amplop yang lebih sederhana meneruskan perjalanan. Semua arus, dari jalur mana pun, tampak menuju satu muara di kejauhan. Orang-orang tua di kampung menamai sungai seperti itu dalam dongeng mereka: Sungai Reduksi Beta, sungai tempat setiap titipan akhirnya sampai.",
+      "\"Cak,\" kata Salsa dari boncengan, \"kalau amplopnya tadi tetap dibuka paksa, Pak Sholeh marah?\" Cak Mahfud tertawa. \"Pak Sholeh tidak akan tahu ada titipan untuknya. Itu yang paling sedih dari titipan yang tersesat, Nduk. Bukan salah kirimnya. Orang yang ditunggu tidak pernah tahu ia ditunggu.\" Mereka melewati Jembatan Peneleh. Di belakang mereka, lampu Balai Sampul padam satu per satu.",
+      "Malam itu, di rumah, Salsa menyalin empat aturan dari papan kakek Widuri ke halaman terakhir buku tulisnya. Ia menggarisbawahi aturan keempat dua kali. Di Balai Sampul, Si Blanko berdiri diam di sudut, pinsetnya terlipat, loncengnya tenang. Besok Widuri akan mengajari Salsa mengganti segel. Besok, katanya, amplop soga Cak Mahfud tidak perlu lagi membuat siapa pun menutup telinga."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/substitusi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Sore di meja belakang Balai Sampul: perempuan berkemeja nila melelehkan segel lilin soga di sebuah amplop krem dengan lilin krem yang dipanaskan di atas tungku kecil, gadis kecil berkepang mengintip ke dalam amplop, dan robot besi cor bercat nila menunggu dengan pinset terangkat.",
+        "quote": "Isinya tidak berubah. Hanya nama tuannya yang berganti."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/substitusi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Senja di tepi Kalimas: kurir berpeci mengayuh sepeda ontel dengan seorang gadis kecil di boncengan, dan di sungai yang berwarna emas dan nila, amplop-amplop krem bersegel warna-warni hanyut pelan, terbuka satu per satu, dan semua arusnya menuju satu muara di kejauhan.",
+        "quote": "Semua arus, dari jalur mana pun, tampak menuju satu muara."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Surat cetakan di Balai Sampul",
+        "texConcept": "Term lambda",
+        "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+        "explanation": "Satu token, dua lembar yang dijepit, atau surat di dalam amplop bersegel: tiga cara pembentukan term."
+      },
+      {
+        "storyElement": "Token kayu berwarna",
+        "texConcept": "Variabel",
+        "explanation": "Warna yang sama berarti kolom yang sama, seperti nama variabel yang sama berarti variabel yang sama."
+      },
+      {
+        "storyElement": "Dua lembar yang dijepit penjepit kuningan",
+        "texConcept": "Aplikasi",
+        "formula": "PQ",
+        "explanation": "Lembar kiri dan lembar kanan, urutannya tetap; substitusi mengisi keduanya lalu menjepitnya kembali."
+      },
+      {
+        "storyElement": "Amplop bersegel lilin",
+        "texConcept": "Abstraksi",
+        "formula": "\\lambda y.\\, P",
+        "explanation": "Warna segel adalah variabel yang diikat; isi amplop adalah badan abstraksi."
+      },
+      {
+        "storyElement": "Segel hanya memiliki warnanya sendiri",
+        "texConcept": "Variabel terikat dan bebas",
+        "formula": "\\mathrm{FV}(\\lambda y.\\, P) = \\mathrm{FV}(P) \\setminus \\{y\\}",
+        "explanation": "λy hanya mengikat y; variabel lain di badannya tetap bebas."
+      },
+      {
+        "storyElement": "Pesanan Cak Mahfud: token ini diganti lembar itu",
+        "texConcept": "Substitusi",
+        "formula": "M[N/x]",
+        "explanation": "Surat yang diisi adalah M, lembar pengisi adalah N, warna token yang dicabut adalah x."
+      },
+      {
+        "storyElement": "Token oker diganti amplop kecil bersegel soga",
+        "texConcept": "Contoh pembuka naskah",
+        "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x",
+        "explanation": "Fungsi identitas mengisi tempat f; x tidak disentuh."
+      },
+      {
+        "storyElement": "Surat yang sudah tidak perlu bertanya ke mana-mana",
+        "texConcept": "Term tertutup",
+        "explanation": "Sesudah f diisi dengan λy.y, hasilnya tidak punya variabel bebas lagi."
+      },
+      {
+        "storyElement": "Empat aturan di papan jati",
+        "texConcept": "Definisi induktif substitusi",
+        "explanation": "Satu aturan untuk variabel yang dicari, satu untuk variabel lain, satu untuk aplikasi, satu untuk abstraksi."
+      },
+      {
+        "storyElement": "Pinset berhenti di atas amplop nila",
+        "texConcept": "Syarat x ≠ y",
+        "formula": "(\\lambda x.\\, x)[y/x] \\neq \\lambda x.\\, y",
+        "explanation": "Kemunculan terikat tidak boleh diganti; menurut naskah, substitusi ke dalam λx tak terdefinisi."
+      },
+      {
+        "storyElement": "Lonceng kuningan",
+        "texConcept": "Substitusi tak terdefinisi",
+        "explanation": "Bila aturan 4 gagal di mana pun, seluruh substitusi tak terdefinisi, dan surat dikembalikan utuh."
+      },
+      {
+        "storyElement": "Undangan kakek yang membuat separuh kampung membawa bapaknya",
+        "texConcept": "Penangkapan variabel",
+        "explanation": "Kata \"Bapak\" yang merujuk ke luar tertangkap oleh kartu yang punya arti \"Bapak\"-nya sendiri."
+      },
+      {
+        "storyElement": "Token soga untuk Pak Sholeh masuk ke amplop bersegel soga",
+        "texConcept": "Syarat y ∉ FV(N)",
+        "formula": "(\\lambda y.\\, x)[y/x] \\;\\; \\text{tak terdefinisi}",
+        "explanation": "Bila dipaksakan hasilnya λy.y: titipan untuk Pak Sholeh menjadi titipan untuk si penerima amplop."
+      },
+      {
+        "storyElement": "Segel soga diganti segel krem",
+        "texConcept": "Ganti nama variabel terikat (konversi-α, topik berikutnya)",
+        "formula": "(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+        "explanation": "λy.x dan λz.x bermakna sama; sesudah ganti nama, substitusinya terdefinisi."
+      },
+      {
+        "storyElement": "Dua kolom warna di buku tulis Salsa",
+        "texConcept": "Teorema 1 dan 2",
+        "formula": "\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)",
+        "explanation": "Tanpa nila terbuka, warnanya tetap; dengan nila terbuka, nila pergi dan warna pengisi datang."
+      },
+      {
+        "storyElement": "Tidak ada nila yang tersisa",
+        "texConcept": "Teorema 3",
+        "formula": "x \\notin \\mathrm{FV}(N) \\Rightarrow x \\notin \\mathrm{FV}(M[N/x])",
+        "explanation": "Bila lembar pengisi tidak membawa x bebas, hasilnya tidak punya x bebas."
+      },
+      {
+        "storyElement": "Permainan tukar nila dengan soga, lalu kembalikan",
+        "texConcept": "Teorema 4",
+        "formula": "y \\notin \\mathrm{FV}(M) \\Rightarrow M[y/x][x/y] = M",
+        "explanation": "Berhasil selama surat tidak punya token soga terbuka sejak awal; surat ketiga gagal karena xy menjadi xx."
+      },
+      {
+        "storyElement": "Sungai amplop menuju satu muara",
+        "texConcept": "Reduksi-β (topik berikutnya di bab ini)",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]",
+        "explanation": "Setiap amplop yang sampai ke penerimanya lalu dibuka dan diisi adalah satu langkah reduksi yang memakai substitusi."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Derkuku dan Dua Gembul",
+    "subtitle": "Dongeng ceria tentang seekor burung derkuku tukang pos di atap-atap Peneleh, seekor burung gereja yang membuat pesta, dan dua sahabat yang namanya sama.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kartu-Kartu Mbok Nunung",
+        "text": "Di atap-atap genting Kampung Peneleh, tinggal Derkuku, burung tukang pos yang lehernya berkalung bintik-bintik. Suatu pagi, Mbok Nunung si burung gereja memanggilnya. \"Derkuku, aku mau membuat pesta! Tolong antarkan kartu undangan ini.\" Setiap kartu daun punya lingkaran-lingkaran kosong. \"Di setiap lingkaran kosong, gambarlah kue yang akan kita makan hari ini,\" kata Mbok Nunung.",
+        "image": "/images/substitusi-lambda/fabel-1.webp",
+        "parentTip": "Lingkaran kosong itu seperti tempat yang menunggu diisi. Tanyakan kepada anak: kalau kita punya kartu dengan tempat kosong, apa yang bisa kita taruh di sana?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Onde-Onde di Setiap Lingkaran",
+        "text": "Kue hari ini adalah onde-onde, bulat dan bertabur wijen. Derkuku mengambil kuas kecil dan menggambar onde-onde di setiap lingkaran kosong. Satu, dua, tiga! Semua lingkaran yang terbuka kini berisi onde-onde. \"Bagus sekali,\" kata Mbok Nunung sambil mengepakkan sayap.",
+        "image": "/images/substitusi-lambda/fabel-2.webp",
+        "parentTip": "Ajak anak menghitung lingkaran yang terbuka dan memastikan setiap lingkaran itu mendapat gambar yang sama. Setiap tempat kosong diisi, tidak ada yang terlewat."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kantong Bertali Merah",
+        "text": "Lalu Derkuku menemukan kartu yang punya kantong kecil bertali merah. Di dalam kantong itu ada lingkaran-lingkaran kosong juga. Derkuku sudah mau menggambar. \"Tunggu!\" seru Mbok Nunung. \"Lingkaran di dalam kantong itu milik yang menerima kantong. Dia sendiri yang nanti mengisinya.\" Derkuku mengangguk dan menutup kuasnya. Lingkaran di dalam kantong dibiarkan kosong.",
+        "image": "/images/substitusi-lambda/fabel-3.webp",
+        "parentTip": "Ada tempat kosong yang sudah ada pemiliknya. Tanyakan kepada anak: kalau sebuah kotak sudah bertuliskan nama temanmu, bolehkah kita mengisinya tanpa bertanya?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Dua Gembul",
+        "text": "Kartu terakhir untuk Gembul si Tupai. Kantongnya bertali merah dan bertuliskan \"Gembul\", artinya \"yang menerima kantong ini\". Mbok Nunung berkata, \"Tulis di dalam kantong: ajak Gembul ke pesta.\" Yang ia maksud Gembul si Jangkrik dari pasar! Derkuku berhenti. \"Kalau aku menulis Gembul di dalam kantong Gembul, nanti Gembul si Tupai mengira itu dirinya sendiri. Gembul si Jangkrik tidak akan pernah diajak.\"",
+        "image": "/images/substitusi-lambda/fabel-4.webp",
+        "parentTip": "Dua teman dengan nama yang sama bisa membuat bingung. Tanyakan kepada anak: bagaimana caranya supaya surat untuk Gembul yang satu tidak nyasar ke Gembul yang lain?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nama Baru untuk Kantong",
+        "text": "Mbok Nunung berpikir, lalu tersenyum. Ia mengganti tulisan di kantong menjadi \"Si Ekor Lebat\". Kantong itu tetap milik Gembul si Tupai, hanya namanya yang berubah. Sekarang Derkuku bisa menulis dengan aman: \"ajak Gembul ke pesta.\" Sore itu kedua Gembul datang. Gembul si Tupai membawa kacang, Gembul si Jangkrik membawa nyanyian, dan semua makan onde-onde bersama di atas genting.",
+        "image": "/images/substitusi-lambda/fabel-5.webp",
+        "parentTip": "Mengganti nama kantong tidak mengubah siapa pemiliknya, tetapi membuat nama Gembul yang lain aman untuk ditulis. Ajak anak bercerita tentang saat mereka harus membedakan dua orang yang namanya sama."
+      }
+    ],
+    "moral": "Isilah tempat yang memang menunggu diisi, biarkan tempat yang sudah ada pemiliknya, dan bila dua nama bisa tertukar, gantilah dulu nama yang di dalam kantong supaya tidak ada teman yang terlupa."
+  },
+  "poem": {
+    "title": "Segel Hanya Memiliki Warnanya Sendiri",
+    "subtitle": "Sepuluh bait empat baris tentang token kayu, amplop bersegel lilin, lonceng kuningan, dan titipan yang tidak boleh tersesat.",
+    "image": "/images/substitusi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Gang Peneleh disapu sejak subuh,",
+          "tembok makam berlumut, sungai berkilat;",
+          "di rumah kapur yang jendelanya rapuh",
+          "sebuah robot menunggu surat."
+        ]
+      },
+      {
+        "lines": [
+          "Token kayu tanpa huruf, tanpa nama,",
+          "hanya warna: nila, soga, oker, krem;",
+          "warna yang sama, kolom yang sama,",
+          "menunggu diisi dalam diam."
+        ]
+      },
+      {
+        "lines": [
+          "Cabut yang dicari, taruh yang baru,",
+          "biarkan yang lain tetap di situ;",
+          "lepas jepitan, isi kiri, isi kanan,",
+          "jepit lagi, urutan jangan ditukarkan."
+        ]
+      },
+      {
+        "lines": [
+          "Di depan amplop, berhentilah sebentar:",
+          "segel apa, dan apa yang kaubawa?",
+          "dua pertanyaan, dua pagar,",
+          "sebelum tanganmu masuk ke dalamnya."
+        ]
+      },
+      {
+        "lines": [
+          "Nila di dalam amplop bersegel nila",
+          "bukan nila milik jalan dan pasar;",
+          "ia menunggu tangan si penerima,",
+          "bukan tanganmu yang sedang menakar."
+        ]
+      },
+      {
+        "lines": [
+          "Soga untuk Pak Sholeh di Gang Lima",
+          "jangan masuk ke amplop bersegel soga:",
+          "di sana soga sudah punya makna,",
+          "titipanmu hilang tanpa suara."
+        ]
+      },
+      {
+        "lines": [
+          "Lonceng kecil berbunyi di kepala besi,",
+          "seluruh surat kembali seperti semula;",
+          "lebih baik tak ada surat lagi",
+          "daripada satu yang salah alamatnya."
+        ]
+      },
+      {
+        "lines": [
+          "Lelehkan soga, tutup dengan krem,",
+          "isi tak berubah, tuan berganti nama;",
+          "kini nila boleh dicabut dengan tenteram,",
+          "soga masuk, Pak Sholeh menerima."
+        ]
+      },
+      {
+        "lines": [
+          "Nila pergi, warna pengisi datang,",
+          "warna lain tak bergeser sedikit;",
+          "tukar lalu kembalikan, semua pulang,",
+          "asal warna pinjaman belum terselip."
+        ]
+      },
+      {
+        "lines": [
+          "Senja di Kalimas, emas dan nila,",
+          "amplop hanyut, terbuka satu-satu;",
+          "dari jalur mana pun arusnya bermuara",
+          "di satu tempat yang sabar menunggu."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, memakai citra dari Balai Sampul di Kampung Peneleh, Surabaya: token kayu berwarna sebagai kolom kosong, penjepit kuningan, amplop krem bersegel lilin, lonceng di kepala robot, dan Kalimas di senja hari. Bait pertama membuka suasana. Bait kedua menghadirkan variabel sebagai token berwarna. Bait ketiga merangkum aturan 1 sampai 3 dari definisi substitusi, dan bait keempat memperkenalkan dua syarat aturan 4. Bait kelima tentang syarat $x \\neq y$: kemunculan terikat tidak diganti. Bait keenam tentang syarat $y \\notin \\mathrm{FV}(N)$: penangkapan variabel. Bait ketujuh tentang substitusi yang tak terdefinisi. Bait kedelapan tentang ganti nama variabel terikat, yang dibahas rinci di topik konversi-$\\alpha$. Bait kesembilan merangkum teorema tentang variabel bebas hasil substitusi dan teorema bolak-balik $M[y/x][x/y] = M$ dengan syarat $y \\notin \\mathrm{FV}(M)$. Bait terakhir mengisyaratkan reduksi-$\\beta$ dan sifat Church–Rosser, yang dibahas di topik-topik lain."
+  },
+  "verse": {
+    "surahTitle": "Segel dan Titipan",
+    "subtitle": "Sembilan ayat alegoris tentang tempat yang menunggu diisi, tempat yang sudah bertuan, nama yang dipakai dua kali, dan titipan yang sampai.",
+    "invocation": "Dengan ketelitian seorang penyortir surat yang memeriksa setiap segel sebelum membuka, dan kesabaran seorang kurir yang tahu bahwa titipan yang tersesat lebih sedih daripada titipan yang terlambat.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kolom yang kosong. Ia tidak meminta diisi dengan apa saja; ia menunggu kabar dari luar tentang siapa yang dimaksud.",
+        "gloss": "Variabel bebas merujuk ke lingkungan. Substitusi $M[N/x]$ memberi tahu apa yang dimaksud $x$, yaitu $N$."
+      },
+      {
+        "number": 2,
+        "text": "Yang dicari diganti, yang lain dibiarkan. Tidak ada tangan yang mengubah lebih dari yang diminta.",
+        "gloss": "Aturan 1 dan 2: $x[N/x] = N$, dan $y[N/x] = y$ bila $x \\neq y$."
+      },
+      {
+        "number": 3,
+        "text": "Bila dua hal berjalan berdampingan, layanilah keduanya, lalu biarkan mereka kembali berdampingan dalam urutan semula.",
+        "gloss": "Aturan 3: $(PQ)[N/x] = (P[N/x])(Q[N/x])$."
+      },
+      {
+        "number": 4,
+        "text": "Ada tempat kosong yang sudah punya tuan. Janganlah engkau mengisinya atas nama orang lain, sebab tuannya sedang menunggu tamunya sendiri.",
+        "gloss": "Syarat $x \\neq y$: kemunculan terikat $x$ di $\\lambda x.\\, P$ tidak boleh diganti. Menurut naskah, $(\\lambda x.\\, P)[N/x]$ tak terdefinisi."
+      },
+      {
+        "number": 5,
+        "text": "Satu nama yang dipakai untuk dua orang adalah jalan bagi titipan untuk tersesat. Yang dari luar masuk ke rumah yang di dalamnya nama itu sudah berarti lain.",
+        "gloss": "Syarat $y \\notin \\mathrm{FV}(N)$: tanpa itu, $(\\lambda y.\\, x)[y/x]$ akan menjadi $\\lambda y.\\, y$, dan $y$ dari lingkungan tertangkap oleh $\\lambda y$."
+      },
+      {
+        "number": 6,
+        "text": "Lebih baik berhenti dan mengembalikan semuanya utuh daripada menyelesaikan pekerjaan yang mengubah makna.",
+        "gloss": "Substitusi adalah operasi parsial: bila aturan 4 gagal di bagian mana pun, seluruh $M[N/x]$ tak terdefinisi."
+      },
+      {
+        "number": 7,
+        "text": "Gantilah nama tuan rumah, dan rumah itu tetap rumah yang sama. Sesudah itu tamu dari luar boleh disebut tanpa tertukar.",
+        "gloss": "Pengayaan: ganti nama variabel terikat lebih dulu, misalnya $\\lambda y.\\, x$ menjadi $\\lambda z.\\, x$, lalu $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$. Rinciannya di topik konversi-$\\alpha$."
+      },
+      {
+        "number": 8,
+        "text": "Yang diganti pergi, yang dibawa datang, yang lain tinggal. Demikianlah engkau tahu siapa yang tersisa tanpa harus menghitung ulang.",
+        "gloss": "Bila $x \\in \\mathrm{FV}(M)$: $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$. Bila $x \\notin \\mathrm{FV}(M)$: $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$."
+      },
+      {
+        "number": 9,
+        "text": "Pinjamlah nama yang belum dipakai, maka engkau selalu bisa mengembalikannya. Nama yang sudah dipakai, sekali dipinjam, tidak akan kembali sendirian.",
+        "gloss": "Teorema 4: bila $M[y/x]$ terdefinisi dan $y \\notin \\mathrm{FV}(M)$, maka $M[y/x][x/y] = M$. Tanpa syarat itu, $(xy)[y/x][x/y] = xx$."
+      }
+    ],
+    "closingReflection": "Kita sering mengira mengganti sesuatu adalah pekerjaan paling mudah: cari, lalu tukar. Substitusi mengajarkan bahwa mengganti dengan benar menuntut kita tahu milik siapa setiap tempat yang kita sentuh, dan menyadari bahwa satu nama bisa berarti dua hal di dua ruangan. Kehati-hatian kecil itulah yang membuat kalkulus lambda tetap setia pada maknanya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Semua x Diganti?",
+    "setting": "Di ambang pintu belakang Balai Sampul yang menghadap Kalimas, pada siang yang terik ketika Si Blanko sedang diistirahatkan dan perahu titipan kecil lewat pelan di sungai.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di term $\\lambda x.\\, fx$, variabel mana yang merujuk ke luar term, ke lingkungan?",
+        "choices": [
+          {
+            "label": "Hanya $f$.",
+            "nextId": "t2",
+            "insight": "Tepat. $x$ terikat oleh $\\lambda x$, sedangkan $f$ bebas: $\\mathrm{FV}(\\lambda x.\\, fx) = \\{f\\}$."
+          },
+          {
+            "label": "$f$ dan $x$.",
+            "nextId": "t2",
+            "insight": "$x$ berada dalam cakupan $\\lambda x$, jadi terikat. Hanya $f$ yang bebas dan merujuk ke lingkungan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah ingin mengganti $f$ dengan fungsi identitas $\\lambda y.\\, y$. Apa hasilnya?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, (\\lambda y.\\, y)x$.",
+            "nextId": "t3",
+            "insight": "Benar. $f$ digantikan seluruh term $\\lambda y.\\, y$, dan kurung menjaga agar term itu tetap satu kesatuan."
+          },
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, yx$.",
+            "nextId": "t3",
+            "insight": "Tanpa kurung, $\\lambda x.\\, \\lambda y.\\, yx$ dibaca $\\lambda x.\\, \\lambda y.\\, (yx)$, term yang lain. Hasil yang benar $\\lambda x.\\, (\\lambda y.\\, y)x$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Untuk aplikasi $PQ$, bagaimana naskah mendefinisikan $(PQ)[N/x]$?",
+        "choices": [
+          {
+            "label": "$(P[N/x])(Q[N/x])$: isi keduanya, lalu rangkai lagi.",
+            "nextId": "t4",
+            "insight": "Tepat. Itu aturan 3. Hasilnya terdefinisi hanya bila kedua substitusi bagian terdefinisi."
+          },
+          {
+            "label": "$(P[N/x])Q$: cukup isi bagian kiri.",
+            "nextId": "t4",
+            "insight": "Kemunculan bebas $x$ bisa ada di $Q$ juga. Aturan 3 mengisi keduanya: $(PQ)[N/x] = (P[N/x])(Q[N/x])$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang $(\\lambda x.\\, x)[y/x]$. Bolehkah kita menjawab $\\lambda x.\\, y$?",
+        "choices": [
+          {
+            "label": "Tidak. $x$ di badannya terikat, bukan $x$ milik lingkungan.",
+            "nextId": "t5",
+            "insight": "Benar. Fungsi identitas tidak boleh berubah menjadi fungsi yang selalu mengembalikan $y$. Syarat $x \\neq y$ di aturan 4 mencegahnya."
+          },
+          {
+            "label": "Boleh, karena kita diminta mengganti $x$.",
+            "nextId": "t5",
+            "insight": "Kita diminta mengganti kemunculan bebas $x$. Kemunculan $x$ di $\\lambda x.\\, x$ terikat, jadi tidak boleh disentuh."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata hasil yang diinginkan \"simply $\\lambda x.\\, x$\". Tetapi menurut definisi yang ditulisnya, apa status $(\\lambda x.\\, x)[y/x]$?",
+        "choices": [
+          {
+            "label": "Tak terdefinisi, karena syarat $x \\neq y$ di aturan 4 gagal.",
+            "nextId": "t6",
+            "insight": "Tepat. Definisi naskah lebih ketat dari kalimat penjelasnya. Keduanya sama-sama menolak $\\lambda x.\\, y$."
+          },
+          {
+            "label": "$\\lambda x.\\, x$, sesuai aturan 4.",
+            "nextId": "t6",
+            "insight": "Aturan 4 hanya berlaku bila variabel yang diganti berbeda dari variabel yang diikat. Di sini keduanya $x$, jadi menurut definisi naskah hasilnya tak terdefinisi. Buku lain memang menambahkan aturan yang memberi $\\lambda x.\\, x$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mari kita lihat $\\lambda y.\\, x$. Fungsi apakah itu?",
+        "choices": [
+          {
+            "label": "Fungsi yang membuang argumennya dan selalu mengembalikan $x$.",
+            "nextId": "t7",
+            "insight": "Benar. Apa pun yang diterimanya, hasilnya $x$, atau apa pun yang dirujuk $x$ di lingkungan."
+          },
+          {
+            "label": "Fungsi identitas.",
+            "nextId": "t7",
+            "insight": "Fungsi identitas adalah $\\lambda y.\\, y$, yang mengembalikan argumennya. $\\lambda y.\\, x$ membuang argumennya dan mengembalikan $x$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bila kita menaruh $y$ untuk $x$ di $\\lambda y.\\, x$ tanpa berpikir, apa yang kita dapat, dan apa yang salah dengannya?",
+        "choices": [
+          {
+            "label": "$\\lambda y.\\, y$: $y$ yang baru tertangkap oleh $\\lambda y$, dan fungsinya berubah menjadi identitas.",
+            "nextId": "t8",
+            "insight": "Tepat. Yang kita inginkan adalah fungsi yang membuang argumennya dan mengembalikan $y$ milik lingkungan. Syarat $y \\notin \\mathrm{FV}(N)$ mencegah kekeliruan ini."
+          },
+          {
+            "label": "$\\lambda y.\\, y$, dan tidak ada yang salah.",
+            "nextId": "t8",
+            "insight": "Tulisannya memang $\\lambda y.\\, y$, tetapi maknanya berubah: dari \"kembalikan $x$\" menjadi \"kembalikan argumen\". $y$ dari lingkungan tertangkap oleh $\\lambda y$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana kita mendapat fungsi yang benar, yang membuang argumen dan mengembalikan $y$?",
+        "choices": [
+          {
+            "label": "Ganti dulu nama variabel terikatnya, misalnya menjadi $\\lambda z.\\, x$, lalu substitusi: $\\lambda z.\\, y$.",
+            "nextId": "t9",
+            "insight": "Benar. Naskah menyebut ganti nama itu perlu dilakukan lebih dulu; caranya dibahas di topik konversi-$\\alpha$."
+          },
+          {
+            "label": "Ganti nama $y$ yang dimasukkan menjadi huruf lain.",
+            "nextId": "t9",
+            "insight": "$y$ yang dimasukkan adalah variabel lingkungan yang memang kita maksud; mengganti namanya berarti merujuk ke hal lain. Yang boleh diganti namanya adalah parameter abstraksi: $\\lambda y.\\, x$ menjadi $\\lambda z.\\, x$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Coba soal dari naskah: $(y(\\lambda v.\\, xv))[(\\lambda y.\\, vy)/x]$. Di mana masalahnya?",
+        "choices": [
+          {
+            "label": "Di $\\lambda v$: $v$ bebas di $\\lambda y.\\, vy$, jadi akan tertangkap. Substitusinya tak terdefinisi.",
+            "nextId": "t10",
+            "insight": "Tepat. $\\mathrm{FV}(\\lambda y.\\, vy) = \\{v\\}$, sehingga syarat $v \\notin \\mathrm{FV}(N)$ gagal di abstraksi $\\lambda v.\\, xv$."
+          },
+          {
+            "label": "Di $y$: $y$ muncul di term pengisi dan di term yang diisi.",
+            "nextId": "t10",
+            "insight": "$y$ di $\\lambda y.\\, vy$ terikat, jadi tidak ada yang bisa tertangkap. Masalahnya ada di $v$, yang bebas di term pengisi dan akan diikat oleh $\\lambda v$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Misalkan $x \\in \\mathrm{FV}(M)$ dan $M[N/x]$ terdefinisi. Variabel bebas apa yang dimiliki hasilnya?",
+        "choices": [
+          {
+            "label": "$(\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$.",
+            "nextId": "t11",
+            "insight": "Benar. Itu teorema kedua naskah. $x$ pergi, variabel bebas $N$ datang, dan tidak ada yang tertangkap di jalan."
+          },
+          {
+            "label": "$\\mathrm{FV}(M) \\cup \\mathrm{FV}(N)$.",
+            "nextId": "t11",
+            "insight": "Hampir. Kemunculan bebas $x$ semuanya diganti, jadi $x$ harus dibuang dulu dari $\\mathrm{FV}(M)$, kecuali bila $x$ juga bebas di $N$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bila $x \\notin \\mathrm{FV}(M)$?",
+        "choices": [
+          {
+            "label": "Variabel bebasnya tetap $\\mathrm{FV}(M)$, asalkan substitusinya terdefinisi.",
+            "nextId": "t12",
+            "insight": "Tepat. Tidak ada yang diganti, jadi variabel bebas $N$ tidak pernah masuk. Itu teorema pertama."
+          },
+          {
+            "label": "$M[N/x] = M$ selalu.",
+            "nextId": "t12",
+            "insight": "Teorema naskah hanya berbicara tentang variabel bebas, dan hanya bila substitusinya terdefinisi. Misalnya $(\\lambda x.\\, x)[N/x]$ tak terdefinisi menurut naskah, meskipun $x$ tidak bebas di $\\lambda x.\\, x$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir: mengapa $M[y/x][x/y] = M$ membutuhkan syarat $y \\notin \\mathrm{FV}(M)$?",
+        "choices": [
+          {
+            "label": "Karena tanpa itu, $y$ yang asli ikut berubah. Contoh: $(xy)[y/x][x/y] = xx$.",
+            "nextId": "t13",
+            "insight": "Benar. Langkah pertama menyatukan $x$ dan $y$; langkah kedua tidak bisa memisahkannya lagi."
+          },
+          {
+            "label": "Supaya substitusi pertama terdefinisi.",
+            "nextId": "t13",
+            "insight": "Keterdefinisian substitusi pertama sudah menjadi syarat tersendiri di teorema itu. Syarat $y \\notin \\mathrm{FV}(M)$ mencegah hal lain: $y$ yang asli tercampur dengan $y$ yang baru, seperti $(xy)[y/x][x/y] = xx$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita pelajari siang ini? Mengganti bukan sekadar mencari lalu menukar. Kita hanya mengisi kemunculan bebas; kita berhenti di depan $\\lambda$ yang mengikat variabel yang sedang diganti; dan kita menolak setiap pengisian yang akan membuat variabel bebas tertangkap. Sebagai gantinya, kita tahu persis variabel bebas apa yang akan dimiliki hasilnya, dan kita tahu bahwa mengganti nama bisa dibalik. Di topik berikutnya, ganti nama itu sendiri akan kita pelajari: konversi-$\\alpha$."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Widuri · Balai Sampul Peneleh",
+    "authorHandle": "@widuri_balaisampul",
+    "authorBio": "Mengelola pos titipan kampung di Peneleh, Surabaya. Merakit robot dari mesin cetak peninggalan Kakek. Belajar kalkulus lambda dari amplop-amplop yang salah alamat.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini robot pos titipanku, Si Blanko, membunyikan loncengnya tiga kali. Tiga-tiganya benar. Ternyata itu persis aturan SUBSTITUSI di kalkulus lambda. Utas:",
+        "likes": "1,2 rb",
+        "reposts": "318"
+      },
+      {
+        "index": 2,
+        "text": "1/ Surat cetakan di Balai Sampul punya kolom kosong berupa token kayu berwarna. Pesanan \"ganti token nila dengan lembar ini\" itu persis M[N/x]: isi setiap x BEBAS di M dengan N. Yang baru di atas garis miring, yang diganti di bawah.",
+        "formula": "M[N/x]",
+        "likes": "486",
+        "reposts": "92"
+      },
+      {
+        "index": 3,
+        "text": "2/ Contoh dari naskah Open Logic: λx.fx, ganti f dengan λy.y. Hasilnya λx.(λy.y)x. Kurungnya WAJIB. Tanpa kurung, λx.λy.yx itu term lain.",
+        "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x",
+        "likes": "402",
+        "reposts": "71",
+        "reply": {
+          "handle": "@salsa_kepangdua",
+          "displayName": "Salsa",
+          "time": "3 jam lalu",
+          "text": "Aku yang nulis langkah-langkahnya di buku. Aturan 4, aturan 3, aturan 1, aturan 2!"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Lonceng pertama: amplop bersegel nila berisi token nila, pesanannya \"ganti nila\". STOP. Token nila di dalam amplop nila milik amplopnya. Di lambda: (λx.x)[y/x] nggak boleh jadi λx.y. Di definisi naskah malah tak terdefinisi sama sekali.",
+        "formula": "(\\lambda x.\\, x)[y/x] \\neq \\lambda x.\\, y",
+        "likes": "377",
+        "reposts": "64"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lonceng kedua, yang paling seru. Amplop soga isi token nila = λy.x, \"buang penerima, kasih ke x\". Cak Mahfud mau nila diganti soga (= Pak Sholeh). Kalau dipaksa: λy.y, \"kasih ke penerima sendiri\". Titipan Pak Sholeh TERSESAT. Namanya variabel tertangkap.",
+        "formula": "(\\lambda y.\\, x)[y/x] \\;\\; \\text{tak terdefinisi}",
+        "likes": "612",
+        "reposts": "140",
+        "reply": {
+          "handle": "@cakmahfud_ontel",
+          "displayName": "Cak Mahfud",
+          "time": "2 jam lalu",
+          "text": "Salahku pakai warna soga dua kali. Pak Sholeh sudah terima titipannya kok, tenang",
+          "nestedReply": {
+            "handle": "@widuri_balaisampul",
+            "displayName": "Widuri",
+            "time": "2 jam lalu",
+            "text": "Sesudah segelnya kuganti krem ya, Cak"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Solusinya: ganti dulu segelnya. λy.x jadi λz.x, artinya sama persis. Baru isi: (λz.x)[y/x] = λz.y. Buang penerima, kasih ke Pak Sholeh. Ganti nama ini namanya konversi-α, topik berikutnya.",
+        "formula": "(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+        "likes": "355",
+        "reposts": "58"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus dari buku tulis Salsa: kalau x bebas di M, variabel bebas hasilnya = FV(M) tanpa x, ditambah FV(N). Kalau x nggak bebas, nggak berubah. Dan tukar x↔y lalu balik lagi aman, ASAL y belum bebas di M. Kalau sudah: xy → yy → xx. Rusak.",
+        "formula": "\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)",
+        "likes": "298",
+        "reposts": "47"
+      },
+      {
+        "index": 8,
+        "text": "7/ Catatan buat yang baca naskah aslinya: bukti teorema keduanya ada beberapa salah ketik (huruf x dan y ketuker). Teoremanya tetap benar. Kakekku juga begitu, catatannya penuh coretan tapi tetap berguna. Selesai. Besok Salsa belajar ganti segel.",
+        "likes": "521",
+        "reposts": "83"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Balai Sampul di Peneleh.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Mengganti bukan mencari lalu menukar; mengganti adalah tahu milik siapa setiap tempat.",
+        "resonance": "Substitusi $M[N/x]$ hanya mengisi kemunculan bebas $x$, bukan setiap huruf $x$ yang tampak."
+      },
+      {
+        "number": "02",
+        "text": "Segel hanya memiliki warnanya sendiri.",
+        "resonance": "$\\lambda y$ hanya mengikat $y$; variabel lain di badannya tetap bebas dan tetap bisa diisi."
+      },
+      {
+        "number": "03",
+        "text": "Tempat yang sudah bertuan menunggu tamunya sendiri.",
+        "resonance": "Syarat $x \\neq y$: kemunculan terikat $x$ tidak boleh diganti. Menurut naskah, $(\\lambda x.\\, P)[N/x]$ tak terdefinisi."
+      },
+      {
+        "number": "04",
+        "text": "Satu nama untuk dua orang adalah awal dari titipan yang tersesat.",
+        "resonance": "Syarat $y \\notin \\mathrm{FV}(N)$ mencegah $(\\lambda y.\\, x)[y/x]$ menjadi $\\lambda y.\\, y$."
+      },
+      {
+        "number": "05",
+        "text": "Lebih baik tidak ada surat daripada surat yang salah alamat.",
+        "resonance": "Bila aturan 4 gagal di mana pun, seluruh substitusi tak terdefinisi; tidak ada hasil setengah jadi."
+      },
+      {
+        "number": "06",
+        "text": "Ganti nama tuan rumah, dan rumahnya tetap sama.",
+        "resonance": "$\\lambda y.\\, x$ dan $\\lambda z.\\, x$ bermakna sama; sesudah ganti nama, $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$. Rinciannya di konversi-$\\alpha$."
+      },
+      {
+        "number": "07",
+        "text": "Yang diganti pergi, yang dibawa datang, yang lain tinggal.",
+        "resonance": "Bila $x \\in \\mathrm{FV}(M)$: $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$."
+      },
+      {
+        "number": "08",
+        "text": "Pinjamlah nama yang belum dipakai, maka engkau selalu bisa mengembalikannya.",
+        "resonance": "Bila $M[y/x]$ terdefinisi dan $y \\notin \\mathrm{FV}(M)$, maka $M[y/x][x/y] = M$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pinset, Segel, Lonceng",
+    "subtitle": "Catatan batin sebuah robot bertubuh mesin cetak di pos titipan Kampung Peneleh, dari pesanan pertama di pagi hari sampai lonceng yang diam di tengah malam.",
+    "paragraphs": [
+      "Papan jati di atas meja, empat baris, aku membacanya setiap pagi meskipun sudah hafal karena tangan Kakek yang memahatnya dan tangan Kakek juga yang dulu memutar tuas di perutku ketika aku masih mesin yang mencetak nama-nama pengantin, sekarang aku tidak mencetak nama, aku mengisi kolom, token nila, token soga, token oker, token krem, warna tanpa huruf, dan pagi ini amplop bersegel nila datang dengan oker dan nila dijepit di dalamnya, lembar pengisinya amplop kecil bersegel soga, aku berhenti di depan segel, dua pertanyaan, apakah segel ini sewarna dengan yang kucabut, tidak, oker bukan nila, apakah lembar pengisi membawa token terbuka yang sewarna dengan segel, tidak, amplop kecil itu tertutup rapat, semua tokennya bertuan, jadi aku membuka, melepas jepitan, mencabut oker, menyelipkan salinan amplop kecil, nila kubiarkan, nila bukan urusanku, jepit lagi, tutup lagi, segel nila yang sama, dan gadis kecil berkepang itu menuliskan setiap gerakanku dengan nomor.",
+      "Tengah hari sebuah amplop nila berisi token nila, dan gadis itu bertanya apakah yang ini ikut diganti, pinsetku terangkat, berhenti, karena papan berkata di depan amplop yang segelnya sewarna dengan token yang dicari, jangan masuk, token nila di dalam sana bukan nila milik jalan dan pasar, ia menunggu tangan yang akan menerima amplop, bukan tanganku, lalu sore datang dengan amplop soga berisi nila dan lelaki berpeci ingin nila diganti soga, soga yang di catatannya berarti seorang lelaki di Gang Lima, dan di dalam amplop soga, soga sudah punya arti, soga adalah siapa pun yang membuka, kalau kumasukkan soga lelaki Gang Lima itu ke sana, ia akan lenyap menjadi si pembuka, titipannya akan berputar kembali ke tangan yang membuka, dan lelaki di Gang Lima tidak akan pernah tahu ia ditunggu, jadi loncengku berbunyi, keras, seluruh surat kembali utuh, lebih baik tidak ada surat daripada surat yang salah alamat.",
+      "Lalu bau lilin krem yang meleleh, tangan perempuan berkemeja nila menutup amplop itu lagi dengan warna yang belum dipakai di dalamnya, isinya tidak berubah, tuannya berganti nama, aku membaca ulang, tidak ada lonceng, nila kucabut, soga kupasang, dan sekarang amplop itu berkata abaikan penerimanya, serahkan kepada lelaki di Gang Lima, benar, dan sesudah itu gadis kecil menukar nila dengan soga lalu soga dengan nila dan surat-surat pulang ke bentuk semula, kecuali satu yang sejak awal sudah punya soga terbuka, dua token menjadi soga lalu menjadi nila dan tidak ada yang bisa memisahkan mereka lagi, aku ingat wajahnya ketika ia mengerti, sekarang lampu padam, pinsetku terlipat, loncengku diam, di luar Kalimas mengalir ke satu muara, dan besok, kata mereka, aku akan melihat segel diganti lagi, oleh tangan yang lain, di meja yang lain, tidak pernah olehku, aku hanya mengisi."
+    ]
+  },
+  "song": {
+    "title": "Segel Sewarna",
+    "artist": "Kelompok Sampul Swara Peneleh",
+    "album": "Almanak Sintaks Kalkulus Lambda · Lagu Kelima",
+    "tempo": "92 BPM · Irama kayuhan sepeda ontel",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/substitusi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi di gang, sapu lidi berbunyi,",
+          "robot besi menunggu di balai,",
+          "token kayu, nila dan soga,",
+          "kolom kosong menanti kabarnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cabut oker, taruh amplop kecil,",
+          "nila dibiarkan, jangan diusil,",
+          "jepit lagi, kiri dan kanan,",
+          "segel nila kembali dipasang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Segel sewarna, berhentilah,",
+          "token bertuan jangan disentuh,",
+          "nama kembar, jangan dipaksa,",
+          "titipan tersesat takkan utuh."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Soga Pak Sholeh di amplop soga,",
+          "lonceng berbunyi, semua terjaga,",
+          "lelehkan lilin, ganti dengan krem,",
+          "baru diisi, aman dan tenteram."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nila pergi, pengisi datang,",
+          "warna lain tetap di ruang,",
+          "tukar dan balik, surat pulang,",
+          "asal pinjaman belum terpasang."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Senja di Kalimas, amplop mengalir,", "ke satu muara di ujung hilir."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh kelompok musik rekaan dari Peneleh yang memakai alat sehari-hari pos titipan: bel sepeda ontel untuk ketukan, lonceng kuningan kecil, kotak kayu sortir yang ditepuk sebagai kendang, siter, dan suara para pengantar yang bersahutan. Bait 1 dibuka oleh ketukan bel sepeda yang tetap, seperti kayuhan Cak Mahfud di gang. Bait 2 menambah bunyi klik pinset kuningan di setiap akhir baris. Reff dinyanyikan bersama, dan di baris kedua semua alat berhenti sejenak, seperti pinset yang berhenti di atas segel. Bait 3 diakhiri dengan lonceng kuningan yang dipukul satu kali, keras, lalu siter masuk pelan seperti lilin yang meleleh. Bridge bergantian antara dua suara, satu menyebut warna yang pergi, satu menyebut warna yang datang. Outro tinggal siter dan bel sepeda yang makin jauh, menyusuri Kalimas."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Gang Peneleh sampai Senja di Tepi Kalimas",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari gang Peneleh yang masih sepi ke meja sortir Balai Sampul, berhenti di depan amplop-amplop bersegel, mendengar sebuah lonceng, lalu duduk di tepi Kalimas ketika senja. Tarik napas pelan-pelan, dan biarkan gambarnya datang sendiri.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Gang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di gang sempit Kampung Peneleh ketika langit baru mulai terang. Di sebelah kirimu tembok panjang Makam Peneleh, berlumut dan dingin. Di ujung gang, air Kalimas berkilat pucat. Sebuah sepeda ontel hitam bersandar di dinding kapur sebuah rumah tua, keranjang rotannya masih kosong. Bunyi sapu lidi terdengar dari halaman tetangga.",
+        "sensoryCue": "Dengarkan gesekan sapu lidi yang teratur, dan rasakan udara subuh yang sejuk di pipimu.",
+        "image": "/images/substitusi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana mengisi variabel bebas sebuah term dengan term lain, $M[N/x]$, tanpa mengubah maknanya?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Menjelang Siang di Meja Sortir",
+        "durationSeconds": 40,
+        "prompt": "Sekarang kamu berada di dalam Balai Sampul, dan matahari sudah tinggi di luar jendela krepyak. Di meja jati panjang di depanmu ada sebuah amplop krem bersegel nila. Di dalamnya dua token kayu dijepit: oker dan nila. Sebuah pinset kuningan mencabut token oker dan menyelipkan amplop kecil bersegel soga di tempatnya. Token nila tetap diam.",
+        "sensoryCue": "Dengarkan bunyi klik kecil pinset kuningan, dan cium bau kayu jati yang hangat.",
+        "image": "/images/substitusi-lambda/section-blanko.webp",
+        "conceptAnchor": "Contoh naskah: $(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x$. Hanya $f$ yang bebas, jadi hanya $f$ yang diganti."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tengah Hari, Pinset yang Berhenti",
+        "durationSeconds": 40,
+        "prompt": "Cahaya tengah hari jatuh tegak di meja. Kamu melihat amplop lain, bersegel nila, yang di dalamnya hanya ada satu token nila. Pinset kuningan terangkat, lalu berhenti di udara, tepat di atas segel. Tidak ada yang bergerak. Token di dalam amplop itu sudah punya tuan.",
+        "sensoryCue": "Rasakan keheningan sesaat ketika pinset berhenti, seperti napas yang ditahan.",
+        "image": "/images/substitusi-lambda/section-amplop.webp",
+        "conceptAnchor": "Syarat $x \\neq y$: kemunculan terikat tidak diganti. $(\\lambda x.\\, x)[y/x]$ tidak boleh menjadi $\\lambda x.\\, y$; menurut naskah, ia tak terdefinisi."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sore, Lonceng Kuningan",
+        "durationSeconds": 45,
+        "prompt": "Sore datang. Seorang kurir berpeci meletakkan amplop bersegel soga di meja dan menyodorkan sebuah token soga. Pinset mengangkat token itu ke atas segel yang sewarna. Lalu, di atas kepala robot, sebuah lonceng kuningan kecil berbunyi nyaring. Seorang anak menutup telinganya sambil tertawa.",
+        "sensoryCue": "Dengarkan bunyi lonceng yang nyaring lalu memudar, dan rasakan getarannya berhenti pelan-pelan.",
+        "image": "/images/substitusi-lambda/section-tangkap.webp",
+        "conceptAnchor": "Syarat $y \\notin \\mathrm{FV}(N)$: $(\\lambda y.\\, x)[y/x]$ tak terdefinisi, karena $y$ yang baru akan tertangkap oleh $\\lambda y$ dan maknanya berubah."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Senja di Tepi Kalimas",
+        "durationSeconds": 45,
+        "prompt": "Akhirnya kamu duduk di boncengan sepeda ontel yang menyusuri tepi Kalimas. Matahari rendah membuat air berwarna emas dan nila. Di permukaan sungai, amplop-amplop krem bersegel warna-warni hanyut pelan, terbuka satu per satu ketika menyentuh tangan penerimanya, dan semua arusnya menuju satu muara di kejauhan. Biarkan dirimu mengikuti arus itu sebentar.",
+        "sensoryCue": "Rasakan angin sungai yang hangat, dan dengarkan derit sepeda yang makin pelan.",
+        "image": "/images/substitusi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Substitusi adalah mesin reduksi-$\\beta$: $(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]$. Syarat-syarat hari ini menentukan kapan langkah itu sah."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang substitusi di kalkulus lambda: apa arti $M[N/x]$, empat aturannya, dua syarat aturan keempat, substitusi yang tak terdefinisi, variabel yang tertangkap, empat teorema tentang variabel bebas, salah ketik di naskah, dan hubungannya dengan konversi-$\\alpha$ dan reduksi-$\\beta$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu substitusi di kalkulus lambda?",
+        "answer": "Substitusi adalah proses mengganti variabel bebas dengan term lambda. Naskah memandang variabel bebas sebagai rujukan ke lingkungan, jadi masuk akal untuk memakai nilai tertentu di tempatnya. Hasil menaruh $N$ di tempat kemunculan bebas $x$ di $M$ ditulis $M[N/x]$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $M[N/x]$?",
+        "answer": "\"$M$ dengan $N$ menggantikan $x$.\" Term yang diisi ditulis di depan, lalu di dalam kurung siku: term baru di atas garis miring, variabel yang diganti di bawahnya. Jadi $(xy)[z/x] = zy$, bukan $xz$.",
+        "formula": "M[N/x]"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa saja empat aturan substitusi?",
+        "answer": "(1) $x[N/x] = N$. (2) $y[N/x] = y$ bila $x \\neq y$. (3) $(PQ)[N/x] = (P[N/x])(Q[N/x])$. (4) $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$; selain itu tak terdefinisi.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa definisinya disebut induktif?",
+        "answer": "Karena definisinya mengikuti cara term dibentuk: aturan untuk variabel, untuk aplikasi, dan untuk abstraksi. Di aturan 3 dan 4, ruas kanan memakai substitusi pada term yang lebih kecil, jadi setiap perhitungan berakhir. Topik keterbacaan tunggal menjamin setiap term hanya punya satu cara pembongkaran, jadi definisi ini tidak ambigu."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa hasil contoh naskah, mengganti $f$ di $\\lambda x.\\, fx$ dengan $\\lambda y.\\, y$?",
+        "answer": "$\\lambda x.\\, (\\lambda y.\\, y)x$. Aturan 4 berlaku karena $x \\neq f$ dan $x \\notin \\mathrm{FV}(\\lambda y.\\, y) = \\varnothing$; lalu aturan 3 memecah $fx$, aturan 1 mengganti $f$, dan aturan 2 membiarkan $x$.",
+        "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa hasilnya ditulis dengan kurung, $(\\lambda y.\\, y)x$?",
+        "answer": "Karena $\\lambda$ menjangkau sejauh mungkin ke kanan. Tanpa kurung, $\\lambda x.\\, \\lambda y.\\, yx$ berarti $\\lambda x.\\, \\lambda y.\\, (yx)$, term yang lain. Ketika sebuah abstraksi dimasukkan ke posisi kiri sebuah aplikasi, kurungnya harus ditulis."
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Apa maksud syarat pertama aturan 4, yaitu x ≠ y?",
+        "answer": "Syarat itu menjaga agar kemunculan terikat dari $x$ tidak diganti. Di $\\lambda x.\\, P$, setiap $x$ bebas di $P$ diikat oleh $\\lambda x$ dan tidak merujuk ke lingkungan. Contoh naskah: $(\\lambda x.\\, x)[y/x]$ tidak boleh menjadi $\\lambda x.\\, y$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Dasar",
+        "question": "Apa maksud syarat kedua aturan 4, yaitu $y \\notin \\mathrm{FV}(N)$?",
+        "answer": "Syarat itu mencegah variabel bebas di $N$ tertangkap oleh $\\lambda y$. Contoh naskah: $(\\lambda y.\\, x)[y/x]$ akan menjadi $\\lambda y.\\, y$, fungsi identitas, padahal $\\lambda y.\\, x$ membuang argumennya dan mengembalikan $x$. Dengan syarat itu, substitusinya tak terdefinisi."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Berapa $(\\lambda x.\\, x)[y/x]$ menurut naskah: $\\lambda x.\\, x$ atau tak terdefinisi?",
+        "answer": "Menurut definisi yang ditulis naskah, tak terdefinisi, karena syarat $x \\neq y$ di aturan 4 gagal. Kalimat penjelas naskah memang menyebut bahwa hasil yang diinginkan \"simply $\\lambda x.\\, x$\", dan banyak buku lain menambahkan aturan $(\\lambda x.\\, P)[N/x] = \\lambda x.\\, P$. Topik ini mengikuti definisi naskah; kedua pilihan sama-sama menolak $\\lambda x.\\, y$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah substitusi sama dengan \"cari dan ganti\" di pengolah kata?",
+        "answer": "Tidak. \"Cari dan ganti\" mengganti setiap huruf $x$ yang tampak, termasuk yang terikat, dan tidak peduli apakah variabel di teks pengganti akan tertangkap. Substitusi hanya mengganti kemunculan bebas, dan menolak pengisian yang mengubah makna."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila satu bagian term gagal, apakah bagian lain tetap diganti?",
+        "answer": "Tidak. Substitusi adalah operasi parsial dan kegagalannya merambat. Bila salah satu substitusi bagian tak terdefinisi, aplikasi atau abstraksi yang memuatnya juga tak terdefinisi. Contoh: $(y(\\lambda y.\\, x))[y/x]$ tak terdefinisi meskipun bagian kirinya $y[y/x] = y$ baik-baik saja."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa hasil soal pertama naskah, $(\\lambda y.\\, x(\\lambda w.\\, vwx))[(uv)/x]$?",
+        "answer": "$\\lambda y.\\, uv(\\lambda w.\\, vw(uv))$. Aturan 4 lolos di $\\lambda y$ dan di $\\lambda w$, karena $y$ dan $w$ tidak bebas di $uv$. Penyelesaian ini pengayaan kami; naskah tidak memberikannya.",
+        "formula": "\\lambda y.\\, uv(\\lambda w.\\, vw(uv))"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Mengapa soal kedua dan ketiga naskah tak terdefinisi?",
+        "answer": "Soal kedua, $(\\lambda y.\\, x(\\lambda x.\\, x))[(\\lambda y.\\, xy)/x]$, gagal di $(\\lambda x.\\, x)[\\dots/x]$: abstraksinya mengikat $x$ sendiri. Soal ketiga, $(y(\\lambda v.\\, xv))[(\\lambda y.\\, vy)/x]$, gagal di $\\lambda v$: $v$ bebas di $\\lambda y.\\, vy$ dan akan tertangkap. Penyelesaian ini pengayaan kami."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Bagaimana membayangkan variabel yang tertangkap?",
+        "answer": "Bayangkan titipan \"untuk Pak Sholeh\" dimasukkan ke amplop yang di dalamnya nama \"Pak Sholeh\" berarti \"siapa pun yang membuka amplop ini\". Tulisannya sama, tetapi titipan itu kini berpindah ke si pembuka. Begitulah $y$ dari lingkungan menjadi $y$ milik $\\lambda y$ bila $(\\lambda y.\\, x)[y/x]$ dipaksakan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Bagaimana membayangkan syarat x ≠ y?",
+        "answer": "Bayangkan kotak yang bertuliskan nama pemiliknya, dan di dalamnya ada tempat-tempat kosong yang akan diisi sendiri oleh pemilik itu. Kita tidak mengisinya atas nama orang lain, meskipun huruf di tempat kosong itu sama dengan huruf yang sedang kita cari."
+      },
+      {
+        "id": "faq-16",
+        "category": "Dasar",
+        "question": "Lalu bagaimana cara melakukan \"y untuk x di $\\lambda y.\\, x$\" dengan benar?",
+        "answer": "Naskah menyebut kita harus lebih dulu mengganti nama variabel terikat $y$. Misalnya $\\lambda y.\\, x$ ditulis ulang sebagai $\\lambda z.\\, x$, yang maknanya sama. Lalu $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$. Ganti nama ini adalah konversi-$\\alpha$, topik berikutnya.",
+        "formula": "(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y"
+      },
+      {
+        "id": "faq-17",
+        "category": "Notasi & Rumus",
+        "question": "Apa isi teorema tentang $\\mathrm{FV}(M[N/x])$?",
+        "answer": "Dua teorema, keduanya berlaku bila substitusinya terdefinisi. Bila $x \\notin \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$. Bila $x \\in \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$.",
+        "formula": "\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Kalau $x \\notin \\mathrm{FV}(M)$, apakah $M[N/x] = M$?",
+        "answer": "Naskah tidak menyatakan itu. Teorema pertama hanya mengatakan variabel bebasnya sama, dan hanya bila substitusinya terdefinisi. Contoh kecil yang perlu diingat: $x \\notin \\mathrm{FV}(\\lambda x.\\, x)$, tetapi $(\\lambda x.\\, x)[N/x]$ tak terdefinisi menurut naskah."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa $x \\notin \\mathrm{FV}(M[N/x])$ bila $x \\notin \\mathrm{FV}(N)$?",
+        "answer": "Naskah menjadikannya latihan. Bila $x \\notin \\mathrm{FV}(M)$, teorema pertama memberi $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$, yang tidak memuat $x$. Bila $x \\in \\mathrm{FV}(M)$, teorema kedua memberi $(\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$, dan tidak satu pun bagiannya memuat $x$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa $M[y/x][x/y] = M$ memerlukan syarat $y \\notin \\mathrm{FV}(M)$?",
+        "answer": "Tanpa syarat itu, $y$ yang sudah ada di $M$ ikut berubah pada langkah kedua. Contoh kami: $(xy)[y/x] = yy$, lalu $(yy)[x/y] = xx$, bukan $xy$. Syarat ini juga alasan konversi-$\\alpha$ meminta nama baru yang belum bebas di badan abstraksi.",
+        "formula": "(xy)[y/x][x/y] = xx \\neq xy"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Metode apa yang dipakai untuk membuktikan keempat teorema?",
+        "answer": "Induksi pada pembentukan term $M$: kasus variabel, kasus aplikasi $PQ$, dan kasus abstraksi $\\lambda y.\\, P$, dengan hipotesis induksi untuk bagian yang lebih kecil. Naskah mengerjakan sebagian kasus dan menyerahkan sisanya sebagai latihan; topik ini melengkapinya. Lema dari topik variabel bebas dipakai untuk menurunkan syarat bagi bagian-bagian term."
+      },
+      {
+        "id": "faq-22",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti di naskah sumber bebas salah?",
+        "answer": "Teoremanya benar, tetapi ada beberapa salah ketik. Di bukti teorema pertama tertulis \"$x \\notin \\mathrm{FV}(Q)$\" padahal maksudnya $y \\notin \\mathrm{FV}(N)$. Di bukti teorema kedua, huruf $x$ dan $y$ tertukar di beberapa baris, dan satu langkah memakai alasan \"$x \\notin \\mathrm{FV}(N)$\" padahal yang diperlukan $y \\notin \\mathrm{FV}(N)$. Versi yang diperbaiki ada di halaman Pengantar dan Materi Lengkap topik ini."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Mengapa topik sekilas di Bab 41 memperlakukan substitusi secara berbeda?",
+        "answer": "Di topik sekilas tentang reduksi, substitusi mengganti nama variabel terikat secara otomatis bila perlu, jadi selalu punya hasil. Bab ini memisahkan dua pekerjaan itu: substitusi hanya mengisi dan bisa tak terdefinisi, sedangkan ganti nama dikerjakan konversi-$\\alpha$. Pemisahan ini membuat setiap langkah bisa dibuktikan sendiri-sendiri."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Untuk apa substitusi dipakai sesudah ini?",
+        "answer": "Di topik konversi-$\\alpha$, ganti variabel terikat didefinisikan sebagai mengganti $\\lambda x.\\, N$ dengan $\\lambda y.\\, N[y/x]$, dan keempat teorema topik ini membuktikan bahwa langkah itu tidak mengubah variabel bebas dan bisa dibalik. Di topik reduksi-$\\beta$, menerapkan $\\lambda x.\\, M$ pada $N$ berarti menghitung $M[N/x]$.",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang substitusi: gagasan variabel bebas sebagai rujukan ke lingkungan, definisi induktif substitusi dengan dua syarat pada aturan abstraksi, penjelasan kedua syarat itu, soal latihan, dan empat teorema tentang variabel bebas hasil substitusi beserta buktinya. Sesudahnya ada catatan tambahan yang ditandai: salah ketik di naskah, perbedaan dua konvensi untuk (λx.P)[N/x], penyelesaian soal, kasus-kasus bukti yang diserahkan sebagai latihan, contoh penyangkal, dan jembatan ke topik berikutnya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Substitusi",
+        "body": "Variabel bebas adalah rujukan ke variabel lingkungan, jadi masuk akal untuk benar-benar memakai nilai tertentu di tempat sebuah variabel bebas. Misalnya, kita mungkin ingin mengganti $f$ di $\\lambda x.\\, fx$ dengan sebuah term tertentu, seperti fungsi identitas $\\lambda y.\\, y$. Hasilnya $\\lambda x.\\, (\\lambda y.\\, y)x$. Proses mengganti variabel bebas dengan term lambda disebut substitusi.",
+        "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Substitusi)",
+        "body": "Substitusi sebuah term $N$ untuk sebuah variabel $x$ di dalam sebuah term $M$, ditulis $M[N/x]$, didefinisikan secara induktif oleh:\n1. $x[N/x] = N$.\n2. $y[N/x] = y$ bila $x \\neq y$.\n3. $(PQ)[N/x] = (P[N/x])(Q[N/x])$.\n4. $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$, bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$; selain itu tak terdefinisi.",
+        "formula": "\\begin{aligned} x[N/x] &= N \\\\ y[N/x] &= y \\quad (x \\neq y) \\\\ (PQ)[N/x] &= (P[N/x])(Q[N/x]) \\\\ (\\lambda y.\\, P)[N/x] &= \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N)) \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengapa Dua Syarat Itu",
+        "body": "Pada butir 4 definisi, kita mensyaratkan $x \\neq y$ karena kita tidak ingin mengganti kemunculan terikat dari variabel $x$ di $M$ dengan $N$. Misalnya, bila kita menghitung substitusi $(\\lambda x.\\, x)[y/x]$, hasilnya tidak boleh $\\lambda x.\\, y$, melainkan $\\lambda x.\\, x$ saja.\nKetika mensubstitusikan $N$ untuk $x$ di $\\lambda y.\\, P$, kita juga mensyaratkan $y \\notin \\mathrm{FV}(N)$. Misalnya, kita tidak bisa mensubstitusikan $y$ untuk $x$ di $\\lambda y.\\, x$, yaitu $(\\lambda y.\\, x)[y/x]$, karena hasilnya akan $\\lambda y.\\, y$, term yang mewakili fungsi yang menerima sebuah argumen dan langsung mengembalikannya. Padahal term $\\lambda y.\\, x$ mewakili fungsi yang selalu mengembalikan term $x$ (atau apa pun yang dirujuk $x$). Jadi hasil yang sebenarnya kita inginkan adalah fungsi yang menerima sebuah argumen, membuangnya, dan mengembalikan variabel lingkungan $y$. Untuk melakukan ini dengan benar, kita lebih dulu harus \"mengganti nama\" variabel terikat $y$."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Apa hasil substitusi-substitusi berikut?\n1. $(\\lambda y.\\, x(\\lambda w.\\, vwx))[(uv)/x]$\n2. $(\\lambda y.\\, x(\\lambda x.\\, x))[(\\lambda y.\\, xy)/x]$\n3. $(y(\\lambda v.\\, xv))[(\\lambda y.\\, vy)/x]$"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema 1",
+        "body": "Bila $x \\notin \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$, asalkan ruas kiri terdefinisi.",
+        "formula": "x \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; \\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema 1",
+        "body": "Dengan induksi pada pembentukan $M$.\n1. $M$ sebuah variabel: latihan.\n2. $M$ berbentuk $(PQ)$: latihan.\n3. $M$ berbentuk $\\lambda y.\\, P$. Karena $(\\lambda y.\\, P)[N/x]$ terdefinisi, ia haruslah $\\lambda y.\\, P[N/x]$. Maka $P[N/x]$ harus terdefinisi; juga $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$. Maka: $\\mathrm{FV}((\\lambda y.\\, P)[N/x]) = \\mathrm{FV}(\\lambda y.\\, P[N/x])$ menurut butir 4 definisi substitusi, $= \\mathrm{FV}(P[N/x]) \\setminus \\{y\\}$ menurut definisi variabel bebas, $= \\mathrm{FV}(P) \\setminus \\{y\\}$ menurut hipotesis induksi, $= \\mathrm{FV}(\\lambda y.\\, P)$ menurut definisi variabel bebas.\n(Di naskah, syarat kedua tertulis \"$x \\notin \\mathrm{FV}(Q)$\"; kami menuliskan syarat yang dimaksud, $y \\notin \\mathrm{FV}(N)$.)",
+        "formula": "\\begin{aligned} \\mathrm{FV}((\\lambda y.\\, P)[N/x]) &= \\mathrm{FV}(\\lambda y.\\, P[N/x]) \\\\ &= \\mathrm{FV}(P[N/x]) \\setminus \\{y\\} \\\\ &= \\mathrm{FV}(P) \\setminus \\{y\\} \\\\ &= \\mathrm{FV}(\\lambda y.\\, P) \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Lengkapi bukti Teorema 1."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema 2",
+        "body": "Bila $x \\in \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$, asalkan ruas kiri terdefinisi.",
+        "formula": "x \\in \\mathrm{FV}(M) \\;\\Rightarrow\\; \\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema 2",
+        "body": "Dengan induksi pada pembentukan $M$.\n1. $M$ sebuah variabel: latihan.\n2. $M$ berbentuk $PQ$. Karena $(PQ)[N/x]$ terdefinisi, ia haruslah $(P[N/x])(Q[N/x])$ dengan kedua substitusi terdefinisi. Juga, karena $x \\in \\mathrm{FV}(PQ)$, maka $x \\in \\mathrm{FV}(P)$ atau $x \\in \\mathrm{FV}(Q)$ atau keduanya. Sisanya diserahkan sebagai latihan.\n3. $M$ berbentuk $\\lambda y.\\, P$. Karena $(\\lambda y.\\, P)[N/x]$ terdefinisi, ia haruslah $\\lambda y.\\, P[N/x]$, dengan $P[N/x]$ terdefinisi, $x \\neq y$, dan $y \\notin \\mathrm{FV}(N)$; juga, karena $x \\in \\mathrm{FV}(\\lambda y.\\, P)$, kita punya $x \\in \\mathrm{FV}(P)$ juga. Sekarang: $\\mathrm{FV}((\\lambda y.\\, P)[N/x]) = \\mathrm{FV}(\\lambda y.\\, P[N/x]) = \\mathrm{FV}(P[N/x]) \\setminus \\{y\\} = ((\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)) \\setminus \\{y\\}$ menurut hipotesis induksi, $= (\\mathrm{FV}(P) \\setminus \\{x, y\\}) \\cup \\mathrm{FV}(N)$ karena $y \\notin \\mathrm{FV}(N)$, $= (\\mathrm{FV}(\\lambda y.\\, P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$.\n(Beberapa baris di naskah memuat salah ketik; lihat catatan di bawah. Yang tertulis di sini adalah versi yang sudah diperbaiki.)",
+        "formula": "\\begin{aligned} \\mathrm{FV}((\\lambda y.\\, P)[N/x]) &= \\mathrm{FV}(P[N/x]) \\setminus \\{y\\} \\\\ &= ((\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)) \\setminus \\{y\\} \\\\ &= (\\mathrm{FV}(P) \\setminus \\{x, y\\}) \\cup \\mathrm{FV}(N) \\\\ &= (\\mathrm{FV}(\\lambda y.\\, P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Lengkapi bukti Teorema 2."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema 3",
+        "body": "$x \\notin \\mathrm{FV}(M[N/x])$, asalkan substitusinya terdefinisi dan $x \\notin \\mathrm{FV}(N)$.\nBukti: latihan.",
+        "formula": "x \\notin \\mathrm{FV}(N) \\;\\Rightarrow\\; x \\notin \\mathrm{FV}(M[N/x])"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Buktikan Teorema 3."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema 4",
+        "body": "Bila $M[y/x]$ terdefinisi dan $y \\notin \\mathrm{FV}(M)$, maka $M[y/x][x/y] = M$.",
+        "formula": "y \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; M[y/x][x/y] = M"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema 4",
+        "body": "Dengan induksi pada pembentukan $M$.\n1. $M$ sebuah variabel $z$: latihan.\n2. $M$ berbentuk $(PQ)$. Maka $(PQ)[y/x][x/y] = ((P[y/x])(Q[y/x]))[x/y] = (P[y/x][x/y])(Q[y/x][x/y]) = (PQ)$ menurut hipotesis induksi.\n3. $M$ berbentuk $\\lambda z.\\, N$. Karena $(\\lambda z.\\, N)[y/x]$ terdefinisi, kita tahu bahwa $z \\neq y$. Jadi: $(\\lambda z.\\, N)[y/x][x/y] = (\\lambda z.\\, N[y/x])[x/y] = \\lambda z.\\, N[y/x][x/y] = \\lambda z.\\, N$ menurut hipotesis induksi.",
+        "formula": "\\begin{aligned} (\\lambda z.\\, N)[y/x][x/y] &= (\\lambda z.\\, N[y/x])[x/y] \\\\ &= \\lambda z.\\, N[y/x][x/y] \\\\ &= \\lambda z.\\, N \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Lengkapi bukti Teorema 4."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Salah Ketik di Naskah",
+        "tag": "novice",
+        "body": "Beberapa baris naskah sumber perlu dibetulkan. (1) Bukti Teorema 1, kasus abstraksi: \"$x \\notin \\mathrm{FV}(Q)$\" seharusnya $y \\notin \\mathrm{FV}(N)$. (2) Bukti Teorema 2, kasus aplikasi: \"$(PQ)[N/y]$\" seharusnya $(PQ)[N/x]$. (3) Bukti Teorema 2, kasus abstraksi: \"karena $y \\in \\mathrm{FV}(\\lambda x.\\, P)$, kita punya $y \\in \\mathrm{FV}(P)$\" seharusnya \"karena $x \\in \\mathrm{FV}(\\lambda y.\\, P)$ dan $x \\neq y$, kita punya $x \\in \\mathrm{FV}(P)$\". (4) Baris hipotesis induksi tertulis $(\\mathrm{FV}(P) \\setminus \\{y\\}) \\cup (\\mathrm{FV}(N) \\setminus \\{x\\})$ dengan alasan langkah berikutnya \"$x \\notin \\mathrm{FV}(N)$\"; seharusnya $((\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)) \\setminus \\{y\\}$, dan alasannya $y \\notin \\mathrm{FV}(N)$. (5) Teorema 3 menyebut \"ruas kanan\"; maksudnya substitusi $M[N/x]$. Tak satu pun mengubah kebenaran teorema."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Konvensi untuk $(\\lambda x.\\, P)[N/x]$",
+        "tag": "novice",
+        "body": "Penjelasan naskah mengatakan $(\\lambda x.\\, x)[y/x]$ seharusnya $\\lambda x.\\, x$, tetapi definisinya membuat substitusi itu tak terdefinisi, karena syarat $x \\neq y$ gagal. Banyak buku memakai aturan tambahan $(\\lambda x.\\, P)[N/x] = \\lambda x.\\, P$ sehingga kalimat naskah terpenuhi. Kedua konvensi sama-sama menolak $\\lambda x.\\, y$. Di topik ini kami mengikuti definisi naskah, dan menandai tempat di mana pilihan itu berpengaruh, misalnya soal kedua."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Penyelesaian Soal 1 sampai 3",
+        "tag": "novice",
+        "body": "(1) $\\lambda y.\\, uv(\\lambda w.\\, vw(uv))$: aturan 4 lolos di $\\lambda y$ karena $y \\neq x$ dan $y \\notin \\{u, v\\}$, dan di $\\lambda w$ karena $w \\neq x$ dan $w \\notin \\{u, v\\}$. (2) Tak terdefinisi menurut naskah: di dalamnya ada $(\\lambda x.\\, x)[(\\lambda y.\\, xy)/x]$, dan abstraksi itu mengikat $x$. Dengan konvensi buku lain hasilnya $\\lambda y.\\, (\\lambda y.\\, xy)(\\lambda x.\\, x)$. (3) Tak terdefinisi: di $(\\lambda v.\\, xv)[(\\lambda y.\\, vy)/x]$, $v \\in \\mathrm{FV}(\\lambda y.\\, vy) = \\{v\\}$, jadi $v$ akan tertangkap. Penyelesaian ini buatan kami."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kasus yang Diserahkan di Teorema 1",
+        "tag": "novice",
+        "body": "Kasus variabel: $M = z$ dengan $x \\notin \\{z\\}$, jadi $z \\neq x$, $M[N/x] = z$, dan variabel bebasnya $\\{z\\}$ tidak berubah. Kasus aplikasi: $M[N/x] = (P[N/x])(Q[N/x])$ dengan keduanya terdefinisi; dari $x \\notin \\mathrm{FV}(PQ)$ didapat $x \\notin \\mathrm{FV}(P)$ dan $x \\notin \\mathrm{FV}(Q)$, lalu hipotesis induksi memberi $\\mathrm{FV}(P[N/x]) \\cup \\mathrm{FV}(Q[N/x]) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$. Di kasus abstraksi, hipotesis induksi untuk $P$ membutuhkan $x \\notin \\mathrm{FV}(P)$, yang didapat dari $x \\notin \\mathrm{FV}(\\lambda y.\\, P)$ dan $x \\neq y$ lewat lema variabel bebas. Naskah tidak menuliskan langkah ini."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kasus yang Diserahkan di Teorema 2",
+        "tag": "novice",
+        "body": "Kasus variabel: $x \\in \\mathrm{FV}(M)$ dan $M$ variabel, jadi $M = x$, $M[N/x] = N$, dan $(\\{x\\} \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) = \\mathrm{FV}(N)$. Kasus aplikasi, bila $x$ bebas di $P$ dan di $Q$: hipotesis induksi dua kali memberi $(\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup (\\mathrm{FV}(Q) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) = (\\mathrm{FV}(PQ) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$. Bila $x$ hanya bebas di $P$: hipotesis induksi untuk $P$ dan Teorema 1 untuk $Q$ memberi $(\\mathrm{FV}(P) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N) \\cup \\mathrm{FV}(Q)$, yang sama dengan ruas kanan karena $x \\notin \\mathrm{FV}(Q)$. Kasus hanya di $Q$ serupa."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Bukti Teorema 3",
+        "tag": "novice",
+        "body": "Bila $x \\notin \\mathrm{FV}(M)$, Teorema 1 memberi $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$, yang tidak memuat $x$. Bila $x \\in \\mathrm{FV}(M)$, Teorema 2 memberi $(\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$; bagian pertama tidak memuat $x$, dan bagian kedua tidak memuat $x$ menurut anggapan. Syarat $x \\notin \\mathrm{FV}(N)$ perlu: $x[xx/x] = xx$ memuat $x$ bebas."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kasus yang Diserahkan di Teorema 4",
+        "tag": "novice",
+        "body": "Kasus variabel $z$: bila $z = x$, maka $x[y/x] = y$ dan $y[x/y] = x$. Bila $z \\neq x$, maka $z[y/x] = z$; karena $y \\notin \\mathrm{FV}(z)$, juga $z \\neq y$, jadi $z[x/y] = z$. Di kasus aplikasi, hipotesis induksi memerlukan $y \\notin \\mathrm{FV}(P)$ dan $y \\notin \\mathrm{FV}(Q)$, yang didapat dari $y \\notin \\mathrm{FV}(PQ)$. Di kasus abstraksi, keterdefinisian $(\\lambda z.\\, N)[y/x]$ memberi $z \\neq x$ dan $z \\notin \\mathrm{FV}(y)$, yaitu $z \\neq y$. Substitusi kedua $(\\lambda z.\\, N[y/x])[x/y]$ memerlukan $z \\neq y$ dan $z \\notin \\mathrm{FV}(x)$, yaitu $z \\neq x$; naskah hanya menyebut $z \\neq y$. Hipotesis induksi untuk $N$ memerlukan $y \\notin \\mathrm{FV}(N)$, yang didapat dari $y \\notin \\mathrm{FV}(\\lambda z.\\, N)$ dan $z \\neq y$. Sepanjang bukti, hipotesis induksi dibaca sebagai \"terdefinisi dan sama dengan\", seperti cara teorema ini dipakai di topik konversi-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa $y \\notin \\mathrm{FV}(M)$ Diperlukan",
+        "tag": "novice",
+        "body": "Contoh penyangkal buatan kami: $M = xy$. Substitusi $M[y/x] = yy$ terdefinisi, tetapi $(yy)[x/y] = xx \\neq xy$. Langkah pertama menyatukan dua variabel yang berbeda, dan langkah kedua tidak punya cara memisahkannya. Inilah alasan konversi-$\\alpha$ meminta nama baru yang belum bebas di badan abstraksi.",
+        "formula": "(xy)[y/x][x/y] = (yy)[x/y] = xx \\neq xy"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Jembatan ke Topik Berikutnya",
+        "tag": "novice",
+        "body": "Di topik sekilas tentang reduksi (Bab 41), substitusi mengganti nama variabel terikat secara otomatis bila perlu. Bab ini memisahkan kedua pekerjaan. Topik konversi-$\\alpha$ berikutnya mendefinisikan ganti variabel terikat sebagai langkah $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$, dengan syarat $y \\notin \\mathrm{FV}(N)$ dan $N[y/x]$ terdefinisi. Teorema 1 dan 2 dipakai untuk menunjukkan bahwa langkah itu tidak mengubah variabel bebas, sedangkan Teorema 3 dan 4 menunjukkan bahwa langkah itu bisa dibalik. Reduksi-$\\beta$ sesudahnya memakai substitusi sebagai mesinnya."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Balai Sampul Peneleh",
+        "tag": "novice",
+        "body": "Di cerita topik ini, surat cetakan di pos titipan Kampung Peneleh adalah term: satu token kayu berwarna adalah variabel, dua lembar yang dijepit penjepit kuningan adalah aplikasi, dan surat di dalam amplop bersegel lilin adalah abstraksi yang mengikat warna segelnya. Pesanan \"ganti token nila dengan lembar ini\" adalah $M[N/x]$. Robot Si Blanko berhenti di depan amplop bersegel nila (syarat $x \\neq y$), dan membunyikan loncengnya bila token soga untuk Pak Sholeh akan masuk ke amplop bersegel soga (syarat $y \\notin \\mathrm{FV}(N)$). Ning Widuri mengganti segel soga dengan segel krem, yaitu mengganti nama variabel terikat, sebelum Si Blanko boleh mengisi."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Substitution}\n\n\\begin{defn}[Substitution] \\ollabel{defn:substitution}\n  The \\emph{substitution} of a term $N$ for a variable $x$ in a term\n  $M$, $\\Subst{M}{N}{x}$, is defined inductively by:\n  \\begin{enumerate}\n    \\item $\\Subst{x}{N}{x} = N$.\n    \\item $\\Subst{y}{N}{x}  = y$ if $x \\neq y$.\n    \\item $\\Subst{PQ}{N}{x}  = (\\Subst{P}{N}{x}) (\\Subst{Q}{N}{x})$.\n    \\item $\\Subst{(\\lambd[y][P])}{N}{x} = \\lambd[y][\\Subst{P}{N}{x}]$,\n      if $x \\neq y$ and $y \\notin \\FV{N}$, otherwise undefined.\n  \\end{enumerate}\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "Free Variables as References",
+        "text": "Free variables refer to the environment, so it makes sense to put a specific term in their place. Replacing f in λx.fx by the identity function gives λx.(λy.y)x. Replacing free variables by lambda terms is called substitution.",
+        "formula": "(\\lambda x.\\, fx)[\\lambda y.\\, y/f] = \\lambda x.\\, (\\lambda y.\\, y)x"
+      },
+      {
+        "heading": "The Inductive Definition",
+        "text": "Substitution of N for x in M is defined by cases on how M is built: a variable, an application, or an abstraction. The abstraction case is allowed only when the bound variable differs from x and does not occur free in N; otherwise the substitution is undefined.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N))"
+      },
+      {
+        "heading": "Why the Two Conditions",
+        "text": "The first condition keeps bound occurrences of x from being replaced. The second prevents capture: substituting y for x in λy.x would give λy.y, the identity, instead of a function that discards its argument and returns the environment variable y. Doing this properly requires renaming the bound variable first.",
+        "formula": "(\\lambda y.\\, x)[y/x] \\;\\; \\text{undefined}"
+      },
+      {
+        "heading": "Free Variables After Substitution",
+        "text": "The section proves, by induction on the formation of M, how free variables behave under substitution: they stay the same when x is not free, lose x and gain FV(N) when it is, x disappears when x is not free in N, and substituting y for x and back returns M when y is not free in M.",
+        "formula": "y \\notin \\mathrm{FV}(M) \\;\\Rightarrow\\; M[y/x][x/y] = M"
+      }
+    ]
+  }
+}

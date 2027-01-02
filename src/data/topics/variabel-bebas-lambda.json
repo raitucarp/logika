@@ -1,0 +1,1678 @@
+{
+  "sectionId": "lam-syn-fv",
+  "slug": "variabel-bebas-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Dua Made di Satu Pekarangan",
+  "originalTitle": "Free Variables",
+  "texPath": "content/lambda-calculus/syntax/free-variables.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/free-variables.tex",
+  "concepts": [
+    {
+      "id": "fv-recall",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Tiga Bentuk Term",
+      "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+      "summary": "Dari topik tentang term lambda: setiap term adalah variabel, aplikasi $(MN)$, atau abstraksi $(\\lambda x.\\, M)$. Pada abstraksi, huruf $x$ yang menempel pada $\\lambda$ disebut parameter, dan $M$ adalah badannya. Semua pembahasan di topik ini berjalan di atas tiga bentuk itu.",
+      "connectionNote": "Pekarangan Dadong Rinten juga hanya punya tiga macam benda dalam urusan panggilan: nama yang diserukan, dua seruan yang digabung, dan ruang berpintu yang menyatakan siapa penghuninya."
+    },
+    {
+      "id": "fv-intuition",
+      "kind": "Penjelasan",
+      "label": "Arti $\\lambda x.\\, M$",
+      "formula": "\\lambda x.\\, M",
+      "summary": "Naskah membuka dengan kalimat: kalkulus lambda adalah tentang fungsi, dan abstraksi lambda adalah cara fungsi muncul. Secara intuitif, $\\lambda x.\\, M$ adalah fungsi yang nilainya diberikan oleh $M$ ketika argumennya ditaruh di tempat $x$.",
+      "connectionNote": "Bale meten tempat Made Cenik tidur adalah ruang yang berkata: di dalam sini, nama Made berarti anak yang tidur di sini."
+    },
+    {
+      "id": "fv-inner",
+      "kind": "Penjelasan",
+      "label": "Tidak Setiap $x$ Milik $\\lambda x$ Terluar",
+      "formula": "\\lambda x.\\, (\\ldots (\\lambda x.\\, N) \\ldots)",
+      "summary": "Tidak setiap kemunculan $x$ di $M$ relevan bagi $\\lambda x.\\, M$. Bila $M$ memuat abstraksi lain $\\lambda x.\\, N$, kemunculan $x$ di dalam $N$ relevan bagi $\\lambda x.\\, N$, bukan bagi $\\lambda x.\\, M$. Jadi $\\lambda x$ terluar hanya mengikat kemunculan $x$ di $M$ yang belum diikat abstraksi lain, yaitu kemunculan bebas $x$ di $M$.",
+      "connectionNote": "Seruan \"Made!\" dari dalam bale meten tidak pernah sampai ke Made Gede di sawah. Pintu bale meten sudah menangkapnya lebih dulu."
+    },
+    {
+      "id": "fv-scope",
+      "kind": "Definisi",
+      "label": "Cakupan",
+      "formula": "\\ldots (\\lambda x.\\, \\underbrace{M}_{\\text{cakupan } \\lambda x}) \\ldots",
+      "summary": "Bila $\\lambda x.\\, M$ muncul di dalam sebuah term $N$, maka kemunculan $M$ yang bersesuaian adalah cakupan $\\lambda x$ itu. Naskah menulis \"kemunculan $N$\", tetapi dari konteks dan contoh-contohnya yang dimaksud jelas badan $M$; $N$ adalah term besar yang memuat abstraksi itu.",
+      "connectionNote": "Cakupan sebuah tanda nama adalah seluruh isi ruang di balik pintu yang digantungi tanda itu, termasuk ruang-ruang yang lebih kecil di dalamnya."
+    },
+    {
+      "id": "fv-free-bound",
+      "kind": "Definisi",
+      "label": "Kemunculan Bebas dan Terikat",
+      "formula": "x \\text{ bebas di } M \\iff x \\text{ tidak berada dalam cakupan sebuah } \\lambda x",
+      "summary": "Sebuah kemunculan variabel $x$ di term $M$ disebut bebas bila ia tidak berada dalam cakupan sebuah $\\lambda x$, dan terikat bila sebaliknya. Perhatikan: yang diperiksa hanya $\\lambda$ dengan parameter yang sama. Kemunculan $x$ di dalam cakupan $\\lambda y$ tetap bebas bila tidak ada $\\lambda x$ yang menaunginya.",
+      "connectionNote": "Seruan \"Kelian!\" di pekarangan tidak menemukan satu pun pintu bertanda kulkul. Seruan itu bebas, dan harus mencari jawabannya di luar tembok."
+    },
+    {
+      "id": "fv-bound-by",
+      "kind": "Definisi",
+      "label": "Diikat oleh $\\lambda x$ yang Mana",
+      "formula": "x \\text{ di } \\lambda x.\\, M \\text{ diikat } \\lambda x \\text{ awal} \\iff \\text{kemunculan itu bebas di } M",
+      "summary": "Sebuah kemunculan $x$ di $\\lambda x.\\, M$ diikat oleh $\\lambda x$ di awal tepat bila kemunculan $x$ itu bebas di $M$. Akibatnya, setiap kemunculan terikat diikat oleh $\\lambda x$ terdekat yang menaunginya: $\\lambda x$ yang lebih dalam menangkap lebih dulu.",
+      "connectionNote": "Si Sunari selalu berjalan dari tempat seruan diucapkan ke arah luar, dan berhenti di pintu pertama yang tanda namanya cocok."
+    },
+    {
+      "id": "fv-ex-xy",
+      "kind": "Contoh",
+      "label": "Contoh $\\lambda x.\\, xy$",
+      "formula": "\\lambda x.\\, x\\, y \\qquad x \\text{ terikat}, \\quad y \\text{ bebas}",
+      "summary": "Di $\\lambda x.\\, xy$, baik $x$ maupun $y$ berada dalam cakupan $\\lambda x$, jadi $x$ diikat oleh $\\lambda x$. Karena $y$ tidak berada dalam cakupan $\\lambda y$ mana pun, $y$ bebas. Berada dalam cakupan sebuah $\\lambda$ saja tidak cukup; parameternya harus sama.",
+      "connectionNote": "Di dalam bale meten, seruan \"Made!\" dijawab Made Cenik, tetapi seruan \"Kelian!\" tetap keluar pintu. Tanda jepun di pintu hanya menangkap nama Made."
+    },
+    {
+      "id": "fv-ex-xx",
+      "kind": "Contoh",
+      "label": "Contoh $\\lambda x.\\, xx$ dan $(\\lambda x.\\, xx)x$",
+      "formula": "\\lambda x.\\, xx \\qquad\\qquad ((\\lambda x.\\, xx)\\,x)",
+      "summary": "Di $\\lambda x.\\, xx$, kedua kemunculan $x$ diikat oleh $\\lambda x$, karena keduanya bebas di $xx$. Di $((\\lambda x.\\, xx)x)$, kemunculan $x$ yang terakhir bebas, karena ia tidak berada dalam cakupan $\\lambda x$ mana pun: cakupan $\\lambda x$ itu hanya $xx$.",
+      "connectionNote": "Dua seruan \"Made!\" di dalam bale meten sama-sama dijawab Made Cenik. Seruan ketiga yang diucapkan di luar pintunya sudah bukan urusan bale meten."
+    },
+    {
+      "id": "fv-ex-nested",
+      "kind": "Contoh",
+      "label": "Contoh $\\lambda x.\\, (\\lambda x.\\, x)x$",
+      "formula": "\\lambda x.\\, (\\lambda x.\\, \\underset{\\text{dalam}}{x})\\,\\underset{\\text{luar}}{x}",
+      "summary": "Di $\\lambda x.\\, (\\lambda x.\\, x)x$, cakupan $\\lambda x$ pertama adalah $(\\lambda x.\\, x)x$ dan cakupan $\\lambda x$ kedua adalah kemunculan $x$ kedua dari akhir. Di $(\\lambda x.\\, x)x$, kemunculan terakhir bebas dan yang kedua dari akhir terikat. Jadi kemunculan kedua dari akhir diikat $\\lambda x$ kedua, dan kemunculan terakhir diikat $\\lambda x$ pertama.",
+      "connectionNote": "Pintu angkul-angkul bertanda jepun menaungi seluruh pekarangan; pintu bale meten bertanda jepun menaungi bale meten saja. Seruan dari dalam bale meten berhenti di pintu bale meten. Seruan dari natah sampai ke gerbang."
+    },
+    {
+      "id": "fv-fv-def",
+      "kind": "Definisi",
+      "label": "Himpunan Variabel Bebas $\\mathrm{FV}(P)$",
+      "formula": "\\mathrm{FV}(x) = \\{x\\}, \\quad \\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}, \\quad \\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)",
+      "summary": "Untuk sebuah term $P$, kita bisa memeriksa semua kemunculan variabel di dalamnya dan mendapat himpunan variabel bebasnya, ditulis $\\mathrm{FV}(P)$. Definisinya induktif, mengikuti tiga bentuk term: variabel tunggal bebas di dirinya sendiri; abstraksi membuang parameternya; aplikasi menggabungkan milik kedua bagiannya.",
+      "connectionNote": "Sebelum keluar gerbang, Si Sunari memasukkan satu keping kayu ke tas rotannya untuk setiap nama yang harus ditanyakan di luar. Tiga aturan Bli Nyoman untuk keping itu persis tiga baris definisi ini."
+    },
+    {
+      "id": "fv-fv-compute",
+      "kind": "Latihan",
+      "label": "Menghitung $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$",
+      "formula": "\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}",
+      "summary": "Latihan ketiga naskah, dengan penyelesaian. Dari dalam ke luar: $\\mathrm{FV}(xy) = \\{x, y\\}$; $\\lambda z$ membuang $z$ yang tidak ada, jadi tetap $\\{x, y\\}$; aplikasi pada $z$ memberi $\\{x, y, z\\}$; $\\lambda y$ membuang $y$, jadi $\\{x, z\\}$; aplikasi pada $y$ memberi $\\{x, y, z\\}$; $\\lambda x$ terluar membuang $x$. Hasilnya $\\{y, z\\}$.",
+      "connectionNote": "Kadek menghitung keping di tas Si Sunari untuk kartu panjang Bli Nyoman. Yang tersisa di ujung hanya dua keping: y dan z."
+    },
+    {
+      "id": "fv-prob-scope",
+      "kind": "Latihan",
+      "label": "Cakupan di $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$",
+      "formula": "\\lambda g.\\, \\big((\\lambda x.\\, g(xx))\\,(\\lambda x.\\, g(xx))\\big)",
+      "summary": "Latihan pertama dan kedua naskah, dengan penyelesaian. Cakupan $\\lambda g$ adalah seluruh badan $(\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. Cakupan $\\lambda x$ pertama adalah $g(xx)$ yang pertama, dan cakupan $\\lambda x$ kedua adalah $g(xx)$ yang kedua. Semua kemunculan terikat: kedua $g$ oleh $\\lambda g$, dua $x$ di kiri oleh $\\lambda x$ pertama, dua $x$ di kanan oleh $\\lambda x$ kedua.",
+      "connectionNote": "Kartu ini, menurut Si Sunari, tidak menyisakan satu keping pun di tas. Semua namanya dijawab dari dalam kartu sendiri."
+    },
+    {
+      "id": "fv-abbrev",
+      "kind": "Latihan",
+      "label": "Pengikat di Term Singkat $\\lambda xy.\\, yx(\\lambda x.\\, xy)$",
+      "formula": "(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda x.\\, (xy)))))",
+      "summary": "Pengayaan. Pulihkan kurung lebih dulu. Kemunculan $y$ pertama diikat $\\lambda y$, $x$ pertama diikat $\\lambda x$ terluar, dan di dalam $\\lambda x.\\, xy$, $x$ diikat $\\lambda x$ yang dalam sedangkan $y$ diikat $\\lambda y$. Term ini tertutup.",
+      "connectionNote": "Si Sunari tidak mau bekerja sebelum Kadek menulis ulang kartu singkatnya dengan kurung lengkap."
+    },
+    {
+      "id": "fv-environment",
+      "kind": "Penjelasan",
+      "label": "Variabel Bebas sebagai Rujukan ke Lingkungan",
+      "formula": "\\lambda x.\\, f\\,x \\qquad f \\in \\mathrm{FV}(\\lambda x.\\, f\\,x)",
+      "summary": "Variabel bebas ibarat rujukan ke dunia luar, yang disebut lingkungan. Term yang memuat variabel bebas dapat dipandang sebagai term yang baru sebagian ditentukan, karena perilakunya bergantung pada cara lingkungan diatur. Contoh naskah: di $\\lambda x.\\, fx$, yang menerima argumen $x$ dan mengembalikan $f$ dari argumen itu, variabel $f$ bebas; nilai term itu bergantung pada nilai $f$ di lingkungannya.",
+      "connectionNote": "Kartu Made Gede berbunyi: terima sekarung gabah, serahkan kepada Kelian. Dibawa ke banjar sendiri, gabah sampai ke satu orang; dibawa ke banjar sebelah, sampai ke orang lain."
+    },
+    {
+      "id": "fv-abstract-f",
+      "kind": "Penjelasan",
+      "label": "Mengabstraksi $f$: $\\lambda f.\\, \\lambda x.\\, f\\,x$",
+      "formula": "\\lambda f.\\, \\lambda x.\\, f\\,x \\qquad \\mathrm{FV}(\\lambda f.\\, \\lambda x.\\, f\\,x) = \\varnothing",
+      "summary": "Bila kita menerapkan abstraksi pada term itu, kita mendapat $\\lambda f.\\, \\lambda x.\\, fx$. Term ini tidak lagi bergantung pada variabel lingkungan $f$: ia menunjuk fungsi yang menerima dua argumen lalu mengembalikan hasil menerapkan yang pertama pada yang kedua. Mengubah $f$ di lingkungan tidak berpengaruh apa pun, karena term itu hanya memakai yang diberikan kepadanya sebagai argumen.",
+      "connectionNote": "Dadong menulis ulang kartu itu: terima seseorang, lalu terima barang, serahkan barang kepada orang tadi. Kartu itu bisa dibawa ke banjar mana saja dan artinya tidak berubah."
+    },
+    {
+      "id": "fv-closed",
+      "kind": "Definisi",
+      "label": "Term Tertutup, Kombinator",
+      "formula": "M \\text{ tertutup} \\iff \\mathrm{FV}(M) = \\varnothing",
+      "summary": "Term yang tidak punya variabel bebas disebut term tertutup, atau kombinator. Contoh dari topik ini: $\\lambda f.\\, \\lambda x.\\, fx$ dan $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. Bukan kombinator: $\\lambda x.\\, fx$ dan $\\lambda x.\\, xy$.",
+      "connectionNote": "Bli Nyoman menyebut kartu yang tasnya kosong sebagai kartu mandiri. Di bukunya ia menulis nama resminya: kombinator."
+    },
+    {
+      "id": "fv-closure",
+      "kind": "Proposisi",
+      "label": "Menutup Sembarang Term",
+      "formula": "\\mathrm{FV}(M) = \\{x_1, \\dots, x_n\\} \\implies \\mathrm{FV}(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, M) = \\varnothing",
+      "summary": "Pengayaan, di luar naskah. Karena $\\mathrm{FV}(M)$ berhingga, kita selalu bisa mengabstraksi semua variabel bebasnya satu per satu. Aturan kedua definisi $\\mathrm{FV}$ membuang satu variabel pada setiap langkah, sehingga hasilnya term tertutup. Contoh: $\\lambda fxy.\\, fxy$.",
+      "connectionNote": "Satu pintu baru di luar kartu untuk setiap keping di tas, sampai tasnya kosong."
+    },
+    {
+      "id": "fv-lemma-abs",
+      "kind": "Proposisi",
+      "label": "Lema: Abstraksi Tidak Mengusik Nama Lain",
+      "formula": "y \\neq x \\implies \\big(y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N)\\big)",
+      "summary": "Bila $y \\neq x$, maka $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$. Abstraksi dengan parameter $x$ hanya membuang $x$; variabel lain yang bebas di badan tetap bebas.",
+      "connectionNote": "Tanda jepun di pintu bale meten tidak pernah menahan seruan \"Kelian!\". Yang ditahannya hanya seruan \"Made!\"."
+    },
+    {
+      "id": "fv-lemma-app",
+      "kind": "Proposisi",
+      "label": "Lema: Aplikasi Menggabungkan",
+      "formula": "y \\in \\mathrm{FV}(PQ) \\iff \\big(y \\in \\mathrm{FV}(P) \\text{ atau } y \\in \\mathrm{FV}(Q)\\big)",
+      "summary": "$y \\in \\mathrm{FV}(PQ)$ tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$. Naskah menyerahkan bukti kedua butir lema sebagai latihan; buktinya cukup membuka definisi $\\mathrm{FV}$ dan arti selisih serta gabungan himpunan.",
+      "connectionNote": "Dua kartu yang disambung memberi tas berisi keping dari kartu pertama dan keping dari kartu kedua, tanpa tambahan dan tanpa kehilangan."
+    },
+    {
+      "id": "fv-lemma-proof",
+      "kind": "Proposisi",
+      "label": "Bukti Lema (Latihan Naskah)",
+      "formula": "y \\in \\mathrm{FV}(N) \\setminus \\{x\\} \\iff (y \\in \\mathrm{FV}(N) \\text{ dan } y \\neq x)",
+      "summary": "Butir pertama: menurut definisi, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $y$ anggota selisih itu tepat bila $y \\in \\mathrm{FV}(N)$ dan $y \\neq x$. Karena $y \\neq x$ sudah diandaikan, syarat itu tinggal $y \\in \\mathrm{FV}(N)$. Butir kedua: $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$, dan $y$ anggota gabungan tepat bila ia anggota salah satunya.",
+      "connectionNote": "Kadek menuliskan bukti itu di buku tulisnya dalam dua baris, lalu menggaris bawahi kata \"tepat bila\" dua kali."
+    },
+    {
+      "id": "fv-both",
+      "kind": "Contoh",
+      "label": "Satu Variabel, Bebas dan Terikat: $(\\lambda x.\\, xy)x$",
+      "formula": "\\mathrm{FV}((\\lambda x.\\, xy)x) = (\\{x, y\\} \\setminus \\{x\\}) \\cup \\{x\\} = \\{x, y\\}",
+      "summary": "Pengayaan. Sebuah variabel bisa punya kemunculan terikat dan kemunculan bebas di term yang sama. Di $(\\lambda x.\\, xy)x$, kemunculan $x$ di dalam abstraksi terikat, sedangkan $x$ terakhir bebas. Karena ada setidaknya satu kemunculan bebas, $x \\in \\mathrm{FV}((\\lambda x.\\, xy)x)$. Himpunan $\\mathrm{FV}$ mencatat variabel, bukan kemunculan.",
+      "connectionNote": "Satu kartu bisa menyerukan \"Made!\" dua kali: sekali di dalam bale meten, sekali di luar pekarangan. Yang pertama dijawab dari dalam; yang kedua tetap membuat Si Sunari mengantongi keping jepun."
+    },
+    {
+      "id": "fv-parameter",
+      "kind": "Penjelasan",
+      "label": "Catatan: Parameter Bukan Kemunculan yang Dihitung",
+      "formula": "\\mathrm{FV}(\\lambda x.\\, x) = \\{x\\} \\setminus \\{x\\} = \\varnothing",
+      "summary": "Pengayaan dan penegasan. Huruf $x$ yang menempel pada $\\lambda$ adalah parameter; ia menandai nama yang diikat, bukan kemunculan yang dinilai bebas atau terikat. Definisi $\\mathrm{FV}$ menegaskan ini: $\\mathrm{FV}(\\lambda x.\\, x) = \\varnothing$, bukan $\\{x\\}$. Lebih umum, $x \\notin \\mathrm{FV}(\\lambda x.\\, N)$ untuk setiap $N$.",
+      "connectionNote": "Tanda jepun yang tergantung di pintu bukan seruan. Ia papan pengumuman siapa penghuni ruang itu."
+    },
+    {
+      "id": "fv-finite",
+      "kind": "Proposisi",
+      "label": "$\\mathrm{FV}(M)$ Selalu Berhingga",
+      "formula": "\\mathrm{FV}(M) \\text{ berhingga untuk setiap term } M",
+      "summary": "Pengayaan, di luar naskah. Dengan induksi pada pembentukan term: $\\{x\\}$ berhingga; selisih himpunan berhingga dengan $\\{x\\}$ tetap berhingga; gabungan dua himpunan berhingga tetap berhingga. Karena persediaan variabel tak berhingga, selalu ada variabel yang tidak bebas di term mana pun yang sedang kita pegang. Fakta ini akan dipakai ketika memilih nama baru.",
+      "connectionNote": "Tas rotan Si Sunari kecil, tetapi tidak pernah kepenuhan. Kartu sepanjang apa pun hanya memuat sejumlah berhingga nama."
+    },
+    {
+      "id": "fv-fol",
+      "kind": "Penjelasan",
+      "label": "Kembaran di Logika Orde Pertama",
+      "formula": "\\forall x\\; (P(x) \\to Q(y)) \\qquad\\qquad \\lambda x.\\, x\\,y",
+      "summary": "Pengayaan. Dari topik sintaks logika orde pertama: kuantor $\\forall x$ mengikat kemunculan $x$ di cakupannya, dan formula tanpa variabel bebas disebut kalimat. Di kalkulus lambda, $\\lambda x$ memainkan peran pengikat itu, dan term tertutup memainkan peran kalimat. Bedanya, $\\lambda$ tidak membuat pernyataan; ia membuat fungsi.",
+      "connectionNote": "Kadek teringat pelajaran tentang \"semua\" dan \"ada\" di kelas Bli Nyoman. Pengikatnya lain, aturannya sama."
+    },
+    {
+      "id": "fv-next",
+      "kind": "Penjelasan",
+      "label": "Jembatan ke Substitusi",
+      "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad \\text{bila } x \\neq y \\text{ dan } y \\notin \\mathrm{FV}(N)",
+      "summary": "Topik berikutnya tentang substitusi memakai $\\mathrm{FV}$ secara langsung. Mengganti $x$ dengan $N$ di dalam $\\lambda y.\\, P$ hanya boleh bila $y \\notin \\mathrm{FV}(N)$; kalau tidak, variabel bebas di $N$ akan tertangkap oleh $\\lambda y$ dan arti term berubah.",
+      "connectionNote": "Bli Nyoman sudah mewanti-wanti: minggu depan Si Sunari akan diajari menitipkan barang ke dalam ruang berpintu tanpa membuat barang itu salah alamat."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 04",
+    "headline": "Panggilan yang Dijawab dari Dalam",
+    "subheadline": "Di λx.M, tidak setiap x di badan M menjadi milik λx terluar: abstraksi yang lebih dalam menangkap lebih dulu, dan x yang tidak dinaungi λx mana pun tetap bebas. Sekarang kamu bisa menunjuk λ yang mengikat setiap kemunculan variabel, menghitung himpunan variabel bebas FV(M) dengan tiga aturan induktif, mengenali term tertutup, dan membuktikan dua sifat sederhana FV. Semuanya di sebuah pekarangan keluarga di Sidemen, Karangasem, tempat seorang nenek penenun songket, cucunya yang duduk di kelas enam, dua orang bernama Made, seorang guru informatika, dan robot pengantar panggilan dari bambu belajar memastikan setiap seruan sampai ke orang yang tepat.",
+    "heroImage": "/images/variabel-bebas-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Cakupan sebuah lambda",
+        "detail": "Bila $\\lambda x.\\, M$ muncul di dalam sebuah term, badan $M$ adalah cakupan $\\lambda x$ itu. Kemunculan $x$ di luar cakupan semua $\\lambda x$ disebut bebas; yang lain terikat."
+      },
+      {
+        "title": "Yang terdalam menangkap lebih dulu",
+        "detail": "Di $\\lambda x.\\, (\\lambda x.\\, x)x$, kemunculan $x$ kedua dari akhir diikat $\\lambda x$ yang di dalam, dan kemunculan terakhir diikat $\\lambda x$ yang di luar."
+      },
+      {
+        "title": "Tiga aturan untuk FV",
+        "detail": "$\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$. Contoh: $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}$."
+      },
+      {
+        "title": "Variabel bebas menunjuk ke luar",
+        "detail": "Di $\\lambda x.\\, fx$, nilai $f$ diambil dari lingkungan. Term dengan variabel bebas baru sebagian ditentukan; $\\lambda f.\\, \\lambda x.\\, fx$ tidak lagi bergantung pada lingkungan."
+      },
+      {
+        "title": "Term tertutup atau kombinator",
+        "detail": "Term tanpa variabel bebas, yaitu $\\mathrm{FV}(M) = \\varnothing$, disebut term tertutup atau kombinator, misalnya $\\lambda f.\\, \\lambda x.\\, fx$."
+      },
+      {
+        "title": "Dua sifat yang mudah dibuktikan",
+        "detail": "Bila $y \\neq x$, maka $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$; dan $y \\in \\mathrm{FV}(PQ)$ tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Catatan di Pintu Kulkas",
+      "body": "Bayangkan sebuah catatan yang ditempel di pintu kulkas: \"Tolong belikan gula untuk Ibu besok.\" Siapa Ibu? Kapan besok? Catatan itu tidak mengatakannya. Kalau dibaca oleh anak di rumah itu pada hari Senin, gula dibeli hari Selasa untuk ibunya. Kalau catatan yang sama terbawa ke rumah tetangga dan dibaca pada hari Jumat, gula dibeli hari Sabtu untuk ibu yang lain.\nKata \"Ibu\" dan \"besok\" di catatan itu menunjuk ke luar catatan. Artinya baru lengkap setelah kita tahu di mana dan kapan catatan itu dibaca. Bandingkan dengan catatan lain: \"Tuliskan sebuah nama dan sebuah hari di bawah ini, lalu belikan gula untuk orang itu pada hari itu.\" Catatan kedua membawa tempat kosongnya sendiri. Di rumah mana pun ia dibaca, artinya sama.\nKalkulus lambda punya nama untuk dua jenis kata itu. Kata yang menunjuk ke luar adalah variabel bebas. Kata yang menunjuk ke tempat kosong milik term itu sendiri adalah variabel terikat. Topik ini mengajarkan cara membedakan keduanya dengan cermat."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pekarangan di Lembah",
+        "title": "Pagi di Sidemen",
+        "analogy": "Kabut masih menggantung di atas sawah berundak ketika matahari muncul dari balik punggung Gunung Agung. Di Desa Sidemen, Kabupaten Karangasem, pekarangan keluarga Dadong Rinten dikelilingi tembok bata merah berhias batu paras. Pintu masuknya sebuah angkul-angkul beratap kecil, dan di baliknya berdiri aling-aling, tembok pendek yang membuat tamu harus berbelok. Di tengah ada natah, halaman terbuka berlantai tanah. Di bale dauh, Dadong Rinten sudah duduk di depan alat tenun cagcag, menenun songket benang emas. Cucunya, Kadek Sriani, menyapu natah sambil menunggu pamannya pulang dari sawah.",
+        "explanation": "Topik ini mengikuti bagian Free Variables dari naskah Open Logic. Pertanyaannya: di dalam sebuah abstraksi $\\lambda x.\\, M$, kemunculan $x$ yang mana saja yang benar-benar menjadi milik $\\lambda x$ itu?\nJawabannya tidak selalu \"semuanya\". Bila di dalam $M$ ada abstraksi lain dengan parameter yang sama, kemunculan $x$ di dalamnya menjadi milik abstraksi yang lebih dalam. Dan kemunculan yang tidak dinaungi $\\lambda x$ mana pun menunjuk ke luar term: kemunculan itu bebas.\nDi akhir topik ini kamu bisa menunjuk cakupan setiap $\\lambda$, menentukan $\\lambda$ yang mengikat setiap kemunculan variabel, menghitung himpunan variabel bebas sebuah term dengan tiga aturan, mengenali term tertutup, dan membuktikan dua sifat sederhana himpunan itu.",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, x)\\,x",
+        "formulaCaption": "Term yang akan kita bedah: dua λx, dua kemunculan x, dan masing-masing punya pemilik yang berbeda.",
+        "image": "/images/variabel-bebas-lambda/hero.webp",
+        "imageCaption": "Pagi di pekarangan Sidemen: seorang nenek menenun songket di bale, cucunya memegang sapu lidi di natah, dan seorang guru berkacamata berlutut di samping robot bambu bertabung sunari di punggungnya, dengan Gunung Agung di balik tembok."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Tiga Bentuk Term",
+        "title": "Nama, Sambungan, dan Ruang Berpintu",
+        "analogy": "Bli Nyoman Suta, sepupu Kadek yang mengajar informatika di sebuah SMK di Amlapura, pulang setiap Sabtu. Kali ini ia membawa Si Sunari, robot pengantar panggilan yang dirakitnya dari bambu, rotan, dan kuningan. \"Dalam urusan panggilan,\" katanya kepada Kadek, \"pekarangan ini cuma punya tiga macam benda. Ada nama yang diserukan. Ada dua seruan yang disambung jadi satu pesan. Dan ada ruang berpintu yang menyatakan siapa penghuninya.\"",
+        "explanation": "Dari topik tentang term lambda: himpunan term didefinisikan secara induktif. Setiap variabel adalah term. Bila $x$ variabel dan $M$ term, maka $(\\lambda x.\\, M)$ term, hasil abstraksi, dan $x$ disebut parameternya. Bila $M$ dan $N$ term, maka $(MN)$ term, hasil aplikasi.\nDari topik tentang sintaks singkat: kurung boleh dihilangkan dengan tiga kebiasaan. Aplikasi berkelompok ke kiri, cakupan $\\lambda$ dibuat seluas mungkin, dan $\\lambda xyz.\\, M$ menyingkat $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$. Karena keterbacaan tunggal, setiap term hanya punya satu cara dibentuk, sehingga pertanyaan \"di dalam abstraksi mana kemunculan ini berada\" selalu punya satu jawaban.",
+        "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+        "formulaCaption": "Tiga bentuk term: variabel, aplikasi, abstraksi."
+      },
+      {
+        "id": "sec-intuition",
+        "badge": "Gagasan · Fungsi dari Abstraksi",
+        "title": "Ruang yang Menyatakan Penghuninya",
+        "analogy": "Bale meten di sisi utara pekarangan adalah satu-satunya bangunan berdinding penuh dan berpintu kayu. Di situlah Made Cenik, sepupu kecil Kadek yang berumur enam tahun, tidur bersama ibunya. \"Kalau Dadong memanggil 'Made' dari dalam bale meten,\" kata Kadek, \"tidak ada yang bingung. Yang dimaksud pasti Made Cenik.\" Ruang itu seolah berkata: di dalam sini, nama Made berarti anak yang tidur di sini.",
+        "explanation": "Naskah membuka bagian ini dengan kalimat sederhana: kalkulus lambda adalah tentang fungsi, dan abstraksi lambda adalah cara fungsi muncul.\nSecara intuitif, $\\lambda x.\\, M$ adalah fungsi yang nilainya diberikan oleh $M$ ketika argumen fungsi itu ditaruh di tempat $x$. Variabel $x$ adalah penanda tempat: setiap kemunculan $x$ yang menjadi milik $\\lambda x$ akan diisi argumen yang sama.\nKata kuncinya \"yang menjadi milik\". Untuk mengerti fungsi yang ditunjuk $\\lambda x.\\, M$, kita harus tahu kemunculan $x$ mana saja di $M$ yang menanti argumen itu.",
+        "formula": "\\lambda x.\\, M",
+        "formulaCaption": "Fungsi yang nilainya diberikan oleh M ketika argumennya ditaruh di tempat x."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Masalah · Dua Orang Bernama Made",
+        "title": "Seruan dari Paon",
+        "analogy": "Di pekarangan itu ada dua Made. Made Gede adalah paman Kadek, petani anggota subak yang berangkat ke sawah sebelum subuh. Made Cenik adalah sepupunya yang masih kecil. Di keluarga Bali, nama urutan lahir seperti Wayan, Made, Nyoman, dan Ketut memang sering terulang, sehingga orang menambahkan \"Gede\" untuk yang besar dan \"Cenik\" untuk yang kecil. Pagi itu Dadong berseru dari paon, \"Made! Ambilkan kayu bakar!\" Made Gede yang baru masuk angkul-angkul dan Made Cenik yang berdiri di pintu bale meten menoleh bersamaan.",
+        "explanation": "Masalah yang sama muncul di kalkulus lambda. Naskah menulis: tidak setiap kemunculan $x$ di $M$ relevan bagi $\\lambda x.\\, M$. Bila $M$ memuat abstraksi lain $\\lambda x.\\, N$, kemunculan $x$ di dalam $N$ relevan bagi $\\lambda x.\\, N$, tetapi tidak bagi $\\lambda x.\\, M$.\nJadi sebuah $\\lambda x$ di depan $\\lambda x.\\, M$ mengikat kemunculan $x$ di $M$ yang belum diikat oleh abstraksi lain. Naskah menamai kemunculan seperti itu kemunculan bebas $x$ di $M$.\nSeruan Dadong dari paon membingungkan karena paon bukan bale meten dan seruan itu tidak menyebut Made yang mana. Di kalkulus lambda tidak ada kebingungan seperti itu: aturan cakupan selalu memberi satu jawaban.",
+        "formula": "\\lambda x.\\, (\\ldots\\, (\\lambda x.\\, N)\\, \\ldots)",
+        "formulaCaption": "Kemunculan x di dalam N menjadi milik λx yang dalam, bukan λx yang luar.",
+        "image": "/images/variabel-bebas-lambda/section-panggilan.webp",
+        "imageCaption": "Pagi di pekarangan: seorang nenek berseru dari ambang dapur, seorang petani berkumis tipis dengan capil di punggung dan seorang anak kecil berkaus merah menoleh bersamaan dari dua arah, sementara gadis berkaus kuning menutup mulut menahan tawa."
+      },
+      {
+        "id": "sec-scope",
+        "badge": "Definisi · Cakupan",
+        "title": "Sejauh Mana Sebuah Pintu Berlaku",
+        "analogy": "Bli Nyoman mengukir dua tanda kayu kecil berbentuk bunga jepun, tanda untuk nama Made, lalu menggantung satu di pintu bale meten dan satu lagi di angkul-angkul. \"Tanda di pintu bale meten berlaku untuk seluruh isi bale meten,\" katanya. \"Tanda di gerbang berlaku untuk seluruh pekarangan, termasuk bale meten di dalamnya. Seberapa jauh sebuah tanda berlaku, itulah cakupannya.\"",
+        "explanation": "Definisi naskah: bila $\\lambda x.\\, M$ muncul di dalam sebuah term $N$, maka kemunculan yang bersesuaian adalah cakupan $\\lambda x$ itu.\nNaskah menulis \"kemunculan $N$ yang bersesuaian\", tetapi contoh-contoh sesudahnya jelas memakai badan abstraksi sebagai cakupan. Jadi bacalah: cakupan $\\lambda x$ adalah kemunculan badan $M$ yang bersesuaian, di dalam term besar $N$. Huruf $N$ di kalimat itu kemungkinan salah tulis untuk $M$.\nKata \"kemunculan\" penting. Term yang sama bisa muncul beberapa kali di dalam satu term besar, dan setiap kemunculan $\\lambda x$ punya cakupannya sendiri, yaitu badan yang menempel padanya di tempat itu. Karena keterbacaan tunggal, badan itu selalu tertentu.",
+        "formula": "N = \\ldots (\\lambda x.\\, \\underbrace{M}_{\\text{cakupan}}) \\ldots",
+        "formulaCaption": "Cakupan sebuah λx adalah badan yang menempel padanya di tempat itu."
+      },
+      {
+        "id": "sec-free-bound",
+        "badge": "Definisi · Bebas dan Terikat",
+        "title": "Seruan yang Tidak Menemukan Pintu",
+        "analogy": "Made Gede menitipkan pesan untuk Kelian Banjar, kepala banjar yang mengatur jadwal kerja bakti. Kadek menyerukan \"Kelian!\" di tengah natah, sekadar ingin tahu apa yang dilakukan Si Sunari. Robot itu memeriksa pintu bale meten, pintu jineng, lalu angkul-angkul. Tidak ada satu pun yang bertanda kulkul, tanda untuk nama Kelian. Si Sunari berdengung panjang dan melangkah keluar gerbang.",
+        "explanation": "Definisi naskah: sebuah kemunculan variabel $x$ di term $M$ disebut bebas bila ia tidak berada dalam cakupan sebuah $\\lambda x$, dan terikat bila sebaliknya.\nPerhatikan bahwa yang diperiksa hanya $\\lambda$ dengan parameter yang sama. Kemunculan $x$ yang berada di dalam cakupan $\\lambda y$, tetapi tidak di dalam cakupan $\\lambda x$ mana pun, tetap bebas. Tanda jepun di pintu tidak menahan seruan \"Kelian!\".\nBebas dan terikat adalah sifat kemunculan, bukan sifat variabel. Satu variabel boleh punya kemunculan bebas di satu tempat dan kemunculan terikat di tempat lain dalam term yang sama, seperti yang akan kita lihat nanti.",
+        "formula": "x \\text{ bebas di } M \\iff x \\text{ tidak berada dalam cakupan sebuah } \\lambda x",
+        "formulaCaption": "Bebas berarti tidak dinaungi λ dengan parameter yang sama."
+      },
+      {
+        "id": "sec-bound-by",
+        "badge": "Definisi · Pengikat",
+        "title": "Pintu Pertama yang Cocok",
+        "analogy": "\"Lalu kalau ada dua pintu bertanda jepun,\" tanya Kadek, \"seruan 'Made' dari dalam bale meten dijawab siapa?\" Bli Nyoman menunjuk Si Sunari. Robot itu berjalan dari dalam bale meten ke arah luar dan berhenti di pintu pertama yang tandanya cocok, yaitu pintu bale meten sendiri. Ia tidak pernah sampai ke gerbang. \"Pintu yang paling dekat menang,\" kata Bli Nyoman.",
+        "explanation": "Naskah melengkapi definisi itu: sebuah kemunculan $x$ di $\\lambda x.\\, M$ diikat oleh $\\lambda x$ di awal tepat bila kemunculan $x$ itu bebas di $M$.\nBaca pelan-pelan. Untuk tahu apakah $\\lambda x$ terluar mengikat sebuah kemunculan, kita lepaskan $\\lambda x$ itu dan memeriksa badannya. Bila di dalam $M$ kemunculan itu masih bebas, artinya tidak ada $\\lambda x$ lain di dalam $M$ yang menaunginya, maka $\\lambda x$ terluar yang mengikatnya. Bila di dalam $M$ kemunculan itu sudah terikat, maka ada $\\lambda x$ yang lebih dalam, dan abstraksi yang lebih dalam itulah pengikatnya.\nAkibatnya, setiap kemunculan terikat diikat oleh $\\lambda x$ terdekat yang menaunginya.",
+        "formula": "x \\text{ di } \\lambda x.\\, M \\text{ diikat oleh } \\lambda x \\text{ awal} \\iff \\text{kemunculan itu bebas di } M",
+        "formulaCaption": "λx terluar hanya mengambil kemunculan yang belum diambil abstraksi yang lebih dalam."
+      },
+      {
+        "id": "sec-ex-xy",
+        "badge": "Contoh · Dinaungi Belum Tentu Diikat",
+        "title": "Contoh Pertama: $\\lambda x.\\, xy$",
+        "analogy": "Kadek mencoba dua seruan dari dalam bale meten: \"Made!\" lalu \"Kelian!\". Untuk seruan pertama, Si Sunari berhenti di pintu bale meten dan Made Cenik menjawab dari tempat tidurnya. Untuk seruan kedua, robot itu melewati pintu bale meten tanpa berhenti, menyeberangi natah, dan keluar angkul-angkul. Kedua seruan diucapkan di ruangan yang sama, tetapi hanya satu yang ditangkap pintunya.",
+        "explanation": "Contoh naskah yang pertama: di $\\lambda x.\\, xy$, baik $x$ maupun $y$ berada dalam cakupan $\\lambda x$. Karena itu $x$ diikat oleh $\\lambda x$.\nTetapi $y$ tidak berada dalam cakupan $\\lambda y$ mana pun, jadi $y$ bebas. Berada di dalam cakupan sebuah $\\lambda$ saja tidak cukup untuk terikat; parameternya harus sama dengan variabel itu.\nDengan aturan yang nanti kita pelajari, $\\mathrm{FV}(\\lambda x.\\, xy) = \\{x, y\\} \\setminus \\{x\\} = \\{y\\}$.",
+        "formula": "\\lambda x.\\, x\\,y \\qquad x \\text{ terikat}, \\quad y \\text{ bebas}",
+        "formulaCaption": "Keduanya di dalam cakupan λx, tetapi hanya x yang diikatnya."
+      },
+      {
+        "id": "sec-ex-xx",
+        "badge": "Contoh · Dua Kemunculan, Satu Pengikat",
+        "title": "Contoh Kedua: $\\lambda x.\\, xx$ dan $(\\lambda x.\\, xx)x$",
+        "analogy": "Made Cenik, yang mulai menikmati permainan itu, berseru dua kali dari dalam bale meten: \"Made! Made!\" Dua kali pula ia menjawab dirinya sendiri sambil tertawa. Lalu ia berlari ke natah dan berseru sekali lagi, \"Made!\" Kali ini yang menyahut Made Gede, yang sedang menjemur ikatan padi di dekat jineng.",
+        "explanation": "Contoh naskah berikutnya: di $\\lambda x.\\, xx$, kedua kemunculan $x$ diikat oleh $\\lambda x$, karena keduanya bebas di $xx$. Sesuai definisi pengikat: lepaskan $\\lambda x$, periksa badan $xx$, dan kedua kemunculan memang masih bebas di sana.\nLalu di $((\\lambda x.\\, xx)x)$, kemunculan $x$ yang terakhir bebas, karena ia tidak berada dalam cakupan $\\lambda x$ mana pun. Cakupan $\\lambda x$ di term itu hanya $xx$; kemunculan $x$ yang ketiga berada di luar kurung, sebagai argumen aplikasi.\nJadi satu term bisa memuat variabel $x$ yang terikat di satu bagian dan bebas di bagian lain.",
+        "formula": "\\lambda x.\\, x\\,x \\qquad\\qquad ((\\lambda x.\\, x\\,x)\\,x)",
+        "formulaCaption": "Dua x di dalam kurung diikat λx; x ketiga di luar kurung bebas."
+      },
+      {
+        "id": "sec-ex-nested",
+        "badge": "Contoh · Pintu di Dalam Pintu",
+        "title": "Contoh Ketiga: $\\lambda x.\\, (\\lambda x.\\, x)x$",
+        "analogy": "Si Sunari diminta mengantar satu kartu berisi dua seruan \"Made!\": yang pertama diucapkan di dalam bale meten, yang kedua di natah. Robot itu mengantar seruan pertama sampai pintu bale meten saja. Seruan kedua dibawanya melewati natah sampai ke angkul-angkul, pintu berikutnya yang bertanda jepun. Kadek mengikutinya sambil mencatat: seruan pertama milik pintu dalam, seruan kedua milik pintu luar.",
+        "explanation": "Contoh naskah yang paling penting: $\\lambda x.\\, (\\lambda x.\\, x)x$. Ada dua $\\lambda x$ dan dua kemunculan $x$ di badan.\nCakupan $\\lambda x$ yang pertama adalah $(\\lambda x.\\, x)x$. Cakupan $\\lambda x$ yang kedua adalah kemunculan $x$ kedua dari akhir saja.\nSekarang pakai definisi pengikat. Lepaskan $\\lambda x$ pertama dan periksa $(\\lambda x.\\, x)x$. Di situ kemunculan terakhir bebas, dan kemunculan kedua dari akhir terikat, oleh $\\lambda x$ kedua. Jadi kemunculan kedua dari akhir diikat $\\lambda x$ yang kedua, dan kemunculan terakhir diikat $\\lambda x$ yang pertama.\nSecara fungsi: term ini menerima argumen $a$, lalu menerapkan fungsi identitas $\\lambda x.\\, x$ pada $a$. Identitas itu punya $x$ miliknya sendiri.",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, \\underset{\\text{dalam}}{x})\\,\\underset{\\text{luar}}{x}",
+        "formulaCaption": "Kemunculan kedua dari akhir milik λx dalam; kemunculan terakhir milik λx luar.",
+        "image": "/images/variabel-bebas-lambda/section-gerbang.webp",
+        "imageCaption": "Siang terik di natah: robot bambu bertabung sunari melangkah dari pintu bale meten menuju angkul-angkul, dua tanda kayu berukir bunga jepun tergantung di kedua pintu itu, dan gadis berkaus kuning mengikutinya dengan buku tulis."
+      },
+      {
+        "id": "sec-method",
+        "badge": "Cara · Berjalan ke Luar",
+        "title": "Resep Si Sunari",
+        "analogy": "Bli Nyoman menuliskan resep kerja Si Sunari di selembar kertas yang ditempel di tiang bale dangin. Mulai dari tempat seruan diucapkan. Berjalanlah ke luar, melewati pintu demi pintu. Di setiap pintu, periksa tandanya. Berhenti di pintu pertama yang tandanya sama dengan nama yang diserukan. Kalau sudah lewat gerbang terluar dan belum berhenti juga, seruan itu bebas.",
+        "explanation": "Pengayaan, berupa prosedur yang setara dengan definisi naskah. Untuk menentukan pengikat sebuah kemunculan $x$:\nPertama, tulis term dengan kurung lengkap atau pastikan kamu tahu cakupan setiap $\\lambda$. Kedua, dari kemunculan itu, telusuri abstraksi-abstraksi yang menaunginya dari yang paling dalam ke yang paling luar. Ketiga, berhentilah di $\\lambda x$ pertama yang parameternya $x$; itulah pengikatnya. Keempat, bila tidak ada $\\lambda x$ sama sekali di sepanjang jalan, kemunculan itu bebas.\nProsedur ini hanya menerjemahkan definisi \"diikat $\\lambda x$ awal tepat bila bebas di badan\" menjadi langkah-langkah. Cakupan yang lebih dalam selalu diperiksa lebih dulu.",
+        "formula": "x \\;\\to\\; \\lambda y \\;\\to\\; \\lambda x \\;\\to\\; \\lambda x \\qquad \\text{berhenti di } \\lambda x \\text{ pertama}",
+        "formulaCaption": "Dari dalam ke luar: λ pertama dengan parameter yang sama adalah pengikatnya."
+      },
+      {
+        "id": "sec-abbrev",
+        "badge": "Latihan · Sintaks Singkat",
+        "title": "Membaca Pengikat di $\\lambda xy.\\, yx(\\lambda x.\\, xy)$",
+        "analogy": "Kadek menulis kartu versi singkat, tanpa kurung, seperti yang biasa ditulis Bli Nyoman di papan. Si Sunari berhenti dan berdengung ragu. \"Dia tidak bisa membaca kartu tanpa kurung,\" kata Bli Nyoman. \"Pulihkan dulu kurungnya, baru kelihatan pintu mana memeluk apa.\" Kadek menulis ulang dengan kurung lengkap, dan robot itu langsung bekerja.",
+        "explanation": "Pengayaan yang melatih dua keterampilan sekaligus. Term singkat $\\lambda xy.\\, yx(\\lambda x.\\, xy)$ berarti $(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda x.\\, (xy)))))$: dua lambda di depan menyingkat $\\lambda x.\\, \\lambda y.$, aplikasi berkelompok ke kiri, dan cakupan setiap lambda dibuat seluas mungkin.\nSekarang tunjuk pengikatnya. Kemunculan $y$ pertama diikat $\\lambda y$. Kemunculan $x$ pertama diikat $\\lambda x$ terluar, karena ia tidak berada di dalam $\\lambda x$ yang lain. Di bagian $\\lambda x.\\, xy$, kemunculan $x$ diikat $\\lambda x$ yang dalam, dan kemunculan $y$ diikat $\\lambda y$, karena $\\lambda x$ yang dalam tidak menjaga nama $y$.\nDengan aturan: $\\mathrm{FV}(\\lambda x.\\, xy) = \\{y\\}$, $\\mathrm{FV}(yx(\\lambda x.\\, xy)) = \\{x, y\\}$, lalu $\\lambda y$ dan $\\lambda x$ membuang keduanya. Term ini tertutup.",
+        "formula": "\\lambda xy.\\, yx(\\lambda x.\\, xy) \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda x.\\, (xy)))))",
+        "formulaCaption": "Pulihkan kurung dulu, lalu tunjuk pengikat setiap kemunculan."
+      },
+      {
+        "id": "sec-fv-def",
+        "badge": "Definisi · Himpunan Variabel Bebas",
+        "title": "Keping Kayu di Tas Rotan",
+        "analogy": "Si Sunari menyandang tas rotan kecil berisi keping-keping kayu berukir, satu macam ukiran untuk setiap nama. Sebelum keluar gerbang dengan sebuah kartu panggilan, ia memasukkan keping untuk setiap nama yang harus ditanyakan di luar pekarangan. Bli Nyoman memberinya tiga aturan. Satu nama saja: satu keping. Kartu di balik pintu bertanda nama tertentu: ambil keping kartu itu, lalu buang keping nama tersebut. Dua kartu yang disambung: gabungkan keping keduanya.",
+        "explanation": "Naskah menulis: untuk sebuah term $P$, kita bisa memeriksa semua kemunculan variabel di dalamnya dan mendapat himpunan variabel bebas. Himpunan itu ditulis $\\mathrm{FV}(P)$, dengan definisi induktif yang wajar:\n(1) $\\mathrm{FV}(x) = \\{x\\}$. Variabel tunggal bebas di dirinya sendiri.\n(2) $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$. Abstraksi membuang parameternya dari himpunan milik badannya.\n(3) $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$. Aplikasi menggabungkan himpunan milik kedua bagiannya.\nDefinisi ini mengikuti tiga aturan pembentukan term, dan keterbacaan tunggal menjamin bahwa setiap term mendapat tepat satu himpunan.",
+        "formula": "\\begin{aligned} \\mathrm{FV}(x) &= \\{x\\} \\\\ \\mathrm{FV}(\\lambda x.\\, N) &= \\mathrm{FV}(N) \\setminus \\{x\\} \\\\ \\mathrm{FV}(PQ) &= \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q) \\end{aligned}",
+        "formulaCaption": "Tiga aturan, satu untuk setiap bentuk term."
+      },
+      {
+        "id": "sec-fv-step",
+        "badge": "Hitungan · Dari Dalam ke Luar",
+        "title": "Menghitung $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$",
+        "analogy": "Bli Nyoman menulis kartu panjang di papan kecil, dan Kadek menghitung keping di tas Si Sunari sambil mengikuti kurungnya dari dalam ke luar. Keping x dan y masuk. Pintu z tidak membuang apa-apa, karena tidak ada keping z. Sambungan z menambah keping z. Pintu y membuang keping y. Sambungan y memasukkan keping y lagi. Gerbang x membuang keping x. Di ujung, tinggal dua keping: y dan z.",
+        "explanation": "Latihan ketiga naskah meminta $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$. Dengan kurung lengkap, term itu adalah $\\lambda x.\\, ((\\lambda y.\\, ((\\lambda z.\\, (xy))z))y)$. Kita hitung dari bagian terdalam:\n$\\mathrm{FV}(xy) = \\{x\\} \\cup \\{y\\} = \\{x, y\\}$.\n$\\mathrm{FV}(\\lambda z.\\, xy) = \\{x, y\\} \\setminus \\{z\\} = \\{x, y\\}$.\n$\\mathrm{FV}((\\lambda z.\\, xy)z) = \\{x, y\\} \\cup \\{z\\} = \\{x, y, z\\}$.\n$\\mathrm{FV}(\\lambda y.\\, (\\lambda z.\\, xy)z) = \\{x, y, z\\} \\setminus \\{y\\} = \\{x, z\\}$.\n$\\mathrm{FV}((\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{x, z\\} \\cup \\{y\\} = \\{x, y, z\\}$.\n$\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{x, y, z\\} \\setminus \\{x\\} = \\{y, z\\}$.\nPerhatikan bahwa $y$ dibuang lalu muncul lagi: $y$ di dalam $\\lambda y$ terikat, tetapi $y$ terakhir berada di luar cakupan $\\lambda y$, jadi bebas.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}",
+        "formulaCaption": "Penyelesaian latihan ketiga naskah."
+      },
+      {
+        "id": "sec-fv-occ",
+        "badge": "Makna · Variabel dan Kemunculan",
+        "title": "Cukup Satu Seruan yang Lolos",
+        "analogy": "\"Kalau kartunya menyerukan Kelian tiga kali,\" tanya Made Cenik, \"kepingnya tiga?\" Bli Nyoman menggeleng. \"Satu keping untuk satu nama. Tas ini mencatat siapa saja yang harus ditanyakan di luar, bukan berapa kali mereka diserukan.\" Made Cenik menghitung keping di tasnya sendiri, tas mainan dari daun lontar, dan mengangguk puas.",
+        "explanation": "Pengayaan yang menghubungkan dua definisi naskah. Definisi \"kemunculan bebas\" berbicara tentang kemunculan; definisi $\\mathrm{FV}$ berbicara tentang variabel. Hubungannya:\n$x \\in \\mathrm{FV}(M)$ tepat bila $x$ punya setidaknya satu kemunculan bebas di $M$.\nBuktinya dengan induksi pada pembentukan $M$, mengikuti tiga aturan. Untuk variabel jelas. Untuk aplikasi $PQ$, kemunculan bebas di $PQ$ adalah kemunculan bebas di $P$ ditambah kemunculan bebas di $Q$. Untuk abstraksi $\\lambda y.\\, N$, kemunculan $x$ bebas di $\\lambda y.\\, N$ tepat bila ia bebas di $N$ dan $x \\neq y$.\nJadi $\\mathrm{FV}(xxx) = \\{x\\}$, bukan himpunan dengan tiga anggota. Himpunan tidak menghitung pengulangan.",
+        "formula": "x \\in \\mathrm{FV}(M) \\iff x \\text{ punya setidaknya satu kemunculan bebas di } M",
+        "formulaCaption": "FV mencatat variabel, bukan banyaknya kemunculan."
+      },
+      {
+        "id": "sec-both",
+        "badge": "Jebakan · Bebas dan Terikat Sekaligus",
+        "title": "Satu Nama, Dua Nasib: $(\\lambda x.\\, xy)x$",
+        "analogy": "Kadek membuat kartu jebakan: seruan \"Made!\" dan \"Kelian!\" diucapkan di dalam bale meten, lalu seruan \"Made!\" sekali lagi diucapkan di bale banjar, di luar pekarangan. Si Sunari mengantar seruan pertama ke Made Cenik, mengantongi keping kulkul untuk seruan kedua, dan untuk seruan ketiga ia mengantongi keping jepun. \"Nama Made ada di dalam dan di luar,\" kata Kadek. \"Tapi yang di luar tetap harus ditanyakan.\"",
+        "explanation": "Pengayaan. Lihat term $(\\lambda x.\\, xy)x$. Kemunculan $x$ di dalam $\\lambda x.\\, xy$ terikat oleh $\\lambda x$. Kemunculan $x$ yang terakhir, argumen aplikasi, berada di luar cakupan $\\lambda x$ itu, jadi bebas. Kemunculan $y$ bebas.\nHitung dengan aturan: $\\mathrm{FV}(\\lambda x.\\, xy) = \\{x, y\\} \\setminus \\{x\\} = \\{y\\}$, dan $\\mathrm{FV}(x) = \\{x\\}$. Gabungannya $\\{x, y\\}$.\nJadi $x \\in \\mathrm{FV}((\\lambda x.\\, xy)x)$ meskipun $x$ juga punya kemunculan terikat. Satu kemunculan bebas sudah cukup. Sebaliknya, $\\mathrm{FV}(\\lambda x.\\, xx) = \\varnothing$: tidak ada kemunculan bebas sama sekali.",
+        "formula": "\\mathrm{FV}((\\lambda x.\\, xy)\\,x) = (\\{x, y\\} \\setminus \\{x\\}) \\cup \\{x\\} = \\{x, y\\}",
+        "formulaCaption": "x terikat di dalam kurung, bebas di luarnya, dan karena itu tetap anggota FV."
+      },
+      {
+        "id": "sec-prob-scope",
+        "badge": "Latihan · Tiga Cakupan",
+        "title": "Cakupan di $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$",
+        "analogy": "Bli Nyoman menulis kartu yang tampak rumit: satu gerbang bertanda g, dan di dalamnya dua bale bertanda x yang bersebelahan, masing-masing berisi seruan g dan dua seruan x. \"Tunjukkan cakupan setiap pintu,\" katanya. Kadek menggambar tiga lingkaran di papan: satu besar yang memeluk segalanya, dua kecil yang berdampingan di dalamnya.",
+        "explanation": "Latihan pertama naskah. Tulis dulu kurungnya lengkap dengan kebiasaan sintaks singkat: cakupan $\\lambda$ dibuat seluas mungkin, dan aplikasi berkelompok ke kiri. Hasilnya $(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))$.\nCakupan $\\lambda g$ adalah seluruh badannya, yaitu $(\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$.\nCakupan $\\lambda x$ yang pertama adalah $g(xx)$ yang pertama, yang tertutup kurung sebelum argumen kedua.\nCakupan $\\lambda x$ yang kedua adalah $g(xx)$ yang kedua. Karena cakupan dibuat seluas mungkin, $\\lambda x$ kedua menjangkau sampai ujung term, dan di sana yang tersisa memang hanya $g(xx)$.",
+        "formula": "\\lambda g.\\, \\big(\\underbrace{(\\lambda x.\\, g(xx))}_{\\lambda x \\text{ pertama}}\\; \\underbrace{(\\lambda x.\\, g(xx))}_{\\lambda x \\text{ kedua}}\\big)",
+        "formulaCaption": "Satu cakupan besar untuk λg, dua cakupan kecil yang berdampingan untuk kedua λx."
+      },
+      {
+        "id": "sec-prob-bound",
+        "badge": "Latihan · Semua Terikat",
+        "title": "Kartu yang Tasnya Kosong",
+        "analogy": "Si Sunari membaca kartu itu dari ujung ke ujung. Setiap seruan g berhenti di gerbang. Setiap seruan x berhenti di bale x yang memuatnya, yang kiri di bale kiri, yang kanan di bale kanan. Ketika sampai di gerbang terluar, tas rotannya kosong. Robot itu berdengung pendek, bunyi yang oleh Bli Nyoman diartikan \"tidak ada yang perlu ditanyakan\".",
+        "explanation": "Latihan kedua naskah: apakah semua kemunculan variabel di $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$ terikat, dan oleh abstraksi mana?\nYa, semuanya terikat. Kedua kemunculan $g$ berada di dalam cakupan $\\lambda g$ dan tidak dinaungi $\\lambda g$ lain, jadi keduanya diikat $\\lambda g$. Dua kemunculan $x$ di bagian kiri diikat $\\lambda x$ pertama. Dua kemunculan $x$ di bagian kanan diikat $\\lambda x$ kedua. Tidak ada $x$ yang diikat oleh $\\lambda x$ yang bukan miliknya, karena dua cakupan itu tidak bertumpang tindih.\nDengan aturan $\\mathrm{FV}$: $\\mathrm{FV}(\\lambda x.\\, g(xx)) = \\{g\\}$, gabungan dua salinannya $\\{g\\}$, dan $\\lambda g$ membuang $g$. Hasilnya himpunan kosong. Term ini muncul lagi di topik kombinator titik tetap.",
+        "formula": "\\mathrm{FV}(\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)) = \\varnothing",
+        "formulaCaption": "Semua kemunculan terikat, jadi himpunan variabel bebasnya kosong."
+      },
+      {
+        "id": "sec-environment",
+        "badge": "Makna · Lingkungan",
+        "title": "Kartu yang Bergantung pada Banjar",
+        "analogy": "Made Gede menyerahkan kartu kepada Si Sunari: terima sekarung gabah, serahkan kepada Kelian. Kadek bertanya, \"Kelian yang mana?\" Made Gede tertawa. \"Di banjar kita, tentu Kelian kita. Tapi kalau kartu ini terbawa ke banjar sebelah timur, gabahnya sampai ke Kelian di sana.\" Si Sunari sudah menyimpan keping kulkul di tasnya: nama itu harus dicari di Papan Banjar, papan kayu berkait kuningan di bale banjar yang menunjukkan siapa memegang peran apa.",
+        "explanation": "Naskah menjelaskan arti variabel bebas: ia seperti rujukan ke dunia luar, yang disebut lingkungan. Term yang memuat variabel bebas bisa dipandang sebagai term yang baru sebagian ditentukan, karena perilakunya bergantung pada cara lingkungan diatur.\nContoh naskah: di $\\lambda x.\\, fx$, yang menerima argumen $x$ lalu mengembalikan $f$ dari argumen itu, variabel $f$ bebas. Nilai term ini bergantung pada lingkungan tempat ia berada, khususnya pada nilai $f$ di lingkungan itu.\nKalkulus lambda yang murni sendiri tidak punya lingkungan; ia hanya punya term. Kata \"lingkungan\" di sini adalah cara membaca: variabel bebas adalah lubang yang belum diisi dari luar.",
+        "formula": "\\lambda x.\\, f\\,x \\qquad \\mathrm{FV}(\\lambda x.\\, f\\,x) = \\{f\\}",
+        "formulaCaption": "f bebas: nilainya diambil dari lingkungan."
+      },
+      {
+        "id": "sec-close",
+        "badge": "Makna · Menutup Term",
+        "title": "Kartu yang Membawa Penerimanya Sendiri",
+        "analogy": "Dadong Rinten, yang mendengarkan dari bale dauh, meminta kartu itu. Dengan pensil ia menulis ulang: terima seseorang, lalu terima barang, serahkan barang itu kepada orang tadi. \"Sekarang kartu ini tidak peduli banjar,\" katanya. \"Siapa penerimanya, kau sebut sendiri waktu memakainya.\" Si Sunari membaca kartu baru itu dan tasnya tetap kosong.",
+        "explanation": "Naskah melanjutkan: bila kita menerapkan abstraksi pada term itu, kita mendapat $\\lambda f.\\, \\lambda x.\\, fx$.\nTerm ini tidak lagi bergantung pada variabel lingkungan $f$. Ia sekarang menunjuk fungsi yang menerima dua argumen dan mengembalikan hasil menerapkan argumen pertama pada argumen kedua. Mengubah $f$ di lingkungan tidak berpengaruh apa pun pada perilaku term ini, karena term ini hanya memakai apa yang diberikan kepadanya sebagai argumen, bukan nilai $f$ di lingkungan.\nDengan aturan: $\\mathrm{FV}(\\lambda x.\\, fx) = \\{f\\}$, lalu $\\lambda f$ membuang $f$, sehingga $\\mathrm{FV}(\\lambda f.\\, \\lambda x.\\, fx) = \\varnothing$. Mengabstraksi sebuah variabel bebas adalah cara menjadikannya terikat.",
+        "formula": "\\lambda f.\\, \\lambda x.\\, f\\,x \\qquad \\mathrm{FV}(\\lambda f.\\, \\lambda x.\\, f\\,x) = \\varnothing",
+        "formulaCaption": "Setelah f diabstraksi, term tidak lagi bergantung pada lingkungan.",
+        "image": "/images/variabel-bebas-lambda/section-kartu.webp",
+        "imageCaption": "Lewat tengah hari di bale banjar: gadis berkaus kuning mengangkat sebilah kartu bambu, robot bambu menunjukkan tas rotannya yang kosong, petani berkumis tipis memanggul karung gabah, dan papan kayu berkait kuningan tergantung di tiang bale."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Definisi · Term Tertutup",
+        "title": "Kartu Mandiri",
+        "analogy": "Bli Nyoman menamai kartu yang tasnya kosong sebagai kartu mandiri. \"Kartu mandiri bisa dikirim ke pekarangan mana saja, ke banjar mana saja,\" katanya. \"Tidak ada yang perlu ditanyakan di jalan.\" Di buku catatannya ia menulis nama resminya, yang membuat Made Cenik mengulangnya berkali-kali karena bunyinya lucu: kombinator.",
+        "explanation": "Definisi naskah: term yang tidak punya variabel bebas disebut term tertutup, atau kombinator.\nDengan kata lain, $M$ tertutup tepat bila $\\mathrm{FV}(M) = \\varnothing$. Contoh di topik ini: $\\lambda f.\\, \\lambda x.\\, fx$, $\\lambda x.\\, xx$, dan $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$.\nBukan kombinator: $\\lambda x.\\, fx$ karena $f$ bebas, $\\lambda x.\\, xy$ karena $y$ bebas, dan $(\\lambda x.\\, xx)x$ karena $x$ yang terakhir bebas.\nTerm tertutup adalah term yang artinya sudah lengkap tanpa bantuan lingkungan. Ketika nanti kita memakai term lambda untuk mewakili bilangan dan fungsi, term-term yang dipakai adalah term tertutup.",
+        "formula": "M \\text{ tertutup (kombinator)} \\iff \\mathrm{FV}(M) = \\varnothing",
+        "formulaCaption": "Tidak ada variabel bebas, tidak ada ketergantungan pada lingkungan."
+      },
+      {
+        "id": "sec-combinators",
+        "badge": "Pengayaan · Kombinator Terkenal",
+        "title": "Tiga Kartu Mandiri yang Punya Nama",
+        "analogy": "Di balik buku catatannya, Bli Nyoman menempel tiga kartu mandiri kesayangannya. Kartu pertama menyerahkan kembali apa pun yang diterimanya. Kartu kedua menerima dua barang dan menyerahkan yang pertama. Kartu ketiga paling rumit: menerima tiga barang, lalu membagikan barang ketiga kepada dua barang pertama sebelum menyambung hasilnya. Kadek memeriksa ketiganya dengan Si Sunari. Tiga kali tasnya kosong.",
+        "explanation": "Pengayaan, di luar naskah bagian ini. Beberapa kombinator sering dipakai sampai punya nama sendiri, dari tradisi logika kombinatoris:\n$I = \\lambda x.\\, x$, fungsi identitas. $\\mathrm{FV}(I) = \\{x\\} \\setminus \\{x\\} = \\varnothing$.\n$K = \\lambda xy.\\, x$, yang menerima dua argumen dan mengembalikan yang pertama. $\\mathrm{FV}(K) = \\varnothing$.\n$S = \\lambda xyz.\\, xz(yz)$. Badannya $xz(yz)$ punya variabel bebas $\\{x, y, z\\}$, dan ketiga lambda membuang ketiganya.\nPeriksa sendiri dengan tiga aturan $\\mathrm{FV}$. Ingat bahwa $\\lambda xyz.\\, M$ adalah singkatan $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, jadi aturan abstraksi dipakai tiga kali.",
+        "formula": "I = \\lambda x.\\, x, \\qquad K = \\lambda xy.\\, x, \\qquad S = \\lambda xyz.\\, xz(yz)",
+        "formulaCaption": "Tiga kombinator klasik; ketiganya term tertutup."
+      },
+      {
+        "id": "sec-closure",
+        "badge": "Pengayaan · Menutup Sembarang Term",
+        "title": "Setiap Kartu Bisa Dijadikan Mandiri",
+        "analogy": "Made Gede bertanya apakah semua kartu bisa ditulis ulang seperti cara Dadong. Bli Nyoman mengangguk. \"Lihat keping di tasnya. Untuk setiap keping, tambahkan satu pintu di luar kartu dengan tanda nama itu. Setelah semua keping punya pintu, tasnya kosong.\" Made Gede mencoba dengan kartu yang menyebut Kelian dan Bendesa sekaligus, dan menambahkan dua pintu.",
+        "explanation": "Pengayaan, di luar naskah. Cara Dadong menutup $\\lambda x.\\, fx$ bisa dipakai untuk term apa pun. Misalkan $\\mathrm{FV}(M) = \\{x_1, \\dots, x_n\\}$; himpunan ini berhingga. Maka $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.\\, M$ tertutup.\nBuktinya hanya memakai aturan kedua berulang kali. Abstraksi terdalam membuang $x_n$, berikutnya membuang $x_{n-1}$, dan seterusnya, sampai $\\lambda x_1$ membuang $x_1$. Tidak ada variabel lain yang tersisa, karena abstraksi tidak pernah menambah variabel bebas.\nContoh: $\\mathrm{FV}(fxy) = \\{f, x, y\\}$, dan $\\lambda fxy.\\, fxy$ tertutup. Urutan abstraksinya bebas dipilih, tetapi urutan itu menentukan urutan argumen yang akan diterima term tertutup tersebut.",
+        "formula": "\\mathrm{FV}(M) = \\{x_1, \\dots, x_n\\} \\implies \\mathrm{FV}(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, M) = \\varnothing",
+        "formulaCaption": "Mengabstraksi semua variabel bebas menghasilkan kombinator."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Dua Sifat FV",
+        "title": "Pintu Tidak Mengusik Nama Lain",
+        "analogy": "Made Cenik bertanya apakah tanda jepun di pintu bale meten bisa membuang keping kulkul. Bli Nyoman membalik pertanyaannya: \"Tanda jepun menahan seruan apa?\" \"Seruan Made,\" jawab Made Cenik. \"Jadi seruan Kelian?\" Made Cenik berpikir lama, lalu berkata, \"Lewat saja.\" Kadek menambahkan sifat kedua: dua kartu yang disambung memberi keping dari kartu pertama dan keping dari kartu kedua, tidak lebih dan tidak kurang.",
+        "explanation": "Naskah menyatakan sebuah lema dengan dua butir.\nButir pertama: bila $y \\neq x$, maka $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$. Abstraksi dengan parameter $x$ tidak mengubah status variabel lain.\nButir kedua: $y \\in \\mathrm{FV}(PQ)$ tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$.\nLema ini tampak remeh, tetapi ia akan dipakai berulang kali dalam bukti-bukti tentang substitusi di topik berikutnya. Setiap kali kita perlu tahu apakah sebuah variabel bebas di dalam abstraksi atau aplikasi, dua butir inilah yang dipanggil.",
+        "formula": "\\begin{aligned} &y \\neq x \\implies \\big(y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N)\\big) \\\\ &y \\in \\mathrm{FV}(PQ) \\iff \\big(y \\in \\mathrm{FV}(P) \\text{ atau } y \\in \\mathrm{FV}(Q)\\big) \\end{aligned}",
+        "formulaCaption": "Lema naskah tentang variabel bebas di abstraksi dan aplikasi."
+      },
+      {
+        "id": "sec-lemma-proof",
+        "badge": "Bukti · Latihan Naskah",
+        "title": "Dua Baris di Buku Kadek",
+        "analogy": "Naskah hanya menulis \"Latihan\" di tempat buktinya. Malam itu, di bawah lampu bale dangin, Kadek menuliskannya sendiri dalam dua baris. Bli Nyoman membaca, mengangguk, lalu meminta satu hal: tulis di setiap langkah aturan mana yang dipakai. Kadek menambahkan catatan kecil di pinggir: definisi FV, arti selisih, arti gabungan.",
+        "explanation": "Bukti butir pertama. Menurut aturan kedua definisi, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$. Menurut arti selisih himpunan, $y \\in \\mathrm{FV}(N) \\setminus \\{x\\}$ tepat bila $y \\in \\mathrm{FV}(N)$ dan $y \\notin \\{x\\}$, yaitu $y \\neq x$. Karena $y \\neq x$ sudah diandaikan, syarat gabungan itu sama dengan $y \\in \\mathrm{FV}(N)$ saja.\nBukti butir kedua. Menurut aturan ketiga definisi, $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$. Menurut arti gabungan himpunan, $y$ anggota gabungan itu tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$.\nKedua bukti tidak memerlukan induksi: cukup membuka definisi satu langkah. Perhatikan juga kebalikan butir pertama: bila $y = x$, maka $y \\notin \\mathrm{FV}(\\lambda x.\\, N)$ apa pun $N$-nya.",
+        "formula": "y \\in \\mathrm{FV}(N) \\setminus \\{x\\} \\iff \\big(y \\in \\mathrm{FV}(N) \\text{ dan } y \\neq x\\big)",
+        "formulaCaption": "Inti bukti butir pertama: arti selisih himpunan."
+      },
+      {
+        "id": "sec-parameter",
+        "badge": "Jebakan · Huruf di Samping Lambda",
+        "title": "Tanda di Pintu Bukan Seruan",
+        "analogy": "Made Cenik menunjuk tanda jepun yang tergantung di pintu bale meten. \"Itu juga seruan Made, kan? Berarti harus dijawab.\" Kadek tertawa. \"Itu bukan seruan. Itu papan yang bilang siapa penghuninya.\" Si Sunari, yang mendengar kata Made, berjalan ke pintu, memeriksa tanda itu, lalu kembali ke tempatnya tanpa mengantongi apa pun.",
+        "explanation": "Penegasan, yang tersirat di naskah. Huruf $x$ di $\\lambda x$ adalah parameter. Ia tidak dinilai bebas atau terikat seperti kemunculan di badan; ia menandai nama yang diikat.\nDefinisi $\\mathrm{FV}$ membuat ini jelas: $\\mathrm{FV}(\\lambda x.\\, x) = \\{x\\} \\setminus \\{x\\} = \\varnothing$. Kalau parameter dihitung sebagai kemunculan bebas, hasilnya akan memuat $x$, dan itu salah.\nAkibat langsung aturan kedua: untuk setiap term $N$, $x \\notin \\mathrm{FV}(\\lambda x.\\, N)$. Abstraksi dengan parameter $x$ selalu membersihkan $x$ dari himpunan variabel bebas, meskipun $x$ tidak muncul di badan sama sekali. Misalnya $\\mathrm{FV}(\\lambda x.\\, y) = \\{y\\}$.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, x) = \\varnothing, \\qquad \\mathrm{FV}(\\lambda x.\\, y) = \\{y\\}",
+        "formulaCaption": "Parameter bukan kemunculan bebas; abstraksi selalu membuang parameternya."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Pengayaan · Selalu Berhingga",
+        "title": "Tas Kecil yang Tak Pernah Penuh",
+        "analogy": "Made Cenik ingin tahu apakah ada kartu yang membuat tas Si Sunari kepenuhan. Bli Nyoman menggeleng. \"Kartu sepanjang apa pun ditulis dengan sejumlah seruan yang bisa dihitung. Kepingnya tidak mungkin lebih banyak dari seruannya.\" Dan karena ukiran nama tidak ada habisnya, katanya, selalu ada ukiran yang belum dipakai di kartu mana pun yang sedang dipegang.",
+        "explanation": "Pengayaan, di luar naskah. Untuk setiap term $M$, himpunan $\\mathrm{FV}(M)$ berhingga. Buktinya induksi pada pembentukan $M$: $\\{x\\}$ berhingga; bila $\\mathrm{FV}(N)$ berhingga, maka $\\mathrm{FV}(N) \\setminus \\{x\\}$ berhingga; bila $\\mathrm{FV}(P)$ dan $\\mathrm{FV}(Q)$ berhingga, gabungannya berhingga.\nNaskah menyediakan persediaan variabel yang tak berhingga, $v_0, v_1, v_2, \\dots$ Maka untuk setiap term, bahkan untuk setiap himpunan berhingga term, selalu ada variabel yang tidak bebas di satu pun dari term itu.\nFakta kecil ini penting di topik substitusi dan konversi-$\\alpha$, ketika kita perlu mengganti nama variabel terikat dengan nama yang \"segar\".",
+        "formula": "\\mathrm{FV}(M) \\text{ berhingga} \\implies \\text{ada } v_i \\notin \\mathrm{FV}(M)",
+        "formulaCaption": "Selalu ada nama yang belum dipakai sebagai variabel bebas."
+      },
+      {
+        "id": "sec-fol",
+        "badge": "Pengayaan · Kembaran di Orde Pertama",
+        "title": "Pengikat yang Lain, Aturan yang Sama",
+        "analogy": "Kadek teringat pelajaran tentang \"semua\" dan \"ada\" yang pernah diceritakan Bli Nyoman dari buku logikanya. Di sana juga ada kata yang mengikat nama di dalam cakupannya, dan kalimat yang tidak punya nama lepas. \"Sama saja,\" kata Bli Nyoman, \"hanya pengikatnya lain. Di sini pengikatnya lambda.\"",
+        "explanation": "Pengayaan. Di topik sintaks logika orde pertama, kuantor $\\forall x$ dan $\\exists x$ mengikat kemunculan $x$ di dalam cakupannya, kemunculan yang tidak diikat disebut bebas, dan formula tanpa variabel bebas disebut kalimat.\nDi kalkulus lambda, $\\lambda x$ memainkan peran pengikat itu. Term tertutup, atau kombinator, memainkan peran yang mirip dengan kalimat: artinya tidak bergantung pada penugasan nilai variabel dari luar.\nContoh sejajar: di $\\forall x\\; (P(x) \\to Q(y))$, $x$ terikat dan $y$ bebas; di $\\lambda x.\\, xy$, $x$ terikat dan $y$ bebas. Bedanya, kuantor membuat pernyataan tentang semua atau sebagian objek, sedangkan $\\lambda$ membuat fungsi.",
+        "formula": "\\forall x\\; (P(x) \\to Q(y)) \\qquad\\qquad \\lambda x.\\, x\\,y",
+        "formulaCaption": "Di kedua bahasa, x terikat dan y bebas."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Menitipkan Barang ke Ruang Berpintu",
+        "analogy": "Sebelum berangkat kembali ke Amlapura, Bli Nyoman berjanji minggu depan akan mengajari Si Sunari menitipkan barang ke dalam ruang berpintu, menaruh sesuatu di setiap tempat seruan tertentu diucapkan. \"Ada satu bahayanya,\" katanya. \"Kalau barang yang dititipkan membawa nama luar, dan nama itu sama dengan tanda di pintu, barangnya bisa salah alamat.\"",
+        "explanation": "Topik berikutnya membahas substitusi $M[N/x]$: mengganti kemunculan bebas $x$ di $M$ dengan term $N$. Definisinya langsung memakai $\\mathrm{FV}$.\nAturan untuk abstraksi berbunyi: $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$; selain itu tidak terdefinisi. Syarat $x \\neq y$ menjaga agar kemunculan terikat $x$ tidak ikut diganti. Syarat $y \\notin \\mathrm{FV}(N)$ menjaga agar variabel bebas di $N$ tidak tertangkap oleh $\\lambda y$.\nJadi keterampilan topik ini, menunjuk pengikat dan menghitung $\\mathrm{FV}$, adalah bekal langsung untuk substitusi, konversi-$\\alpha$, dan reduksi-$\\beta$.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad \\text{bila } x \\neq y \\text{ dan } y \\notin \\mathrm{FV}(N)",
+        "formulaCaption": "Definisi substitusi di topik berikutnya memakai FV secara langsung."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Rangkuman · Yang Sekarang Kamu Bisa",
+        "title": "Setiap Seruan Sampai ke Orang yang Tepat",
+        "analogy": "Malam turun di Sidemen. Made Cenik sudah tidur di bale meten, Made Gede duduk di bale dangin menghitung jadwal air subak, dan Dadong menutup alat tenunnya dengan kain. Tanda-tanda jepun masih tergantung di dua pintu. Si Sunari berdiri diam di dekat angkul-angkul, tabung sunari di punggungnya berdengung pelan tertiup angin lembah.",
+        "explanation": "Sekarang kamu bisa:\nmenunjuk cakupan setiap $\\lambda$ di sebuah term, termasuk term yang ditulis dengan sintaks singkat;\nmenentukan apakah sebuah kemunculan variabel bebas atau terikat, dan bila terikat, $\\lambda$ mana yang mengikatnya, yaitu $\\lambda$ terdekat dengan parameter yang sama;\nmenghitung $\\mathrm{FV}(M)$ dengan tiga aturan induktif, dari bagian terdalam ke luar;\nmengenali term tertutup atau kombinator, dan menutup sebuah term dengan mengabstraksi variabel bebasnya;\nmembuktikan bahwa abstraksi tidak mengubah status variabel lain dan aplikasi menggabungkan variabel bebas kedua bagiannya.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}",
+        "formulaCaption": "Satu aturan yang merangkum gagasan topik ini: abstraksi mengikat parameternya dan hanya parameternya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Tanda Jepun di Dua Pintu",
+    "subtitle": "Sebuah cerpen tentang seorang nenek penenun songket, cucunya yang suka mencatat, dua orang bernama Made dalam satu pekarangan, seorang guru informatika yang pulang setiap Sabtu, dan robot bambu yang mengantar setiap seruan ke pintu yang tepat, di Sidemen, Karangasem",
+    "setting": "Desa Sidemen, Kecamatan Sidemen, Kabupaten Karangasem, Bali, pada suatu Sabtu di musim kemarau: sebuah pekarangan keluarga Bali yang dikelilingi tembok bata merah berhias batu paras, pintu masuk angkul-angkul beratap kecil dengan aling-aling di baliknya, natah berlantai tanah di tengah, bale meten berdinding penuh di sisi utara, bale dangin yang terbuka di sisi timur, bale dauh tempat alat tenun cagcag, paon berasap di sudut, jineng penyimpan padi bertiang tinggi, sawah berundak yang menurun ke lembah, Gunung Agung yang menjulang di timur laut, bale banjar di tepi jalan desa dengan papan kayu berkait kuningan, dan, dalam penglihatan seorang anak di senja hari, pekarangan-pekarangan bersarang yang melayang di atas sawah seperti pulau tempat segala sesuatu adalah fungsi",
+    "backgroundImage": "/images/variabel-bebas-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Sidemen, pagi datang dari balik Gunung Agung. Cahayanya turun pelan ke sawah berundak, mengusir kabut dari satu petak ke petak berikutnya sampai ke dasar lembah. Di pekarangan Dadong Rinten, bunyi alat tenun cagcag sudah terdengar sebelum ayam berhenti berkokok. Dadong duduk di lantai bale dauh dengan kaki terjulur, punggungnya bersandar pada tali pinggang alat tenun, dan benang emas songket menyelinap di antara benang merah seperti kilat kecil. Rambutnya yang kelabu digelung rendah. Ia memakai kebaya sederhana berwarna krem dan kamen endek merah tua berpola kecil, diikat selendang kuning tipis. Di natah, cucunya, Kadek Sriani, menyapu daun jepun yang gugur semalam dengan sapu lidi. Kadek duduk di kelas enam. Rambutnya yang sebahu diikat ekor kuda dengan karet kuning, dan kaus kuning mustardnya sudah belang debu.",
+      "Pekarangan itu dihuni dua orang bernama Made, dan inilah sumber keributan kecil setiap pagi. Made Gede adalah paman Kadek, petani anggota subak yang bahunya lebar dan kumisnya tipis, selalu berkemeja nila lusuh dengan lengan digulung dan capil bambu tersandang di punggung. Made Cenik adalah sepupu Kadek yang berumur enam tahun, berpipi bulat, berkaus merah polos, dan tak pernah jauh dari gasing kayunya. Di rumah, orang menyebut mereka lengkap, Made Gede dan Made Cenik. Tetapi Dadong sudah tujuh puluh tahun memanggil \"Made\" saja. Pagi itu ia berseru dari ambang paon, \"Made! Ambilkan kayu bakar!\" Made Gede yang baru masuk angkul-angkul dengan seikat padi di bahu dan Made Cenik yang berdiri di pintu bale meten menoleh bersamaan, lalu saling menatap. Kadek tertawa sampai sapunya jatuh.",
+      "Menjelang siang, Bli Nyoman Suta datang dengan motor bebeknya dari Amlapura. Sepupu Kadek itu mengajar informatika di sebuah SMK, berkacamata bingkai hitam persegi, berkaus kerah hijau toska, dan selalu menyandang kantong kanvas kecil berisi obeng di pinggangnya. Di jok belakang motornya terikat Si Sunari, robot pengantar panggilan yang sudah tiga bulan dirakitnya. Tubuh robot itu tabung rotan anyam setinggi pinggang orang dewasa, berdiri di atas dua kaki bambu bersendi kuningan. Kedua lengannya bambu tipis berujung kait kuningan. Wajahnya lempeng kuningan bundar dengan satu mata lensa kaca. Di punggungnya menjulang sebatang bambu panjang berlubang-lubang, seperti sunari di sawah, yang berdengung bila tertiup angin. Dan di sisinya tergantung tas rotan kecil berisi keping-keping kayu berukir.",
+      "\"Si Sunari bisa mengantar seruan,\" kata Bli Nyoman sambil membuka ikatannya. \"Tapi dia harus tahu siapa yang dimaksud.\" Dadong, yang sudah berhenti menenun, menjawab tanpa ragu. \"Kalau aku memanggil Made dari dalam bale meten, tentu yang kumaksud Made Cenik, karena dia yang tidur di situ. Kalau dari natah atau dari paon, yang kumaksud Made Gede, karena dia Made-nya pekarangan ini.\" Bli Nyoman mengangguk seperti murid yang baru mendapat kunci jawaban. Ia mengambil dua keping kayu sawo dan mengukir bunga jepun di keduanya, tanda untuk nama Made. Satu digantungnya di pintu bale meten, satu lagi di angkul-angkul. \"Setiap pintu bertanda menyatakan siapa penghuninya,\" katanya. \"Seruan berjalan dari tempat ia diucapkan ke arah luar, dan berhenti di pintu pertama yang tandanya cocok.\"",
+      "Kadek langsung mencoba. Ia masuk ke bale meten yang remang, tempat Made Cenik sedang berbaring memutar gasingnya di atas tikar, dan berseru, \"Made!\" Si Sunari berdengung, melangkah ke pintu bale meten, memeriksa tanda jepun, lalu berhenti. Lensanya menoleh ke Made Cenik, dan Made Cenik menjawab, \"Ya!\" Kadek keluar ke natah dan berseru lagi, \"Made!\" Kali ini Si Sunari melewati pintu bale meten, menyeberangi natah, dan berhenti di angkul-angkul. Dari balik aling-aling, Made Gede yang sedang mencuci kaki di pancuran menyahut. Kadek membuka buku tulisnya dan menulis dengan huruf besar: λx.(λx.x)x. \"Seruan di dalam kurung dijawab pintu dalam,\" katanya. \"Seruan di luar kurung dijawab pintu luar.\"",
+      "Bli Nyoman tersenyum dan menunjuk buku itu. \"Cakupan tanda di gerbang adalah seluruh pekarangan, termasuk bale meten. Cakupan tanda di bale meten hanya bale meten. Tapi seruan dari dalam bale meten tidak pernah sampai ke gerbang, karena pintu bale meten menangkapnya lebih dulu.\" Ia menulis di bawah tulisan Kadek: kemunculan x yang kedua dari akhir diikat λx yang kedua; kemunculan yang terakhir diikat λx yang pertama. \"Di naskah kuliahku,\" katanya, \"aturannya begini. Sebuah x di dalam λx.M diikat oleh λx yang di depan hanya kalau x itu masih bebas di dalam M. Kalau di dalam M sudah ada pintu lain yang menangkapnya, pintu depan tidak kebagian.\"",
+      "Made Gede lalu menyerahkan sehelai kartu bambu kepada Si Sunari. Di kartu itu tertulis: terima sekarung gabah, serahkan kepada Kelian. Kelian Banjar adalah kepala banjar yang mengatur kerja bakti dan jadwal rapat. Si Sunari memeriksa pintu bale meten, pintu jineng, lalu angkul-angkul. Tidak ada satu pun yang bertanda kulkul, tanda untuk nama Kelian. Robot itu memasukkan satu keping kayu berukir kulkul ke tas rotannya, berdengung panjang, dan melangkah keluar gerbang. \"Dia mau ke mana?\" tanya Made Cenik. \"Ke bale banjar,\" jawab Bli Nyoman. \"Nama Kelian tidak punya pintu di pekarangan ini. Seruan itu bebas. Jawabannya harus dicari di luar, di Papan Banjar.\"",
+      "Mereka mengikuti Si Sunari ke bale banjar di tepi jalan desa. Di tiang bale itu tergantung Papan Banjar, papan kayu nangka berkait-kait kuningan yang dipasang Bli Nyoman bersama para pemuda banjar. Setiap kait memuat keping berukir satu peran, dan di bawahnya tergantung keping lain yang menandai siapa pemegang peran itu bulan ini. Si Sunari mencocokkan keping kulkul dari tasnya dengan kait di papan, lalu menyerahkan kartu kepada Kelian mereka. \"Kalau kartu ini terbawa ke banjar sebelah timur,\" kata Made Gede sambil memanggul karung gabah, \"Papan Banjar di sana menunjuk orang lain. Kartunya sama, penerimanya lain.\" Kadek mencatat: λx.fx, dan f bebas. Artinya bergantung pada lingkungan.",
+      "Dadong Rinten, yang ikut berjalan pelan sambil menjinjing kain tenunnya, meminta kartu itu. Dengan pensil ia mencoret dan menulis ulang: terima seseorang, lalu terima barang, serahkan barang itu kepada orang tadi. \"Kartu yang baik tidak menggantungkan diri pada banjar,\" katanya. \"Siapa penerimanya, kau sebut sendiri waktu memakainya.\" Si Sunari membaca kartu baru itu dari ujung ke ujung. Tasnya tetap kosong. Bli Nyoman menulis di buku Kadek: λf.λx.fx. \"Dadong baru saja mengabstraksi f,\" katanya. \"Sekarang tidak ada variabel bebas. Term seperti ini disebut term tertutup, atau kombinator.\" Made Cenik mengulang kata itu berkali-kali karena bunyinya lucu: kombinator, kombinator.",
+      "Sore itu, di bale dangin, Bli Nyoman menjelaskan cara Si Sunari mengisi tasnya. Satu nama saja di kartu berarti satu keping. Kartu yang berada di balik pintu bertanda nama tertentu berarti ambil keping kartu itu, lalu buang keping nama tersebut. Dua kartu yang disambung berarti gabungkan keping keduanya, tanpa menggandakan yang sama. \"Tiga aturan untuk tiga bentuk kartu,\" katanya. Lalu ia menulis kartu panjang di papan kecil: λx.(λy.(λz.xy)z)y. Kadek menghitung dari dalam ke luar, menggeser keping-keping kayu di lantai bale. Keping x dan y. Pintu z tidak membuang apa-apa. Sambungan z menambah keping z. Pintu y membuang keping y. Sambungan y memasukkan keping y lagi. Gerbang x membuang keping x. Di lantai tinggal dua keping: y dan z.",
+      "\"Y dibuang lalu datang lagi,\" kata Kadek heran. \"Karena y yang terakhir di luar pintu y,\" jawab Bli Nyoman. \"Nama yang sama, nasib yang lain.\" Made Cenik, yang sejak tadi menyimak sambil memutar gasing, bertanya apakah tanda jepun di pintu bale meten bisa membuang keping kulkul. Bli Nyoman membalik pertanyaannya. \"Tanda jepun menahan seruan apa?\" \"Made,\" jawab Made Cenik. \"Jadi seruan Kelian?\" Anak itu berpikir lama sekali, lalu berkata, \"Lewat saja.\" Bli Nyoman bertepuk tangan. \"Itu lema di naskahku. Pintu dengan nama x tidak mengubah nasib nama lain. Dan dua kartu yang disambung memberi keping dari kartu pertama atau dari kartu kedua, tidak lebih, tidak kurang.\"",
+      "Sebagai ujian terakhir, Bli Nyoman menulis kartu yang tampak paling rumit: λg.(λx.g(xx))λx.g(xx). Kadek menggambar tiga lingkaran di buku tulisnya, satu besar untuk λg yang memeluk segalanya dan dua kecil yang berdampingan untuk kedua λx. Si Sunari membaca kartu itu. Setiap seruan g berhenti di gerbang g. Setiap seruan x berhenti di bale x yang memuatnya, yang kiri di bale kiri, yang kanan di bale kanan. Ketika sampai di gerbang terluar, tasnya kosong. Robot itu berdengung pendek. \"Kartu mandiri,\" kata Made Cenik bangga, mendahului Bli Nyoman. \"Kartu itu nanti muncul lagi di pelajaran yang lebih jauh,\" kata Bli Nyoman. \"Sekarang cukup kita tahu bahwa ia tidak butuh siapa-siapa dari luar.\"",
+      "Menjelang senja, Kadek duduk di anak tangga jineng. Langit di atas Gunung Agung berubah jingga lalu nila, dan sawah berundak di bawah pekarangan mulai menggelap. Ketika ia memandang tembok pekarangan lama-lama, tembok itu seolah berlipat. Di atas sawah ia melihat pekarangan-pekarangan melayang, satu di dalam yang lain, masing-masing dengan gerbangnya sendiri dan tanda ukir yang berkilau emas. Dari tengah-tengahnya mengalir benang-benang cahaya, seruan-seruan yang berjalan ke luar dan berhenti di gerbang pertama yang cocok. Beberapa benang tidak menemukan gerbang. Benang-benang itu keluar dari tembok terluar, melayang turun ke lembah, dan jauh di dasarnya bergabung dengan sungai cahaya yang mengalir ke satu muara.",
+      "\"Dadong lihat itu?\" tanya Kadek. Dadong, yang duduk di bale dauh menggulung benang, hanya melihat tembok dan sawah. \"Matamu lelah membaca,\" katanya. Tetapi Bli Nyoman, yang sedang mengikat Si Sunari ke motornya, ikut memandang ke arah yang ditunjuk Kadek dan berkata pelan bahwa di naskah kuliahnya ada pulau semacam itu, pulau tempat segala sesuatu adalah fungsi, dan sungai yang mengalir ke satu muara lewat jalur mana pun. \"Tapi itu bab-bab berikutnya,\" katanya. \"Hari ini cukup pintu dan keping.\" Kadek bertanya apa yang terjadi kalau barang dititipkan ke dalam ruang berpintu dan barang itu membawa nama luar yang sama dengan tanda pintunya. Bli Nyoman tertawa. \"Itu pelajaran minggu depan.\"",
+      "Malam turun. Made Cenik tertidur di bale meten dengan gasing masih di genggaman. Made Gede duduk di bale dangin menghitung giliran air subak dengan jari. Dadong menutup alat tenunnya dengan kain dan, sebelum masuk, berbisik ke arah bale meten, \"Made, selimutnya.\" Tidak ada yang bingung. Di dalam bale meten hanya ada satu Made yang bisa menjawab, dan ia sudah tidur. Di dekat angkul-angkul, Si Sunari berdiri diam menunggu berangkat, tabung sunari di punggungnya berdengung pelan tertiup angin lembah, dan tas rotannya, untuk pertama kali hari itu, benar-benar kosong."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/variabel-bebas-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Menjelang siang di dalam bale meten yang remang: seorang anak kecil berkaus merah berbaring di atas tikar dengan gasing kayu, gadis berkaus kuning berseru dari ambang pintu, dan robot bambu berhenti tepat di pintu yang digantungi tanda kayu berukir bunga jepun.",
+        "quote": "Seruan di dalam kurung dijawab pintu dalam. Seruan di luar kurung dijawab pintu luar."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/variabel-bebas-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Senja di anak tangga jineng: gadis berkaus kuning memandang pekarangan-pekarangan bersarang yang melayang di atas sawah berundak, benang-benang cahaya keemasan berhenti di gerbang-gerbang bertanda, dan beberapa benang keluar dari tembok terluar menuju sungai cahaya di dasar lembah.",
+        "quote": "Beberapa benang tidak menemukan gerbang. Benang-benang itu keluar dari tembok terluar."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Bale meten tempat Made Cenik tidur",
+        "texConcept": "Abstraksi yang mengikat sebuah nama",
+        "formula": "\\lambda x.\\, M",
+        "explanation": "Ruang berpintu yang menyatakan: di dalam sini, nama itu berarti penghuni ruang ini."
+      },
+      {
+        "storyElement": "Seluruh isi ruang di balik pintu bertanda",
+        "texConcept": "Cakupan sebuah lambda",
+        "formula": "\\lambda x.\\, \\underbrace{M}_{\\text{cakupan}}",
+        "explanation": "Cakupan λx adalah badan M yang menempel padanya, termasuk abstraksi lain di dalamnya."
+      },
+      {
+        "storyElement": "Dua pintu bertanda jepun, di bale meten dan di angkul-angkul",
+        "texConcept": "Dua abstraksi dengan parameter yang sama",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, x)x",
+        "explanation": "Kemunculan kedua dari akhir diikat λx dalam, kemunculan terakhir diikat λx luar."
+      },
+      {
+        "storyElement": "Si Sunari berjalan ke luar dan berhenti di pintu pertama yang cocok",
+        "texConcept": "Pengikat adalah λ terdekat dengan parameter yang sama",
+        "explanation": "Kemunculan x di λx.M diikat λx awal tepat bila kemunculan itu bebas di M."
+      },
+      {
+        "storyElement": "Seruan Kelian yang tidak menemukan pintu bertanda kulkul",
+        "texConcept": "Kemunculan bebas",
+        "formula": "\\lambda x.\\, x\\,y",
+        "explanation": "Kemunculan yang tidak berada dalam cakupan λ dengan parameter yang sama adalah bebas."
+      },
+      {
+        "storyElement": "Seruan Made ketiga yang diucapkan di luar bale meten",
+        "texConcept": "Kemunculan di luar cakupan",
+        "formula": "((\\lambda x.\\, xx)\\,x)",
+        "explanation": "x terakhir berada di luar kurung, jadi tidak dinaungi λx dan bebas."
+      },
+      {
+        "storyElement": "Keping kayu di tas rotan Si Sunari",
+        "texConcept": "Himpunan variabel bebas",
+        "formula": "\\mathrm{FV}(P)",
+        "explanation": "Satu keping untuk setiap nama yang harus ditanyakan di luar; himpunan, bukan hitungan kemunculan."
+      },
+      {
+        "storyElement": "Tiga aturan Bli Nyoman untuk mengisi tas",
+        "texConcept": "Definisi induktif FV",
+        "formula": "\\mathrm{FV}(x) = \\{x\\},\\; \\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\},\\; \\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)",
+        "explanation": "Variabel, abstraksi, aplikasi: satu aturan untuk setiap bentuk term."
+      },
+      {
+        "storyElement": "Keping y yang dibuang lalu datang lagi",
+        "texConcept": "Latihan FV naskah",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}",
+        "explanation": "y di dalam λy terikat, tetapi y terakhir berada di luar cakupan λy."
+      },
+      {
+        "storyElement": "Papan Banjar di bale banjar",
+        "texConcept": "Lingkungan",
+        "explanation": "Variabel bebas menunjuk ke luar; nilainya bergantung pada cara lingkungan diatur."
+      },
+      {
+        "storyElement": "Kartu Made Gede: serahkan gabah kepada Kelian",
+        "texConcept": "Term yang baru sebagian ditentukan",
+        "formula": "\\lambda x.\\, f\\,x",
+        "explanation": "f bebas; dibawa ke banjar lain, penerimanya lain."
+      },
+      {
+        "storyElement": "Kartu yang ditulis ulang Dadong",
+        "texConcept": "Mengabstraksi variabel bebas",
+        "formula": "\\lambda f.\\, \\lambda x.\\, f\\,x",
+        "explanation": "Setelah f diabstraksi, term tidak lagi bergantung pada lingkungan."
+      },
+      {
+        "storyElement": "Kartu mandiri yang tasnya kosong",
+        "texConcept": "Term tertutup, kombinator",
+        "formula": "\\mathrm{FV}(M) = \\varnothing",
+        "explanation": "Term tanpa variabel bebas."
+      },
+      {
+        "storyElement": "Made Cenik: seruan Kelian lewat saja",
+        "texConcept": "Lema butir pertama",
+        "formula": "y \\neq x \\implies (y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N))",
+        "explanation": "Abstraksi dengan parameter x tidak mengubah status variabel lain."
+      },
+      {
+        "storyElement": "Dua kartu yang disambung",
+        "texConcept": "Lema butir kedua",
+        "formula": "y \\in \\mathrm{FV}(PQ) \\iff (y \\in \\mathrm{FV}(P) \\text{ atau } y \\in \\mathrm{FV}(Q))",
+        "explanation": "Aplikasi menggabungkan variabel bebas kedua bagiannya."
+      },
+      {
+        "storyElement": "Kartu dengan satu gerbang g dan dua bale x",
+        "texConcept": "Latihan cakupan naskah",
+        "formula": "\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)",
+        "explanation": "Semua kemunculan terikat; term ini tertutup."
+      },
+      {
+        "storyElement": "Pekarangan bersarang dan sungai cahaya di senja hari",
+        "texConcept": "Isyarat ke topik lain",
+        "explanation": "Substitusi, reduksi, dan sungai yang bermuara ke satu bentuk normal dibahas di topik-topik berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Dua Ciap di Pohon Jepun",
+    "subtitle": "Dongeng ceria tentang seekor induk burung cerukcuk, dua anaknya yang sama-sama bernama Ciap, sarang kecil di dalam sarang besar, dan seekor kodok tua di kolam seberang pagar yang menjawab panggilan dari luar",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Anak, Satu Nama",
+        "text": "Di pohon jepun di sudut sebuah pekarangan di Sidemen, tinggal Meme Cerukcuk, induk burung yang pandai bernyanyi. Ia punya dua anak, dan keduanya bernama Ciap! Yang besar dipanggil Ciap Gede. Yang kecil dipanggil Ciap Cenik. Suatu pagi Meme Cerukcuk berseru, \"Ciap! Sarapan!\" Dua paruh terbuka bersamaan, dan dua anak burung jatuh bertumpuk karena berebut.",
+        "image": "/images/variabel-bebas-lambda/fabel-1.webp",
+        "parentTip": "Tanyakan kepada anak: kalau ada dua teman bernama sama di kelas, bagaimana guru tahu siapa yang dipanggil?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Sarang di Dalam Sarang",
+        "text": "Meme Cerukcuk punya akal. Di dalam sarang besarnya, ia menganyam sarang kecil dari rumput halus. \"Ciap Cenik tidur di sarang kecil,\" katanya. \"Kalau Meme memanggil dari dalam sarang kecil, yang menjawab Ciap Cenik. Kalau Meme memanggil dari sarang besar, yang menjawab Ciap Gede.\" Kedua anak mengangguk-angguk. Sekarang tidak ada lagi yang berebut.",
+        "image": "/images/variabel-bebas-lambda/fabel-2.webp",
+        "parentTip": "Sarang kecil ada di dalam sarang besar. Ajak anak menunjuk: panggilan dari sarang kecil sampai ke siapa dulu?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Panggilan yang Terbang Keluar",
+        "text": "Siang itu Ciap Cenik berseru, \"Pak Dongkang! Pak Dongkang!\" Tidak ada Pak Dongkang di sarang kecil. Tidak ada juga di sarang besar. Panggilan itu terbang keluar dari pohon, melewati pagar, sampai ke kolam teratai di seberang. Dari balik daun teratai, seekor kodok tua yang gendut mengangkat kepala. \"Kroook! Siapa memanggil Pak Dongkang?\"",
+        "image": "/images/variabel-bebas-lambda/fabel-3.webp",
+        "parentTip": "Nama yang tidak ada di dalam sarang harus dicari di luar. Tanyakan: kalau kolamnya berbeda, apakah kodok yang menjawab juga berbeda?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Menghitung Nama Luar",
+        "text": "Sore harinya Meme Cerukcuk mengajak bermain. \"Dengarkan lagu Meme, lalu hitung nama yang harus dicari di luar sarang.\" Ia bernyanyi tentang Ciap, tentang Ciap lagi, tentang Pak Dongkang, dan tentang Pak Dongkang sekali lagi. Ciap Gede menghitung, \"Ciap ada di sarang. Pak Dongkang di luar. Jadi satu nama luar!\" \"Pintar,\" kata Meme. \"Dua kali disebut pun tetap satu nama.\"",
+        "image": "/images/variabel-bebas-lambda/fabel-4.webp",
+        "parentTip": "Nama yang sama disebut dua kali tetap dihitung satu. Ajak anak menghitung nama, bukan banyaknya panggilan."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Lagu yang Bisa Dibawa ke Mana Saja",
+        "text": "Malam itu Meme Cerukcuk mengajarkan lagu baru. \"Sebutlah satu nama, lalu berikan buah jepun kepada nama yang kau sebut tadi.\" Lagu ini tidak menyebut Pak Dongkang, tidak menyebut siapa pun dari luar. \"Lagu ini bisa kalian bawa ke pohon mana saja,\" kata Meme. \"Artinya selalu sama.\" Ciap Gede dan Ciap Cenik menyanyikannya bersama sampai tertidur di sarang masing-masing.",
+        "image": "/images/variabel-bebas-lambda/fabel-5.webp",
+        "parentTip": "Lagu ini membawa nama kosongnya sendiri, jadi tidak bergantung pada siapa yang tinggal di luar. Tanyakan: nama siapa yang akan kamu sebut?"
+      }
+    ],
+    "moral": "Panggilan dari dalam dijawab oleh yang paling dekat. Nama yang tidak ada di dalam harus dicari di luar. Dan kata-kata yang membawa nama kosongnya sendiri bisa dibawa ke mana saja tanpa berubah arti."
+  },
+  "poem": {
+    "title": "Tanda Jepun di Dua Pintu",
+    "subtitle": "Sepuluh bait empat baris tentang dua orang bernama Made, pintu yang menangkap seruan lebih dulu, seruan yang keluar gerbang, keping kayu di tas rotan, dan kartu yang tak butuh siapa-siapa dari luar, dari sebuah pekarangan di Sidemen",
+    "image": "/images/variabel-bebas-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Fajar turun dari punggung Agung,",
+          "kabut pergi dari petak ke petak;",
+          "cagcag berdetak di bale yang lapang,",
+          "benang emas menyelinap di antara benang merah."
+        ]
+      },
+      {
+        "lines": [
+          "Dua Made tinggal di satu pekarangan,",
+          "yang besar di sawah, yang kecil di tikar;",
+          "satu seruan dari ambang paon,",
+          "dua kepala menoleh, dua jawaban bertabrakan."
+        ]
+      },
+      {
+        "lines": [
+          "Maka diukir jepun di dua keping sawo,",
+          "satu di pintu meten, satu di gerbang;",
+          "setiap pintu mengumumkan penghuninya,",
+          "sejauh dinding memeluk, sejauh itu cakupannya."
+        ]
+      },
+      {
+        "lines": [
+          "Seruan berjalan dari tempat ia lahir,",
+          "melewati pintu demi pintu ke arah luar;",
+          "ia berhenti di tanda pertama yang cocok,",
+          "pintu terdalam selalu menangkap lebih dulu."
+        ]
+      },
+      {
+        "lines": [
+          "Di dalam meten, Made berarti si kecil,",
+          "di natah, Made berarti si pemikul padi;",
+          "satu nama, dua pemilik,",
+          "dan kurunglah yang memutuskan."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi seruan untuk Kelian tak bertemu tanda,",
+          "tak satu pintu pun berukir kulkul;",
+          "ia keluar gerbang, turun ke jalan desa,",
+          "mencari jawabnya di papan banjar."
+        ]
+      },
+      {
+        "lines": [
+          "Keping kayu masuk ke tas rotan,",
+          "satu untuk setiap nama yang lolos;",
+          "pintu membuang nama yang ia jaga,",
+          "sambungan mengumpulkan milik keduanya."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu yang bergantung pada banjar",
+          "mengirim gabah ke tangan yang berganti;",
+          "nenek menulis ulang: sebut penerimamu sendiri,",
+          "dan kartu itu tak lagi bertanya di jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Tas yang kosong di gerbang terluar",
+          "adalah tanda kartu yang mandiri;",
+          "tak ada nama yang perlu dicari,",
+          "di banjar mana pun artinya sama."
+        ]
+      },
+      {
+        "lines": [
+          "Senja melipat tembok menjadi pulau,",
+          "benang cahaya berhenti di gerbang-gerbang;",
+          "yang tak menemukan pintu turun ke lembah,",
+          "bergabung dengan sungai yang menuju satu muara."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima longgar, memakai citra dari pekarangan keluarga di Sidemen, Karangasem: alat tenun cagcag dan benang emas songket, bale meten berpintu, angkul-angkul, tanda kayu berukir bunga jepun, tas rotan robot pengantar panggilan, dan bale banjar dengan papannya. Bait pertama membuka suasana. Bait kedua menyatakan masalahnya: satu nama, dua pemilik. Bait ketiga tentang cakupan sebuah abstraksi, dan bait keempat tentang aturan bahwa λ terdalam yang mengikat lebih dulu. Bait kelima mengikuti contoh λx.(λx.x)x. Bait keenam tentang kemunculan bebas yang mencari nilainya di lingkungan. Bait ketujuh merangkum tiga aturan himpunan variabel bebas. Bait kedelapan tentang λx.fx yang bergantung pada lingkungan dan penutupannya menjadi λf.λx.fx. Bait kesembilan tentang term tertutup atau kombinator. Bait terakhir mengisyaratkan Pulau Abstraksi dan sungai reduksi yang dibahas di topik lain."
+  },
+  "verse": {
+    "surahTitle": "Pintu dan Nama",
+    "subtitle": "Sembilan ayat alegoris tentang nama yang dipakai bersama, pintu yang menjaga penghuninya, seruan yang mencari jawaban di luar, dan kata yang tidak menggantungkan diri pada siapa pun",
+    "invocation": "Dengan ketelitian seorang penenun yang tahu di mana setiap benang emas berakhir, dan keheranan seorang anak yang menemukan bahwa satu nama bisa punya dua pemilik tanpa pernah tertukar.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah rumah yang menyimpan dua orang dengan nama yang sama. Nama tidak salah; yang perlu adalah tahu dari mana seruan itu datang.",
+        "gloss": "Satu variabel $x$ bisa diikat oleh dua $\\lambda x$ yang berbeda di dalam satu term."
+      },
+      {
+        "number": 2,
+        "text": "Setiap pintu yang berkata \"di sini, nama ini milik penghuni ini\" berkuasa atas seluruh ruang di baliknya, tidak lebih jauh dari dindingnya.",
+        "gloss": "Cakupan $\\lambda x$ di $\\lambda x.\\, M$ adalah badan $M$."
+      },
+      {
+        "number": 3,
+        "text": "Dan bila pintu berdiri di dalam pintu, seruan dari ruang terdalam dijawab oleh pintu terdalam. Pintu luar tidak kebagian.",
+        "gloss": "Di $\\lambda x.\\, (\\lambda x.\\, x)x$, kemunculan kedua dari akhir diikat $\\lambda x$ yang dalam, kemunculan terakhir oleh $\\lambda x$ yang luar."
+      },
+      {
+        "number": 4,
+        "text": "Pintu yang menjaga satu nama tidak menahan nama-nama yang lain. Mereka lewat, dan terus berjalan ke luar.",
+        "gloss": "Di $\\lambda x.\\, xy$, $y$ berada dalam cakupan $\\lambda x$ tetapi tetap bebas. Bila $y \\neq x$, $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$."
+      },
+      {
+        "number": 5,
+        "text": "Seruan yang tidak menemukan pintu keluar dari gerbang terakhir. Jawabannya tidak ada di dalam rumah; jawabannya bergantung pada kampung tempat rumah itu berdiri.",
+        "gloss": "Variabel bebas adalah rujukan ke lingkungan; di $\\lambda x.\\, fx$, nilai $f$ diambil dari luar term."
+      },
+      {
+        "number": 6,
+        "text": "Hitunglah nama yang harus dicari di luar: satu nama untuk satu seruan tunggal, buang nama yang dijaga pintu, kumpulkan nama dari dua pesan yang disambung.",
+        "gloss": "$\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$."
+      },
+      {
+        "number": 7,
+        "text": "Nama yang sama bisa dijaga di satu tempat dan lepas di tempat lain. Satu seruan yang lepas sudah cukup untuk membuatnya dicari di luar.",
+        "gloss": "$\\mathrm{FV}((\\lambda x.\\, xy)x) = \\{x, y\\}$: $x$ terikat di dalam kurung, bebas di luarnya."
+      },
+      {
+        "number": 8,
+        "text": "Dan pesan yang menggantungkan diri pada kampung dapat disembuhkan: biarlah ia menyebut sendiri siapa yang dituju, pada saat ia dipakai.",
+        "gloss": "Dari $\\lambda x.\\, fx$ ke $\\lambda f.\\, \\lambda x.\\, fx$: mengabstraksi variabel bebas menjadikannya terikat."
+      },
+      {
+        "number": 9,
+        "text": "Berbahagialah pesan yang tidak membutuhkan siapa pun dari luar. Ia dapat dibawa ke kampung mana saja, dan artinya tidak berubah.",
+        "gloss": "Term tertutup atau kombinator: $\\mathrm{FV}(M) = \\varnothing$."
+      }
+    ],
+    "closingReflection": "Kita sering bingung bukan karena kata-kata salah, melainkan karena kita lupa dari mana kata itu diucapkan. Nama yang sama berarti orang yang berbeda di ruang yang berbeda, dan itu bukan cacat bahasa, melainkan cara bahasa menghemat diri. Yang perlu hanyalah tahu batas setiap ruang dan mendengar dari ruang mana seruan datang. Lalu ada kata-kata yang menunjuk ke luar, yang artinya baru lengkap bila kita tahu kampungnya. Dan ada kata-kata yang membawa tempat kosongnya sendiri, yang bisa dibawa ke mana saja. Kebijaksanaan kecil dari sebuah pekarangan: periksa pintunya, hitung yang harus ditanyakan di luar, dan bila bisa, tulislah pesan yang tidak bergantung pada siapa pun."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Seruan Ini Milik Lambda yang Mana?",
+    "setting": "Di bale dangin sebuah pekarangan di Sidemen, pada siang yang teduh ketika alat tenun cagcag sedang berhenti, dua tanda kayu berukir bunga jepun tergantung di pintu bale meten dan di angkul-angkul, dan robot bambu bertas rotan berdiri menunggu kartu panggilan berikutnya",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, ambil abstraksi $\\lambda x.\\, M$. Apakah setiap kemunculan $x$ di badan $M$ pasti diikat oleh $\\lambda x$ yang di depan itu?",
+        "choices": [
+          {
+            "label": "Belum tentu. Bila di dalam $M$ ada abstraksi lain dengan parameter $x$, kemunculan di dalamnya menjadi milik abstraksi itu.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah berkata: kemunculan $x$ di dalam $\\lambda x.\\, N$ relevan bagi $\\lambda x.\\, N$, bukan bagi $\\lambda x.\\, M$."
+          },
+          {
+            "label": "Ya, semua $x$ di $M$ milik $lambda x$ terluar.",
+            "nextId": "t2",
+            "insight": "Tidak selalu. Bila $M$ memuat $\\lambda x.\\, N$, kemunculan $x$ di $N$ sudah diambil oleh abstraksi yang lebih dalam. $\\lambda x$ terluar hanya mengikat kemunculan yang masih bebas di $M$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu apa yang disebut naskah sebagai cakupan sebuah $\\lambda x$?",
+        "choices": [
+          {
+            "label": "Badan yang menempel padanya: bila $\\lambda x.\\, M$ muncul di dalam sebuah term, kemunculan $M$ itulah cakupannya.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah menulis huruf $N$ di kalimat definisinya, tetapi contoh-contohnya jelas memakai badan $M$."
+          },
+          {
+            "label": "Seluruh term tempat $\\lambda x$ itu muncul.",
+            "nextId": "t3",
+            "insight": "Terlalu luas. Cakupan hanya badan abstraksi itu. Di $(\\lambda x.\\, xx)x$, cakupan $\\lambda x$ adalah $xx$, dan $x$ terakhir berada di luarnya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihat $\\lambda x.\\, xy$. Kedua variabel berada dalam cakupan $\\lambda x$. Apakah keduanya terikat?",
+        "choices": [
+          {
+            "label": "Tidak. $x$ terikat, tetapi $y$ bebas, karena tidak ada $\\lambda y$ yang menaunginya.",
+            "nextId": "t4",
+            "insight": "Tepat. Sebuah kemunculan hanya bisa diikat oleh $\\lambda$ dengan parameter yang sama."
+          },
+          {
+            "label": "Ya, semua yang ada di dalam cakupan sebuah lambda terikat.",
+            "nextId": "t4",
+            "insight": "Tidak. Definisi naskah: kemunculan $x$ bebas bila tidak berada dalam cakupan sebuah $\\lambda x$. Untuk $y$, yang diperiksa adalah $\\lambda y$, dan tidak ada."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $((\\lambda x.\\, xx)x)$? Kemunculan $x$ yang mana yang bebas?",
+        "choices": [
+          {
+            "label": "Yang terakhir, karena ia berada di luar cakupan $\\lambda x$, yang hanya $xx$.",
+            "nextId": "t5",
+            "insight": "Benar. Dua kemunculan di dalam kurung diikat $\\lambda x$; yang ketiga adalah argumen aplikasi dan bebas."
+          },
+          {
+            "label": "Tidak ada; huruf $x$ sudah diikat oleh $\\lambda x$.",
+            "nextId": "t5",
+            "insight": "Bebas dan terikat adalah sifat kemunculan, bukan sifat huruf. Kemunculan terakhir tidak dinaungi $\\lambda x$ mana pun, jadi bebas."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Inilah contoh yang paling penting: $\\lambda x.\\, (\\lambda x.\\, x)x$. Kemunculan $x$ kedua dari akhir diikat oleh $\\lambda x$ yang mana?",
+        "choices": [
+          {
+            "label": "Oleh $\\lambda x$ yang kedua, yang di dalam; cakupannya hanya kemunculan itu.",
+            "nextId": "t6",
+            "insight": "Tepat. Di badan $(\\lambda x.\\, x)x$, kemunculan itu sudah terikat, jadi $\\lambda x$ pertama tidak mengikatnya."
+          },
+          {
+            "label": "Oleh $\\lambda x$ yang pertama, karena ia yang paling luar.",
+            "nextId": "t6",
+            "insight": "Bukan. Menurut naskah, $\\lambda x$ awal mengikat sebuah kemunculan hanya bila kemunculan itu bebas di badan. Di badan $(\\lambda x.\\, x)x$, kemunculan kedua dari akhir sudah diikat $\\lambda x$ yang dalam."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dan kemunculan terakhir di $\\lambda x.\\, (\\lambda x.\\, x)x$?",
+        "choices": [
+          {
+            "label": "Diikat $\\lambda x$ yang pertama, karena di badan $(\\lambda x.\\, x)x$ kemunculan itu bebas.",
+            "nextId": "t7",
+            "insight": "Benar. Jadi dua kemunculan $x$ itu punya dua pemilik yang berbeda, seperti dua Made di satu pekarangan."
+          },
+          {
+            "label": "Bebas, karena sudah keluar dari $\\lambda x$ yang kedua.",
+            "nextId": "t7",
+            "insight": "Keluar dari cakupan $\\lambda x$ kedua, ya, tetapi masih di dalam cakupan $\\lambda x$ pertama. Jadi ia diikat $\\lambda x$ pertama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah lalu mendefinisikan $\\mathrm{FV}(P)$ secara induktif. Berapakah $\\mathrm{FV}(\\lambda x.\\, N)$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{FV}(N) \\setminus \\{x\\}$: himpunan milik badan, dikurangi parameternya.",
+            "nextId": "t8",
+            "insight": "Tepat. Dua aturan lainnya: $\\mathrm{FV}(x) = \\{x\\}$ dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$."
+          },
+          {
+            "label": "$\\mathrm{FV}(N) \\cup \\{x\\}$, karena $x$ muncul di depan lambda.",
+            "nextId": "t8",
+            "insight": "Sebaliknya. Huruf $x$ di $\\lambda x$ adalah parameter, dan abstraksi justru membuang $x$. Misalnya $\\mathrm{FV}(\\lambda x.\\, x) = \\varnothing$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Coba latihan naskah: berapakah $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$?",
+        "choices": [
+          {
+            "label": "$\\{y, z\\}$.",
+            "nextId": "t9",
+            "insight": "Benar. Dari dalam: $\\{x, y\\}$, lalu $\\{x, y, z\\}$, lalu $\\lambda y$ membuang $y$ menjadi $\\{x, z\\}$, aplikasi pada $y$ memberi $\\{x, y, z\\}$, dan $\\lambda x$ membuang $x$."
+          },
+          {
+            "label": "$\\{z\\}$, karena $y$ sudah diikat oleh $\\lambda y$.",
+            "nextId": "t9",
+            "insight": "Hampir. Kemunculan $y$ di dalam $\\lambda y$ memang terikat, tetapi $y$ yang terakhir berada di luar cakupan $\\lambda y$. Satu kemunculan bebas cukup, jadi hasilnya $\\{y, z\\}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata variabel bebas seperti rujukan ke lingkungan. Di $\\lambda x.\\, fx$, mengapa nilainya bergantung pada lingkungan?",
+        "choices": [
+          {
+            "label": "Karena $f$ bebas: apa yang dilakukan term itu pada argumennya bergantung pada $f$ di luar term.",
+            "nextId": "t10",
+            "insight": "Tepat. Term dengan variabel bebas baru sebagian ditentukan."
+          },
+          {
+            "label": "Karena $x$ bebas.",
+            "nextId": "t10",
+            "insight": "Bukan $x$: $x$ diikat oleh $\\lambda x$. Yang bebas adalah $f$, dan $\\mathrm{FV}(\\lambda x.\\, fx) = \\{f\\}$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bagaimana membuat term itu tidak bergantung lagi pada lingkungan?",
+        "choices": [
+          {
+            "label": "Dengan mengabstraksi $f$: $\\lambda f.\\, \\lambda x.\\, fx$, fungsi yang menerima dua argumen dan menerapkan yang pertama pada yang kedua.",
+            "nextId": "t11",
+            "insight": "Benar. Sekarang $f$ terikat, dan $\\mathrm{FV}(\\lambda f.\\, \\lambda x.\\, fx) = \\varnothing$."
+          },
+          {
+            "label": "Dengan mengganti nama $f$ menjadi huruf lain.",
+            "nextId": "t11",
+            "insight": "Mengganti nama variabel bebas tidak membantu; $\\lambda x.\\, gx$ tetap bergantung pada $g$ di lingkungan. Yang perlu adalah mengikatnya dengan abstraksi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Term tanpa variabel bebas punya nama. Apa namanya, dan apakah $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$ termasuk?",
+        "choices": [
+          {
+            "label": "Term tertutup atau kombinator; ya, semua kemunculannya terikat.",
+            "nextId": "t12",
+            "insight": "Tepat. Kedua $g$ diikat $\\lambda g$, dua $x$ kiri diikat $\\lambda x$ pertama, dua $x$ kanan diikat $\\lambda x$ kedua."
+          },
+          {
+            "label": "Term tertutup; tidak, karena ada dua $\\lambda x$ yang bertabrakan.",
+            "nextId": "t12",
+            "insight": "Tidak ada tabrakan. Cakupan kedua $\\lambda x$ berdampingan, tidak bertumpang tindih. Semua kemunculan terikat, jadi term itu tertutup."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir, lema naskah: bila $y \\neq x$, apakah $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$? Mengapa?",
+        "choices": [
+          {
+            "label": "Ya. $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan karena $y \\neq x$, membuang $x$ tidak menyentuh $y$.",
+            "nextId": "t13",
+            "insight": "Begitulah buktinya, tanpa induksi. Butir kedua sama mudahnya: $y \\in \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$ tepat bila $y$ di salah satunya."
+          },
+          {
+            "label": "Tidak, karena $\\lambda x$ bisa mengikat $y$ juga.",
+            "nextId": "t13",
+            "insight": "$\\lambda x$ hanya mengikat kemunculan $x$. Pintu bertanda jepun tidak pernah menahan seruan Kelian."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat siang ini? Setiap $\\lambda x$ punya cakupan, yaitu badannya. Sebuah kemunculan $x$ diikat oleh $\\lambda x$ terdekat yang menaunginya, dan yang tidak dinaungi $\\lambda x$ mana pun bebas, menunjuk ke lingkungan. Himpunan $\\mathrm{FV}$ dihitung dengan tiga aturan, dan term yang himpunannya kosong disebut kombinator. Di topik berikutnya, semua ini menjadi syarat untuk substitusi yang aman."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nyoman Suta · Guru Informatika",
+    "authorHandle": "@nyomansuta_sunari",
+    "authorBio": "Mengajar informatika di SMK di Amlapura. Tiap Sabtu pulang ke Sidemen, merakit robot bambu bernama Si Sunari, dan belajar kalkulus lambda dari naskah terbuka. Murid terbaik minggu ini: sepupu kelas enam.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sabtu di Sidemen. Niatnya ngajarin robotku, Si Sunari, nganter panggilan. Ternyata yang kupelajari malah VARIABEL BEBAS di kalkulus lambda. Gara-garanya: di pekarangan ada dua orang namanya Made. Utas:",
+        "likes": "1.042",
+        "reposts": "238"
+      },
+      {
+        "index": 2,
+        "text": "1/ Nenek manggil \"Made!\" dari dapur, paman (Made Gede) dan sepupu kecil (Made Cenik) noleh barengan. Di kalkulus lambda, ini soal λx di dalam λx. Kemunculan x itu punya siapa?",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, x)\\,x",
+        "likes": "486",
+        "reposts": "91",
+        "reply": {
+          "handle": "@kadeksriani_catat",
+          "displayName": "Kadek",
+          "time": "6 jam lalu",
+          "text": "Yang di dalam kurung punya λx dalam, yang terakhir punya λx luar. Aku yang nulis di buku duluan ya Bli"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Aturan nenek: manggil dari dalam bale meten = Made Cenik, dari natah = Made Gede. Itu PERSIS definisi naskah: x di λx.M diikat λx depan kalau x itu masih bebas di M. Pintu terdalam nangkep duluan.",
+        "likes": "412",
+        "reposts": "77"
+      },
+      {
+        "index": 4,
+        "text": "3/ Seruan \"Kelian!\" nggak nemu satu pun pintu bertanda di pekarangan. Itu kemunculan BEBAS. Di λx.xy, y ada di cakupan λx tapi tetap bebas: yang dicek cuma λ dengan nama yang sama.",
+        "formula": "\\lambda x.\\, x\\,y",
+        "likes": "398",
+        "reposts": "64"
+      },
+      {
+        "index": 5,
+        "text": "4/ FV dihitung tiga aturan: FV(x) = {x}, FV(λx.N) = FV(N) ∖ {x}, FV(PQ) = gabungan. Latihan naskah: FV(λx.(λy.(λz.xy)z)y) = {y, z}. Si y dibuang λy, terus muncul lagi di luar kurung.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}",
+        "likes": "655",
+        "reposts": "143",
+        "reply": {
+          "handle": "@gekmirah_tipedata",
+          "displayName": "Gek Mirah (asdos PL)",
+          "time": "5 jam lalu",
+          "text": "Catatan kecil: FV mencatat variabel, bukan kemunculan. FV(xxx) = {x}, satu anggota.",
+          "nestedReply": {
+            "handle": "@nyomansuta_sunari",
+            "displayName": "Nyoman Suta",
+            "time": "5 jam lalu",
+            "text": "Betul. Di robotku: satu keping kayu per nama, berapa kali pun diserukan."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Paman nulis kartu: \"terima gabah, serahkan ke Kelian\". Itu λx.fx dengan f bebas. Dibawa ke banjar lain, penerimanya lain. Kata naskah: variabel bebas = rujukan ke LINGKUNGAN, term-nya baru sebagian ditentukan.",
+        "formula": "\\lambda x.\\, f\\,x",
+        "likes": "571",
+        "reposts": "120"
+      },
+      {
+        "index": 7,
+        "text": "6/ Nenek nulis ulang: \"terima orang, terima barang, serahkan barang ke orang tadi\". λf.λx.fx. FV kosong. Term TERTUTUP alias KOMBINATOR. Nenekku, 70 th, barusan mengabstraksi variabel bebas pakai pensil.",
+        "formula": "\\lambda f.\\, \\lambda x.\\, f\\,x",
+        "likes": "803",
+        "reposts": "188"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: lema di naskah (buktinya \"latihan\"): kalau y ≠ x, y ∈ FV(λx.N) tepat kalau y ∈ FV(N). Sepupu 6 th merumuskannya: \"seruan Kelian lewat saja\". Minggu depan: substitusi. Sekian dari Sidemen.",
+        "formula": "y \\neq x \\implies (y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N))",
+        "likes": "734",
+        "reposts": "162"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pekarangan di Sidemen.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Nama yang sama tidak membingungkan orang yang tahu dari ruang mana ia diserukan.",
+        "resonance": "Di $\\lambda x.\\, (\\lambda x.\\, x)x$, dua kemunculan $x$ punya dua pengikat yang berbeda."
+      },
+      {
+        "number": "02",
+        "text": "Pintu terdekat menjawab lebih dulu; pintu jauh hanya mendapat yang lolos.",
+        "resonance": "Kemunculan $x$ di $\\lambda x.\\, M$ diikat $\\lambda x$ awal tepat bila ia bebas di $M$."
+      },
+      {
+        "number": "03",
+        "text": "Berada di dalam ruang tidak berarti dijaga ruang itu.",
+        "resonance": "Di $\\lambda x.\\, xy$, $y$ berada dalam cakupan $\\lambda x$ tetapi bebas."
+      },
+      {
+        "number": "04",
+        "text": "Pintu yang menjaga satu nama membiarkan nama lain lewat.",
+        "resonance": "Bila $y \\neq x$: $y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N)$."
+      },
+      {
+        "number": "05",
+        "text": "Catatlah siapa yang harus dicari di luar, bukan berapa kali ia dipanggil.",
+        "resonance": "$\\mathrm{FV}(M)$ adalah himpunan variabel; $\\mathrm{FV}(xxx) = \\{x\\}$."
+      },
+      {
+        "number": "06",
+        "text": "Kata yang menunjuk ke luar baru lengkap ketika kampungnya diketahui.",
+        "resonance": "Di $\\lambda x.\\, fx$, $f$ bebas dan nilainya diambil dari lingkungan."
+      },
+      {
+        "number": "07",
+        "text": "Pesan yang menyebut sendiri penerimanya tidak tersesat di kampung mana pun.",
+        "resonance": "$\\lambda f.\\, \\lambda x.\\, fx$ tertutup: $\\mathrm{FV} = \\varnothing$."
+      },
+      {
+        "number": "08",
+        "text": "Satu seruan yang lolos sudah cukup untuk membuat sebuah nama dicari di luar.",
+        "resonance": "$\\mathrm{FV}((\\lambda x.\\, xy)x) = \\{x, y\\}$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pintu, Dengung, Keping",
+    "subtitle": "Catatan batin sebuah robot pengantar panggilan dari bambu di sebuah pekarangan di Sidemen, dari seruan pertama yang membingungkan di pagi hari sampai tas rotan yang kosong di malam hari",
+    "paragraphs": [
+      "Made, kata nenek itu dari ambang dapur, dan aku tahu ada dua Made di sini karena lensaku melihat dua kepala menoleh sekaligus, yang besar di gerbang dengan padi di bahu dan yang kecil di pintu bale meten dengan gasing di tangan, dan aku belum punya aturan untuk dua, aku berdengung, tabung di punggungku menangkap angin lembah dan bergetar, lalu Bli Nyoman mengukir dua keping sawo dengan bunga jepun, satu digantung di pintu bale meten dan satu di gerbang, dan aku diberi aturan yang sederhana sekali sampai aku malu tidak memikirkannya sendiri: mulailah dari tempat seruan diucapkan, berjalanlah ke luar, berhentilah di pintu pertama yang tandanya sama, dan aku mencoba, dari dalam bale meten aku berhenti di pintu bale meten dan anak kecil itu menjawab ya, dari natah aku melewati pintu bale meten dan berhenti di gerbang dan lelaki besar itu menyahut dari pancuran, dan gadis berkaus kuning menulis sesuatu dengan lambda dan kurung di bukunya.",
+      "Lalu Kelian, seruan yang tidak punya pintu, aku memeriksa pintu bale meten, tidak, pintu jineng, tidak, gerbang, tidak, tidak ada kulkul di mana pun, dan aku memasukkan satu keping kulkul ke tasku karena begitu aturannya, nama yang lolos dari semua pintu harus ditanyakan di luar, dan aku berjalan ke bale banjar dan papan berkait kuningan itu memberitahuku siapa Kelian hari ini, dan lelaki besar itu berkata kalau kartu yang sama terbawa ke banjar sebelah papan di sana akan menunjuk orang lain, dan aku mengerti bahwa kartu dengan keping di tasku adalah kartu yang belum selesai, kartu yang menunggu kampungnya, sampai nenek itu mencoret kartu itu dengan pensil dan menulis terima seseorang, terima barang, serahkan barang kepada orang tadi, dan aku membacanya dari ujung ke ujung dan tasku tetap ringan, tidak ada yang perlu ditanyakan, kartu itu membawa penerimanya sendiri.",
+      "Sore itu aku menghitung keping untuk kartu panjang di papan, x dan y masuk, pintu z tidak membuang apa-apa, z masuk, pintu y membuang y, y masuk lagi karena y yang terakhir berdiri di luar pintu y, gerbang x membuang x, dan yang tersisa y dan z, dan anak kecil itu bertanya apakah pintu jepun bisa membuang keping kulkul dan aku ingin menjawab tidak, pintu jepun hanya mengenal Made, tetapi ia menjawab sendiri, lewat saja, dan sekarang malam, tabungku berdengung pelan, anak kecil itu tidur di balik pintu yang tandanya masih tergantung, nenek berbisik Made ke arah bale meten dan hanya satu Made yang bisa mendengarnya, dan tasku untuk pertama kali hari ini benar-benar kosong, dan itu rasanya seperti kartu yang mandiri, tidak menunggu siapa pun, siap dibawa ke mana saja."
+    ]
+  },
+  "song": {
+    "title": "Pintu Siapa",
+    "artist": "Sekaa Sunari Lembah Sidemen",
+    "album": "Almanak Sintaks Kalkulus Lambda · Lagu Keempat",
+    "tempo": "92 BPM · Irama alat tenun cagcag",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/variabel-bebas-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Fajar turun dari Agung,",
+          "cagcag berdetak, benang berkelindan,",
+          "dua Made di satu pekarangan,",
+          "satu seruan, dua yang menoleh bingung."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Jepun diukir di pintu meten,",
+          "jepun diukir di pintu gerbang,",
+          "seruan berjalan ke arah luar,",
+          "berhenti di pintu yang pertama datang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pintu siapa, pintu siapa,",
+          "yang terdekat menjawab lebih dulu,",
+          "yang tak bertemu pintu mana pun,",
+          "keluar gerbang, mencari di luar."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Keping kayu di tas rotan,",
+          "satu untuk nama yang lolos,",
+          "pintu membuang nama jagaannya,",
+          "sambungan mengumpulkan keduanya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu yang bergantung pada banjar,",
+          "nenek menulis ulang dengan sabar:",
+          "sebut sendiri siapa yang dituju,",
+          "tas pun kosong, kartu pun mandiri."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Malam turun, tabung berdengung,", "satu Made tidur di balik pintu jepun."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan oleh sekaa rekaan dari lembah Sidemen yang memainkan sunari, tingklik bambu, suling, dan ketukan kayu alat tenun cagcag. Bait 1 dibuka oleh detak cagcag yang tetap dan dengung sunari yang panjang, seperti pagi di pekarangan. Bait 2 dinyanyikan berbalasan: suara pertama menyebut pintu meten, suara kedua menyahut dengan pintu gerbang. Reff memakai tingklik yang naik dari nada rendah ke nada tinggi, seperti seruan yang berjalan dari ruang terdalam ke luar, lalu berhenti tiba-tiba di ketukan keempat, seperti seruan yang berhenti di pintu pertama yang cocok. Bait 3 bersuara lebih ringan, dengan ketukan kecil untuk setiap keping yang masuk tas. Bridge melambat, hanya suling dan suara seorang nenek, lalu seluruh sekaa masuk lagi di baris terakhir. Outro kembali ke dengung sunari yang makin pelan tertiup angin lembah."
+  },
+  "guidedImagery": {
+    "title": "Dari Fajar di Pematang sampai Senja di Tangga Jineng",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pematang sawah berundak di Sidemen yang masih berkabut, masuk ke sebuah pekarangan keluarga, mendengar satu seruan yang dijawab dua orang, mengikuti robot bambu dari pintu ke pintu, membawa sebuah kartu ke bale banjar, sampai senja ketika tembok pekarangan seolah berlipat menjadi pulau, dan merasakan bagaimana setiap nama menemukan pemiliknya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Fajar di Pematang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di pematang sawah berundak ketika fajar baru merekah dari balik Gunung Agung. Kabut tipis mengapung di atas petak-petak padi yang hijau muda, dan air di parit kecil di sampingmu berkilau keemasan. Di depanmu, di ujung pematang, berdiri tembok bata merah sebuah pekarangan dengan gerbang beratap kecil. Dari dalamnya terdengar detak alat tenun yang teratur.",
+        "sensoryCue": "Rasakan tanah pematang yang dingin dan lembap di telapak kakimu, dan hirup bau lumpur sawah bercampur asap kayu dari dapur.",
+        "image": "/images/variabel-bebas-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: di dalam $\\lambda x.\\, M$, kemunculan $x$ yang mana saja yang menjadi milik $\\lambda x$ itu?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Seruan, Dua Kepala",
+        "durationSeconds": 35,
+        "prompt": "Matahari pagi sudah naik ketika kamu melewati gerbang dan berbelok di balik tembok pendek. Seorang nenek berseru dari ambang dapur, memanggil satu nama. Dua orang menoleh bersamaan: seorang lelaki dewasa di dekat gerbang dengan seikat padi di bahu, dan seorang anak kecil di pintu sebuah bangunan berdinding. Rasakan kebingungan yang lucu itu, lalu tanyakan pada dirimu: dari ruang mana seruan itu diucapkan?",
+        "sensoryCue": "Dengarkan gema seruan di antara tembok, lalu tawa kecil seorang gadis di tengah halaman.",
+        "image": "/images/variabel-bebas-lambda/section-panggilan.webp",
+        "conceptAnchor": "Bila $M$ memuat $\\lambda x.\\, N$, kemunculan $x$ di $N$ menjadi milik $\\lambda x.\\, N$, bukan milik $\\lambda x.\\, M$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Berjalan dari Pintu ke Pintu",
+        "durationSeconds": 40,
+        "prompt": "Siang terik. Sebuah robot dari bambu dan rotan melangkah dari pintu bangunan berdinding menuju gerbang. Di setiap pintu tergantung keping kayu kecil berukir bunga jepun. Ikuti langkahnya. Seruan yang diucapkan di dalam bangunan berhenti di pintu bangunan itu. Seruan yang diucapkan di halaman berjalan lebih jauh, sampai ke gerbang. Biarkan dirimu melihat betapa tenangnya aturan itu: pintu terdekat menjawab lebih dulu.",
+        "sensoryCue": "Rasakan panas matahari di ubun-ubunmu dan dengarkan dengung rendah tabung bambu di punggung robot itu.",
+        "image": "/images/variabel-bebas-lambda/section-gerbang.webp",
+        "conceptAnchor": "Di $\\lambda x.\\, (\\lambda x.\\, x)x$, kemunculan kedua dari akhir diikat $\\lambda x$ dalam, kemunculan terakhir diikat $\\lambda x$ luar."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Kartu di Bale Banjar",
+        "durationSeconds": 35,
+        "prompt": "Lewat tengah hari, kamu mengikuti robot itu keluar gerbang, menyusuri jalan desa sampai ke sebuah bale terbuka. Di tiangnya tergantung papan kayu dengan kait-kait kuningan. Sebuah nama di kartu tidak menemukan pintu di pekarangan, dan jawabannya dicari di papan itu. Lalu seorang nenek menulis ulang kartunya sehingga kartu itu menyebut sendiri siapa penerimanya. Lihat tas rotan robot itu: kosong. Tidak ada yang perlu ditanyakan lagi.",
+        "sensoryCue": "Rasakan sejuknya bayangan atap bale dan kasarnya permukaan kartu bambu di ujung jarimu.",
+        "image": "/images/variabel-bebas-lambda/section-kartu.webp",
+        "conceptAnchor": "Di $\\lambda x.\\, fx$, $f$ bebas dan bergantung pada lingkungan; $\\lambda f.\\, \\lambda x.\\, fx$ tertutup."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pulau di Atas Sawah",
+        "durationSeconds": 45,
+        "prompt": "Senja tiba. Kamu duduk di anak tangga lumbung padi bertiang tinggi. Langit di atas gunung berubah jingga lalu nila. Pandanglah tembok pekarangan lama-lama, dan biarkan ia berlipat: pekarangan di dalam pekarangan, melayang di atas sawah, masing-masing dengan gerbang bertanda yang berkilau emas. Benang-benang cahaya berjalan ke luar dan berhenti di gerbang pertama yang cocok. Beberapa benang tidak menemukan gerbang dan turun ke lembah, ke sungai cahaya yang mengalir ke satu muara. Tarik napas panjang. Setiap nama menemukan pemiliknya.",
+        "sensoryCue": "Rasakan angin lembah yang mulai dingin di lenganmu, dan dengarkan dengung bambu yang makin pelan.",
+        "image": "/images/variabel-bebas-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$\\mathrm{FV}(M)$ adalah himpunan nama yang lolos dari semua pengikat; term dengan $\\mathrm{FV}(M) = \\varnothing$ disebut kombinator."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh enam pertanyaan yang paling sering muncul tentang variabel bebas: cakupan sebuah $\\lambda$, kemunculan bebas dan terikat, $\\lambda$ mana yang mengikat, tiga aturan $\\mathrm{FV}$, lingkungan, term tertutup, lema naskah beserta buktinya, serta pengayaan tentang parameter, keberhinggaan, sintaks singkat, cara menutup sembarang term, dan kembarannya di logika orde pertama.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Topik ini menjawab pertanyaan: di dalam sebuah abstraksi $\\lambda x.\\, M$, kemunculan $x$ yang mana saja yang menjadi milik $\\lambda x$ itu, dan yang mana yang menunjuk ke luar term. Naskah memperkenalkan cakupan, kemunculan bebas dan terikat, himpunan $\\mathrm{FV}(P)$, serta term tertutup."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu cakupan sebuah $\\lambda x$?",
+        "answer": "Bila $\\lambda x.\\, M$ muncul di dalam sebuah term, kemunculan badan $M$ yang bersesuaian adalah cakupan $\\lambda x$ itu. Naskah menulis huruf $N$ di kalimat definisinya, tetapi dari contoh-contohnya jelas yang dimaksud badan abstraksi.",
+        "formula": "\\lambda x.\\, \\underbrace{M}_{\\text{cakupan}}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Kapan sebuah kemunculan variabel disebut bebas?",
+        "answer": "Sebuah kemunculan $x$ di $M$ bebas bila ia tidak berada dalam cakupan sebuah $\\lambda x$. Bila ia berada dalam cakupan sebuah $\\lambda x$, ia terikat."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bila ada beberapa $\\lambda x$, yang mana yang mengikat sebuah kemunculan $x$?",
+        "answer": "Yang terdekat. Naskah merumuskannya begini: kemunculan $x$ di $\\lambda x.\\, M$ diikat oleh $\\lambda x$ awal tepat bila kemunculan itu bebas di $M$. Jadi bila ada $\\lambda x$ lain di dalam $M$ yang menaunginya, abstraksi yang lebih dalam itulah pengikatnya."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa definisi $\\mathrm{FV}$?",
+        "answer": "Definisi induktif mengikuti tiga bentuk term: $\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.",
+        "formula": "\\mathrm{FV}(x) = \\{x\\}, \\quad \\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}, \\quad \\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu term tertutup atau kombinator?",
+        "answer": "Term yang tidak punya variabel bebas, yaitu $\\mathrm{FV}(M) = \\varnothing$. Contoh: $\\lambda f.\\, \\lambda x.\\, fx$ dan $\\lambda x.\\, xx$. Bukan contoh: $\\lambda x.\\, fx$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Analogi",
+        "question": "Mengapa dua orang bernama Made cocok untuk menjelaskan topik ini?",
+        "answer": "Di keluarga Bali, nama urutan lahir sering terulang. Seruan \"Made!\" dari dalam bale meten dijawab Made yang tidur di situ; dari natah dijawab Made pekarangan. Itu persis aturan pengikatan: $\\lambda x$ terdalam yang menaungi sebuah kemunculan menangkapnya lebih dulu."
+      },
+      {
+        "id": "faq-8",
+        "category": "Analogi",
+        "question": "Apa padanan tanda kayu berukir jepun di pintu?",
+        "answer": "Tanda itu padanan parameter sebuah abstraksi. Pintu bale meten bertanda jepun adalah $\\lambda x$ yang dalam, angkul-angkul bertanda jepun adalah $\\lambda x$ yang luar, dan isi ruang di balik pintu adalah cakupannya."
+      },
+      {
+        "id": "faq-9",
+        "category": "Analogi",
+        "question": "Apa padanan keping kayu di tas rotan Si Sunari?",
+        "answer": "Keping-keping itu adalah anggota $\\mathrm{FV}$: satu keping untuk setiap nama yang harus ditanyakan di luar pekarangan. Tiga aturan mengisi tas sama dengan tiga aturan definisi $\\mathrm{FV}$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Analogi",
+        "question": "Apa padanan Papan Banjar?",
+        "answer": "Papan Banjar adalah lingkungan: tempat nilai variabel bebas dicari. Kartu \"serahkan gabah kepada Kelian\" adalah $\\lambda x.\\, fx$; penerimanya bergantung pada papan banjar tempat kartu itu dibaca."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathrm{FV}(N) \\setminus \\{x\\}$?",
+        "answer": "\"Himpunan variabel bebas $N$, dikurangi himpunan yang hanya berisi $x$.\" Lambang $\\setminus$ adalah selisih himpunan dari Teori Himpunan Naif: anggota himpunan kiri yang bukan anggota himpunan kanan."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Berapa $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$?",
+        "answer": "$\\{y, z\\}$. Dari dalam ke luar: $\\{x, y\\}$, tetap $\\{x, y\\}$ setelah $\\lambda z$, menjadi $\\{x, y, z\\}$ setelah aplikasi pada $z$, menjadi $\\{x, z\\}$ setelah $\\lambda y$, menjadi $\\{x, y, z\\}$ setelah aplikasi pada $y$, dan $\\{y, z\\}$ setelah $\\lambda x$.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Apakah sintaks singkat mengubah $\\mathrm{FV}$?",
+        "answer": "Tidak. Sintaks singkat hanya cara menulis; $\\mathrm{FV}$ dihitung pada term resmi yang disingkatnya. Yang perlu diperhatikan adalah cakupan: tanpa kurung, cakupan $\\lambda$ dibuat seluas mungkin. Jadi $\\lambda x.\\, xy$ berarti $(\\lambda x.\\, (xy))$, dan di sana $x$ terikat."
+      },
+      {
+        "id": "faq-14",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menghitung $\\mathrm{FV}(\\lambda xyz.\\, xz(yz))$?",
+        "answer": "Ingat $\\lambda xyz.\\, M$ menyingkat $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$. Badan $xz(yz)$ punya himpunan $\\{x, y, z\\}$, lalu tiga abstraksi membuang $z$, $y$, dan $x$. Hasilnya $\\varnothing$: term ini, kombinator $S$, tertutup."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{FV}(\\lambda x.\\, x) = \\{x\\}$, karena $x$ muncul dua kali?",
+        "answer": "Bukan. Huruf $x$ di samping $\\lambda$ adalah parameter, bukan kemunculan yang dihitung. Menurut aturan, $\\mathrm{FV}(\\lambda x.\\, x) = \\{x\\} \\setminus \\{x\\} = \\varnothing$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Di $\\lambda x.\\, xy$, bukankah $y$ terikat karena berada di dalam cakupan $\\lambda x$?",
+        "answer": "Tidak. Sebuah kemunculan $y$ hanya bisa diikat oleh $\\lambda y$. Berada di dalam cakupan $\\lambda x$ tidak berpengaruh apa pun pada $y$. Jadi $\\mathrm{FV}(\\lambda x.\\, xy) = \\{y\\}$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bisakah satu variabel bebas sekaligus terikat di term yang sama?",
+        "answer": "Kemunculannya bisa. Di $(\\lambda x.\\, xy)x$, $x$ di dalam abstraksi terikat dan $x$ terakhir bebas. Karena ada satu kemunculan bebas, $x \\in \\mathrm{FV}((\\lambda x.\\, xy)x)$, dan hasilnya $\\{x, y\\}$.",
+        "formula": "\\mathrm{FV}((\\lambda x.\\, xy)x) = \\{x, y\\}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{FV}(xxx)$ punya tiga anggota?",
+        "answer": "Tidak. $\\mathrm{FV}$ adalah himpunan variabel, bukan daftar kemunculan. $\\mathrm{FV}(xxx) = \\{x\\} \\cup \\{x\\} \\cup \\{x\\} = \\{x\\}$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Jebakan Umum",
+        "question": "Di $\\lambda x.\\, (\\lambda x.\\, x)x$, bukankah kedua $x$ milik $\\lambda x$ terluar?",
+        "answer": "Tidak. Kemunculan kedua dari akhir berada di dalam cakupan $\\lambda x$ yang dalam, jadi diikat olehnya. Hanya kemunculan terakhir yang diikat $\\lambda x$ terluar. Term ini menerima argumen lalu menerapkan fungsi identitas padanya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan lema naskah?",
+        "answer": "Butir pertama: $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $y$ anggotanya tepat bila $y \\in \\mathrm{FV}(N)$ dan $y \\neq x$; karena $y \\neq x$ diandaikan, tinggal $y \\in \\mathrm{FV}(N)$. Butir kedua: $y \\in \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$ tepat bila $y$ anggota salah satunya. Tidak perlu induksi."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa hubungan $\\mathrm{FV}$ dengan definisi kemunculan bebas?",
+        "answer": "Pengayaan: $x \\in \\mathrm{FV}(M)$ tepat bila $x$ punya setidaknya satu kemunculan bebas di $M$. Buktinya induksi pada pembentukan $M$, mengikuti tiga aturan."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah $\\mathrm{FV}(M)$ selalu berhingga?",
+        "answer": "Ya, pengayaan: induksi pada pembentukan term, karena $\\{x\\}$ berhingga dan selisih maupun gabungan himpunan berhingga tetap berhingga. Karena persediaan variabel tak berhingga, selalu ada variabel yang tidak bebas di term yang sedang kita pegang. Ini berguna untuk memilih nama baru di topik substitusi."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa hubungannya dengan variabel bebas di logika orde pertama?",
+        "answer": "Pengayaan: polanya sama. Di sana $\\forall x$ dan $\\exists x$ mengikat, dan formula tanpa variabel bebas disebut kalimat. Di sini $\\lambda x$ mengikat, dan term tanpa variabel bebas disebut kombinator."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\mathrm{FV}$ penting untuk topik berikutnya?",
+        "answer": "Definisi substitusi memakainya: $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ hanya bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$. Tanpa syarat itu, variabel bebas di $N$ bisa tertangkap oleh $\\lambda y$ dan arti term berubah.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N))"
+      },
+      {
+        "id": "faq-25",
+        "category": "Lanjutan",
+        "question": "Bisakah setiap term dijadikan term tertutup?",
+        "answer": "Ya, pengayaan: bila $\\mathrm{FV}(M) = \\{x_1, \\dots, x_n\\}$, maka $\\lambda x_1.\\, \\ldots \\lambda x_n.\\, M$ tertutup, karena setiap abstraksi membuang satu variabel dan tidak pernah menambah yang baru. Contoh: dari $\\lambda x.\\, fx$ ke $\\lambda f.\\, \\lambda x.\\, fx$."
+      },
+      {
+        "id": "faq-26",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menentukan pengikat di $\\lambda xy.\\, yx(\\lambda x.\\, xy)$?",
+        "answer": "Pulihkan kurung: $(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda x.\\, (xy)))))$. Lalu $y$ pertama diikat $\\lambda y$, $x$ pertama diikat $\\lambda x$ terluar, dan di $\\lambda x.\\, xy$, $x$ diikat $\\lambda x$ dalam sedangkan $y$ tetap diikat $\\lambda y$. Term ini tertutup."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang variabel bebas: arti abstraksi dan masalah abstraksi bersarang, definisi cakupan, definisi kemunculan bebas dan terikat, tiga contoh naskah, definisi induktif himpunan variabel bebas, latihan naskah, penjelasan tentang lingkungan, definisi term tertutup, dan lema tentang abstraksi dan aplikasi. Sesudahnya ada catatan tambahan yang ditandai: salah tulis di definisi cakupan, penyelesaian latihan, bukti lema, prosedur mencari pengikat, parameter, hubungan himpunan dengan kemunculan, keberhinggaan, kombinator terkenal, kembaran di orde pertama, jembatan ke substitusi, dan latihan tambahan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Variabel Bebas",
+        "body": "Kalkulus lambda adalah tentang fungsi, dan abstraksi lambda adalah cara fungsi muncul. Secara intuitif, $\\lambda x.\\, M$ adalah fungsi yang nilainya diberikan oleh $M$ ketika argumen fungsi itu ditaruh di tempat $x$. Tetapi tidak setiap kemunculan $x$ di $M$ relevan: bila $M$ memuat abstrak lain $\\lambda x.\\, N$, maka kemunculan $x$ di $N$ relevan bagi $\\lambda x.\\, N$, tetapi tidak bagi $\\lambda x.\\, M$. Jadi, sebuah abstrak lambda $\\lambda x$ di dalam $\\lambda x.\\, M$ mengikat kemunculan-kemunculan $x$ di $M$ yang belum diikat oleh abstrak lambda lain, yaitu kemunculan bebas $x$ di $M$."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Cakupan)",
+        "body": "Bila $\\lambda x.\\, M$ muncul di dalam sebuah term $N$, maka kemunculan yang bersesuaian adalah cakupan $\\lambda x$ itu. (Naskah menulis \"kemunculan $N$ yang bersesuaian\"; lihat catatan di bawah.)",
+        "formula": "N = \\ldots (\\lambda x.\\, \\underbrace{M}_{\\text{cakupan}}) \\ldots"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Kemunculan Bebas dan Terikat)",
+        "body": "Sebuah kemunculan variabel $x$ di term $M$ disebut bebas bila ia tidak berada dalam cakupan sebuah $\\lambda x$, dan terikat bila sebaliknya. Sebuah kemunculan variabel $x$ di $\\lambda x.\\, M$ diikat oleh $\\lambda x$ di awal tepat bila kemunculan $x$ itu bebas di $M$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "Di $\\lambda x.\\, xy$, baik $x$ maupun $y$ berada dalam cakupan $\\lambda x$, jadi $x$ diikat oleh $\\lambda x$. Karena $y$ tidak berada dalam cakupan $\\lambda y$ mana pun, $y$ bebas. Di $\\lambda x.\\, xx$, kedua kemunculan $x$ diikat oleh $\\lambda x$, karena keduanya bebas di $xx$. Di $((\\lambda x.\\, xx)x)$, kemunculan $x$ yang terakhir bebas, karena ia tidak berada dalam cakupan sebuah $\\lambda x$. Di $\\lambda x.\\, (\\lambda x.\\, x)x$, cakupan $\\lambda x$ pertama adalah $(\\lambda x.\\, x)x$, dan cakupan $\\lambda x$ kedua adalah kemunculan $x$ kedua dari akhir. Di $(\\lambda x.\\, x)x$, kemunculan $x$ terakhir bebas, dan yang kedua dari akhir terikat. Jadi kemunculan $x$ kedua dari akhir di $\\lambda x.\\, (\\lambda x.\\, x)x$ diikat oleh $\\lambda x$ kedua, dan kemunculan terakhir oleh $\\lambda x$ pertama.",
+        "formula": "\\lambda x.\\, x\\,y \\qquad \\lambda x.\\, x\\,x \\qquad ((\\lambda x.\\, x\\,x)\\,x) \\qquad \\lambda x.\\, (\\lambda x.\\, x)\\,x"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Variabel Bebas sebuah Term)",
+        "body": "Untuk sebuah term $P$, kita bisa memeriksa semua kemunculan variabel di dalamnya dan mendapat himpunan variabel bebas. Himpunan ini ditulis $\\mathrm{FV}(P)$, dengan definisi yang wajar berikut. Himpunan variabel bebas sebuah term didefinisikan secara induktif oleh: (1) $\\mathrm{FV}(x) = \\{x\\}$; (2) $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$; (3) $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.",
+        "formula": "\\begin{aligned} \\mathrm{FV}(x) &= \\{x\\} \\\\ \\mathrm{FV}(\\lambda x.\\, N) &= \\mathrm{FV}(N) \\setminus \\{x\\} \\\\ \\mathrm{FV}(PQ) &= \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q) \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal (dari Naskah)",
+        "body": "(1) Tentukan cakupan $\\lambda g$ dan kedua $\\lambda x$ di term ini: $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. (2) Di $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$, apakah semua kemunculan variabel terikat? Oleh abstraksi mana saja masing-masing diikat? (3) Tentukan $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Variabel Bebas dan Lingkungan",
+        "body": "Variabel bebas ibarat rujukan ke dunia luar (lingkungan), dan term yang memuat variabel bebas dapat dipandang sebagai term yang baru sebagian ditentukan, karena perilakunya bergantung pada cara kita mengatur lingkungan. Misalnya, di term $\\lambda x.\\, fx$, yang menerima argumen $x$ dan mengembalikan $f$ dari argumen itu, variabel $f$ bebas. Nilai term ini bergantung pada lingkungan tempat ia berada, khususnya pada nilai $f$ di lingkungan itu.",
+        "formula": "\\lambda x.\\, f\\,x"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengabstraksi Variabel Lingkungan",
+        "body": "Bila kita menerapkan abstraksi pada term ini, kita mendapat $\\lambda f.\\, \\lambda x.\\, fx$. Term ini tidak lagi bergantung pada variabel lingkungan $f$, karena sekarang ia menunjuk fungsi yang menerima dua argumen dan mengembalikan hasil menerapkan yang pertama pada yang kedua. Mengubah $f$ di lingkungan tidak berpengaruh apa pun pada perilaku term ini, karena term ini hanya akan memakai apa pun yang diberikan sebagai argumen, bukan nilai $f$ di lingkungan.",
+        "formula": "\\lambda f.\\, \\lambda x.\\, f\\,x"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Term Tertutup, Kombinator)",
+        "body": "Term yang tidak punya variabel bebas disebut term tertutup, atau kombinator.",
+        "formula": "\\mathrm{FV}(M) = \\varnothing"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "(1) Bila $y \\neq x$, maka $y \\in \\mathrm{FV}(\\lambda x.\\, N)$ tepat bila $y \\in \\mathrm{FV}(N)$. (2) $y \\in \\mathrm{FV}(PQ)$ tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$. Bukti: latihan.",
+        "formula": "\\begin{aligned} &y \\neq x \\implies \\big(y \\in \\mathrm{FV}(\\lambda x.\\, N) \\iff y \\in \\mathrm{FV}(N)\\big) \\\\ &y \\in \\mathrm{FV}(PQ) \\iff \\big(y \\in \\mathrm{FV}(P) \\text{ atau } y \\in \\mathrm{FV}(Q)\\big) \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal (dari Naskah)",
+        "body": "Buktikan lema di atas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Huruf $N$ di Definisi Cakupan",
+        "body": "Naskah menulis: bila $\\lambda x.\\, M$ muncul di dalam sebuah term $N$, maka kemunculan $N$ yang bersesuaian adalah cakupan $\\lambda x$. Bila dibaca harfiah, cakupan menjadi seluruh term besar, dan itu bertentangan dengan contoh naskah sendiri: di $((\\lambda x.\\, xx)x)$, kemunculan terakhir disebut tidak berada dalam cakupan $\\lambda x$. Contoh $\\lambda x.\\, (\\lambda x.\\, x)x$ juga menyebut cakupan $\\lambda x$ pertama sebagai badannya, $(\\lambda x.\\, x)x$. Jadi yang dimaksud adalah kemunculan $M$ yang bersesuaian; huruf $N$ kemungkinan salah tulis."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Soal 1 dan 2",
+        "body": "Dengan kurung lengkap, term itu $(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))$. Cakupan $\\lambda g$ adalah $(\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. Cakupan $\\lambda x$ pertama adalah $g(xx)$ yang pertama; cakupan $\\lambda x$ kedua adalah $g(xx)$ yang kedua. Semua kemunculan terikat: kedua $g$ oleh $\\lambda g$, dua $x$ di kiri oleh $\\lambda x$ pertama, dua $x$ di kanan oleh $\\lambda x$ kedua. Term ini tertutup; ia muncul lagi di topik kombinator titik tetap.",
+        "formula": "\\mathrm{FV}(\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)) = \\varnothing"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Soal 3",
+        "body": "Dari bagian terdalam ke luar: $\\mathrm{FV}(xy) = \\{x, y\\}$; $\\mathrm{FV}(\\lambda z.\\, xy) = \\{x, y\\}$; $\\mathrm{FV}((\\lambda z.\\, xy)z) = \\{x, y, z\\}$; $\\mathrm{FV}(\\lambda y.\\, (\\lambda z.\\, xy)z) = \\{x, z\\}$; $\\mathrm{FV}((\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{x, y, z\\}$; dan akhirnya $\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}$.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, xy)z)y) = \\{y, z\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bukti Lema",
+        "body": "Butir (1): menurut definisi, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$. Menurut arti selisih, $y \\in \\mathrm{FV}(N) \\setminus \\{x\\}$ tepat bila $y \\in \\mathrm{FV}(N)$ dan $y \\neq x$. Karena $y \\neq x$ diandaikan, ini sama dengan $y \\in \\mathrm{FV}(N)$. Butir (2): menurut definisi, $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$, dan menurut arti gabungan, $y$ anggotanya tepat bila $y \\in \\mathrm{FV}(P)$ atau $y \\in \\mathrm{FV}(Q)$. Kedua butir hanya membuka definisi satu langkah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Prosedur Mencari Pengikat",
+        "body": "Untuk menentukan pengikat sebuah kemunculan $x$, telusuri abstraksi-abstraksi yang menaunginya dari yang terdalam ke yang terluar, dan berhentilah di $\\lambda x$ pertama yang parameternya $x$. Bila tidak ada, kemunculan itu bebas. Prosedur ini setara dengan definisi naskah, karena $\\lambda x$ awal hanya mengikat kemunculan yang masih bebas di badannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Parameter",
+        "body": "Huruf $x$ yang menempel pada $\\lambda$ adalah parameter. Ia menandai nama yang diikat dan tidak dinilai sebagai kemunculan bebas atau terikat. Definisi $\\mathrm{FV}$ menegaskannya: $\\mathrm{FV}(\\lambda x.\\, x) = \\varnothing$, dan untuk setiap $N$, $x \\notin \\mathrm{FV}(\\lambda x.\\, N)$, misalnya $\\mathrm{FV}(\\lambda x.\\, y) = \\{y\\}$.",
+        "formula": "x \\notin \\mathrm{FV}(\\lambda x.\\, N)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Himpunan dan Kemunculan",
+        "body": "Definisi kemunculan bebas dan definisi $\\mathrm{FV}$ saling cocok: $x \\in \\mathrm{FV}(M)$ tepat bila $x$ punya setidaknya satu kemunculan bebas di $M$. Buktinya induksi pada pembentukan $M$. Akibatnya $\\mathrm{FV}(xxx) = \\{x\\}$ dan $\\mathrm{FV}((\\lambda x.\\, xy)x) = \\{x, y\\}$: satu kemunculan bebas cukup, meskipun ada kemunculan lain yang terikat.",
+        "formula": "\\mathrm{FV}((\\lambda x.\\, xy)\\,x) = \\{x, y\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Selalu Berhingga",
+        "body": "Dengan induksi pada pembentukan term, $\\mathrm{FV}(M)$ selalu berhingga. Karena persediaan variabel $v_0, v_1, v_2, \\dots$ tak berhingga, untuk setiap term selalu ada variabel yang tidak bebas di dalamnya. Fakta ini dipakai ketika memilih nama segar di topik substitusi dan konversi-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Kombinator Terkenal",
+        "body": "Dari tradisi logika kombinatoris: $I = \\lambda x.\\, x$, $K = \\lambda xy.\\, x$, dan $S = \\lambda xyz.\\, xz(yz)$. Ketiganya tertutup. Untuk $S$: badan $xz(yz)$ punya himpunan $\\{x, y, z\\}$, dan tiga abstraksi membuang ketiganya.",
+        "formula": "I = \\lambda x.\\, x, \\qquad K = \\lambda xy.\\, x, \\qquad S = \\lambda xyz.\\, xz(yz)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengikat di Term Singkat",
+        "body": "Term singkat $\\lambda xy.\\, yx(\\lambda x.\\, xy)$ berarti $(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda x.\\, (xy)))))$. Kemunculan $y$ pertama diikat $\\lambda y$; $x$ pertama diikat $\\lambda x$ terluar; di $\\lambda x.\\, xy$, $x$ diikat $\\lambda x$ yang dalam dan $y$ diikat $\\lambda y$. Karena itu $\\mathrm{FV} = \\varnothing$.",
+        "formula": "\\lambda xy.\\, yx(\\lambda x.\\, xy) \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda x.\\, (xy)))))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menutup Sembarang Term",
+        "body": "Bila $\\mathrm{FV}(M) = \\{x_1, \\dots, x_n\\}$, maka $\\lambda x_1.\\, \\ldots \\lambda x_n.\\, M$ tertutup. Setiap abstraksi membuang satu variabel (aturan kedua), dan tidak ada aturan yang menambah variabel bebas. Cara Dadong menulis ulang kartu, dari $\\lambda x.\\, fx$ menjadi $\\lambda f.\\, \\lambda x.\\, fx$, adalah kasus $n = 1$.",
+        "formula": "\\mathrm{FV}(\\lambda x_1.\\, \\ldots \\lambda x_n.\\, M) = \\varnothing"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kembaran di Logika Orde Pertama",
+        "body": "Di logika orde pertama, kuantor mengikat variabel di cakupannya dan formula tanpa variabel bebas disebut kalimat. Di kalkulus lambda, $\\lambda$ mengikat dan term tanpa variabel bebas disebut kombinator. Contoh sejajar: di $\\forall x\\; (P(x) \\to Q(y))$ dan di $\\lambda x.\\, xy$, $x$ terikat dan $y$ bebas.",
+        "formula": "\\forall x\\; (P(x) \\to Q(y)) \\qquad \\lambda x.\\, x\\,y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jembatan ke Substitusi",
+        "body": "Di topik berikutnya, substitusi $M[N/x]$ didefinisikan dengan syarat yang memakai $\\mathrm{FV}$: $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$, dan tidak terdefinisi selain itu. Syarat kedua mencegah variabel bebas di $N$ tertangkap oleh $\\lambda y$.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad (x \\neq y,\\ y \\notin \\mathrm{FV}(N))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan",
+        "body": "(1) Tentukan $\\mathrm{FV}(\\lambda x.\\, y(\\lambda y.\\, xy))$ dan tunjukkan pengikat setiap kemunculan. (2) Apakah $(\\lambda x.\\, x)(\\lambda y.\\, y)$ tertutup? (3) Tentukan $\\mathrm{FV}(x(\\lambda x.\\, \\lambda y.\\, zx))$. (4) Tulis sebuah term $M$ dengan $\\mathrm{FV}(M) = \\{x\\}$ yang memuat $x$ terikat dan $x$ bebas sekaligus."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Latihan Tambahan",
+        "body": "(1) Kemunculan $y$ pertama bebas; di $\\lambda y.\\, xy$, $y$ diikat $\\lambda y$ dan $x$ diikat $\\lambda x$ terluar. $\\mathrm{FV} = (\\{y\\} \\cup (\\{x, y\\} \\setminus \\{y\\})) \\setminus \\{x\\} = \\{y\\}$. (2) Ya: $\\mathrm{FV} = \\varnothing \\cup \\varnothing = \\varnothing$. (3) $\\mathrm{FV}(\\lambda x.\\, \\lambda y.\\, zx) = \\{z\\}$, digabung dengan $\\{x\\}$ dari kemunculan pertama: $\\{x, z\\}$. (4) Misalnya $(\\lambda x.\\, x)x$: $\\mathrm{FV} = \\varnothing \\cup \\{x\\} = \\{x\\}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Pekarangan di Sidemen",
+        "body": "Di pekarangan Dadong Rinten, pintu bale meten bertanda jepun adalah $\\lambda x$ yang dalam, angkul-angkul bertanda jepun adalah $\\lambda x$ yang luar, dan kartu dengan dua seruan Made adalah $\\lambda x.\\, (\\lambda x.\\, x)x$. Keping kayu di tas Si Sunari adalah anggota $\\mathrm{FV}$. Kartu Made Gede untuk Kelian adalah $\\lambda x.\\, fx$, dan kartu yang ditulis ulang Dadong adalah kombinator $\\lambda f.\\, \\lambda x.\\, fx$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Free Variables}\n\n[...] So, a lambda abstract $\\lambd[x]$ inside $\\lambd[x][M]$ \\emph{binds} those\noccurrences of $x$ in~$M$ that are not already bound by another lambda\nabstract---the \\emph{free} occurrences of~$x$ in~$M$.\n\n\\begin{defn}[Free variables of a term] \\ollabel{def:fv}\n  The set of \\emph{free variables} of a term is defined inductively by:\n  \\begin{enumerate}\n    \\item $\\FV{x} = \\{x\\}$\n    \\item $\\FV{\\lambd[x][N]} = \\FV{N} \\setminus \\{x\\}$\n    \\item $\\FV{PQ} = \\FV{P} \\cup \\FV{Q}$\n  \\end{enumerate}\n\\end{defn}\n\n\\begin{defn}[Closed term, combinator]\n  A term with no free variables is called a \\emph{closed term}, or a\n  \\emph{combinator}.\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "Scope and Binding",
+        "text": "An abstraction binds those occurrences of its parameter in its body that are not already bound by an inner abstraction with the same parameter; an occurrence outside the scope of every abstraction with its name is free.",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, x)\\,x"
+      },
+      {
+        "heading": "The Set of Free Variables",
+        "text": "The free variables of a term are defined by induction on its formation: a variable is free in itself, abstraction removes its parameter, and application takes the union.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}"
+      },
+      {
+        "heading": "Free Variables and the Environment",
+        "text": "A free variable behaves like a reference to the environment, so a term with free variables is only partially specified; abstracting the free variable makes the term independent of the environment.",
+        "formula": "\\lambda x.\\, f\\,x \\quad \\leadsto \\quad \\lambda f.\\, \\lambda x.\\, f\\,x"
+      },
+      {
+        "heading": "Closed Terms",
+        "text": "A term with no free variables is a closed term, or combinator. Two simple facts: abstraction does not affect other variables, and application collects the free variables of both parts.",
+        "formula": "\\mathrm{FV}(M) = \\varnothing"
+      }
+    ]
+  }
+}

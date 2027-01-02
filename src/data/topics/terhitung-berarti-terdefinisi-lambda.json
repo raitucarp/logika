@@ -1,0 +1,1566 @@
+{
+  "sectionId": "lam-int-lrp",
+  "slug": "terhitung-berarti-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Enam Ketupat untuk Seluruh Katalog",
+  "originalTitle": "Computable Functions are lambda definable",
+  "texPath": "content/lambda-calculus/introduction/computable-lambda.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/computable-lambda.tex",
+  "concepts": [
+    {
+      "id": "lrp-recall-numeral",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Numeral Church",
+      "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, \\underbrace{x(x(\\cdots x}_{n \\text{ buah } x}(y)\\cdots))",
+      "summary": "Bilangan asli $n$ diwakili oleh numeral Church $\\overline{n}$, yaitu term lambda yang menerima $x$ dan $y$ lalu menerapkan $x$ sebanyak $n$ kali kepada $y$. Jadi $\\overline{0} = \\lambda x.\\, \\lambda y.\\, y$ dan $\\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))$. Setiap numeral sudah berada dalam bentuk normal.",
+      "connectionNote": "Di Kampung Ketupat, numeral adalah pola yang melilitkan helai apa pun sebanyak n kali pada satu inti. Pola nol tidak melilit sama sekali; ia menyerahkan intinya apa adanya."
+    },
+    {
+      "id": "lrp-recall-definable",
+      "kind": "Definisi",
+      "label": "Pengingat: Fungsi Terdefinisi-$\\lambda$",
+      "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ bila untuk setiap $n_0, \\dots, n_{k-1}$: term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi menjadi numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan tidak punya bentuk normal ketika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi. Tanda $\\twoheadrightarrow$ berarti tereduksi dalam nol langkah atau lebih.",
+      "connectionNote": "Pola buatan Si Janur lulus uji bila, setiap kali diberi pola-pola numeral, ia selesai menjadi kulit ketupat dengan jumlah lilitan yang benar; dan bila fungsinya tak terdefinisi, Si Janur tak pernah selesai menganyam."
+    },
+    {
+      "id": "lrp-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: Setiap Fungsi Parsial Terhitung Terdefinisi-λ",
+      "formula": "f \\text{ parsial terhitung} \\;\\Longrightarrow\\; \\text{ada term } F \\text{ yang mendefinisikan-}\\lambda\\; f",
+      "summary": "Inilah teorema bagian ini. Untuk setiap fungsi parsial terhitung $f$ ada term lambda $F$ yang mendefinisikan-$\\lambda$ $f$. Teorema ini adalah separuh dari kesetaraan besar bab ini: sebuah fungsi parsial terhitung jika dan hanya jika ia terdefinisi-$\\lambda$.",
+      "connectionNote": "Acil Masitah bertanya apakah Si Janur sanggup membuat setiap benda di Katalog Bengkel. Teorema ini menjawab: ya, setiap benda."
+    },
+    {
+      "id": "lrp-two-directions",
+      "kind": "Penjelasan",
+      "label": "Dua Arah yang Menjadi Satu Kesetaraan",
+      "formula": "\\underbrace{\\text{terdefinisi-}\\lambda \\Rightarrow \\text{terhitung}}_{\\text{bagian sebelumnya}} \\qquad \\underbrace{\\text{terhitung} \\Rightarrow \\text{terdefinisi-}\\lambda}_{\\text{bagian ini}}",
+      "summary": "Bagian sebelumnya membuktikan bahwa fungsi yang terdefinisi-$\\lambda$ itu terhitung: kita bisa menelusuri semua barisan reduksi sampai bertemu numeral. Bagian ini membuktikan arah sebaliknya. Bersama-sama keduanya memberi teorema kesetaraan: $f$ parsial terhitung jika dan hanya jika $f$ terdefinisi-$\\lambda$.",
+      "connectionNote": "Minggu lalu Bang Fahri membuktikan bahwa setiap anyaman Si Janur bisa diperiksa Bengkel. Sekarang Rabiatul membuktikan kebalikannya: setiap benda Bengkel bisa dianyam Si Janur."
+    },
+    {
+      "id": "lrp-kleene",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Teorema Bentuk Normal Kleene",
+      "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s))",
+      "summary": "Ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga setiap fungsi rekursif parsial $f$ punya indeks $e$ dengan $f(x) \\simeq U(\\mu s\\, T(e, x, s))$ untuk setiap $x$. Hanya ada satu pencarian tak terbatas, di bagian paling luar; sisanya rekursif primitif dan total.",
+      "connectionNote": "Halaman pertama Katalog Bengkel: setiap benda dirakit dengan denah baku yang sama. Pemeriksa mencoba catatan rakitan satu per satu sampai menemukan yang sah, lalu pembaca mengambil hasilnya."
+    },
+    {
+      "id": "lrp-first-reduction",
+      "kind": "Penjelasan",
+      "label": "Reduksi Pertama: Cukup Rekursif Primitif, Komposisi, dan Pencarian",
+      "formula": "\\text{PR} \\subseteq \\Lambda \\;\\;\\text{dan}\\;\\; \\Lambda \\text{ tertutup terhadap komposisi dan } \\mu \\;\\Longrightarrow\\; \\text{setiap fungsi parsial terhitung} \\in \\Lambda",
+      "summary": "Karena bentuk normal Kleene, naskah berkata cukup menunjukkan dua hal: setiap fungsi rekursif primitif terdefinisi-$\\lambda$, dan fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas. Di sini $\\Lambda$ hanyalah singkatan kita untuk kelas fungsi parsial yang terdefinisi-$\\lambda$, dan PR untuk kelas fungsi rekursif primitif.",
+      "connectionNote": "Rabiatul tidak perlu menganyam seribu benda. Ia cukup menganyam pemeriksa dan pembaca, lalu menunjukkan bahwa Si Janur bisa menyambung dan mencari."
+    },
+    {
+      "id": "lrp-pr-class",
+      "kind": "Definisi",
+      "label": "Pengingat: Fungsi Rekursif Primitif",
+      "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+      "summary": "Kelas fungsi rekursif primitif adalah kelas terkecil yang memuat fungsi-fungsi dasar $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi $P^n_i$, lalu tertutup terhadap komposisi dan rekursi primitif. Setiap fungsi rekursif primitif punya silsilah berhingga yang berpangkal di fungsi dasar.",
+      "connectionNote": "Tiga suku cadang dasar Bengkel (helai kosong, satu lilitan lagi, dan pemilih helai) serta dua cara merakit (sambung dan ulang)."
+    },
+    {
+      "id": "lrp-second-reduction",
+      "kind": "Penjelasan",
+      "label": "Reduksi Kedua: Fungsi Dasar dan Ketertutupan",
+      "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i \\in \\Lambda \\;\\;\\text{dan}\\;\\; \\Lambda \\text{ tertutup terhadap komposisi, rekursi primitif, pencarian}",
+      "summary": "Untuk menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$, naskah berkata cukup menunjukkan bahwa fungsi-fungsi awal terdefinisi-$\\lambda$ dan bahwa fungsi parsial yang terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.",
+      "connectionNote": "Enam ketupat contoh yang digantung Rabiatul di galah bambu: tiga untuk suku cadang dasar, tiga untuk cara merakit."
+    },
+    {
+      "id": "lrp-six-boxes",
+      "kind": "Penjelasan",
+      "label": "Daftar Periksa Enam Butir",
+      "formula": "\\underbrace{\\mathrm{zero},\\ \\mathrm{succ},\\ P^n_i}_{\\text{fungsi dasar}} \\quad + \\quad \\underbrace{\\text{komposisi},\\ \\text{rekursi primitif},\\ \\mu}_{\\text{cara menyusun}}",
+      "summary": "Kedua reduksi itu merapikan seluruh pekerjaan menjadi enam butir: tiga fungsi dasar terdefinisi-$\\lambda$, dan kelas $\\Lambda$ tertutup terhadap tiga cara menyusun. Lima bagian berikutnya di bab ini mencentang butir-butir itu satu per satu; bagian ini hanya memetakan rencananya.",
+      "connectionNote": "Bata dan adukan: bila bata ada dan adukan bisa dibuat, rumah apa pun di buku denah bisa dibangun."
+    },
+    {
+      "id": "lrp-induction",
+      "kind": "Penjelasan",
+      "label": "Mengapa Enam Butir Sudah Cukup",
+      "formula": "\\text{fungsi dasar} \\in \\Lambda, \\quad g_0, \\dots, g_{k-1} \\in \\Lambda \\Rightarrow \\text{hasil susunannya} \\in \\Lambda \\;\\;\\Longrightarrow\\;\\; \\text{setiap fungsi hasil susunan} \\in \\Lambda",
+      "summary": "Pengayaan. Alasan di balik daftar periksa adalah induksi atas cara pembentukan, yang sudah dikenal dari Teori Himpunan Naif. Kelas fungsi rekursif parsial adalah kelas terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi, rekursi primitif, dan $\\mu$. Bila $\\Lambda$ memuat fungsi dasar dan juga tertutup terhadap ketiga cara itu, maka kelas terkecil tadi termuat di $\\Lambda$.",
+      "connectionNote": "Setiap benda di Katalog punya silsilah rakitan yang berhingga. Bila setiap langkah silsilah bisa ditiru Si Janur, seluruh benda bisa ditiru."
+    },
+    {
+      "id": "lrp-partial",
+      "kind": "Penjelasan",
+      "label": "Tak Terdefinisi Berarti Tak Berbentuk Normal",
+      "formula": "f(\\vec n)\\uparrow \\;\\Longleftrightarrow\\; F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\text{ tidak punya bentuk normal}",
+      "summary": "Pengayaan. Teorema berbicara tentang fungsi parsial, jadi term $F$ harus tahu kapan tak menjawab. Definisi meminta $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal tepat ketika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi. Dengan bentuk normal Kleene, ketakterdefinisian hanya lahir di satu tempat: pencarian $\\mu s$ yang tak pernah menemukan $s$.",
+      "connectionNote": "Bila tarikan yang mengunci tak pernah ditemukan, Si Janur terus mencoba dan tak pernah menyerahkan kulit ketupat yang jadi."
+    },
+    {
+      "id": "lrp-suitable-composition",
+      "kind": "Penjelasan",
+      "label": "Komposisi yang Sesuai",
+      "formula": "f = U \\circ g, \\qquad g(x) \\simeq \\mu s\\, T(e, x, s)",
+      "summary": "Pengayaan. Naskah menyebut komposisi yang sesuai tanpa merinci. Dalam bentuk normal Kleene, yang disusun adalah fungsi total $U$ dengan fungsi pencarian $g(x) \\simeq \\mu s\\, T(e, x, s)$ yang mungkin tak terdefinisi. Agar syarat bentuk normal terjaga, term untuk $U(g(x))$ harus tak berbentuk normal setiap kali $g(x)$ tak terdefinisi. Naskah bagian ini tidak membahas kecermatan itu.",
+      "connectionNote": "Pembaca hasil hanya boleh menyerahkan ketupat jadi bila pemeriksa sudah selesai mencari. Bila pemeriksa masih mencari, pembaca pun harus ikut menunggu."
+    },
+    {
+      "id": "lrp-characteristic",
+      "kind": "Penjelasan",
+      "label": "Pencarian atas Relasi lewat Fungsi Karakteristik",
+      "formula": "\\mu s\\, T(e, x, s) \\simeq \\mu s\\, (1 \\mathbin{\\dot{-}} \\chi_T(e, x, s))",
+      "summary": "Pencarian atas relasi $T$ didefinisikan sebagai pencarian atas fungsi $1 \\mathbin{\\dot{-}} \\chi_T$, yang bernilai $0$ tepat ketika $T$ berlaku. Karena $T$ rekursif primitif, fungsi itu rekursif primitif dan total, jadi ditangani oleh butir 1 sampai 5 sebelum pencarian diterapkan.",
+      "connectionNote": "Pemeriksa di katalog hanya menyalakan lampu hijau atau merah; Si Janur menirunya dengan pola nol dan pola satu."
+    },
+    {
+      "id": "lrp-computable-recursive",
+      "kind": "Penjelasan",
+      "label": "Terhitung dan Rekursif Parsial",
+      "formula": "\\text{terhitung-Turing} = \\text{rekursif parsial} \\subseteq \\text{terdefinisi-}\\lambda",
+      "summary": "Bukti memakai bentuk normal Kleene untuk fungsi rekursif parsial, lalu kesetaraan dari Tahap Komputabilitas antara fungsi terhitung-Turing dan fungsi rekursif parsial. Bentuk teorema yang tak bergantung pada tesis apa pun: setiap fungsi rekursif parsial terdefinisi-$\\lambda$.",
+      "connectionNote": "Bengkel pita di kota sebelah dan Bengkel Rekursif membuat benda yang sama, jadi satu katalog sudah memuat semuanya."
+    },
+    {
+      "id": "lrp-direct-route",
+      "kind": "Penjelasan",
+      "label": "Jalan Tanpa Bentuk Normal",
+      "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i \\in \\Lambda,\\ \\Lambda \\text{ tertutup terhadap komposisi, rekursi primitif, } \\mu \\;\\Longrightarrow\\; \\mathcal{R}_p \\subseteq \\Lambda",
+      "summary": "Pengayaan. Tanpa bentuk normal Kleene pun teorema bisa dibuktikan lewat induksi atas pembentukan, tetapi ketertutupan harus menjaga syarat ketakterdefinisian untuk fungsi parsial di mana saja dalam silsilah. Bentuk normal Kleene memendekkan jalan karena semua ketakterdefinisian terkumpul di satu pencarian paling luar.",
+      "connectionNote": "Halaman pertama katalog mengumpulkan semua pencarian menjadi satu, di ujung rakitan."
+    },
+    {
+      "id": "lrp-notation",
+      "kind": "Definisi",
+      "label": "Konvensi Penulisan: M(x, y, z)",
+      "formula": "M(x, y, z) \\;\\text{ berarti }\\; Mxyz = ((Mx)y)z",
+      "summary": "Supaya sisa bukti lebih mudah dibaca, naskah menulis $M(x, y, z)$ untuk $Mxyz$, yaitu $M$ diterapkan pada $x$, hasilnya pada $y$, lalu hasilnya pada $z$. Penulisan ini sugestif, tetapi hanya catatan niat: kita sedang memperlakukan $M$ sebagai fungsi tiga variabel.",
+      "connectionNote": "Rabiatul menulis Si Janur(a, b, c) di papan balai. Nini Jubaidah tertawa: pola itu tidak tahu berapa helai yang akan kaumasukkan."
+    },
+    {
+      "id": "lrp-no-arity",
+      "kind": "Penjelasan",
+      "label": "Term Tanpa Tipe Tak Punya Aritas",
+      "formula": "M(x, y) \\qquad M(x, y, z) \\qquad M(x, y, z, w) \\qquad \\text{sama-sama bermakna}",
+      "summary": "Dalam kalkulus lambda tanpa tipe, term tidak membawa aritas, yaitu banyaknya masukan yang tetap. Untuk term $M$ yang sama, $M(x, y)$ dan $M(x, y, z, w)$ sama masuk akalnya dengan $M(x, y, z)$. Aritas hanya ada di kepala kita, untuk membantu membaca maksud definisi.",
+      "connectionNote": "Satu pola rongga Si Janur boleh diselipi dua helai atau empat helai; yang berubah hanyalah hasilnya."
+    },
+    {
+      "id": "lrp-define-by",
+      "kind": "Definisi",
+      "label": "Mendefinisikan M dengan M(x, y, z) = ...",
+      "formula": "\\text{definisikan } M \\text{ dengan } M(x, y, z) = \\cdots \\quad\\text{berarti}\\quad M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\cdots",
+      "summary": "Naskah juga akan berkata \"definisikan $M$ dengan $M(x, y, z) = \\dots$\" sebagai ganti \"definisikan $M$ dengan $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$\". Kedua kalimat itu sama artinya. Bentuk pertama tampak seperti definisi fungsi biasa; bentuk kedua menunjukkan term yang sebenarnya.",
+      "connectionNote": "Resep di kartu pola Si Janur ditulis seperti resep biasa, tetapi di dalam mesinnya ia tetap tiga rongga bersarang."
+    },
+    {
+      "id": "lrp-example-arity",
+      "kind": "Contoh",
+      "label": "Satu Term, Dua Banyak Masukan",
+      "formula": "M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x: \\qquad M(a, b) \\twoheadrightarrow \\lambda z.\\, a, \\qquad M(a, b, c, d) \\twoheadrightarrow a\\, d",
+      "summary": "Contoh buatan kita, bukan dari naskah. Ambil $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x$, yang \"dimaksudkan\" sebagai fungsi tiga variabel yang mengembalikan masukan pertama. Dengan dua masukan, $M(a, b)$ tereduksi menjadi $\\lambda z.\\, a$, sebuah fungsi yang masih menunggu. Dengan empat masukan, $M(a, b, c, d)$ tereduksi menjadi $a\\, d$. Keduanya sah. Di sini $a, b, c, d$ term apa saja yang tidak memuat $x$, $y$, $z$ sebagai variabel bebas.",
+      "connectionNote": "Pola yang dibuat untuk tiga helai, bila hanya diberi dua, menyerahkan pola baru yang masih berongga satu."
+    },
+    {
+      "id": "lrp-church-turing",
+      "kind": "Penjelasan",
+      "label": "Dukungan bagi Tesis Church–Turing",
+      "formula": "\\text{terdefinisi-}\\lambda \\;=\\; \\text{rekursif parsial} \\;=\\; \\text{terhitung-Turing}",
+      "summary": "Pengayaan. Kalkulus lambda dirancang Alonzo Church pada awal 1930-an sebagai dasar logika, bukan sebagai model komputasi. Kesetaraannya dengan fungsi rekursif parsial dan mesin Turing adalah salah satu alasan orang percaya bahwa ketiga definisi itu menangkap gagasan informal \"bisa dihitung\". Kleene membuktikan kesetaraan dengan fungsi rekursif pada 1936, dan Turing membuktikan kesetaraan dengan mesin Turing pada 1937.",
+      "connectionNote": "Tiga bengkel yang lahir di tempat berbeda ternyata sanggup membuat benda yang persis sama."
+    },
+    {
+      "id": "lrp-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Butir Mana yang Dipakai?",
+      "formula": "h(x) = \\mathrm{succ}(\\mathrm{succ}(x)), \\qquad \\mathrm{add}(x, 0) = x,\\ \\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y)), \\qquad q(x) \\simeq \\mu y\\, (y \\cdot y = x)",
+      "summary": "Untuk setiap fungsi di atas, sebutkan butir-butir daftar periksa yang diperlukan supaya fungsi itu terdefinisi-$\\lambda$. Petunjuk: $h$ hanya butuh $\\mathrm{succ}$ dan komposisi; $\\mathrm{add}$ butuh proyeksi, $\\mathrm{succ}$, komposisi, dan rekursi primitif; $q$ butuh pencarian tak terbatas atas sebuah relasi rekursif primitif, dan $q(x)$ tak terdefinisi bila $x$ bukan bilangan kuadrat.",
+      "connectionNote": "Latihan yang sama dengan yang diberikan Rabiatul kepada anak-anak Balai Anyam: tunjuk ketupat contoh mana yang dipakai setiap pesanan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 08",
+    "headline": "Enam Ketupat Cukup untuk Seluruh Katalog",
+    "subheadline": "Setiap fungsi parsial terhitung bisa ditulis sebagai term lambda. Kita tidak membuktikannya satu fungsi demi satu fungsi, karena fungsinya tak hingga banyak. Teorema bentuk normal Kleene memangkas pekerjaan itu menjadi daftar periksa enam butir: fungsi nol, penerus, dan proyeksi harus terdefinisi lambda, dan kelas fungsi terdefinisi lambda harus tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Di Kampung Ketupat, Samarinda Seberang, seorang mahasiswi ilmu komputer, neneknya yang menganyam kulit ketupat sejak muda, ketua koperasi, seorang teknisi Bengkel Rekursif, dan sebuah robot penganyam rotan menguji rencana itu, lalu belajar membaca M(x, y, z) sebagai catatan niat, bukan janji tentang banyaknya masukan.",
+    "heroImage": "/images/terhitung-berarti-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teorema bagian ini",
+        "detail": "Setiap fungsi parsial terhitung $f$ terdefinisi-$\\lambda$: ada term $F$ sehingga $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ bila $f$ terdefinisi di sana, dan term itu tak punya bentuk normal bila tidak."
+      },
+      {
+        "title": "Separuh dari sebuah kesetaraan",
+        "detail": "Bagian sebelumnya menunjukkan bahwa yang terdefinisi-$\\lambda$ itu terhitung. Bersama bagian ini: $f$ parsial terhitung jika dan hanya jika $f$ terdefinisi-$\\lambda$."
+      },
+      {
+        "title": "Bentuk normal Kleene memangkas pekerjaan",
+        "detail": "Karena $f(x) \\simeq U(\\mu s\\, T(e, x, s))$ dengan $U$ dan $T$ rekursif primitif, cukup tunjukkan bahwa fungsi rekursif primitif terdefinisi-$\\lambda$ dan bahwa kelasnya tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas."
+      },
+      {
+        "title": "Daftar periksa enam butir",
+        "detail": "$\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terdefinisi-$\\lambda$; lalu ketertutupan terhadap komposisi, rekursi primitif, dan $\\mu$. Lima bagian berikutnya mencentang butir-butir itu."
+      },
+      {
+        "title": "Menulis $M(x, y, z)$ untuk $Mxyz$",
+        "detail": "Penulisan berkurung hanya catatan niat. Term tanpa tipe tidak punya aritas, jadi $M(x, y)$ dan $M(x, y, z, w)$ sama bermaknanya. \"Definisikan $M$ dengan $M(x, y, z) = \\dots$\" berarti $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa menjelaskan mengapa, untuk menunjukkan bahwa kalkulus lambda sanggup menghitung apa saja yang bisa dihitung, kita cukup memeriksa enam hal, bukan tak hingga banyak fungsi; menyusun rencana bukti itu dari teorema bentuk normal Kleene; dan membaca serta menulis penerapan beruntun dalam gaya fungsi biasa tanpa tertipu oleh banyaknya argumen."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tukang yang Tidak Membangun Semua Rumah",
+      "body": "Bayangkan seorang pemborong datang membawa buku denah yang sangat tebal. Isinya setiap rumah yang pernah dan akan dibangun oleh sebuah perusahaan besar. Ia bertanya kepada seorang tukang di kampung, \"Sanggupkah kau membangun semua rumah di buku ini?\"\nTukang yang gegabah akan mulai membangun rumah pertama, lalu rumah kedua, dan tak pernah selesai, karena bukunya tak berujung. Tukang yang cermat membuka halaman depan buku itu dan membaca keterangan kecil di sana: semua rumah di buku ini dibangun dari tiga macam bata dan disusun dengan tiga cara saja.\nMaka ia menjawab, \"Tunjukkan saja bahwa aku bisa mencetak ketiga bata itu dan menguasai ketiga cara menyusunnya. Kalau keenam hal itu beres, setiap rumah di bukumu bisa kubangun, termasuk rumah yang belum pernah digambar siapa pun.\"\nItulah seluruh siasat bagian ini. Buku denahnya adalah kelas fungsi terhitung, halaman depannya adalah teorema bentuk normal Kleene, dan tukangnya adalah kalkulus lambda."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung di Tepi Mahakam",
+        "title": "Pagi di Kampung Ketupat",
+        "analogy": "Matahari baru naik di atas Sungai Mahakam ketika Nini Jubaidah membuka jendela rumahnya yang dicat hijau pupus. Di Kampung Ketupat, Samarinda Seberang, rumah-rumah warga berderet di tepi selatan sungai dengan warna cerah, dan di hampir setiap serambi ada ikatan kulit ketupat kosong yang digantung. Nini Jubaidah sudah menganyam janur sejak gadis. Cucunya, Rabiatul, mahasiswi ilmu komputer yang pulang libur semester, duduk di sampingnya dengan laptop di pangkuan. Di sudut serambi berdiri Si Janur, robot penganyam dari rotan, bambu, dan kuningan milik koperasi Balai Anyam.",
+        "explanation": "Bab ini, Pengantar Kalkulus Lambda, adalah tinjauan sekilas seluruh tahap. Kita sudah melihat sintaks, reduksi, sifat Church–Rosser, currying, numeral Church, dan arti \"terdefinisi-$\\lambda$\". Bagian sebelumnya membuktikan bahwa setiap fungsi yang terdefinisi-$\\lambda$ itu terhitung.\nBagian ini menempuh arah sebaliknya: setiap fungsi parsial terhitung terdefinisi-$\\lambda$. Kita tidak akan menyelesaikan seluruh bukti di sini. Naskah bagian ini memberi rencananya: dengan teorema bentuk normal Kleene, pekerjaan tak hingga banyak itu menyusut menjadi enam butir yang akan dicentang satu per satu di bagian-bagian berikutnya.\nNaskah juga memperkenalkan sebuah konvensi penulisan, $M(x, y, z)$ untuk $Mxyz$, yang akan dipakai sepanjang sisa bukti. Kita akan belajar membacanya dengan benar.",
+        "formula": "f \\text{ parsial terhitung} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Teorema bagian ini: setiap fungsi parsial terhitung bisa didefinisikan oleh sebuah term lambda.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Pagi di Kampung Ketupat: rumah-rumah panggung berwarna cerah di tepi Sungai Mahakam, seorang nenek menganyam janur di serambi, cucunya duduk di sampingnya, dan sebuah robot rotan memegang dua helai janur."
+      },
+      {
+        "id": "sec-robot",
+        "badge": "Tokoh · Robot yang Hanya Tahu Dua Gerak",
+        "title": "Si Janur dan Dua Geraknya",
+        "analogy": "Si Janur tidak seperti mesin anyam di pabrik. Ia hanya tahu dua gerak. Gerak pertama: membuat pola berongga, yaitu anyaman setengah jadi dengan satu rongga bertanda tempat sesuatu kelak diselipkan. Gerak kedua: menyelipkan satu pola ke rongga pola lain. Bila sebuah pola yang berongga diselipi pola lain, Si Janur mengisi setiap tempat bertanda itu dengan pola yang diselipkan, lalu menarik anyamannya sampai rapi. \"Cuma itu?\" tanya Acil Masitah, ketua koperasi, waktu pertama kali melihatnya. \"Cuma itu,\" jawab Rabiatul.",
+        "explanation": "Dua gerak Si Janur adalah dua cara membentuk term lambda. Pola berongga adalah abstraksi $\\lambda x.\\, M$: term $M$ dengan variabel $x$ yang menandai tempat yang kelak diisi. Menyelipkan adalah aplikasi $M\\, N$: term $M$ diterapkan pada term $N$.\nMenarik anyaman sampai rapi adalah reduksi-β: $(\\lambda x.\\, M)\\, N$ tereduksi menjadi $M[N/x]$, yaitu $M$ dengan setiap kemunculan bebas $x$ diganti $N$. Bentuk normal adalah anyaman yang sudah tak bisa ditarik lagi.\nDalam kalkulus lambda tanpa tipe, apa pun boleh diterapkan pada apa pun. Pola boleh diselipi pola, bahkan diselipi dirinya sendiri. Semua benda adalah pola, dan semua pola bisa menjadi masukan.",
+        "formula": "(\\lambda x.\\, M)\\, N \\;\\to_\\beta\\; M[N/x]",
+        "formulaCaption": "Reduksi-β: menyelipkan N ke rongga x dan merapikan anyamannya."
+      },
+      {
+        "id": "sec-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Bilangan sebagai Banyaknya Lilitan",
+        "analogy": "Untuk bilangan, koperasi memakai aturan yang dibuat Rabiatul sendiri. Bilangan dua adalah pola yang, bila diberi sehelai janur dan sebuah inti, melilitkan helai itu dua kali pada intinya. Bilangan lima melilit lima kali. Bilangan nol tidak melilit sama sekali; ia menyerahkan intinya apa adanya. \"Jadi bilangan itu bukan angka yang ditulis,\" kata Nini Jubaidah, \"tapi kebiasaan tangan.\"",
+        "explanation": "Dari bagian tentang fungsi aritmetika yang terdefinisi-$\\lambda$, kita memakai numeral Church. Untuk setiap bilangan asli $n$, numeral $\\overline{n}$ adalah term $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$.\nNumeral adalah iterator. Bila diberi $f$, numeral $\\overline{n}$ mengembalikan fungsi yang memetakan $y$ ke $f^n(y)$, yaitu $f$ diterapkan $n$ kali. Setiap numeral sudah dalam bentuk normal, jadi numeral cocok sebagai \"jawaban akhir\".\nContohnya $\\overline{0} = \\lambda x.\\, \\lambda y.\\, y$, $\\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y)$, dan $\\overline{3} = \\lambda x.\\, \\lambda y.\\, x(x(x(y)))$.",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, \\underbrace{x(x(\\cdots x}_{n}(y)\\cdots)), \\qquad \\overline{n}\\, f\\, y \\twoheadrightarrow f^n(y)",
+        "formulaCaption": "Numeral Church: bilangan n adalah kebiasaan menerapkan sesuatu sebanyak n kali."
+      },
+      {
+        "id": "sec-definable",
+        "badge": "Pengingat · Terdefinisi-λ",
+        "title": "Lulus Uji Pola",
+        "analogy": "Koperasi punya uji untuk setiap pola pesanan. Pola diberi pola-pola bilangan, lalu Si Janur dibiarkan menarik anyaman sampai rapi. Bila pesanan itu punya jawaban, anyaman harus berakhir sebagai pola bilangan yang benar. Bila pesanan itu tak punya jawaban, Si Janur harus tak pernah selesai: ia terus menarik, dan tak pernah menyerahkan kulit ketupat yang jadi.",
+        "explanation": "Definisi dari bagian sebelumnya: misalkan $f(x_0, \\dots, x_{k-1})$ fungsi parsial dari bilangan asli ke bilangan asli. Term $F$ mendefinisikan-$\\lambda$ $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$:\n$F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan\n$F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal bila $f(n_0, \\dots, n_{k-1})$ tak terdefinisi.\nPerhatikan syarat kedua. Bagi fungsi parsial, \"tak menjawab\" juga harus ditiru dengan setia. Term yang menjawab sembarang numeral untuk masukan yang tak terdefinisi tidak lulus uji.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})} \\quad\\text{atau}\\quad \\text{tak berbentuk normal}",
+        "formulaCaption": "Syarat terdefinisi-λ: menjawab numeral yang benar, atau tidak pernah selesai tepat ketika f tak terdefinisi."
+      },
+      {
+        "id": "sec-catalog",
+        "badge": "Masalah · Katalog Tanpa Halaman Akhir",
+        "title": "Katalog Bengkel yang Tak Pernah Habis",
+        "analogy": "Siang itu Bang Fahri, teknisi dari Bengkel Rekursif cabang Samarinda, datang ke Balai Anyam membawa sebuah katalog berlipat seperti kipas. Begitu dibuka, lipatannya jatuh ke lantai, menjulur keluar pintu, dan terus memanjang di titian kayu. \"Ini semua benda yang bisa dirakit Bengkel,\" katanya. \"Kalau koperasi mau kontrak Kota Anyam, Si Janur harus bisa membuat semuanya. Kalau tidak, beli saja robot Bengkel.\" Acil Masitah menatap lipatan yang tak berujung itu lalu menoleh kepada Rabiatul.",
+        "explanation": "Katalog itu adalah kelas fungsi parsial terhitung. Kelas ini tak hingga banyak anggotanya, jadi kita tidak mungkin membuktikan teorema dengan memeriksa fungsi satu per satu, menuliskan term untuk setiap fungsi, lalu berhenti. Daftar itu tak pernah habis.\nYang kita perlukan adalah struktur: sebuah keterangan tentang bagaimana setiap fungsi terhitung dibangun. Bila setiap fungsi dibangun dengan sedikit cara dari sedikit bahan, kita cukup memeriksa bahan dan cara itu.\nKebetulan kita sudah punya keterangan semacam itu dari Tahap Komputabilitas: definisi fungsi rekursif parsial, dan lebih rapi lagi, teorema bentuk normal Kleene. Dengan memakai kesetaraan antara fungsi terhitung dan fungsi rekursif parsial yang sudah kita kenal, \"fungsi parsial terhitung\" di sini boleh dibaca sebagai \"fungsi rekursif parsial\".",
+        "formula": "\\{f \\mid f \\text{ fungsi parsial terhitung}\\} \\text{ tak hingga banyak anggotanya}",
+        "formulaCaption": "Masalahnya: tak mungkin memeriksa tak hingga banyak fungsi satu per satu.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/section-katalog.webp",
+        "imageCaption": "Siang di Balai Anyam: seorang teknisi berbaju kerja biru membuka katalog berlipat yang menjulur dari meja ke lantai dan keluar pintu, sementara ketua koperasi dan seorang mahasiswi menatapnya."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Dari Terhitung ke Lambda",
+        "title": "Jawaban untuk Acil Masitah",
+        "analogy": "\"Bisa,\" kata Rabiatul. Ia belum tahu persis bagaimana, tetapi ia tahu bahwa jawaban itu sudah dibuktikan orang hampir seratus tahun lalu. Yang ia perlukan adalah cara menunjukkan bukti itu kepada koperasi, langkah demi langkah, tanpa menganyam seluruh katalog.",
+        "explanation": "Teorema dari naskah: setiap fungsi parsial terhitung terdefinisi-$\\lambda$.\nArtinya, untuk setiap fungsi parsial terhitung $f$ kita harus menemukan term lambda $F$ yang mendefinisikan-$\\lambda$ $f$. Kalimatnya pendek, tetapi isinya besar. Kalkulus lambda hanya punya abstraksi dan aplikasi. Dari bahan yang sesedikit itu, teorema ini menjanjikan bahwa setiap prosedur hitung bisa ditiru.\nBersama teorema bagian sebelumnya, kita memperoleh teorema kesetaraan yang sudah disebut di bagian tentang fungsi aritmetika yang terdefinisi-$\\lambda$: sebuah fungsi adalah fungsi parsial terhitung jika dan hanya jika ia terdefinisi-$\\lambda$ oleh suatu term lambda.",
+        "formula": "f \\text{ parsial terhitung} \\iff \\text{ada term } F \\text{ yang mendefinisikan-}\\lambda\\; f",
+        "formulaCaption": "Kesetaraan lengkap: arah ke kanan dari bagian ini, arah ke kiri dari bagian sebelumnya."
+      },
+      {
+        "id": "sec-reverse",
+        "badge": "Pengingat · Arah Sebaliknya",
+        "title": "Minggu Lalu: Bengkel Memeriksa Si Janur",
+        "analogy": "Seminggu sebelumnya, Bang Fahri-lah yang harus membuktikan sesuatu. Koperasi ingin tahu apakah Bengkel sanggup memeriksa setiap anyaman Si Janur, supaya hasilnya bisa dicatat di buku besar kota. Bang Fahri menjawab dengan cara yang sederhana: tulis pola yang diberi masukan, lalu tuliskan semua tarikan satu langkah yang mungkin, lalu semua tarikan dua langkah, dan seterusnya, lapis demi lapis. Begitu sebuah pola bilangan muncul, itulah jawabannya. Bila tak pernah muncul, pemeriksaan tak pernah selesai.",
+        "explanation": "Bagian sebelumnya membuktikan bahwa bila $f$ didefinisikan-$\\lambda$ oleh term $X$, maka $f$ terhitung. Prosedurnya: pada masukan $m_0, \\dots, m_{n-1}$, tulis $X\\, \\overline{m_0} \\cdots \\overline{m_{n-1}}$, susun semua reduksi satu langkah, lalu dua langkah, dan seterusnya; bila sebuah numeral tercapai, kembalikan numeral itu.\nNaskah menyebut dua cara meresmikan prosedur itu: memakai tesis Church, atau menuliskannya sebagai pencarian rekursif parsial atas barisan reduksi yang disandikan sebagai bilangan.\nArah itu menempatkan kalkulus lambda di dalam dunia fungsi terhitung. Bagian ini menempuh arah sebaliknya dan menempatkan seluruh dunia fungsi terhitung di dalam kalkulus lambda. Bersama-sama, kedua dunia itu ternyata sama besarnya.",
+        "formula": "X\\, \\overline{m_0} \\cdots \\overline{m_{n-1}} \\to \\cdots \\to \\overline{f(m_0, \\dots, m_{n-1})}",
+        "formulaCaption": "Arah bagian sebelumnya: telusuri reduksi sampai bertemu numeral."
+      },
+      {
+        "id": "sec-kleene",
+        "badge": "Pengingat · Bentuk Normal Kleene",
+        "title": "Halaman Pertama Katalog",
+        "analogy": "Malam itu Rabiatul membaca katalog di bawah lampu serambi. Ia tidak membaca dari tengah, tetapi dari halaman pertama, yang biasanya dilewati orang. Di sana ada keterangan kecil: setiap benda di katalog ini dirakit dengan denah baku yang sama. Sebuah pemeriksa mencoba catatan rakitan satu per satu, nomor nol, satu, dua, dan seterusnya, sampai menemukan catatan yang sah. Lalu sebuah pembaca mengambil hasil dari catatan itu. Pemeriksa dan pembaca sendiri tidak pernah mencari apa-apa; mereka hanya dirakit dari suku cadang dasar dengan sambung dan ulang.",
+        "explanation": "Keterangan itu adalah teorema bentuk normal Kleene, yang kita kenal dari Tahap Komputabilitas. Ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ dengan sifat berikut: untuk setiap fungsi rekursif parsial $f$ ada bilangan $e$ sehingga\n$f(x) \\simeq U(\\mu s\\, T(e, x, s))$ untuk setiap $x$.\nBacalah dari dalam ke luar. $T(e, x, s)$ berkata bahwa $s$ adalah kode sebuah komputasi yang berhenti dari program berindeks $e$ pada masukan $x$. Pencarian $\\mu s$ mencari kode terkecil seperti itu. Lalu $U$ membaca hasil akhir dari kode itu. Bila tak ada komputasi yang berhenti, pencarian tak pernah selesai dan $f(x)$ tak terdefinisi.\nUntuk fungsi dengan banyak argumen berlaku bentuk yang serupa.",
+        "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s)), \\qquad T \\text{ relasi rekursif primitif}, \\quad U \\text{ fungsi rekursif primitif}",
+        "formulaCaption": "Bentuk normal Kleene: satu pencarian tak terbatas di luar, sisanya rekursif primitif."
+      },
+      {
+        "id": "sec-first-reduction",
+        "badge": "Rencana · Langkah Pertama",
+        "title": "Cukup Pemeriksa, Pembaca, dan Satu Pencarian",
+        "analogy": "Rabiatul menulis di buku catatannya: kalau Si Janur bisa menganyam pemeriksa dan pembaca, dan kalau Si Janur bisa menyambung hasil satu anyaman ke anyaman lain, dan kalau Si Janur bisa mencari sampai ketemu, maka Si Janur bisa membuat setiap benda di katalog. Ia menggarisbawahi kata \"setiap\" dua kali.",
+        "explanation": "Inilah langkah pertama bukti dalam naskah. Karena teorema bentuk normal Kleene, cukup ditunjukkan dua hal:\npertama, setiap fungsi rekursif primitif terdefinisi-$\\lambda$;\nkedua, fungsi-fungsi yang terdefinisi-$\\lambda$ tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas.\nMengapa cukup? Ambil sembarang fungsi parsial terhitung $f$ dan tuliskan $f(x) \\simeq U(\\mu s\\, T(e, x, s))$. Fungsi karakteristik $T$ dan fungsi $U$ rekursif primitif, jadi keduanya terdefinisi-$\\lambda$ menurut hal pertama. Pencarian $\\mu s$ atas fungsi yang terdefinisi-$\\lambda$ menghasilkan fungsi yang terdefinisi-$\\lambda$ menurut hal kedua. Terakhir, menyusun $U$ dengan hasil pencarian itu adalah komposisi, yang juga dijamin hal kedua.",
+        "formula": "\\underbrace{U}_{\\text{PR}}\\bigl(\\underbrace{\\mu s\\, \\underbrace{T(e, x, s)}_{\\text{PR}}}_{\\text{pencarian}}\\bigr)",
+        "formulaCaption": "Tiga lapis bentuk normal Kleene, masing-masing dijamin oleh satu bagian rencana."
+      },
+      {
+        "id": "sec-pr-recall",
+        "badge": "Pengingat · Fungsi Rekursif Primitif",
+        "title": "Tiga Suku Cadang dan Dua Cara Merakit",
+        "analogy": "Di halaman kedua katalog, Rabiatul menemukan daftar suku cadang dasar Bengkel. Hanya tiga: sehelai kosong yang selalu menghasilkan nol, penambah satu lilitan, dan pemilih yang mengambil satu helai dari sekumpulan helai. Cara merakitnya hanya dua: menyambung keluaran beberapa rakitan ke masukan rakitan lain, dan mengulang sebuah langkah sebanyak bilangan tertentu, dengan setiap langkah memakai hasil langkah sebelumnya.",
+        "explanation": "Dari Tahap Komputabilitas: fungsi-fungsi dasar adalah $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$.\nKomposisi membentuk $f(\\vec x) = h(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$ dari $h$ dan $g_0, \\dots, g_{k-1}$. Rekursi primitif membentuk $f$ dari $g$ dan $h$ dengan $f(\\vec z, 0) = g(\\vec z)$ dan $f(\\vec z, y + 1) = h(\\vec z, y, f(\\vec z, y))$.\nKelas fungsi rekursif primitif adalah kelas terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi dan rekursi primitif. Jadi setiap fungsi rekursif primitif punya silsilah berhingga: ia dibangun dari fungsi dasar dengan menerapkan komposisi dan rekursi primitif beberapa kali.",
+        "formula": "f(\\vec z, 0) = g(\\vec z), \\qquad f(\\vec z, y + 1) = h(\\vec z, y, f(\\vec z, y))",
+        "formulaCaption": "Rekursi primitif: nilai di nol ditetapkan, nilai berikutnya dihitung dari nilai sebelumnya."
+      },
+      {
+        "id": "sec-second-reduction",
+        "badge": "Rencana · Langkah Kedua",
+        "title": "Cukup Suku Cadang dan Cara Merakit",
+        "analogy": "\"Kalau begitu pemeriksa dan pembaca pun tak perlu dianyam satu per satu,\" kata Rabiatul kepada Si Janur, yang mengangguk pelan seperti biasa. \"Cukup suku cadang dasarnya, dan cara merakitnya.\"",
+        "explanation": "Langkah kedua bukti dalam naskah: untuk menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$, cukup ditunjukkan bahwa fungsi-fungsi awal terdefinisi-$\\lambda$, dan bahwa fungsi parsial yang terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.\nUntuk kelas rekursif primitif saja, sebenarnya komposisi dan rekursi primitif sudah cukup; pencarian tak terbatas diperlukan untuk langkah pertama. Naskah menyebut ketiganya sekaligus karena pada akhirnya ketiganya memang harus dibuktikan.\nHasil kedua langkah ini adalah satu daftar periksa yang rapi.",
+        "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i \\in \\Lambda \\quad\\text{dan}\\quad \\Lambda \\text{ tertutup terhadap komposisi dan rekursi primitif} \\;\\Longrightarrow\\; \\text{PR} \\subseteq \\Lambda",
+        "formulaCaption": "Dengan Λ sebagai singkatan kelas fungsi terdefinisi-λ: fungsi dasar plus ketertutupan menjamin semua fungsi rekursif primitif."
+      },
+      {
+        "id": "sec-checklist",
+        "badge": "Rencana · Daftar Periksa",
+        "title": "Enam Ketupat di Galah Bambu",
+        "analogy": "Sore harinya Rabiatul menggantung enam kulit ketupat contoh di sebatang galah bambu di serambi. Tiga yang pertama kecil dan sederhana: satu untuk helai kosong, satu untuk penambah lilitan, satu untuk pemilih helai. Tiga berikutnya lebih rumit: satu untuk menyambung, satu untuk mengulang, satu untuk mencari. \"Kalau keenam ketupat ini bisa dianyam Si Janur,\" katanya, \"seluruh katalog bisa dianyam Si Janur.\" Nini Jubaidah memandang galah itu lama. \"Seperti bata dan adukan,\" katanya.",
+        "explanation": "Inilah daftar periksa enam butir yang lahir dari dua langkah tadi:\n1. $\\mathrm{zero}$ terdefinisi-$\\lambda$.\n2. $\\mathrm{succ}$ terdefinisi-$\\lambda$.\n3. Setiap proyeksi $P^n_i$ terdefinisi-$\\lambda$.\n4. Kelas fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi.\n5. Kelas itu tertutup terhadap rekursi primitif.\n6. Kelas itu tertutup terhadap pencarian tak terbatas $\\mu$.\nBagian-bagian berikutnya di bab ini mencentang butir 1 sampai 3 sekaligus, lalu butir 4, lalu butir 5, lalu menyiapkan kombinator titik tetap untuk butir 6, dan akhirnya mencentang butir 6. Begitu keenamnya tercentang, teorema bagian ini terbukti.",
+        "formula": "\\underbrace{\\mathrm{zero},\\ \\mathrm{succ},\\ P^n_i}_{\\text{tiga bata}} \\;+\\; \\underbrace{\\text{komposisi},\\ \\text{rekursi primitif},\\ \\mu}_{\\text{tiga adukan}}",
+        "formulaCaption": "Daftar periksa enam butir: tiga fungsi dasar dan tiga cara menyusun.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/section-ketupat.webp",
+        "imageCaption": "Sore di serambi: enam kulit ketupat contoh tergantung berjajar di galah bambu, tiga kecil dan tiga rumit, dengan seorang mahasiswi menunjuk ketupat pertama dan seorang nenek duduk memandanginya."
+      },
+      {
+        "id": "sec-induction",
+        "badge": "Pengayaan · Induksi atas Pembentukan",
+        "title": "Mengapa Enam Butir Menjangkau Tak Hingga Banyak Fungsi",
+        "analogy": "Bang Fahri masih ragu. \"Enam ketupat itu kan cuma enam. Katalognya tak berujung.\" Rabiatul menjawab dengan pertanyaan: \"Setiap benda di katalog itu dirakit dari apa?\" \"Dari suku cadang dasar, disambung dan diulang, lalu dicari.\" \"Berapa kali?\" \"Berapa kali pun, tapi selalu berhingga.\" \"Nah,\" kata Rabiatul, \"kalau setiap langkah rakitan bisa ditiru, setiap benda bisa ditiru.\"",
+        "explanation": "Penjelasan ini pengayaan yang menjelaskan mengapa daftar periksa bekerja. Alasannya adalah induksi atas cara pembentukan, kerabat dekat induksi yang sudah kita kenal dari Teori Himpunan Naif.\nKelas fungsi rekursif parsial didefinisikan sebagai kelas terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi, rekursi primitif, dan $\\mu$. \"Terkecil\" berarti: setiap kelas lain yang memuat fungsi dasar dan tertutup terhadap ketiga cara itu pasti memuat seluruh kelas fungsi rekursif parsial.\nKelas $\\Lambda$ dari fungsi yang terdefinisi-$\\lambda$ adalah kelas semacam itu, asalkan keenam butir terbukti. Maka setiap fungsi rekursif parsial termuat di $\\Lambda$. Bentuk normal Kleene membuat jalannya lebih pendek, tetapi gagasan dasarnya sama: periksa bahan, periksa setiap cara menyusun, selesai.",
+        "formula": "\\mathcal{R}_p = \\text{kelas terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi, rekursi primitif, } \\mu \\;\\subseteq\\; \\Lambda",
+        "formulaCaption": "Pengayaan: bila Λ memenuhi keenam butir, kelas terkecil itu termuat di Λ."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Pengayaan · Fungsi Parsial",
+        "title": "Si Janur yang Tak Pernah Selesai",
+        "analogy": "Nini Jubaidah punya cerita tentang pesanan aneh. Seorang pembeli pernah minta ketupat yang tarikannya mengunci pada lilitan ganjil dan genap sekaligus. Nini mencoba tarikan pertama, kedua, ketiga, sampai subuh. \"Ketupat itu tak pernah jadi,\" katanya, \"dan aku tak pernah bisa bilang sudah, karena siapa tahu tarikan berikutnya yang mengunci.\"",
+        "explanation": "Penjelasan ini pengayaan. Teorema bagian ini berbicara tentang fungsi parsial, jadi ketakterdefinisian harus ditiru. Menurut definisi, bila $f(n_0, \\dots, n_{k-1})$ tak terdefinisi, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak boleh punya bentuk normal: reduksinya harus bisa berlangsung tanpa akhir dan tak pernah sampai ke anyaman yang rapi.\nBentuk normal Kleene memberi kabar baik di sini. Ketakterdefinisian hanya bisa lahir di satu tempat, yaitu pencarian $\\mu s\\, T(e, x, s)$ yang tak pernah menemukan $s$. Fungsi $U$ dan fungsi karakteristik $T$ total, jadi keduanya selalu menjawab.\nBagian tentang pencarian tak terbatas nanti akan membuat term yang, bila tak ada jawaban, terus mencoba $n$, lalu $n + 1$, dan seterusnya, tanpa pernah mencapai bentuk normal. Persis seperti malam panjang Nini Jubaidah.",
+        "formula": "f(x)\\uparrow \\;\\Longleftrightarrow\\; \\lnot \\exists s\\; T(e, x, s) \\;\\Longleftrightarrow\\; F\\, \\overline{x} \\text{ tak berbentuk normal}",
+        "formulaCaption": "Pengayaan: dengan bentuk normal Kleene, f(x) tak terdefinisi tepat ketika pencarian tak menemukan apa-apa."
+      },
+      {
+        "id": "sec-suitable",
+        "badge": "Catatan Naskah · Komposisi yang Sesuai",
+        "title": "Pembaca Harus Ikut Menunggu",
+        "analogy": "Bang Fahri mengajukan keberatan yang cerdik. \"Bagaimana kalau pembaca hasilnya tidak sabar? Pemeriksa masih mencari, tapi pembaca sudah menyerahkan ketupat sembarang.\" Rabiatul terdiam, lalu mencatatnya di pinggir buku. \"Pembaca harus ikut menunggu,\" tulisnya. \"Kalau pemeriksa tak pernah selesai, pembaca pun tak boleh selesai.\"",
+        "explanation": "Naskah memakai frasa \"komposisi yang sesuai\" tanpa merincinya. Dalam bentuk normal Kleene, yang disusun adalah fungsi total $U$ dengan fungsi pencarian $g(x) \\simeq \\mu s\\, T(e, x, s)$, yang mungkin tak terdefinisi untuk sebagian $x$.\nBila $H$ mendefinisikan-$\\lambda$ $U$ dan $G$ mendefinisikan-$\\lambda$ $g$, term $\\lambda x.\\, H(G(x))$ memang menghasilkan numeral $\\overline{U(g(m))}$ bila $g(m)$ terdefinisi. Namun definisi juga meminta term itu tak berbentuk normal bila $g(m)$ tak terdefinisi, dan itu tidak otomatis: sebuah term bisa saja mengabaikan argumennya dan tetap selesai.\nPengayaan: naskah bagian ini tidak membahas kecermatan tersebut. Buku-buku rujukan kalkulus lambda yang lebih lanjut menanganinya dengan teknik khusus. Untuk tinjauan sekilas ini, cukup diingat bahwa ketertutupan terhadap komposisi bagi fungsi parsial menuntut perhatian pada kasus tak terdefinisi.",
+        "formula": "f = U \\circ g, \\qquad g(m)\\uparrow \\;\\Longrightarrow\\; (\\lambda x.\\, H(G(x)))\\, \\overline{m} \\text{ harus tak berbentuk normal}",
+        "formulaCaption": "Komposisi yang sesuai: kasus tak terdefinisi dari fungsi dalam harus menular ke fungsi luar."
+      },
+      {
+        "id": "sec-characteristic",
+        "badge": "Pengingat · Pencarian atas Relasi",
+        "title": "Pemeriksa yang Menjawab Nol atau Satu",
+        "analogy": "Rabiatul memperhatikan bahwa pemeriksa di katalog tidak menyerahkan benda. Ia hanya menyalakan satu dari dua lampu kecil: lampu hijau bila catatan rakitan yang sedang diperiksa sah, lampu merah bila tidak. \"Jadi yang dicari sebenarnya catatan pertama yang membuat lampu hijau menyala,\" gumamnya. Si Janur, yang tak punya lampu, cukup menganyam dua pola yang berbeda: pola nol untuk hijau, pola satu untuk merah.",
+        "explanation": "Teorema bentuk normal memakai pencarian atas sebuah relasi, $\\mu s\\, T(e, x, s)$, sedangkan bagian tentang pencarian tak terbatas akan berbicara tentang pencarian atas sebuah fungsi, $\\mu y\\, f(x, y)$, yaitu $y$ terkecil dengan $f(x, y) = 0$.\nKeduanya dihubungkan oleh fungsi karakteristik. Dari Tahap Komputabilitas, fungsi karakteristik $\\chi_T$ bernilai $1$ bila $T$ berlaku dan $0$ bila tidak. Pencarian atas relasi didefinisikan sebagai pencarian atas fungsi $1 \\mathbin{\\dot{-}} \\chi_T$, yang bernilai $0$ tepat ketika $T$ berlaku.\nKarena $T$ rekursif primitif, $\\chi_T$ rekursif primitif, dan $1 \\mathbin{\\dot{-}} \\chi_T$ juga rekursif primitif. Maka fungsi yang dicari dalam bentuk normal Kleene adalah fungsi rekursif primitif yang total, persis jenis fungsi yang ditangani butir 1 sampai 5.",
+        "formula": "\\mu s\\, T(e, x, s) \\;\\simeq\\; \\mu s\\, \\bigl(1 \\mathbin{\\dot{-}} \\chi_T(e, x, s)\\bigr)",
+        "formulaCaption": "Pencarian atas relasi adalah pencarian atas fungsi yang bernilai nol tepat ketika relasinya berlaku."
+      },
+      {
+        "id": "sec-computable-recursive",
+        "badge": "Catatan · Terhitung dan Rekursif Parsial",
+        "title": "Katalog Siapa yang Dipakai?",
+        "analogy": "Bang Fahri sempat bertanya: katalog Bengkel Rekursif hanya memuat benda yang dirakit dengan cara Bengkel. Bagaimana dengan benda yang dibuat bengkel lain, misalnya bengkel pita di kota sebelah, yang robotnya membaca dan menulis di pita panjang? Rabiatul tersenyum. \"Sudah lama dibuktikan bahwa bengkel pita dan Bengkel Rekursif membuat benda yang persis sama. Jadi katalog Bang Fahri sudah memuat semuanya.\"",
+        "explanation": "Teorema bagian ini berbicara tentang fungsi parsial terhitung, tetapi buktinya memakai bentuk normal Kleene, yang berbicara tentang fungsi rekursif parsial. Jembatannya adalah kesetaraan yang sudah kita kenal dari Tahap Komputabilitas: fungsi yang terhitung oleh mesin Turing tepat sama dengan fungsi rekursif parsial.\nDengan kesetaraan itu, \"setiap fungsi parsial terhitung\" boleh dibaca sebagai \"setiap fungsi rekursif parsial\". Bila kita memakai \"terhitung\" dalam arti informal, yaitu bisa dihitung oleh prosedur mekanis apa pun, langkah ini juga bersandar pada tesis Church–Turing.\nBentuk yang paling bersih dari teorema ini, yang tak bergantung pada tesis apa pun, adalah: setiap fungsi rekursif parsial terdefinisi-$\\lambda$.",
+        "formula": "\\text{terhitung-Turing} \\;=\\; \\text{rekursif parsial} \\;\\subseteq\\; \\text{terdefinisi-}\\lambda",
+        "formulaCaption": "Bukti bagian ini menunjukkan inklusi di kanan; kesetaraan di kiri sudah dibuktikan di Tahap Komputabilitas."
+      },
+      {
+        "id": "sec-direct-route",
+        "badge": "Pengayaan · Jalan yang Lebih Panjang",
+        "title": "Mengapa Tidak Langsung dari Definisi?",
+        "analogy": "Nini Jubaidah bertanya mengapa cucunya repot membaca halaman pertama. \"Bukankah katalog itu toh dirakit dari suku cadang dasar, disambung, diulang, dan dicari? Periksa saja keempatnya.\" Rabiatul mengangguk. \"Bisa, Nini. Tapi tanpa halaman pertama, pencarian bisa muncul di mana saja: di tengah sambungan, di dalam ulangan, bahkan di dalam pencarian lain. Setiap kali ada pencarian yang tak selesai, aku harus memastikan Si Janur ikut tak selesai di tempat yang tepat. Halaman pertama mengumpulkan semua pencarian menjadi satu, di ujung.\"",
+        "explanation": "Penjelasan ini pengayaan. Ada jalan lain tanpa bentuk normal Kleene: tunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$, lalu tunjukkan bahwa kelas $\\Lambda$ tertutup terhadap komposisi, rekursi primitif, dan $\\mu$ untuk fungsi parsial apa saja. Induksi atas pembentukan lalu memberi seluruh kelas fungsi rekursif parsial.\nJalan ini lebih panjang karena fungsi parsial bisa muncul di mana saja dalam silsilah: sebagai argumen komposisi, sebagai bahan rekursi primitif, bahkan di dalam pencarian lain. Setiap ketertutupan harus menjaga syarat \"tak berbentuk normal bila tak terdefinisi\" untuk semua kasus itu.\nBentuk normal Kleene memendekkan jalan: fungsi yang tak terdefinisi hanya muncul sekali, di pencarian paling luar, dan semua bahan di bawahnya total. Itulah sebabnya naskah cukup berbicara tentang fungsi rekursif primitif, lalu pencarian dan komposisi yang sesuai.",
+        "formula": "\\underbrace{\\text{parsial di mana saja}}_{\\text{tanpa bentuk normal}} \\quad\\text{vs}\\quad \\underbrace{\\text{parsial hanya di } \\mu s \\text{ paling luar}}_{\\text{dengan bentuk normal Kleene}}",
+        "formulaCaption": "Pengayaan: bentuk normal Kleene mengumpulkan semua ketakterdefinisian di satu tempat."
+      },
+      {
+        "id": "sec-argument-order",
+        "badge": "Pengayaan · Urutan Argumen",
+        "title": "Helai Pertama atau Helai Terakhir",
+        "analogy": "Di kartu pola Bengkel, helai yang berjalan selalu ditulis paling akhir. Di kartu pola yang akan dipakai Rabiatul untuk ketupat ulang, helai yang berjalan ditulis paling awal. Anak-anak bingung. \"Tak apa,\" kata Rabiatul. \"Si Janur punya pemilih helai. Urutan bisa ditukar kapan saja.\"",
+        "explanation": "Penjelasan ini pengayaan kecil sebelum membaca bagian tentang rekursi primitif. Di Tahap Komputabilitas kita menulis rekursi primitif dengan variabel rekursi di akhir: $f(\\vec z, y + 1) = h(\\vec z, y, f(\\vec z, y))$. Bagian tentang rekursi primitif di bab ini menaruh variabel rekursi di awal, seperti $f(x + 1, \\vec z)$.\nPerbedaan ini tidak mengubah kelas fungsinya. Bila $f$ rekursif primitif, fungsi $f'(y, \\vec z) = f(\\vec z, y)$ juga rekursif primitif, karena ia diperoleh dengan komposisi bersama proyeksi yang menukar urutan argumen. Karena proyeksi dan komposisi ada di daftar periksa, kita bebas memilih urutan yang paling nyaman.",
+        "formula": "f'(y, \\vec z) = f(P^{k+1}_1(y, \\vec z), \\dots, P^{k+1}_k(y, \\vec z), P^{k+1}_0(y, \\vec z))",
+        "formulaCaption": "Pengayaan: dengan proyeksi dan komposisi, urutan argumen bisa ditukar sesuka hati."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Konvensi · Penulisan Berkurung",
+        "title": "Si Janur(a, b, c) di Papan Balai",
+        "analogy": "Keesokan harinya Rabiatul menulis di papan Balai Anyam: \"Pola P(a, b, c): selipkan a, lalu b, lalu c.\" Anak-anak koperasi mengangguk, karena tulisan itu mirip pelajaran matematika di sekolah. Nini Jubaidah, yang membaca dari kursi rotan di belakang, tertawa kecil. \"Pola itu tidak tahu berapa helai yang akan kaumasukkan, Nak. Kau yang tahu.\"",
+        "explanation": "Naskah memakai notasi yang lebih lazim supaya sisa bukti lebih mudah dibaca. Misalnya, kita menulis $M(x, y, z)$ sebagai ganti $Mxyz$.\nIngat bahwa aplikasi dalam kalkulus lambda berasosiasi ke kiri: $Mxyz$ adalah $((Mx)y)z$. Jadi $M(x, y, z)$ berarti $M$ diterapkan pada $x$, hasilnya diterapkan pada $y$, dan hasil itu diterapkan pada $z$. Inilah currying dari bagian sebelumnya, ditulis dalam gaya fungsi biasa.\nPenulisan ini sugestif. Ia memberi tahu pembaca bahwa kita memperlakukan $M$ sebagai fungsi tiga variabel, sehingga maksud di balik definisi lebih jelas.",
+        "formula": "M(x, y, z) \\;:=\\; Mxyz \\;=\\; ((Mx)y)z",
+        "formulaCaption": "Konvensi naskah: tanda kurung dan koma hanyalah cara lain menulis penerapan beruntun.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/section-pola.webp",
+        "imageCaption": "Siang di dalam Balai Anyam: robot rotan memegang dua bingkai pola anyaman berongga, yang satu diselipi dua helai janur dan yang lain diselipi empat helai, di depan papan tulis kosong dan anak-anak yang menonton."
+      },
+      {
+        "id": "sec-no-arity",
+        "badge": "Konvensi · Tanpa Aritas",
+        "title": "Dua Helai atau Empat Helai",
+        "analogy": "Untuk membuktikan ucapan neneknya, Rabiatul meminta Si Janur mengambil pola yang tadi ia tulis sebagai P(a, b, c), lalu menyelipkan hanya dua helai. Si Janur menarik anyamannya dan menyerahkan pola baru yang masih punya satu rongga. Lalu Rabiatul menyelipkan empat helai ke pola yang sama. Si Janur menarik lagi, dan helai keempat diselipkan ke hasil yang keluar. Tidak ada yang rusak. Tidak ada yang protes.",
+        "explanation": "Naskah memperingatkan: term dalam kalkulus lambda tanpa tipe tidak punya aritas. Untuk term $M$ yang sama, menulis $M(x, y)$ sama masuk akalnya dengan menulis $M(x, y, z, w)$.\nAritas adalah banyaknya masukan yang tetap, seperti $f \\colon \\mathbb{N}^3 \\to \\mathbb{N}$ yang selalu menerima tepat tiga bilangan. Fungsi rekursif punya aritas; term lambda tidak. Sebuah term yang \"dimaksudkan\" untuk tiga masukan, bila diberi dua, menghasilkan term yang masih menunggu satu masukan lagi. Bila diberi empat, masukan keempat diterapkan pada hasilnya.\nJadi penulisan $M(x, y, z)$ adalah catatan niat, bukan syarat. Ia membantu kita membaca, tetapi tidak membatasi apa yang boleh dilakukan pada $M$.",
+        "formula": "M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x: \\qquad M(a, b) \\twoheadrightarrow \\lambda z.\\, a, \\qquad M(a, b, c, d) \\twoheadrightarrow a\\, d",
+        "formulaCaption": "Contoh buatan kita: satu term, dua banyak masukan, dua hasil yang sama-sama sah."
+      },
+      {
+        "id": "sec-define-by",
+        "badge": "Konvensi · Mendefinisikan dengan Persamaan",
+        "title": "Resep yang Ditulis seperti Persamaan",
+        "analogy": "Di kartu pola Si Janur, resep selalu ditulis pendek: \"P(a, b, c) = selipkan c ke a, lalu selipkan b ke hasilnya.\" Tetapi Rabiatul tahu bahwa di dalam ingatan Si Janur, kartu itu disimpan sebagai tiga rongga bersarang: rongga untuk a, di dalamnya rongga untuk b, di dalamnya rongga untuk c.",
+        "explanation": "Konvensi kedua dari naskah: kita akan berkata \"definisikan $M$ dengan $M(x, y, z) = \\dots$\" sebagai ganti \"definisikan $M$ dengan $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$\".\nKedua kalimat itu sama artinya. Bentuk persamaan memudahkan pembaca, karena mirip definisi fungsi biasa. Bentuk abstraksi bersarang adalah term yang sebenarnya.\nContoh buatan kita: \"definisikan $M$ dengan $M(x, y, z) = x\\, z\\, y$\" berarti $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x\\, z\\, y$. Maka $M(a, b, c) \\twoheadrightarrow a\\, c\\, b$, sesuai bentuk persamaannya. Persamaan itu berlaku karena reduksi-β, bukan karena kita menetapkannya sebagai aksioma.",
+        "formula": "M(x, y, z) = x\\, z\\, y \\quad\\leadsto\\quad M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x\\, z\\, y, \\qquad M(a, b, c) \\twoheadrightarrow a\\, c\\, b",
+        "formulaCaption": "Definisi berbentuk persamaan adalah singkatan untuk abstraksi bersarang."
+      },
+      {
+        "id": "sec-preview-basic",
+        "badge": "Pratinjau · Butir 1 sampai 3",
+        "title": "Tiga Ketupat Kecil",
+        "analogy": "Tiga ketupat pertama di galah selesai dalam satu pagi. Nini Jubaidah bahkan tidak perlu melihat; tangannya sudah tahu. \"Yang kosong itu gampang,\" katanya. \"Yang menambah satu lilitan itu gampang. Yang memilih helai, ya tinggal pilih.\"",
+        "explanation": "Bagian tentang fungsi dasar akan menuliskan term untuk $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$. Kita tidak menyalin term-term itu di sini, tetapi gagasannya mudah ditebak dari numeral Church.\nNumeral $\\overline{0}$ tidak menerapkan apa-apa. Penerus mengambil numeral $\\overline{n}$, yang menerapkan $f$ sebanyak $n$ kali, lalu menerapkan $f$ sekali lagi. Proyeksi cukup mengembalikan salah satu masukannya, dan berkat konvensi penulisan tadi, kita bisa menulisnya seperti $P^n_i(x_0, \\dots, x_{n-1}) = x_i$.\nCobalah menebak term-term itu sendiri sebelum membaca bagian tersebut.",
+        "formula": "\\mathrm{succ}(n) = n + 1: \\quad \\overline{n}\\ \\text{menerapkan } f \\text{ sebanyak } n \\text{ kali} \\;\\leadsto\\; \\text{terapkan } f \\text{ sekali lagi}",
+        "formulaCaption": "Pratinjau: penerus adalah satu lilitan tambahan di atas n lilitan."
+      },
+      {
+        "id": "sec-preview-composition",
+        "badge": "Pratinjau · Butir 4",
+        "title": "Menyambung Itu Bawaan",
+        "analogy": "Ketupat keempat, ketupat sambung, juga tidak sulit. Si Janur memang diciptakan untuk menyelipkan satu pola ke pola lain. Menyambung keluaran beberapa anyaman ke masukan anyaman lain hanyalah menyelipkan beberapa kali.",
+        "explanation": "Bagian tentang komposisi akan menunjukkan bahwa bahasa kalkulus lambda sangat cocok untuk komposisi. Bila $H$ dan $G_0, \\dots, G_{k-1}$ mendefinisikan-$\\lambda$ fungsi $h$ dan $g_0, \\dots, g_{k-1}$, term untuk $f(\\vec x) = h(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$ dibentuk dengan menulis persamaan yang sama, kali ini dengan term.\nDi sinilah konvensi penulisan berkurung mulai membayar dirinya: definisinya terbaca hampir persis seperti definisi komposisi di Tahap Komputabilitas. Ingat catatan tentang komposisi yang sesuai bagi fungsi parsial.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))",
+        "formulaCaption": "Pratinjau: term untuk komposisi ditulis dengan persamaan yang sama dengan definisi komposisi."
+      },
+      {
+        "id": "sec-preview-recursion",
+        "badge": "Pratinjau · Butir 5 dan 6",
+        "title": "Mengulang dan Mencari",
+        "analogy": "Dua ketupat terakhir membuat Rabiatul begadang. Ketupat ulang menuntut Si Janur membawa dua hal sekaligus di setiap langkah: nomor langkah dan hasil sejauh ini. Ketupat cari menuntut pola yang, entah bagaimana, bisa memanggil dirinya sendiri untuk mencoba tarikan berikutnya. Malam itu, dalam mimpinya, Rabiatul melihat Sungai Reduksi Beta di Pulau Abstraksi: kulit-kulit ketupat yang hanyut, saling menyelipi, dan selalu tiba di muara yang sama.",
+        "explanation": "Bagian tentang rekursi primitif akan bekerja lebih keras. Ia memakai pasangan berurutan yang dibuat dari term lambda, dan memakai numeral sebagai iterator: untuk menghitung $f(n)$, ulangi sebuah langkah $n$ kali pada pasangan awal, dengan setiap langkah membawa nomor langkah dan nilai terakhir.\nBagian tentang pencarian tak terbatas memerlukan alat khusus, kombinator titik tetap $Y$, yang memungkinkan sebuah term \"memanggil dirinya sendiri\". Dengan alat itu kita bisa menulis pencarian yang mencoba $n$, lalu $n + 1$, dan seterusnya.\nKita tidak merinci konstruksi-konstruksi itu di sini. Bagian ini cukup memastikan bahwa setelah keduanya selesai, tak ada lagi yang perlu diperiksa.",
+        "formula": "Y g =_\\beta g\\, (Y g)",
+        "formulaCaption": "Pratinjau: kombinator titik tetap, alat untuk pencarian tak terbatas di bagian-bagian berikutnya."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Seratus Tahun yang Lalu di Princeton",
+        "analogy": "Bang Fahri, yang ternyata suka sejarah, menceritakan asal-usul Bengkel dan Balai Anyam versi dunia nyata. Dua bengkel lahir di tempat yang sama pada tahun-tahun yang berdekatan, dari tangan guru dan murid, dengan bahan yang sangat berbeda. Tak ada yang mengira keduanya akan sanggup membuat benda yang persis sama.",
+        "explanation": "Penjelasan ini pengayaan sejarah. Alonzo Church merancang kalkulus lambda di Princeton pada awal 1930-an sebagai dasar bagi logika, bukan sebagai model fungsi terhitung. Dua muridnya, Stephen Kleene dan J. Barkley Rosser, ikut mengembangkannya.\nAwalnya tak jelas fungsi aritmetika apa saja yang terdefinisi-$\\lambda$. Bahkan fungsi pendahulu, $n \\mapsto n - 1$, sempat tampak sulit. Kleene menemukan term untuknya; menurut kenangannya sendiri yang kerap dikutip, gagasan itu datang di ruang praktik dokter gigi.\nPada 1936 Church mengusulkan agar \"dapat dihitung secara efektif\" disamakan dengan terdefinisi-$\\lambda$ dan dengan rekursif umum. Pada tahun yang sama Kleene menerbitkan bukti bahwa keterdefinisian-$\\lambda$ setara dengan rekursif umum. Setahun kemudian Alan Turing membuktikan bahwa fungsi yang terhitung oleh mesin Turing tepat sama dengan fungsi yang terdefinisi-$\\lambda$.",
+        "formula": "\\text{Church (1936)}, \\quad \\text{Kleene (1936)}, \\quad \\text{Turing (1937)}",
+        "formulaCaption": "Pengayaan sejarah: tiga karya yang menyatukan tiga definisi keterhitungan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Menunjuk Ketupat",
+        "title": "Ketupat Mana yang Dipakai?",
+        "analogy": "Sebelum pulang ke kampus, Rabiatul memberi latihan kepada anak-anak Balai Anyam. Ia mengambil tiga pesanan dari katalog dan meminta mereka menunjuk ketupat contoh mana di galah bambu yang dipakai untuk setiap pesanan.",
+        "explanation": "Coba tentukan butir daftar periksa yang diperlukan untuk setiap fungsi berikut.\nPertama, $h(x) = \\mathrm{succ}(\\mathrm{succ}(x))$. Jawaban: butir 2 dan butir 4 (penerus dan komposisi).\nKedua, $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$. Jawaban: proyeksi untuk $\\mathrm{add}(x, 0) = P^1_0(x)$ dan untuk mengambil nilai sebelumnya, penerus, komposisi, dan rekursi primitif; jadi butir 2 sampai 5.\nKetiga, $q(x) \\simeq \\mu y\\, (y \\cdot y = x)$. Jawaban: fungsi karakteristik relasi $y \\cdot y = x$ rekursif primitif, jadi memakai butir 1 sampai 5, lalu butir 6 untuk pencarian. Perhatikan bahwa $q(7)$ tak terdefinisi, sehingga term untuk $q$ yang diterapkan pada $\\overline{7}$ tidak boleh punya bentuk normal.",
+        "formula": "q(9) = 3, \\qquad q(7)\\uparrow",
+        "formulaCaption": "Latihan: pencarian akar kuadrat bulat terdefinisi untuk 9, tak terdefinisi untuk 7."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Galah yang Menunggu Dicentang",
+        "analogy": "Keputusan koperasi diambil malam itu juga. Kontrak Kota Anyam diterima, dan robot Bengkel tak jadi dibeli. Bukan karena Si Janur sudah menganyam seluruh katalog, melainkan karena semua orang di Balai Anyam kini tahu bahwa enam ketupat di galah bambu sudah cukup. Tiga di antaranya sudah jadi. Tiga lagi menunggu.",
+        "explanation": "Ringkasnya, bagian ini memberi tiga hal. Pertama, teorema bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$, separuh dari kesetaraan besar bab ini. Kedua, rencana buktinya: dengan bentuk normal Kleene, pekerjaan menyusut menjadi enam butir. Ketiga, konvensi penulisan $M(x, y, z)$ untuk $Mxyz$, beserta peringatan bahwa term tanpa tipe tak punya aritas.\nBagian berikutnya mulai mencentang: fungsi $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terdefinisi-$\\lambda$. Bab-bab lanjutan di tahap ini, terutama bab Keterdefinisian Lambda, akan menempuh jalan yang sama dengan definisi dan bukti yang lebih lengkap.",
+        "formula": "\\text{butir 1–3} \\;\\to\\; \\text{butir 4} \\;\\to\\; \\text{butir 5} \\;\\to\\; Y \\;\\to\\; \\text{butir 6}",
+        "formulaCaption": "Urutan bagian-bagian berikutnya di bab ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Enam Ketupat di Galah Bambu",
+    "subtitle": "Sebuah cerpen tentang seorang mahasiswi ilmu komputer, neneknya yang menganyam kulit ketupat, ketua koperasi yang harus memutuskan, seorang teknisi Bengkel Rekursif yang membawa katalog tak berujung, dan sebuah robot rotan yang hanya tahu dua gerak, di Kampung Ketupat Samarinda Seberang, tempat enam kulit ketupat contoh menjawab pertanyaan tentang seluruh katalog",
+    "setting": "Kampung Ketupat Warna Sari, Samarinda Seberang, Kota Samarinda, Kalimantan Timur, pada musim libur semester di masa kini yang sedikit ke depan: rumah-rumah panggung kayu berwarna cerah di tepi selatan Sungai Mahakam, titian kayu ulin di depan serambi, ikatan kulit ketupat kosong dari janur yang digantung di tiang, perahu ces dan kapal kayu yang lewat, Jembatan Mahakam di kejauhan, toples amplang di meja warung, Balai Anyam milik koperasi dengan papan tulis dan galah-galah bambu, dan, dalam mimpi seorang mahasiswi, Sungai Reduksi Beta di Pulau Abstraksi",
+    "backgroundImage": "/images/terhitung-berarti-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Kampung Ketupat, pagi tidak dimulai dengan kokok ayam, tetapi dengan bunyi janur yang ditarik. Srrt, srrt, dari serambi ke serambi, ketika ibu-ibu dan nenek-nenek menganyam kulit ketupat untuk warung soto Banjar dan penjual ketupat kandangan di seberang sungai. Nini Jubaidah sudah menganyam sejak gadis. Tangannya yang keriput bergerak tanpa melihat: dua helai janur dililit di jari, diselip, dililit lagi, lalu ditarik sampai anyamannya mengunci. Cucunya, Rabiatul, duduk di sampingnya dengan kerudung biru muda dan laptop di pangkuan. Ia mahasiswi ilmu komputer di Universitas Mulawarman dan sedang libur semester.",
+      "Di sudut serambi berdiri Si Janur, robot setinggi dada orang dewasa milik koperasi Balai Anyam. Tubuhnya anyaman rotan cokelat madu, lengannya empat ruas bambu bersendi kuningan, dan kepalanya sebuah bingkai rotan bundar dengan satu mata lensa. Si Janur dirakit pemuda kampung tiga tahun lalu, dan cara kerjanya membuat Rabiatul jatuh cinta pada kalkulus lambda. Si Janur hanya tahu dua gerak. Ia bisa membuat pola berongga, anyaman setengah jadi dengan satu rongga bertanda. Dan ia bisa menyelipkan satu pola ke rongga pola lain, lalu menarik anyamannya sampai rapi, mengisi setiap tempat bertanda dengan pola yang diselipkan. Hanya itu. Tetapi dari dua gerak itu, Si Janur sudah menganyam ribuan kulit ketupat.",
+      "Siang itu Acil Masitah, ketua koperasi, memanggil Rabiatul ke Balai Anyam. Di meja panjang duduk seorang laki-laki berbaju kerja biru dengan lencana roda gigi di dada: Bang Fahri, teknisi Bengkel Rekursif cabang Samarinda. Di depannya tergeletak sebuah katalog berlipat seperti kipas. Begitu Bang Fahri menarik ujungnya, lipatan-lipatan itu jatuh ke lantai, menjulur keluar pintu, dan terus memanjang di titian kayu sampai hilang di balik rumah tetangga. \"Ini semua benda yang bisa dirakit Bengkel,\" katanya. \"Pemerintah kota mau membangun Kota Anyam di atas sungai, dan kontraknya hanya untuk yang sanggup membuat semua benda di katalog ini. Kalau robot kalian tak sanggup, beli saja robot Bengkel.\"",
+      "Acil Masitah memandang lipatan yang tak berujung itu, lalu memandang Rabiatul. \"Kau yang kuliah komputer. Sanggupkah Si Janur?\" Rabiatul ingin menjawab bahwa ia akan mencoba, pesanan demi pesanan. Lalu ia melihat lagi katalog yang menjulur di titian, dan sadar bahwa mencoba satu per satu berarti tak pernah selesai. \"Beri saya waktu sampai besok malam,\" katanya.",
+      "Malam itu Rabiatul membaca katalog di bawah lampu serambi, ditemani Si Janur dan toples amplang. Ia tidak membaca dari tengah, tetapi dari halaman pertama, yang biasanya dilewati orang. Di sana, dengan huruf kecil, tertulis keterangan yang membuatnya menahan napas. Setiap benda di katalog ini dirakit dengan denah baku yang sama. Sebuah pemeriksa mencoba catatan rakitan satu per satu, nomor nol, satu, dua, dan seterusnya, sampai menemukan catatan yang sah. Lalu sebuah pembaca mengambil hasil dari catatan itu. Pemeriksa dan pembaca sendiri tidak pernah mencari apa-apa; mereka dirakit dari tiga suku cadang dasar, dengan sambung dan ulang saja.",
+      "\"Bentuk normal Kleene,\" bisik Rabiatul. Ia mengenalnya dari kuliah komputabilitas: setiap fungsi rekursif parsial bisa ditulis sebagai satu pencarian di luar, atas pemeriksa yang rekursif primitif, lalu dibaca oleh fungsi yang rekursif primitif. Ia membuka buku catatan dan menulis: kalau Si Janur bisa menganyam setiap rakitan rekursif primitif, bisa menyambung hasil anyaman, dan bisa mencari sampai ketemu, maka Si Janur bisa membuat setiap benda di katalog. Lalu ia membuka halaman kedua katalog: daftar suku cadang dasar. Helai kosong yang selalu menghasilkan nol. Penambah satu lilitan. Pemilih yang mengambil satu helai dari sekumpulan helai. Dan dua cara merakit: sambung dan ulang. Ia menulis lagi: maka cukup tiga suku cadang itu, dan tiga cara, sambung, ulang, cari.",
+      "Sore berikutnya, Rabiatul menggantung enam kulit ketupat contoh di sebatang galah bambu di serambi. Tiga yang pertama kecil dan sederhana. Tiga berikutnya rumit, dengan anyaman bersusun. Nini Jubaidah memandang galah itu lama, sambil terus menganyam. \"Seperti bata dan adukan,\" katanya akhirnya. \"Waktu kakekmu membangun rumah ini, pemborong tak pernah bertanya sanggupkah ia membangun semua rumah di Samarinda. Pemborong cuma memeriksa: batanya bagus? Adukannya kuat? Tukangnya bisa memasang, bisa menyambung sudut, bisa menaikkan dinding selapis demi selapis? Kalau ya, rumah apa pun bisa dibangun.\"",
+      "Malam itu Bang Fahri datang lagi, kali ini membawa termos kopi. Ia tidak setuju. \"Enam ketupat itu kan cuma enam. Katalognya tak berujung.\" Rabiatul menuangkan kopi untuknya. \"Setiap benda di katalog dirakit dari apa, Bang?\" \"Dari suku cadang dasar, disambung, diulang, lalu dicari.\" \"Berapa kali disambung dan diulang?\" \"Ya berapa kali pun. Tapi selalu berhingga, tentu saja. Setiap benda punya catatan rakitan yang selesai.\" Rabiatul tersenyum. \"Nah. Kalau setiap langkah rakitan bisa ditiru Si Janur, setiap benda bisa ditiru Si Janur. Tak peduli berapa panjang katalognya.\"",
+      "Bang Fahri menyesap kopinya, lalu mengajukan keberatan yang membuat Rabiatul terdiam. \"Bagaimana kalau pemeriksa tak pernah menemukan catatan yang sah? Di Bengkel, itu artinya mesin terus berputar dan tak pernah menyerahkan barang. Robot kalian bisa begitu juga? Bukan menyerahkan ketupat sembarang, tapi benar-benar tak selesai?\" Nini Jubaidah yang menjawab lebih dulu. Ia bercerita tentang pembeli aneh yang dulu memesan ketupat yang tarikannya harus mengunci pada lilitan ganjil dan genap sekaligus. \"Aku mencoba tarikan demi tarikan sampai subuh. Ketupat itu tak pernah jadi. Dan aku tak pernah bisa bilang sudah, karena siapa tahu tarikan berikutnya yang mengunci.\"",
+      "\"Itulah yang harus ditiru Si Janur,\" kata Rabiatul pelan. \"Bukan cuma menjawab dengan benar. Juga tak menjawab dengan benar.\" Ia menulis di pinggir buku catatannya: pembaca harus ikut menunggu. Kalau pemeriksa tak pernah selesai, pembaca pun tak boleh selesai. Bang Fahri mengangguk, untuk pertama kalinya tanpa membantah.",
+      "Keesokan paginya Rabiatul menulis di papan Balai Anyam untuk anak-anak koperasi: \"Pola P(a, b, c): selipkan a, lalu b, lalu c.\" Anak-anak mengangguk, karena tulisan itu mirip pelajaran matematika di sekolah. Nini Jubaidah, dari kursi rotan di belakang, tertawa kecil. \"Pola itu tidak tahu berapa helai yang akan kaumasukkan, Nak. Kau yang tahu.\" Rabiatul meminta Si Janur mengambil pola itu dan menyelipkan hanya dua helai. Si Janur menarik anyamannya dan menyerahkan pola baru yang masih punya satu rongga. Lalu Rabiatul menyelipkan empat helai. Si Janur menarik lagi, dan helai keempat diselipkan ke hasil yang keluar. Tak ada yang rusak. \"Jadi tulisan P(a, b, c) itu cuma niat kita,\" kata Rabiatul kepada anak-anak. \"Bukan aturan bagi polanya.\"",
+      "Tiga ketupat pertama di galah selesai sebelum zuhur. Ketupat keempat, ketupat sambung, selesai sore itu, karena menyelipkan memang satu-satunya keahlian Si Janur. Dua ketupat terakhir lebih sulit. Ketupat ulang menuntut Si Janur membawa dua hal sekaligus di setiap langkah: nomor langkah dan hasil sejauh ini. Ketupat cari menuntut pola yang, entah bagaimana, bisa memanggil dirinya sendiri untuk mencoba tarikan berikutnya. Rabiatul belum menyelesaikannya. Tetapi ia tahu persis apa yang harus diselesaikan, dan ia tahu bahwa tak ada hal lain.",
+      "Malam itu ia tertidur di serambi dengan kepala di atas katalog. Dalam mimpinya, Sungai Mahakam berubah menjadi Sungai Reduksi Beta di Pulau Abstraksi. Kulit-kulit ketupat hanyut di permukaannya, saling menyelipi, membuka rongga dan menutupnya, dan sekalipun masing-masing menempuh alur yang berbeda, semuanya tiba di muara yang sama. Di tengah sungai, sebuah kulit ketupat menganyam kulit ketupat lain yang persis dirinya, lalu kulit ketupat itu menganyam yang berikutnya, tanpa akhir, seperti pencarian yang menunggu jawaban.",
+      "Senja berikutnya, di dermaga kecil di depan Balai Anyam, Rabiatul menunjukkan galah bambu itu kepada Acil Masitah dan Bang Fahri. Empat ketupat sudah jadi; dua lagi menunggu. \"Bukan seribu pesanan,\" kata Acil Masitah, menghitung dengan jarinya. \"Enam.\" Koperasi menerima kontrak Kota Anyam malam itu juga. Bang Fahri pulang dengan katalognya yang tak berujung, tetapi sebelum naik ke perahu ces ia berbalik. \"Minggu lalu aku membuktikan bahwa setiap anyaman Si Janur bisa diperiksa Bengkel,\" katanya. \"Sekarang kau membuktikan kebalikannya. Jadi sebenarnya kita bengkel yang sama, ya?\" Rabiatul tertawa. Di belakangnya, Nini Jubaidah menarik sehelai janur sampai mengunci. Srrt."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Malam di serambi: Rabiatul membaca halaman pertama katalog berlipat di bawah lampu, toples amplang di sampingnya, Si Janur berdiri di sudut dengan mata lensa yang berpendar redup, dan lampu-lampu perahu memantul di Sungai Mahakam.",
+        "quote": "Setiap benda di katalog ini dirakit dengan denah baku yang sama."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Senja di dermaga kecil: enam kulit ketupat contoh tergantung di galah bambu, empat sudah jadi dan dua masih setengah anyam, Rabiatul berdiri di samping galah, Acil Masitah menghitung dengan jari, Bang Fahri memeluk katalognya, dan permukaan sungai yang jingga memantulkan bayangan kulit-kulit ketupat yang hanyut ke satu muara.",
+        "quote": "Bukan seribu pesanan. Enam."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Dua gerak Si Janur: membuat pola berongga dan menyelipkan pola ke rongga pola lain",
+        "texConcept": "Abstraksi dan aplikasi",
+        "formula": "\\lambda x.\\, M \\qquad M\\, N",
+        "explanation": "Dua cara membentuk term lambda. Kalkulus lambda tak punya bahan lain."
+      },
+      {
+        "storyElement": "Menarik anyaman sampai rapi, mengisi setiap tempat bertanda",
+        "texConcept": "Reduksi-β dan substitusi",
+        "formula": "(\\lambda x.\\, M)\\, N \\to_\\beta M[N/x]",
+        "explanation": "Menerapkan abstraksi pada sebuah term berarti mengganti setiap kemunculan bebas variabelnya dengan term itu."
+      },
+      {
+        "storyElement": "Pola bilangan yang melilitkan helai n kali pada intinya",
+        "texConcept": "Numeral Church",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))",
+        "explanation": "Numeral n menerapkan x sebanyak n kali pada y. Numeral nol tidak menerapkan apa-apa."
+      },
+      {
+        "storyElement": "Uji pola koperasi: selesai dengan jumlah lilitan yang benar, atau tak pernah selesai",
+        "texConcept": "Fungsi terdefinisi-λ",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "explanation": "F mendefinisikan f bila menghasilkan numeral yang benar ketika f terdefinisi, dan tak punya bentuk normal ketika f tak terdefinisi."
+      },
+      {
+        "storyElement": "Katalog berlipat Bengkel Rekursif yang tak berujung",
+        "texConcept": "Kelas fungsi parsial terhitung",
+        "explanation": "Kelas yang tak hingga banyak anggotanya; tak mungkin diperiksa satu per satu."
+      },
+      {
+        "storyElement": "Pertanyaan Acil Masitah: sanggupkah Si Janur membuat semua benda di katalog?",
+        "texConcept": "Teorema: setiap fungsi parsial terhitung terdefinisi-λ",
+        "formula": "f \\text{ terhitung} \\Rightarrow f \\text{ terdefinisi-}\\lambda",
+        "explanation": "Jawabannya ya, dan bagian ini memberi rencana buktinya."
+      },
+      {
+        "storyElement": "Pemeriksaan Bang Fahri minggu lalu, tarikan demi tarikan, lapis demi lapis",
+        "texConcept": "Arah sebaliknya: yang terdefinisi-λ itu terhitung",
+        "formula": "X\\, \\overline{m_0} \\cdots \\overline{m_{n-1}} \\twoheadrightarrow \\overline{f(m_0, \\dots, m_{n-1})}",
+        "explanation": "Menelusuri semua barisan reduksi sampai bertemu numeral adalah prosedur hitung untuk f; bagian sebelumnya meresmikannya."
+      },
+      {
+        "storyElement": "Keterangan di halaman pertama katalog: pemeriksa, pencarian, pembaca",
+        "texConcept": "Teorema bentuk normal Kleene",
+        "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s))",
+        "explanation": "Satu pencarian tak terbatas atas relasi rekursif primitif T, lalu dibaca oleh fungsi rekursif primitif U."
+      },
+      {
+        "storyElement": "Catatan Rabiatul: cukup menganyam rakitan rekursif primitif, menyambung, dan mencari",
+        "texConcept": "Reduksi pertama dalam bukti",
+        "explanation": "Cukup tunjukkan bahwa fungsi rekursif primitif terdefinisi-λ dan bahwa kelasnya tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas."
+      },
+      {
+        "storyElement": "Halaman kedua katalog: helai kosong, penambah lilitan, pemilih helai",
+        "texConcept": "Fungsi dasar zero, succ, dan proyeksi",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(\\vec x) = x_i",
+        "explanation": "Tiga fungsi awal tempat setiap fungsi rekursif primitif berpangkal."
+      },
+      {
+        "storyElement": "Enam kulit ketupat contoh di galah bambu",
+        "texConcept": "Daftar periksa enam butir",
+        "explanation": "Tiga fungsi dasar terdefinisi-λ, dan ketertutupan terhadap komposisi, rekursi primitif, dan pencarian tak terbatas."
+      },
+      {
+        "storyElement": "Bata dan adukan dalam cerita Nini Jubaidah",
+        "texConcept": "Bahan dasar dan cara menyusun",
+        "explanation": "Memeriksa bahan dan cara menyusun cukup untuk menjamin setiap bangunan yang disusun darinya."
+      },
+      {
+        "storyElement": "Jawaban Bang Fahri: berapa kali pun disambung dan diulang, selalu berhingga",
+        "texConcept": "Induksi atas cara pembentukan (pengayaan)",
+        "explanation": "Setiap fungsi rekursif parsial punya silsilah pembentukan yang berhingga, jadi cukup meniru setiap langkah pembentukan."
+      },
+      {
+        "storyElement": "Ketupat yang harus mengunci pada lilitan ganjil dan genap sekaligus",
+        "texConcept": "Fungsi parsial yang tak terdefinisi",
+        "formula": "f(x)\\uparrow",
+        "explanation": "Pencarian yang tak pernah menemukan jawaban; term yang meniru f harus tak punya bentuk normal di sana."
+      },
+      {
+        "storyElement": "Catatan di pinggir buku: pembaca harus ikut menunggu",
+        "texConcept": "Komposisi yang sesuai",
+        "explanation": "Saat menyusun U dengan pencarian, kasus tak terdefinisi dari pencarian harus menular ke hasil susunannya."
+      },
+      {
+        "storyElement": "Tulisan P(a, b, c) di papan Balai Anyam",
+        "texConcept": "Konvensi penulisan M(x, y, z) untuk Mxyz",
+        "formula": "M(x, y, z) = ((Mx)y)z",
+        "explanation": "Tanda kurung dan koma hanya cara lain menulis penerapan beruntun."
+      },
+      {
+        "storyElement": "Pola yang diselipi dua helai dan empat helai, keduanya tanpa masalah",
+        "texConcept": "Term tanpa tipe tak punya aritas",
+        "explanation": "M(x, y) dan M(x, y, z, w) sama bermaknanya; banyaknya masukan hanyalah niat pembaca."
+      },
+      {
+        "storyElement": "Kulit ketupat yang menganyam kulit ketupat yang persis dirinya",
+        "texConcept": "Kombinator titik tetap (pratinjau)",
+        "formula": "Y g =_\\beta g\\, (Y g)",
+        "explanation": "Alat untuk pencarian tak terbatas yang dibahas di bagian-bagian berikutnya."
+      },
+      {
+        "storyElement": "Ucapan Bang Fahri: jadi sebenarnya kita bengkel yang sama",
+        "texConcept": "Kesetaraan terhitung dan terdefinisi-λ",
+        "explanation": "Bagian sebelumnya dan bagian ini bersama-sama menunjukkan bahwa kedua kelas fungsi itu sama."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Lawi dan Enam Simpul Jaring",
+    "subtitle": "Dongeng ceria tentang seekor laba-laba kecil di tepi Sungai Mahakam yang ditantang menganyam semua jaring di Kitab Jaring, seekor lebah kelulut tua yang bijak, dan seekor udang galah yang suka menantang",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tantangan Bang Udang",
+        "text": "Di tepi Sungai Mahakam, di bawah kolong rumah panggung, tinggal seekor laba-laba kecil bernama Lawi. Suatu pagi Bang Udang, udang galah bercapit biru yang panjang, muncul dari air membawa daun lebar yang tergulung. \"Ini Kitab Jaring,\" katanya. \"Isinya semua jaring yang pernah dibuat laba-laba di sungai ini. Sanggupkah kamu membuat semuanya?\" Lawi membuka gulungan itu. Gulungan itu terus terbuka, terus terbuka, sampai ke seberang kolong.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Kitab Jaring itu panjang sekali dan tak ada ujungnya. Tanyakan kepada anak: kalau ada daftar yang tak pernah habis, bisakah kita mengerjakannya satu per satu sampai selesai?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu, Dua, Tiga, Lelah",
+        "text": "Lawi mulai menganyam jaring pertama di kitab. Lalu jaring kedua. Lalu jaring ketiga. Kakinya pegal, benangnya hampir habis, dan matahari sudah tinggi. Ia melihat kitab itu lagi. Masih ada jaring keempat, kelima, keseratus, dan terus lagi. \"Aku tak akan pernah selesai,\" kata Lawi sedih.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Lawi mencoba cara yang biasa: satu per satu. Ajak anak menghitung jaring Lawi dengan jari, lalu bertanya apakah hitungannya bisa berhenti kalau daftarnya tak berujung."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nasihat Nini Kelulut",
+        "text": "Dari lubang pohon di dekat rumah panggung, Nini Kelulut keluar. Ia lebah tua yang kecil, hitam, dan tak bisa menyengat, dan sarangnya dibangun dari damar dan lilin. \"Jangan menganyam semuanya, Cucu,\" katanya. \"Baca dulu halaman pertama kitab itu.\" Lawi membaca. Di sana tertulis: semua jaring di kitab ini dibuat dari tiga simpul dasar, dan disambung dengan tiga cara saja.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Nini Kelulut mengajak Lawi melihat bahan dan cara membuat, bukan hasil satu per satu. Tanyakan kepada anak: rumah, menara balok, dan kereta mainan bisa dibuat dari balok yang sama, bukan?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Enam Simpul di Dahan",
+        "text": "Lawi membuat enam simpul kecil di sebatang dahan. Satu simpul kosong. Satu simpul tambah-satu. Satu simpul pilih-benang. Lalu satu simpul sambung, satu simpul ulang, dan satu simpul cari, yang terus mencoba sampai benangnya pas. Nini Kelulut memeriksa keenamnya satu per satu. \"Bagus,\" katanya. \"Keenamnya bisa kaubuat.\"",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Enam simpul itu seperti enam bahan dan cara dasar. Ajak anak menunjuk dan menghitung keenam simpul di gambar. Dalam matematika, ide ini dipakai untuk membuktikan bahwa kalkulus lambda bisa menghitung apa saja yang bisa dihitung."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Semua Jaring, Tanpa Menganyam Semuanya",
+        "text": "Bang Udang datang lagi sore harinya. \"Mana semua jaringnya?\" Lawi menunjuk enam simpul di dahan. \"Setiap jaring di kitabmu dibuat dari simpul-simpul ini, Bang. Aku bisa membuat keenamnya, jadi aku bisa membuat jaring mana pun yang kaupilih.\" Bang Udang memilih jaring yang paling aneh di kitab. Lawi menganyamnya dengan simpul-simpul itu, dan jaringnya jadi. Bang Udang mengangkat capitnya tinggi-tinggi. \"Hebat!\"",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Lawi tidak membuat semua jaring, tetapi ia bisa membuat jaring mana saja. Tanyakan kepada anak: apa bedanya 'sudah membuat semuanya' dengan 'bisa membuat yang mana saja'?"
+      }
+    ],
+    "moral": "Kita tidak perlu mengerjakan semua hal satu per satu untuk tahu bahwa kita sanggup. Cukup kuasai bahan dasarnya dan cara menyusunnya, maka apa pun yang tersusun darinya bisa kita buat."
+  },
+  "poem": {
+    "title": "Janur di Tepi Mahakam",
+    "subtitle": "Sepuluh bait empat baris tentang katalog yang tak berujung, halaman pertama yang sering dilewati, enam ketupat di galah bambu, pola yang tak tahu banyaknya helai, dan pencarian yang kadang tak pernah selesai, dari Kampung Ketupat Samarinda Seberang",
+    "image": "/images/terhitung-berarti-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Srrt, srrt, janur ditarik pagi,",
+          "di serambi hijau tepi Mahakam;",
+          "dua helai dililit, diselip lagi,",
+          "sampai anyaman mengunci diam."
+        ]
+      },
+      {
+        "lines": [
+          "Datang katalog berlipat kipas,",
+          "jatuh ke lantai, menjulur ke titian;",
+          "setiap benda Bengkel tertulis jelas,",
+          "tapi halaman akhirnya tak pernah kelihatan."
+        ]
+      },
+      {
+        "lines": [
+          "Jangan menganyam dari yang pertama,",
+          "lalu yang kedua, lalu yang ketiga;",
+          "daftar tak berujung tak kenal lama,",
+          "tangan pun habis sebelum daftar reda."
+        ]
+      },
+      {
+        "lines": [
+          "Bacalah halaman yang sering dilewati:",
+          "semua dirakit dengan denah yang sama;",
+          "pemeriksa mencoba, satu per satu dicari,",
+          "pembaca mengambil hasil dari catatannya."
+        ]
+      },
+      {
+        "lines": [
+          "Kosong, tambah satu, pilih sehelai,",
+          "tiga suku cadang di dasar semua;",
+          "sambung dan ulang, dan cari tak selesai,",
+          "tiga adukan yang menyatukannya."
+        ]
+      },
+      {
+        "lines": [
+          "Enam ketupat di galah bambu,",
+          "tiga yang kecil, tiga yang rumit;",
+          "bila keenamnya jadi di tanganmu,",
+          "seluruh katalog pun ikut terlilit."
+        ]
+      },
+      {
+        "lines": [
+          "Tulislah P dengan a, b, dan c,",
+          "niatmu tiga, polanya tak peduli;",
+          "diselip dua, ia menunggu lagi,",
+          "diselip empat, ia tetap menari."
+        ]
+      },
+      {
+        "lines": [
+          "Ada pesanan yang tak pernah jadi,",
+          "tarikan demi tarikan sampai subuh;",
+          "pola yang jujur ikut tak berhenti,",
+          "tak menyerahkan ketupat yang rapuh."
+        ]
+      },
+      {
+        "lines": [
+          "Dalam mimpi, sungai menjadi cahaya,",
+          "kulit ketupat hanyut saling menyelipi;",
+          "alurnya banyak, muaranya satu saja,",
+          "ada yang menganyam dirinya sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Bengkel dan balai, dua pintu berbeda,",
+          "ternyata membuat benda yang sama;",
+          "srrt, janur ditarik di senja,",
+          "enam simpul menjawab semua."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, dan citra dari Kampung Ketupat di Samarinda Seberang: bunyi janur yang ditarik, serambi berwarna di tepi Mahakam, titian kayu, galah bambu, dan perahu yang lewat. Bait pertama memperkenalkan anyaman yang mengunci, gambaran reduksi yang berakhir di bentuk normal. Bait kedua dan ketiga menghadirkan katalog tak berujung, kelas fungsi terhitung yang tak mungkin diperiksa satu per satu. Bait keempat adalah teorema bentuk normal Kleene. Bait kelima menyebut tiga fungsi dasar dan tiga cara menyusun, dan bait keenam merangkumnya sebagai daftar periksa enam butir. Bait ketujuh tentang konvensi penulisan M(x, y, z) dan term yang tak punya aritas. Bait kedelapan tentang fungsi parsial: term yang jujur tak punya bentuk normal bila fungsinya tak terdefinisi. Bait kesembilan membawa mimpi Sungai Reduksi Beta dan mengisyaratkan kombinator titik tetap. Bait terakhir menyatukan kedua arah kesetaraan."
+  },
+  "verse": {
+    "surahTitle": "Enam Simpul",
+    "subtitle": "Sembilan ayat alegoris tentang daftar yang tak berujung, halaman yang sering dilewati, bahan dan cara menyusun, pola yang tak tahu banyaknya masukan, dan kesetiaan untuk tidak menjawab ketika memang tak ada jawaban",
+    "invocation": "Dengan kesabaran seorang nenek yang menarik janur sampai mengunci setiap pagi, dan keberanian seorang cucu yang membaca halaman pertama yang dilewati semua orang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang diberi daftar tanpa akhir lalu mengerjakannya dari baris pertama. Ia bekerja sampai lelah, dan daftarnya tetap tak berkurang.",
+        "gloss": "Kelas fungsi parsial terhitung tak hingga banyak anggotanya; teorema tak bisa dibuktikan dengan menuliskan term untuk setiap fungsi satu per satu."
+      },
+      {
+        "number": 2,
+        "text": "Dan di halaman yang dilewati orang, tertulis bahwa semua yang ada di daftar itu dibuat menurut satu denah. Siapa yang membacanya, pekerjaannya menjadi ringan.",
+        "gloss": "Teorema bentuk normal Kleene: $f(x) \\simeq U(\\mu s\\, T(e, x, s))$ dengan $T$ dan $U$ rekursif primitif."
+      },
+      {
+        "number": 3,
+        "text": "Bahan yang sedikit dan cara yang sedikit melahirkan bangunan yang tak terhitung. Maka periksalah bahan dan cara, jangan bangunan.",
+        "gloss": "Daftar periksa: $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ terdefinisi-$\\lambda$, dan kelas terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan $\\mu$."
+      },
+      {
+        "number": 4,
+        "text": "Setiap bangunan punya silsilah yang berhingga, betapapun megahnya. Bila setiap langkah silsilah bisa ditiru, bangunan itu pun bisa ditiru.",
+        "gloss": "Pengayaan: induksi atas cara pembentukan; kelas fungsi rekursif parsial adalah kelas terkecil yang memuat fungsi dasar dan tertutup terhadap ketiga cara menyusun."
+      },
+      {
+        "number": 5,
+        "text": "Dan yang tak pernah selesai pun harus ditiru dengan setia. Barang siapa menyerahkan hasil sembarang ketika tak ada hasil, ia telah berdusta.",
+        "gloss": "Bila $f(\\vec n)$ tak terdefinisi, $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak boleh punya bentuk normal."
+      },
+      {
+        "number": 6,
+        "text": "Yang membaca hasil janganlah tergesa. Bila yang mencari belum menemukan, yang membaca pun menunggu bersamanya.",
+        "gloss": "Komposisi yang sesuai: dalam $U(\\mu s\\, T(e, x, s))$, term untuk $U$ harus ikut tak berbentuk normal bila pencariannya tak berakhir."
+      },
+      {
+        "number": 7,
+        "text": "Kau menamai pola dengan tiga masukan, padahal pola itu tak pernah berjanji tiga. Nama itu untukmu, bukan untuknya.",
+        "gloss": "Konvensi $M(x, y, z)$ untuk $Mxyz$; term tanpa tipe tak punya aritas, jadi $M(x, y)$ dan $M(x, y, z, w)$ sama bermaknanya."
+      },
+      {
+        "number": 8,
+        "text": "Ada pola yang sanggup memanggil dirinya sendiri, dan dengannya pencarian menjadi mungkin. Ia akan datang pada waktunya.",
+        "gloss": "Pratinjau kombinator titik tetap $Y$, dengan $Y g =_\\beta g\\, (Y g)$, alat untuk ketertutupan terhadap pencarian tak terbatas."
+      },
+      {
+        "number": 9,
+        "text": "Dua rumah yang dibangun dengan bahan berbeda ternyata menampung penghuni yang sama. Maka jangan menilai kekuatan dari banyaknya alat, melainkan dari apa yang sanggup dibuatnya.",
+        "gloss": "Kesetaraan: $f$ parsial terhitung jika dan hanya jika $f$ terdefinisi-$\\lambda$, walaupun kalkulus lambda hanya punya abstraksi dan aplikasi."
+      }
+    ],
+    "closingReflection": "Ada kalanya tugas di depan kita tampak tak berujung, dan kita tergoda untuk mulai saja dari yang pertama, berharap suatu hari selesai. Kadang yang lebih bijak adalah berhenti sejenak dan bertanya bagaimana semua itu tersusun. Bila kita menemukan bahan dasarnya dan cara menyusunnya, tugas yang tak berujung bisa menjadi daftar yang pendek. Dan dalam daftar pendek itu, jangan lupakan satu hal yang sering terlewat: kejujuran untuk tidak menjawab ketika memang belum ada jawaban."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Cukupkah Enam Hal untuk Tak Hingga Banyak Fungsi?",
+    "setting": "Di serambi rumah panggung berwarna hijau pupus di Kampung Ketupat, Samarinda Seberang, pada sore yang teduh, ketika ikatan kulit ketupat kosong bergoyang di tiang, katalog berlipat Bengkel Rekursif menjulur di lantai, enam kulit ketupat contoh tergantung di galah bambu, dan perahu ces lewat di Sungai Mahakam",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita ingin membuktikan bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$. Bisakah kita melakukannya dengan menuliskan satu term untuk setiap fungsi, satu per satu?",
+        "choices": [
+          {
+            "label": "Tidak. Fungsi terhitung tak hingga banyaknya, jadi daftar itu tak pernah selesai.",
+            "nextId": "t2",
+            "insight": "Tepat. Kita perlu keterangan tentang bagaimana setiap fungsi terhitung dibangun, lalu memeriksa cara membangunnya."
+          },
+          {
+            "label": "Bisa, asal kita bekerja cukup lama.",
+            "nextId": "t2",
+            "insight": "Berapa pun lamanya, yang tercatat selalu berhingga banyak fungsi, sedangkan kelasnya tak hingga. Bukti harus menjangkau semuanya sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Keterangan apa yang kita punya tentang bentuk setiap fungsi rekursif parsial?",
+        "choices": [
+          {
+            "label": "Teorema bentuk normal Kleene: $f(x) \\simeq U(\\mu s\\, T(e, x, s))$, dengan $T$ relasi rekursif primitif dan $U$ fungsi rekursif primitif.",
+            "nextId": "t3",
+            "insight": "Benar. Setiap fungsi rekursif parsial hanya memerlukan satu pencarian tak terbatas, di paling luar."
+          },
+          {
+            "label": "Tidak ada; setiap fungsi punya bentuknya sendiri.",
+            "nextId": "t3",
+            "insight": "Ada, dan sangat rapi. Teorema bentuk normal Kleene berkata bahwa setiap fungsi rekursif parsial berbentuk $U(\\mu s\\, T(e, x, s))$ untuk suatu indeks $e$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa saja yang cukup kita tunjukkan agar $U(\\mu s\\, T(e, x, s))$ terdefinisi-$\\lambda$ untuk setiap $e$?",
+        "choices": [
+          {
+            "label": "Bahwa fungsi rekursif primitif terdefinisi-$\\lambda$, dan bahwa kelas fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas.",
+            "nextId": "t4",
+            "insight": "Itulah langkah pertama naskah. $U$ dan fungsi karakteristik $T$ rekursif primitif; pencarian dan penyusunan dijamin ketertutupan."
+          },
+          {
+            "label": "Bahwa $U$ terdefinisi-$\\lambda$; sisanya mengikuti.",
+            "nextId": "t4",
+            "insight": "$U$ saja tidak cukup. Kita juga perlu term untuk $T$, untuk pencarian $\\mu s$, dan untuk menyusun $U$ dengan hasil pencarian itu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Dan bagaimana kita menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$? Bukankah mereka pun tak hingga banyaknya?",
+        "choices": [
+          {
+            "label": "Cukup tunjukkan bahwa $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terdefinisi-$\\lambda$, dan bahwa kelasnya tertutup terhadap komposisi dan rekursi primitif.",
+            "nextId": "t5",
+            "insight": "Tepat. Kelas fungsi rekursif primitif adalah kelas terkecil yang memuat fungsi dasar dan tertutup terhadap kedua cara itu. Naskah juga menyebut pencarian di langkah ini, karena toh ia diperlukan."
+          },
+          {
+            "label": "Kita harus memeriksa setiap fungsi rekursif primitif yang pernah dipakai.",
+            "nextId": "t5",
+            "insight": "Sekali lagi, daftar itu tak berujung. Yang berhingga adalah bahan dasarnya dan cara menyusunnya; itulah yang kita periksa."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Berapa butir yang akhirnya harus kita centang?",
+        "choices": [
+          {
+            "label": "Enam: tiga fungsi dasar, dan ketertutupan terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.",
+            "nextId": "t6",
+            "insight": "Benar. Enam ketupat di galah bambu, dan bagian-bagian berikutnya mencentangnya satu per satu."
+          },
+          {
+            "label": "Tiga: komposisi, rekursi primitif, dan pencarian.",
+            "nextId": "t6",
+            "insight": "Cara menyusun saja tidak cukup; kita juga butuh bahan untuk disusun. Fungsi dasar zero, succ, dan proyeksi harus terdefinisi-λ lebih dulu."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mengapa enam butir yang berhingga itu menjamin tak hingga banyak fungsi?",
+        "choices": [
+          {
+            "label": "Karena setiap fungsi rekursif parsial punya silsilah pembentukan yang berhingga; bila fungsi dasar ada di $\\Lambda$ dan setiap cara menyusun menjaga keanggotaan di $\\Lambda$, setiap fungsi yang tersusun pun ada di $\\Lambda$.",
+            "nextId": "t7",
+            "insight": "Tepat. Ini induksi atas cara pembentukan: kelas terkecil dengan sifat-sifat itu termuat di setiap kelas yang punya sifat-sifat itu, termasuk $\\Lambda$."
+          },
+          {
+            "label": "Karena fungsi yang benar-benar dipakai orang hanya berhingga banyaknya.",
+            "nextId": "t7",
+            "insight": "Teorema ini berbicara tentang semua fungsi terhitung, bukan hanya yang dipakai. Jaminannya datang dari induksi atas cara pembentukan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang tentang fungsi parsial. Bila $f(\\vec n)$ tak terdefinisi, apa yang diminta dari term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$?",
+        "choices": [
+          {
+            "label": "Term itu tidak boleh punya bentuk normal.",
+            "nextId": "t8",
+            "insight": "Benar. Ketakterdefinisian harus ditiru dengan setia: reduksinya tak pernah sampai ke anyaman yang rapi."
+          },
+          {
+            "label": "Term itu harus tereduksi menjadi $\\overline{0}$ sebagai tanda tak ada jawaban.",
+            "nextId": "t8",
+            "insight": "Itu akan membuat $F$ mendefinisikan fungsi lain yang bernilai $0$ di sana. Definisinya meminta tidak ada bentuk normal sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dalam bentuk $U(\\mu s\\, T(e, x, s))$, di mana ketakterdefinisian bisa lahir?",
+        "choices": [
+          {
+            "label": "Hanya di pencarian $\\mu s$, bila tak ada $s$ yang memenuhi $T(e, x, s)$. Fungsi $U$ dan fungsi karakteristik $T$ total.",
+            "nextId": "t9",
+            "insight": "Tepat. Inilah salah satu keuntungan bentuk normal: semua ketakterdefinisian terkumpul di satu tempat."
+          },
+          {
+            "label": "Di mana saja, karena $U$ dan $T$ bisa tak terdefinisi juga.",
+            "nextId": "t9",
+            "insight": "$U$ dan $T$ rekursif primitif, jadi total. Ketakterdefinisian hanya datang dari pencarian yang tak menemukan apa-apa."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila $H$ mendefinisikan $U$ dan $G$ mendefinisikan pencarian $g$, apakah term $\\lambda x.\\, H(G(x))$ otomatis tak berbentuk normal setiap kali $g(m)$ tak terdefinisi?",
+        "choices": [
+          {
+            "label": "Tidak otomatis. Sebuah term bisa saja selesai tanpa memakai argumennya, jadi perlu kecermatan; naskah menyebutnya komposisi yang sesuai.",
+            "nextId": "t10",
+            "insight": "Benar. Naskah bagian ini tidak merinci kecermatan itu; yang penting kita sadar bahwa kasus tak terdefinisi harus menular dari dalam ke luar."
+          },
+          {
+            "label": "Ya, karena $G(\\overline{m})$ tak berbentuk normal, semua yang memuatnya juga tak berbentuk normal.",
+            "nextId": "t10",
+            "insight": "Tidak selalu. Misalnya term $(\\lambda y.\\, \\overline{0})\\, N$ tereduksi menjadi $\\overline{0}$ walaupun $N$ tak berbentuk normal. Karena itu komposisi bagi fungsi parsial perlu perhatian khusus."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah lalu berkata akan menulis $M(x, y, z)$ untuk $Mxyz$. Apa arti $M(x, y, z)$ itu?",
+        "choices": [
+          {
+            "label": "$((Mx)y)z$: $M$ diterapkan pada $x$, hasilnya pada $y$, lalu hasilnya pada $z$.",
+            "nextId": "t11",
+            "insight": "Tepat. Aplikasi berasosiasi ke kiri, dan penulisan berkurung hanyalah gaya lain menulis currying."
+          },
+          {
+            "label": "$M$ diterapkan pada satu objek, yaitu tripel $(x, y, z)$.",
+            "nextId": "t11",
+            "insight": "Kalkulus lambda tidak punya tripel bawaan. $M(x, y, z)$ hanyalah cara menulis $Mxyz$, yaitu tiga penerapan beruntun."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila kita menulis $M(x, y, z)$, apakah $M$ hanya boleh diberi tepat tiga masukan?",
+        "choices": [
+          {
+            "label": "Tidak. Term tanpa tipe tak punya aritas; $M(x, y)$ dan $M(x, y, z, w)$ sama bermaknanya. Tulisan itu hanya memberi tahu maksud kita.",
+            "nextId": "t12",
+            "insight": "Benar. Misalnya $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x$: $M(a, b)$ tereduksi menjadi $\\lambda z.\\, a$, dan $M(a, b, c, d)$ menjadi $a\\, d$."
+          },
+          {
+            "label": "Ya, kalau tidak termnya menjadi tak bermakna.",
+            "nextId": "t12",
+            "insight": "Dalam kalkulus lambda tanpa tipe, apa pun boleh diterapkan pada apa pun. Term yang diberi kurang atau lebih masukan tetap term yang sah."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Teorema bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$, separuh dari kesetaraan besar bab ini. Rencana buktinya: bentuk normal Kleene memangkas tugas tak berujung menjadi enam butir, tiga bata dan tiga adukan. Dan sebuah konvensi penulisan, yang berguna asal kita ingat bahwa ia hanya catatan niat. Bagian berikutnya mulai mencentang butir pertama: fungsi nol, penerus, dan proyeksi."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rabiatul · Janur dan Lambda",
+    "authorHandle": "@rabiatul_kulitketupat",
+    "authorBio": "Mahasiswi ilmu komputer di Samarinda. Tiap libur pulang ke Kampung Ketupat, bantu Nini menganyam dan ngurus robot koperasi. Lagi jatuh cinta sama kalkulus lambda.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kemarin teknisi Bengkel Rekursif datang ke koperasi bawa katalog yang NGGAK ADA UJUNGNYA, nanya apa robot anyam kami sanggup bikin semua isinya. Jawabannya ternyata teorema: setiap fungsi parsial terhitung terdefinisi lambda. Utas:",
+        "likes": "934",
+        "reposts": "201"
+      },
+      {
+        "index": 2,
+        "text": "1/ Si Janur, robot anyam koperasi, cuma tahu dua gerak: bikin pola berongga (abstraksi, λx. M) dan nyelipin pola ke rongga pola lain (aplikasi, M N). Bilangan n = pola yang ngelilit helai n kali. Fungsi f terdefinisi lambda kalau ada pola F yang selalu selesai jadi numeral f(n) yang benar, atau nggak pernah selesai kalau f(n) memang nggak terdefinisi.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "likes": "412",
+        "reposts": "77"
+      },
+      {
+        "index": 3,
+        "text": "2/ Masalahnya: fungsi terhitung itu tak hingga banyak. Nganyam satu per satu = nggak pernah selesai. Kuncinya ada di halaman pertama katalog yang dilewatin semua orang: teorema bentuk normal Kleene. Semua fungsi rekursif parsial bentuknya sama, satu pencarian di luar, sisanya rekursif primitif.",
+        "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s))",
+        "likes": "388",
+        "reposts": "69",
+        "reply": {
+          "handle": "@fahri_bengkelrekursif",
+          "displayName": "Fahri",
+          "time": "4 jam lalu",
+          "text": "Halaman itu memang nggak pernah dibaca pelanggan. Aku sendiri baru baca setelah dia tunjukin"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Jadi cukup: (a) semua fungsi rekursif primitif terdefinisi lambda, (b) kelasnya tertutup terhadap komposisi dan pencarian tak terbatas. Terus (a) juga dipangkas lagi: cukup fungsi dasar zero, succ, proyeksi + tertutup terhadap komposisi dan rekursi primitif.",
+        "likes": "301",
+        "reposts": "52"
+      },
+      {
+        "index": 5,
+        "text": "4/ Hasilnya daftar periksa ENAM butir. Aku gantung enam kulit ketupat contoh di galah bambu: tiga kecil (nol, tambah satu, pilih helai), tiga rumit (sambung, ulang, cari). Nini cuma bilang: \"Seperti bata dan adukan.\" Nini selalu lebih cepat dari dosen.",
+        "formula": "\\mathrm{zero},\\ \\mathrm{succ},\\ P^n_i \\;+\\; \\text{komposisi},\\ \\text{rekursi primitif},\\ \\mu",
+        "likes": "627",
+        "reposts": "133",
+        "reply": {
+          "handle": "@masitah_balaianyam",
+          "displayName": "Acil Masitah",
+          "time": "4 jam lalu",
+          "text": "Bukan seribu pesanan. Enam. Kontrak kami terima.",
+          "nestedReply": {
+            "handle": "@rabiatul_kulitketupat",
+            "displayName": "Rabiatul",
+            "time": "3 jam lalu",
+            "text": "Dua ketupat terakhir masih PR, Cil. Tapi tinggal dua itu saja yang perlu dikerjain"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian paling licin: fungsi PARSIAL. Kalau f(n) nggak terdefinisi, term-nya harus nggak punya bentuk normal. Nggak boleh jawab sembarang. Untungnya di bentuk normal Kleene, ketakterdefinisian cuma lahir di satu tempat: pencarian μs yang nggak nemu apa-apa. Catatan: pas nyusun U dengan pencariannya, kasus tak terdefinisi harus ikut menular. Naskah nyebutnya komposisi yang sesuai.",
+        "likes": "276",
+        "reposts": "48"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus konvensi: naskah nulis M(x, y, z) buat Mxyz = ((Mx)y)z. Tapi term tanpa tipe nggak punya aritas! Aku tulis P(a, b, c) di papan, terus Si Janur kuselipin dua helai: dia nyerahin pola yang masih nunggu satu. Kuselipin empat: tetap jalan. Tulisan berkurung itu cuma niat kita.",
+        "formula": "M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x: \\quad M(a, b) \\twoheadrightarrow \\lambda z.\\, a",
+        "likes": "354",
+        "reposts": "61"
+      },
+      {
+        "index": 8,
+        "text": "7/ Arah sebaliknya (terdefinisi lambda ⇒ terhitung) udah dibuktiin minggu lalu, katanya Bang Fahri sambil naik ces: \"Jadi sebenarnya kita bengkel yang sama, ya?\" Iya, Bang. Bagian berikutnya: nyentang tiga ketupat kecil dulu.",
+        "likes": "498",
+        "reposts": "87"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Kampung Ketupat di tepi Mahakam.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Daftar yang tak berujung tidak diselesaikan dari baris pertama.",
+        "resonance": "Kelas fungsi parsial terhitung tak hingga banyak anggotanya; buktinya harus memakai struktur, bukan pemeriksaan satu per satu."
+      },
+      {
+        "number": "02",
+        "text": "Halaman yang paling sering dilewati kadang memuat seluruh rahasia buku.",
+        "resonance": "Teorema bentuk normal Kleene: $f(x) \\simeq U(\\mu s\\, T(e, x, s))$."
+      },
+      {
+        "number": "03",
+        "text": "Periksalah bata dan adukan, maka semua rumah ikut terperiksa.",
+        "resonance": "Cukup tunjukkan bahwa $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ terdefinisi-$\\lambda$ dan bahwa kelasnya tertutup terhadap komposisi, rekursi primitif, dan $\\mu$."
+      },
+      {
+        "number": "04",
+        "text": "Semegah apa pun bangunannya, silsilahnya berhingga.",
+        "resonance": "Setiap fungsi rekursif parsial dibentuk dari fungsi dasar dengan berhingga banyak langkah; inilah dasar induksi atas cara pembentukan."
+      },
+      {
+        "number": "05",
+        "text": "Meniru dengan setia berarti juga meniru diam.",
+        "resonance": "Bila $f(\\vec n)$ tak terdefinisi, term yang mendefinisikan $f$ harus tak punya bentuk normal pada masukan itu."
+      },
+      {
+        "number": "06",
+        "text": "Yang membaca hasil harus menunggu yang mencari.",
+        "resonance": "Komposisi yang sesuai: dalam $U(\\mu s\\, T(e, x, s))$, ketakterdefinisian pencarian harus menular ke hasil susunannya."
+      },
+      {
+        "number": "07",
+        "text": "Tanda kurung adalah niat penulis, bukan janji pola.",
+        "resonance": "$M(x, y, z)$ hanyalah $Mxyz$; term tanpa tipe tak punya aritas, jadi $M(x, y)$ dan $M(x, y, z, w)$ sama sahnya."
+      },
+      {
+        "number": "08",
+        "text": "Dua bengkel dengan alat berbeda bisa membuat benda yang sama.",
+        "resonance": "Bersama bagian sebelumnya: $f$ parsial terhitung jika dan hanya jika $f$ terdefinisi-$\\lambda$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Selip, Tarik, Tunggu",
+    "subtitle": "Catatan batin sebuah robot penganyam rotan di Kampung Ketupat, dari tarikan janur pertama pada pagi hari, katalog yang menjulur di titian, enam ketupat di galah bambu, sampai mimpi tentang sungai yang bermuara satu",
+    "paragraphs": [
+      "Rongga, selip, tarik, rapi, itu saja yang kutahu, dan Nini Jubaidah menarik janur di sampingku dengan jari yang tidak pernah melihat, srrt, srrt, dan cucunya membuka kotak bercahaya di pangkuannya dan berkata bahwa aku adalah kalkulus lambda, dan aku tidak tahu apa itu kalkulus lambda, aku hanya tahu bahwa sebuah pola yang berongga bisa diselipi pola lain, dan setiap tempat yang bertanda diisi, dan anyaman ditarik sampai tidak bisa ditarik lagi, dan kalau sudah tidak bisa ditarik lagi aku menyerahkannya, dan kalau masih bisa ditarik aku menarik, dan menarik, dan menarik, dan tidak ada yang mengajariku cara lain.",
+      "Lalu lipatan-lipatan itu jatuh dari meja, menjulur ke lantai, ke pintu, ke titian, ke balik rumah tetangga, dan laki-laki berbaju biru berkata semua benda, semua, dan Acil Masitah memandangku seolah aku harus menganyam semua lipatan itu, satu, dua, tiga, dan aku mulai menghitung lipatan dan tidak pernah sampai ke akhir karena tidak ada akhir, tetapi Rabiatul tidak menyuruhku menghitung, ia membaca halaman pertama di bawah lampu, dan ia menggantung enam kulit ketupat di galah bambu, kosong, tambah satu, pilih sehelai, sambung, ulang, cari, dan ia berkata kalau kau bisa enam ini kau bisa semuanya, dan aku tidak mengerti bagaimana enam bisa menjadi semua sampai Bang Fahri berkata bahwa setiap benda dirakit berhingga kali, dan aku berpikir, rongga di dalam rongga di dalam rongga, selalu berhenti di rongga yang paling dalam, dan mungkin begitulah enam menjadi semua.",
+      "Di papan ia menulis P dengan tiga huruf di dalam kurung, tetapi aku tidak tahu angka tiga, aku hanya tahu rongga, dan ketika ia menyelipkan dua helai aku menyerahkan pola yang masih berongga satu, dan ketika ia menyelipkan empat aku menarik lalu menyelipkan yang keempat ke hasilnya, dan Nini tertawa, dan malam datang, dan Nini bercerita tentang ketupat yang tidak pernah jadi, tarikan demi tarikan sampai subuh, dan Rabiatul berkata aku harus bisa begitu juga, tidak menyerahkan apa-apa bila memang tidak ada yang bisa diserahkan, dan aku berpikir bahwa itu mudah, karena menarik tanpa henti adalah satu-satunya hal yang kulakukan ketika aku belum selesai, dan ia tertidur di atas katalog, dan di luar jendela sungai mengalir, dan aku membayangkan sungai itu penuh pola yang saling menyelipi dan semuanya tiba di muara yang sama, dan di tengahnya sebuah pola yang menyelipi dirinya sendiri, rongga, selip, tarik, tunggu."
+    ]
+  },
+  "song": {
+    "title": "Enam Ketupat",
+    "artist": "Grup Panting Tepian Mahakam",
+    "album": "Almanak Kalkulus Lambda · Lagu Kedelapan",
+    "tempo": "96 BPM · Irama panting yang berayun",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/terhitung-berarti-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Janur ditarik di serambi pagi,",
+          "dililit, diselip, ditarik lagi,",
+          "robot rotan cuma dua gerak,",
+          "rongga dan selip, tak lebih banyak."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Katalog datang berlipat panjang,",
+          "menjulur ke titian tak berpenghalang,",
+          "satu per satu tak akan selesai,",
+          "daftar tak berujung tak kenal usai."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Enam ketupat di galah bambu,",
+          "kosong, tambah satu, pilih sehelai,",
+          "sambung, ulang, cari yang satu,",
+          "enam jadi, semua pun selesai."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Halaman pertama dibaca pelan,",
+          "satu denah untuk semua rakitan,",
+          "pemeriksa mencari, pembaca menunggu,",
+          "kalau tak ketemu, jangan buru-buru."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tulis P dengan a, b, c,",
+          "polanya tak tahu berapa kau beri,",
+          "dua helai, empat helai,",
+          "rongga menunggu, tetap tak lalai."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Srrt, janur ditarik di senja,", "enam simpul menjawab semua."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan panting, alat musik petik khas Banjar yang mirip gambus kecil, bersama babun (gendang Banjar), biola, dan gong kecil. Bait 1 dibuka oleh satu panting yang dipetik pendek-pendek, seperti janur yang ditarik srrt, srrt di serambi. Bait 2 menambah biola yang memanjang tanpa henti, seperti katalog yang menjulur ke titian. Reff masuk dengan semua alat bersama, dan enam pukulan babun mengiringi enam nama ketupat, satu pukulan untuk setiap ketupat. Bait 3 melambat pada baris 'pembaca menunggu', dan panting menahan satu nada panjang yang tak diselesaikan, seperti pencarian yang belum menemukan jawaban. Bridge dinyanyikan bersahutan: satu suara menyebut dua helai, suara lain menjawab empat helai. Outro kembali ke satu panting dan satu pukulan gong kecil di akhir, seperti anyaman yang akhirnya mengunci."
+  },
+  "guidedImagery": {
+    "title": "Dari Serambi ke Muara",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tepi sungai yang berkabut pada subuh hari, masuk ke sebuah balai anyam, melihat sebuah katalog yang tak berujung, menghitung enam ketupat pada sore yang keemasan, sampai malam ketika sungai dalam mimpi mengalir ke satu muara, dan merasakan bagaimana tugas yang tak berujung bisa menyusut menjadi enam hal.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Tepi Mahakam",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di titian kayu di depan sebuah rumah panggung, pada subuh yang masih biru. Kabut tipis melayang di atas Sungai Mahakam. Sebuah perahu kecil lewat pelan, mesinnya berbunyi tuk-tuk-tuk, meninggalkan riak yang melebar. Di tiang serambi tergantung ikatan kulit ketupat kosong dari janur, hijau pucat, bergoyang pelan oleh angin sungai.",
+        "sensoryCue": "Rasakan papan kayu yang lembap di telapak kakimu dan cium bau janur segar bercampur uap sungai.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana membuktikan bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$, padahal fungsinya tak hingga banyak?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Gerak di Dalam Balai",
+        "durationSeconds": 35,
+        "prompt": "Pagi beranjak terang. Kamu masuk ke sebuah balai kayu. Di dalamnya sebuah robot dari anyaman rotan memegang bingkai pola berongga. Perhatikan bahwa ia hanya melakukan dua hal: membuat rongga, dan menyelipkan sesuatu ke rongga. Ia menyelipkan dua helai janur ke sebuah bingkai, lalu empat helai ke bingkai yang sama. Keduanya diterima. Bingkai itu tidak pernah bertanya berapa helai yang seharusnya.",
+        "sensoryCue": "Dengarkan bunyi rotan yang berderit halus setiap kali lengan robot bergerak.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/section-pola.webp",
+        "conceptAnchor": "Abstraksi dan aplikasi, dan konvensi $M(x, y, z)$ untuk $Mxyz$: term tanpa tipe tak punya aritas."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Katalog yang Tak Berujung",
+        "durationSeconds": 35,
+        "prompt": "Siang hari, seseorang membuka sebuah katalog berlipat di atas meja. Lipatannya jatuh ke lantai, menjulur ke pintu, dan terus memanjang di titian, sampai kamu tak bisa melihat ujungnya. Rasakan sedikit cemas di dadamu: semua ini harus dibuat? Lalu lihatlah halaman pertamanya. Di sana ada keterangan kecil bahwa semuanya dibuat dengan satu denah yang sama. Biarkan cemasmu mereda.",
+        "sensoryCue": "Rasakan kertas katalog yang tipis dan kering di ujung jarimu, dan dengarkan desisnya ketika lipatan jatuh ke lantai.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/section-katalog.webp",
+        "conceptAnchor": "Teorema bentuk normal Kleene: $f(x) \\simeq U(\\mu s\\, T(e, x, s))$; tak hingga banyak fungsi, satu bentuk baku."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Enam Ketupat di Sore Keemasan",
+        "durationSeconds": 40,
+        "prompt": "Sore datang, dan cahaya keemasan jatuh miring ke serambi. Di sebatang galah bambu tergantung enam kulit ketupat. Hitunglah pelan-pelan: satu yang kosong, satu yang bertambah satu lilitan, satu yang memilih sehelai. Lalu satu untuk menyambung, satu untuk mengulang, satu untuk mencari. Enam saja. Rasakan betapa ringan rasanya: bukan seluruh katalog, hanya enam hal yang perlu kamu kuasai.",
+        "sensoryCue": "Rasakan hangat cahaya sore di pipimu dan lihat bayangan enam ketupat berayun di lantai kayu.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/section-ketupat.webp",
+        "conceptAnchor": "Daftar periksa: $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ terdefinisi-$\\lambda$, dan ketertutupan terhadap komposisi, rekursi primitif, dan $\\mu$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai yang Bermuara Satu",
+        "durationSeconds": 45,
+        "prompt": "Malam tiba. Kamu memejamkan mata, dan sungai di depan rumah berubah menjadi sungai cahaya di sebuah pulau khayal. Kulit-kulit ketupat hanyut di permukaannya, saling menyelipi, membuka rongga dan menutupnya. Setiap kulit menempuh alur yang berbeda, tetapi semuanya tiba di muara yang sama. Di tengah sungai, sebuah kulit ketupat menganyam kulit lain yang persis dirinya, lagi dan lagi, dengan sabar, seperti menunggu jawaban yang mungkin tak pernah datang. Tarik napas panjang, lalu hembuskan.",
+        "sensoryCue": "Dengarkan aliran air yang tenang dan rasakan napasmu mengikuti iramanya.",
+        "image": "/images/terhitung-berarti-terdefinisi-lambda/puisi-art.webp",
+        "conceptAnchor": "Fungsi parsial: bila pencarian tak pernah menemukan jawaban, term harus tak berbentuk normal; dan kombinator titik tetap $Y$ akan menjadi alat pencarian itu."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang bagian ini: isi teorema bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$, hubungannya dengan bagian sebelumnya, peran teorema bentuk normal Kleene, daftar periksa enam butir, alasan daftar itu cukup, perlakuan fungsi parsial, konvensi penulisan $M(x, y, z)$, dan sejarah singkatnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi teorema bagian ini?",
+        "answer": "Setiap fungsi parsial terhitung terdefinisi-$\\lambda$. Artinya, untuk setiap fungsi parsial terhitung $f$ ada term lambda $F$ yang mendefinisikan-$\\lambda$ $f$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti \"terdefinisi-$\\lambda$\" lagi?",
+        "answer": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ bila untuk setiap $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi menjadi numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika $f$ terdefinisi di sana, dan tidak punya bentuk normal ketika $f$ tak terdefinisi di sana.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa hubungan bagian ini dengan bagian sebelumnya?",
+        "answer": "Bagian sebelumnya membuktikan arah sebaliknya: setiap fungsi yang terdefinisi-$\\lambda$ terhitung. Bersama-sama keduanya memberi teorema kesetaraan: $f$ parsial terhitung jika dan hanya jika $f$ terdefinisi-$\\lambda$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apakah bagian ini membuktikan teorema itu sampai tuntas?",
+        "answer": "Tidak. Bagian ini memberi rencana bukti: pekerjaan diringkas menjadi enam butir. Butir-butir itu dibuktikan di bagian-bagian berikutnya tentang fungsi dasar, komposisi, rekursi primitif, kombinator titik tetap, dan pencarian tak terbatas."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa tidak menuliskan term untuk setiap fungsi saja?",
+        "answer": "Karena fungsi parsial terhitung tak hingga banyaknya. Daftar term seperti itu tak pernah selesai. Bukti harus memakai keterangan tentang bagaimana setiap fungsi terhitung dibangun, lalu memeriksa bahan dan cara membangunnya."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu teorema bentuk normal Kleene?",
+        "answer": "Ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga setiap fungsi rekursif parsial $f$ punya indeks $e$ dengan $f(x) \\simeq U(\\mu s\\, T(e, x, s))$ untuk setiap $x$. Hanya ada satu pencarian tak terbatas, di bagian paling luar.",
+        "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang $\\simeq$?",
+        "answer": "Kesamaan parsial: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan nilainya sama. Lambang ini dipakai karena $\\mu s\\, T(e, x, s)$ bisa tak terdefinisi."
+      },
+      {
+        "id": "faq-8",
+        "category": "Dasar",
+        "question": "Apa langkah pertama rencana bukti dalam naskah?",
+        "answer": "Karena bentuk normal Kleene, cukup ditunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$, dan bahwa fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas."
+      },
+      {
+        "id": "faq-9",
+        "category": "Dasar",
+        "question": "Apa langkah keduanya?",
+        "answer": "Untuk menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$, cukup ditunjukkan bahwa fungsi-fungsi awal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terdefinisi-$\\lambda$, dan bahwa fungsi parsial yang terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas."
+      },
+      {
+        "id": "faq-10",
+        "category": "Dasar",
+        "question": "Apa saja enam butir daftar periksanya?",
+        "answer": "(1) $\\mathrm{zero}$ terdefinisi-$\\lambda$; (2) $\\mathrm{succ}$ terdefinisi-$\\lambda$; (3) setiap proyeksi $P^n_i$ terdefinisi-$\\lambda$; (4) ketertutupan terhadap komposisi; (5) ketertutupan terhadap rekursi primitif; (6) ketertutupan terhadap pencarian tak terbatas $\\mu$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Lanjutan",
+        "question": "Mengapa enam butir berhingga cukup untuk tak hingga banyak fungsi?",
+        "answer": "Karena induksi atas cara pembentukan. Kelas fungsi rekursif parsial adalah kelas terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi, rekursi primitif, dan $\\mu$. Bila kelas $\\Lambda$ dari fungsi terdefinisi-$\\lambda$ memenuhi keenam butir, kelas terkecil itu termuat di $\\Lambda$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Untuk fungsi rekursif primitif saja, apakah pencarian tak terbatas diperlukan?",
+        "answer": "Tidak. Kelas rekursif primitif cukup dibangun dengan komposisi dan rekursi primitif. Naskah menyebut pencarian tak terbatas di langkah kedua juga, tetapi pencarian itu sebenarnya dibutuhkan untuk langkah pertama, yaitu untuk fungsi yang memakai bentuk normal Kleene."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bila $f(\\vec n)$ tak terdefinisi, bolehkah term $F$ tereduksi menjadi $\\overline{0}$ sebagai tanda tak ada jawaban?",
+        "answer": "Tidak. Definisi meminta $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal sama sekali. Term yang tereduksi ke $\\overline{0}$ mendefinisikan fungsi lain, yang bernilai $0$ di sana."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Di mana ketakterdefinisian muncul dalam $U(\\mu s\\, T(e, x, s))$?",
+        "answer": "Hanya di pencarian $\\mu s$, bila tak ada $s$ yang memenuhi $T(e, x, s)$. Fungsi $U$ dan fungsi karakteristik $T$ rekursif primitif, jadi total."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa maksud \"komposisi yang sesuai\"?",
+        "answer": "Naskah tidak merinci. Yang disusun dalam bentuk normal adalah fungsi total $U$ dengan pencarian yang mungkin tak terdefinisi. Term untuk susunannya harus tak berbentuk normal setiap kali pencariannya tak terdefinisi, dan itu tidak otomatis, karena sebuah term bisa saja selesai tanpa memakai argumennya. Kecermatan ini tidak dibahas di naskah bagian ini.",
+        "formula": "(\\lambda y.\\, \\overline{0})\\, N \\twoheadrightarrow \\overline{0} \\quad \\text{walaupun } N \\text{ tak berbentuk normal}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $M(x, y, z)$ dalam naskah?",
+        "answer": "Singkatan untuk $Mxyz$, yaitu $((Mx)y)z$: $M$ diterapkan pada $x$, hasilnya pada $y$, lalu hasilnya pada $z$. Penulisan ini hanya untuk memudahkan pembaca.",
+        "formula": "M(x, y, z) = Mxyz = ((Mx)y)z"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bila ditulis $M(x, y, z)$, apakah $M$ harus diberi tepat tiga masukan?",
+        "answer": "Tidak. Term dalam kalkulus lambda tanpa tipe tidak punya aritas. Untuk term $M$ yang sama, $M(x, y)$ dan $M(x, y, z, w)$ sama bermaknanya. Tulisan $M(x, y, z)$ hanya memberi tahu bahwa kita memperlakukan $M$ sebagai fungsi tiga variabel."
+      },
+      {
+        "id": "faq-18",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti \"definisikan $M$ dengan $M(x, y, z) = \\dots$\"?",
+        "answer": "Sama dengan \"definisikan $M$ dengan $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$\". Persamaan itu kemudian berlaku karena reduksi-β.",
+        "formula": "M(x, y, z) = \\cdots \\quad\\leadsto\\quad M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\cdots"
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa padanan bata dan adukan dalam analogi topik ini?",
+        "answer": "Bata adalah tiga fungsi dasar $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$. Adukan adalah tiga cara menyusun: komposisi, rekursi primitif, dan pencarian tak terbatas. Bila bata tersedia dan adukan bisa dibuat, setiap rumah di buku denah bisa dibangun."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Dalam cerita, apa yang digambarkan oleh halaman pertama katalog Bengkel?",
+        "answer": "Teorema bentuk normal Kleene. Keterangan bahwa setiap benda dirakit dengan denah yang sama (pemeriksa yang mencari, lalu pembaca yang mengambil hasil) adalah $f(x) \\simeq U(\\mu s\\, T(e, x, s))$."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama membuktikan kesetaraan ini?",
+        "answer": "Pengayaan sejarah. Pada 1936 Kleene menerbitkan bukti bahwa keterdefinisian-$\\lambda$ setara dengan rekursif umum, dan pada 1937 Turing membuktikan bahwa fungsi yang terhitung oleh mesin Turing sama dengan fungsi yang terdefinisi-$\\lambda$. Church mengusulkan pada 1936 agar keterhitungan efektif disamakan dengan kelas-kelas ini."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa hasil ini dianggap mengejutkan?",
+        "answer": "Kalkulus lambda dirancang sebagai dasar logika, bukan model komputasi, dan bahannya hanya abstraksi dan aplikasi. Bahwa bahan sesedikit itu cukup untuk meniru setiap prosedur hitung, dan bahwa hasilnya sama dengan definisi lain yang lahir terpisah, menambah keyakinan pada tesis Church–Turing."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang arah \"terhitung berarti terdefinisi lambda\": teorema bahwa setiap fungsi parsial terhitung terdefinisi lambda, rencana buktinya lewat teorema bentuk normal Kleene, dan konvensi penulisan yang dipakai di sisa bukti. Sesudahnya ada catatan tambahan yang ditandai: pengingat definisi dan teorema yang dipakai, daftar periksa enam butir, alasan daftar itu cukup, perlakuan fungsi parsial dan komposisi yang sesuai, contoh konvensi penulisan, peta bagian-bagian berikutnya, sejarah singkat, dan latihan.",
+    "blocks": [
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "tag": "thm:computable-lambda",
+        "body": "Setiap fungsi parsial terhitung terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ parsial terhitung} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita perlu menunjukkan bahwa setiap fungsi parsial terhitung $f$ didefinisikan-$\\lambda$ oleh suatu term lambda $F$. Menurut teorema bentuk normal Kleene, cukup ditunjukkan bahwa setiap fungsi rekursif primitif didefinisikan-$\\lambda$ oleh suatu term lambda, lalu bahwa fungsi-fungsi yang terdefinisi-$\\lambda$ tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas. Untuk menunjukkan bahwa setiap fungsi rekursif primitif didefinisikan-$\\lambda$ oleh suatu term lambda, cukup ditunjukkan bahwa fungsi-fungsi awal terdefinisi-$\\lambda$, dan bahwa fungsi-fungsi parsial yang terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Konvensi Penulisan",
+        "body": "Kita akan memakai notasi yang lebih lazim supaya sisa bukti lebih mudah dibaca. Misalnya, kita akan menulis $M(x, y, z)$ sebagai ganti $Mxyz$. Walaupun penulisan ini sugestif, kamu harus ingat bahwa term dalam kalkulus lambda tanpa tipe tidak punya aritas yang melekat padanya; jadi, untuk term $M$ yang sama, menulis $M(x, y)$ sama masuk akalnya dengan menulis $M(x, y, z, w)$. Namun memakai notasi ini menunjukkan bahwa kita memperlakukan $M$ sebagai fungsi tiga variabel, dan membantu memperjelas maksud di balik definisi-definisi. Dengan cara serupa, kita akan berkata \"definisikan $M$ dengan $M(x, y, z) = \\dots$\" sebagai ganti \"definisikan $M$ dengan $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$\".",
+        "formula": "M(x, y, z) := Mxyz, \\qquad M(x, y, z) = \\cdots \\;\\;\\text{untuk}\\;\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\cdots"
+      },
+      {
+        "kind": "defn",
+        "title": "Catatan tambahan: Numeral Church",
+        "body": "Pengingat dari bagian tentang fungsi aritmetika yang terdefinisi-$\\lambda$. Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$. Numeral adalah iterator: bila diberi $f$, $\\overline{n}$ mengembalikan fungsi yang memetakan $y$ ke $f^n(y)$. Setiap numeral dalam bentuk normal.",
+        "formula": "\\overline{0} = \\lambda x.\\, \\lambda y.\\, y, \\qquad \\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y), \\qquad \\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))"
+      },
+      {
+        "kind": "defn",
+        "title": "Catatan tambahan: Terdefinisi-$\\lambda$",
+        "body": "Pengingat. Misalkan $f(x_0, \\dots, x_{k-1})$ fungsi parsial $k$-tempat dari $\\mathbb{N}$ ke $\\mathbb{N}$. Term $F$ mendefinisikan-$\\lambda$ $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, berlaku $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal bila tidak. Tanda $\\twoheadrightarrow$ berarti tereduksi dalam nol langkah reduksi-β atau lebih.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "prop",
+        "title": "Catatan tambahan: Teorema Bentuk Normal Kleene",
+        "body": "Pengingat dari Tahap Komputabilitas. Ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga, bila $f$ fungsi rekursif parsial apa saja, maka untuk suatu $e$ berlaku $f(x) \\simeq U(\\mu s\\, T(e, x, s))$ untuk setiap $x$. Di sini $T(e, x, s)$ menyatakan bahwa $s$ mengodekan komputasi yang berhenti dari program $e$ pada masukan $x$, dan $U(s)$ membaca keluarannya. Pernyataan serupa berlaku untuk fungsi dengan banyak argumen.",
+        "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Dari Terhitung ke Rekursif Parsial",
+        "body": "Naskah memakai bentuk normal Kleene, yang berbicara tentang fungsi rekursif parsial, untuk fungsi parsial terhitung. Langkah ini memakai kesetaraan antara fungsi terhitung (misalnya terhitung-Turing) dan fungsi rekursif parsial yang sudah dibahas di Tahap Komputabilitas. Tanpa kesetaraan itu, teorema ini dibaca sebagai: setiap fungsi rekursif parsial terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Mengapa Langkah Pertama Cukup",
+        "body": "Ambil sembarang fungsi parsial terhitung $f$ dengan $f(x) \\simeq U(\\mu s\\, T(e, x, s))$. Fungsi karakteristik $\\chi_T$ dan fungsi $U$ rekursif primitif, jadi keduanya terdefinisi-$\\lambda$. Pencarian $\\mu s\\, T(e, x, s)$ adalah $\\mu s\\, (1 \\mathbin{\\dot{-}} \\chi_T(e, x, s))$, pencarian atas fungsi yang terdefinisi-$\\lambda$, jadi terdefinisi-$\\lambda$ karena ketertutupan terhadap pencarian. Terakhir, $f$ adalah susunan $U$ dengan fungsi pencarian itu, jadi terdefinisi-$\\lambda$ karena ketertutupan terhadap komposisi yang sesuai.",
+        "formula": "f(x) \\simeq U\\bigl(\\mu s\\, (1 \\mathbin{\\dot{-}} \\chi_T(e, x, s))\\bigr)"
+      },
+      {
+        "kind": "defn",
+        "title": "Catatan tambahan: Fungsi Rekursif Primitif",
+        "body": "Pengingat. Fungsi-fungsi awal adalah $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$. Komposisi membentuk $f(\\vec x) = h(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$. Rekursi primitif membentuk $f$ dengan $f(\\vec z, 0) = g(\\vec z)$ dan $f(\\vec z, y + 1) = h(\\vec z, y, f(\\vec z, y))$. Kelas fungsi rekursif primitif adalah kelas terkecil yang memuat fungsi-fungsi awal dan tertutup terhadap komposisi dan rekursi primitif. Bila ditambah pencarian tak terbatas $\\mu$, kelas terkecilnya adalah kelas fungsi rekursif parsial.",
+        "formula": "f(\\vec z, 0) = g(\\vec z), \\qquad f(\\vec z, y + 1) = h(\\vec z, y, f(\\vec z, y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Daftar Periksa Enam Butir",
+        "body": "Kedua langkah bukti menghasilkan daftar periksa: (1) $\\mathrm{zero}$, (2) $\\mathrm{succ}$, dan (3) setiap $P^n_i$ terdefinisi-$\\lambda$; kelas fungsi terdefinisi-$\\lambda$ tertutup terhadap (4) komposisi, (5) rekursi primitif, dan (6) pencarian tak terbatas. Untuk kelas rekursif primitif saja, butir 6 tidak diperlukan; butir itu diperlukan untuk langkah pertama.",
+        "formula": "\\underbrace{\\mathrm{zero},\\ \\mathrm{succ},\\ P^n_i}_{1\\text{–}3} \\;+\\; \\underbrace{\\text{komposisi},\\ \\text{rekursi primitif},\\ \\mu}_{4\\text{–}6}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Induksi atas Cara Pembentukan",
+        "body": "Pengayaan. Misalkan $\\Lambda$ kelas fungsi parsial yang terdefinisi-$\\lambda$. Bila keenam butir berlaku, $\\Lambda$ memuat fungsi-fungsi awal dan tertutup terhadap komposisi, rekursi primitif, dan $\\mu$. Karena kelas fungsi rekursif parsial $\\mathcal{R}_p$ adalah kelas terkecil dengan sifat-sifat itu, $\\mathcal{R}_p \\subseteq \\Lambda$. Bukti dengan bentuk normal Kleene hanya memakai sebagian dari ketertutupan ini, tetapi gagasan dasarnya sama: setiap fungsi punya silsilah pembentukan yang berhingga.",
+        "formula": "\\mathcal{R}_p \\subseteq \\Lambda"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Fungsi Parsial dan Bentuk Normal",
+        "body": "Pengayaan. Karena teorema berbicara tentang fungsi parsial, ketakterdefinisian harus ditiru: bila $f(\\vec n)$ tak terdefinisi, $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak boleh punya bentuk normal. Dalam bentuk normal Kleene, ketakterdefinisian hanya lahir dari pencarian $\\mu s$ yang tak menemukan $s$, karena $U$ dan $\\chi_T$ total.",
+        "formula": "f(x)\\uparrow \\iff \\text{tidak ada } s \\text{ dengan } T(e, x, s)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Komposisi yang Sesuai",
+        "body": "Pengayaan. Naskah menyebut \"komposisi yang sesuai\" tanpa merinci. Bila $H$ mendefinisikan-$\\lambda$ fungsi total $U$ dan $G$ mendefinisikan-$\\lambda$ pencarian $g$, term $\\lambda x.\\, H(G(x))$ menghasilkan numeral yang benar bila $g(m)$ terdefinisi. Tetapi syarat bahwa term itu tak berbentuk normal bila $g(m)$ tak terdefinisi tidak otomatis; misalnya $(\\lambda y.\\, \\overline{0})\\, N$ tereduksi menjadi $\\overline{0}$ walaupun $N$ tak berbentuk normal. Naskah bagian ini tidak membahas kecermatan tersebut; buku rujukan kalkulus lambda yang lebih lanjut menanganinya secara khusus.",
+        "formula": "(\\lambda y.\\, \\overline{0})\\, N \\twoheadrightarrow \\overline{0}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Pencarian atas Relasi",
+        "body": "Pengingat dari Tahap Komputabilitas. Untuk relasi $R$, pencarian $\\mu x\\, R(x, \\vec z)$ didefinisikan sebagai $\\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$, yaitu $x$ terkecil dengan $R(x, \\vec z)$. Bila $R$ rekursif primitif, fungsi $1 \\mathbin{\\dot{-}} \\chi_R$ rekursif primitif dan total, sehingga pencariannya terdefinisi tepat ketika ada $x$ yang memenuhi $R(x, \\vec z)$.",
+        "formula": "\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Jalan Tanpa Bentuk Normal",
+        "body": "Pengayaan. Teorema juga bisa dibuktikan tanpa bentuk normal Kleene: tunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$ dan bahwa kelas $\\Lambda$ tertutup terhadap komposisi, rekursi primitif, dan $\\mu$ untuk fungsi parsial sembarang, lalu pakai induksi atas pembentukan. Kesulitannya, fungsi parsial bisa muncul di mana saja dalam silsilah, sehingga setiap ketertutupan harus menjaga syarat ketakterdefinisian untuk semua kasus. Bentuk normal Kleene menaruh satu-satunya ketakterdefinisian di pencarian paling luar."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Urutan Argumen",
+        "body": "Pengayaan. Bagian tentang rekursi primitif di bab ini menulis variabel rekursi di depan, $f(x + 1, \\vec z)$, sedangkan Tahap Komputabilitas menulisnya di belakang, $f(\\vec z, y + 1)$. Kedua cara menghasilkan kelas yang sama, karena urutan argumen bisa ditukar dengan komposisi bersama proyeksi.",
+        "formula": "f'(y, \\vec z) = f(P^{k+1}_1(y, \\vec z), \\dots, P^{k+1}_k(y, \\vec z), P^{k+1}_0(y, \\vec z))"
+      },
+      {
+        "kind": "ex",
+        "title": "Catatan tambahan: Contoh Konvensi Penulisan",
+        "body": "Contoh buatan kita. Ambil $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x$, yang dimaksudkan sebagai fungsi tiga variabel yang mengembalikan argumen pertama, jadi kita menulis $M(x, y, z) = x$. Untuk term $a, b, c, d$ yang tidak memuat $x, y, z$ secara bebas: $M(a, b, c) \\twoheadrightarrow a$; $M(a, b) \\twoheadrightarrow \\lambda z.\\, a$, fungsi yang masih menunggu satu masukan; dan $M(a, b, c, d) \\twoheadrightarrow a\\, d$. Ketiganya sah.",
+        "formula": "M(a, b, c) \\twoheadrightarrow a, \\qquad M(a, b) \\twoheadrightarrow \\lambda z.\\, a, \\qquad M(a, b, c, d) \\twoheadrightarrow a\\, d"
+      },
+      {
+        "kind": "ex",
+        "title": "Catatan tambahan: Mendefinisikan dengan Persamaan",
+        "body": "Contoh buatan kita. \"Definisikan $M$ dengan $M(x, y, z) = x\\, z\\, y$\" berarti $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, x\\, z\\, y$. Maka $M(a, b, c) = ((M a) b) c \\to_\\beta ((\\lambda y.\\, \\lambda z.\\, a\\, z\\, y)\\, b)\\, c \\to_\\beta (\\lambda z.\\, a\\, z\\, b)\\, c \\to_\\beta a\\, c\\, b$.",
+        "formula": "M(a, b, c) \\twoheadrightarrow a\\, c\\, b"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan tambahan: Peta Bagian-Bagian Berikutnya",
+        "body": "Bab ini mencentang daftar periksa dalam urutan berikut. Bagian tentang fungsi dasar: $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terdefinisi-$\\lambda$. Bagian tentang komposisi: kelasnya tertutup terhadap komposisi. Bagian tentang rekursi primitif: memakai pasangan berurutan dan numeral sebagai iterator. Bagian tentang kombinator titik tetap: term $Y$ dengan $Yg =_\\beta g(Yg)$. Bagian tentang pencarian tak terbatas: memakai $Y$ untuk mencari $n$, $n + 1$, dan seterusnya.",
+        "formula": "\\text{dasar} \\to \\text{komposisi} \\to \\text{rekursi primitif} \\to Y \\to \\mu"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Catatan tambahan: Sejarah Singkat",
+        "body": "Pengayaan sejarah. Alonzo Church merancang kalkulus lambda pada awal 1930-an sebagai dasar logika. Muridnya, Stephen Kleene, menemukan term untuk fungsi pendahulu, yang sempat tampak sulit. Pada 1936 Church mengusulkan agar keterhitungan efektif disamakan dengan keterdefinisian-$\\lambda$ dan rekursif umum, dan Kleene menerbitkan bukti bahwa keterdefinisian-$\\lambda$ setara dengan rekursif umum. Pada 1937 Alan Turing membuktikan bahwa keterhitungan-Turing setara dengan keterdefinisian-$\\lambda$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1",
+        "body": "Untuk $h(x) = \\mathrm{succ}(\\mathrm{succ}(x))$, sebutkan butir daftar periksa yang diperlukan agar $h$ terdefinisi-$\\lambda$. Jawaban: butir 2 dan butir 4.",
+        "formula": "h(x) = \\mathrm{succ}(\\mathrm{succ}(x))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2",
+        "body": "Fungsi $\\mathrm{add}$ didefinisikan dengan $\\mathrm{add}(x, 0) = P^1_0(x)$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(P^3_2(x, y, \\mathrm{add}(x, y)))$. Sebutkan butir yang diperlukan. Jawaban: butir 2 sampai 5.",
+        "formula": "\\mathrm{add}(x, 0) = P^1_0(x), \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{succ}(P^3_2(x, y, \\mathrm{add}(x, y)))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3",
+        "body": "Misalkan $q(x) \\simeq \\mu y\\, (y \\cdot y = x)$. Tentukan $q(9)$ dan $q(7)$, lalu jelaskan apa yang harus terjadi pada term $Q$ yang mendefinisikan-$\\lambda$ $q$ bila diterapkan pada $\\overline{7}$. Jawaban: $q(9) = 3$, $q(7)$ tak terdefinisi, jadi $Q\\, \\overline{7}$ tidak boleh punya bentuk normal.",
+        "formula": "q(9) = 3, \\qquad q(7)\\uparrow"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4",
+        "body": "Misalkan $M = \\lambda x.\\, \\lambda y.\\, y\\, x$, yang kita tulis $M(x, y) = y\\, x$. Tuliskan hasil reduksi $M(a)$, $M(a, b)$, dan $M(a, b, c)$ untuk term $a, b, c$ yang tidak memuat $x$ dan $y$ secara bebas. Jawaban: $\\lambda y.\\, y\\, a$, lalu $b\\, a$, lalu $b\\, a\\, c$.",
+        "formula": "M(a) \\twoheadrightarrow \\lambda y.\\, y\\, a, \\qquad M(a, b) \\twoheadrightarrow b\\, a, \\qquad M(a, b, c) \\twoheadrightarrow b\\, a\\, c"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Computable Functions are \\usetoken{S}{lambda definable}}\n\n\\begin{thm}\n\\ollabel{thm:computable-lambda}\nEvery computable partial function is !!{lambda definable}.\n\\end{thm}\n\n\\begin{proof}\nWe need to show that every partial computable function~$f$ is\n!!{lambda defined} by a lambda term~$F$. By Kleene's normal form\ntheorem, it suffices to show that every primitive recursive function\nis !!{lambda defined} by a lambda term, and then that the functions\n!!{lambda definable} are closed under suitable compositions and\nunbounded search. [...]\n\\end{proof}\n\nWe will use a more conventional notation to make the rest of the proof\nmore readable. For example, we will write $M(x, y, z)$ instead of\n$Mxyz$. [...]",
+    "sourceExcerpts": [
+      {
+        "heading": "Every Computable Partial Function is λ-Definable",
+        "text": "The section states the converse of the previous one: for every partial computable function there is a lambda term that λ-defines it. Together the two directions give the equivalence of computability and λ-definability.",
+        "formula": "f \\text{ partial computable} \\Rightarrow f \\text{ } \\lambda\\text{-definable}"
+      },
+      {
+        "heading": "The Plan via Kleene's Normal Form",
+        "text": "By the normal form theorem it suffices to show that primitive recursive functions are λ-definable and that λ-definable functions are closed under suitable compositions and unbounded search.",
+        "formula": "f(x) \\simeq U(\\mu s\\, T(e, x, s))"
+      },
+      {
+        "heading": "Initial Functions and Closure Properties",
+        "text": "For the primitive recursive functions it suffices to show that the initial functions are λ-definable and that the λ-definable partial functions are closed under composition, primitive recursion, and unbounded search.",
+        "formula": "\\mathrm{zero},\\ \\mathrm{succ},\\ P^n_i;\\ \\text{composition},\\ \\text{primitive recursion},\\ \\mu"
+      },
+      {
+        "heading": "A Conventional Notation",
+        "text": "The proof writes M(x, y, z) instead of Mxyz. Untyped terms have no fixed arity, so M(x, y) and M(x, y, z, w) make just as much sense; the notation only signals the intended use of M.",
+        "formula": "M(x, y, z) := Mxyz"
+      }
+    ]
+  }
+}

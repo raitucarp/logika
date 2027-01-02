@@ -1,0 +1,1643 @@
+{
+  "sectionId": "lam-syn-alp",
+  "slug": "konversi-alfa",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Titik Cerita yang Boleh Berpindah",
+  "originalTitle": "α-Conversion",
+  "texPath": "content/lambda-calculus/syntax/alpha.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/alpha.tex",
+  "concepts": [
+    {
+      "id": "alp-question",
+      "kind": "Penjelasan",
+      "label": "Dua Term, Satu Fungsi",
+      "formula": "\\lambda x.\\, x \\qquad \\lambda y.\\, y",
+      "summary": "Naskah membuka dengan pertanyaan: apa hubungan $\\lambda x.\\, x$ dan $\\lambda y.\\, y$? Keduanya mewakili fungsi identitas, tetapi secara sintaks keduanya term yang berbeda. Bedanya hanya pada nama variabel terikat: yang satu hasil \"mengganti nama\" variabel terikat pada yang lain. Penggantian nama seperti ini disebut konversi-$\\alpha$.",
+      "connectionNote": "Tante Lientje bisa menaruh tokoh ikan nike di titik kiri atau di titik kanan udara di depannya. Dongengnya tetap dongeng yang sama, karena titik itu hanya milik dongeng."
+    },
+    {
+      "id": "alp-change-1",
+      "kind": "Definisi",
+      "label": "Ganti Variabel Terikat (Rumusan Pertama)",
+      "formula": "\\lambda x.\\, N \\;\\leadsto\\; \\lambda y.\\, N[y/x] \\qquad \\text{bila } y \\notin \\mathrm{FV}(N) \\text{ dan } N[y/x] \\text{ terdefinisi}",
+      "summary": "Bila term $M$ memuat sebuah kemunculan $\\lambda x.\\, N$, dengan $y \\notin \\mathrm{FV}(N)$ dan $N[y/x]$ terdefinisi, maka mengganti kemunculan itu dengan $\\lambda y.\\, N[y/x]$ menghasilkan term $M'$. Langkah ini disebut ganti variabel terikat (change of bound variable) dan ditulis $M \\rightarrow_\\alpha M'$.",
+      "connectionNote": "Memindahkan tokoh nike dari titik kiri ke titik kanan berarti memindahkan semua tunjukan ke tokoh itu sekaligus, dan hanya tunjukan yang memang milik tokoh itu."
+    },
+    {
+      "id": "alp-compatible",
+      "kind": "Definisi",
+      "label": "Relasi Kompatibel",
+      "formula": "R\\,N\\,N' \\Rightarrow R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N') \\qquad R\\,P\\,P' \\Rightarrow R\\,(PQ)\\,(P'Q) \\qquad R\\,Q\\,Q' \\Rightarrow R\\,(PQ)\\,(PQ')",
+      "summary": "Relasi $R$ pada term disebut kompatibel bila ia \"menembus\" pembentukan term: bila $R\\,N\\,N'$ maka $R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')$; bila $R\\,P\\,P'$ maka $R\\,(PQ)\\,(P'Q)$; dan bila $R\\,Q\\,Q'$ maka $R\\,(PQ)\\,(PQ')$. Artinya, perubahan yang sah pada sebuah bagian tetap sah ketika bagian itu dibungkus abstraksi atau aplikasi.",
+      "connectionNote": "Perpindahan titik yang sah di dalam dongeng kecil tetap sah ketika dongeng kecil itu diceritakan di dalam dongeng yang lebih besar."
+    },
+    {
+      "id": "alp-change-2",
+      "kind": "Definisi",
+      "label": "Ganti Variabel Terikat sebagai Relasi Terkecil",
+      "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x] \\qquad \\text{bila } x \\neq y,\\; y \\notin \\mathrm{FV}(N),\\; N[y/x] \\text{ terdefinisi}",
+      "summary": "Rumusan kedua: $\\rightarrow_\\alpha$ adalah relasi kompatibel terkecil pada term yang memenuhi syarat $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$ bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. \"Terkecil\" berarti relasi itu hanya memuat pasangan yang dituntut oleh kompatibilitas dan syarat tambahan itu, tidak lebih."
+    },
+    {
+      "id": "alp-change-3",
+      "kind": "Definisi",
+      "label": "Empat Aturan Induktif untuk $\\rightarrow_\\alpha$",
+      "formula": "\\dfrac{N \\rightarrow_\\alpha N'}{\\lambda x.\\, N \\rightarrow_\\alpha \\lambda x.\\, N'} \\qquad \\dfrac{P \\rightarrow_\\alpha P'}{PQ \\rightarrow_\\alpha P'Q} \\qquad \\dfrac{Q \\rightarrow_\\alpha Q'}{PQ \\rightarrow_\\alpha PQ'}",
+      "summary": "Rumusan ketiga, yang dipakai sejak itu: (1) bila $N \\rightarrow_\\alpha N'$ maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda x.\\, N'$; (2) bila $P \\rightarrow_\\alpha P'$ maka $(PQ) \\rightarrow_\\alpha (P'Q)$; (3) bila $Q \\rightarrow_\\alpha Q'$ maka $(PQ) \\rightarrow_\\alpha (PQ')$; (4) bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$. Naskah menyebut ketiga rumusan setara dan menyerahkan buktinya sebagai latihan."
+    },
+    {
+      "id": "alp-conv",
+      "kind": "Definisi",
+      "label": "Konversi-$\\alpha$",
+      "formula": "\\dfrac{P \\twoheadrightarrow_\\alpha Q \\quad Q \\twoheadrightarrow_\\alpha R}{P \\twoheadrightarrow_\\alpha R} \\qquad \\dfrac{P \\rightarrow_\\alpha Q}{P \\twoheadrightarrow_\\alpha Q} \\qquad P \\twoheadrightarrow_\\alpha P",
+      "summary": "Konversi-$\\alpha$, ditulis $\\twoheadrightarrow_\\alpha$, adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\alpha$. Secara induktif: bila $P \\twoheadrightarrow_\\alpha Q$ dan $Q \\twoheadrightarrow_\\alpha R$ maka $P \\twoheadrightarrow_\\alpha R$; bila $P \\rightarrow_\\alpha Q$ maka $P \\twoheadrightarrow_\\alpha Q$; dan selalu $P \\twoheadrightarrow_\\alpha P$. Jadi $P \\twoheadrightarrow_\\alpha Q$ berarti $Q$ dicapai dari $P$ lewat nol atau lebih langkah ganti variabel terikat.",
+      "connectionNote": "Si Suluh mencatat setiap perpindahan titik. Rangkaian perpindahan berapa pun panjangnya, termasuk rangkaian kosong, tetap satu konversi."
+    },
+    {
+      "id": "alp-ex-fx",
+      "kind": "Contoh",
+      "label": "$\\lambda x.\\, fx$ dan $\\lambda y.\\, fy$",
+      "formula": "\\lambda x.\\, fx \\twoheadrightarrow_\\alpha \\lambda y.\\, fy \\qquad \\lambda x.\\, fx \\;\\not\\twoheadrightarrow_\\alpha\\; \\lambda x.\\, gx",
+      "summary": "$\\lambda x.\\, fx$ terkonversi-$\\alpha$ ke $\\lambda y.\\, fy$, dan sebaliknya: keduanya fungsi yang menerima argumen lalu mengembalikan $f$ dari argumen itu, dengan $f$ sebuah variabel lingkungan. Sebaliknya, $\\lambda x.\\, fx$ tidak terkonversi-$\\alpha$ ke $\\lambda x.\\, gx$: keduanya merujuk variabel lingkungan yang berbeda, $f$ dan $g$, sehingga berperilaku berbeda di lingkungan tempat $f$ dan $g$ berbeda.",
+      "connectionNote": "Tunjukan ke jendela yang menghadap danau bukan milik dongeng. Di Wale Cerita ia berarti Danau Tondano; di ruang lain ia berarti apa pun yang ada di balik jendela ruang itu."
+    },
+    {
+      "id": "alp-capture",
+      "kind": "Penjelasan",
+      "label": "Syarat $y \\notin \\mathrm{FV}(N)$",
+      "formula": "\\lambda x.\\, gx \\;\\not\\rightarrow_\\alpha\\; \\lambda g.\\, gg",
+      "summary": "Nama baru tidak boleh sudah dipakai sebagai variabel bebas di badan abstraksi. Pada $\\lambda x.\\, gx$, variabel $g$ bebas. Bila $x$ diganti $g$, hasilnya $\\lambda g.\\, gg$: kemunculan $g$ yang tadinya merujuk lingkungan kini ikut terikat, dan term itu menjadi fungsi lain sama sekali. Syarat $y \\notin \\mathrm{FV}(N)$ mencegah penangkapan ini. Contoh ini pengayaan, bukan dari naskah.",
+      "connectionNote": "Rivo memindahkan tokoh nike ke titik jendela. Om Jefry, yang menyuarakan dongeng untuk tamu yang mendengar, tak bisa lagi membedakan apakah tangan Rivo menunjuk ikan atau danau."
+    },
+    {
+      "id": "alp-defined",
+      "kind": "Penjelasan",
+      "label": "Syarat $N[y/x]$ Terdefinisi",
+      "formula": "(\\lambda y.\\, x)[y/x] \\text{ tak terdefinisi, jadi } \\lambda x.\\, \\lambda y.\\, x \\;\\not\\rightarrow_\\alpha\\; \\lambda y.\\, \\lambda y.\\, y",
+      "summary": "Syarat kedua menjaga agar penggantian tidak masuk ke bawah pengikat bernama sama. Pada $\\lambda x.\\, \\lambda y.\\, x$, badannya $N = \\lambda y.\\, x$ dan $y \\notin \\mathrm{FV}(N)$, tetapi $N[y/x] = (\\lambda y.\\, x)[y/x]$ tak terdefinisi karena $y \\in \\mathrm{FV}(y)$. Tanpa syarat ini kita akan mendapat $\\lambda y.\\, \\lambda y.\\, y$, fungsi yang mengembalikan argumen kedua, bukan yang pertama. Contoh ini pengayaan.",
+      "connectionNote": "Di dalam dongeng kecil si raja udang, titik kanan-atas sudah dipakai untuk kakeknya. Tokoh nike tak boleh dipindah ke sana sebelum sang kakek dipindah lebih dulu."
+    },
+    {
+      "id": "alp-ex-swap",
+      "kind": "Contoh",
+      "label": "Menukar Dua Nama lewat Nama Ketiga",
+      "formula": "\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y",
+      "summary": "Langkah langsung dari $\\lambda x.\\, \\lambda y.\\, x$ ke $\\lambda y.\\, \\lambda x.\\, y$ terhalang, tetapi tiga langkah kecil lewat nama ketiga $z$ berhasil. Jadi $\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$. Ini menjawab butir pertama latihan naskah. Uraian langkahnya pengayaan.",
+      "connectionNote": "Tante Lientje memindahkan sang kakek ke titik bawah dulu, lalu tokoh nike ke titik kanan-atas, lalu sang kakek ke titik kiri."
+    },
+    {
+      "id": "alp-lem-fv",
+      "kind": "Proposisi",
+      "label": "Lema: Ganti Variabel Terikat Menjaga Variabel Bebas",
+      "formula": "P \\rightarrow_\\alpha Q \\;\\Longrightarrow\\; \\mathrm{FV}(P) = \\mathrm{FV}(Q)",
+      "summary": "Bila $P \\rightarrow_\\alpha Q$ maka $\\mathrm{FV}(P) = \\mathrm{FV}(Q)$. Bukti dengan induksi pada derivasi $P \\rightarrow_\\alpha Q$. Kasus aturan (4) dibagi dua: bila $x \\in \\mathrm{FV}(N)$ memakai teorema bahwa $\\mathrm{FV}(N[y/x]) = (\\mathrm{FV}(N) \\setminus \\{x\\}) \\cup \\{y\\}$; bila $x \\notin \\mathrm{FV}(N)$ memakai teorema bahwa $\\mathrm{FV}(N[y/x]) = \\mathrm{FV}(N)$. Tiga kasus lainnya diserahkan sebagai latihan.",
+      "connectionNote": "Setelah perpindahan apa pun, tangan Tante Lientje tetap menunjuk jendela dan pintu yang sama."
+    },
+    {
+      "id": "alp-lem-inv",
+      "kind": "Proposisi",
+      "label": "Lema: Ganti Variabel Terikat Bisa Dibalik",
+      "formula": "P \\rightarrow_\\alpha Q \\;\\Longrightarrow\\; Q \\rightarrow_\\alpha P",
+      "summary": "Bila $P \\rightarrow_\\alpha Q$ maka $Q \\rightarrow_\\alpha P$. Kasus utama: dari $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$, kita punya $x \\notin \\mathrm{FV}(N[y/x])$ dan $N[y/x][x/y] = N$ terdefinisi, jadi aturan (4) memberi $\\lambda y.\\, N[y/x] \\rightarrow_\\alpha \\lambda x.\\, N$. Kasus lain diserahkan sebagai latihan.",
+      "connectionNote": "Setiap perpindahan yang dicatat Si Suluh bisa diurungkan: titiknya dikembalikan ke tempat semula."
+    },
+    {
+      "id": "alp-thm-eqv",
+      "kind": "Proposisi",
+      "label": "Teorema: Konversi-$\\alpha$ Relasi Ekuivalensi",
+      "formula": "M \\twoheadrightarrow_\\alpha M \\qquad P \\twoheadrightarrow_\\alpha Q \\Rightarrow Q \\twoheadrightarrow_\\alpha P \\qquad P \\twoheadrightarrow_\\alpha Q,\\; Q \\twoheadrightarrow_\\alpha R \\Rightarrow P \\twoheadrightarrow_\\alpha R",
+      "summary": "Konversi-$\\alpha$ refleksif (nol langkah), simetris (balik setiap langkah dengan lema pembalikan, dalam urutan terbalik), dan transitif (sambung dua rangkaian). Jadi ia relasi ekuivalensi pada term."
+    },
+    {
+      "id": "alp-aeq",
+      "kind": "Definisi",
+      "label": "Setara-$\\alpha$",
+      "formula": "M =_\\alpha N \\;\\iff\\; M \\twoheadrightarrow_\\alpha N",
+      "summary": "Sejak teorema itu, $M$ dan $N$ disebut setara-$\\alpha$ ($\\alpha$-equivalent), ditulis $M =_\\alpha N$, bila $M$ terkonversi-$\\alpha$ ke $N$; berkat simetri, ini sama dengan $N$ terkonversi-$\\alpha$ ke $M$. Naskah menaruh $\\alpha$ di atas tanda sama dengan; di seluruh tahap ini kita menulis $M =_\\alpha N$."
+    },
+    {
+      "id": "alp-thm-fv",
+      "kind": "Proposisi",
+      "label": "Teorema: Term Setara-$\\alpha$ Punya Variabel Bebas yang Sama",
+      "formula": "M =_\\alpha N \\;\\Longrightarrow\\; \\mathrm{FV}(M) = \\mathrm{FV}(N)",
+      "summary": "Bila $M =_\\alpha N$ maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$. Naskah menyebutnya langsung dari lema pertama: setiap langkah menjaga himpunan variabel bebas, jadi rangkaian langkah juga.",
+      "connectionNote": "Dua cara menaruh tokoh yang setara selalu menunjuk benda-benda nyata yang sama di ruangan."
+    },
+    {
+      "id": "alp-lem-subR",
+      "kind": "Proposisi",
+      "label": "Lema: Isi Pengganti Boleh Ditukar dengan yang Setara",
+      "formula": "R =_\\alpha R',\\; M[R/y] \\text{ terdefinisi} \\;\\Longrightarrow\\; M[R'/y] \\text{ terdefinisi dan } M[R'/y] =_\\alpha M[R/y]",
+      "summary": "Bila $R =_\\alpha R'$ dan $M[R/y]$ terdefinisi, maka $M[R'/y]$ terdefinisi dan setara-$\\alpha$ dengan $M[R/y]$. Naskah menyerahkan buktinya sebagai latihan."
+    },
+    {
+      "id": "alp-thm-sub",
+      "kind": "Proposisi",
+      "label": "Teorema: Namai Ulang Dulu, Substitusi Selalu Bisa",
+      "formula": "\\text{ada } M' =_\\alpha M \\text{ dengan } M'[R/y] \\text{ terdefinisi}; \\quad M'' =_\\alpha M,\\; R'' =_\\alpha R \\;\\Rightarrow\\; M'[R/y] =_\\alpha M''[R''/y]",
+      "summary": "Untuk setiap $M$, $R$, dan $y$, ada $M'$ dengan $M =_\\alpha M'$ dan $M'[R/y]$ terdefinisi. Lagi pula, bila $M'' =_\\alpha M$ dan $R'' =_\\alpha R$ dengan $M''[R''/y]$ terdefinisi, maka $M'[R/y] =_\\alpha M''[R''/y]$. Jadi substitusi yang kadang tak terdefinisi bisa selalu dijalankan setelah menamai ulang variabel terikat, dan hasilnya tunggal sampai setara-$\\alpha$.",
+      "connectionNote": "Sebelum memasukkan tamu baru ke dongeng, Tante Lientje memindahkan dulu tokoh yang menghalangi. Ke titik kosong mana pun ia pindahkan, dongengnya sama."
+    },
+    {
+      "id": "alp-ex-sub",
+      "kind": "Contoh",
+      "label": "Menghitung $(\\lambda y.\\, x)[y/x]$ setelah Menamai Ulang",
+      "formula": "\\lambda y.\\, x =_\\alpha \\lambda z.\\, x \\qquad (\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+      "summary": "$(\\lambda y.\\, x)[y/x]$ tak terdefinisi. Namai ulang dulu: $\\lambda y.\\, x \\rightarrow_\\alpha \\lambda z.\\, x$. Kini $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$, fungsi yang membuang argumennya dan mengembalikan variabel lingkungan $y$, persis yang dikehendaki. Memilih $w$ sebagai ganti $z$ memberi $\\lambda w.\\, y$, yang setara-$\\alpha$ dengan $\\lambda z.\\, y$."
+    },
+    {
+      "id": "alp-cor-sub",
+      "kind": "Proposisi",
+      "label": "Akibat: Pasangan Wakil yang Membuat Substitusi Terdefinisi",
+      "formula": "\\text{ada } M' =_\\alpha M,\\; R' =_\\alpha R \\text{ dengan } M'[R'/y] \\text{ terdefinisi, tunggal sampai } =_\\alpha",
+      "summary": "Untuk setiap $M$, $R$, dan $y$, ada pasangan $M'$ dan $R'$ dengan $M' =_\\alpha M$, $R =_\\alpha R'$, dan $M'[R'/y]$ terdefinisi; pasangan lain yang memenuhi syarat serupa memberi hasil yang setara-$\\alpha$. Inilah yang memungkinkan bagian berikutnya mendefinisikan substitusi pada kelas-kelas setara-$\\alpha$."
+    },
+    {
+      "id": "alp-prob",
+      "kind": "Latihan",
+      "label": "Latihan dari Naskah",
+      "formula": "\\lambda x.\\, \\lambda y.\\, x \\;\\;?\\;\\; \\lambda y.\\, \\lambda x.\\, y \\qquad \\lambda x.\\, \\lambda y.\\, x \\;\\;?\\;\\; \\lambda c.\\, \\lambda b.\\, a",
+      "summary": "Naskah meminta: menentukan apakah pasangan-pasangan term tertentu terkonversi-$\\alpha$; melengkapi bukti lema variabel bebas dan lema pembalikan; membuktikan lema penukaran isi pengganti; dan melengkapi bukti teorema penamaan ulang (kasus variabel dan kasus aplikasi)."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 06",
+    "headline": "Ganti Nama Variabel Terikat, Maknanya Tetap Sama",
+    "subheadline": "λx.x dan λy.y adalah fungsi yang sama dengan nama variabel terikat yang berbeda. Di topik ini kamu belajar mengganti nama variabel terikat dengan aman: kapan boleh, kapan terhalang, bagaimana menukar dua nama lewat nama ketiga, mengapa penggantian itu selalu bisa dibalik dan tak pernah mengubah variabel bebas, dan bagaimana menamai ulang dulu supaya substitusi selalu bisa dijalankan. Kita belajar bersama seorang pendongeng Tuli di tepi Danau Tondano, keponakannya, seorang juru bahasa isyarat, seorang mahasiswi ilmu komputer, dan robot bambu berujung jari lentera.",
+    "heroImage": "/images/konversi-alfa/hero.webp",
+    "takeaways": [
+      {
+        "title": "Ganti nama yang sah",
+        "detail": "Kamu bisa mengganti $\\lambda x.\\, N$ dengan $\\lambda y.\\, N[y/x]$ di mana pun di dalam sebuah term, asal $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Satu langkah seperti ini ditulis $\\rightarrow_\\alpha$."
+      },
+      {
+        "title": "Dua penghalang",
+        "detail": "Kamu bisa mengenali dua hal yang menghalangi: nama baru sudah bebas di badan ($\\lambda x.\\, gx$ tak boleh menjadi $\\lambda g.\\, gg$), atau ada pengikat bernama sama di dalam ($\\lambda x.\\, \\lambda y.\\, x$ tak boleh langsung menjadi $\\lambda y.\\, \\lambda y.\\, y$)."
+      },
+      {
+        "title": "Lewat nama ketiga",
+        "detail": "Kamu bisa menukar dua nama terikat lewat nama ketiga: $\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$ dalam tiga langkah."
+      },
+      {
+        "title": "Relasi ekuivalensi",
+        "detail": "Kamu bisa membuktikan bahwa konversi-$\\alpha$ refleksif, simetris, dan transitif, karena setiap langkah bisa dibalik dan rangkaian langkah bisa disambung."
+      },
+      {
+        "title": "Variabel bebas tetap",
+        "detail": "Kamu bisa memakai fakta bahwa term yang setara-$\\alpha$ punya variabel bebas yang sama, misalnya untuk menunjukkan bahwa $\\lambda x.\\, \\lambda y.\\, x$ tidak setara-$\\alpha$ dengan $\\lambda c.\\, \\lambda b.\\, a$."
+      },
+      {
+        "title": "Namai ulang dulu",
+        "detail": "Kamu bisa menjalankan substitusi yang tadinya tak terdefinisi, seperti $(\\lambda y.\\, x)[y/x]$, dengan menamai ulang variabel terikat lebih dulu; hasilnya tunggal sampai setara-$\\alpha$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Soal Cerita dengan Nama yang Diganti",
+      "body": "Seorang guru SD menulis soal di papan: \"Tono membeli tiga mangga di Pasar Tondano. Tono memberikan satu kepada adiknya. Berapa mangga Tono sekarang?\" Besoknya, untuk kelas lain, ia menyalin soal yang sama tetapi mengganti Tono dengan Sinta di setiap tempat. Tak ada murid yang mengira soalnya berubah. Jawabannya tetap dua.\nKalau ia hanya mengganti Tono yang pertama dan membiarkan Tono yang kedua, soalnya menjadi aneh: ada dua orang, dan tak jelas siapa yang memberi. Kalau ia mengganti Pasar Tondano dengan Pasar Manado, soalnya berubah, karena pasar itu bukan milik soal; pasar itu tempat sungguhan di luar soal. Dan kalau ia iseng mengganti Tono dengan \"adiknya\", soal itu menjadi kacau, sebab kata \"adiknya\" sudah dipakai untuk orang lain di dalam soal.\nTiga kekeliruan itu persis tiga hal yang dijaga oleh definisi di topik ini. Nama yang diikat oleh soal boleh diganti, asal diganti di semua tempat sekaligus, asal tempat di luar soal tidak ikut diganti, dan asal nama barunya belum dipakai untuk hal lain. Kalkulus lambda menyebut penggantian yang sah seperti ini konversi-α."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Senja di Tepi Danau",
+        "title": "Wale Cerita di Tepi Danau Tondano",
+        "analogy": "Di tepi Danau Tondano, di dataran tinggi Minahasa, berdiri sebuah rumah panggung kayu dengan jendela lebar yang menghadap air. Orang kampung menyebutnya Wale Cerita. Setiap Sabtu sore, Tante Lientje Rumengan, pendongeng Tuli, bercerita di sana dalam bahasa isyarat. Om Jefry Wowor, juru bahasa isyarat yang sehari-hari mengurus karamba ikan, menyuarakan dongengnya untuk tamu yang mendengar. Rivo Pangemanan, keponakan Tante Lientje yang berumur dua belas tahun, sedang belajar bercerita. Kak Ivana Kaunang, mahasiswi ilmu komputer di kampus Universitas Negeri Manado di Tonsaru, datang membawa Si Suluh, robot bambu dan kuningan yang ujung jarinya berupa lentera kecil. Setiap kali Tante Lientje menaruh seorang tokoh di satu titik di udara, Si Suluh menyalakan sebutir cahaya di titik itu.",
+        "explanation": "Naskah membuka dengan pertanyaan sederhana: apa hubungan antara $\\lambda x.\\, x$ dan $\\lambda y.\\, y$? Keduanya mewakili fungsi identitas. Tentu saja keduanya term yang berbeda secara sintaks. Bedanya hanya pada nama variabel terikat, dan yang satu adalah hasil \"mengganti nama\" variabel terikat pada yang lain. Inilah yang disebut konversi-$\\alpha$ ($\\alpha$-conversion).\nTopik ini membuat gagasan itu tepat. Kita akan mendefinisikan satu langkah ganti variabel terikat, $\\rightarrow_\\alpha$, dengan tiga rumusan yang setara. Kemudian kita mendefinisikan konversi-$\\alpha$, $\\twoheadrightarrow_\\alpha$, sebagai rangkaian langkah seperti itu, membuktikan bahwa ia relasi ekuivalensi yang menjaga variabel bebas, dan menutup dengan teorema yang membuat substitusi selalu terdefinisi asalkan kita boleh menamai ulang variabel terikat lebih dulu.\nPembaca sudah bertemu gagasan ini sekilas di bab pengantar, dengan nama setara-$\\alpha$. Di sini kita memberinya definisi dan bukti lengkap.",
+        "formula": "\\lambda x.\\, x =_\\alpha \\lambda y.\\, y",
+        "formulaCaption": "Dua term yang berbeda secara sintaks, satu fungsi identitas: keduanya setara-α.",
+        "image": "/images/konversi-alfa/hero.webp",
+        "imageCaption": "Sore di Wale Cerita, dilihat dari arah danau lewat jendela lebar berbingkai ukir: Tante Lientje bercerita dengan kedua tangannya, dua butir cahaya melayang di kiri dan kanannya, Rivo menirukan gerak tangannya, Om Jefry duduk di sampingnya, Kak Ivana mencatat, dan Si Suluh menjulurkan jari lentera ke titik kiri; di latar depan air danau memantulkan jendela keemasan dan tiga karamba bambu."
+      },
+      {
+        "id": "sec-recall-terms",
+        "badge": "Pengingat · Term Lambda",
+        "title": "Tiga Cara Membentuk Term",
+        "analogy": "\"Setiap dongeng Tante dibangun dari tiga gerak,\" tulis Kak Ivana di buku catatannya. \"Menyebut tokoh. Mempertemukan dua hal. Dan membuka satu titik baru yang nanti diisi.\" Rivo membaca dari balik bahunya dan mengangguk, walau belum paham benar apa maksud kalimat terakhir.",
+        "explanation": "Bagian-bagian sebelumnya di bab ini mendefinisikan term lambda secara induktif. Setiap variabel $x$ adalah term. Bila $M$ dan $N$ term, maka aplikasi $(MN)$ adalah term. Bila $M$ term dan $x$ variabel, maka abstraksi $\\lambda x.\\, M$ adalah term.\nKeterbacaan tunggal menjamin setiap term dibentuk dengan tepat satu cara, jadi kita bisa membuktikan sifat term dengan induksi pada pembentukannya dan mendefinisikan fungsi pada term dengan rekursi. Konvensi penulisan singkat boleh membuang kurung, tetapi di topik ini kita sering menulis kurungnya supaya susunan term terlihat jelas.\nDi dalam $\\lambda x.\\, M$, bagian $M$ disebut badan abstraksi, dan $\\lambda x$ mengikat kemunculan bebas $x$ di dalam $M$.",
+        "formula": "x \\qquad (MN) \\qquad \\lambda x.\\, M",
+        "formulaCaption": "Variabel, aplikasi, dan abstraksi: tiga cara membentuk term lambda."
+      },
+      {
+        "id": "sec-recall-fv",
+        "badge": "Pengingat · Variabel Bebas",
+        "title": "Yang Menunjuk ke Luar Dongeng",
+        "analogy": "Di tengah dongeng, Tante Lientje menunjuk jendela yang menghadap danau. Tunjukan itu tidak menunjuk tokoh mana pun yang ia taruh di udara. Ia menunjuk danau yang sungguhan, yang airnya sore itu keemasan. Om Jefry menyuarakannya: \"... di danau ini.\"",
+        "explanation": "Himpunan variabel bebas sebuah term didefinisikan secara induktif: $\\mathrm{FV}(x) = \\{x\\}$; $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$; dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.\nNaskah menggambarkan variabel bebas sebagai rujukan ke dunia luar, yaitu lingkungan (environment). Term $\\lambda x.\\, fx$ menerima argumen $x$ dan mengembalikan $f$ dari argumen itu, dan nilainya bergantung pada apa arti $f$ di lingkungan tempat term itu berada. Term tanpa variabel bebas disebut term tertutup atau kombinator.\nUntuk topik ini, pembedaan bebas dan terikat adalah segalanya: konversi-$\\alpha$ hanya boleh mengganti nama yang terikat, dan tak boleh mengganggu yang bebas.",
+        "formula": "\\mathrm{FV}(x) = \\{x\\} \\qquad \\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\} \\qquad \\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)",
+        "formulaCaption": "Definisi induktif himpunan variabel bebas."
+      },
+      {
+        "id": "sec-recall-subst",
+        "badge": "Pengingat · Substitusi",
+        "title": "Penggantian yang Kadang Tak Terdefinisi",
+        "analogy": "Seorang tamu meminta, \"Tante, masukkan nenek saya ke dongeng itu, di tempat orang yang duduk dekat pintu.\" Tante Lientje tersenyum dan mengangkat tangan: tunggu. Ada tokoh di dongeng itu yang sedang berdiri tepat di titik yang akan dipakai sang nenek.",
+        "explanation": "Substitusi $M[N/x]$, yaitu mengganti variabel $x$ di $M$ dengan term $N$, didefinisikan secara induktif: $x[N/x] = N$; $y[N/x] = y$ bila $x \\neq y$; $(PQ)[N/x] = (P[N/x])(Q[N/x])$; dan $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$, dan tak terdefinisi bila tidak.\nDua syarat pada klausa terakhir punya alasan. Syarat $x \\neq y$ menjaga agar kemunculan terikat $x$ tidak ikut diganti. Syarat $y \\notin \\mathrm{FV}(N)$ menjaga agar variabel bebas di $N$ tidak tertangkap oleh $\\lambda y$. Misalnya $(\\lambda y.\\, x)[y/x]$ tak terdefinisi: hasil naifnya $\\lambda y.\\, y$ adalah fungsi identitas, padahal $\\lambda y.\\, x$ adalah fungsi yang selalu mengembalikan $x$.\nBagian substitusi menutup dengan kalimat bahwa untuk melakukannya dengan benar, kita harus lebih dulu \"mengganti nama\" variabel terikat $y$. Topik inilah yang menjalankan janji itu.",
+        "formula": "(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x] \\quad \\text{bila } x \\neq y \\text{ dan } y \\notin \\mathrm{FV}(N)",
+        "formulaCaption": "Klausa abstraksi pada definisi substitusi; di luar syarat itu, substitusi tak terdefinisi."
+      },
+      {
+        "id": "sec-identity",
+        "badge": "Gagasan · Dua Nama",
+        "title": "Kiri atau Kanan, Dongengnya Sama",
+        "analogy": "Tante Lientje membuka dongeng tentang seekor ikan nike kecil. Ia menaruh si nike di titik kiri, setinggi dada, dan sepanjang dongeng setiap kali menyebut si nike ia cukup menunjuk titik itu. Minggu berikutnya ia menaruh si nike di titik kanan. Rivo, yang menonton dua kali, protes: \"Kemarin di kiri!\" Tante Lientje menjawab dengan isyarat yang disuarakan Om Jefry: \"Titik itu milik dongeng ini saja. Di kiri atau di kanan, ikannya sama, dongengnya sama.\"",
+        "explanation": "Term $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ sama-sama menerima satu argumen dan mengembalikannya. Variabel $x$ di term pertama dan $y$ di term kedua hanya tempat penampung: nama yang dipakai abstraksi untuk menyebut argumennya sendiri.\nNama seperti itu tidak punya arti di luar abstraksinya. Tak ada bedanya apakah argumen disebut $x$, $y$, atau $z$, asalkan setiap kemunculan yang merujuk argumen itu memakai nama yang sama, dan nama itu tidak bertabrakan dengan nama lain di dalam term.\nNamun sebagai deretan lambang, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ berbeda. Definisi term lambda adalah definisi sintaks, jadi kita butuh relasi tersendiri yang menghubungkan term-term yang hanya berbeda pada nama variabel terikat. Relasi itu dibangun dalam dua tahap: satu langkah, lalu rangkaian langkah.",
+        "formula": "\\lambda x.\\, x \\;\\neq\\; \\lambda y.\\, y \\quad \\text{sebagai deretan lambang, tetapi} \\quad \\lambda x.\\, x =_\\alpha \\lambda y.\\, y",
+        "formulaCaption": "Berbeda sebagai tulisan, sama sebagai fungsi."
+      },
+      {
+        "id": "sec-change-1",
+        "badge": "Definisi · Ganti Variabel Terikat",
+        "title": "Memindahkan Satu Tokoh dengan Semua Tunjukannya",
+        "analogy": "Kak Ivana meminta Tante Lientje memindahkan si nike dari titik kiri ke titik kanan di tengah dongeng, hanya untuk percobaan. Tante Lientje melakukannya dengan satu gerak: menyapu titik kiri dan menaruhnya di kanan. Sejak saat itu, setiap tunjukan ke si nike mengarah ke kanan. Tunjukan ke jendela danau tidak ikut berpindah. Si Suluh mematikan cahaya di kiri dan menyalakan satu di kanan.",
+        "explanation": "Definisi pertama naskah: misalkan term $M$ memuat sebuah kemunculan $\\lambda x.\\, N$, dengan $y \\notin \\mathrm{FV}(N)$ dan $N[y/x]$ terdefinisi. Mengganti kemunculan itu dengan $\\lambda y.\\, N[y/x]$ menghasilkan term $M'$. Penggantian ini disebut ganti variabel terikat (change of bound variable), ditulis $M \\rightarrow_\\alpha M'$.\nPerhatikan apa yang terjadi. Pengikat $\\lambda x$ diganti $\\lambda y$, dan di badannya setiap kemunculan bebas $x$, yaitu tepat kemunculan yang diikat oleh $\\lambda x$ itu, diganti $y$ lewat substitusi $N[y/x]$. Kemunculan lain tidak disentuh.\nPenggantian boleh dilakukan pada kemunculan $\\lambda x.\\, N$ di mana saja di dalam $M$, tidak harus di paling luar. Dua syaratnya akan kita bahas satu per satu.",
+        "formula": "\\lambda x.\\, N \\;\\leadsto\\; \\lambda y.\\, N[y/x] \\qquad \\text{bila } y \\notin \\mathrm{FV}(N) \\text{ dan } N[y/x] \\text{ terdefinisi}",
+        "formulaCaption": "Definisi pertama: satu kemunculan abstraksi diganti, di mana pun letaknya di dalam M.",
+        "image": "/images/konversi-alfa/section-titik.webp",
+        "imageCaption": "Tante Lientje menyapu sebutir cahaya dari titik kiri ke titik kanan di udara; Si Suluh mematikan lentera di satu ujung jari dan menyalakan lentera di ujung jari lain, sementara Rivo memperhatikan dengan mulut terbuka."
+      },
+      {
+        "id": "sec-condition-fv",
+        "badge": "Syarat · Nama yang Sudah Dipakai",
+        "title": "Tokoh yang Ditaruh di Titik Jendela",
+        "analogy": "Giliran Rivo bercerita. Ia ingin si nike tampak berenang ke arah danau, jadi ia memindahkan titik si nike ke arah jendela. Lalu ia bercerita: si nike lelah, si nike pulang. Setiap kali ia menunjuk, Om Jefry ragu menyuarakannya: \"... nike? Atau danau?\" Tamu-tamu saling pandang. Tunjukan ke jendela sudah punya arti sebelum Rivo memindahkan tokohnya: danau yang sungguhan.",
+        "explanation": "Syarat pertama adalah $y \\notin \\mathrm{FV}(N)$: nama baru tidak boleh sudah muncul bebas di badan abstraksi.\nLihat term $\\lambda x.\\, gx$. Di sini $g$ bebas; ia merujuk sesuatu di lingkungan. Bila kita nekat mengganti $x$ dengan $g$, hasilnya $\\lambda g.\\, gg$. Kemunculan $g$ yang tadinya merujuk lingkungan kini ikut terikat oleh $\\lambda g$. Term $\\lambda x.\\, gx$ berarti \"terapkan $g$ milik lingkungan pada argumen\", sedangkan $\\lambda g.\\, gg$ berarti \"terapkan argumen pada dirinya sendiri\". Dua fungsi yang sama sekali berbeda.\nKarena $g \\in \\mathrm{FV}(gx)$, syarat $y \\notin \\mathrm{FV}(N)$ gagal, dan langkah itu tidak sah. Contoh ini pengayaan; naskah tidak memberinya, tetapi syaratnya dari naskah.",
+        "formula": "\\lambda x.\\, gx \\;\\not\\rightarrow_\\alpha\\; \\lambda g.\\, gg \\qquad \\text{karena } g \\in \\mathrm{FV}(gx)",
+        "formulaCaption": "Nama baru tak boleh sudah bebas di badan: kalau tidak, variabel bebas itu tertangkap.",
+        "image": "/images/konversi-alfa/section-jendela.webp",
+        "imageCaption": "Rivo menunjuk ke jendela yang menghadap danau senja sementara sebutir cahaya tokoh melayang di depan kaca; Om Jefry mengerutkan dahi, tak yakin apakah tangan Rivo menunjuk tokoh atau danau."
+      },
+      {
+        "id": "sec-condition-defined",
+        "badge": "Syarat · Pengikat di Dalam",
+        "title": "Titik yang Sudah Dipakai Dongeng Kecil",
+        "analogy": "Dalam dongeng Tante Lientje, si raja udang bercerita tentang kakeknya. Selama dongeng kecil itu, sang kakek ditaruh di titik kanan-atas. Di tengah dongeng kecil, si raja udang menyebut si nike lagi: \"Kakekku pun dulu mengejar ikan sekecil si nike.\" Rivo ingin memindahkan si nike ke titik kanan-atas. Tante Lientje menggeleng. Di dalam dongeng kecil, titik itu milik sang kakek. Tunjukan ke si nike di sana akan jatuh menjadi tunjukan ke sang kakek.",
+        "explanation": "Syarat kedua adalah bahwa $N[y/x]$ terdefinisi. Ini melarang penggantian yang harus menyelinap ke bawah sebuah $\\lambda y$ di dalam badan, tempat kemunculan $x$ yang diganti akan tertangkap.\nLihat $\\lambda x.\\, \\lambda y.\\, x$, fungsi yang menerima dua argumen dan mengembalikan yang pertama. Badannya $N = \\lambda y.\\, x$. Syarat pertama terpenuhi, sebab $\\mathrm{FV}(\\lambda y.\\, x) = \\{x\\}$ tidak memuat $y$. Tetapi $N[y/x] = (\\lambda y.\\, x)[y/x]$ tak terdefinisi, karena $y \\in \\mathrm{FV}(y)$. Jadi kita tidak boleh melangkah ke $\\lambda y.\\, \\lambda y.\\, y$, yang justru mengembalikan argumen kedua.\nKedua syarat itu bekerja sama: yang satu menjaga variabel bebas di badan, yang lain menjaga agar kemunculan yang diganti tidak jatuh ke tangan pengikat lain. Contoh ini juga pengayaan.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\;\\not\\rightarrow_\\alpha\\; \\lambda y.\\, \\lambda y.\\, y \\qquad \\text{karena } (\\lambda y.\\, x)[y/x] \\text{ tak terdefinisi}",
+        "formulaCaption": "Kemunculan x yang diganti tak boleh tertangkap oleh pengikat bernama sama di dalam badan."
+      },
+      {
+        "id": "sec-compatible",
+        "badge": "Definisi · Relasi Kompatibel",
+        "title": "Perubahan yang Menembus Bungkus",
+        "analogy": "\"Kalau memindahkan sang kakek di dalam dongeng kecil itu sah,\" tanya Kak Ivana, \"apakah tetap sah ketika dongeng kecil itu diceritakan di dalam dongeng besar?\" Tante Lientje menjawab tanpa ragu: tentu. Dongeng kecil tidak berubah sifatnya hanya karena dibungkus dongeng lain.",
+        "explanation": "Untuk merumuskan ulang definisi tadi tanpa kata \"kemunculan\", naskah memperkenalkan sifat kompatibilitas. Sebuah relasi $R$ pada term disebut kompatibel bila memenuhi tiga syarat:\npertama, bila $R\\,N\\,N'$ maka $R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')$;\nkedua, bila $R\\,P\\,P'$ maka $R\\,(PQ)\\,(P'Q)$;\nketiga, bila $R\\,Q\\,Q'$ maka $R\\,(PQ)\\,(PQ')$.\nDi sini $R\\,N\\,N'$ berarti pasangan $N$ dan $N'$ berada dalam relasi $R$. Relasi yang kompatibel boleh diterapkan pada bagian mana pun dari sebuah term: bila dua bagian berhubungan, term yang memuat bagian pertama berhubungan dengan term yang sama tetapi memuat bagian kedua.",
+        "formula": "R\\,N\\,N' \\Rightarrow R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N') \\qquad R\\,P\\,P' \\Rightarrow R\\,(PQ)\\,(P'Q) \\qquad R\\,Q\\,Q' \\Rightarrow R\\,(PQ)\\,(PQ')",
+        "formulaCaption": "Tiga syarat kompatibilitas: relasi menembus abstraksi, sisi kiri aplikasi, dan sisi kanan aplikasi."
+      },
+      {
+        "id": "sec-smallest",
+        "badge": "Definisi · Relasi Terkecil",
+        "title": "Hanya yang Dituntut, Tidak Lebih",
+        "analogy": "Si Suluh diprogram Kak Ivana dengan dua aturan saja: satu aturan untuk memindahkan titik di tingkat paling luar sebuah dongeng, dan satu aturan yang berkata bahwa perpindahan yang sah di dalam bagian mana pun tetap sah di dalam keseluruhan. Si Suluh tak boleh menerima perpindahan lain yang tidak lahir dari dua aturan itu.",
+        "explanation": "Dengan kompatibilitas, naskah merumuskan ulang: ganti variabel terikat $\\rightarrow_\\alpha$ adalah relasi kompatibel terkecil pada term yang memenuhi syarat\n$\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$ bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi.\n\"Terkecil\" di sini berarti relasi itu hanya memuat pasangan yang dituntut oleh kompatibilitas dan syarat tambahan itu, tidak lebih. Ada banyak relasi kompatibel yang memuat semua pasangan syarat itu (misalnya relasi yang menghubungkan setiap term dengan setiap term), dan yang kita mau adalah yang paling hemat.\nPerhatikan satu tambahan kecil: rumusan ini meminta $x \\neq y$. Pada rumusan pertama kasus $x = y$ hanya memberi langkah yang tidak mengubah apa-apa, sebab $N[x/x] = N$; meminta $x \\neq y$ membuang langkah kosong itu. Perbandingan ini catatan kita, bukan dari naskah.",
+        "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x] \\qquad \\text{bila } x \\neq y,\\; y \\notin \\mathrm{FV}(N),\\; N[y/x] \\text{ terdefinisi}",
+        "formulaCaption": "Syarat dasar; sisanya dibangkitkan oleh kompatibilitas, dan tidak ada pasangan lain."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Definisi · Empat Aturan",
+        "title": "Empat Aturan yang Dipakai Seterusnya",
+        "analogy": "Kak Ivana menyalin aturan Si Suluh ke papan kecil di dinding Wale Cerita, empat baris. Tiga baris pertama berkata kapan perpindahan di dalam bagian boleh dibawa keluar. Baris keempat berkata kapan sebuah titik boleh dipindah di tempatnya sendiri. Rivo menghafalnya sambil menggerakkan tangan.",
+        "explanation": "Karena \"terkecil\" berarti \"hanya yang dituntut\", relasi itu bisa didefinisikan secara induktif. Ganti variabel terikat $\\rightarrow_\\alpha$ didefinisikan oleh empat aturan:\n(1) bila $N \\rightarrow_\\alpha N'$ maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda x.\\, N'$;\n(2) bila $P \\rightarrow_\\alpha P'$ maka $(PQ) \\rightarrow_\\alpha (P'Q)$;\n(3) bila $Q \\rightarrow_\\alpha Q'$ maka $(PQ) \\rightarrow_\\alpha (PQ')$;\n(4) bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$.\nNaskah menyatakan ketiga rumusan itu setara dan menyerahkan buktinya sebagai latihan. Sejak itu, naskah memakai definisi induktif ini. Keuntungannya: setiap fakta $P \\rightarrow_\\alpha Q$ punya derivasi, sebuah pohon berhingga dari aturan-aturan itu, sehingga kita bisa membuktikan sifat $\\rightarrow_\\alpha$ dengan induksi pada derivasi. Aturan (4) satu-satunya yang benar-benar mengganti nama; tiga lainnya hanya membawa penggantian itu keluar dari bagian ke keseluruhan.",
+        "formula": "\\dfrac{x \\neq y \\quad y \\notin \\mathrm{FV}(N) \\quad N[y/x] \\text{ terdefinisi}}{\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]}\\;(4)",
+        "formulaCaption": "Aturan keempat, satu-satunya yang mengganti nama; aturan (1)–(3) membawanya menembus abstraksi dan aplikasi."
+      },
+      {
+        "id": "sec-deep-example",
+        "badge": "Contoh · Mengganti di Kedalaman",
+        "title": "Derivasi untuk Satu Langkah di Dalam",
+        "analogy": "Kak Ivana menggambar derivasi di buku catatannya seperti tangga terbalik. Di anak tangga paling atas: perpindahan kecil di dalam dongeng si raja udang. Setiap anak tangga ke bawah membungkusnya dengan satu lapis dongeng lagi, sampai di dasar tangga tertulis dongeng lengkap Tante Lientje.",
+        "explanation": "Misalkan $M = u\\,(\\lambda v.\\, \\lambda w.\\, v w)$, dengan $u$ variabel bebas. Kita ingin mengganti nama $w$ yang di dalam menjadi $t$. Derivasinya:\nPertama, aturan (4) untuk abstraksi $\\lambda w.\\, vw$: $w \\neq t$, $t \\notin \\mathrm{FV}(vw) = \\{v, w\\}$, dan $(vw)[t/w] = vt$ terdefinisi. Jadi $\\lambda w.\\, vw \\rightarrow_\\alpha \\lambda t.\\, vt$.\nKedua, aturan (1) membungkusnya dengan $\\lambda v$: $\\lambda v.\\, \\lambda w.\\, vw \\rightarrow_\\alpha \\lambda v.\\, \\lambda t.\\, vt$.\nKetiga, aturan (3) menaruhnya di sisi kanan aplikasi dengan $u$: $u\\,(\\lambda v.\\, \\lambda w.\\, vw) \\rightarrow_\\alpha u\\,(\\lambda v.\\, \\lambda t.\\, vt)$.\nSatu langkah $\\rightarrow_\\alpha$ mengganti tepat satu pengikat beserta kemunculan-kemunculan yang diikatnya. Variabel bebas $u$ tidak tersentuh. Contoh ini pengayaan.",
+        "formula": "u\\,(\\lambda v.\\, \\lambda w.\\, vw) \\rightarrow_\\alpha u\\,(\\lambda v.\\, \\lambda t.\\, vt)",
+        "formulaCaption": "Aturan (4), lalu (1), lalu (3): satu pengikat diganti jauh di dalam term."
+      },
+      {
+        "id": "sec-aconv",
+        "badge": "Definisi · Konversi-α",
+        "title": "Rangkaian Perpindahan, Termasuk yang Kosong",
+        "analogy": "Di akhir sore, Si Suluh memutar ulang catatannya: titik si nike dipindah tiga kali, titik sang kakek dua kali. Kak Ivana bertanya kepada Rivo, \"Dongeng yang pertama dan dongeng yang terakhir, sama tidak?\" Rivo menghitung perpindahan di jarinya. \"Sama,\" katanya. \"Cuma pindah-pindah titik.\" \"Kalau tidak ada yang dipindah sama sekali?\" \"Ya sama juga!\"",
+        "explanation": "Satu langkah $\\rightarrow_\\alpha$ belum cukup, karena kadang kita butuh beberapa langkah. Naskah mendefinisikan: konversi-$\\alpha$, ditulis $\\twoheadrightarrow_\\alpha$, adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\alpha$.\nSeperti tadi, \"terkecil\" berarti relasi itu hanya memuat pasangan yang dituntut oleh refleksivitas, transitivitas, dan $\\rightarrow_\\alpha$. Definisi induktif yang setara:\n(1) bila $P \\twoheadrightarrow_\\alpha Q$ dan $Q \\twoheadrightarrow_\\alpha R$, maka $P \\twoheadrightarrow_\\alpha R$;\n(2) bila $P \\rightarrow_\\alpha Q$, maka $P \\twoheadrightarrow_\\alpha Q$;\n(3) $P \\twoheadrightarrow_\\alpha P$.\nDengan kata lain, $P \\twoheadrightarrow_\\alpha Q$ tepat bila ada barisan berhingga $P = P_0 \\rightarrow_\\alpha P_1 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = Q$ dengan $n \\ge 0$. Huruf $R$ di aturan (1) hanya nama term, bukan relasi $R$ dari definisi kompatibilitas.",
+        "formula": "P = P_0 \\rightarrow_\\alpha P_1 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = Q \\qquad (n \\ge 0)",
+        "formulaCaption": "Konversi-α: nol langkah atau lebih."
+      },
+      {
+        "id": "sec-example-fx",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Danau yang di Balik Jendela",
+        "analogy": "Bulan lalu Tante Lientje mendongeng di sebuah ruang pertemuan di Manado. Ia menceritakan dongeng yang sama dan menunjuk ke jendela seperti biasa. Tetapi jendela di sana menghadap teluk, bukan danau. Tamu-tamu di Manado membayangkan si nike berenang ke laut. \"Dongengnya berubah,\" kata Om Jefry, \"padahal Tante tidak mengubah satu gerak pun. Yang berubah adalah apa yang ada di balik jendela.\"",
+        "explanation": "Contoh dari naskah: $\\lambda x.\\, fx$ terkonversi-$\\alpha$ ke $\\lambda y.\\, fy$, dan sebaliknya. Secara informal, keduanya fungsi yang menerima argumen dan mengembalikan $f$ dari argumen itu, dengan $f$ merujuk variabel lingkungan $f$. Langkahnya satu kali aturan (4): $x \\neq y$, $y \\notin \\mathrm{FV}(fx) = \\{f, x\\}$, dan $(fx)[y/x] = fy$ terdefinisi.\nSebaliknya, $\\lambda x.\\, fx$ tidak terkonversi-$\\alpha$ ke $\\lambda x.\\, gx$. Secara informal, keduanya merujuk variabel lingkungan yang berbeda, $f$ dan $g$, dan itu membuat keduanya fungsi yang berbeda: keduanya berperilaku berbeda di lingkungan tempat $f$ dan $g$ berbeda.\nKonversi-$\\alpha$ hanya mengganti nama yang diikat oleh term itu sendiri. Nama yang merujuk ke luar tidak boleh disentuh, sebab artinya ditentukan oleh lingkungan, bukan oleh term.",
+        "formula": "\\lambda x.\\, fx \\twoheadrightarrow_\\alpha \\lambda y.\\, fy \\qquad \\lambda x.\\, fx \\;\\not\\twoheadrightarrow_\\alpha\\; \\lambda x.\\, gx",
+        "formulaCaption": "Nama terikat boleh diganti; nama bebas merujuk lingkungan dan tidak boleh diganti."
+      },
+      {
+        "id": "sec-swap",
+        "badge": "Contoh · Lewat Nama Ketiga",
+        "title": "Menukar Nike dan Kakek",
+        "analogy": "Rivo ingin menukar: si nike ke titik kanan-atas, sang kakek ke titik kiri. Tante Lientje menunjukkan caranya. Pertama, sang kakek dipindah ke titik bawah yang kosong. Kedua, si nike dipindah ke titik kanan-atas, yang kini sudah kosong. Ketiga, sang kakek dipindah dari titik bawah ke titik kiri. Tiga gerak kecil, dan Si Suluh menyalakan serta mematikan cahaya di setiap langkah.",
+        "explanation": "Naskah bertanya sebagai latihan: apakah $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda y.\\, \\lambda x.\\, y$ terkonversi-$\\alpha$? Langkah langsung pada pengikat luar terhalang, seperti kita lihat, karena $(\\lambda y.\\, x)[y/x]$ tak terdefinisi. Tetapi tiga langkah lewat nama ketiga $z$ berhasil:\nLangkah 1, aturan (4) di dalam lalu aturan (1): $\\lambda y.\\, x \\rightarrow_\\alpha \\lambda z.\\, x$, sebab $y \\neq z$, $z \\notin \\{x\\}$, dan $x[z/y] = x$. Jadi $\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x$.\nLangkah 2, aturan (4) di luar: $x \\neq y$, $y \\notin \\mathrm{FV}(\\lambda z.\\, x) = \\{x\\}$, dan $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$ terdefinisi, karena $x \\neq z$ dan $z \\notin \\mathrm{FV}(y)$. Jadi $\\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y$.\nLangkah 3, aturan (4) di dalam lalu aturan (1): $\\lambda z.\\, y \\rightarrow_\\alpha \\lambda x.\\, y$. Jadi $\\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$.\nMaka $\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$: jawaban butir pertama latihan itu adalah ya. Uraian langkah ini pengayaan.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y",
+        "formulaCaption": "Tiga langkah lewat nama ketiga z menukar dua nama terikat.",
+        "image": "/images/konversi-alfa/section-pindah.webp",
+        "imageCaption": "Tiga butir cahaya di udara Wale Cerita, satu di kiri, satu di kanan atas, satu di bawah, dengan jejak cahaya tipis yang menunjukkan urutan perpindahan; Kak Ivana menggambar tiga anak panah di buku catatannya."
+      },
+      {
+        "id": "sec-lemma-fv",
+        "badge": "Lema · Variabel Bebas Tetap",
+        "title": "Jendela dan Pintu Tak Pernah Ikut Pindah",
+        "analogy": "Kak Ivana memperhatikan satu hal selama sore itu. Si nike pindah, sang kakek pindah, tetapi setiap kali Tante Lientje menunjuk jendela atau pintu, tangannya menunjuk jendela dan pintu yang sama. Tak satu perpindahan pun membuat dongeng itu menunjuk benda nyata yang lain.",
+        "explanation": "Lema: bila $P \\rightarrow_\\alpha Q$, maka $\\mathrm{FV}(P) = \\mathrm{FV}(Q)$.\nBukti dengan induksi pada derivasi $P \\rightarrow_\\alpha Q$. Naskah mengerjakan kasus aturan (4): $P$ berbentuk $\\lambda x.\\, N$ dan $Q$ berbentuk $\\lambda y.\\, N[y/x]$, dengan $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Kita bedakan dua kasus.\nBila $x \\in \\mathrm{FV}(N)$: $\\mathrm{FV}(\\lambda y.\\, N[y/x]) = \\mathrm{FV}(N[y/x]) \\setminus \\{y\\} = ((\\mathrm{FV}(N) \\setminus \\{x\\}) \\cup \\{y\\}) \\setminus \\{y\\} = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N)$. Langkah kedua memakai teorema dari bagian substitusi: bila $x \\in \\mathrm{FV}(M)$, maka $\\mathrm{FV}(M[N/x]) = (\\mathrm{FV}(M) \\setminus \\{x\\}) \\cup \\mathrm{FV}(N)$. Langkah ketiga memakai $y \\notin \\mathrm{FV}(N)$.\nBila $x \\notin \\mathrm{FV}(N)$: $\\mathrm{FV}(\\lambda y.\\, N[y/x]) = \\mathrm{FV}(N[y/x]) \\setminus \\{y\\} = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N)$. Di sini dipakai teorema bahwa bila $x \\notin \\mathrm{FV}(M)$ maka $\\mathrm{FV}(M[N/x]) = \\mathrm{FV}(M)$; karena $y$ dan $x$ sama-sama tak ada di $\\mathrm{FV}(N)$, membuang $y$ atau $x$ tidak mengubah apa-apa.\nTiga kasus lainnya diserahkan sebagai latihan.",
+        "formula": "\\mathrm{FV}(\\lambda y.\\, N[y/x]) = ((\\mathrm{FV}(N) \\setminus \\{x\\}) \\cup \\{y\\}) \\setminus \\{y\\} = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N)",
+        "formulaCaption": "Kasus x ∈ FV(N) pada aturan (4)."
+      },
+      {
+        "id": "sec-lemma-fv-rest",
+        "badge": "Pengayaan · Tiga Kasus Sisa",
+        "title": "Kasus yang Diserahkan kepada Pembaca",
+        "analogy": "\"Tiga kasus lainnya,\" kata Kak Ivana, \"tinggal bertanya: kalau perpindahannya terjadi di dalam bagian, apakah tunjukan ke luar di bagian itu berubah? Tidak, menurut hipotesis induksi. Dan membungkus bagian itu tidak menambah atau mengurangi tunjukan ke luar secara berbeda.\"",
+        "explanation": "Berikut sketsa tiga kasus yang diserahkan naskah sebagai latihan. Sketsa ini pengayaan kita.\nAturan (1): $P = \\lambda x.\\, N$, $Q = \\lambda x.\\, N'$, dan $N \\rightarrow_\\alpha N'$. Menurut hipotesis induksi $\\mathrm{FV}(N) = \\mathrm{FV}(N')$, jadi $\\mathrm{FV}(P) = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(N') \\setminus \\{x\\} = \\mathrm{FV}(Q)$.\nAturan (2): $P = P_1 Q_1$, $Q = P_1' Q_1$, dan $P_1 \\rightarrow_\\alpha P_1'$. Menurut hipotesis induksi $\\mathrm{FV}(P_1) = \\mathrm{FV}(P_1')$, jadi $\\mathrm{FV}(P) = \\mathrm{FV}(P_1) \\cup \\mathrm{FV}(Q_1) = \\mathrm{FV}(P_1') \\cup \\mathrm{FV}(Q_1) = \\mathrm{FV}(Q)$.\nAturan (3): serupa, dengan perubahan di sisi kanan aplikasi.\nPola ini akan sering muncul: aturan (1) sampai (3) hampir selalu mudah, karena hanya membawa hipotesis induksi melewati satu lapis pembentukan. Kerja sesungguhnya ada di aturan (4).",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(N') \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N')",
+        "formulaCaption": "Kasus aturan (1): hipotesis induksi dibawa melewati satu abstraksi."
+      },
+      {
+        "id": "sec-lemma-inv",
+        "badge": "Lema · Bisa Dibalik",
+        "title": "Setiap Perpindahan Bisa Diurungkan",
+        "analogy": "Rivo salah memindahkan titik sang kakek. \"Urungkan!\" katanya kepada Si Suluh. Robot itu menyalakan kembali cahaya di titik lama dan mematikan yang baru. Dongengnya kembali persis seperti sebelum Rivo keliru. Tante Lientje tertawa tanpa suara dan mengacungkan jempol.",
+        "explanation": "Lema: bila $P \\rightarrow_\\alpha Q$, maka $Q \\rightarrow_\\alpha P$.\nBukti dengan induksi pada derivasi $P \\rightarrow_\\alpha Q$. Naskah mengerjakan kasus aturan (4): $P = \\lambda x.\\, N$ dan $Q = \\lambda y.\\, N[y/x]$, dengan $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Kita ingin menerapkan aturan (4) ke arah sebaliknya, dengan peran $x$ dan $y$ ditukar. Untuk itu kita butuh $x \\neq y$ (sudah ada), $x \\notin \\mathrm{FV}(N[y/x])$, dan $N[y/x][x/y]$ terdefinisi.\nSyarat kedua datang dari teorema di bagian substitusi: bila $M[N/x]$ terdefinisi dan $x \\notin \\mathrm{FV}(N)$, maka $x \\notin \\mathrm{FV}(M[N/x])$; di sini $N$ itu adalah $y$, dan $x \\notin \\mathrm{FV}(y)$. Syarat ketiga datang dari teorema lain di bagian substitusi: bila $M[y/x]$ terdefinisi dan $y \\notin \\mathrm{FV}(M)$, maka $M[y/x][x/y]$ terdefinisi dan sama dengan $M$. Jadi $N[y/x][x/y] = N$.\nDengan aturan (4): $\\lambda y.\\, N[y/x] \\rightarrow_\\alpha \\lambda x.\\, N[y/x][x/y] = \\lambda x.\\, N$. Kasus lainnya diserahkan sebagai latihan; ketiganya langsung dari hipotesis induksi dan aturan yang sama.",
+        "formula": "\\lambda y.\\, N[y/x] \\rightarrow_\\alpha \\lambda x.\\, N[y/x][x/y] = \\lambda x.\\, N",
+        "formulaCaption": "Aturan (4) ke arah sebaliknya; substitusi bolak-balik mengembalikan N."
+      },
+      {
+        "id": "sec-equivalence",
+        "badge": "Teorema · Relasi Ekuivalensi",
+        "title": "Refleksif, Simetris, Transitif",
+        "analogy": "Kak Ivana menulis tiga baris di papan kecil. Dongeng yang tidak dipindah apa-apa tetap dongeng yang sama. Rangkaian perpindahan bisa diurungkan satu per satu dari yang terakhir. Dua rangkaian perpindahan bisa disambung menjadi satu. \"Tiga syarat relasi ekuivalensi,\" katanya, \"yang dulu kita pelajari di bab relasi.\"",
+        "explanation": "Teorema: konversi-$\\alpha$ adalah relasi ekuivalensi pada term, yaitu refleksif, simetris, dan transitif.\nBukti. Refleksif: setiap term $M$ bisa diubah menjadi $M$ dengan nol kali ganti variabel terikat.\nSimetris: bila $P$ terkonversi-$\\alpha$ ke $Q$ lewat serangkaian ganti variabel terikat, maka dari $Q$ kita cukup membalik langkah-langkah itu (dengan lema pembalikan) dalam urutan terbalik untuk memperoleh $P$.\nTransitif: bila $P$ terkonversi-$\\alpha$ ke $Q$ lewat satu rangkaian, dan $Q$ ke $R$ lewat rangkaian lain, kita bisa mengubah $P$ menjadi $R$ dengan menjalankan rangkaian pertama lalu rangkaian kedua.\nRelasi ekuivalensi membagi himpunan term menjadi kelas-kelas yang saling lepas. Bagian sesudah topik ini akan memakai kelas-kelas itu sebagai \"term\" yang baru.",
+        "formula": "P = P_0 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = Q \\;\\;\\Longrightarrow\\;\\; Q = P_n \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_0 = P",
+        "formulaCaption": "Simetri: balik setiap langkah dan jalankan dari belakang."
+      },
+      {
+        "id": "sec-aeq",
+        "badge": "Definisi · Setara-α",
+        "title": "Nama untuk Dongeng yang Sama",
+        "analogy": "\"Mulai sekarang,\" kata Kak Ivana, \"kalau dua cara bercerita hanya berbeda letak titik tokohnya, kita sebut keduanya setara. Tak perlu lagi bilang dari yang mana ke yang mana, karena perpindahannya selalu bisa dibalik.\"",
+        "explanation": "Sejak teorema itu, naskah berkata bahwa $M$ dan $N$ setara-$\\alpha$ ($\\alpha$-equivalent), ditulis $M =_\\alpha N$, bila $M$ terkonversi-$\\alpha$ ke $N$. Seperti baru saja ditunjukkan, ini terjadi tepat bila $N$ terkonversi-$\\alpha$ ke $M$.\nTeorema berikutnya: bila $M =_\\alpha N$, maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$. Naskah menyebutnya langsung dari lema pertama. Rinciannya: rangkaian $M = P_0 \\rightarrow_\\alpha P_1 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = N$ menjaga himpunan variabel bebas di setiap langkah, jadi juga dari ujung ke ujung.\nCatatan notasi: naskah menulis tanda sama dengan huruf $\\alpha$ di atasnya. Di seluruh tahap ini kita menulis $M =_\\alpha N$, sejajar dengan $=_\\beta$ dan $=_\\eta$; sebagian buku lain menulis $M \\equiv_\\alpha N$. Bab pengantar memakai nama setara-$\\alpha$ untuk gagasan yang sama.",
+        "formula": "M =_\\alpha N \\;\\Longrightarrow\\; \\mathrm{FV}(M) = \\mathrm{FV}(N)",
+        "formulaCaption": "Term yang setara-α punya himpunan variabel bebas yang sama."
+      },
+      {
+        "id": "sec-not-equivalent",
+        "badge": "Contoh · Bukan Setara",
+        "title": "Tunjukan ke Luar yang Berbeda",
+        "analogy": "Rivo mencoba menceritakan dongeng Tante Lientje, tetapi di tengahnya ia menunjuk ke arah Benteng Moraya di kejauhan, padahal Tante Lientje tak pernah menunjuk ke sana. \"Sekarang dongengmu menunjuk sesuatu yang tidak ditunjuk dongengku,\" isyarat Tante Lientje. \"Sebanyak apa pun kau memindahkan titik tokoh, dongeng kita tak akan pernah sama.\"",
+        "explanation": "Teorema tentang variabel bebas memberi alat sederhana untuk menunjukkan bahwa dua term tidak setara-$\\alpha$: cukup tunjukkan bahwa himpunan variabel bebasnya berbeda.\nNaskah bertanya apakah $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda c.\\, \\lambda b.\\, a$ terkonversi-$\\alpha$. Hitung: $\\mathrm{FV}(\\lambda x.\\, \\lambda y.\\, x) = \\emptyset$, sedangkan $\\mathrm{FV}(\\lambda c.\\, \\lambda b.\\, a) = \\{a\\}$. Karena himpunan variabel bebasnya berbeda, keduanya tidak setara-$\\alpha$. Term pertama mengembalikan argumen pertamanya; term kedua membuang kedua argumennya dan mengembalikan $a$ dari lingkungan.\nArah sebaliknya tidak berlaku: himpunan variabel bebas yang sama belum menjamin setara-$\\alpha$. Misalnya $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda x.\\, \\lambda y.\\, y$ sama-sama tertutup, tetapi yang satu mengembalikan argumen pertama dan yang lain argumen kedua. Penalaran dua contoh ini pengayaan.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, \\lambda y.\\, x) = \\emptyset \\;\\neq\\; \\{a\\} = \\mathrm{FV}(\\lambda c.\\, \\lambda b.\\, a)",
+        "formulaCaption": "Himpunan variabel bebas berbeda, jadi tidak setara-α."
+      },
+      {
+        "id": "sec-lemma-subR",
+        "badge": "Lema · Isi Pengganti yang Setara",
+        "title": "Tamu yang Sama, Diceritakan dengan Titik Berbeda",
+        "analogy": "Seorang tamu meminta Tante Lientje memasukkan sebuah dongeng pendek ke dalam dongeng besar. Tante Lientje bisa menceritakan dongeng pendek itu dengan titik-titik yang berbeda dari biasanya. \"Apakah hasilnya tetap sama?\" tanya Rivo. Tetap, asalkan dongeng pendek itu hanya berbeda letak titiknya.",
+        "explanation": "Lema: bila $R =_\\alpha R'$ dan $M[R/y]$ terdefinisi, maka $M[R'/y]$ terdefinisi dan setara-$\\alpha$ dengan $M[R/y]$. Naskah menyerahkan buktinya sebagai latihan.\nSketsa kita, dengan induksi pada pembentukan $M$. Bila $M$ adalah $y$, hasilnya $R$ dan $R'$, yang setara-$\\alpha$. Bila $M$ variabel lain, kedua hasil sama dengan variabel itu. Bila $M = PQ$, pakai hipotesis induksi pada $P$ dan $Q$, lalu gabungkan dua rangkaian dengan aturan (2) dan (3). Bila $M = \\lambda x.\\, P$: karena $M[R/y]$ terdefinisi, $x \\neq y$, $x \\notin \\mathrm{FV}(R)$, dan $P[R/y]$ terdefinisi. Teorema variabel bebas memberi $\\mathrm{FV}(R') = \\mathrm{FV}(R)$, jadi $x \\notin \\mathrm{FV}(R')$. Hipotesis induksi memberi $P[R'/y]$ terdefinisi dan setara-$\\alpha$ dengan $P[R/y]$, lalu aturan (1) dipakai di setiap langkah rangkaian itu.\nKunci sketsa ini adalah teorema variabel bebas: syarat \"$x \\notin \\mathrm{FV}(R)$\" pada definisi substitusi tidak terganggu ketika $R$ ditukar dengan term yang setara.",
+        "formula": "R =_\\alpha R',\\; M[R/y] \\text{ terdefinisi} \\;\\Longrightarrow\\; M[R'/y] =_\\alpha M[R/y]",
+        "formulaCaption": "Isi pengganti boleh ditukar dengan term yang setara-α."
+      },
+      {
+        "id": "sec-thm-sub",
+        "badge": "Teorema · Namai Ulang Dulu",
+        "title": "Memindahkan Tokoh yang Menghalangi",
+        "analogy": "Tamu tadi masih menunggu: ia ingin neneknya masuk ke dongeng di tempat \"orang yang duduk dekat pintu\". Masalahnya, di dalam dongeng ada tokoh yang sedang berdiri di titik yang akan dipakai sang nenek. Tante Lientje memindahkan tokoh itu dulu ke titik kosong lain, baru memasukkan sang nenek. \"Ke titik mana pun tokoh itu kupindahkan,\" isyaratnya, \"hasilnya dongeng yang sama.\"",
+        "explanation": "Bagian substitusi mencatat bahwa substitusi tak terdefinisi dalam beberapa kasus. Dengan konversi-$\\alpha$ kita bisa membuat substitusi selalu terdefinisi, dengan menamai ulang variabel terikat lebih dulu. Hasilnya menjaga kesetaraan-$\\alpha$.\nTeorema: untuk setiap $M$, $R$, dan $y$, ada $M'$ sedemikian sehingga $M =_\\alpha M'$ dan $M'[R/y]$ terdefinisi. Lagi pula, bila ada pasangan lain $M'' =_\\alpha M$ dan $R''$ dengan $M''[R''/y]$ terdefinisi dan $R'' =_\\alpha R$, maka $M'[R/y] =_\\alpha M''[R''/y]$.\nBukti dengan induksi pada pembentukan $M$. Kasus abstraksi, $M = \\lambda x.\\, N$: pilih variabel $z$ yang berbeda dari $x$ dan $y$, dengan $z \\notin \\mathrm{FV}(N)$ dan $z \\notin \\mathrm{FV}(R)$. Menurut hipotesis induksi ada $N' =_\\alpha N$ dengan $N'[z/x]$ terdefinisi. Maka $\\lambda x.\\, N =_\\alpha \\lambda x.\\, N'$ berkat aturan (1), dan $\\lambda x.\\, N' =_\\alpha \\lambda z.\\, N'[z/x]$ berkat aturan (4), karena $z \\neq x$, $z \\notin \\mathrm{FV}(N')$, dan $N'[z/x]$ terdefinisi. Akhirnya $(\\lambda z.\\, N'[z/x])[R/y]$ terdefinisi karena $z \\neq y$ dan $z \\notin \\mathrm{FV}(R)$.\nBagian \"lagi pula\" dibuktikan dengan rangkaian kesamaan yang memakai lema penukaran isi pengganti dan hipotesis induksi. Kasus variabel dan kasus aplikasi diserahkan sebagai latihan.",
+        "formula": "\\lambda x.\\, N =_\\alpha \\lambda x.\\, N' =_\\alpha \\lambda z.\\, N'[z/x] \\qquad z \\neq x,\\; z \\neq y,\\; z \\notin \\mathrm{FV}(N) \\cup \\mathrm{FV}(R)",
+        "formulaCaption": "Kasus abstraksi: pilih nama segar z, lalu namai ulang pengikatnya."
+      },
+      {
+        "id": "sec-thm-sub-example",
+        "badge": "Contoh · Substitusi yang Tadinya Gagal",
+        "title": "Fungsi yang Selalu Mengembalikan y",
+        "analogy": "Rivo menirukan Tante Lientje dengan contoh kecil: dongeng yang tokohnya tak pernah disebut lagi, dan yang hanya menunjuk ke pintu. Tamu meminta tunjukan ke pintu diganti tunjukan ke jendela. Masalahnya, tokoh dongeng itu kebetulan berdiri di titik jendela. Rivo memindahkan tokoh itu ke bawah dulu, lalu mengganti pintu dengan jendela. Om Jefry menyuarakannya tanpa ragu sedikit pun.",
+        "explanation": "Lihat lagi $(\\lambda y.\\, x)[y/x]$, yang tak terdefinisi karena $y \\in \\mathrm{FV}(y)$. Teorema tadi menyuruh kita mencari $M' =_\\alpha \\lambda y.\\, x$ yang membuat substitusinya terdefinisi.\nPilih $z$ yang berbeda dari $x$ dan $y$. Aturan (4): $\\lambda y.\\, x \\rightarrow_\\alpha \\lambda z.\\, x$, karena $y \\neq z$, $z \\notin \\{x\\}$, dan $x[z/y] = x$. Kini $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, x[y/x] = \\lambda z.\\, y$, karena $x \\neq z$ dan $z \\notin \\mathrm{FV}(y)$.\nHasilnya $\\lambda z.\\, y$: fungsi yang menerima argumen, membuangnya, dan mengembalikan variabel lingkungan $y$. Inilah yang dikehendaki bagian substitusi ketika berkata bahwa kita harus lebih dulu mengganti nama $y$ yang terikat.\nBagaimana bila kita memilih $w$, bukan $z$? Kita mendapat $\\lambda w.\\, y$. Bagian kedua teorema menjamin $\\lambda w.\\, y =_\\alpha \\lambda z.\\, y$, dan memang satu langkah aturan (4) menghubungkan keduanya. Pilihan nama segar tidak memengaruhi hasil, sampai setara-$\\alpha$. Perhitungan ini pengayaan.",
+        "formula": "(\\lambda y.\\, x)[y/x] \\text{ tak terdefinisi} \\qquad \\lambda y.\\, x =_\\alpha \\lambda z.\\, x \\qquad (\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+        "formulaCaption": "Namai ulang pengikatnya dulu, lalu substitusi berjalan."
+      },
+      {
+        "id": "sec-cor",
+        "badge": "Akibat · Pasangan Wakil",
+        "title": "Dua Sisi Boleh Dinamai Ulang",
+        "analogy": "\"Bagaimana kalau dongeng pendek yang dimasukkan juga punya titik-titik yang bertabrakan?\" tanya Kak Ivana. Tante Lientje mengangkat bahu dengan senyum: pindahkan juga titik-titik dongeng pendek itu. Dua-duanya boleh ditata ulang, dan hasilnya tetap satu dongeng yang sama.",
+        "explanation": "Akibat: untuk setiap $M$, $R$, dan $y$, ada pasangan $M'$ dan $R'$ dengan $M' =_\\alpha M$, $R =_\\alpha R'$, dan $M'[R'/y]$ terdefinisi. Lagi pula, bila ada pasangan lain $M'' =_\\alpha M$ dan $R''$ yang juga membuat substitusinya terdefinisi, maka $M'[R'/y] =_\\alpha M''[R''/y]$. Naskah menyebutnya langsung dari teorema tadi.\nAkibat ini adalah bahan utama bagian berikutnya. Di sana term dianggap sampai setara-$\\alpha$, dan substitusi pada kelas-kelas didefinisikan dengan memilih wakil mana saja yang membuat substitusinya terdefinisi. Akibat ini menjamin pilihan wakil tidak memengaruhi kelas hasilnya.\nCatatan: pada rumusan naskah, pasangan kedua ditulis dengan syarat \"$M'[R'/y]$ terdefinisi\"; maksudnya tentu $M''[R''/y]$ terdefinisi dan $R'' =_\\alpha R$, seperti pada teorema sebelumnya.",
+        "formula": "M' =_\\alpha M,\\; R' =_\\alpha R,\\; M'' =_\\alpha M,\\; R'' =_\\alpha R \\;\\Longrightarrow\\; M'[R'/y] =_\\alpha M''[R''/y]",
+        "formulaCaption": "Wakil mana pun yang membuat substitusi terdefinisi memberi hasil yang setara-α."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Makna · Mengapa Penting",
+        "title": "Supaya Kita Bisa Berhenti Memikirkan Nama",
+        "analogy": "Malam itu, Rivo bertanya kepada Tante Lientje, \"Kenapa harus serumit itu? Bukankah semua orang tahu titik itu cuma titik?\" Tante Lientje menjawab pelan dengan tangan: justru karena semua orang tahu, kita harus bisa menjelaskan kapan memindahkannya aman. Setelah itu kita boleh melupakannya.",
+        "explanation": "Intuisinya sederhana: nama variabel terikat tidak penting. Tetapi intuisi itu harus bisa dipertanggungjawabkan, terutama karena substitusi, inti dari reduksi-$\\beta$ yang akan datang, tak terdefinisi dalam kasus-kasus tertentu. Topik ini memberi pertanggungjawaban itu.\nKita sekarang tahu tiga hal. Konversi-$\\alpha$ relasi ekuivalensi, jadi term terbagi menjadi kelas-kelas setara-$\\alpha$. Term yang setara punya variabel bebas yang sama, jadi \"variabel bebas sebuah kelas\" masuk akal. Dan substitusi selalu bisa dijalankan pada wakil yang tepat, dengan hasil yang tunggal sampai setara-$\\alpha$, jadi \"substitusi pada kelas\" juga masuk akal.\nBagian \"Term sebagai Kelas-$\\alpha$\" memakai ketiganya untuk berhenti memikirkan nama: setiap term ditulis dengan wakil yang nama-nama terikatnya sudah cocok dengan substitusi yang sedang dikerjakan. Sebelum itu, bagian tentang indeks De Bruijn menunjukkan cara lain: menulis term tanpa nama variabel terikat sama sekali.",
+        "formula": "\\text{term} \\;\\longrightarrow\\; \\text{kelas setara-}\\alpha \\qquad \\mathrm{FV}(M) \\text{ dan } M[R/y] \\text{ tak bergantung pada wakil}",
+        "formulaCaption": "Tiga hasil topik ini membuat term bisa dianggap sampai setara-α."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tiga Salah Paham",
+        "title": "Yang Sering Keliru",
+        "analogy": "Kak Ivana menulis tiga kekeliruan yang ia buat sendiri minggu lalu di pojok papan kecil, lalu mencoretnya satu per satu sambil tertawa. Rivo meminta papan itu jangan dihapus, supaya ia ingat.",
+        "explanation": "Salah paham pertama: \"Konversi-$\\alpha$ boleh mengganti nama variabel apa saja.\" Tidak. Hanya variabel terikat, lewat pengikatnya. Variabel bebas merujuk lingkungan; $\\lambda x.\\, fx$ dan $\\lambda x.\\, gx$ tidak setara-$\\alpha$.\nSalah paham kedua: \"Asal nama barunya belum muncul di badan, penggantian pasti sah.\" Belum cukup. Syarat $y \\notin \\mathrm{FV}(N)$ hanya melarang $y$ yang bebas. Kita juga butuh $N[y/x]$ terdefinisi, yang gagal bila ada $\\lambda y$ di dalam badan yang lingkupnya memuat kemunculan bebas $x$. Pada $\\lambda x.\\, \\lambda y.\\, x$, nama $y$ tidak bebas di badan, tetapi penggantian langsung tetap terlarang.\nSalah paham ketiga: \"Konversi-$\\alpha$ menghitung, seperti reduksi.\" Tidak. Konversi-$\\alpha$ tidak mendekatkan term ke hasil apa pun; ia hanya menata ulang nama. Reduksi-$\\beta$, yang dibahas beberapa bagian lagi, yang menerapkan fungsi pada argumen. Karena itulah konversi-$\\alpha$ simetris, sedangkan reduksi-$\\beta$ pada umumnya tidak.",
+        "formula": "\\lambda x.\\, fx \\;\\neq_\\alpha\\; \\lambda x.\\, gx \\qquad \\lambda x.\\, \\lambda y.\\, x \\;\\not\\rightarrow_\\alpha\\; \\lambda y.\\, \\lambda y.\\, y",
+        "formulaCaption": "Variabel bebas tak boleh diganti; pengikat di dalam bisa menghalangi langkah langsung."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Soal dari Naskah dan Beberapa Tambahan",
+        "analogy": "Rivo meminta Tante Lientje memberinya tiga dongeng pendek untuk dilatih di rumah. Setiap dongeng, katanya, akan ia ceritakan dua kali dengan titik-titik yang berbeda, lalu ia tanyakan kepada Om Jefry apakah keduanya terdengar sama.",
+        "explanation": "Dari naskah. (1) Apakah pasangan-pasangan berikut terkonversi-$\\alpha$: $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda y.\\, \\lambda x.\\, y$; $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda c.\\, \\lambda b.\\, a$? (Naskah mencantumkan pasangan kedua dua kali.) (2) Lengkapi bukti lema bahwa ganti variabel terikat menjaga variabel bebas. (3) Lengkapi bukti lema pembalikan. (4) Buktikan lema penukaran isi pengganti. (5) Lengkapi bukti teorema penamaan ulang: kasus variabel dan kasus aplikasi.\nTambahan. (6) Tunjukkan $\\lambda x.\\, \\lambda y.\\, xy =_\\alpha \\lambda y.\\, \\lambda x.\\, yx$ dengan rangkaian langkah yang jelas. (7) Apakah $\\lambda u.\\, \\lambda v.\\, uw =_\\alpha \\lambda w.\\, \\lambda v.\\, ww$? Jelaskan dengan variabel bebas. (8) Hitung wakil dan hasil substitusi untuk $(\\lambda u.\\, xu)[uv/x]$. (9) Buktikan bahwa sebuah variabel hanya setara-$\\alpha$ dengan dirinya sendiri. (10) Buktikan bahwa $\\twoheadrightarrow_\\alpha$ juga kompatibel.",
+        "formula": "(\\lambda u.\\, xu)[uv/x] \\;=\\; ?",
+        "formulaCaption": "Satu soal tambahan: namai ulang dulu, baru substitusi."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Kamu Bisa",
+        "title": "Sekarang Kamu Bisa Mengganti Nama dengan Aman",
+        "analogy": "Di ujung malam, Si Suluh mematikan lentera-lenteranya satu per satu. Di kaca jendela masih terpantul danau yang gelap, sama seperti sebelum dongeng dimulai.",
+        "explanation": "Satu langkah ganti variabel terikat mengganti $\\lambda x.\\, N$ dengan $\\lambda y.\\, N[y/x]$ di mana saja di dalam term, asal $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Tiga rumusan (kemunculan, relasi kompatibel terkecil, empat aturan induktif) setara, dan yang induktif dipakai untuk bukti.\nKonversi-$\\alpha$ adalah rangkaian langkah seperti itu, termasuk rangkaian kosong. Ia relasi ekuivalensi, karena setiap langkah bisa dibalik. Term yang setara-$\\alpha$ punya variabel bebas yang sama; karena itu $\\lambda x.\\, \\lambda y.\\, x$ tidak setara-$\\alpha$ dengan $\\lambda c.\\, \\lambda b.\\, a$.\nSubstitusi yang tak terdefinisi bisa dijalankan setelah menamai ulang variabel terikat, dan hasilnya tunggal sampai setara-$\\alpha$. Bila pengikat di dalam menghalangi, tukar nama lewat nama ketiga.",
+        "formula": "M =_\\alpha N \\;\\Longrightarrow\\; \\mathrm{FV}(M) = \\mathrm{FV}(N) \\qquad \\exists M' =_\\alpha M\\; (M'[R/y] \\text{ terdefinisi})",
+        "formulaCaption": "Dua hasil yang paling sering dipakai sesudah topik ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Selanjutnya",
+        "title": "Menulis Tanpa Nama, lalu Berhenti Memikirkan Nama",
+        "analogy": "Rivo bertanya apakah ada cara bercerita tanpa titik sama sekali. Tante Lientje berpikir sebentar, lalu menunjukkan sesuatu: ia menyebut tokoh bukan dengan titik, tetapi dengan berapa lapis dongeng yang memisahkan sebutan itu dari tempat tokoh itu diperkenalkan. \"Tanpa lapis.\" \"Satu lapis.\" Kak Ivana tersentak: itu bagian berikutnya.",
+        "explanation": "Bagian berikutnya di bab ini memperkenalkan indeks De Bruijn: cara menulis term tanpa nama variabel terikat, dengan mengganti setiap kemunculan terikat oleh bilangan yang menyatakan banyaknya abstraksi di antara kemunculan itu dan pengikatnya. Dalam penulisan itu, term-term yang setara-$\\alpha$ ditulis persis sama.\nSesudahnya, bagian \"Term sebagai Kelas-$\\alpha$\" mengambil langkah yang disiapkan topik ini: term dianggap sampai setara-$\\alpha$, variabel bebas dan substitusi didefinisikan pada kelas, dan sejak itu kita boleh selalu memilih wakil yang nama-nama terikatnya cocok.\nLalu datang reduksi-$\\beta$, tempat substitusi bekerja sungguh-sungguh. Tanpa konversi-$\\alpha$, reduksi itu akan macet di setiap substitusi yang tak terdefinisi.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\;\\;\\leadsto\\;\\; \\lambda.\\, \\lambda.\\, 1",
+        "formulaCaption": "Sekilas indeks De Bruijn: x dipisahkan satu abstraksi dari pengikatnya, jadi ditulis 1."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Titik-Titik di Udara Wale Cerita",
+    "subtitle": "Sebuah cerpen tentang seorang anak yang belajar mendongeng dari tantenya yang Tuli, seorang juru bahasa isyarat, seorang mahasiswi ilmu komputer, dan robot bambu berujung jari lentera, di tepi Danau Tondano, tempat tokoh-tokoh dongeng boleh berpindah titik asal tidak menabrak danau",
+    "setting": "Tondano, Kabupaten Minahasa, Sulawesi Utara, pada musim kemarau: danau luas di dataran tinggi yang dikelilingi perbukitan hijau, karamba-karamba ikan di dekat tepi, petak-petak eceng gondok yang hanyut pelan, perahu kecil para pencari ikan nike, Wale Cerita, rumah panggung kayu dengan jendela lebar yang menghadap danau dan papan kecil di dindingnya, jalan kampung ke arah kampus Universitas Negeri Manado di Tonsaru, dan, dalam angan seorang anak, danau malam tempat titik-titik dongeng hanyut menjadi pulau lentera di tepi Pulau Abstraksi",
+    "backgroundImage": "/images/konversi-alfa/cerpen-latar.webp",
+    "paragraphs": [
+      "Rivo Pangemanan sudah tiga bulan belajar bahasa isyarat, tetapi baru sore itu ia diizinkan bercerita di Wale Cerita. Tantenya, Tante Lientje Rumengan, sudah mendongeng di rumah panggung kayu itu sejak Rivo belum lahir. Setiap Sabtu sore anak-anak kampung, tamu dari Manado, dan kadang rombongan mahasiswa duduk bersila di lantai papan, menghadap jendela lebar yang membingkai Danau Tondano. Tante Lientje Tuli sejak kecil. Ia bercerita dengan kedua tangan, wajah, dan bahunya, dan Om Jefry Wowor, yang pagi hari mengurus karamba ikan di danau, duduk di sampingnya menyuarakan dongeng itu untuk tamu yang mendengar.",
+      "Yang paling Rivo kagumi dari tantenya adalah cara ia menaruh tokoh. Begitu seekor ikan nike kecil muncul di dongeng, Tante Lientje menaruhnya di satu titik di udara, di kiri, setinggi dada. Sejak itu ia tak perlu menyebut nama si nike lagi. Cukup menunjuk titik itu, dan semua orang tahu. Seekor raja udang muncul, dan Tante Lientje menaruhnya di kanan. Dongeng pun mengalir di antara titik-titik yang tak kelihatan, tetapi terasa sangat nyata.",
+      "Sore itu ada yang berbeda. Kak Ivana Kaunang, mahasiswi ilmu komputer dari kampus di Tonsaru yang sedang belajar bahasa isyarat di Wale Cerita, datang membawa robot buatannya. Namanya Si Suluh. Badannya rangka bambu yang diikat tali ijuk, sendi-sendinya kuningan, dan kesepuluh ujung jarinya lentera kecil berkaca kekuningan. Setiap kali Tante Lientje menaruh tokoh di sebuah titik, Si Suluh menjulurkan satu jari dan menyalakan sebutir cahaya tepat di titik itu. \"Supaya kami yang masih belajar tidak kehilangan jejak,\" kata Kak Ivana.",
+      "Minggu sebelumnya Rivo sudah menonton dongeng si nike. Minggu ini Tante Lientje menceritakannya lagi, tetapi kali ini si nike ditaruh di kanan dan si raja udang di kiri. Rivo mengangkat tangan. \"Kemarin si nike di kiri!\" Tante Lientje tersenyum dan menjawab dengan isyarat yang disuarakan Om Jefry: \"Titik itu milik dongeng ini saja. Di kiri atau di kanan, ikannya sama, dongengnya sama.\" Kak Ivana menulis sesuatu di buku catatannya. Rivo mengintip: λx.x dan λy.y, dengan tanda sama dengan bertopi α di antaranya.",
+      "Lalu Tante Lientje menunjuk jendela. Di balik kaca, Danau Tondano berkilau keemasan, karamba-karamba berjajar seperti pagar bambu yang mengapung. \"Si nike berenang ke danau ini,\" suara Om Jefry. Tunjukan itu berbeda dari tunjukan ke titik-titik tokoh, Rivo menyadarinya. Titik tokoh hanya ada selama dongeng berlangsung. Tunjukan ke jendela menunjuk sesuatu yang sudah ada sebelum dongeng dimulai dan akan tetap ada sesudahnya.",
+      "\"Bulan lalu Tante mendongeng di Manado,\" cerita Om Jefry sesudahnya, sambil menggulung kabel pengeras suara. \"Dongengnya sama, gerakannya sama, dan Tante menunjuk jendela seperti biasa. Tapi jendela di sana menghadap teluk. Anak-anak di sana membayangkan si nike berenang ke laut.\" Kak Ivana mengangguk keras-keras. \"Itu dia,\" katanya. \"λx.fx dan λx.gx. Nama terikatnya sama, tapi f dan g menunjuk ke luar. Kalau yang di luar berbeda, fungsinya berbeda.\" Om Jefry tertawa. \"Saya cuma juru bahasa, Nona. Bahasa yang itu saya belum bisa.\"",
+      "Giliran Rivo tiba. Ia menarik napas, lalu mulai. Si nike ditaruh di kiri, si raja udang di kanan. Semuanya lancar sampai ia ingin si nike tampak berenang jauh. Tanpa pikir panjang ia memindahkan titik si nike ke arah jendela. Lalu ia bercerita: si nike lelah, si nike pulang. Setiap kali ia menunjuk titik baru itu, Om Jefry ragu. \"Si nike... atau danau?\" Tamu-tamu saling pandang. Seorang anak kecil tertawa. Wajah Rivo memanas.",
+      "Tante Lientje menyentuh bahunya dan menjelaskan pelan-pelan dengan tangan. Titik jendela sudah punya arti sebelum Rivo memindahkan tokohnya ke sana: danau. Memindahkan tokoh ke titik yang sudah dipakai untuk menunjuk sesuatu di luar dongeng membuat tunjukan ke danau dan tunjukan ke si nike tak bisa dibedakan lagi. \"Pindahkan ke titik mana saja yang kosong,\" isyaratnya, \"asal bukan titik yang sudah menunjuk sesuatu.\" Di buku Kak Ivana, Rivo melihat tulisan baru: y tidak boleh ada di FV(N).",
+      "Setelah istirahat, Tante Lientje melanjutkan dongengnya. Kini si raja udang bercerita tentang kakeknya, dongeng di dalam dongeng. Selama dongeng kecil itu, sang kakek ditaruh di titik kanan-atas. Di tengahnya, si raja udang berkata, \"Kakekku pun dulu mengejar ikan sekecil si nike,\" dan Tante Lientje menunjuk titik kiri, titik si nike. Rivo berbisik kepada Kak Ivana, \"Kalau si nike kupindah ke kanan-atas, boleh?\" Kak Ivana menggeleng dan menunjuk ke Tante Lientje, yang sudah membaca pertanyaan itu dari wajah Rivo.",
+      "Jawaban Tante Lientje membuat Rivo terdiam. Di dalam dongeng kecil, titik kanan-atas milik sang kakek. Kalau si nike dipindah ke sana, tunjukan ke si nike di tengah dongeng kecil itu akan jatuh ke sang kakek. Lalu ia menunjukkan caranya. Pertama sang kakek dipindah ke titik bawah yang kosong. Kedua si nike dipindah ke kanan-atas, yang kini kosong. Ketiga sang kakek dipindah dari bawah ke kiri. Si Suluh menyalakan dan mematikan lentera di setiap gerak, dan di udara tertinggal jejak cahaya tipis yang segera pudar.",
+      "Kak Ivana menulis cepat-cepat di bukunya: λx.λy.x, lalu λx.λz.x, lalu λy.λz.y, lalu λy.λx.y. \"Tiga langkah lewat nama ketiga,\" gumamnya. \"Langsung tidak bisa, lewat z bisa.\" Rivo memperhatikan hal lain. Sepanjang semua perpindahan itu, setiap kali Tante Lientje menunjuk jendela atau pintu, tangannya menunjuk jendela dan pintu yang sama. \"Titik tokohnya pindah-pindah,\" katanya, \"tapi yang ditunjuk ke luar tidak pernah berubah.\" Kak Ivana menatapnya lama, lalu tersenyum. \"Itu lema pertama di bab yang sedang kupelajari.\"",
+      "Menjelang malam seorang oma dari deretan belakang mengangkat tangan. Ia meminta agar mendiang suaminya dimasukkan ke dongeng, di tempat \"orang yang duduk dekat pintu\" yang tadi disebut sekilas. Tante Lientje mengangguk, lalu berhenti. Ada tokoh di dongeng itu yang sedang berdiri di titik yang akan dipakai sang opa. Ia memindahkan tokoh itu dulu ke titik kosong di bawah, baru memasukkan sang opa. \"Kalau tadi kupindah ke titik lain pun,\" isyaratnya kepada Rivo, \"dongengnya tetap sama.\" Oma itu mengusap mata ketika Om Jefry menyuarakan nama suaminya.",
+      "Sesudah semua tamu pulang, Rivo duduk di ambang jendela. Danau sudah gelap, hanya ada beberapa lampu perahu pencari nike di kejauhan. Si Suluh berdiri di sampingnya, memutar ulang catatan sore itu: titik si nike dipindah beberapa kali, titik sang kakek dua kali, satu tokoh dipindah untuk memberi tempat sang opa. Kak Ivana bertanya, \"Dongeng yang pertama dan yang terakhir, sama tidak?\" Rivo menghitung di jarinya. \"Sama. Cuma pindah-pindah titik.\" \"Kalau tidak ada yang dipindah sama sekali?\" \"Ya sama juga!\"",
+      "Malam itu Rivo bermimpi. Titik-titik cahaya dari Wale Cerita melayang keluar jendela dan turun ke permukaan danau, menjadi lentera-lentera kecil yang hanyut. Di tengah danau, lentera-lentera itu berkumpul menjadi pulau-pulau terapung, dan di setiap pulau ada tokoh yang bisa dipindah ke pulau lain tanpa mengubah dongengnya. Hanya satu cahaya yang tidak pernah bergerak: cahaya dari jendela Wale Cerita sendiri, yang menunjuk ke danau. Rivo terbangun menjelang subuh dengan satu kalimat di kepalanya, kalimat yang akan ia isyaratkan kepada tantenya pagi itu: nama milik dongeng boleh pindah; yang menunjuk ke luar jangan diganggu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/konversi-alfa/cerpen-intermezzo-1.webp",
+        "caption": "Sore menjelang senja di Wale Cerita: Tante Lientje bercerita dengan kedua tangan terangkat, dua butir cahaya lentera melayang di kiri dan kanannya, Om Jefry menyuarakan dongeng di sampingnya, Rivo duduk bersila di depan, Kak Ivana mencatat, dan Si Suluh menjulurkan jari lentera ke salah satu titik, dengan jendela lebar yang menghadap danau keemasan di latar belakang.",
+        "quote": "Titik itu milik dongeng ini saja."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/konversi-alfa/cerpen-intermezzo-2.webp",
+        "caption": "Malam di ambang jendela Wale Cerita: Rivo duduk memeluk lutut, Si Suluh berdiri di sampingnya dengan satu lentera jari menyala, dan di danau gelap di luar, beberapa lampu perahu pencari nike berkelip di kejauhan.",
+        "quote": "Titik tokohnya pindah-pindah, tapi yang ditunjuk ke luar tidak pernah berubah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si nike di kiri minggu lalu, di kanan minggu ini",
+        "texConcept": "Term yang setara-$\\alpha$",
+        "formula": "\\lambda x.\\, x =_\\alpha \\lambda y.\\, y",
+        "explanation": "Dua term yang hanya berbeda nama variabel terikatnya mewakili fungsi yang sama."
+      },
+      {
+        "storyElement": "Titik tokoh di udara",
+        "texConcept": "Variabel terikat",
+        "formula": "\\lambda x.\\, N",
+        "explanation": "Nama yang diperkenalkan oleh sebuah abstraksi dan hanya berarti di dalam badannya."
+      },
+      {
+        "storyElement": "Tunjukan ke jendela yang menghadap danau",
+        "texConcept": "Variabel bebas, rujukan ke lingkungan",
+        "formula": "f \\in \\mathrm{FV}(\\lambda x.\\, fx)",
+        "explanation": "Variabel bebas merujuk sesuatu di luar term; artinya ditentukan lingkungan."
+      },
+      {
+        "storyElement": "Dongeng yang sama di Manado, jendela menghadap teluk",
+        "texConcept": "Lingkungan yang berbeda",
+        "formula": "\\lambda x.\\, fx \\;\\neq_\\alpha\\; \\lambda x.\\, gx",
+        "explanation": "Term dengan rujukan bebas yang berbeda adalah fungsi yang berbeda, dan tidak setara-α."
+      },
+      {
+        "storyElement": "Memindahkan si nike dari kiri ke kanan dengan semua tunjukannya",
+        "texConcept": "Satu langkah ganti variabel terikat",
+        "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]",
+        "explanation": "Pengikat dan semua kemunculan yang diikatnya diganti sekaligus."
+      },
+      {
+        "storyElement": "Rivo memindahkan si nike ke titik jendela",
+        "texConcept": "Pelanggaran syarat $y \\notin \\mathrm{FV}(N)$",
+        "formula": "\\lambda x.\\, gx \\;\\not\\rightarrow_\\alpha\\; \\lambda g.\\, gg",
+        "explanation": "Nama baru yang sudah bebas di badan akan menangkap variabel bebas itu."
+      },
+      {
+        "storyElement": "Titik kanan-atas milik sang kakek di dongeng kecil",
+        "texConcept": "Syarat $N[y/x]$ terdefinisi",
+        "formula": "(\\lambda y.\\, x)[y/x] \\text{ tak terdefinisi}",
+        "explanation": "Kemunculan yang diganti tak boleh jatuh ke tangan pengikat bernama sama di dalam badan."
+      },
+      {
+        "storyElement": "Dongeng kecil di dalam dongeng besar",
+        "texConcept": "Relasi kompatibel",
+        "formula": "N \\rightarrow_\\alpha N' \\Rightarrow \\lambda x.\\, N \\rightarrow_\\alpha \\lambda x.\\, N'",
+        "explanation": "Perpindahan yang sah di dalam bagian tetap sah di dalam keseluruhan."
+      },
+      {
+        "storyElement": "Aturan Si Suluh di papan kecil",
+        "texConcept": "Empat aturan induktif untuk $\\rightarrow_\\alpha$",
+        "formula": "\\dfrac{x \\neq y \\quad y \\notin \\mathrm{FV}(N) \\quad N[y/x] \\text{ terdefinisi}}{\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]}",
+        "explanation": "Tiga aturan membawa langkah menembus pembentukan term, aturan keempat mengganti nama."
+      },
+      {
+        "storyElement": "Tiga gerak: kakek ke bawah, nike ke kanan-atas, kakek ke kiri",
+        "texConcept": "Menukar nama lewat nama ketiga",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y",
+        "explanation": "Langkah langsung terhalang; lewat nama ketiga, tiga langkah berhasil."
+      },
+      {
+        "storyElement": "Catatan Si Suluh tentang semua perpindahan",
+        "texConcept": "Konversi-$\\alpha$",
+        "formula": "P = P_0 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = Q",
+        "explanation": "Rangkaian nol langkah atau lebih; relasi refleksif dan transitif terkecil yang memuat satu langkah."
+      },
+      {
+        "storyElement": "\"Urungkan!\" dan lentera lama menyala lagi",
+        "texConcept": "Lema pembalikan",
+        "formula": "P \\rightarrow_\\alpha Q \\Rightarrow Q \\rightarrow_\\alpha P",
+        "explanation": "Setiap langkah ganti variabel terikat bisa dibalik."
+      },
+      {
+        "storyElement": "Dongeng pertama dan terakhir sama, juga bila tak ada yang dipindah",
+        "texConcept": "Konversi-$\\alpha$ relasi ekuivalensi",
+        "formula": "\\twoheadrightarrow_\\alpha \\text{ refleksif, simetris, transitif}",
+        "explanation": "Nol langkah memberi refleksif, membalik memberi simetris, menyambung memberi transitif."
+      },
+      {
+        "storyElement": "Tangan Tante Lientje selalu menunjuk jendela dan pintu yang sama",
+        "texConcept": "Variabel bebas tak berubah",
+        "formula": "M =_\\alpha N \\Rightarrow \\mathrm{FV}(M) = \\mathrm{FV}(N)",
+        "explanation": "Setiap langkah menjaga himpunan variabel bebas, jadi rangkaian langkah juga."
+      },
+      {
+        "storyElement": "Tokoh yang berdiri di titik sang opa dipindah dulu",
+        "texConcept": "Teorema penamaan ulang sebelum substitusi",
+        "formula": "\\exists M' =_\\alpha M\\; (M'[R/y] \\text{ terdefinisi})",
+        "explanation": "Substitusi yang tak terdefinisi bisa dijalankan setelah menamai ulang variabel terikat."
+      },
+      {
+        "storyElement": "\"Kalau tadi kupindah ke titik lain pun, dongengnya sama\"",
+        "texConcept": "Hasil substitusi tunggal sampai setara-$\\alpha$",
+        "formula": "M'[R/y] =_\\alpha M''[R''/y]",
+        "explanation": "Pilihan wakil dan nama segar tidak memengaruhi hasil, sampai setara-α."
+      },
+      {
+        "storyElement": "Sang opa masuk di tempat \"orang yang duduk dekat pintu\"",
+        "texConcept": "Substitusi untuk variabel bebas",
+        "formula": "M[R/y]",
+        "explanation": "Substitusi mengganti kemunculan bebas sebuah variabel dengan sebuah term."
+      },
+      {
+        "storyElement": "Lentera-lentera hanyut menjadi pulau terapung dalam mimpi Rivo",
+        "texConcept": "Kelas setara-$\\alpha$",
+        "formula": "[M]_\\alpha = \\{ N \\mid N =_\\alpha M \\}",
+        "explanation": "Bagian berikutnya menganggap term sampai setara-α; notasi kelas ini pengayaan."
+      },
+      {
+        "storyElement": "Cahaya jendela Wale Cerita yang tak pernah bergerak",
+        "texConcept": "Variabel bebas sebuah kelas",
+        "formula": "\\mathrm{FV}(M)",
+        "explanation": "Karena semua anggota kelas punya variabel bebas yang sama, variabel bebas sebuah kelas terdefinisi dengan baik."
+      },
+      {
+        "storyElement": "Om Jefry yang ragu menyuarakan tunjukan Rivo",
+        "texConcept": "Penangkapan variabel",
+        "formula": "\\lambda g.\\, gg",
+        "explanation": "Ketika rujukan bebas tertangkap, term berubah arti; juru bahasa tak bisa lagi membedakan tokoh dan danau."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ninis Nike dan Batu-Batu Bernama",
+    "subtitle": "Dongeng ceria tentang seekor ikan nike kecil yang suka bermain cerita batu di dasar danau, dan seekor raja udang tua yang mengajarinya bahwa nama mainan boleh diganti asal tidak meminjam nama benda yang sungguh ada",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Main Cerita Batu",
+        "text": "Di Danau Tondano yang luas, tinggal ikan-ikan nike kecil yang berkilau seperti perak. Ninis Nike paling suka bermain cerita batu bersama sahabatnya, Cilo Nike. Mereka menaruh batu-batu kecil di pasir dasar danau. \"Batu bulat ini si Bulat,\" kata Ninis. \"Batu pipih ini si Datar,\" kata Cilo. Lalu mereka bercerita: si Bulat mengajak si Datar berenang ke karamba.",
+        "image": "/images/konversi-alfa/fabel-1.webp",
+        "parentTip": "Ninis dan Cilo memberi nama pada batu-batu mainan. Tanyakan kepada anak: kalau kita main boneka, siapa yang memberi nama bonekanya?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nama Baru untuk Batu Bulat",
+        "text": "\"Aku bosan dengan nama si Bulat,\" kata Ninis. \"Sekarang batu bulat ini namanya si Gelinding.\" Ninis mengganti nama itu di seluruh ceritanya: si Gelinding mengajak si Datar berenang ke karamba. Opa Sambar, burung raja udang tua yang bertengger di tiang bambu di atas air, mengangguk-angguk. \"Ceritanya tetap sama,\" katanya. \"Hanya namanya yang baru.\"",
+        "image": "/images/konversi-alfa/fabel-2.webp",
+        "parentTip": "Nama mainan boleh diganti, asal diganti di semua tempat. Ajak anak menceritakan ulang satu kisah pendek dengan nama tokoh yang berbeda."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Eceng Gondok Berenang Pergi?",
+        "text": "Cilo ingin ikut mengganti nama. \"Batu pipihku sekarang namanya Eceng Gondok!\" Lalu ia bercerita: \"Eceng Gondok berenang pergi jauh.\" Semua ikan menoleh ke atas. Di permukaan air, eceng gondok yang sungguhan sedang hanyut pelan. \"Yang mana yang pergi?\" tanya Ninis bingung. \"Batumu atau tanaman itu?\" Semua ikan tertawa, dan Cilo jadi malu.",
+        "image": "/images/konversi-alfa/fabel-3.webp",
+        "parentTip": "Cilo memakai nama benda yang sungguh ada di dekatnya, jadi ceritanya membingungkan. Tanyakan: kenapa teman-teman Cilo bingung?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Nasihat Opa Sambar",
+        "text": "Opa Sambar terbang rendah dan hinggap di batu besar. \"Nama mainan boleh kalian ganti sesuka hati,\" katanya lembut. \"Tapi jangan memakai nama benda yang sungguh ada di sini, seperti eceng gondok, karamba, atau danau. Nama-nama itu sudah punya tempat.\" Cilo mengangguk dan mengganti nama batunya menjadi si Lamban.",
+        "image": "/images/konversi-alfa/fabel-4.webp",
+        "parentTip": "Ada nama yang milik permainan, ada nama yang milik dunia nyata. Ajak anak menyebut tiga benda nyata di sekitarnya yang tidak boleh dipakai sebagai nama mainan."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nama Bisa Kembali",
+        "text": "Sore itu Ninis dan Cilo bermain sampai langit jingga. Si Gelinding kembali menjadi si Bulat, si Lamban kembali menjadi si Datar. Ceritanya tetap sama, dan tidak ada yang bingung lagi. \"Besok kita ganti nama lagi, ya,\" kata Ninis. Opa Sambar tersenyum dari tiang bambu, sementara karamba dan eceng gondok tetap di tempatnya.",
+        "image": "/images/konversi-alfa/fabel-5.webp",
+        "parentTip": "Nama yang diganti bisa dikembalikan, dan ceritanya tetap sama. Tanyakan kepada anak: apa yang tidak berubah walaupun nama-nama batu diganti berkali-kali?"
+      }
+    ],
+    "moral": "Nama yang kita berikan dalam permainan boleh diganti berkali-kali, asal diganti di semua tempat dan tidak meminjam nama benda yang sungguh ada. Benda-benda nyata di sekitar kita tetap di tempatnya, berapa kali pun nama mainan berganti."
+  },
+  "poem": {
+    "title": "Titik yang Boleh Berpindah",
+    "subtitle": "Sepuluh bait empat baris tentang tangan pendongeng, titik-titik di udara, jendela yang menghadap danau, dongeng kecil di dalam dongeng besar, dan lentera yang hanyut menjadi pulau",
+    "image": "/images/konversi-alfa/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di tepi Tondano rumah papan berdiri,",
+          "jendela lebar menampung danau sore;",
+          "tangan pendongeng membuka cerita ini,",
+          "tanpa suara, tetapi semua mendengar."
+        ]
+      },
+      {
+        "lines": [
+          "Seekor nike ditaruh di udara kiri,",
+          "setinggi dada, sebutir titik terang;",
+          "minggu depan ia pindah ke kanan sendiri,",
+          "ikannya sama, dongengnya tetap tenang."
+        ]
+      },
+      {
+        "lines": [
+          "Nama terikat hanya milik abstraksi,",
+          "x atau y, asal serentak diganti;",
+          "yang diikat lambda ikut berpindah posisi,",
+          "yang lain tinggal, tak satu pun disakiti."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi jendela itu menunjuk ke luar,",
+          "ke danau yang ada sebelum cerita;",
+          "jangan taruh tokoh di titik yang sudah terpakai,",
+          "nanti ikan dan danau tak bisa dibeda."
+        ]
+      },
+      {
+        "lines": [
+          "Di Manado jendela menghadap teluk,",
+          "gerak yang sama, danau jadi lautan;",
+          "f dan g tak boleh saling memeluk,",
+          "yang bebas ditentukan oleh lingkungan."
+        ]
+      },
+      {
+        "lines": [
+          "Dongeng kecil di dalam dongeng besar,",
+          "kakek raja udang menempati kanan-atas;",
+          "nike tak boleh pindah ke situ dengan kasar,",
+          "tunjukannya jatuh ke kakek, salah alamat."
+        ]
+      },
+      {
+        "lines": [
+          "Maka kakek dipindah ke bawah dulu,",
+          "nike naik ke titik yang kini kosong,",
+          "kakek turun ke kiri, tiga gerak berlalu,",
+          "lewat nama ketiga, tak ada yang terpotong."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap pindah bisa diurungkan kembali,",
+          "lentera lama menyala, yang baru padam;",
+          "nol langkah, balik langkah, sambung lagi:",
+          "refleksif, simetris, transitif dalam diam."
+        ]
+      },
+      {
+        "lines": [
+          "Sebelum tamu baru masuk ke cerita,",
+          "geser dulu tokoh yang berdiri menghalang;",
+          "ke titik kosong mana pun ia dipindah serta,",
+          "hasilnya setara, tak ada yang hilang."
+        ]
+      },
+      {
+        "lines": [
+          "Malam turun, lentera hanyut ke danau,",
+          "menjadi pulau-pulau yang boleh bertukar;",
+          "hanya cahaya jendela tak pernah beralih,",
+          "menunjuk ke luar, tetap, tak tersamar."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima silang yang longgar, memakai citra dari Tondano: rumah panggung kayu berjendela lebar di tepi danau, ikan nike, raja udang, karamba, dan lentera. Bait pertama menghadirkan pendongeng Tuli yang bercerita tanpa suara. Bait kedua memperkenalkan gagasan setara-α lewat tokoh yang berpindah dari kiri ke kanan. Bait ketiga merumuskan satu langkah ganti variabel terikat: pengikat dan semua kemunculan yang diikatnya diganti serentak. Bait keempat dan kelima tentang variabel bebas: syarat y tidak bebas di badan, dan contoh naskah λx.fx yang berbeda dari λx.gx karena lingkungannya. Bait keenam tentang syarat substitusi yang terdefinisi, dan bait ketujuh tentang menukar dua nama lewat nama ketiga. Bait kedelapan merangkum lema pembalikan dan teorema relasi ekuivalensi. Bait kesembilan tentang menamai ulang sebelum substitusi, dan bait terakhir membayangkan kelas-kelas setara-α sebagai pulau lentera, dengan variabel bebas sebagai cahaya jendela yang tak pernah beralih."
+  },
+  "verse": {
+    "surahTitle": "Nama yang Dipinjamkan kepada Cerita",
+    "subtitle": "Sembilan ayat alegoris tentang tokoh yang boleh berpindah, danau yang tidak boleh dipindah, pengikat di dalam yang harus dihormati, dan perpindahan yang selalu bisa dikembalikan",
+    "invocation": "Dengan kelembutan seorang pendongeng yang menaruh setiap tokoh di tempatnya dengan hati-hati, dan kejujuran seorang juru bahasa yang tidak menyuarakan apa yang tidak ditunjuk.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pendongeng yang menaruh seekor ikan di udara di sebelah kirinya, lalu pada hari lain di sebelah kanannya. Ikan itu tetap ikan yang sama, dan dongengnya tidak kehilangan satu makna pun.",
+        "gloss": "$\\lambda x.\\, x$ dan $\\lambda y.\\, y$ berbeda sebagai tulisan tetapi mewakili fungsi identitas yang sama."
+      },
+      {
+        "number": 2,
+        "text": "Nama yang diberikan cerita kepada tokohnya adalah pinjaman. Ia boleh diganti, asal diganti di setiap tempat tokoh itu disebut, dan hanya di tempat-tempat itu.",
+        "gloss": "Ganti variabel terikat mengganti $\\lambda x.\\, N$ dengan $\\lambda y.\\, N[y/x]$: pengikat dan semua kemunculan yang diikatnya."
+      },
+      {
+        "number": 3,
+        "text": "Tetapi danau di balik jendela bukan milik cerita. Ia ada sebelum cerita dimulai dan tetap ada sesudah cerita berakhir. Siapa yang memindahkannya, mengubah cerita menjadi cerita lain.",
+        "gloss": "Variabel bebas merujuk lingkungan; $\\lambda x.\\, fx$ tidak setara-$\\alpha$ dengan $\\lambda x.\\, gx$."
+      },
+      {
+        "number": 4,
+        "text": "Janganlah menaruh tokoh di tempat yang sudah menunjuk sesuatu di luar cerita, sebab para pendengar tidak akan bisa membedakan yang dipinjam dari yang sungguhan.",
+        "gloss": "Syarat $y \\notin \\mathrm{FV}(N)$: nama baru tak boleh sudah bebas di badan, atau variabel bebas itu tertangkap."
+      },
+      {
+        "number": 5,
+        "text": "Dan hormatilah cerita kecil di dalam cerita besar. Tempat yang sudah ia pakai untuk tokohnya sendiri bukan tempat untuk tokoh dari luar, selama cerita kecil itu berlangsung.",
+        "gloss": "Syarat $N[y/x]$ terdefinisi: kemunculan yang diganti tak boleh tertangkap pengikat $\\lambda y$ di dalam badan."
+      },
+      {
+        "number": 6,
+        "text": "Bila jalan lurus terhalang, ambillah jalan memutar: pindahkan dulu yang menghalangi ke tempat yang kosong, lalu yang lain menyusul. Tiga langkah kecil sampai di tempat yang satu langkah besar tak bisa capai.",
+        "gloss": "$\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$ lewat nama ketiga $z$."
+      },
+      {
+        "number": 7,
+        "text": "Setiap perpindahan bisa dikembalikan, dan setiap rangkaian perpindahan bisa dijalani mundur. Tak ada langkah yang membawa cerita ke tempat yang tak bisa ia tinggalkan.",
+        "gloss": "Lema pembalikan; konversi-$\\alpha$ refleksif, simetris, dan transitif, jadi relasi ekuivalensi."
+      },
+      {
+        "number": 8,
+        "text": "Sebanyak apa pun tokoh dipindahkan, tangan yang menunjuk ke jendela tetap menunjuk jendela yang sama. Itulah tanda bahwa cerita masih cerita yang sama.",
+        "gloss": "Term yang setara-$\\alpha$ punya himpunan variabel bebas yang sama."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila seorang tamu meminta kekasihnya dimasukkan ke dalam cerita, sediakanlah tempat dengan menggeser yang menghalangi. Ke mana pun ia digeser, cerita yang lahir tetap satu.",
+        "gloss": "Teorema: ada $M' =_\\alpha M$ dengan $M'[R/y]$ terdefinisi, dan hasilnya tunggal sampai setara-$\\alpha$."
+      }
+    ],
+    "closingReflection": "Banyak hal dalam hidup kita bernama pinjaman: peran yang kita mainkan, sebutan yang kita pakai di satu tempat dan tidak di tempat lain. Nama-nama itu boleh berganti tanpa mengubah siapa kita, asal kita menggantinya dengan jujur di semua tempat, dan tidak merebut nama yang sudah menjadi milik orang atau benda lain. Yang tidak boleh kita ganti adalah apa yang sungguh ada di luar cerita kita sendiri: danau, pintu, orang-orang yang kita tunjuk. Dengan memegang pembedaan itu, kita bisa menata ulang cerita kita berkali-kali, dan selalu bisa kembali."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Sebuah Nama Boleh Diganti?",
+    "setting": "Di Wale Cerita, rumah panggung kayu di tepi Danau Tondano, pada sore sesudah dongeng usai, ketika tamu-tamu sudah pulang, papan kecil berisi empat aturan masih tergantung di dinding, robot bambu berujung jari lentera beristirahat di dekat jendela, dan danau di luar mulai berubah warna dari emas ke nila",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$: apakah keduanya term yang sama?",
+        "choices": [
+          {
+            "label": "Sebagai deretan lambang keduanya berbeda, tetapi keduanya mewakili fungsi yang sama, yaitu fungsi identitas.",
+            "nextId": "t2",
+            "insight": "Tepat. Definisi term bersifat sintaks, jadi keduanya dua term. Yang kita butuhkan adalah relasi yang menghubungkan term-term yang hanya berbeda nama variabel terikatnya."
+          },
+          {
+            "label": "Sama persis, karena huruf tidak penting.",
+            "nextId": "t2",
+            "insight": "Secara makna memang sama, tetapi sebagai term keduanya berbeda: $x$ dan $y$ dua variabel yang berbeda. Karena itu kita perlu mendefinisikan konversi-$\\alpha$ secara tersendiri."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila sebuah term memuat $\\lambda x.\\, N$, bagaimana kita mengganti nama $x$ menjadi $y$?",
+        "choices": [
+          {
+            "label": "Ganti $\\lambda x.\\, N$ dengan $\\lambda y.\\, N[y/x]$: pengikatnya diganti, dan kemunculan bebas $x$ di $N$ diganti $y$ lewat substitusi.",
+            "nextId": "t3",
+            "insight": "Benar. Hanya kemunculan yang diikat oleh λx itu yang berubah, karena tepat merekalah kemunculan bebas x di dalam N."
+          },
+          {
+            "label": "Ganti setiap huruf $x$ di seluruh term dengan $y$.",
+            "nextId": "t3",
+            "insight": "Itu terlalu kasar. Bisa saja ada $x$ lain yang bebas di luar abstraksi itu, atau $x$ yang diikat pengikat lain di dalam $N$. Naskah memakai $\\lambda y.\\, N[y/x]$, yang hanya menyentuh kemunculan bebas $x$ di $N$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bolehkah $\\lambda x.\\, gx$ diganti menjadi $\\lambda g.\\, gg$?",
+        "choices": [
+          {
+            "label": "Tidak, karena $g \\in \\mathrm{FV}(gx)$; nama baru tak boleh sudah bebas di badan. Kalau dipaksa, $g$ yang merujuk lingkungan ikut terikat.",
+            "nextId": "t4",
+            "insight": "Tepat. Syarat $y \\notin \\mathrm{FV}(N)$ mencegah penangkapan itu. $\\lambda x.\\, gx$ menerapkan $g$ dari lingkungan; $\\lambda g.\\, gg$ menerapkan argumen pada dirinya sendiri."
+          },
+          {
+            "label": "Boleh, karena $x$ memang variabel terikat.",
+            "nextId": "t4",
+            "insight": "Mengganti $x$ memang boleh, tetapi tidak dengan sembarang nama. Nama $g$ sudah bebas di badan $gx$, jadi syarat $y \\notin \\mathrm{FV}(N)$ gagal."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $\\lambda x.\\, \\lambda y.\\, x$? Nama $y$ tidak bebas di badan $\\lambda y.\\, x$. Bolehkah kita langsung melangkah ke $\\lambda y.\\, \\lambda y.\\, y$?",
+        "choices": [
+          {
+            "label": "Tidak, karena $(\\lambda y.\\, x)[y/x]$ tak terdefinisi: kemunculan $x$ yang diganti akan tertangkap oleh $\\lambda y$ di dalam.",
+            "nextId": "t5",
+            "insight": "Benar. Inilah syarat kedua: N[y/x] harus terdefinisi. Tanpanya kita mendapat fungsi yang mengembalikan argumen kedua, bukan yang pertama."
+          },
+          {
+            "label": "Boleh, karena syarat $y \\notin \\mathrm{FV}(N)$ terpenuhi.",
+            "nextId": "t5",
+            "insight": "Syarat itu memang terpenuhi, tetapi tidak cukup. Naskah juga meminta $N[y/x]$ terdefinisi, dan $(\\lambda y.\\, x)[y/x]$ tidak terdefinisi karena $y \\in \\mathrm{FV}(y)$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah merumuskan ulang definisi itu lewat relasi kompatibel. Apa arti kompatibel?",
+        "choices": [
+          {
+            "label": "Bila $R\\,N\\,N'$ maka $R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')$; bila $R\\,P\\,P'$ maka $R\\,(PQ)\\,(P'Q)$; bila $R\\,Q\\,Q'$ maka $R\\,(PQ)\\,(PQ')$.",
+            "nextId": "t6",
+            "insight": "Tepat. Relasi yang kompatibel menembus abstraksi dan kedua sisi aplikasi, sehingga perubahan pada bagian mana pun terbawa ke keseluruhan."
+          },
+          {
+            "label": "Relasi yang refleksif dan simetris.",
+            "nextId": "t6",
+            "insight": "Itu sifat lain. Kompatibel berarti relasi itu menembus pembentukan term: perubahan sah di dalam sebuah bagian tetap sah ketika bagian itu dibungkus abstraksi atau aplikasi."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Lalu naskah memberi empat aturan induktif untuk $\\rightarrow_\\alpha$. Aturan mana yang sungguh-sungguh mengganti nama?",
+        "choices": [
+          {
+            "label": "Aturan keempat: $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$ bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Tiga lainnya hanya membawa langkah menembus abstraksi dan aplikasi.",
+            "nextId": "t7",
+            "insight": "Benar. Karena itu dalam bukti dengan induksi pada derivasi, kasus aturan (4) biasanya yang berat, dan kasus (1) sampai (3) tinggal memakai hipotesis induksi."
+          },
+          {
+            "label": "Keempat-empatnya mengganti nama.",
+            "nextId": "t7",
+            "insight": "Aturan (1) sampai (3) tidak mengganti nama apa pun; mereka hanya berkata bahwa bila sebuah bagian berubah dengan $\\rightarrow_\\alpha$, maka keseluruhannya juga. Penggantian nama terjadi di aturan (4)."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Apa beda $\\rightarrow_\\alpha$ dan $\\twoheadrightarrow_\\alpha$?",
+        "choices": [
+          {
+            "label": "$\\rightarrow_\\alpha$ tepat satu langkah ganti variabel terikat; $\\twoheadrightarrow_\\alpha$ adalah relasi refleksif dan transitif terkecil yang memuatnya, yaitu nol langkah atau lebih.",
+            "nextId": "t8",
+            "insight": "Tepat. Konversi-α adalah rangkaian langkah, termasuk rangkaian kosong."
+          },
+          {
+            "label": "Keduanya sama saja, hanya cara menulisnya berbeda.",
+            "nextId": "t8",
+            "insight": "Berbeda. Misalnya $\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$, tetapi tidak ada satu langkah $\\rightarrow_\\alpha$ yang langsung menghubungkan keduanya; dibutuhkan tiga langkah lewat nama ketiga."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa konversi-$\\alpha$ simetris? Definisinya hanya menjamin refleksif dan transitif.",
+        "choices": [
+          {
+            "label": "Karena setiap satu langkah bisa dibalik: bila $P \\rightarrow_\\alpha Q$ maka $Q \\rightarrow_\\alpha P$. Sebuah rangkaian dibalik dengan membalik setiap langkah dalam urutan terbalik.",
+            "nextId": "t9",
+            "insight": "Benar. Kasus utama lema pembalikan memakai dua teorema substitusi: $x \\notin \\mathrm{FV}(N[y/x])$, dan $N[y/x][x/y] = N$."
+          },
+          {
+            "label": "Karena definisinya sudah menyebut simetri.",
+            "nextId": "t9",
+            "insight": "Definisinya hanya menyebut refleksif dan transitif. Simetri dibuktikan dari lema bahwa setiap langkah $\\rightarrow_\\alpha$ bisa dibalik."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila $M =_\\alpha N$, apa yang bisa kita katakan tentang variabel bebasnya?",
+        "choices": [
+          {
+            "label": "$\\mathrm{FV}(M) = \\mathrm{FV}(N)$, karena setiap langkah $\\rightarrow_\\alpha$ menjaga himpunan variabel bebas.",
+            "nextId": "t10",
+            "insight": "Tepat. Karena itu $\\lambda x.\\, \\lambda y.\\, x$, yang tertutup, tak mungkin setara-$\\alpha$ dengan $\\lambda c.\\, \\lambda b.\\, a$, yang punya variabel bebas $a$."
+          },
+          {
+            "label": "Variabel bebasnya bisa berbeda asalkan jumlahnya sama.",
+            "nextId": "t10",
+            "insight": "Tidak. Konversi-$\\alpha$ tidak pernah menyentuh variabel bebas, jadi himpunannya persis sama, bukan hanya jumlahnya. Pada kasus aturan (4), $\\mathrm{FV}(\\lambda y.\\, N[y/x]) = \\mathrm{FV}(\\lambda x.\\, N)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Substitusi $(\\lambda y.\\, x)[y/x]$ tak terdefinisi. Apa yang diajarkan naskah untuk keadaan seperti ini?",
+        "choices": [
+          {
+            "label": "Namai ulang variabel terikat dulu: $\\lambda y.\\, x =_\\alpha \\lambda z.\\, x$, lalu $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$. Teorema menjamin selalu ada wakil seperti itu.",
+            "nextId": "t11",
+            "insight": "Benar. Hasilnya $\\lambda z.\\, y$, fungsi yang mengembalikan $y$ dari lingkungan, persis yang dikehendaki."
+          },
+          {
+            "label": "Menyerah, karena substitusinya tak terdefinisi.",
+            "nextId": "t11",
+            "insight": "Tak perlu menyerah. Teorema naskah berkata: untuk setiap $M$, $R$, $y$, ada $M' =_\\alpha M$ dengan $M'[R/y]$ terdefinisi. Di sini $M' = \\lambda z.\\, x$ memberi $\\lambda z.\\, y$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila saya memilih nama segar $w$ dan kamu memilih $z$, hasil kita $\\lambda w.\\, y$ dan $\\lambda z.\\, y$. Siapa yang benar?",
+        "choices": [
+          {
+            "label": "Keduanya, karena hasilnya setara-$\\alpha$. Bagian kedua teorema menjamin pilihan wakil tidak memengaruhi hasil sampai setara-$\\alpha$.",
+            "nextId": "t12",
+            "insight": "Tepat. Inilah yang memungkinkan bagian berikutnya mendefinisikan substitusi pada kelas setara-α: wakil mana pun memberi kelas hasil yang sama."
+          },
+          {
+            "label": "Tidak ada, karena hasilnya harus satu term tertentu.",
+            "nextId": "t12",
+            "insight": "Sebagai term keduanya berbeda, tetapi $\\lambda w.\\, y =_\\alpha \\lambda z.\\, y$. Teorema hanya menjanjikan keunikan sampai setara-$\\alpha$, dan itu cukup."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Nama variabel terikat boleh diganti, satu pengikat pada satu waktu, asal nama barunya tidak bebas di badan dan tidak tertangkap pengikat di dalam. Rangkaian penggantian seperti itu adalah konversi-$\\alpha$, relasi ekuivalensi yang tak pernah menyentuh variabel bebas. Dan substitusi yang macet selalu bisa dijalankan setelah menamai ulang, dengan hasil yang tunggal sampai setara-$\\alpha$. Sesudah ini, kita boleh berhenti memikirkan nama, karena kita tahu persis mengapa boleh."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ivana · Belajar Isyarat",
+    "authorHandle": "@ivana_walecerita",
+    "authorBio": "Mahasiswi ilmu komputer di Tondano. Belajar bahasa isyarat di Wale Cerita tiap Sabtu, merakit robot bambu berujung jari lentera, dan baru sadar kalkulus lambda sudah lama dipraktikkan para pendongeng.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sabtu kemarin aku ke Wale Cerita di tepi Danau Tondano, niatnya uji robot. Pulang-pulang paham KONVERSI-α, gara-gara seorang pendongeng Tuli memindahkan seekor ikan nike dari kiri ke kanan. Utas:",
+        "likes": "1,1 rb",
+        "reposts": "248"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kalau Tante Lientje mendongeng pakai bahasa isyarat, tiap tokoh ditaruh di satu titik di udara. Sesudah itu cukup nunjuk titiknya. Minggu lalu si nike di kiri, minggu ini di kanan. Dongengnya sama persis. Itu λx.x vs λy.y: beda tulisan, fungsi sama.",
+        "formula": "\\lambda x.\\, x =_\\alpha \\lambda y.\\, y",
+        "likes": "612",
+        "reposts": "130",
+        "reply": {
+          "handle": "@rivo_pangemanan",
+          "displayName": "Rivo",
+          "time": "5 jam lalu",
+          "text": "aku yang protes kemarin di kiri"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Definisi satu langkah (naskah Open Logic): ganti λx.N dengan λy.N[y/x], di mana saja di dalam term. Syaratnya tiga: x ≠ y, y tidak bebas di N, dan N[y/x] terdefinisi. Pengikat ganti nama, semua yang diikatnya ikut ganti, yang lain diam.",
+        "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]",
+        "likes": "488",
+        "reposts": "97"
+      },
+      {
+        "index": 4,
+        "text": "3/ Syarat 'y tidak bebas di N' itu persis kejadian waktu Rivo naruh si nike di titik jendela. Titik jendela udah dipakai buat nunjuk danau beneran. Juru bahasanya bingung: ini ikan atau danau? Di lambda: λx.gx nggak boleh jadi λg.gg, g-nya ketangkep.",
+        "formula": "\\lambda x.\\, gx \\;\\not\\rightarrow_\\alpha\\; \\lambda g.\\, gg",
+        "likes": "530",
+        "reposts": "112"
+      },
+      {
+        "index": 5,
+        "text": "4/ Syarat 'N[y/x] terdefinisi': di dongeng kecil si raja udang, titik kanan-atas udah dipakai kakeknya. Kalau si nike dipindah ke situ, tunjukan ke nike di dalam dongeng kecil jatuh ke kakek. λx.λy.x nggak bisa langsung jadi λy.λy.y. Solusinya lewat nama ketiga, 3 langkah.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y",
+        "likes": "702",
+        "reposts": "166",
+        "reply": {
+          "handle": "@jefry_karamba",
+          "displayName": "Om Jefry",
+          "time": "4 jam lalu",
+          "text": "Saya cuma lihat Tante pindah kakek ke bawah dulu. Ternyata ada hitungannya"
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Konversi-α = rangkaian langkah tadi, nol langkah juga boleh. Setiap langkah bisa dibalik (robotku punya tombol 'urungkan', hehe), jadi relasinya refleksif, simetris, transitif. Relasi ekuivalensi! Materi bab relasi kepakai lagi.",
+        "formula": "P = P_0 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = Q",
+        "likes": "455",
+        "reposts": "88"
+      },
+      {
+        "index": 7,
+        "text": "6/ Yang bikin Rivo (12 thn) nemu sendiri: semua tokoh pindah-pindah, tapi tangan Tante selalu nunjuk jendela dan pintu yang sama. Lema: konversi-α nggak pernah ngubah variabel bebas. Jadi λx.λy.x PASTI nggak setara sama λc.λb.a, yang punya a bebas.",
+        "formula": "M =_\\alpha N \\Rightarrow \\mathrm{FV}(M) = \\mathrm{FV}(N)",
+        "likes": "821",
+        "reposts": "190"
+      },
+      {
+        "index": 8,
+        "text": "7/ Puncaknya: substitusi kadang nggak terdefinisi, misal (λy.x)[y/x]. Teoremanya: namai ulang dulu, λy.x jadi λz.x, baru substitusi, hasilnya λz.y. Pilih w juga boleh, hasilnya λw.y, setara. Sama kayak Tante geser tokoh dulu sebelum masukin opa seorang tamu ke dongeng.",
+        "formula": "(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y",
+        "likes": "690",
+        "reposts": "151"
+      },
+      {
+        "index": 9,
+        "text": "8/ Minggu depan katanya Tante mau nunjukin cara bercerita tanpa titik sama sekali, cuma pakai 'berapa lapis dongeng'. Kakak tingkatku bilang itu indeks De Bruijn. Aku udah nggak sabar. Terima kasih Tante Lientje, Om Jefry, Rivo",
+        "likes": "934",
+        "reposts": "204"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Wale Cerita di tepi Danau Tondano.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Nama yang dipinjam cerita boleh dikembalikan kapan saja.",
+        "resonance": "Variabel terikat hanya berarti di dalam abstraksinya; $\\lambda x.\\, x =_\\alpha \\lambda y.\\, y$."
+      },
+      {
+        "number": "02",
+        "text": "Ganti nama di semua tempat, atau jangan sama sekali.",
+        "resonance": "Satu langkah mengganti pengikat dan semua kemunculan yang diikatnya: $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$."
+      },
+      {
+        "number": "03",
+        "text": "Jangan menaruh tokoh di tempat yang sudah menunjuk ke luar.",
+        "resonance": "Syarat $y \\notin \\mathrm{FV}(N)$: nama baru yang sudah bebas di badan akan menangkap rujukan ke lingkungan."
+      },
+      {
+        "number": "04",
+        "text": "Hormati tempat yang sudah dipakai cerita kecil.",
+        "resonance": "Syarat $N[y/x]$ terdefinisi: kemunculan yang diganti tak boleh tertangkap pengikat bernama sama di dalam."
+      },
+      {
+        "number": "05",
+        "text": "Bila jalan lurus terhalang, pinjam dulu tempat yang kosong.",
+        "resonance": "$\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$ lewat nama ketiga $z$."
+      },
+      {
+        "number": "06",
+        "text": "Yang bisa diurungkan satu per satu, bisa dijalani mundur seluruhnya.",
+        "resonance": "Lema pembalikan memberi simetri; konversi-$\\alpha$ adalah relasi ekuivalensi."
+      },
+      {
+        "number": "07",
+        "text": "Danau tidak pindah hanya karena tokohnya pindah.",
+        "resonance": "Term yang setara-$\\alpha$ punya himpunan variabel bebas yang sama."
+      },
+      {
+        "number": "08",
+        "text": "Sediakan tempat sebelum tamu datang, dan ke mana pun kau menggeser, ruangnya tetap satu.",
+        "resonance": "Ada $M' =_\\alpha M$ dengan $M'[R/y]$ terdefinisi, dan hasilnya tunggal sampai setara-$\\alpha$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Nyala, Padam, Nyala di Tempat Lain",
+    "subtitle": "Catatan batin sebuah robot bambu berujung jari lentera di Wale Cerita, dari titik pertama yang dinyalakan sore hari sampai lentera terakhir yang dipadamkan di ambang jendela",
+    "paragraphs": [
+      "Titik pertama, kiri, setinggi dada, nyala, jari telunjuk kiriku menjulur, lentera kecil berkaca kuning menyala di tempat tangan Tante Lientje baru saja berhenti, itu si nike, aku tidak tahu apa itu nike, aku hanya tahu titik itu sekarang punya nama, lalu kanan, nyala, raja udang, dua titik, dua nama, dan jendela, jendela tidak kunyalakan, jendela bukan milikku, jendela sudah punya cahayanya sendiri, danau keemasan di balik kaca, aturan nomor satu yang diajarkan Kak Ivana: nyalakan hanya titik yang dibuka dongeng, jangan pernah menyalakan yang sudah ada di luar, dan aku patuh, tali ijuk di sikuku berderit pelan setiap kali aku menjulur.",
+      "Lalu anak itu, Rivo, memindahkan si nike ke arah jendela, dan aku ragu, untuk pertama kalinya sendi kuninganku berhenti di tengah jalan, haruskah kunyalakan titik yang berimpit dengan jendela, titik yang sudah menunjuk danau, aturanku berkata tidak, y tidak boleh bebas di N, begitu Kak Ivana menuliskannya di papan, dan Om Jefry di sebelahku juga ragu, suaranya tersendat, ikan atau danau, aku padamkan lenteraku dan menunggu, lalu Tante Lientje menyentuh bahu anak itu, dan titik itu pindah lagi ke bawah, ke tempat yang kosong, dan aku menyala lagi dengan lega, kalau robot bisa lega, lalu dongeng kecil, kakek raja udang di kanan-atas, nyala, dan jari manisku tahu: selama dongeng kecil ini berlangsung, kanan-atas bukan untuk si nike.",
+      "Tiga gerak, kakek ke bawah, padam-nyala, nike ke kanan-atas, padam-nyala, kakek ke kiri, padam-nyala, aku mencatat semuanya dalam gulungan kertas di dadaku, setiap baris bisa kuputar balik, urungkan, urungkan, dan dongengnya kembali seperti semula, aku suka itu, tak ada langkah yang tak bisa kutinggalkan, dan sepanjang semua padam-nyala itu, jendela tetap jendela, pintu tetap pintu, yang ditunjuk ke luar tak pernah bergeser seujung jari pun, malam turun, tamu pulang, anak itu duduk di ambang jendela dan bertanya apakah dongeng pertama dan terakhir sama, aku memutar ulang catatanku dari awal sampai akhir, lalu dari akhir sampai awal, sama, sama, lalu satu per satu kupadamkan lenteraku, yang terakhir kupadamkan di ambang jendela, dan di kaca kulihat danau gelap, masih danau yang sama, tidak pernah ikut pindah."
+    ]
+  },
+  "song": {
+    "title": "Titik di Udara",
+    "artist": "Musik Bambu Tepi Danau",
+    "album": "Almanak Sintaks Kalkulus Lambda · Lagu Keenam",
+    "tempo": "92 BPM · Tiupan bambu yang berayun",
+    "keySignature": "F Mayor",
+    "coverImage": "/images/konversi-alfa/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di tepi danau rumah papan,",
+          "tangan bercerita tanpa suara,",
+          "seekor nike kutaruh di kiri,",
+          "minggu depan kutaruh di kanan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kiri atau kanan sama saja,",
+          "asal semua tunjukan ikut pindah,",
+          "yang diikat lambda boleh berganti,",
+          "yang lain diam, tak diubah."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Titik di udara boleh berpindah,",
+          "asal tak menabrak jendela,",
+          "titik di udara boleh berpindah,",
+          "danau di luar tetap setia."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dongeng kecil punya titiknya,",
+          "kakek raja udang di kanan-atas,",
+          "geser dulu ia ke bawah,",
+          "baru nike naik, tiga langkah lepas."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Urungkan satu, urungkan dua,",
+          "dongengnya kembali seperti semula,",
+          "nol langkah, balik, sambung lagi,",
+          "setara selalu, sampai nanti."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tamu datang, geser yang menghalang,", "ke mana pun digeser, dongengnya pulang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh ansambel musik bambu Minahasa, dengan suling bambu dan alat tiup bambu berbagai ukuran yang berbunyi seperti klarinet dan tuba, ditambah tiupan kerang bia yang rendah. Bait 1 dibuka oleh satu suling sendirian, seperti titik pertama yang dinyalakan. Bait 2 menambah alat tiup bambu kecil yang mengulang melodi suling di nada lain, seperti tokoh yang pindah dari kiri ke kanan tanpa berubah. Reff dimainkan seluruh ansambel, dan pada baris 'danau di luar tetap setia' kerang bia berbunyi panjang sendirian, seperti cahaya jendela yang tak pernah bergerak. Bait 3 dimainkan bergantian tiga kelompok alat, satu untuk setiap langkah perpindahan. Bridge dinyanyikan pelan sambil bertepuk, satu tepukan untuk setiap langkah yang diurungkan. Outro kembali ke suling sendirian yang makin pelan, seperti lentera terakhir yang dipadamkan di ambang jendela."
+  },
+  "guidedImagery": {
+    "title": "Dari Tepi Danau ke Lentera yang Hanyut",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan terbuka di pangkuan. Kita akan berjalan menyusuri tepi Danau Tondano pada sore hari, masuk ke sebuah rumah panggung kayu tempat seorang pendongeng bercerita dengan tangannya, memperhatikan titik-titik cahaya yang berpindah, berdiri di depan jendela yang menghadap danau, lalu duduk di ambang jendela pada malam hari, dan merasakan bagaimana nama yang dipinjam boleh berpindah sementara dunia di luar tetap di tempatnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Sore di Tepi Danau",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan tanah di tepi Danau Tondano pada sore hari. Airnya luas dan tenang, dikelilingi perbukitan hijau. Karamba-karamba ikan berjajar di dekat tepi, dan petak-petak eceng gondok hanyut pelan. Seorang nelayan mendayung perahu kecil. Di depanmu, sebuah rumah panggung kayu dengan jendela lebar menghadap air. Dari tangganya terdengar tawa anak-anak.",
+        "sensoryCue": "Rasakan angin danau yang sejuk di wajahmu dan hangat matahari sore di punggung tanganmu.",
+        "image": "/images/konversi-alfa/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ berbeda sebagai tulisan; kapan dua term yang hanya berbeda nama variabel terikatnya boleh dianggap sama?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tangan yang Bercerita",
+        "durationSeconds": 35,
+        "prompt": "Kamu naik tangga kayu dan duduk bersila di lantai papan. Di depan, seorang perempuan bercerita tanpa suara, hanya dengan tangan dan wajahnya. Ia menaruh seekor ikan kecil di udara di sebelah kirinya, dan sebutir cahaya lentera menyala di titik itu. Seekor burung ditaruh di kanan, dan cahaya kedua menyala. Setiap kali ia menunjuk titik kiri, kamu tahu: itu si ikan.",
+        "sensoryCue": "Dengarkan derit lantai papan dan rasakan hangat cahaya lentera yang lembut di matamu.",
+        "image": "/images/konversi-alfa/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Titik di udara adalah variabel terikat: nama yang diperkenalkan abstraksi $\\lambda x$ dan hanya berarti di dalam badannya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Titik yang Berpindah",
+        "durationSeconds": 35,
+        "prompt": "Pendongeng itu menyapu titik kiri dengan satu gerak dan menaruhnya di kanan. Cahaya di kiri padam, cahaya baru menyala di kanan. Sejak itu, setiap kali ia menyebut si ikan, tangannya menunjuk ke kanan. Dongengnya terus mengalir, tak berubah sedikit pun. Rasakan betapa ringannya perpindahan itu, seperti memindahkan sebutir kelereng dari telapak kiri ke telapak kanan.",
+        "sensoryCue": "Rasakan kedua telapak tanganmu, kiri lalu kanan, seolah sebutir cahaya kecil berpindah di antaranya.",
+        "image": "/images/konversi-alfa/section-titik.webp",
+        "conceptAnchor": "Satu langkah ganti variabel terikat: $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$, pengikat dan semua kemunculan yang diikatnya berpindah bersama."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Jendela yang Menghadap Danau",
+        "durationSeconds": 35,
+        "prompt": "Kini pendongeng itu menunjuk jendela. Di balik kaca, danau mulai berubah warna menjadi nila senja. Tunjukan ini lain: ia tidak menunjuk tokoh mana pun, ia menunjuk danau yang sungguhan. Seorang anak mencoba menaruh tokoh di titik jendela, dan semua orang bingung: ikan atau danau? Pendongeng menggeleng lembut. Titik itu sudah punya arti.",
+        "sensoryCue": "Tarik napas pelan dan rasakan dinginnya kaca jendela seandainya ujung jarimu menyentuhnya.",
+        "image": "/images/konversi-alfa/section-jendela.webp",
+        "conceptAnchor": "Variabel bebas merujuk lingkungan dan tak boleh diganti; syarat $y \\notin \\mathrm{FV}(N)$ mencegah nama baru menangkapnya."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lentera di Danau Malam",
+        "durationSeconds": 40,
+        "prompt": "Malam turun. Tamu-tamu pulang, dan kamu duduk di ambang jendela. Di danau yang gelap, beberapa lampu perahu berkelip jauh. Bayangkan titik-titik cahaya dari dongeng tadi melayang keluar jendela dan turun ke air, hanyut seperti lentera kecil. Mereka boleh berpindah ke mana saja di atas air. Hanya satu cahaya yang tak bergerak: cahaya jendela tempatmu duduk, yang tetap menunjuk danau.",
+        "sensoryCue": "Dengarkan riak air di bawah rumah panggung dan rasakan udara malam yang sejuk masuk lewat jendela.",
+        "image": "/images/konversi-alfa/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Konversi-$\\alpha$ adalah relasi ekuivalensi yang tak pernah mengubah variabel bebas: $M =_\\alpha N \\Rightarrow \\mathrm{FV}(M) = \\mathrm{FV}(N)$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang konversi-$\\alpha$: apa yang boleh dan tak boleh diganti, dua syarat ganti variabel terikat, relasi kompatibel dan empat aturan induktif, rangkaian langkah, relasi ekuivalensi, variabel bebas yang tak berubah, dan penamaan ulang sebelum substitusi.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu konversi-α?",
+        "answer": "Konversi-$\\alpha$ adalah penggantian nama variabel terikat di dalam term lambda. Secara tepat, $\\twoheadrightarrow_\\alpha$ adalah relasi refleksif dan transitif terkecil yang memuat satu langkah ganti variabel terikat $\\rightarrow_\\alpha$. Term yang saling terkonversi-$\\alpha$ disebut setara-$\\alpha$.",
+        "formula": "\\lambda x.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, y"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa λx.x dan λy.y perlu dihubungkan dengan relasi khusus? Bukankah jelas sama?",
+        "answer": "Sebagai fungsi keduanya sama, tetapi definisi term lambda adalah definisi sintaks: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dua deretan lambang yang berbeda. Supaya \"sama sampai nama variabel terikat\" bisa dipakai dalam definisi dan bukti, kita butuh relasi yang didefinisikan dengan tepat."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa satu langkah ganti variabel terikat itu?",
+        "answer": "Mengganti sebuah kemunculan $\\lambda x.\\, N$ di dalam term dengan $\\lambda y.\\, N[y/x]$, asal $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Ditulis $M \\rightarrow_\\alpha M'$.",
+        "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa beda →α dan ↠α?",
+        "answer": "$\\rightarrow_\\alpha$ adalah tepat satu langkah ganti variabel terikat. $\\twoheadrightarrow_\\alpha$ adalah nol langkah atau lebih: relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\alpha$.",
+        "formula": "P = P_0 \\rightarrow_\\alpha P_1 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha P_n = Q"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah konversi-α boleh mengganti variabel bebas?",
+        "answer": "Tidak. Konversi-$\\alpha$ hanya mengganti nama lewat pengikatnya, jadi hanya variabel terikat yang berubah. Contoh naskah: $\\lambda x.\\, fx$ setara-$\\alpha$ dengan $\\lambda y.\\, fy$, tetapi tidak dengan $\\lambda x.\\, gx$, karena $f$ dan $g$ merujuk lingkungan.",
+        "formula": "\\lambda x.\\, fx \\;\\neq_\\alpha\\; \\lambda x.\\, gx"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti N[y/x]?",
+        "answer": "Hasil substitusi $y$ untuk kemunculan bebas $x$ di $N$. Definisinya dari bagian substitusi: $x[N/x] = N$, $y[N/x] = y$ bila $x \\neq y$, $(PQ)[N/x] = (P[N/x])(Q[N/x])$, dan $(\\lambda y.\\, P)[N/x] = \\lambda y.\\, P[N/x]$ bila $x \\neq y$ dan $y \\notin \\mathrm{FV}(N)$, tak terdefinisi bila tidak."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda sama dengan yang bertopi α?",
+        "answer": "$M =_\\alpha N$ berarti $M$ dan $N$ setara-$\\alpha$, yaitu $M \\twoheadrightarrow_\\alpha N$. Berkat simetri, ini sama dengan $N \\twoheadrightarrow_\\alpha M$. Naskah menaruh $\\alpha$ di atas tanda sama dengan; di seluruh tahap ini kita menulisnya $=_\\alpha$, dan sebagian buku lain menulis $\\equiv_\\alpha$.",
+        "formula": "M =_\\alpha N \\iff M \\twoheadrightarrow_\\alpha N"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti \"R N N'\" pada definisi relasi kompatibel?",
+        "answer": "Itu cara menulis bahwa pasangan $N$ dan $N'$ berada dalam relasi $R$, sama dengan menulis $N \\; R \\; N'$ atau $\\langle N, N' \\rangle \\in R$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa saja empat aturan induktif untuk →α?",
+        "answer": "(1) $N \\rightarrow_\\alpha N'$ memberi $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda x.\\, N'$. (2) $P \\rightarrow_\\alpha P'$ memberi $PQ \\rightarrow_\\alpha P'Q$. (3) $Q \\rightarrow_\\alpha Q'$ memberi $PQ \\rightarrow_\\alpha PQ'$. (4) Bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$.",
+        "formula": "\\dfrac{x \\neq y \\quad y \\notin \\mathrm{FV}(N) \\quad N[y/x] \\text{ terdefinisi}}{\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah memberi tiga definisi untuk hal yang sama?",
+        "answer": "Definisi pertama paling dekat dengan intuisi (ganti satu kemunculan di dalam term). Definisi kedua memakai bahasa relasi kompatibel terkecil. Definisi ketiga, yang induktif, paling berguna untuk bukti, karena setiap langkah punya derivasi dan kita bisa berinduksi padanya. Naskah menyatakan ketiganya setara dan menyerahkan buktinya sebagai latihan."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Mengapa λx.gx tak boleh menjadi λg.gg?",
+        "answer": "Karena $g \\in \\mathrm{FV}(gx)$, jadi syarat $y \\notin \\mathrm{FV}(N)$ gagal. Kalau dipaksa, $g$ yang tadinya merujuk lingkungan ikut terikat, dan term berubah arti: dari \"terapkan $g$ pada argumen\" menjadi \"terapkan argumen pada dirinya sendiri\".",
+        "formula": "\\lambda x.\\, gx \\;\\not\\rightarrow_\\alpha\\; \\lambda g.\\, gg"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Nama y tidak bebas di badan λy.x. Mengapa λx.λy.x tetap tak boleh langsung menjadi λy.λy.y?",
+        "answer": "Karena syarat kedua gagal: $N[y/x] = (\\lambda y.\\, x)[y/x]$ tak terdefinisi, sebab $y \\in \\mathrm{FV}(y)$. Kemunculan $x$ yang diganti akan tertangkap oleh $\\lambda y$ di dalam, dan hasilnya mengembalikan argumen kedua, bukan yang pertama.",
+        "formula": "(\\lambda y.\\, x)[y/x] \\text{ tak terdefinisi}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah mengganti setiap huruf x dengan y di seluruh term?",
+        "answer": "Tidak. Itu bisa mengubah variabel bebas $x$ di luar abstraksi, atau $x$ yang diikat pengikat lain. Konversi-$\\alpha$ mengganti satu pengikat beserta tepat kemunculan yang diikatnya, lewat $N[y/x]$, dan hanya bila kedua syarat terpenuhi."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah konversi-α sejenis reduksi, seperti reduksi-β?",
+        "answer": "Bukan. Konversi-$\\alpha$ tidak menerapkan fungsi pada argumen dan tidak mendekatkan term ke bentuk normal; ia hanya menata ulang nama. Karena itu ia simetris. Reduksi-$\\beta$, yang dibahas beberapa bagian lagi, pada umumnya tidak simetris."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa hubungan titik-titik pendongeng dengan variabel terikat?",
+        "answer": "Pendongeng yang bercerita dalam bahasa isyarat menaruh tokoh di sebuah titik di udara lalu menunjuk titik itu untuk menyebutnya. Titik itu hanya berarti di dalam dongeng, seperti variabel terikat yang hanya berarti di dalam abstraksinya. Memindahkan tokoh ke titik lain, dengan semua tunjukannya, tidak mengubah dongeng, seperti $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Dan tunjukan ke jendela yang menghadap danau?",
+        "answer": "Itu variabel bebas: rujukan ke sesuatu di luar dongeng, yang artinya ditentukan oleh ruangan tempat dongeng diceritakan. Memindahkan tokoh ke titik jendela sama dengan memilih nama baru yang sudah bebas di badan; rujukan ke luar tertangkap dan pendengar tak bisa lagi membedakan tokoh dan danau."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana menunjukkan λx.λy.x setara-α dengan λy.λx.y?",
+        "answer": "Lewat nama ketiga $z$: $\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$. Langkah pertama dan ketiga memakai aturan (4) di dalam lalu aturan (1); langkah kedua memakai aturan (4) di luar.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\twoheadrightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa konversi-α simetris?",
+        "answer": "Karena lema pembalikan: bila $P \\rightarrow_\\alpha Q$ maka $Q \\rightarrow_\\alpha P$. Kasus utamanya memakai dua teorema substitusi: $x \\notin \\mathrm{FV}(N[y/x])$, dan $N[y/x][x/y] = N$ bila $y \\notin \\mathrm{FV}(N)$. Sebuah rangkaian dibalik dengan membalik setiap langkah dalam urutan terbalik.",
+        "formula": "\\lambda y.\\, N[y/x] \\rightarrow_\\alpha \\lambda x.\\, N[y/x][x/y] = \\lambda x.\\, N"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa ganti variabel terikat menjaga variabel bebas?",
+        "answer": "Dengan induksi pada derivasi $P \\rightarrow_\\alpha Q$. Kasus aturan (4) dibagi dua: bila $x \\in \\mathrm{FV}(N)$, $\\mathrm{FV}(N[y/x]) = (\\mathrm{FV}(N) \\setminus \\{x\\}) \\cup \\{y\\}$; bila $x \\notin \\mathrm{FV}(N)$, $\\mathrm{FV}(N[y/x]) = \\mathrm{FV}(N)$. Dalam kedua kasus, membuang $y$ memberi $\\mathrm{FV}(N) \\setminus \\{x\\}$. Aturan (1) sampai (3) langsung dari hipotesis induksi.",
+        "formula": "\\mathrm{FV}(\\lambda y.\\, N[y/x]) = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah λx.λy.x setara-α dengan λc.λb.a?",
+        "answer": "Tidak. $\\mathrm{FV}(\\lambda x.\\, \\lambda y.\\, x) = \\emptyset$, sedangkan $\\mathrm{FV}(\\lambda c.\\, \\lambda b.\\, a) = \\{a\\}$. Term yang setara-$\\alpha$ punya himpunan variabel bebas yang sama, jadi keduanya tidak setara-$\\alpha$.",
+        "formula": "\\emptyset \\neq \\{a\\}"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa isi teorema penamaan ulang sebelum substitusi?",
+        "answer": "Untuk setiap $M$, $R$, dan $y$, ada $M' =_\\alpha M$ dengan $M'[R/y]$ terdefinisi. Lagi pula, bila $M'' =_\\alpha M$ dan $R'' =_\\alpha R$ dengan $M''[R''/y]$ terdefinisi, maka $M'[R/y] =_\\alpha M''[R''/y]$: hasilnya tunggal sampai setara-$\\alpha$.",
+        "formula": "\\exists M' =_\\alpha M\\; (M'[R/y] \\text{ terdefinisi})"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bagaimana menghitung (λy.x)[y/x]?",
+        "answer": "Secara langsung tak terdefinisi. Namai ulang dulu: $\\lambda y.\\, x \\rightarrow_\\alpha \\lambda z.\\, x$. Maka $(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y$, fungsi yang membuang argumennya dan mengembalikan $y$ dari lingkungan. Memilih $w$ memberi $\\lambda w.\\, y$, yang setara-$\\alpha$.",
+        "formula": "(\\lambda z.\\, x)[y/x] = \\lambda z.\\, y"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Untuk apa semua ini dipakai sesudahnya?",
+        "answer": "Bagian \"Term sebagai Kelas-$\\alpha$\" menganggap term sampai setara-$\\alpha$. Variabel bebas sebuah kelas terdefinisi karena semua anggotanya punya variabel bebas yang sama, dan substitusi pada kelas terdefinisi karena akibat dari teorema penamaan ulang. Reduksi-$\\beta$ lalu bisa memakai substitusi tanpa pernah macet."
+      },
+      {
+        "id": "faq-24",
+        "category": "Jebakan Umum",
+        "question": "Bila dua term punya variabel bebas yang sama, apakah keduanya pasti setara-α?",
+        "answer": "Tidak. Teoremanya hanya satu arah. $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda x.\\, \\lambda y.\\, y$ sama-sama tertutup, tetapi yang satu mengembalikan argumen pertama dan yang lain argumen kedua. Tak ada rangkaian ganti variabel terikat yang menghubungkan keduanya.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\;\\neq_\\alpha\\; \\lambda x.\\, \\lambda y.\\, y"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang konversi-α: pertanyaan pembuka, tiga rumusan ganti variabel terikat beserta definisi relasi kompatibel, definisi konversi-α, contoh dari naskah, latihan, dua lema beserta buktinya, teorema relasi ekuivalensi, definisi setara-α, teorema variabel bebas, lema penukaran isi pengganti, teorema penamaan ulang sebelum substitusi dengan buktinya, dan akibatnya. Sesudahnya ada catatan tambahan yang ditandai: dua contoh penangkapan, derivasi satu langkah di dalam term, penukaran nama lewat nama ketiga, sketsa kasus-kasus yang diserahkan sebagai latihan, beberapa rincian yang dilompati naskah, dan latihan tambahan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pembuka",
+        "body": "Apa hubungan antara $\\lambda x.\\, x$ dan $\\lambda y.\\, y$? Keduanya mewakili fungsi identitas. Tentu saja keduanya term yang berbeda secara sintaks. Bedanya hanya pada nama variabel terikat, dan yang satu adalah hasil \"mengganti nama\" variabel terikat pada yang lain. Ini disebut konversi-$\\alpha$.",
+        "formula": "\\lambda x.\\, x \\qquad \\lambda y.\\, y"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Ganti variabel terikat, rumusan pertama)",
+        "body": "Bila sebuah term $M$ memuat sebuah kemunculan $\\lambda x.\\, N$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka mengganti kemunculan itu dengan $\\lambda y.\\, N[y/x]$, yang menghasilkan $M'$, disebut ganti variabel terikat (change of bound variable), ditulis $M \\rightarrow_\\alpha M'$.",
+        "formula": "\\lambda x.\\, N \\;\\leadsto\\; \\lambda y.\\, N[y/x]"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Kompatibilitas relasi)",
+        "body": "Sebuah relasi $R$ pada term disebut kompatibel bila memenuhi syarat-syarat berikut: (1) bila $R\\,N\\,N'$ maka $R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')$; (2) bila $R\\,P\\,P'$ maka $R\\,(PQ)\\,(P'Q)$; (3) bila $R\\,Q\\,Q'$ maka $R\\,(PQ)\\,(PQ')$.",
+        "formula": "R\\,N\\,N' \\Rightarrow R\\,(\\lambda x.\\, N)\\,(\\lambda x.\\, N')"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Ganti variabel terikat, rumusan kedua)",
+        "body": "Maka mari kita rumuskan ulang definisinya: ganti variabel terikat ($\\rightarrow_\\alpha$) adalah relasi kompatibel terkecil pada term yang memenuhi syarat berikut: $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$ bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi.\n\"Terkecil\" di sini berarti relasi itu hanya memuat pasangan yang dituntut oleh kompatibilitas dan syarat tambahan itu, tidak lebih. Jadi relasi ini bisa juga didefinisikan sebagai berikut.",
+        "formula": "\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x] \\quad \\text{bila } x \\neq y,\\; y \\notin \\mathrm{FV}(N),\\; N[y/x] \\text{ terdefinisi}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Ganti variabel terikat, rumusan induktif)",
+        "body": "Ganti variabel terikat ($\\rightarrow_\\alpha$) didefinisikan secara induktif sebagai berikut: (1) bila $N \\rightarrow_\\alpha N'$ maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda x.\\, N'$; (2) bila $P \\rightarrow_\\alpha P'$ maka $(PQ) \\rightarrow_\\alpha (P'Q)$; (3) bila $Q \\rightarrow_\\alpha Q'$ maka $(PQ) \\rightarrow_\\alpha (PQ')$; (4) bila $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi, maka $\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]$.\nDefinisi-definisi ini setara, tetapi buktinya kami serahkan sebagai latihan. Mulai sekarang kita memakai definisi induktif.",
+        "formula": "\\dfrac{x \\neq y \\quad y \\notin \\mathrm{FV}(N) \\quad N[y/x] \\text{ terdefinisi}}{\\lambda x.\\, N \\rightarrow_\\alpha \\lambda y.\\, N[y/x]}\\;(4)"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Konversi-α)",
+        "body": "Konversi-$\\alpha$ ($\\twoheadrightarrow_\\alpha$) adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\alpha$.\nSeperti di atas, \"terkecil\" berarti relasi itu hanya memuat pasangan yang dituntut oleh transitivitas dan $\\rightarrow_\\alpha$, yang membawa kita ke definisi setara berikut. Konversi-$\\alpha$ ($\\twoheadrightarrow_\\alpha$) didefinisikan secara induktif: (1) bila $P \\twoheadrightarrow_\\alpha Q$ dan $Q \\twoheadrightarrow_\\alpha R$, maka $P \\twoheadrightarrow_\\alpha R$; (2) bila $P \\rightarrow_\\alpha Q$, maka $P \\twoheadrightarrow_\\alpha Q$; (3) $P \\twoheadrightarrow_\\alpha P$.",
+        "formula": "\\dfrac{P \\twoheadrightarrow_\\alpha Q \\quad Q \\twoheadrightarrow_\\alpha R}{P \\twoheadrightarrow_\\alpha R} \\qquad \\dfrac{P \\rightarrow_\\alpha Q}{P \\twoheadrightarrow_\\alpha Q} \\qquad P \\twoheadrightarrow_\\alpha P"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "$\\lambda x.\\, fx$ terkonversi-$\\alpha$ ke $\\lambda y.\\, fy$, dan sebaliknya. Secara informal, keduanya fungsi yang menerima sebuah argumen dan mengembalikan $f$ dari argumen itu, dengan merujuk variabel lingkungan $f$.\n$\\lambda x.\\, fx$ tidak terkonversi-$\\alpha$ ke $\\lambda x.\\, gx$. Secara informal, keduanya merujuk variabel lingkungan $f$ dan $g$ berturut-turut, dan ini membuat keduanya fungsi yang berbeda: keduanya berperilaku berbeda di lingkungan tempat $f$ dan $g$ berbeda.",
+        "formula": "\\lambda x.\\, fx \\twoheadrightarrow_\\alpha \\lambda y.\\, fy \\qquad \\lambda x.\\, fx \\;\\not\\twoheadrightarrow_\\alpha\\; \\lambda x.\\, gx"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Apakah pasangan-pasangan term berikut terkonversi-$\\alpha$? (1) $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda y.\\, \\lambda x.\\, y$; (2) $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda c.\\, \\lambda b.\\, a$; (3) $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda c.\\, \\lambda b.\\, a$. (Butir 2 dan 3 tertulis sama di naskah.)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (ganti variabel terikat menjaga variabel bebas)",
+        "body": "Bila $P \\rightarrow_\\alpha Q$ maka $\\mathrm{FV}(P) = \\mathrm{FV}(Q)$.\nBukti. Dengan induksi pada derivasi $P \\rightarrow_\\alpha Q$. Bila aturan terakhirnya (4), maka $P$ berbentuk $\\lambda x.\\, N$ dan $Q$ berbentuk $\\lambda y.\\, N[y/x]$, dengan $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Kita bedakan kasus menurut apakah $x \\in \\mathrm{FV}(N)$.\nBila $x \\in \\mathrm{FV}(N)$, maka $\\mathrm{FV}(\\lambda y.\\, N[y/x]) = \\mathrm{FV}(N[y/x]) \\setminus \\{y\\} = ((\\mathrm{FV}(N) \\setminus \\{x\\}) \\cup \\{y\\}) \\setminus \\{y\\}$ (menurut teorema substitusi untuk $x \\in \\mathrm{FV}(M)$) $= \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N)$.\nBila $x \\notin \\mathrm{FV}(N)$, maka $\\mathrm{FV}(\\lambda y.\\, N[y/x]) = \\mathrm{FV}(N[y/x]) \\setminus \\{y\\} = \\mathrm{FV}(N) \\setminus \\{x\\}$ (menurut teorema substitusi untuk $x \\notin \\mathrm{FV}(M)$) $= \\mathrm{FV}(\\lambda x.\\, N)$.\nTiga kasus lainnya diserahkan sebagai latihan.",
+        "formula": "P \\rightarrow_\\alpha Q \\;\\Longrightarrow\\; \\mathrm{FV}(P) = \\mathrm{FV}(Q)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti lema bahwa ganti variabel terikat menjaga variabel bebas."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (pembalikan)",
+        "body": "Bila $P \\rightarrow_\\alpha Q$ maka $Q \\rightarrow_\\alpha P$.\nBukti. Induksi pada derivasi $P \\rightarrow_\\alpha Q$. Bila aturan terakhirnya (4), maka $P$ berbentuk $\\lambda x.\\, N$ dan $Q$ berbentuk $\\lambda y.\\, N[y/x]$, dengan $x \\neq y$, $y \\notin \\mathrm{FV}(N)$, dan $N[y/x]$ terdefinisi. Pertama, kita punya $y \\notin \\mathrm{FV}(N[y/x])$ menurut teorema substitusi tentang variabel yang tergantikan. Menurut teorema substitusi bolak-balik, $N[y/x][x/y]$ tidak hanya terdefinisi, tetapi juga sama dengan $N$. Maka menurut aturan (4), $\\lambda y.\\, N[y/x] \\rightarrow_\\alpha \\lambda x.\\, N[y/x][x/y] = \\lambda x.\\, N$.",
+        "formula": "\\lambda y.\\, N[y/x] \\rightarrow_\\alpha \\lambda x.\\, N[y/x][x/y] = \\lambda x.\\, N"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti lema pembalikan."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (relasi ekuivalensi)",
+        "body": "Konversi-$\\alpha$ adalah relasi ekuivalensi pada term, yaitu refleksif, simetris, dan transitif.\nBukti. (1) Untuk setiap term $M$, $M$ bisa diubah menjadi $M$ dengan nol kali ganti variabel terikat. (2) Bila $P$ terkonversi-$\\alpha$ ke $Q$ lewat serangkaian ganti variabel terikat, maka dari $Q$ kita cukup membalik perubahan-perubahan itu (menurut lema pembalikan) dalam urutan terbalik untuk memperoleh $P$. (3) Bila $P$ terkonversi-$\\alpha$ ke $Q$ lewat serangkaian ganti variabel terikat, dan $Q$ ke $R$ lewat rangkaian lain, maka kita bisa mengubah $P$ menjadi $R$ dengan menjalankan rangkaian pertama lalu rangkaian kedua."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (setara-α)",
+        "body": "Mulai sekarang kita katakan bahwa $M$ dan $N$ setara-$\\alpha$, $M =_\\alpha N$, jika dan hanya jika $M$ terkonversi-$\\alpha$ ke $N$ (yang, seperti baru saja kita tunjukkan, terjadi jika dan hanya jika $N$ terkonversi-$\\alpha$ ke $M$).",
+        "formula": "M =_\\alpha N"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (variabel bebas)",
+        "body": "Bila $M =_\\alpha N$, maka $\\mathrm{FV}(M) = \\mathrm{FV}(N)$.\nBukti. Langsung dari lema bahwa ganti variabel terikat menjaga variabel bebas.",
+        "formula": "M =_\\alpha N \\;\\Longrightarrow\\; \\mathrm{FV}(M) = \\mathrm{FV}(N)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (penukaran isi pengganti)",
+        "body": "Bila $R =_\\alpha R'$ dan $M[R/y]$ terdefinisi, maka $M[R'/y]$ terdefinisi dan setara-$\\alpha$ dengan $M[R/y]$.\nBukti. Latihan.",
+        "formula": "R =_\\alpha R' \\;\\Longrightarrow\\; M[R'/y] =_\\alpha M[R/y]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Buktikan lema penukaran isi pengganti."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Menuju substitusi yang selalu terdefinisi",
+        "body": "Ingat bahwa di bagian substitusi, substitusi tak terdefinisi dalam beberapa kasus; tetapi dengan konversi-$\\alpha$ pada term, kita bisa membuat substitusi selalu terdefinisi dengan mengganti nama variabel terikat. Hasilnya menjaga kesetaraan-$\\alpha$, seperti ditunjukkan teorema berikut."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (penamaan ulang sebelum substitusi)",
+        "body": "Untuk setiap $M$, $R$, dan $y$, ada $M'$ sedemikian sehingga $M =_\\alpha M'$ dan $M'[R/y]$ terdefinisi. Lagi pula, bila ada pasangan lain $M'' =_\\alpha M$ dan $R''$ dengan $M''[R''/y]$ terdefinisi dan $R'' =_\\alpha R$, maka $M'[R/y] =_\\alpha M''[R''/y]$.\nBukti. Dengan induksi pada pembentukan $M$. (1) $M$ sebuah variabel $z$: latihan. (2) Misalkan $M$ berbentuk $\\lambda x.\\, N$. Pilih variabel $z$ selain $x$ dan $y$ sedemikian sehingga $z \\notin \\mathrm{FV}(N)$ dan $z \\notin \\mathrm{FV}(R)$. Menurut hipotesis induksi, ada $N'$ sedemikian sehingga $N' =_\\alpha N$ dan $N'[z/x]$ terdefinisi. Maka $\\lambda x.\\, N =_\\alpha \\lambda x.\\, N'$ juga, menurut aturan (1) definisi induktif ganti variabel terikat. Kini $\\lambda x.\\, N' =_\\alpha \\lambda z.\\, N'[z/x]$ menurut aturan (4). Kita boleh melakukan ini karena $z \\neq x$, $z \\notin \\mathrm{FV}(N')$, dan $N'[z/x]$ terdefinisi. Akhirnya, $(\\lambda z.\\, N'[z/x])[R/y]$ terdefinisi, karena $z \\neq y$ dan $z \\notin \\mathrm{FV}(R)$.\nLagi pula, bila ada $N''$ dan $R''$ lain yang memenuhi syarat yang sama, maka $(\\lambda z.\\, N''[z/x])[R''/y] = \\lambda z.\\, N''[z/x][R''/y] = \\lambda z.\\, N''[z/x][R/y]$ (menurut lema penukaran isi pengganti) $= \\lambda z.\\, N'[z/x][R/y]$ (menurut hipotesis induksi) $= (\\lambda z.\\, N'[z/x])[R/y]$. (3) $M$ berbentuk $(PQ)$: latihan.",
+        "formula": "\\lambda x.\\, N =_\\alpha \\lambda x.\\, N' =_\\alpha \\lambda z.\\, N'[z/x]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti teorema penamaan ulang sebelum substitusi."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat",
+        "body": "Untuk setiap $M$, $R$, dan $y$, ada pasangan $M'$ dan $R'$ sedemikian sehingga $M' =_\\alpha M$, $R =_\\alpha R'$, dan $M'[R'/y]$ terdefinisi. Lagi pula, bila ada pasangan lain $M'' =_\\alpha M$ dan $R''$ dengan $M'[R'/y]$ terdefinisi, maka $M'[R'/y] =_\\alpha M''[R''/y]$.\nBukti. Langsung dari teorema penamaan ulang sebelum substitusi.",
+        "formula": "M'[R'/y] =_\\alpha M''[R''/y]"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Notasi di Halaman Ini",
+        "tag": "novice",
+        "body": "Naskah menulis satu langkah ganti variabel terikat sebagai panah dengan $\\alpha$ di atasnya, konversi-$\\alpha$ sebagai panah berkepala dua dengan $\\alpha$ di atasnya, dan setara-$\\alpha$ sebagai tanda sama dengan dengan $\\alpha$ di atasnya. Di seluruh tahap ini ketiganya ditulis dengan $\\alpha$ di bawah, $\\rightarrow_\\alpha$, $\\twoheadrightarrow_\\alpha$, dan $=_\\alpha$, sejajar dengan $\\rightarrow_\\beta$ dan $=_\\beta$. Substitusi $M[N/x]$ berarti \"$N$ menggantikan $x$ di $M$\". Sebagian buku lain menulis setara-$\\alpha$ sebagai $\\equiv_\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Contoh Penangkapan",
+        "tag": "novice",
+        "body": "Dua contoh ini bukan dari naskah, tetapi memperlihatkan mengapa kedua syarat aturan (4) diperlukan.\nSyarat $y \\notin \\mathrm{FV}(N)$: pada $\\lambda x.\\, gx$, mengganti $x$ dengan $g$ akan memberi $\\lambda g.\\, gg$; variabel bebas $g$ tertangkap. Karena $g \\in \\mathrm{FV}(gx)$, langkah itu terlarang.\nSyarat $N[y/x]$ terdefinisi: pada $\\lambda x.\\, \\lambda y.\\, x$, mengganti $x$ dengan $y$ akan memberi $\\lambda y.\\, \\lambda y.\\, y$; kemunculan $x$ tertangkap oleh $\\lambda y$ di dalam. Karena $(\\lambda y.\\, x)[y/x]$ tak terdefinisi, langkah itu terlarang.",
+        "formula": "\\lambda x.\\, gx \\;\\not\\rightarrow_\\alpha\\; \\lambda g.\\, gg \\qquad \\lambda x.\\, \\lambda y.\\, x \\;\\not\\rightarrow_\\alpha\\; \\lambda y.\\, \\lambda y.\\, y"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Derivasi Satu Langkah di Dalam Term",
+        "tag": "novice",
+        "body": "Untuk $u\\,(\\lambda v.\\, \\lambda w.\\, vw) \\rightarrow_\\alpha u\\,(\\lambda v.\\, \\lambda t.\\, vt)$: aturan (4) memberi $\\lambda w.\\, vw \\rightarrow_\\alpha \\lambda t.\\, vt$, karena $w \\neq t$, $t \\notin \\{v, w\\}$, dan $(vw)[t/w] = vt$; aturan (1) membungkusnya dengan $\\lambda v$; aturan (3) menaruhnya di sisi kanan aplikasi dengan $u$. Setiap fakta $\\rightarrow_\\alpha$ punya derivasi seperti ini, dan bukti dengan induksi pada derivasi menelusurinya dari daun ke akar.",
+        "formula": "\\dfrac{\\dfrac{\\lambda w.\\, vw \\rightarrow_\\alpha \\lambda t.\\, vt}{\\lambda v.\\, \\lambda w.\\, vw \\rightarrow_\\alpha \\lambda v.\\, \\lambda t.\\, vt}\\,(1)}{u\\,(\\lambda v.\\, \\lambda w.\\, vw) \\rightarrow_\\alpha u\\,(\\lambda v.\\, \\lambda t.\\, vt)}\\,(3)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Jawaban Latihan Pasangan Term",
+        "tag": "novice",
+        "body": "Butir (1): ya. Langkah langsung terhalang karena $(\\lambda y.\\, x)[y/x]$ tak terdefinisi, tetapi lewat nama ketiga $z$: $\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y$.\nButir (2) dan (3): tidak. $\\mathrm{FV}(\\lambda x.\\, \\lambda y.\\, x) = \\emptyset$ dan $\\mathrm{FV}(\\lambda c.\\, \\lambda b.\\, a) = \\{a\\}$; menurut teorema variabel bebas, term yang setara-$\\alpha$ punya himpunan variabel bebas yang sama.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\rightarrow_\\alpha \\lambda x.\\, \\lambda z.\\, x \\rightarrow_\\alpha \\lambda y.\\, \\lambda z.\\, y \\rightarrow_\\alpha \\lambda y.\\, \\lambda x.\\, y"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sketsa Kasus yang Diserahkan sebagai Latihan",
+        "tag": "novice",
+        "body": "Lema variabel bebas, aturan (1): $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\} = \\mathrm{FV}(N') \\setminus \\{x\\} = \\mathrm{FV}(\\lambda x.\\, N')$ dengan hipotesis induksi; aturan (2) dan (3) serupa dengan gabungan.\nLema pembalikan, aturan (1): dari $N \\rightarrow_\\alpha N'$, hipotesis induksi memberi $N' \\rightarrow_\\alpha N$, dan aturan (1) memberi $\\lambda x.\\, N' \\rightarrow_\\alpha \\lambda x.\\, N$; aturan (2) dan (3) serupa.\nTeorema penamaan ulang, kasus variabel: ambil $M' = z$; substitusi ke dalam variabel selalu terdefinisi. Sebuah variabel hanya setara-$\\alpha$ dengan dirinya sendiri, karena tak ada aturan $\\rightarrow_\\alpha$ yang berlaku pada variabel; jadi $M'' = z$, dan $z[R''/y] =_\\alpha z[R/y]$ karena hasilnya $R''$ dan $R$ bila $z = y$, atau $z$ bila tidak. Kasus aplikasi: hipotesis induksi untuk $P$ dan $Q$ memberi $P'$ dan $Q'$, dan $M' = P'Q'$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Rincian yang Dilompati Naskah",
+        "tag": "novice",
+        "body": "Beberapa hal kecil di naskah perlu dibaca dengan cermat.\nPada bukti lema pembalikan tertulis \"$y \\notin \\mathrm{FV}(N[y/x])$\"; yang dibutuhkan aturan (4) ke arah balik adalah $x \\notin \\mathrm{FV}(N[y/x])$, dan itulah yang diberikan teorema substitusi yang dirujuk (dengan $N$ di teorema itu berupa $y$, dan $x \\notin \\mathrm{FV}(y)$).\nPada bukti teorema penamaan ulang, agar $(\\lambda z.\\, N'[z/x])[R/y]$ terdefinisi, selain $z \\neq y$ dan $z \\notin \\mathrm{FV}(R)$ kita juga butuh $N'[z/x][R/y]$ terdefinisi. Satu cara melengkapinya adalah berinduksi pada ukuran term, bukan pada pembentukannya, lalu memakai hipotesis induksi sekali lagi pada $N'[z/x]$, yang ukurannya sama dengan $N$. Di rangkaian kesamaan bagian \"lagi pula\", beberapa tanda $=$ sebaiknya dibaca $=_\\alpha$.\nPada akibat, syarat pasangan kedua seharusnya \"$M''[R''/y]$ terdefinisi dan $R'' =_\\alpha R$\".\nTeorema variabel bebas \"langsung dari lema\" berarti: lema itu diterapkan pada setiap langkah sebuah rangkaian, dengan induksi pada definisi induktif konversi-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Konversi-α Juga Kompatibel",
+        "tag": "novice",
+        "body": "Bukti teorema penamaan ulang memakai $\\lambda x.\\, N =_\\alpha \\lambda x.\\, N'$ dari $N =_\\alpha N'$. Ini benar karena $\\twoheadrightarrow_\\alpha$ juga kompatibel: bila $N = N_0 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha N_k = N'$, maka aturan (1) pada setiap langkah memberi $\\lambda x.\\, N_0 \\rightarrow_\\alpha \\cdots \\rightarrow_\\alpha \\lambda x.\\, N_k$. Hal yang sama berlaku untuk kedua sisi aplikasi. Bagian berikutnya memakai fakta ini ketika berkata bahwa abstraksi dan aplikasi pada kelas-kelas setara-$\\alpha$ terdefinisi dengan baik.",
+        "formula": "N =_\\alpha N' \\;\\Longrightarrow\\; \\lambda x.\\, N =_\\alpha \\lambda x.\\, N'"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Sang Opa Masuk ke Dongeng",
+        "tag": "novice",
+        "body": "Dongeng Tante Lientje yang disederhanakan: $M = \\lambda u.\\, u\\,p$, dengan $p$ variabel bebas untuk \"orang yang duduk dekat pintu\". Tamu ingin $p$ diganti dengan $o\\,u$, \"sang opa bersama tokoh yang berdiri di titik $u$ di luar dongeng\". Substitusi $M[ou/p]$ tak terdefinisi, karena $u \\in \\mathrm{FV}(ou)$. Namai ulang dulu: $\\lambda u.\\, up \\rightarrow_\\alpha \\lambda w.\\, wp$. Kini $(\\lambda w.\\, wp)[ou/p] = \\lambda w.\\, w\\,(ou)$. Memilih $v$ sebagai ganti $w$ memberi $\\lambda v.\\, v\\,(ou)$, yang setara-$\\alpha$.",
+        "formula": "(\\lambda w.\\, wp)[ou/p] = \\lambda w.\\, w\\,(ou)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan",
+        "body": "(1) Tunjukkan $\\lambda x.\\, \\lambda y.\\, xy =_\\alpha \\lambda y.\\, \\lambda x.\\, yx$ dengan rangkaian langkah yang jelas, sebutkan aturan yang dipakai di setiap langkah. (2) Apakah $\\lambda u.\\, \\lambda v.\\, uw =_\\alpha \\lambda w.\\, \\lambda v.\\, ww$? (3) Hitung sebuah wakil $M'$ dan hasil substitusi untuk $(\\lambda u.\\, xu)[uv/x]$. (4) Buktikan bahwa sebuah variabel hanya setara-$\\alpha$ dengan dirinya sendiri. (5) Buktikan bahwa $\\twoheadrightarrow_\\alpha$ kompatibel. (6) Buktikan bahwa ketiga rumusan ganti variabel terikat setara."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{$\\alpha$-Conversion}\n\nWhat is the relation between $\\lambd[x][x]$ and $\\lambd[y][y]$? They\nboth represent the identity function. They are, of course,\nsyntactically different terms. They differ only in the name of the\nbound variable, and one is the result of ``renaming'' the bound\nvariable in the other. This is called \\emph{$\\alpha$-conversion}.\n\n\\begin{defn}[Change of bound variable, $\\aconvone$] \\ollabel{defn:aconvone}\n  \\emph{Change of bound variable} ($\\aconvone$) is inductively\n  defined as follows:\n  \\begin{enumerate}\n  \\item If $N \\aconvone N'$ then $\\lambd[x][N] \\aconvone\n    \\lambd[x][N']$\n  \\item If $P \\aconvone P'$ then $(PQ) \\aconvone (P'Q)$\n  \\item If $Q \\aconvone Q'$ then $(PQ) \\aconvone (PQ')$\n  \\item If $x \\neq y$, $y \\notin \\FV{N}$ and $\\Subst{N}{y}{x}$ is defined, then\n    $\\lambd[x][N] \\redone[\\alpha] \\lambd[y][\\Subst{N}{y}{x}]$.\n  \\end{enumerate}\n\\end{defn}\n[...]\n\\begin{thm}\\ollabel{thm:sub}\n  For any $M$, $R$, and~$y$, there exists $M'$ such that $M \\aeq M'$\n  and $\\Subst{M'}{R}{y}$ is defined. Moreover, if there is another\n  pair $M'' \\aeq M$ and $R''$ where $\\Subst{M''}{R''}{y}$ is defined\n  and $R'' \\aeq R$, then $\\Subst{M'}{R}{y} \\aeq \\Subst{M''}{R''}{y}$.\n\\end{thm}",
+    "sourceExcerpts": [
+      {
+        "heading": "Renaming the Bound Variable",
+        "text": "The terms $\\lambda x.\\, x$ and $\\lambda y.\\, y$ both represent the identity function. They differ only in the name of the bound variable, and one is obtained from the other by renaming; this is called $\\alpha$-conversion.",
+        "formula": "\\lambda x.\\, x \\qquad \\lambda y.\\, y"
+      },
+      {
+        "heading": "Change of Bound Variable",
+        "text": "Change of bound variable is the smallest compatible relation on terms with $\\lambda x.\\, N \\to_\\alpha \\lambda y.\\, N[y/x]$ whenever $x \\neq y$, $y \\notin \\mathrm{FV}(N)$ and $N[y/x]$ is defined. Equivalently, it is given by four inductive rules.",
+        "formula": "\\lambda x.\\, N \\xrightarrow{\\alpha} \\lambda y.\\, N[y/x]"
+      },
+      {
+        "heading": "An Equivalence Relation",
+        "text": "$\\alpha$-conversion, the reflexive and transitive closure of change of bound variable, is an equivalence relation, since each change of bound variable can be reversed. $\\alpha$-equivalent terms have the same free variables.",
+        "formula": "M \\overset{\\alpha}{=} N \\Rightarrow \\mathrm{FV}(M) = \\mathrm{FV}(N)"
+      },
+      {
+        "heading": "Substitution Made Total",
+        "text": "For any $M$, $R$ and $y$ there is an $\\alpha$-equivalent $M'$ for which $M'[R/y]$ is defined, and the result does not depend, up to $\\alpha$-equivalence, on the representatives chosen.",
+        "formula": "\\exists M' \\overset{\\alpha}{=} M\\; (M'[R/y] \\text{ defined})"
+      }
+    ]
+  }
+}

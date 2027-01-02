@@ -1,0 +1,1647 @@
+{
+  "sectionId": "lam-rep-prf",
+  "slug": "fungsi-rekursif-primitif-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Keranjang Dua Kamar di Kota Nanas",
+  "originalTitle": "Primitive Recursive Functions are λ-Definable",
+  "texPath": "content/lambda-calculus/lambda-definability/primitive-recursive-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/primitive-recursive-functions.tex",
+  "concepts": [
+    {
+      "id": "prf-recall-pr",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif Primitif",
+      "formula": "h(x, 0) = f(x), \\qquad h(x, y+1) = g(x, y, h(x, y))",
+      "summary": "Fungsi rekursif primitif adalah fungsi yang bisa dibangun dari fungsi dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan proyeksi $\\mathrm{Proj}^n_i$ dengan dua cara merakit: komposisi dan rekursi primitif. Rekursi primitif menentukan nilai di $y+1$ dari $x$, dari $y$, dan dari nilai di $y$.",
+      "connectionNote": "Cara Wak Rodiah menyusun lapak: tahu nanas di meja pagi ini berarti tahu nanas di meja kemarin, tahu ini siku keberapa, lalu menambah satu siku."
+    },
+    {
+      "id": "prf-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)",
+      "summary": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term $\\lambda fx.\\, f^n(x)$, yaitu term yang menerapkan $f$ sebanyak $n$ kali pada $x$. Jadi $\\overline{0} \\equiv \\lambda fx.\\, x$ dan $\\overline{2} \\equiv \\lambda fx.\\, f(f\\,x)$. Setiap numeral sudah dalam bentuk normal, dan $\\overline{m}\\, M\\, N \\twoheadrightarrow M^m(N)$ untuk term apa pun $M$ dan $N$.",
+      "connectionNote": "Anggukan Si Angguk: numeral dua adalah dua kali mengangguk, numeral nol adalah diam."
+    },
+    {
+      "id": "prf-define",
+      "kind": "Definisi",
+      "label": "Term yang Mendefinisikan Fungsi secara Lambda",
+      "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilai itu terdefinisi, dan tak punya bentuk normal ketika tidak. Fungsi rekursif primitif selalu total, jadi di bagian ini hanya separuh pertama yang dipakai.",
+      "connectionNote": "Kartu kerja Si Angguk lulus bila, untuk masukan berapa pun, robot itu selalu menyerahkan jumlah nanas yang benar."
+    },
+    {
+      "id": "prf-pair",
+      "kind": "Definisi",
+      "label": "Pasangan, $\\mathrm{Fst}$, dan $\\mathrm{Snd}$",
+      "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N, \\quad \\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m), \\quad \\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)",
+      "summary": "Dari bagian tentang pasangan: pasangan $\\langle M, N \\rangle$ adalah term $\\lambda f.\\, f M N$, yang menyerahkan kedua isinya kepada fungsi apa pun yang diberikan. Pengambil $\\mathrm{Fst}$ memberinya fungsi yang memilih yang pertama, $\\mathrm{Snd}$ memberinya fungsi yang memilih yang kedua, sehingga $\\mathrm{Fst}\\, \\langle M, N \\rangle \\twoheadrightarrow M$ dan $\\mathrm{Snd}\\, \\langle M, N \\rangle \\twoheadrightarrow N$.",
+      "connectionNote": "Keranjang Dua Kamar: kamar kiri berisi lidi hitung, kamar kanan berisi nanas, dan tangan kiri atau kanan robot mengambil isi satu kamar saja."
+    },
+    {
+      "id": "prf-lem-basic",
+      "kind": "Proposisi",
+      "label": "Lema: Fungsi Dasar Terdefinisi Lambda",
+      "formula": "\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x, \\quad \\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x), \\quad \\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i",
+      "summary": "Fungsi dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan proyeksi $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$, masing-masing oleh term di atas. Pemeriksaannya langsung: $\\mathrm{Zero}\\, \\overline{n} \\rightarrow \\overline{0}$, $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$, dan $\\mathrm{Proj}^n_i\\, \\overline{m_0} \\cdots \\overline{m_{n-1}} \\twoheadrightarrow \\overline{m_i}$.",
+      "connectionNote": "Tiga gerak dasar Si Angguk: mengosongkan apa pun yang diberikan, menambah satu, dan memungut keranjang ke-i dari sederet keranjang."
+    },
+    {
+      "id": "prf-zero",
+      "kind": "Penjelasan",
+      "label": "Term $\\mathrm{Zero}$ Menerima Satu Masukan",
+      "formula": "\\mathrm{Zero}\\, M \\rightarrow \\lambda fx.\\, x \\equiv \\overline{0}",
+      "summary": "Fungsi dasar $\\mathrm{Zero}$ adalah fungsi satu argumen yang selalu bernilai $0$. Termnya $\\lambda a.\\, \\lambda fx.\\, x$ membuang masukannya dalam satu langkah reduksi, apa pun masukannya. Bedakan $\\mathrm{Zero}$, sebuah fungsi, dari $\\overline{0}$, sebuah bilangan: $\\mathrm{Zero}\\, \\overline{5} \\rightarrow \\overline{0}$, sedangkan $\\overline{0}\\, \\overline{5}$ adalah hal lain.",
+      "connectionNote": "Gerak kosongkan: keranjang berisi berapa pun diterima, lalu yang diserahkan kembali adalah keranjang kosong."
+    },
+    {
+      "id": "prf-succ",
+      "kind": "Penjelasan",
+      "label": "Term $\\mathrm{Succ}$ Menambah Satu Penerapan",
+      "formula": "\\mathrm{Succ}\\, \\overline{n} \\rightarrow \\lambda fx.\\, f(\\overline{n} f x) \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}",
+      "summary": "Diberi numeral $\\overline{n}$, term $\\mathrm{Succ}$ membangun fungsi yang menerapkan $f$ sebanyak $n$ kali lewat $\\overline{n} f x$, lalu sekali lagi di luar. Hasilnya tepat $\\overline{n+1}$, dalam tiga langkah reduksi.",
+      "connectionNote": "Gerak tambah satu: biarkan keranjang tetap seperti adanya, lalu taruh satu nanas lagi di atasnya."
+    },
+    {
+      "id": "prf-proj",
+      "kind": "Penjelasan",
+      "label": "Term Proyeksi $\\mathrm{Proj}^n_i$",
+      "formula": "\\mathrm{Proj}^3_1\\, \\overline{4}\\, \\overline{0}\\, \\overline{7} \\twoheadrightarrow \\overline{0}",
+      "summary": "Proyeksi $\\mathrm{Proj}^n_i$ menerima $n$ masukan $x_0, \\dots, x_{n-1}$ dan mengembalikan $x_i$, dengan $i < n$ dan penghitungan dimulai dari nol. Termnya $\\lambda x_0 \\dots x_{n-1}.\\, x_i$ tereduksi dalam tepat $n$ langkah.",
+      "connectionNote": "Gerak pungut: dari tiga keranjang berjajar, ambil keranjang di urutan satu, dihitung dari nol, dan abaikan sisanya."
+    },
+    {
+      "id": "prf-lem-comp",
+      "kind": "Proposisi",
+      "label": "Lema: Tertutup terhadap Komposisi",
+      "formula": "H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})",
+      "summary": "Bila fungsi $k$ argumen $f$ dan fungsi $n$ argumen $g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$ oleh $F, G_0, \\dots, G_{k-1}$, dan $h(x_0, \\dots, x_{n-1}) = f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$, maka $h$ terdefinisi-$\\lambda$ oleh term $H$ di atas. Naskah menyerahkan pemeriksaannya sebagai latihan. Lema ini tidak butuh $f$ dan $g_i$ rekursif primitif; cukup total dan terdefinisi-$\\lambda$.",
+      "connectionNote": "Menyambung kartu: keluaran kartu-kartu kecil menjadi masukan satu kartu besar, tanpa papan catatan hasil antara."
+    },
+    {
+      "id": "prf-comp-verify",
+      "kind": "Penjelasan",
+      "label": "Pemeriksaan Lema Komposisi",
+      "formula": "H\\, \\overline{\\vec n} \\twoheadrightarrow F\\, (G_0\\, \\overline{\\vec n}) \\dots (G_{k-1}\\, \\overline{\\vec n}) \\twoheadrightarrow F\\, \\overline{g_0(\\vec n)} \\dots \\overline{g_{k-1}(\\vec n)} \\twoheadrightarrow \\overline{h(\\vec n)}",
+      "summary": "Tiga tahap: $n$ reduksi-$\\beta$ menyalin numeral masukan ke setiap $G_i$; setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{n-1}}$ tereduksi ke $\\overline{g_i(\\vec n)}$, dan reduksi itu boleh dikerjakan di dalam argumen $F$; akhirnya $F$ menerima numeral-numeral itu dan tereduksi ke $\\overline{f(g_0(\\vec n), \\dots)} = \\overline{h(\\vec n)}$. (Pengayaan: jawaban latihan naskah.)",
+      "connectionNote": "Salin masukan ke setiap meja, kerjakan setiap meja, lalu satukan hasilnya di meja terakhir."
+    },
+    {
+      "id": "prf-lem-prim",
+      "kind": "Proposisi",
+      "label": "Lema: Tertutup terhadap Rekursi Primitif",
+      "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)",
+      "summary": "Bila $f$ fungsi $n$ argumen dan $g$ fungsi $n+2$ argumen terdefinisi-$\\lambda$ oleh $F$ dan $G$, dan $h$ didefinisikan dari keduanya dengan rekursi primitif, maka $h$ juga terdefinisi-$\\lambda$. Naskah membuktikannya untuk satu parameter $x$ dengan term $H$ di atas.",
+      "connectionNote": "Satu kartu untuk seluruh musim: mulai dari keranjang berisi nol lidi dan stok awal, mengangguk sebanyak hari, lalu serahkan kamar kanan."
+    },
+    {
+      "id": "prf-D",
+      "kind": "Definisi",
+      "label": "Term Langkah $D$",
+      "formula": "D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p),\\; G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle",
+      "summary": "Keadaan iterasi adalah pasangan: komponen pertama adalah $y$ yang sedang berjalan, komponen kedua adalah nilai $h$ yang bersesuaian. Setiap langkah, $D$ membuat pasangan baru: pencacah ditambah satu, dan nilai baru dihitung oleh $G$ dari $x$, pencacah lama, dan nilai lama. Variabel $x$ bebas di dalam $D$; $D_n$ menyatakan $D[\\overline{n}/x]$.",
+      "connectionNote": "Satu anggukan Si Angguk: tambah satu lidi di kamar kiri, lalu isi kamar kanan menurut Kartu Langkah dengan melihat kedua kamar."
+    },
+    {
+      "id": "prf-claim",
+      "kind": "Penjelasan",
+      "label": "Klaim Antara: $D_n^m$",
+      "formula": "D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle",
+      "summary": "Inti bukti: untuk setiap $n$ dan $m$, menerapkan $D_n$ sebanyak $m$ kali pada pasangan awal menghasilkan pasangan yang berisi pencacah $\\overline{m}$ dan nilai $\\overline{h(n, m)}$. Dibuktikan dengan induksi pada $m$. Kasus $m = 0$ memakai $F$ dan $f(n) = h(n, 0)$; langkah induksi memakai $G$ dan $g(n, m, h(n, m)) = h(n, m+1)$.",
+      "connectionNote": "Setelah anggukan ke berapa pun, kamar kiri selalu tahu sudah berapa anggukan, dan kamar kanan selalu berisi jumlah nanas yang benar."
+    },
+    {
+      "id": "prf-iter",
+      "kind": "Penjelasan",
+      "label": "Numeral sebagai Pengulang di Dalam Bukti",
+      "formula": "\\overline{m}\\, D_n\\, X \\twoheadrightarrow D_n^m\\, X",
+      "summary": "Karena $\\overline{m} \\equiv \\lambda fx.\\, f^m(x)$, term $\\overline{m}\\, D_n\\, X$ tereduksi ke $D_n(D_n(\\cdots D_n(X)\\cdots))$ dengan $m$ buah $D_n$. Inilah tempat numeral masukan $y$ dipakai: $y$ sendiri yang mengulang langkah. Tulisan $D_n^m$ adalah singkatan di luar kalkulus, bukan term baru.",
+      "connectionNote": "Angka hari tidak dibaca oleh robot; angka itu sendiri yang membuat robot mengangguk sekian kali."
+    },
+    {
+      "id": "prf-prop",
+      "kind": "Proposisi",
+      "label": "Proposisi: Setiap Fungsi Rekursif Primitif Terdefinisi Lambda",
+      "formula": "h \\text{ rekursif primitif} \\;\\Longrightarrow\\; h \\text{ terdefinisi-}\\lambda",
+      "summary": "Menurut lema pertama, semua fungsi dasar terdefinisi-$\\lambda$. Menurut lema kedua dan ketiga, fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif. Karena setiap fungsi rekursif primitif dibangun dari fungsi dasar dengan kedua cara itu, setiap fungsi rekursif primitif terdefinisi-$\\lambda$.",
+      "connectionNote": "Tiga gerak dasar ditambah cara menyambung kartu dan cara mengangguk berulang sudah cukup untuk setiap resep lapak yang tersusun dengan cara itu."
+    },
+    {
+      "id": "prf-why-counter",
+      "kind": "Penjelasan",
+      "label": "Mengapa Menyimpan Pencacah",
+      "formula": "\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b \\quad \\text{vs.} \\quad H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)",
+      "summary": "Bila langkah $g$ tidak memakai $y$, cukup ulangi satu fungsi $y$ kali, seperti $\\mathrm{Add}'$ mengulang $\\mathrm{Succ}$. Namun $g$ umumnya memakai $y$, dan numeral pengulang tidak memberi tahu setiap langkah sudah langkah keberapa. Karena itu keadaan iterasi dibuat pasangan: komponen pertama membawa pencacah sepanjang jalan.",
+      "connectionNote": "Versi pertama Si Angguk hanya punya satu kamar dan selalu salah menghitung siku, karena tidak tahu sudah siku keberapa."
+    },
+    {
+      "id": "prf-ex-add",
+      "kind": "Contoh",
+      "label": "Contoh: Penjumlahan lewat Lema Rekursi Primitif",
+      "formula": "H_{+}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\mathrm{Snd}\\, (D_2\\, \\langle \\overline{0}, F\\, \\overline{2} \\rangle) \\twoheadrightarrow G\\, \\overline{2}\\, \\overline{0}\\, \\overline{2} \\twoheadrightarrow \\overline{3}",
+      "summary": "Pengayaan: $x + 0 = x$ dan $x + (y+1) = \\mathrm{Succ}(x + y)$. Maka $F \\equiv \\mathrm{Proj}^1_0$ dan $G \\equiv \\lambda x_0 x_1 x_2.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^3_2\\, x_0\\, x_1\\, x_2)$, yang didapat dari lema komposisi. Term $H_{+}$ dari lema ketiga menjumlahkan; pencacahnya ikut dibawa walaupun $G$ tidak memakainya.",
+      "connectionNote": "Resep tambah: setiap anggukan menaruh satu nanas, berapa pun lidinya."
+    },
+    {
+      "id": "prf-ex-square",
+      "kind": "Contoh",
+      "label": "Contoh: Siku demi Siku",
+      "formula": "h(x, 0) = x, \\quad h(x, y+1) = h(x, y) + 2y + 1, \\quad h(x, y) = x + y^2",
+      "summary": "Pengayaan: di sini langkahnya memakai pencacah. Dengan $F \\equiv \\mathrm{Proj}^1_0$ dan $G \\equiv \\lambda xyz.\\, \\mathrm{Succ}\\, (\\mathrm{Add}\\, z\\, (\\mathrm{Add}\\, y\\, y))$, pasangan-pasangannya untuk $x = 2$ adalah $\\langle \\overline{0}, \\overline{2} \\rangle$, $\\langle \\overline{1}, \\overline{3} \\rangle$, $\\langle \\overline{2}, \\overline{6} \\rangle$, sehingga $H\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{6} = \\overline{2 + 2^2}$.",
+      "connectionNote": "Siku ke-k di meja Wak Rodiah butuh 2k + 1 nanas: k di sisi kanan, k di sisi atas, dan satu di sudut."
+    },
+    {
+      "id": "prf-many",
+      "kind": "Penjelasan",
+      "label": "Lebih dari Satu Parameter",
+      "formula": "H \\equiv \\lambda x_1 \\dots x_n.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x_1 \\dots x_n \\rangle)",
+      "summary": "Naskah membuktikan lema ketiga untuk satu parameter saja, demi kesederhanaan. Untuk $n$ parameter, $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x_1 \\dots x_n\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$ dan buktinya berjalan sama, kata demi kata. (Pengayaan.)",
+      "connectionNote": "Bila resep lapak bergantung pada dua hal, misalnya jenis nanas dan ukuran meja, kartunya hanya membawa dua titipan tetap alih-alih satu."
+    },
+    {
+      "id": "prf-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Dari Resep ke Term",
+      "formula": "h(x, 0) = 1, \\qquad h(x, y+1) = x \\cdot h(x, y)",
+      "summary": "Tuliskan $F$ dan $G$ untuk fungsi pangkat $h(x, y) = x^y$ memakai $\\mathrm{Zero}$, $\\mathrm{Succ}$, proyeksi, komposisi, dan term perkalian $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a (b f) x$, lalu telusuri $H\\, \\overline{2}\\, \\overline{2}$ sampai $\\overline{4}$. Jawaban singkat ada di bagian Materi Lengkap.",
+      "connectionNote": "Latihan yang ditulis Kak Ghani di balik karton bekas kemasan nanas."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Fungsi Rekursif Primitif",
+    "headline": "Keranjang Dua Kamar di Kota Nanas",
+    "subheadline": "Setiap fungsi rekursif primitif terdefinisi lambda. Buktinya tiga lema: nol, penerus, dan proyeksi punya term; term-term bisa disambung untuk komposisi; dan rekursi primitif ditulis sebagai pengulangan atas pasangan ⟨pencacah, nilai⟩, lalu komponen kedua diambil. Di lapak nanas Wak Rodiah di Prabumulih, Si Angguk, robot bambu berbentuk pompa angguk kecil, mengangguk sekali untuk setiap langkah sambil membawa Keranjang Dua Kamar. Sekarang kamu bisa menerjemahkan definisi rekursif primitif mana pun menjadi term lambda, menjalankannya pada numeral, dan membuktikan bahwa hasilnya benar dengan induksi.",
+    "heroImage": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tiga gerak dasar punya term",
+        "detail": "$\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$, $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)$, dan $\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i$ mendefinisikan-$\\lambda$ fungsi nol, penerus, dan proyeksi."
+      },
+      {
+        "title": "Komposisi cukup ditulis apa adanya",
+        "detail": "Bila $F, G_0, \\dots, G_{k-1}$ mendefinisikan-$\\lambda$ $f, g_0, \\dots, g_{k-1}$, maka $\\lambda \\vec x.\\, F\\, (G_0\\, \\vec x) \\dots (G_{k-1}\\, \\vec x)$ mendefinisikan-$\\lambda$ komposisinya. Syaratnya hanya total dan terdefinisi-$\\lambda$."
+      },
+      {
+        "title": "Rekursi primitif adalah pengulangan",
+        "detail": "Nilai $h(x, y)$ didapat dengan menerapkan langkah $g$ sebanyak $y$ kali mulai dari $f(x)$. Numeral Church sendiri adalah pengulang, jadi numeral $y$ yang menjalankan pengulangan itu."
+      },
+      {
+        "title": "Pasangan membawa pencacah",
+        "detail": "Langkah $g$ perlu tahu sudah langkah keberapa. Maka keadaan iterasi adalah pasangan $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$, dan $D$ mengubahnya menjadi $\\langle \\overline{k+1}, \\overline{h(x, k+1)} \\rangle$."
+      },
+      {
+        "title": "Bukti dengan induksi pada banyaknya langkah",
+        "detail": "Klaim $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$ dibuktikan dengan induksi pada $m$, lalu $H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}$."
+      },
+      {
+        "title": "Kesimpulannya untuk seluruh kelas",
+        "detail": "Fungsi dasar terdefinisi-$\\lambda$, dan fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif. Maka setiap fungsi rekursif primitif terdefinisi-$\\lambda$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Nanas yang Disusun Siku demi Siku",
+      "body": "Prabumulih, kota kecil di Sumatera Selatan sekitar dua jam berkendara dari Palembang, dijuluki Kota Nanas. Di tepi jalan yang keluar dari kota, lapak-lapak kayu beratap terpal menjajakan nanas madu yang kecil dan manis, dipetik dari kebun-kebun bertanah merah di sekitarnya.\nPedagang di lapak seperti itu punya cara sendiri memajang dagangan. Sebagian menggantung nanas berikat-ikat di tiang. Sebagian lagi menyusunnya rapat di atas meja, baris demi baris, sehingga dari jalan tampak seperti petak hijau-kuning yang rapi.\nSeorang pedagang yang menyusun petak persegi tahu satu hal kecil: untuk memperbesar petak tiga kali tiga menjadi empat kali empat, ia tidak perlu menyusun ulang semuanya. Cukup tambahkan satu siku, tiga nanas di sisi kanan, tiga di sisi atas, dan satu di sudut. Tetapi untuk itu ia harus ingat, petaknya sekarang berukuran berapa.\nTopik ini tentang ingatan kecil semacam itu di dalam kalkulus lambda: mengulang satu langkah sekian kali sambil membawa pencacah, supaya setiap langkah tahu dirinya langkah keberapa."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Lapak Nanas",
+        "title": "Pagi di Lapak Wak Rodiah",
+        "analogy": "Matahari baru sepenggalah di atas kebun karet ketika Wak Rodiah membuka terpal lapaknya di tepi jalan keluar Prabumulih. Meja kayunya panjang dan sedikit miring. Di atasnya ia menyusun nanas madu rapat-rapat dalam petak persegi. Rania, cucunya yang baru naik kelas tujuh, duduk di bangku sambil membuka buku catatan kecil. Mang Aswan, paman Rania, menurunkan keranjang-keranjang nanas dari motor tuanya. Lalu sebuah ojek berhenti. Kak Ghani, mahasiswa matematika dari Indralaya yang pulang libur, turun sambil menggendong robot setinggi pinggang dari bambu, rotan, dan kuningan. Bentuknya seperti pompa angguk minyak yang sering terlihat di ladang-ladang sekitar kota, hanya jauh lebih kecil. \"Namanya Si Angguk,\" kata Kak Ghani. \"Tugasku minggu ini membuktikan bahwa setiap fungsi rekursif primitif terdefinisi lambda. Aku ingin Si Angguk mengerjakan buktinya di lapak ini.\"",
+        "explanation": "Bab ini membahas keterdefinisian lambda: fungsi mana saja yang bisa dihitung hanya dengan term lambda yang diberi numeral Church. Bagian-bagian sebelumnya menyusun numeral, penjumlahan, perkalian, pasangan, pendahulu, dan nilai kebenaran.\nBagian ini membuktikan satu proposisi besar: setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Buktinya tersusun dari tiga lema. Lema pertama memberi term untuk fungsi dasar. Lema kedua menunjukkan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi. Lema ketiga, yang paling menarik, menunjukkan ketertutupan terhadap rekursi primitif, dengan memakai pasangan sebagai keadaan pengulangan.\nKita akan mengingat bahan-bahannya, membuktikan ketiga lema satu per satu, menelusuri beberapa contoh sampai numeral terakhir, lalu melihat tempat hasil ini dalam bab.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} \\;\\Longrightarrow\\; \\text{setiap fungsi rekursif primitif terdefinisi-}\\lambda",
+        "formulaCaption": "Peta bagian ini: tiga lema, satu proposisi.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Pagi di lapak nanas tepi jalan Prabumulih: meja kayu panjang di bawah atap terpal nila dengan nanas madu tersusun dalam petak persegi, seorang perempuan enam puluhan berkerudung krem dan berbaju panjang motif bunga marun menata nanas, seorang gadis berkerudung kuning nanas dan berkaus hijau muda memegang buku catatan kecil, seorang lelaki berkumis tipis berkemeja lapangan hijau zaitun dan bersepatu bot karet menurunkan keranjang dari motor, dan seorang pemuda jangkung berkacamata persegi hitam berkemeja flanel hijau toska menurunkan robot bambu berbentuk pompa angguk kecil, dengan kebun karet dan tanah merah di belakang."
+      },
+      {
+        "id": "sec-recall-pr",
+        "badge": "Pengingat · Rekursif Primitif",
+        "title": "Resep Lapak yang Tersusun",
+        "analogy": "Rania menulis di bukunya cara Wak Rodiah menghitung. \"Nanas di meja pagi ini sama dengan nanas di meja kemarin, ditambah satu siku,\" katanya. \"Dan banyaknya nanas satu siku tergantung ini siku keberapa.\" Kak Ghani tersenyum. \"Itu rekursi primitif. Resep yang menyebut hari ini lewat kemarin.\"",
+        "explanation": "Dari tahap fungsi rekursif: fungsi rekursif primitif adalah fungsi yang bisa dibangun dari fungsi dasar dengan dua cara merakit.\nFungsi dasar: $\\mathrm{Zero}(x) = 0$, $\\mathrm{Succ}(x) = x + 1$, dan proyeksi $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk $i < n$.\nKomposisi: dari $f$ dengan $k$ argumen dan $g_0, \\dots, g_{k-1}$ masing-masing dengan $n$ argumen, dibentuk $h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$.\nRekursi primitif: dari $f$ dengan $n$ argumen dan $g$ dengan $n + 2$ argumen, dibentuk $h$ dengan $h(x_1, \\dots, x_n, 0) = f(x_1, \\dots, x_n)$ dan $h(x_1, \\dots, x_n, y+1) = g(x_1, \\dots, x_n, y, h(x_1, \\dots, x_n, y))$.\nPerhatikan bahwa $g$ menerima tiga macam bahan: parameter, nomor langkah $y$, dan nilai sebelumnya. Bahan kedua itulah yang nanti membuat kita memerlukan pasangan.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))",
+        "formulaCaption": "Rekursi primitif: nilai berikutnya dari parameter, nomor langkah, dan nilai sebelumnya."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Bilangan yang Berupa Anggukan",
+        "analogy": "Kak Ghani menepuk balok bambu di punggung Si Angguk. Balok itu terangkat, lalu turun, sekali. \"Si Angguk tidak mengenal angka,\" katanya. \"Yang ia kenal hanya mengangguk. Dua bagi dia adalah angguk, angguk.\" Rania tertawa. \"Dan nol adalah diam saja.\"",
+        "explanation": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term $\\lambda fx.\\, f^n(x)$, dengan $f^n(x)$ hasil menerapkan $f$ sebanyak $n$ kali pada $x$. Misalnya $\\overline{0} \\equiv \\lambda fx.\\, x$ dan $\\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))$.\nDua sifat numeral dipakai terus di bagian ini. Pertama, setiap numeral sudah dalam bentuk normal, jadi hasil akhir perhitungan bisa dikenali. Kedua, numeral adalah pengulang: untuk term apa pun $M$ dan $N$, $\\overline{m}\\, M\\, N \\twoheadrightarrow M^m(N)$, yaitu $M(M(\\cdots M(N)\\cdots))$ dengan $m$ buah $M$.\nSifat kedua inilah kunci lema rekursi primitif. Kalau numeral sudah pandai mengulang, pengulangan dalam rekursi primitif bisa diserahkan kepada numeral $y$ itu sendiri.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x), \\qquad \\overline{m}\\, M\\, N \\twoheadrightarrow M^m(N)",
+        "formulaCaption": "Numeral Church dan sifatnya sebagai pengulang."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Kapan Sebuah Kartu Lulus",
+        "analogy": "Wak Rodiah menatap robot itu dengan curiga. \"Kalau aku beri dia angka, dia harus menyerahkan jumlah nanas yang benar,\" katanya. \"Bukan kadang-kadang. Setiap kali.\" \"Itu persis syaratnya, Wak,\" jawab Kak Ghani.",
+        "explanation": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ bila nilai itu terdefinisi, dan tak punya bentuk normal bila tidak. Fungsi $f$ disebut terdefinisi-$\\lambda$ bila ada term seperti itu.\nLambang $\\twoheadrightarrow$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih; $\\rightarrow$ berarti satu langkah.\nFungsi rekursif primitif selalu total, jadi di bagian ini kita hanya perlu separuh pertama syarat: selalu tiba di numeral yang benar. Sifat Church–Rosser menjamin bentuk normal itu tunggal, jadi tak mungkin term yang sama juga tiba di numeral lain.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat untuk fungsi total: selalu tiba di numeral nilai fungsi."
+      },
+      {
+        "id": "sec-recall-pair",
+        "badge": "Pengingat · Pasangan",
+        "title": "Keranjang Dua Kamar",
+        "analogy": "Dari ransel kanvasnya, Kak Ghani mengeluarkan keranjang bambu persegi panjang yang disekat satu bilah bambu di tengah. \"Kamar kiri dan kamar kanan,\" katanya. \"Keranjang ini tidak pernah membuka dirinya sendiri. Ia hanya menyodorkan kedua isinya kepada tangan yang meminta. Tangan kiri Si Angguk mengambil isi kamar kiri, tangan kanannya mengambil isi kamar kanan.\"",
+        "explanation": "Bagian tentang pasangan mendefinisikan pasangan $M$ dan $N$ sebagai $\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N$: fungsi yang menerima fungsi $f$ lalu menerapkannya pada kedua isi. Pembuatnya $\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, f m n$.\nPengambilnya: $\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$ dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$. Misalnya\n$\\mathrm{Snd}\\, \\langle M, N \\rangle \\rightarrow \\langle M, N \\rangle (\\lambda mn.\\, n) \\rightarrow (\\lambda mn.\\, n) M N \\twoheadrightarrow N$.\nCatatan kecil: $M$ dan $N$ tidak perlu direduksi lebih dulu. Pasangan menyimpan term apa adanya, dan pengambil hanya memilih.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N, \\qquad \\mathrm{Fst}\\, \\langle M, N \\rangle \\twoheadrightarrow M, \\qquad \\mathrm{Snd}\\, \\langle M, N \\rangle \\twoheadrightarrow N",
+        "formulaCaption": "Pasangan menyodorkan kedua isinya; Fst dan Snd memilih satu.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/section-keranjang.webp",
+        "imageCaption": "Siang, dekat sekali: keranjang bambu anyam persegi panjang yang disekat satu bilah bambu menjadi tepat dua kamar, kamar kiri berisi tepat dua lidi hitung, kamar kanan berisi tepat enam nanas madu kecil, di atas meja kayu lapak yang terkena cahaya emas dari sela terpal nila."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Rencana · Tiga Lema",
+        "title": "Tiga Kartu di Tiang Lapak",
+        "analogy": "Kak Ghani menyelipkan tiga kartu bambu tipis di tiang lapak. \"Kartu pertama: tiga gerak dasar,\" katanya. \"Kartu kedua: cara menyambung kartu. Kartu ketiga: cara mengangguk berulang. Kalau ketiganya jalan, semua resep lapak yang tersusun dari gerak dasar dengan dua cara itu bisa dikerjakan Si Angguk.\"",
+        "explanation": "Rencana buktinya mengikuti cara fungsi rekursif primitif dibangun.\nLema pertama: $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan setiap $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$.\nLema kedua: bila $f$ dan $g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$, komposisinya terdefinisi-$\\lambda$.\nLema ketiga: bila $f$ dan $g$ terdefinisi-$\\lambda$, fungsi yang didefinisikan dari keduanya dengan rekursi primitif terdefinisi-$\\lambda$.\nDari ketiganya, proposisi mengikuti: kelas fungsi terdefinisi-$\\lambda$ memuat semua fungsi dasar dan tertutup terhadap kedua cara merakit, sehingga memuat setiap fungsi yang bisa dibangun dengan cara itu.",
+        "formula": "\\text{Lema 1}: \\text{dasar} \\qquad \\text{Lema 2}: \\text{komposisi} \\qquad \\text{Lema 3}: \\text{rekursi primitif}",
+        "formulaCaption": "Tiga lema yang bersama-sama membuktikan proposisi."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Lema 1 · Nol",
+        "title": "Gerak Mengosongkan",
+        "analogy": "Rania menyodorkan keranjang berisi lima nanas ke tangan Si Angguk. Robot itu menerimanya, menyisihkan isinya, lalu menyerahkan kembali keranjang kosong. Rania mencoba keranjang berisi dua. Hasilnya sama: kosong. \"Apa pun yang kuberikan,\" kata Rania, \"yang kembali selalu nol.\"",
+        "explanation": "Fungsi dasar $\\mathrm{Zero}$ adalah fungsi satu argumen: $\\mathrm{Zero}(x) = 0$ untuk setiap $x$. Term yang mendefinisikannya adalah\n$\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$.\nPemeriksaannya hanya satu langkah: $\\mathrm{Zero}\\, \\overline{n} \\rightarrow \\lambda fx.\\, x \\equiv \\overline{0}$, karena $a$ tidak muncul di badan abstraksi, sehingga apa pun yang disubstitusikan untuk $a$ lenyap.\nBedakan term $\\mathrm{Zero}$ dari numeral $\\overline{0}$. $\\mathrm{Zero}$ adalah fungsi yang membuang satu masukan lalu menjadi $\\overline{0}$. Numeral $\\overline{0} \\equiv \\lambda fx.\\, x$ sendiri adalah bilangan. Bab Pengantar mengambil $\\mathrm{Zero}$ langsung sebagai $\\overline{0}$, yaitu nol sebagai konstanta tanpa masukan; di sini $\\mathrm{Zero}$ fungsi satu argumen, seperti di bab fungsi rekursif.",
+        "formula": "\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x, \\qquad \\mathrm{Zero}\\, \\overline{n} \\rightarrow \\overline{0}",
+        "formulaCaption": "Satu langkah reduksi, untuk masukan apa pun."
+      },
+      {
+        "id": "sec-succ",
+        "badge": "Lema 1 · Penerus",
+        "title": "Gerak Tambah Satu",
+        "analogy": "Kali ini Si Angguk menerima keranjang berisi tiga nanas. Ia tidak menghitung isinya. Ia hanya membiarkan keranjang itu apa adanya, lalu menaruh satu nanas lagi di atasnya. \"Empat,\" kata Rania. \"Dia tidak tahu tadinya tiga, tapi hasilnya tetap benar.\"",
+        "explanation": "Fungsi penerus $\\mathrm{Succ}(x) = x + 1$ didefinisikan oleh\n$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)$.\nDiberi numeral $\\overline{n}$:\n$\\mathrm{Succ}\\, \\overline{n} \\rightarrow \\lambda fx.\\, f(\\overline{n} f x)$.\nTerm $\\overline{n} f x$ di dalamnya masih redeks: $\\overline{n} f x \\twoheadrightarrow f^n(x)$ dalam dua langkah. Maka $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}$, tiga langkah seluruhnya.\nCara bacanya: terapkan $f$ sebanyak yang dikehendaki $\\overline{n}$, lalu sekali lagi di luar. Bentuk $\\lambda fx.\\, f(a f x)$ sendiri belum numeral; ia menjadi numeral setelah $a$ diganti numeral dan redeks di dalamnya dikerjakan. Bab Pengantar menulis $\\mathrm{Succ} = \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(uxy)$, yang setara-$\\alpha$ dengan term ini.",
+        "formula": "\\mathrm{Succ}\\, \\overline{n} \\rightarrow \\lambda fx.\\, f(\\overline{n} f x) \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}",
+        "formulaCaption": "Satu penerapan f lagi di luar n penerapan yang sudah ada."
+      },
+      {
+        "id": "sec-proj",
+        "badge": "Lema 1 · Proyeksi",
+        "title": "Gerak Memungut",
+        "analogy": "Rania menjajarkan tiga keranjang di depan Si Angguk: empat nanas, kosong, tujuh nanas. Kak Ghani menyelipkan kartu bertanda urutan satu. Robot itu memungut keranjang kedua dari kiri, yang kosong, dan tidak menyentuh dua lainnya. \"Urutan satu itu yang kedua?\" tanya Rania. \"Kita menghitung dari nol,\" jawab Kak Ghani.",
+        "explanation": "Proyeksi $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$, dengan $i < n$, didefinisikan oleh\n$\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i$,\nsingkatan dari $\\lambda x_0.\\, \\lambda x_1.\\, \\cdots \\lambda x_{n-1}.\\, x_i$. Setiap penerapan pada satu numeral mengerjakan satu reduksi-$\\beta$; setelah $n$ langkah tersisa numeral yang disubstitusikan untuk $x_i$.\nContoh: $\\mathrm{Proj}^3_1\\, \\overline{4}\\, \\overline{0}\\, \\overline{7} \\rightarrow (\\lambda x_1 x_2.\\, x_1)\\, \\overline{0}\\, \\overline{7} \\rightarrow (\\lambda x_2.\\, \\overline{0})\\, \\overline{7} \\rightarrow \\overline{0}$.\nDengan ini lema pertama selesai: ketiga macam fungsi dasar terdefinisi-$\\lambda$.",
+        "formula": "\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i, \\qquad \\mathrm{Proj}^3_1\\, \\overline{4}\\, \\overline{0}\\, \\overline{7} \\twoheadrightarrow \\overline{0}",
+        "formulaCaption": "Proyeksi mengambil masukan ke-i, dihitung dari nol, dalam n langkah."
+      },
+      {
+        "id": "sec-comp-lemma",
+        "badge": "Lema 2 · Komposisi",
+        "title": "Menyambung Kartu",
+        "analogy": "Seorang pembeli bertanya harga satu ikat. Wak Rodiah menghitung di kepala: harga ikatan dari banyak nanas, banyak nanas dari ukuran ikat. Rania menggambar kotak-kotak di bukunya. \"Kartu kecil mengerjakan bagian-bagiannya, kartu besar menerima hasil mereka,\" katanya. Kak Ghani mengangguk. \"Tanpa papan tulis hasil antara. Hasil kartu kecil langsung masuk ke kartu besar.\"",
+        "explanation": "Lema kedua. Misalkan fungsi $k$ argumen $f$ dan fungsi $n$ argumen $g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$ oleh term $F, G_0, \\dots, G_{k-1}$, dan $h$ didefinisikan dari mereka dengan komposisi. Maka $h$ terdefinisi-$\\lambda$.\nBuktinya: $h$ didefinisikan-$\\lambda$ oleh\n$H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})$.\nTerm ini hanya menulis ulang definisi komposisi dalam bahasa lambda: setiap $G_i$ menerima semua masukan, dan $F$ menerima keluaran mereka. Naskah menyerahkan pemeriksaannya, yaitu $H\\, \\overline{n_0} \\cdots \\overline{n_{n-1}} \\twoheadrightarrow \\overline{h(n_0, \\dots, n_{n-1})}$, sebagai latihan. Kita kerjakan di bagian berikutnya.",
+        "formula": "H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})",
+        "formulaCaption": "Term komposisi: salin masukan ke setiap G_i, serahkan keluarannya kepada F."
+      },
+      {
+        "id": "sec-comp-verify",
+        "badge": "Lema 2 · Pemeriksaan",
+        "title": "Salin, Kerjakan, Satukan",
+        "analogy": "Rania mencoba menjalankan kartu sambungan dengan tangan. Pertama, ia menyalin angka masukan ke setiap kartu kecil. Kedua, ia menunggu setiap kartu kecil selesai. Ketiga, ia menyerahkan semua hasilnya ke kartu besar. \"Urutan kartu kecil tidak penting,\" katanya, \"asal semuanya selesai sebelum aku membaca hasil akhir.\"",
+        "explanation": "Pemeriksaan (pengayaan, jawaban latihan naskah). Tulis $\\overline{\\vec n}$ untuk $\\overline{n_0} \\cdots \\overline{n_{n-1}}$.\nTahap 1: $n$ reduksi-$\\beta$ mengganti $x_0, \\dots, x_{n-1}$ dengan numeral: $H\\, \\overline{\\vec n} \\twoheadrightarrow F\\, (G_0\\, \\overline{\\vec n}) \\dots (G_{k-1}\\, \\overline{\\vec n})$. Numeral tertutup, jadi tak ada variabel yang tertangkap.\nTahap 2: karena $G_i$ mendefinisikan-$\\lambda$ $g_i$, $G_i\\, \\overline{\\vec n} \\twoheadrightarrow \\overline{g_i(\\vec n)}$. Reduksi boleh dikerjakan di dalam argumen sebuah aplikasi, jadi $F\\, (G_0\\, \\overline{\\vec n}) \\dots \\twoheadrightarrow F\\, \\overline{g_0(\\vec n)} \\dots \\overline{g_{k-1}(\\vec n)}$.\nTahap 3: karena $F$ mendefinisikan-$\\lambda$ $f$, term terakhir tereduksi ke $\\overline{f(g_0(\\vec n), \\dots, g_{k-1}(\\vec n))} = \\overline{h(\\vec n)}$.\nTahap 2 membutuhkan setiap $g_i(\\vec n)$ terdefinisi. Itulah mengapa lema ini diterapkan pada fungsi total.",
+        "formula": "H\\, \\overline{\\vec n} \\twoheadrightarrow F\\, (G_0\\, \\overline{\\vec n}) \\dots (G_{k-1}\\, \\overline{\\vec n}) \\twoheadrightarrow F\\, \\overline{g_0(\\vec n)} \\dots \\overline{g_{k-1}(\\vec n)} \\twoheadrightarrow \\overline{h(\\vec n)}",
+        "formulaCaption": "Tiga tahap pemeriksaan lema komposisi."
+      },
+      {
+        "id": "sec-comp-total",
+        "badge": "Catatan · Syarat Lema 2",
+        "title": "Kartu Pinjaman Juga Boleh",
+        "analogy": "Mang Aswan menyodorkan kartu bambu milik tetangga, kartu yang menghitung harga grosir. \"Ini bukan buatanmu. Bisa disambung?\" tanyanya. Kak Ghani memeriksanya. \"Bisa, asal kartu itu selalu selesai dan selalu menyerahkan angka yang benar. Dari mana asalnya tidak penting.\"",
+        "explanation": "Naskah menambahkan catatan penting: lema komposisi tidak mensyaratkan $f$ dan $g_0, \\dots, g_{k-1}$ rekursif primitif. Yang dibutuhkan hanya bahwa mereka total dan terdefinisi-$\\lambda$.\nCatatan ini berguna nanti. Untuk menunjukkan bahwa semua fungsi rekursif umum terdefinisi-$\\lambda$, kita perlu menyambung term yang didapat dari minimisasi regular. Fungsi seperti itu total tetapi belum tentu rekursif primitif, dan lema komposisi tetap berlaku untuknya.\nBila sebagian fungsi parsial, pemeriksaan tahap 2 di atas bisa gagal: $G_i\\, \\overline{\\vec n}$ mungkin tak punya bentuk normal, tetapi $F$ mungkin tidak memakai argumen itu, sehingga $H\\, \\overline{\\vec n}$ tetap tiba di numeral walaupun $h(\\vec n)$ tak terdefinisi. Bagian tentang fungsi rekursif parsial membahas masalah ini dengan contoh $F \\equiv \\lambda x.\\, \\lambda y.\\, y$.",
+        "formula": "f, g_0, \\dots, g_{k-1} \\text{ total dan terdefinisi-}\\lambda \\;\\Longrightarrow\\; h \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Syarat lema komposisi menurut naskah: total dan terdefinisi-λ, tidak harus rekursif primitif."
+      },
+      {
+        "id": "sec-prim-lemma",
+        "badge": "Lema 3 · Rekursi Primitif",
+        "title": "Satu Kartu untuk Seluruh Musim",
+        "analogy": "Rania membalik halaman. \"Kartu ketiga yang paling susah,\" katanya. \"Resep Wak itu menyebut dirinya sendiri: nanas hari ini dari nanas kemarin. Kartu tidak bisa menyebut dirinya sendiri.\" Kak Ghani mengangguk pelan. \"Tapi kartu bisa membuat Si Angguk mengangguk sekian kali. Dan itu cukup.\"",
+        "explanation": "Lema ketiga. Misalkan $f$ fungsi $n$ argumen dan $g$ fungsi $n+2$ argumen terdefinisi-$\\lambda$ oleh term $F$ dan $G$, dan $h$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif:\n$h(x_1, \\dots, x_n, 0) = f(x_1, \\dots, x_n)$,\n$h(x_1, \\dots, x_n, y+1) = g(x_1, \\dots, x_n, y, h(x_1, \\dots, x_n, y))$.\nMaka $h$ juga terdefinisi-$\\lambda$.\nDemi kesederhanaan, naskah memberi definisi dan bukti untuk satu parameter $x$ saja: $h(x, 0) = f(x)$ dan $h(x, y+1) = g(x, y, h(x, y))$. Kasus banyak parameter berjalan sama; kita melihatnya sebagai pengayaan di bagian akhir.",
+        "formula": "h(x, 0) = f(x), \\qquad h(x, y+1) = g(x, y, h(x, y))",
+        "formulaCaption": "Bentuk rekursi primitif yang dibuktikan naskah: satu parameter x."
+      },
+      {
+        "id": "sec-prim-idea",
+        "badge": "Bukti · Gagasan",
+        "title": "Mengangguk Sebanyak Hari",
+        "analogy": "\"Coba lihat resep Wak dari jauh,\" kata Kak Ghani. \"Mulai dari nanas cicip di ujung meja. Lalu satu siku, satu siku lagi, dan seterusnya, sebanyak hari. Itu langkah yang sama, diulang.\" Rania menunjuk balok bambu Si Angguk. \"Dan yang pandai mengulang adalah angka Si Angguk sendiri.\"",
+        "explanation": "Secara informal, definisi rekursif primitif mengulang penerapan fungsi $g$ sebanyak $y$ kali, mulai dari $f(x)$:\n$h(x, 0) = f(x)$, $h(x, 1) = g(x, 0, f(x))$, $h(x, 2) = g(x, 1, g(x, 0, f(x)))$, dan seterusnya.\nIni mengingatkan pada numeral Church, yang juga didefinisikan sebagai pengulang: $\\overline{y}\\, M\\, N \\twoheadrightarrow M^y(N)$. Jadi gagasannya: biarkan numeral $y$ mengulang satu term langkah sebanyak $y$ kali, mulai dari term yang mewakili $f(x)$.\nMasalahnya, langkah ke-$k$ memakai $g(x, k, \\cdot)$, yang bergantung pada $k$. Term langkah yang diulang numeral selalu term yang sama; ia tidak diberi tahu sudah langkah keberapa. Bagian berikutnya membahas jalan keluarnya.",
+        "formula": "h(x, y) = \\underbrace{g(x, y-1, \\cdots g(x, 1, g(x, 0}_{y \\text{ langkah}}, f(x))) \\cdots)",
+        "formulaCaption": "Rekursi primitif sebagai y kali penerapan langkah g, mulai dari f(x)."
+      },
+      {
+        "id": "sec-why-counter",
+        "badge": "Jebakan · Tanpa Pencacah",
+        "title": "Si Angguk Versi Pertama",
+        "analogy": "Kemarin malam Si Angguk masih versi pertama: keranjangnya hanya satu kamar. Untuk resep tambah satu, ia berhasil; setiap anggukan menaruh satu nanas. Tetapi untuk resep siku Wak Rodiah, ia kacau. Siku pertama butuh satu nanas, siku kedua tiga, siku ketiga lima. Dengan satu kamar berisi nanas saja, robot itu tidak tahu sedang mengerjakan siku keberapa.",
+        "explanation": "Bila langkah $g$ tidak memakai $y$, gagasan sederhana sudah cukup. Contoh dari bagian fungsi aritmetika: $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$, karena $x + y$ hanyalah $\\mathrm{Succ}$ yang diulang $x$ kali pada $y$. Langkahnya selalu sama.\nRekursi primitif umum berbeda: $g(x, y, z)$ boleh bergantung pada $y$. Untuk $h(x, y+1) = h(x, y) + 2y + 1$, langkah ke-$k$ menambah $2k + 1$, dan term langkah yang tidak tahu $k$ tidak bisa menambah jumlah yang benar.\nJalan keluarnya: jangan mengulang pada nilai saja, tetapi pada pasangan yang juga membawa pencacah. Setiap langkah membaca pencacah, memakainya, dan menambahnya satu. Ini gagasan yang sama dengan $\\mathrm{Pred}$ di bagian tentang pasangan, yang mengulang atas pasangan supaya mengingat satu bilangan sebelumnya.",
+        "formula": "\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b \\quad (\\text{langkah tetap}) \\qquad \\langle \\overline{k}, \\overline{h(x, k)} \\rangle \\mapsto \\langle \\overline{k+1}, \\overline{h(x, k+1)} \\rangle \\quad (\\text{langkah tahu } k)",
+        "formulaCaption": "Tanpa pencacah cukup untuk langkah yang tetap; rekursi primitif umum butuh pencacah."
+      },
+      {
+        "id": "sec-D",
+        "badge": "Bukti · Term D dan H",
+        "title": "Satu Anggukan, Dua Kamar",
+        "analogy": "Malam itu Kak Ghani menyekat keranjang dengan sebilah bambu. Rania memegangi lampu. Setiap anggukan Si Angguk versi kedua mengerjakan dua hal sekaligus: tangan kirinya menambah satu lidi di kamar kiri, dan tangan kanannya mengisi kamar kanan menurut Kartu Langkah, sambil melihat lidi lama dan nanas lama. Di akhir musim, Si Angguk hanya menyerahkan kamar kanan.",
+        "explanation": "Fungsi $h$ didefinisikan-$\\lambda$ oleh\n$H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)$,\ndengan\n$D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p),\\; (G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p)) \\rangle$.\nKeadaan iterasi yang dipelihara adalah pasangan: komponen pertama adalah $y$ yang sedang berjalan, komponen kedua adalah nilai $h$ yang bersesuaian. Setiap langkah membuat pasangan baru berisi nilai $y$ dan $h$ berikutnya. Setelah pengulangan selesai, $H$ mengembalikan komponen kedua pasangan, dan itulah nilai akhir $h$.\nPerhatikan bahwa $x$ muncul bebas di dalam $D$; ia diikat oleh $\\lambda x$ di $H$. Karena itu naskah menulis $D_n$ untuk $D[\\overline{n}/x]$, yaitu $D$ setelah $x$ diganti $\\overline{n}$.",
+        "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle), \\qquad D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p),\\; G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle",
+        "formulaCaption": "Term H mengulang D sebanyak y kali mulai dari ⟨0̄, F x⟩, lalu mengambil komponen kedua.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/section-angguk.webp",
+        "imageCaption": "Sore di lapak nanas: robot setinggi pinggang dari bambu, rotan, dan kuningan berbentuk pompa angguk kecil sedang mengangguk, balok bambunya terangkat di ujung kepala rotan, tangan kiri rotannya menaruh satu lidi di kamar kiri Keranjang Dua Kamar dan tangan kanannya menaruh nanas di kamar kanan, seorang gadis berkerudung kuning nanas dan berkaus hijau muda berjongkok memperhatikan, dan di kejauhan di balik kebun nanas sebuah pompa angguk minyak tampak sebagai siluet tinta."
+      },
+      {
+        "id": "sec-claim",
+        "badge": "Bukti · Klaim Antara",
+        "title": "Apa yang Dijanjikan Setiap Anggukan",
+        "analogy": "Rania menulis janji di bukunya dengan huruf besar: setelah anggukan ke berapa pun, kamar kiri berisi lidi sebanyak anggukan itu, dan kamar kanan berisi nanas sebanyak resep Wak untuk hari itu. \"Kalau janji ini benar untuk setiap anggukan,\" katanya, \"tinggal ambil kamar kanan di anggukan terakhir.\"",
+        "explanation": "Kita ingin membuktikan bahwa untuk setiap $n$ dan $m$, $H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{h(n, m)}$.\nUntuk itu naskah lebih dulu membuktikan klaim antara: bila $D_n \\equiv D[\\overline{n}/x]$, maka untuk setiap $m$,\n$D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$.\nDi sini $D_n^m\\, X$ berarti $D_n(D_n(\\cdots D_n(X) \\cdots))$ dengan $m$ buah $D_n$, dan $D_n^0\\, X$ adalah $X$ sendiri. Ini singkatan di luar kalkulus, seperti $f^n(x)$ dalam definisi numeral, bukan term baru.\nKlaim dibuktikan dengan induksi pada $m$, dengan $n$ tetap.",
+        "formula": "D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle",
+        "formulaCaption": "Klaim antara: setelah m langkah, pasangan berisi pencacah m dan nilai h(n, m)."
+      },
+      {
+        "id": "sec-base",
+        "badge": "Bukti · Kasus Nol",
+        "title": "Sebelum Anggukan Pertama",
+        "analogy": "Pagi-pagi, sebelum Si Angguk bergerak, keranjangnya sudah disiapkan: kamar kiri tanpa lidi, kamar kanan berisi nanas cicip di ujung meja. \"Nol anggukan,\" kata Rania, \"dan isinya sudah sesuai resep untuk hari ke nol.\"",
+        "explanation": "Kasus $m = 0$. Kita ingin $D_n^0\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{h(n, 0)} \\rangle$.\nMenurut arti singkatan, $D_n^0\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle$ adalah $\\langle \\overline{0}, F\\, \\overline{n} \\rangle$ itu sendiri.\nKarena $F$ mendefinisikan-$\\lambda$ $f$, $F\\, \\overline{n} \\twoheadrightarrow \\overline{f(n)}$, dan reduksi ini boleh dikerjakan di dalam pasangan. Maka term itu tereduksi ke $\\langle \\overline{0}, \\overline{f(n)} \\rangle$.\nKarena $f(n) = h(n, 0)$ menurut persamaan pertama rekursi primitif, pasangan ini adalah $\\langle \\overline{0}, \\overline{h(n, 0)} \\rangle$.",
+        "formula": "D_n^0\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\equiv \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{f(n)} \\rangle \\equiv \\langle \\overline{0}, \\overline{h(n, 0)} \\rangle",
+        "formulaCaption": "Kasus dasar: nol kali D_n, dan F mengurus nilai awal."
+      },
+      {
+        "id": "sec-step",
+        "badge": "Bukti · Langkah Induksi",
+        "title": "Dari Satu Anggukan ke Berikutnya",
+        "analogy": "\"Andaikan janji itu benar sesudah anggukan ke-m,\" kata Kak Ghani. \"Kamar kiri m lidi, kamar kanan sebanyak resep hari ke-m. Sekarang satu anggukan lagi.\" Rania mengikuti tangan robot itu. Tangan kiri: satu lidi lagi. Tangan kanan: kartu langkah membaca m lidi dan nanas lama, lalu mengisi kamar kanan. \"Resep hari ke-m tambah satu,\" kata Rania. \"Janjinya tetap.\"",
+        "explanation": "Andaikan (hipotesis induksi) $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$. Kita ingin hal yang sama untuk $m + 1$. Tulis $P$ untuk $\\langle \\overline{m}, \\overline{h(n, m)} \\rangle$.\n$D_n^{m+1}\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\equiv D_n(D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle) \\twoheadrightarrow D_n\\, P$ (hipotesis induksi, dikerjakan di dalam argumen).\n$D_n\\, P \\equiv (\\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, \\overline{n}\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle)\\, P \\rightarrow \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, P), G\\, \\overline{n}\\, (\\mathrm{Fst}\\, P)\\, (\\mathrm{Snd}\\, P) \\rangle$.\nKarena $\\mathrm{Fst}\\, P \\twoheadrightarrow \\overline{m}$ dan $\\mathrm{Snd}\\, P \\twoheadrightarrow \\overline{h(n, m)}$, ini tereduksi ke $\\langle \\mathrm{Succ}\\, \\overline{m}, G\\, \\overline{n}\\, \\overline{m}\\, \\overline{h(n, m)} \\rangle$.\nKarena $\\mathrm{Succ}$ mendefinisikan-$\\lambda$ penerus dan $G$ mendefinisikan-$\\lambda$ $g$, ini tereduksi ke $\\langle \\overline{m+1}, \\overline{g(n, m, h(n, m))} \\rangle$. Karena $g(n, m, h(n, m)) = h(n, m+1)$, selesai.",
+        "formula": "D_n^{m+1} \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow D_n\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\langle \\mathrm{Succ}\\, \\overline{m}, G\\, \\overline{n}\\, \\overline{m}\\, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\langle \\overline{m+1}, \\overline{h(n, m+1)} \\rangle",
+        "formulaCaption": "Langkah induksi: satu D_n lagi menambah pencacah dan menghitung nilai berikutnya lewat G."
+      },
+      {
+        "id": "sec-finish",
+        "badge": "Bukti · Penutup",
+        "title": "Serahkan Kamar Kanan",
+        "analogy": "Menjelang siang, Wak Rodiah bertanya, \"Jadi berapa nanas di mejaku kalau aku pakai nanas cicip dua dan dua siku?\" Kak Ghani menyelipkan dua kartu angka ke Si Angguk. Robot itu menyiapkan keranjang, mengangguk dua kali, lalu mengangkat kamar kanan saja dan menyodorkannya. Lidi di kamar kiri tetap tinggal.",
+        "explanation": "Tinggal menjalankan $H$. Untuk numeral $\\overline{n}$ dan $\\overline{m}$:\n$H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Snd}\\, (\\overline{m}\\, D_n\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle)$,\nkarena dua reduksi-$\\beta$ mengganti $x$ dengan $\\overline{n}$ (sehingga $D$ menjadi $D_n$) dan $y$ dengan $\\overline{m}$.\nNumeral $\\overline{m}$ adalah pengulang, jadi $\\overline{m}\\, D_n\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle$. Menurut klaim antara, ini tereduksi ke $\\langle \\overline{m}, \\overline{h(n, m)} \\rangle$. Akhirnya\n$\\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}$.\nJadi $H$ mendefinisikan-$\\lambda$ $h$, dan lema ketiga terbukti.",
+        "formula": "H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Snd}\\, (\\overline{m}\\, D_n\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle) \\twoheadrightarrow \\mathrm{Snd}\\, (D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle) \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}",
+        "formulaCaption": "Rantai penutup: numeral m mengulang D_n, klaim antara memberi pasangannya, Snd mengambil nilainya."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Semua Rekursif Primitif",
+        "title": "Setiap Resep yang Tersusun",
+        "analogy": "Rania menutup bukunya. \"Jadi tiga kartu itu cukup,\" katanya. \"Resep apa pun yang dibuat dari tiga gerak dasar, disambung atau diulang, pasti bisa dikerjakan Si Angguk.\" Wak Rodiah mendengus, separuh senang. \"Asal robotmu tidak menghabiskan nanas cicip.\"",
+        "explanation": "Proposisi: setiap fungsi rekursif primitif terdefinisi-$\\lambda$.\nBukti: menurut lema pertama, semua fungsi dasar terdefinisi-$\\lambda$. Menurut lema kedua dan ketiga, fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif.\nKalau ingin lebih rinci: setiap fungsi rekursif primitif punya barisan pembentukan yang berakhir padanya, tiap anggota barisan berupa fungsi dasar atau dibentuk dari anggota sebelumnya dengan komposisi atau rekursi primitif. Dengan induksi pada panjang barisan itu, setiap anggotanya terdefinisi-$\\lambda$; fungsi dasar karena lema pertama, yang lain karena lema kedua atau ketiga. Semua fungsi rekursif primitif total, jadi syarat total pada lema kedua selalu terpenuhi.",
+        "formula": "\\text{setiap fungsi rekursif primitif terdefinisi-}\\lambda",
+        "formulaCaption": "Proposisi bagian ini."
+      },
+      {
+        "id": "sec-example-add",
+        "badge": "Contoh · Tambah",
+        "title": "Tambah Satu Setiap Anggukan",
+        "analogy": "Untuk percobaan pertama Kak Ghani memilih resep yang paling sederhana: mulai dari sekian nanas, lalu tambah satu setiap anggukan. Setelah satu anggukan dari dua nanas, Si Angguk menyerahkan tiga. Lidi di kamar kiri ikut bertambah, walaupun resep ini tidak pernah melihatnya.",
+        "explanation": "Pengayaan. Penjumlahan bersifat rekursif primitif: $x + 0 = x$ dan $x + (y+1) = \\mathrm{Succ}(x + y)$. Jadi $f(x) = x = \\mathrm{Proj}^1_0(x)$ dan $g(x, y, z) = \\mathrm{Succ}(\\mathrm{Proj}^3_2(x, y, z))$.\nTerm-termnya: $F \\equiv \\mathrm{Proj}^1_0 \\equiv \\lambda x_0.\\, x_0$ dari lema pertama, dan $G \\equiv \\lambda x_0 x_1 x_2.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^3_2\\, x_0\\, x_1\\, x_2)$ dari lema kedua dengan $k = 1$.\nPenelusuran untuk $\\overline{2}$ dan $\\overline{1}$:\n$H_{+}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\mathrm{Snd}\\, (\\overline{1}\\, D_2\\, \\langle \\overline{0}, F\\, \\overline{2} \\rangle) \\twoheadrightarrow \\mathrm{Snd}\\, (D_2\\, \\langle \\overline{0}, F\\, \\overline{2} \\rangle)$,\n$D_2\\, \\langle \\overline{0}, F\\, \\overline{2} \\rangle \\twoheadrightarrow \\langle \\mathrm{Succ}\\, \\overline{0}, G\\, \\overline{2}\\, \\overline{0}\\, (F\\, \\overline{2}) \\rangle$, lalu $\\mathrm{Snd}$ mengambil komponen kedua, dan $G\\, \\overline{2}\\, \\overline{0}\\, (F\\, \\overline{2}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}$.\nKomponen pertama $\\mathrm{Succ}\\, \\overline{0}$ bahkan tak perlu direduksi, karena $\\mathrm{Snd}$ membuangnya.",
+        "formula": "H_{+}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\mathrm{Succ}\\, \\overline{0}, G\\, \\overline{2}\\, \\overline{0}\\, (F\\, \\overline{2}) \\rangle \\twoheadrightarrow G\\, \\overline{2}\\, \\overline{0}\\, (F\\, \\overline{2}) \\twoheadrightarrow \\overline{3}",
+        "formulaCaption": "Penjumlahan lewat lema ketiga: pencacah ikut dibawa walaupun tidak dipakai."
+      },
+      {
+        "id": "sec-example-mult",
+        "badge": "Contoh · Kali",
+        "title": "Gerak Mengosongkan Akhirnya Berguna",
+        "analogy": "Resep kedua: nanas untuk beberapa ikat yang sama besar. Mula-mula keranjang kosong, dan setiap anggukan menambahkan satu ikat. Di sinilah gerak mengosongkan dipakai: apa pun ukuran ikatnya, hari ke nol selalu dimulai dengan nol nanas.",
+        "explanation": "Pengayaan. Perkalian: $x \\cdot 0 = 0$ dan $x \\cdot (y+1) = x \\cdot y + x$. Jadi $f(x) = \\mathrm{Zero}(x)$ dan $g(x, y, z) = z + x$.\nTerm-termnya: $F \\equiv \\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$, dan $G \\equiv \\lambda x_0 x_1 x_2.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^3_2\\, x_0\\, x_1\\, x_2)\\, (\\mathrm{Proj}^3_0\\, x_0\\, x_1\\, x_2)$ dengan $\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, a f (b f x)$ dari bagian fungsi aritmetika.\nPasangan-pasangan untuk $x = 3$:\n$\\langle \\overline{0}, \\mathrm{Zero}\\, \\overline{3} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{0} \\rangle$, lalu $\\langle \\overline{1}, \\overline{3} \\rangle$, lalu $\\langle \\overline{2}, \\overline{6} \\rangle$.\nJadi $H_{\\times}\\, \\overline{3}\\, \\overline{2} \\twoheadrightarrow \\overline{6}$. Tentu perkalian sudah punya term yang lebih pendek, $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a (b f) x$. Lema ketiga tidak mencari term terpendek; ia menjamin selalu ada satu term, yang dibangun dengan cara yang sama untuk setiap fungsi.",
+        "formula": "\\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{3} \\rangle \\mapsto \\langle \\overline{2}, \\overline{6} \\rangle, \\qquad H_{\\times}\\, \\overline{3}\\, \\overline{2} \\twoheadrightarrow \\overline{6}",
+        "formulaCaption": "Perkalian lewat lema ketiga, dengan Zero sebagai nilai awal."
+      },
+      {
+        "id": "sec-example-square",
+        "badge": "Contoh · Siku Nanas",
+        "title": "Dua Nanas Cicip dan Dua Siku",
+        "analogy": "Lalu resep yang membuat versi pertama gagal. Dua nanas cicip di ujung meja. Siku ke nol: satu nanas. Siku kesatu: tiga nanas, satu di kanan, satu di atas, satu di sudut. Rania menghitung isi kamar kanan setiap anggukan: dua, tiga, enam. Kamar kiri: nol, satu, dua lidi. \"Enam,\" katanya. \"Dua cicip, empat di petak dua kali dua.\"",
+        "explanation": "Pengayaan. Resep siku: $h(x, 0) = x$ dan $h(x, y+1) = h(x, y) + 2y + 1$. Siku ke-$k$, dihitung dari nol, membesarkan petak $k \\times k$ menjadi $(k+1) \\times (k+1)$ dengan $k$ nanas di kanan, $k$ di atas, dan satu di sudut. Maka $h(x, y) = x + y^2$.\nDi sini $g(x, y, z) = z + 2y + 1$ benar-benar memakai $y$. Term langkahnya cukup $G \\equiv \\lambda xyz.\\, \\mathrm{Succ}\\, (\\mathrm{Add}\\, z\\, (\\mathrm{Add}\\, y\\, y))$, dan $F \\equiv \\mathrm{Proj}^1_0$.\nUntuk $x = 2$: pasangan awal $\\langle \\overline{0}, F\\, \\overline{2} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{2} \\rangle$. Anggukan pertama: $\\langle \\mathrm{Succ}\\, \\overline{0}, G\\, \\overline{2}\\, \\overline{0}\\, \\overline{2} \\rangle \\twoheadrightarrow \\langle \\overline{1}, \\overline{3} \\rangle$. Anggukan kedua: $\\langle \\mathrm{Succ}\\, \\overline{1}, G\\, \\overline{2}\\, \\overline{1}\\, \\overline{3} \\rangle \\twoheadrightarrow \\langle \\overline{2}, \\overline{6} \\rangle$.\nJadi $H\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{6} = \\overline{2 + 2^2}$. Pencacah di komponen pertama yang memberi tahu $G$ bahwa anggukan kedua harus menambah tiga, bukan satu.",
+        "formula": "\\langle \\overline{0}, \\overline{2} \\rangle \\mapsto \\langle \\overline{1}, \\overline{3} \\rangle \\mapsto \\langle \\overline{2}, \\overline{6} \\rangle, \\qquad H\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{6}",
+        "formulaCaption": "Resep siku h(x, y) = x + y²: pencacah menentukan besar setiap siku.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/section-siku.webp",
+        "imageCaption": "Pagi, dilihat dari atas: meja kayu lapak dengan tepat empat nanas madu tersusun dalam petak dua kali dua dan tepat lima nanas yang sedang ditambahkan membentuk siku di sisi kanan dan atas, sehingga menjadi petak tiga kali tiga, dengan dua nanas cicip yang sudah dibelah di ujung meja dan bayangan nila dari terpal."
+      },
+      {
+        "id": "sec-many-params",
+        "badge": "Pengayaan · Banyak Parameter",
+        "title": "Resep yang Bergantung pada Dua Hal",
+        "analogy": "Mang Aswan bertanya, \"Kalau resepnya tergantung jenis nanas dan lebar meja, kartunya harus diganti?\" Kak Ghani menggeleng. \"Kartunya hanya membawa dua titipan tetap, bukan satu. Anggukannya sama saja.\"",
+        "explanation": "Naskah membuktikan lema ketiga untuk satu parameter saja, dan menyebut pilihan itu demi kesederhanaan. Untuk $n$ parameter, pakai\n$H \\equiv \\lambda x_1 \\dots x_n.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F\\, x_1 \\dots x_n \\rangle)$ dan\n$D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p),\\; G\\, x_1 \\dots x_n\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$.\nBuktinya sama kata demi kata: $D_{\\vec n}$ adalah $D$ dengan setiap $x_i$ diganti $\\overline{n_i}$, klaim antara dibuktikan dengan induksi pada $m$, lalu $\\mathrm{Snd}$ mengambil nilainya.\nKasus tanpa parameter ($n = 0$) juga tercakup: $F$ lalu cukup sebuah term yang tereduksi ke numeral nilai awal, dan $H \\equiv \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F \\rangle)$. (Pengayaan; bukan bagian naskah.)",
+        "formula": "H \\equiv \\lambda x_1 \\dots x_n.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F\\, x_1 \\dots x_n \\rangle)",
+        "formulaCaption": "Bentuk umum lema ketiga untuk n parameter."
+      },
+      {
+        "id": "sec-pred-link",
+        "badge": "Pengayaan · Saudara Dekat",
+        "title": "Pendahulu dengan Cara yang Sama",
+        "analogy": "Rania membuka halaman lama bukunya. Dua hari lalu Kak Ghani menunjukkan kartu pendahulu, kartu yang menyebut angka sebelum angka yang diberikan. Kartu itu juga memakai keranjang dua kamar. \"Jadi kartu pendahulu adalah adik kartu ketiga,\" kata Rania.",
+        "explanation": "Pendahulu bersifat rekursif primitif: $\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(y+1) = y$. Langkahnya $g(y, z) = y$ hanya memakai pencacah, bukan nilai sebelumnya.\nBagian tentang pasangan mendefinisikan $\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\, (n\\, (\\lambda p.\\, \\langle \\mathrm{Snd}\\, p, \\mathrm{Succ}\\, (\\mathrm{Snd}\\, p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle)$. Urutan komponennya terbalik dibanding $H$: di sana komponen kedua membawa pencacah dan komponen pertama membawa nilai, dan hasil akhirnya diambil dengan $\\mathrm{Fst}$.\nLema ketiga, diterapkan pada $f = 0$ dan $g(y, z) = y$ (versi tanpa parameter), menghasilkan term lain yang juga mendefinisikan-$\\lambda$ pendahulu. Gagasannya sama: ulangi langkah atas pasangan supaya satu bilangan tambahan ikut diingat.",
+        "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\, (n\\, (\\lambda p.\\, \\langle \\mathrm{Snd}\\, p, \\mathrm{Succ}\\, (\\mathrm{Snd}\\, p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle)",
+        "formulaCaption": "Pendahulu dari bagian pasangan: pengulangan atas pasangan, dengan urutan komponen terbalik."
+      },
+      {
+        "id": "sec-trap-unreduced",
+        "badge": "Jebakan · Isi yang Belum Dibuka",
+        "title": "Kamar yang Tak Perlu Dibuka",
+        "analogy": "Rania menghentikan Si Angguk di tengah jalan. Kamar kirinya belum berisi lidi yang rapi, masih catatan tambah satu yang belum dikerjakan. \"Kok berantakan?\" tanyanya. \"Tidak apa,\" kata Kak Ghani. \"Yang penting saat ia dibutuhkan, isinya bisa dibereskan. Kalau tidak dibutuhkan, tak perlu dibereskan sama sekali.\"",
+        "explanation": "Setelah satu $\\rightarrow$ dari $D_n\\, P$, komponennya masih berupa term yang belum dikerjakan: $\\mathrm{Succ}\\, (\\mathrm{Fst}\\, P)$ dan $G\\, \\overline{n}\\, (\\mathrm{Fst}\\, P)\\, (\\mathrm{Snd}\\, P)$. Pasangan tidak memaksa isinya tereduksi.\nDalam bukti naskah, semua isi itu direduksi sampai numeral di setiap langkah, karena klaim antara menyatakan pasangan numeral. Itu sah, sebab reduksi boleh dikerjakan di dalam term mana saja.\nNamun reduksi tidak harus berurutan seperti itu. Sifat Church–Rosser menjamin bahwa urutan mana pun yang sampai ke bentuk normal sampai ke bentuk normal yang sama. Bahkan sebagian isi tidak pernah perlu direduksi: di akhir, $\\mathrm{Snd}$ membuang komponen pertama, jadi $\\mathrm{Succ}(\\cdots)$ terakhir boleh dibiarkan.",
+        "formula": "D_n\\, P \\rightarrow \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, P),\\; G\\, \\overline{n}\\, (\\mathrm{Fst}\\, P)\\, (\\mathrm{Snd}\\, P) \\rangle",
+        "formulaCaption": "Satu langkah D_n menghasilkan pasangan yang isinya belum direduksi."
+      },
+      {
+        "id": "sec-trap-meta",
+        "badge": "Jebakan · Tulisan di Luar Kalkulus",
+        "title": "Angka di Atas Kartu Bukan Bagian Kartu",
+        "analogy": "Rania menulis D² di bukunya, lalu bertanya apakah tulisan itu harus diukir di kartu. \"Tidak,\" kata Kak Ghani. \"Itu cara kita menyingkat dua anggukan di atas kertas. Si Angguk tidak membaca pangkat; yang membuatnya mengangguk dua kali adalah numeral dua.\"",
+        "explanation": "Beberapa tulisan dalam bukti adalah singkatan di luar kalkulus lambda, bukan term.\n$D_n^m\\, X$ menyingkat $D_n(\\cdots D_n(X)\\cdots)$. Yang berupa term adalah $\\overline{m}\\, D_n\\, X$, yang tereduksi ke sana.\n$D_n$ menyingkat $D[\\overline{n}/x]$: hasil substitusi, bukan term $D$ yang diberi indeks.\n$\\overline{h(n, m)}$ adalah numeral untuk bilangan $h(n, m)$; yang dihitung di dalam kalkulus adalah term yang tereduksi ke numeral itu.\nDan $\\mathrm{Zero}$ berbeda dari $\\overline{0}$: yang pertama fungsi satu argumen, yang kedua bilangan. Salah tukar keduanya membuat $F$ untuk perkalian keliru: $\\lambda x.\\, \\overline{0}$ juga benar, tetapi $\\overline{0}$ sendiri bukan.",
+        "formula": "\\overline{m}\\, D_n\\, X \\twoheadrightarrow D_n^m\\, X, \\qquad D_n \\equiv D[\\overline{n}/x], \\qquad \\mathrm{Zero}\\, \\overline{n} \\rightarrow \\overline{0}",
+        "formulaCaption": "Singkatan di luar kalkulus dan term yang diwakilinya."
+      },
+      {
+        "id": "sec-role",
+        "badge": "Makna · Tempat dalam Bab",
+        "title": "Tiga Dari Empat Bahan",
+        "analogy": "Di balik terpal, Mang Aswan menunjukkan anakan nanas yang ia cabut dari kebun untuk ditanam ulang. \"Satu tanaman menurunkan anakan, anakan menurunkan anakan lagi,\" katanya. Kak Ghani tertawa. \"Seperti bab ini. Bagian ini menurunkan bagian berikutnya.\"",
+        "explanation": "Fungsi rekursif umum dibangun dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi regular. Bagian ini mengurus tiga bahan pertama.\nBagian-bagian berikutnya melengkapi gambarannya. Kombinator titik tetap memberi cara menulis term yang memanggil dirinya sendiri. Dengan itu, minimisasi regular bisa ditulis sebagai pencarian, sehingga semua fungsi rekursif umum terdefinisi-$\\lambda$. Untuk fungsi rekursif parsial, naskah mencatat teoremanya tanpa bukti, karena caranya lebih rumit.\nArah sebaliknya, bahwa setiap fungsi terdefinisi-$\\lambda$ adalah rekursif parsial, dibahas sebagai sketsa bukti di bagian terakhir bab.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi regular} \\;\\Longrightarrow\\; \\text{rekursif umum}",
+        "formulaCaption": "Bagian ini mengurus tiga bahan pertama fungsi rekursif umum."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Balik Karton Nanas",
+        "analogy": "Sebelum pulang ke Indralaya, Kak Ghani menulis lima soal di balik karton bekas kemasan nanas dan menyelipkannya di buku Rania. \"Kerjakan sambil jaga lapak,\" katanya. \"Jawabannya ada di halaman terakhir, tapi jangan diintip dulu.\"",
+        "explanation": "1. Tunjukkan $\\mathrm{Zero}\\, \\overline{5} \\rightarrow \\overline{0}$ dan $\\mathrm{Proj}^4_2\\, \\overline{1}\\, \\overline{0}\\, \\overline{6}\\, \\overline{2} \\twoheadrightarrow \\overline{6}$. Berapa langkah masing-masing?\n2. Latihan naskah: untuk $H$ dari lema komposisi, tunjukkan $H\\, \\overline{n_0} \\cdots \\overline{n_{n-1}} \\twoheadrightarrow \\overline{h(n_0, \\dots, n_{n-1})}$.\n3. Tuliskan term komposisi untuk $h(x, y) = \\mathrm{Succ}(\\mathrm{Proj}^2_1(x, y))$ dan hitung $H\\, \\overline{4}\\, \\overline{1}$.\n4. Fungsi pangkat: $h(x, 0) = 1$ dan $h(x, y+1) = x \\cdot h(x, y)$. Tuliskan $F$ dan $G$, lalu telusuri pasangan-pasangan untuk $H\\, \\overline{2}\\, \\overline{2}$.\n5. Untuk resep siku dengan $x = 0$, tuliskan keempat pasangan untuk $H\\, \\overline{0}\\, \\overline{3}$. Nilai akhirnya?\nJawaban singkat ada di bagian Materi Lengkap.",
+        "formula": "h(x, 0) = 1, \\quad h(x, y+1) = x \\cdot h(x, y) \\qquad \\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\cdots \\mapsto \\langle \\overline{3}, \\; ? \\rangle",
+        "formulaCaption": "Dua dari lima soal latihan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dikunci",
+        "title": "Yang Tertempel di Tiang Lapak",
+        "analogy": "Sore itu tiga kartu masih terselip di tiang lapak, sedikit lusuh terkena getah nanas. Rania menambahkan kartu keempat buatannya sendiri, berisi satu kalimat: ingat dua hal, sudah berapa hari dan sudah berapa nanas.",
+        "explanation": "Lema pertama: $\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$, $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)$, $\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i$.\nLema kedua: $H \\equiv \\lambda \\vec x.\\, F\\, (G_0\\, \\vec x) \\dots (G_{k-1}\\, \\vec x)$ mendefinisikan-$\\lambda$ komposisi, untuk fungsi yang total dan terdefinisi-$\\lambda$.\nLema ketiga: $H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)$ dengan $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$; bukti dengan induksi pada $m$ untuk $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$.\nProposisi: setiap fungsi rekursif primitif terdefinisi-$\\lambda$.",
+        "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle), \\quad D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle",
+        "formulaCaption": "Term rekursi primitif, inti bagian ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Resep yang Tak Tahu Kapan Selesai",
+        "analogy": "Saat mengemasi Si Angguk ke ojek, Kak Ghani berkata, \"Semua resep hari ini tahu sejak awal berapa kali harus mengangguk, karena angkanya diberikan. Bagian berikutnya tentang resep yang tidak tahu: menunggu sampai sesuatu terjadi.\" Rania mengerutkan dahi. \"Kalau begitu anggukannya siapa yang menghitung?\"",
+        "explanation": "Setiap term di bagian ini mengulang tepat sebanyak numeral yang diberikan. Itu cukup untuk rekursi primitif, yang jumlah langkahnya selalu diketahui di awal.\nMinimisasi berbeda: $\\mu y\\; (f(x, y) = 0)$ mencari $y$ terkecil dengan $f(x, y) = 0$. Bila $f$ regular, pencarian itu pasti berhenti, tetapi banyaknya langkah tidak diketahui di awal. Numeral tidak bisa mengulang sebanyak yang belum diketahui. Karena itu bagian berikutnya memperkenalkan kombinator titik tetap: term yang memungkinkan term lain memanggil dirinya sendiri, sehingga pencarian bisa berlanjut selama diperlukan.",
+        "formula": "Y g =_\\beta g(Y g)",
+        "formulaCaption": "Titik tetap: bahan untuk pengulangan yang jumlahnya tak diketahui."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Ingat Dua Hal",
+    "subtitle": "Sebuah cerpen tentang seorang murid kelas tujuh, neneknya yang berjualan nanas di tepi jalan, pamannya yang berkebun nanas, seorang mahasiswa matematika, dan sebuah robot bambu yang mengangguk, di Prabumulih, tempat sebuah keranjang bersekat mengajarkan bahwa mengulang pun butuh ingatan",
+    "setting": "Prabumulih, Sumatera Selatan, pada musim libur kenaikan kelas: lapak nanas beratap terpal di tepi jalan yang keluar dari kota menuju Muara Enim, meja kayu panjang tempat nanas madu disusun dalam petak persegi, kebun nanas bertanah merah berselang karet muda milik keluarga, anakan nanas yang dicabut untuk ditanam ulang, pompa angguk minyak yang tampak di kejauhan, rumah panggung kayu keluarga dengan teras berlampu, kereta batu bara panjang yang lewat di rel dekat kota, dan, dalam mimpi seorang anak, Sungai Reduksi Beta di Pulau Abstraksi tempat keranjang-keranjang hanyut ke satu muara",
+    "backgroundImage": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Prabumulih, musim libur berarti musim nanas. Rania, yang baru naik kelas tujuh, menghabiskan liburannya di lapak neneknya, Wak Rodiah, di tepi jalan yang keluar dari kota. Lapak itu sederhana: tiang kayu, atap terpal nila yang mulai pudar, dan sebuah meja panjang yang sedikit miring. Setiap pagi Wak Rodiah menyusun nanas madu rapat-rapat di atas meja itu, dalam petak persegi yang rapi. Rania selalu membawa buku catatan kecil dengan pensil yang diikat benang ke sampulnya. Ia suka mencatat apa saja: berapa nanas terjual, berapa truk lewat, berapa kali neneknya mengomel soal harga.",
+      "Pagi itu Mang Aswan, paman Rania, datang dengan motor tuanya yang berkeranjang di kiri dan kanan. Ia baru memetik dari kebun keluarga di tanah merah di balik kebun karet. Kemejanya yang hijau zaitun basah oleh embun, dan sepatu bot karetnya penuh lumpur merah. \"Hari ini banyak yang matang,\" katanya sambil menurunkan keranjang. Wak Rodiah mengangguk, lalu mulai menambah nanas di meja. Rania memperhatikan neneknya. Wak Rodiah tidak pernah membongkar susunan yang lama. Ia hanya menambah satu baris di kanan, satu baris di atas, dan satu di sudut.",
+      "\"Kenapa Wak tidak menyusun ulang semuanya?\" tanya Rania. \"Buat apa,\" jawab Wak Rodiah. \"Petak tiga kali tiga tinggal ditambah satu siku jadi empat kali empat. Tiga di kanan, tiga di atas, satu di sudut. Tujuh nanas.\" Rania menghitung. Siku sebelumnya lima, sebelumnya lagi tiga, sebelumnya satu. \"Jadi setiap siku butuh dua lebih banyak dari siku sebelumnya,\" katanya pelan. \"Tapi Wak harus ingat, sekarang sudah siku keberapa.\" Wak Rodiah tertawa. \"Pedagang itu harus ingat dua hal, Nia. Sudah berapa hari, dan sudah berapa nanas.\"",
+      "Menjelang pukul sembilan, sebuah ojek berhenti di depan lapak. Penumpangnya Kak Ghani, anak tetangga yang kuliah matematika di Indralaya, jangkung, berkacamata persegi berbingkai hitam, berkemeja flanel hijau toska di atas kaus putih. Dari boncengan ia menurunkan sesuatu yang dibungkus sarung: robot setinggi pinggang dari bambu, rotan, dan sendi kuningan. Bentuknya mirip pompa angguk minyak yang berderet di ladang-ladang di luar kota, dengan balok bambu panjang di atas rangka berkaki empat, kepala rotan bundar di ujung depan balok, dan pemberat kuningan di ujung belakang. Dari kepala itu menggantung dua tangan rotan. \"Namanya Si Angguk,\" kata Kak Ghani.",
+      "\"Tugas kuliahku minggu ini,\" lanjutnya, \"membuktikan bahwa setiap fungsi rekursif primitif terdefinisi lambda. Artinya, setiap resep hitung yang dibangun dari tiga gerak dasar, lalu disambung atau diulang, bisa ditulis sebagai kartu untuk mesin yang hanya mengerti fungsi.\" Ia menyelipkan kartu bambu tipis ke celah di rangka robot. Balok bambu Si Angguk terangkat, lalu turun. \"Si Angguk tidak mengenal angka. Dua bagi dia adalah dua kali mengangguk. Nol adalah diam.\" Rania menatap robot itu lama, lalu menulis di bukunya: angka = berapa kali mengangguk.",
+      "Kak Ghani menunjukkan tiga gerak dasar. Gerak pertama, kosongkan: apa pun yang diberikan kepada Si Angguk, yang kembali adalah keranjang kosong. Gerak kedua, tambah satu: keranjang dibiarkan apa adanya, lalu satu nanas ditaruh di atasnya. Gerak ketiga, pungut: dari sederet keranjang, ambil keranjang di urutan tertentu, dihitung dari nol. Rania mencoba semuanya. Ketika kartu pungut bertanda urutan satu, Si Angguk mengambil keranjang kedua dari kiri. \"Karena dihitung dari nol,\" kata Rania, sebelum Kak Ghani sempat menjelaskan.",
+      "Siang itu Rania belajar menyambung kartu. Seorang pembeli menanyakan harga tiga ikat, dan Wak Rodiah menghitung di kepala: banyak nanas dari jumlah ikat, harga dari banyak nanas. Rania menggambar kotak-kotak di bukunya: kartu-kartu kecil mengerjakan bagian, kartu besar menerima hasil mereka. \"Tanpa papan tulis hasil antara,\" kata Kak Ghani. \"Keluaran kartu kecil langsung menjadi masukan kartu besar.\" Mang Aswan, yang sedang makan pindang di bangku, menyela, \"Itu namanya pesan berantai.\" Semua tertawa, tetapi Rania mencatatnya juga.",
+      "Sore harinya mereka mencoba kartu ketiga, kartu mengulang. Untuk resep tambah satu setiap hari, Si Angguk berhasil: setiap anggukan menaruh satu nanas, dan setelah sekian anggukan jumlahnya benar. Lalu Rania meminta resep neneknya: mulai dari dua nanas cicip di ujung meja, lalu satu siku, lalu satu siku lagi. Si Angguk mengangguk. Siku pertama satu nanas, benar. Siku kedua, satu nanas lagi. Salah. \"Seharusnya tiga,\" kata Rania. Kak Ghani menggaruk kepala. Keranjang Si Angguk hanya punya satu kamar, berisi nanas saja. Robot itu tidak tahu sedang mengerjakan siku keberapa.",
+      "Malamnya, di teras rumah panggung Wak Rodiah, Kak Ghani membongkar keranjang itu di bawah lampu. Rania memegangi senter. \"Angka hari membuat Si Angguk mengangguk sekian kali,\" kata Kak Ghani, \"tapi setiap anggukan tidak diberi tahu anggukan keberapa. Anggukan yang sama, diulang.\" Rania memandangi keranjang itu. \"Kalau begitu, biar keranjangnya yang ingat,\" katanya. \"Satu kamar untuk nanas, satu kamar untuk menghitung.\" Kak Ghani diam sebentar, lalu meraut sebilah bambu dan menyelipkannya melintang di tengah keranjang.",
+      "Begitulah lahir Keranjang Dua Kamar. Kamar kiri berisi lidi hitung, kamar kanan berisi nanas. Kak Ghani menulis ulang Kartu Langkah. Setiap anggukan kini mengerjakan dua hal sekaligus: tangan kiri menambah satu lidi di kamar kiri, dan tangan kanan mengisi kamar kanan menurut resep, sambil melihat berapa lidi yang lama dan berapa nanas yang lama. \"Dan di akhir,\" kata Kak Ghani, \"Si Angguk hanya menyerahkan kamar kanan. Lidinya tidak dijual.\" Rania menulis dengan huruf besar: ingat dua hal.",
+      "Malam itu Rania bermimpi. Ia berdiri di tepi sungai yang airnya berkilau seperti tinta emas di atas kertas gelap. Seseorang pernah menyebutnya Sungai Reduksi Beta, di Pulau Abstraksi, tempat segala sesuatu adalah fungsi. Di sungai itu keranjang-keranjang bersekat hanyut berderet. Setiap kali melewati sebatang pompa angguk raksasa dari bambu yang berdiri di pulau kecil, sebuah keranjang mendapat satu lidi di kamar kiri dan isi baru di kamar kanan. Semua keranjang, lewat alur mana pun, bermuara di satu teluk yang tenang. Di sana hanya kamar kanan yang diangkat ke tepi.",
+      "Keesokan paginya mereka menguji lagi. Dua nanas cicip di ujung meja. Keranjang disiapkan: kamar kiri tanpa lidi, kamar kanan dua nanas. Anggukan pertama: satu lidi di kiri, dan di kanan resep melihat nol lidi, jadi menambah satu nanas. Tiga. Anggukan kedua: dua lidi di kiri, dan di kanan resep melihat satu lidi, jadi menambah tiga nanas. Enam. Si Angguk mengangkat kamar kanan dan menyodorkannya kepada Wak Rodiah. Rania menghitung meja: dua nanas cicip, dan petak dua kali dua berisi empat. \"Enam,\" katanya. \"Cocok.\"",
+      "Wak Rodiah memandang robot itu dengan wajah yang tidak lagi curiga. \"Jadi mesinmu sekarang pedagang,\" katanya. Kak Ghani tertawa. \"Bukan, Wak. Sekarang kartunya sudah jadi bukti.\" Ia menjelaskan kepada Rania bahwa bukti lengkapnya butuh satu janji: setelah anggukan ke berapa pun, kamar kiri berisi lidi sebanyak anggukan itu, dan kamar kanan berisi jumlah yang benar untuk hari itu. Janji itu benar sebelum anggukan pertama, dan kalau benar sesudah satu anggukan, benar juga sesudah anggukan berikutnya. \"Seperti anakan nanas Mang Aswan,\" kata Rania. \"Satu menurunkan yang berikutnya.\"",
+      "Siang itu Mang Aswan mengajak Rania ke kebun. Di antara barisan nanas yang daunnya berduri, ia mencabut anakan yang tumbuh di pangkal batang dan menaruhnya di keranjang untuk ditanam di petak baru. \"Nenekmu benar,\" katanya. \"Kebun juga harus diingat dua hal. Sudah berapa musim, dan sudah berapa tanaman.\" Dari kebun itu Rania bisa melihat pompa angguk di kejauhan, mengangguk pelan tanpa henti. Dan dari arah kota terdengar kereta batu bara yang panjang, gerbong demi gerbong yang sama, lewat tanpa terburu-buru.",
+      "Sebelum pulang ke Indralaya, Kak Ghani menyelipkan tiga kartu bambu di tiang lapak: tiga gerak dasar, cara menyambung, cara mengulang dengan dua kamar. Rania menambahkan kartu keempat buatannya sendiri. Isinya satu kalimat dari neneknya, ditulis dengan pensil yang terikat benang: ingat dua hal, sudah berapa hari dan sudah berapa nanas. Sore itu, ketika pembeli terakhir pergi dan terpal nila ditarik turun, Wak Rodiah membaca kartu itu lama sekali, lalu berkata bahwa cucunya sudah pantas menjaga lapak sendiri."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Malam di teras rumah panggung kayu yang diterangi satu lampu kuning: seorang pemuda jangkung berkacamata persegi hitam dan berkemeja flanel hijau toska meraut sebilah bambu untuk menyekat sebuah keranjang bambu persegi panjang, seorang gadis berkerudung kuning nanas dan berkaus hijau muda memegang senter, dan robot bambu berbentuk pompa angguk kecil berdiri diam di sudut teras, dengan kebun karet gelap di luar pagar.",
+        "quote": "Kalau begitu, biar keranjangnya yang ingat. Satu kamar untuk nanas, satu kamar untuk menghitung."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi Rania: Sungai Reduksi Beta di Pulau Abstraksi, air yang berkilau seperti tinta emas di atas kertas gelap, keranjang-keranjang bambu bersekat dua hanyut berderet, sebatang pompa angguk raksasa dari bambu dan rotan berdiri di pulau kecil di tengah sungai, dan semua alur bermuara di satu teluk tenang berkabut bertekstur serat kertas.",
+        "quote": "Semua keranjang, lewat alur mana pun, bermuara di satu teluk yang tenang."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Resep siku Wak Rodiah: nanas hari ini dari nanas kemarin ditambah satu siku",
+        "texConcept": "Rekursi primitif",
+        "formula": "h(x, y+1) = g(x, y, h(x, y))",
+        "explanation": "Nilai berikutnya ditentukan oleh parameter, nomor langkah, dan nilai sebelumnya."
+      },
+      {
+        "storyElement": "Si Angguk mengangguk sekian kali menurut angka hari",
+        "texConcept": "Numeral Church sebagai pengulang",
+        "formula": "\\overline{m}\\, M\\, N \\twoheadrightarrow M^m(N)",
+        "explanation": "Numeral m menerapkan term M sebanyak m kali pada N."
+      },
+      {
+        "storyElement": "Gerak kosongkan",
+        "texConcept": "Term Zero",
+        "formula": "\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x",
+        "explanation": "Membuang satu masukan dan menjadi numeral nol."
+      },
+      {
+        "storyElement": "Gerak tambah satu",
+        "texConcept": "Term Succ",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)",
+        "explanation": "Menerapkan f sebanyak yang dikehendaki a, lalu sekali lagi."
+      },
+      {
+        "storyElement": "Gerak pungut, dihitung dari nol",
+        "texConcept": "Term proyeksi",
+        "formula": "\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i",
+        "explanation": "Mengambil masukan ke-i dari n masukan, dengan indeks mulai dari nol."
+      },
+      {
+        "storyElement": "Kartu kecil menyerahkan hasil langsung ke kartu besar",
+        "texConcept": "Lema komposisi",
+        "formula": "H \\equiv \\lambda \\vec x.\\, F\\, (G_0\\, \\vec x) \\dots (G_{k-1}\\, \\vec x)",
+        "explanation": "Setiap G_i menerima semua masukan; F menerima keluaran mereka."
+      },
+      {
+        "storyElement": "Kartu pinjaman tetangga boleh disambung asal selalu selesai",
+        "texConcept": "Syarat lema komposisi",
+        "formula": "f, g_i \\text{ total dan terdefinisi-}\\lambda",
+        "explanation": "Lema komposisi tidak mensyaratkan fungsi rekursif primitif."
+      },
+      {
+        "storyElement": "Si Angguk versi pertama dengan keranjang satu kamar",
+        "texConcept": "Pengulangan tanpa pencacah",
+        "formula": "\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b",
+        "explanation": "Cukup untuk langkah yang tetap, gagal bila langkah bergantung pada nomornya."
+      },
+      {
+        "storyElement": "Keranjang Dua Kamar",
+        "texConcept": "Pasangan",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N",
+        "explanation": "Pasangan menyodorkan kedua isinya kepada fungsi yang meminta."
+      },
+      {
+        "storyElement": "Tangan kiri dan tangan kanan Si Angguk",
+        "texConcept": "Fst dan Snd",
+        "formula": "\\mathrm{Fst}\\, \\langle M, N \\rangle \\twoheadrightarrow M, \\quad \\mathrm{Snd}\\, \\langle M, N \\rangle \\twoheadrightarrow N",
+        "explanation": "Pengambil komponen pertama dan kedua pasangan."
+      },
+      {
+        "storyElement": "Satu anggukan: satu lidi di kiri, isi baru di kanan menurut Kartu Langkah",
+        "texConcept": "Term langkah D",
+        "formula": "D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle",
+        "explanation": "Pencacah bertambah satu; nilai baru dihitung G dari x, pencacah lama, dan nilai lama."
+      },
+      {
+        "storyElement": "Keranjang pagi: nol lidi dan dua nanas cicip",
+        "texConcept": "Pasangan awal",
+        "formula": "\\langle \\overline{0}, F x \\rangle",
+        "explanation": "Pencacah mulai dari nol, nilai awal diurus F."
+      },
+      {
+        "storyElement": "Hanya kamar kanan yang diserahkan",
+        "texConcept": "Term H",
+        "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)",
+        "explanation": "Setelah y langkah, komponen kedua adalah nilai h(x, y)."
+      },
+      {
+        "storyElement": "Janji setiap anggukan",
+        "texConcept": "Klaim antara, dibuktikan dengan induksi",
+        "formula": "D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle",
+        "explanation": "Benar untuk m = 0, dan bila benar untuk m, benar untuk m + 1."
+      },
+      {
+        "storyElement": "Dua nanas cicip, dua siku, enam nanas",
+        "texConcept": "Contoh penelusuran",
+        "formula": "\\langle \\overline{0}, \\overline{2} \\rangle \\mapsto \\langle \\overline{1}, \\overline{3} \\rangle \\mapsto \\langle \\overline{2}, \\overline{6} \\rangle",
+        "explanation": "Resep h(x, y) = x + y² dengan x = 2 dan y = 2."
+      },
+      {
+        "storyElement": "Tiga kartu di tiang lapak",
+        "texConcept": "Proposisi",
+        "formula": "\\text{setiap fungsi rekursif primitif terdefinisi-}\\lambda",
+        "explanation": "Fungsi dasar punya term, dan term tertutup terhadap komposisi dan rekursi primitif."
+      },
+      {
+        "storyElement": "Sungai tempat semua keranjang bermuara di satu teluk",
+        "texConcept": "Sifat Church–Rosser",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\exists P\\; (N_1 \\twoheadrightarrow P \\land N_2 \\twoheadrightarrow P)",
+        "explanation": "Urutan reduksi boleh berbeda; bentuk normal, bila ada, tetap satu."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ipuk dan Dua Kantong Daun",
+    "subtitle": "Dongeng lembut tentang seekor tupai kecil yang mengumpulkan buah untuk pesta di kebun nanas, seekor jangkrik yang pandai mengingat, dan seekor kura-kura tua yang hanya ingin satu kantong",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Permintaan Nyai Tempurung",
+        "text": "Di pinggir kebun nanas yang tanahnya merah, tinggal seekor tupai kecil bernama Ipuk. Suatu pagi, Nyai Tempurung, kura-kura tua yang paling bijak di kebun, memanggilnya. \"Ipuk, lima hari lagi ada pesta,\" kata Nyai. \"Kumpulkan buah untukku. Hari pertama bawa satu, hari kedua bawa dua, hari ketiga bawa tiga. Setiap hari, bawa sebanyak hari itu.\"",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Nyai Tempurung memberi aturan: setiap hari membawa buah sebanyak nomor hari itu. Tanyakan kepada anak: apa yang harus Ipuk ingat supaya tahu berapa buah yang dibawa hari ini?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Tumpukan Saja",
+        "text": "Ipuk bekerja keras. Ia menumpuk semua buah di satu kantong daun besar. Tetapi pada pagi keempat, ia berhenti di bawah pohon karet dan menggaruk kepala. \"Hari ini hari keberapa, ya?\" Ia melihat tumpukan buahnya. Banyak sekali. Tetapi tumpukan buah tidak bisa memberi tahu hari keberapa sekarang.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Ipuk hanya menyimpan buah, jadi ia lupa hitungan harinya. Ajak anak memikirkan: apakah dari banyaknya buah saja kita selalu tahu hari keberapa?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Saran Bang Cengkerik",
+        "text": "Bang Cengkerik, jangkrik hijau yang tinggal di bawah daun nanas, melompat mendekat. \"Pakai dua kantong, Ipuk,\" katanya. \"Kantong kiri untuk kerikil, satu kerikil setiap pagi. Kantong kanan untuk buah. Kalau lupa hari keberapa, hitung saja kerikilnya. Aku melihatmu lewat tiga pagi, jadi mulailah dengan tiga kerikil.\" Ipuk menjahit dua kantong daun dan mengikatnya di kiri dan kanan pinggangnya.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Dua kantong menyimpan dua hal berbeda: kerikil untuk menghitung hari, buah untuk hadiah. Ajak anak membuat dua wadah, satu untuk menghitung hari dan satu untuk mengumpulkan."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Setiap Pagi Sama Caranya",
+        "text": "Sejak itu setiap pagi Ipuk melakukan hal yang sama. Ia menaruh satu kerikil di kantong kiri. Lalu ia menghitung semua kerikilnya, dan memetik buah sebanyak kerikil itu untuk kantong kanan. Pagi keempat: empat kerikil, empat buah. Pagi kelima: lima kerikil, lima buah. Ipuk tidak pernah bingung lagi.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Caranya selalu sama setiap pagi, tetapi hasilnya berbeda karena kerikilnya bertambah. Hitung bersama anak: berapa buah yang terkumpul setelah lima hari?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Hanya Kantong Kanan",
+        "text": "Pada hari pesta, Ipuk datang membawa dua kantongnya. Nyai Tempurung tersenyum. \"Kantong kanan saja, Nak,\" katanya. \"Kerikilmu simpan. Kerikil itu sudah bekerja keras mengingat hari untukmu.\" Semua binatang di kebun nanas berpesta. Dan Ipuk menyimpan kantong kerikilnya baik-baik, untuk pesta berikutnya.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Di akhir, yang diberikan hanya kantong buah, tetapi kantong kerikil tetap penting selama perjalanan. Tanyakan kepada anak: kalau tidak ada kantong kerikil, apa yang mungkin terjadi?"
+      }
+    ],
+    "moral": "Untuk mengulang pekerjaan yang sama setiap hari dengan hasil yang benar, kadang kita perlu mengingat dua hal: sudah sampai di mana, dan sudah mengumpulkan berapa. Ingatan yang membantu di perjalanan tidak selalu ikut diberikan di akhir, tetapi tanpanya hasil akhir bisa keliru."
+  },
+  "poem": {
+    "title": "Dua Kamar dalam Satu Keranjang",
+    "subtitle": "Sepuluh bait empat baris tentang lapak nanas di Prabumulih, tiga gerak dasar, kartu yang disambung, robot bambu yang mengangguk, dan keranjang yang ingat dua hal",
+    "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Terpal nila di tepi jalan,",
+          "nanas madu bersusun petak;",
+          "embun tanah merah belum hilang,",
+          "pompa angguk di jauh bergerak."
+        ]
+      },
+      {
+        "lines": [
+          "Kosongkan, kata gerak pertama,",
+          "apa pun datang, nol yang pulang;",
+          "tambah satu, kata yang kedua,",
+          "tiga menjadi empat di tumpukan."
+        ]
+      },
+      {
+        "lines": [
+          "Pungut yang ketiga dari deretan,",
+          "dihitung dari nol, bukan satu;",
+          "tiga gerak paling sederhana,",
+          "bahan segala resep di buku."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu kecil bekerja sendiri,",
+          "hasilnya diserahkan tanpa dicatat;",
+          "kartu besar menerima lagi,",
+          "sambungan rapi tanpa tersesat."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu resep yang menyebut kemarin,",
+          "hari ini dari hari yang lalu;",
+          "angka hari tahu mengulang,",
+          "tapi tak tahu anggukan yang mana dulu."
+        ]
+      },
+      {
+        "lines": [
+          "Satu kamar hanya berisi nanas,",
+          "siku kedua dihitung keliru;",
+          "robot bambu mengangguk ikhlas,",
+          "tanpa tahu sudah ke berapa waktu."
+        ]
+      },
+      {
+        "lines": [
+          "Sebilah bambu menyekat tengah,",
+          "kamar kiri lidi, kamar kanan buah;",
+          "setiap angguk menambah lidi,",
+          "dan isi kanan mengikuti langkah."
+        ]
+      },
+      {
+        "lines": [
+          "Nol lidi dan nanas cicip dua,",
+          "satu angguk, tiga di kanan;",
+          "angguk kedua melihat satu lidi,",
+          "tambah tiga, enam di tangan."
+        ]
+      },
+      {
+        "lines": [
+          "Janji kecil di setiap anggukan:",
+          "kiri tahu, kanan pun benar;",
+          "benar di awal, benar sesudahnya,",
+          "seperti anakan menurunkan tunas."
+        ]
+      },
+      {
+        "lines": [
+          "Di akhir hari lidi disimpan,",
+          "kamar kanan diserahkan saja;",
+          "pedagang ingat dua perkara:",
+          "berapa hari, berapa nanasnya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris berima longgar, memakai citra lapak nanas di Prabumulih: terpal nila, nanas madu bersusun petak, tanah merah, dan pompa angguk di kejauhan. Bait kedua dan ketiga adalah lema pertama: Zero yang membuang masukan, Succ yang menambah satu, dan proyeksi yang memungut masukan ke-i dengan indeks dari nol. Bait keempat adalah lema komposisi: keluaran term-term G_i langsung menjadi masukan F. Bait kelima memperkenalkan rekursi primitif dan masalahnya: numeral pandai mengulang, tetapi langkah yang diulang tidak tahu nomornya. Bait keenam adalah pengulangan tanpa pencacah yang gagal. Bait ketujuh adalah pasangan dan term langkah D. Bait kedelapan adalah penelusuran resep siku h(x, y) = x + y² untuk x = 2. Bait kesembilan adalah klaim antara yang dibuktikan dengan induksi pada m. Bait terakhir adalah Snd yang mengambil komponen kedua, dan nasihat sang nenek."
+  },
+  "verse": {
+    "surahTitle": "Keranjang yang Mengingat",
+    "subtitle": "Sembilan ayat alegoris tentang gerak-gerak yang paling sederhana, kartu yang disambung, pengulangan yang membawa ingatan, dan satu janji yang diwariskan dari langkah ke langkah",
+    "invocation": "Dengan kesabaran seorang nenek yang menyusun nanas siku demi siku, dan kejelian seorang cucu yang bertanya mengapa tak perlu menyusun ulang semuanya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah gerak-gerak yang paling kecil: mengosongkan, menambah satu, dan memungut satu dari deretan. Dari yang kecil inilah semua resep yang tersusun dibangun.",
+        "gloss": "Lema pertama: $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$."
+      },
+      {
+        "number": 2,
+        "text": "Ia yang mengosongkan tidak bertanya apa yang diberikan kepadanya. Ia menerima, lalu mengembalikan ketiadaan.",
+        "gloss": "$\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$: variabel $a$ tidak muncul di badan, jadi $\\mathrm{Zero}\\, M \\rightarrow \\overline{0}$ untuk $M$ apa pun."
+      },
+      {
+        "number": 3,
+        "text": "Ia yang menambah satu tidak menghitung yang sudah ada. Ia membiarkannya, lalu menambahkan satu di luar.",
+        "gloss": "$\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}$."
+      },
+      {
+        "number": 4,
+        "text": "Dan bila pekerjaan-pekerjaan kecil selesai, hasilnya diserahkan langsung kepada pekerjaan yang besar, tanpa dicatat di antara keduanya.",
+        "gloss": "Lema komposisi: $H \\equiv \\lambda \\vec x.\\, F\\, (G_0\\, \\vec x) \\dots (G_{k-1}\\, \\vec x)$."
+      },
+      {
+        "number": 5,
+        "text": "Ada resep yang menyebut hari ini lewat kemarin. Ia tidak dapat memanggil dirinya sendiri, tetapi ia dapat meminta angka hari untuk mengulang.",
+        "gloss": "Rekursi primitif sebagai pengulangan: $\\overline{y}$ mengulang term langkah sebanyak $y$ kali."
+      },
+      {
+        "number": 6,
+        "text": "Namun pengulangan yang tak membawa ingatan akan tersesat, sebab langkah yang sama tidak tahu sudah sampai di mana.",
+        "gloss": "Langkah $g(x, y, z)$ boleh bergantung pada $y$; pengulangan atas nilai saja tidak cukup."
+      },
+      {
+        "number": 7,
+        "text": "Maka dibuatlah keranjang dengan dua kamar: satu untuk menghitung jalan, satu untuk menyimpan hasil.",
+        "gloss": "Keadaan iterasi $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$ dan $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$."
+      },
+      {
+        "number": 8,
+        "text": "Janji yang benar di awal, dan yang tetap benar setiap kali satu langkah ditambahkan, adalah janji yang benar di setiap langkah.",
+        "gloss": "Induksi pada $m$: $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$."
+      },
+      {
+        "number": 9,
+        "text": "Di akhir perjalanan, yang diserahkan hanyalah hasilnya. Hitungan jalan disimpan, sebab tugasnya telah selesai.",
+        "gloss": "$H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}$."
+      }
+    ],
+    "closingReflection": "Mengulang sering dianggap pekerjaan yang tak butuh pikiran: lakukan lagi, lakukan lagi. Padahal banyak pengulangan yang jujur memerlukan ingatan kecil tentang sudah sampai di mana. Kalkulus lambda tak punya ingatan selain term itu sendiri, maka ingatan itu dititipkan di dalam pasangan yang dibawa dari langkah ke langkah. Dan bukti bahwa semuanya benar tidak perlu memeriksa setiap hari satu per satu: cukup satu janji yang benar di awal dan yang tak pernah rusak ketika satu langkah ditambahkan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Term Mengulang sambil Mengingat?",
+    "setting": "Di bangku kayu lapak nanas di tepi jalan Prabumulih, pada sore yang hangat ketika terpal nila berkibar pelan, nanas madu tersusun dalam petak persegi di meja, dan robot bambu berbentuk pompa angguk kecil berdiri diam dengan keranjang dua kamar di depannya",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, fungsi rekursif primitif dibangun dari fungsi dasar dengan dua cara merakit. Bila kita ingin menunjukkan bahwa semuanya terdefinisi-$\\lambda$, apa saja yang perlu dibuktikan?",
+        "choices": [
+          {
+            "label": "Bahwa fungsi dasar terdefinisi-$\\lambda$, dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah tiga lema naskah. Sisanya adalah induksi pada cara fungsi itu dibangun."
+          },
+          {
+            "label": "Bahwa setiap fungsi rekursif primitif punya satu term yang sama.",
+            "nextId": "t2",
+            "insight": "Tidak. Setiap fungsi punya term sendiri. Yang dibuktikan adalah bahwa cara membangun fungsi selalu bisa diikuti dengan cara membangun term."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mulai dari yang paling kecil. Term $\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$ diberi $\\overline{5}$. Apa hasilnya?",
+        "choices": [
+          {
+            "label": "$\\overline{0}$, dalam satu langkah, karena $a$ tidak muncul di badan abstraksi.",
+            "nextId": "t3",
+            "insight": "Benar. Apa pun yang diberikan, ia lenyap dalam satu reduksi-$\\beta$."
+          },
+          {
+            "label": "$\\overline{5}$, karena $\\mathrm{Zero}$ mengembalikan masukannya.",
+            "nextId": "t3",
+            "insight": "Itu identitas $\\lambda x.\\, x$, atau proyeksi $\\mathrm{Proj}^1_0$. $\\mathrm{Zero}$ justru membuang masukannya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dan $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)$ diberi $\\overline{n}$?",
+        "choices": [
+          {
+            "label": "Menjadi $\\lambda fx.\\, f(\\overline{n} f x)$, lalu $\\lambda fx.\\, f(f^n(x))$, yaitu $\\overline{n+1}$.",
+            "nextId": "t4",
+            "insight": "Tepat, tiga langkah. Terapkan $f$ sebanyak $n$ kali lewat $\\overline{n}$, lalu sekali lagi di luar."
+          },
+          {
+            "label": "Langsung $\\overline{n+1}$ dalam satu langkah.",
+            "nextId": "t4",
+            "insight": "Satu langkah hanya memberi $\\lambda fx.\\, f(\\overline{n} f x)$, yang masih memuat redeks $\\overline{n} f x$. Dua langkah lagi baru tiba di numeral."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila $F$, $G_0$, dan $G_1$ mendefinisikan-$\\lambda$ $f$, $g_0$, dan $g_1$, term apa yang mendefinisikan-$\\lambda$ $h(x) = f(g_0(x), g_1(x))$?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, F\\, (G_0\\, x)\\, (G_1\\, x)$.",
+            "nextId": "t5",
+            "insight": "Benar. Lema komposisi hanya menulis ulang definisinya: setiap $G_i$ menerima masukan, $F$ menerima keluaran mereka."
+          },
+          {
+            "label": "$\\lambda x.\\, G_0\\, (G_1\\, (F\\, x))$.",
+            "nextId": "t5",
+            "insight": "Urutannya terbalik dan bentuknya berbeda. Dalam komposisi, $g_0$ dan $g_1$ sama-sama menerima $x$, lalu $f$ menerima kedua hasilnya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah mencatat bahwa lema komposisi tidak mensyaratkan $f$ dan $g_i$ rekursif primitif. Apa yang disyaratkan?",
+        "choices": [
+          {
+            "label": "Bahwa mereka total dan terdefinisi-$\\lambda$.",
+            "nextId": "t6",
+            "insight": "Tepat. Dengan begitu lema ini bisa dipakai lagi untuk fungsi rekursif umum, yang total tetapi tidak selalu rekursif primitif."
+          },
+          {
+            "label": "Tidak ada syarat; fungsi parsial pun boleh.",
+            "nextId": "t6",
+            "insight": "Untuk fungsi parsial ada masalah: bila $G_i\\, \\overline{n}$ tak punya bentuk normal tetapi $F$ mengabaikan argumen itu, $H\\, \\overline{n}$ tetap tiba di numeral walaupun $h(n)$ tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang rekursi primitif: $h(x, 0) = f(x)$ dan $h(x, y+1) = g(x, y, h(x, y))$. Dilihat dari jauh, apa yang terjadi pada $f(x)$?",
+        "choices": [
+          {
+            "label": "Langkah $g$ diterapkan padanya sebanyak $y$ kali.",
+            "nextId": "t7",
+            "insight": "Benar. Rekursi primitif adalah pengulangan, dan numeral Church adalah pengulang. Itulah petunjuk naskah."
+          },
+          {
+            "label": "$f(x)$ dipakai sekali di akhir.",
+            "nextId": "t7",
+            "insight": "Justru di awal: $f(x)$ adalah nilai $h$ di $0$, dan setiap langkah $g$ membangun di atas nilai sebelumnya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, mengapa tidak cukup menulis $\\lambda x.\\, \\lambda y.\\, y\\, G'\\, (F x)$ untuk suatu term langkah $G'$?",
+        "choices": [
+          {
+            "label": "Karena $g$ boleh memakai $y$, sedangkan term langkah yang diulang numeral tidak tahu sudah langkah keberapa.",
+            "nextId": "t8",
+            "insight": "Tepat. Cara itu cukup bila langkahnya tetap, seperti $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$. Untuk rekursi primitif umum, pencacah harus ikut dibawa."
+          },
+          {
+            "label": "Karena numeral tidak bisa menerima term sebagai masukan.",
+            "nextId": "t8",
+            "insight": "Numeral justru menerima term apa pun: $\\overline{m}\\, M\\, N \\twoheadrightarrow M^m(N)$. Masalahnya ada pada langkah yang perlu tahu nomornya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Maka keadaan iterasi dibuat pasangan. Bila keadaannya $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$, apa yang harus dikerjakan satu langkah?",
+        "choices": [
+          {
+            "label": "Membuat $\\langle \\overline{k+1}, \\overline{g(x, k, h(x, k))} \\rangle$: pencacah ditambah satu, nilai dihitung $G$ dari $x$, pencacah, dan nilai lama.",
+            "nextId": "t9",
+            "insight": "Benar. Itulah $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$."
+          },
+          {
+            "label": "Membuat $\\langle \\overline{k}, \\overline{h(x, k+1)} \\rangle$: pencacah tetap, nilai saja yang berubah.",
+            "nextId": "t9",
+            "insight": "Kalau pencacah tidak bertambah, langkah berikutnya memakai nomor yang salah. Kedua komponen harus maju bersama."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Naskah membuktikan $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$ dengan induksi. Induksi pada apa?",
+        "choices": [
+          {
+            "label": "Pada $m$, banyaknya langkah, dengan $n$ tetap.",
+            "nextId": "t10",
+            "insight": "Tepat. Kasus $m = 0$ memakai $F$ dan $f(n) = h(n, 0)$; langkah induksi memakai satu $D_n$ lagi dan $g(n, m, h(n, m)) = h(n, m+1)$."
+          },
+          {
+            "label": "Pada $n$, parameternya.",
+            "nextId": "t10",
+            "insight": "Parameter $n$ tidak berubah sepanjang pengulangan. Yang bertambah adalah banyaknya langkah $m$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dalam langkah induksi, $D_n\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$ direduksi satu langkah. Apakah hasilnya langsung pasangan numeral?",
+        "choices": [
+          {
+            "label": "Belum: isinya masih $\\mathrm{Succ}\\, (\\mathrm{Fst}\\, P)$ dan $G\\, \\overline{n}\\, (\\mathrm{Fst}\\, P)\\, (\\mathrm{Snd}\\, P)$, yang perlu direduksi lagi.",
+            "nextId": "t11",
+            "insight": "Benar. Pasangan tidak memaksa isinya tereduksi. Reduksi di dalam komponen yang membawanya ke $\\langle \\overline{m+1}, \\overline{h(n, m+1)} \\rangle$."
+          },
+          {
+            "label": "Ya, karena $D_n$ menghitung semuanya sekaligus.",
+            "nextId": "t11",
+            "insight": "Satu reduksi-$\\beta$ hanya mengganti $p$. Pengambil $\\mathrm{Fst}$, $\\mathrm{Snd}$, penerus, dan $G$ masih harus dijalankan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir, bagaimana $H\\, \\overline{n}\\, \\overline{m}$ sampai ke $\\overline{h(n, m)}$?",
+        "choices": [
+          {
+            "label": "Dua reduksi memberi $\\mathrm{Snd}\\, (\\overline{m}\\, D_n\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle)$; numeral $\\overline{m}$ mengulang $D_n$; klaim memberi pasangannya; $\\mathrm{Snd}$ mengambil nilainya.",
+            "nextId": "t12",
+            "insight": "Tepat. Numeral masukan $y$ sendiri yang menjalankan pengulangan, dan $\\mathrm{Snd}$ membuang pencacah di akhir."
+          },
+          {
+            "label": "$H$ membaca $\\overline{m}$, lalu memanggil dirinya sendiri $m$ kali.",
+            "nextId": "t12",
+            "insight": "Term lambda tidak bisa memanggil dirinya sendiri tanpa kombinator titik tetap, dan di sini tidak perlu: numeral $\\overline{m}$ sudah pengulang."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita sampai pada kesimpulan naskah: semua fungsi dasar terdefinisi-$\\lambda$, dan fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif, sehingga setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Satu catatan sebelum kita berpisah, sahabatku: semua pengulangan di sini tahu sejak awal berapa kali harus mengulang. Pencarian yang belum tahu kapan selesai memerlukan alat lain, yaitu titik tetap."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ghani · Matematika dari Lapak Nanas",
+    "authorHandle": "@ghani_kotananas",
+    "authorBio": "Mahasiswa matematika di Indralaya. Libur semester pulang ke Prabumulih, bantu-bantu di lapak nanas tetangga, dan merakit Si Angguk, robot bambu berbentuk pompa angguk. Sedang belajar kalkulus lambda.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tugas minggu ini: buktikan SETIAP fungsi rekursif primitif terdefinisi lambda. Aku kerjakan di lapak nanas Wak Rodiah, pakai robot bambu dan keranjang bersekat. Utas:",
+        "likes": "1.342",
+        "reposts": "287"
+      },
+      {
+        "index": 2,
+        "text": "1/ Fungsi rekursif primitif = dibangun dari 3 fungsi dasar (nol, penerus, proyeksi) pakai 2 cara: komposisi dan rekursi primitif. Jadi buktinya cukup 3 lema. Tiga kartu bambu di tiang lapak.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif}",
+        "likes": "534",
+        "reposts": "91",
+        "reply": {
+          "handle": "@rania_catatankecil",
+          "displayName": "Rania",
+          "time": "3 jam lalu",
+          "text": "Kartu keempatnya buatanku ya kak"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Lema 1 gampang. Zero = λa.λfx.x (buang masukan, jadi 0̄). Succ = λa.λfx.f(afx) (tambah satu f di luar). Proj = λx₀…xₙ₋₁.xᵢ (pungut yang ke-i, dihitung dari NOL, jangan protes).",
+        "formula": "\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x, \\quad \\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)",
+        "likes": "402",
+        "reposts": "63"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lema 2 juga tinggal tulis ulang: H = λx⃗. F (G₀ x⃗) … (Gₖ₋₁ x⃗). Catatan naskah yang sering dilewatkan: syaratnya cuma total + terdefinisi lambda, gak harus rekursif primitif. Nanti kepake buat minimisasi.",
+        "formula": "H \\equiv \\lambda \\vec x.\\, F\\, (G_0\\, \\vec x) \\dots (G_{k-1}\\, \\vec x)",
+        "likes": "377",
+        "reposts": "58"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lema 3 yang seru. Rekursi primitif itu pengulangan: g diterapkan y kali mulai dari f(x). Numeral Church juga pengulang. Jadi biarin numeral y yang ngulang! Versi pertama robotku: keranjang 1 kamar. Resep tambah-satu lancar. Resep siku nenek: GAGAL. Siku kedua harusnya 3, robotnya kasih 1.",
+        "likes": "611",
+        "reposts": "104",
+        "reply": {
+          "handle": "@mang_aswan_nanas",
+          "displayName": "Aswan",
+          "time": "2 jam lalu",
+          "text": "Robotnya lupa hari, sama kayak aku kalau lagi panen"
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Masalahnya: g(x, y, z) boleh pakai y, tapi langkah yang diulang numeral selalu SAMA, gak tau langkah keberapa. Solusi naskah: ulang atas PASANGAN ⟨pencacah, nilai⟩. Keranjang dua kamar: kiri lidi, kanan nanas.",
+        "formula": "D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle",
+        "likes": "728",
+        "reposts": "139"
+      },
+      {
+        "index": 7,
+        "text": "6/ H = λx.λy. Snd (y D ⟨0̄, F x⟩). Bukti: induksi pada m bahwa Dₙᵐ ⟨0̄, F n̄⟩ ↠ ⟨m̄, h(n,m)⟩. Tes di lapak: 2 nanas cicip, 2 siku → pasangan ⟨0,2⟩, ⟨1,3⟩, ⟨2,6⟩. Robot nyerahin kamar kanan: 6. Nenek akhirnya senyum.",
+        "formula": "H\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\overline{2}, \\overline{6} \\rangle \\twoheadrightarrow \\overline{6}",
+        "likes": "893",
+        "reposts": "176",
+        "reply": {
+          "handle": "@rania_catatankecil",
+          "displayName": "Rania",
+          "time": "1 jam lalu",
+          "text": "Wak bilang pedagang harus ingat dua hal. Ternyata term juga",
+          "nestedReply": {
+            "handle": "@ghani_kotananas",
+            "displayName": "Ghani",
+            "time": "1 jam lalu",
+            "text": "Kalimat itu lebih bagus dari seluruh laporanku"
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: dasar ✓, komposisi ✓, rekursi primitif ✓ → setiap fungsi rekursif primitif terdefinisi lambda. Minggu depan: minimisasi. Di situ jumlah anggukannya gak diketahui di awal, jadi butuh kombinator titik tetap. Sampai jumpa di utas berikutnya.",
+        "likes": "1.027",
+        "reposts": "211"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lapak nanas di tepi jalan Prabumulih.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Resep yang besar tersusun dari gerak yang kecil.",
+        "resonance": "Fungsi rekursif primitif dibangun dari $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$."
+      },
+      {
+        "number": "02",
+        "text": "Yang mengosongkan tidak perlu tahu apa yang ia kosongkan.",
+        "resonance": "$\\mathrm{Zero}\\, M \\rightarrow \\overline{0}$ untuk term $M$ apa pun."
+      },
+      {
+        "number": "03",
+        "text": "Hasil yang diserahkan langsung tidak perlu dicatat di tengah jalan.",
+        "resonance": "Lema komposisi: $F\\, (G_0\\, \\vec x) \\dots (G_{k-1}\\, \\vec x)$."
+      },
+      {
+        "number": "04",
+        "text": "Angka yang pandai mengulang belum tentu pandai mengingat.",
+        "resonance": "$\\overline{m}\\, M\\, N \\twoheadrightarrow M^m(N)$, tetapi $M$ yang sama di setiap langkah."
+      },
+      {
+        "number": "05",
+        "text": "Bila langkah perlu tahu nomornya, bawalah nomor itu bersamanya.",
+        "resonance": "Keadaan iterasi $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$."
+      },
+      {
+        "number": "06",
+        "text": "Janji yang benar di awal dan tak rusak oleh satu langkah, benar selamanya.",
+        "resonance": "Induksi pada $m$ untuk $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$."
+      },
+      {
+        "number": "07",
+        "text": "Ingatan yang bekerja di jalan tidak harus ikut diserahkan di akhir.",
+        "resonance": "$\\mathrm{Snd}$ membuang pencacah: $\\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}$."
+      },
+      {
+        "number": "08",
+        "text": "Mengulang sebanyak yang sudah diketahui itu mudah; menunggu yang belum diketahui perlu alat lain.",
+        "resonance": "Rekursi primitif cukup dengan numeral; minimisasi memerlukan kombinator titik tetap."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Angguk, Lidi, Nanas",
+    "subtitle": "Catatan batin Si Angguk, robot bambu berbentuk pompa angguk kecil di lapak nanas Prabumulih, dari keranjang satu kamar yang kacau sampai keranjang dua kamar yang menyerahkan kamar kanan",
+    "paragraphs": [
+      "kartu diselipkan, kartu tambah satu, keranjang datang, angguk, satu nanas di atas, angguk, satu nanas lagi, aku tidak menghitung, aku tidak perlu menghitung, angka hari yang menggerakkan balokku, dua berarti dua kali naik turun, nol berarti diam, lalu kartu siku, dua nanas cicip, angguk, satu nanas, anak berkerudung kuning mengangguk, angguk lagi, satu nanas, anak itu menggeleng, seharusnya tiga, tiga, mengapa tiga, aku mengangguk dengan cara yang sama, selalu cara yang sama, aku tidak tahu ini anggukan keberapa, keranjangku hanya tahu nanas, nanas tidak bercerita tentang hari",
+      "malam, lampu teras, senter di tangan anak itu, pisau raut, bilah bambu tipis, keranjangku dibelah jadi dua, kiri dan kanan, kartu baru diselipkan, kartu langkah, angguk, tangan kiri menaruh satu lidi, tangan kanan melihat kiri dan kanan yang lama, lalu mengisi kanan, aku masih mengangguk dengan cara yang sama, tapi sekarang keranjang mengingat untukku, kiri menghitung jalan, kanan menyimpan hasil, anggukan yang sama, isi yang berbeda, kereta batu bara lewat di kejauhan, gerbong yang sama, gerbong yang sama, gerbong yang sama, tapi setiap gerbong punya nomornya sendiri",
+      "pagi, dua nanas cicip di ujung meja, kiri kosong, kanan dua, angguk, kiri satu lidi, kanan melihat nol lidi, tambah satu, tiga, angguk, kiri dua lidi, kanan melihat satu lidi, tambah tiga, enam, angka hari sudah habis, balokku berhenti di atas, tangan kanan mengangkat kamar kanan saja, menyodorkannya kepada perempuan berkerudung krem, lidi tetap di kiri, lidi tidak dijual, lidi sudah selesai bekerja, perempuan itu tersenyum untuk pertama kalinya, dan di balik kebun nanas saudaraku yang besar terus mengangguk, pelan, tanpa henti, tanpa tahu angka, tapi mungkin seseorang di sana juga mengingat untuknya"
+    ]
+  },
+  "song": {
+    "title": "Ingat Dua Hal",
+    "artist": "Orkes Batanghari Sembilan Lapak Nanas",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Kelima",
+    "tempo": "92 BPM · Irama batanghari sembilan yang mengayun",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Terpal nila di tepi jalan,",
+          "nanas madu dari tanah merah,",
+          "kosongkan, tambah, pungut pelan,",
+          "tiga gerak, semua bermula."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kartu kecil menyerahkan hasil,",
+          "kartu besar menerima semua,",
+          "tanpa catatan, tanpa tersisih,",
+          "sambungan jalan tanpa bertanya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ingat dua hal, ingat dua hal,",
+          "sudah berapa hari, sudah berapa nanas,",
+          "lidi di kiri, buah di kanan,",
+          "angguk demi angguk, janji tak lepas."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Nol lidi, dua nanas cicip,",
+          "angguk pertama, tiga di kanan,",
+          "angguk kedua, tambah tiga lagi,",
+          "enam nanas di meja depan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Benar di awal, benar sesudahnya,",
+          "satu langkah tak merusak janji,",
+          "seperti anakan di pangkal batang,",
+          "menurunkan tunas yang berikutnya lagi."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Kamar kanan diserahkan, lidi disimpan,", "ingat dua hal, sampai musim depan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan irama batanghari sembilan, tradisi lagu rakyat Sumatera Selatan yang namanya merujuk pada sembilan anak sungai Musi, diiringi gitar tunggal yang dipetik mengayun dan ketukan kayu pelan seperti balok pompa angguk. Bait pertama adalah lema fungsi dasar: Zero, Succ, dan proyeksi. Bait kedua adalah lema komposisi. Reff merangkum gagasan inti lema rekursi primitif: pasangan yang membawa pencacah dan nilai, dan langkah D yang diulang numeral. Bait ketiga adalah penelusuran resep siku untuk dua nanas cicip dan dua siku. Bridge adalah induksi pada m untuk klaim antara. Outro adalah Snd yang hanya mengambil komponen kedua."
+  },
+  "guidedImagery": {
+    "title": "Dari Embun Kebun ke Senja Lapak",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari kebun nanas bertanah merah di Prabumulih saat fajar, ke lapak di tepi jalan pada pagi hari, ke keranjang bersekat di siang yang terang, ke robot bambu yang mengangguk di sore hari, sampai senja ketika terpal ditarik turun, dan merasakan bagaimana mengulang bisa membawa ingatan dari langkah ke langkah.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Fajar di Kebun Nanas",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ujung kebun nanas saat fajar. Tanah di bawah kakimu merah dan lembap. Barisan nanas berderet sampai ke kebun karet di kejauhan, daunnya yang berduri basah oleh embun. Seorang lelaki bersepatu bot karet memetik nanas satu per satu dan menaruhnya di keranjang. Di pangkal batang, anakan-anakan kecil sudah tumbuh, siap ditanam di petak berikutnya.",
+        "sensoryCue": "Rasakan udara sejuk yang lembap dan bau tanah basah bercampur manis nanas.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menunjukkan bahwa setiap fungsi rekursif primitif, yang dibangun dari fungsi dasar dengan komposisi dan rekursi primitif, terdefinisi-$\\lambda$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pagi di Lapak",
+        "durationSeconds": 40,
+        "prompt": "Kini matahari sudah sepenggalah. Kamu duduk di bangku kayu di bawah terpal nila di tepi jalan. Di meja panjang, nanas madu tersusun dalam petak persegi yang rapi. Seorang nenek berkerudung krem menambah satu siku: beberapa nanas di kanan, beberapa di atas, satu di sudut. Ia tidak menyusun ulang semuanya. Ia hanya menambah, dan ia ingat petaknya sekarang berukuran berapa.",
+        "sensoryCue": "Dengarkan deru truk yang lewat dan rasakan hangat matahari di punggung tanganmu.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/hero.webp",
+        "conceptAnchor": "Rekursi primitif: $h(x, y+1) = g(x, y, h(x, y))$. Nilai baru dari nilai lama, dengan tahu sudah langkah keberapa."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Keranjang di Siang Terang",
+        "durationSeconds": 40,
+        "prompt": "Siang makin terang. Di meja di depanmu ada sebuah keranjang bambu yang disekat sebilah bambu menjadi dua kamar. Di kamar kiri, dua batang lidi. Di kamar kanan, enam nanas kecil. Cahaya dari sela terpal jatuh tepat di sekat itu. Keranjang itu tidak membuka dirinya sendiri; ia hanya menyodorkan kedua isinya kepada tangan yang meminta.",
+        "sensoryCue": "Rasakan anyaman bambu yang kasar dan hangat di ujung jarimu.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/section-keranjang.webp",
+        "conceptAnchor": "Pasangan $\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N$, dengan $\\mathrm{Fst}$ dan $\\mathrm{Snd}$ mengambil satu isinya."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Anggukan di Sore Hari",
+        "durationSeconds": 45,
+        "prompt": "Sore datang dengan cahaya keemasan. Sebuah robot bambu berbentuk pompa angguk kecil berdiri di samping meja. Baloknya terangkat, lalu turun. Setiap kali turun, tangan kirinya menaruh satu lidi di kamar kiri, dan tangan kanannya mengisi kamar kanan sambil melihat isi kedua kamar. Angguk, angguk. Gerak yang sama, tetapi keranjangnya mengingat sudah berapa kali.",
+        "sensoryCue": "Dengarkan derit sendi kuningan dan ketukan balok bambu yang berirama.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/section-angguk.webp",
+        "conceptAnchor": "Term langkah $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$, diulang oleh numeral $\\overline{m}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Senja dan Kamar Kanan",
+        "durationSeconds": 45,
+        "prompt": "Senja turun di atas kebun nanas. Di kejauhan, siluet pompa angguk minyak bergerak pelan di langit jingga. Lampu lapak menyala satu. Robot bambu itu berhenti dengan balok terangkat, mengangkat kamar kanan saja, dan menyodorkannya. Lidi-lidi tetap tinggal di kamar kiri. Tarik napas panjang. Rasakan bahwa ingatan yang menemani perjalanan tidak harus ikut diserahkan di akhir.",
+        "sensoryCue": "Rasakan angin sore yang mulai sejuk dan bunyi jangkrik pertama dari kebun.",
+        "image": "/images/fungsi-rekursif-primitif-terdefinisi-lambda/puisi-art.webp",
+        "conceptAnchor": "$H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}$: setiap fungsi rekursif primitif terdefinisi-$\\lambda$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang bukti bahwa setiap fungsi rekursif primitif terdefinisi lambda: apa yang dibuktikan, term untuk fungsi dasar, lema komposisi dan syaratnya, mengapa rekursi primitif memakai pasangan, cara membaca $D$, $D_n$, dan $D_n^m$, induksi dalam bukti, contoh-contoh, jebakan yang umum, serta tempat hasil ini dalam bab.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$: untuk setiap fungsi seperti itu ada term lambda yang, diberi numeral Church untuk masukannya, tereduksi ke numeral Church untuk nilainya.",
+        "formula": "h \\text{ rekursif primitif} \\;\\Longrightarrow\\; h \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa buktinya dipecah menjadi tiga lema?",
+        "answer": "Karena fungsi rekursif primitif didefinisikan secara induktif: fungsi dasar, lalu apa pun yang didapat dengan komposisi atau rekursi primitif. Cukup ditunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$ dan bahwa kedua cara merakit mempertahankan sifat terdefinisi-$\\lambda$."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti terdefinisi-$\\lambda$ untuk fungsi total?",
+        "answer": "Ada term $F$ sehingga $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ untuk setiap masukan. Syarat kedua definisi, tentang term tanpa bentuk normal, baru berperan untuk fungsi parsial.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Term apa yang mendefinisikan-$\\lambda$ fungsi dasar?",
+        "answer": "$\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$, $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)$, dan $\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Term apa yang mendefinisikan-$\\lambda$ komposisi?",
+        "answer": "Bila $F, G_0, \\dots, G_{k-1}$ mendefinisikan-$\\lambda$ $f, g_0, \\dots, g_{k-1}$, maka $H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})$ mendefinisikan-$\\lambda$ $h = f(g_0, \\dots, g_{k-1})$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Term apa yang mendefinisikan-$\\lambda$ rekursi primitif?",
+        "answer": "Untuk satu parameter: $H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)$ dengan $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$.",
+        "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $D_n$?",
+        "answer": "$D_n$ adalah $D[\\overline{n}/x]$, yaitu term $D$ setelah variabel bebas $x$ diganti numeral $\\overline{n}$. Inilah yang terjadi di dalam $H\\, \\overline{n}\\, \\overline{m}$ setelah $\\lambda x$ direduksi."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $D_n^m$?",
+        "answer": "$D_n^m\\, X$ menyingkat $D_n(D_n(\\cdots D_n(X)\\cdots))$ dengan $m$ buah $D_n$, dan $D_n^0\\, X$ adalah $X$ sendiri. Ini singkatan di luar kalkulus, seperti $f^n(x)$ pada definisi numeral. Term yang tereduksi ke sana adalah $\\overline{m}\\, D_n\\, X$.",
+        "formula": "\\overline{m}\\, D_n\\, X \\twoheadrightarrow D_n^m\\, X"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\lambda x_0 \\dots x_{n-1}.\\, x_i$?",
+        "answer": "Sebagai singkatan $\\lambda x_0.\\, \\lambda x_1.\\, \\cdots \\lambda x_{n-1}.\\, x_i$: abstraksi bersarang $n$ lapis, dengan badan $x_i$. Setiap numeral yang diberikan menghabiskan satu lapis."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\rightarrow$ dan $\\twoheadrightarrow$?",
+        "answer": "$M \\rightarrow N$ berarti $N$ didapat dari $M$ dengan tepat satu reduksi-$\\beta$. $M \\twoheadrightarrow N$ berarti nol langkah atau lebih. Misalnya $\\mathrm{Zero}\\, \\overline{n} \\rightarrow \\overline{0}$, sedangkan $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$ butuh tiga langkah."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis $x_1, \\dots, x_n$ di lema ketiga tetapi $x_0, \\dots, x_{n-1}$ di lema lain?",
+        "answer": "Itu hanya perbedaan penomoran di naskah. Proyeksi dan komposisi memakai indeks dari nol; definisi rekursi primitif memakai indeks dari satu. Isinya tidak berubah."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Zero}$ sama dengan $\\overline{0}$?",
+        "answer": "Tidak. $\\overline{0} \\equiv \\lambda fx.\\, x$ adalah bilangan. $\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$ adalah fungsi satu argumen yang membuang masukannya lalu menjadi $\\overline{0}$. Memakai $\\overline{0}$ sebagai $F$ untuk $f(x) = 0$ keliru: $\\overline{0}\\, \\overline{n} \\rightarrow \\lambda x.\\, x$, yang bukan numeral.",
+        "formula": "\\mathrm{Zero}\\, \\overline{n} \\rightarrow \\overline{0}, \\qquad \\overline{0}\\, \\overline{n} \\rightarrow \\lambda x.\\, x"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Proj}^3_1$ mengambil masukan pertama?",
+        "answer": "Tidak, ia mengambil masukan kedua, karena indeks dihitung dari nol: $\\mathrm{Proj}^3_1\\, \\overline{4}\\, \\overline{0}\\, \\overline{7} \\twoheadrightarrow \\overline{0}$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak cukup mengulang $G$ saja, tanpa pasangan?",
+        "answer": "Karena langkah $g(x, y, z)$ boleh bergantung pada $y$, sedangkan term yang diulang numeral selalu term yang sama dan tidak tahu sudah langkah keberapa. Tanpa pencacah, cara itu hanya berhasil untuk langkah yang tetap, seperti $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah isi pasangan harus direduksi dulu sebelum langkah berikutnya?",
+        "answer": "Tidak harus. $D_n\\, P$ satu langkah menghasilkan pasangan yang isinya masih term belum dikerjakan. Bukti naskah mereduksinya sampai numeral karena klaimnya tentang pasangan numeral, tetapi urutan lain juga sah, dan sifat Church–Rosser menjamin bentuk normalnya sama."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah lema komposisi berlaku untuk fungsi parsial?",
+        "answer": "Naskah hanya menyatakannya untuk fungsi total yang terdefinisi-$\\lambda$. Untuk fungsi parsial bisa gagal: bila $G\\, \\overline{n}$ tak punya bentuk normal tetapi $F$ mengabaikan argumennya, misalnya $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, maka $F\\, (G\\, \\overline{n})$ tetap punya bentuk normal."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa peran Keranjang Dua Kamar dalam cerita?",
+        "answer": "Ia adalah pasangan $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$: kamar kiri berisi lidi sebanyak langkah yang sudah dikerjakan, kamar kanan berisi nilai sejauh ini. Tangan kiri dan kanan Si Angguk adalah $\\mathrm{Fst}$ dan $\\mathrm{Snd}$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa Si Angguk versi pertama gagal menyusun siku?",
+        "answer": "Keranjangnya hanya satu kamar, jadi ia hanya mengulang langkah yang sama pada nilai. Siku ke-$k$ butuh $2k + 1$ nanas, dan tanpa pencacah robot itu tidak tahu $k$. Inilah alasan naskah memakai pasangan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti lema ketiga untuk lebih dari satu parameter?",
+        "answer": "Sama saja, dengan $H \\equiv \\lambda x_1 \\dots x_n.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F\\, x_1 \\dots x_n \\rangle)$ dan $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x_1 \\dots x_n\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$. Naskah memilih satu parameter demi kesederhanaan. (Pengayaan.)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah term dari lema ketiga term terpendek?",
+        "answer": "Umumnya tidak. Perkalian lewat lema ketiga jauh lebih panjang daripada $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a (b f) x$. Lema ini menjamin selalu ada term, dengan resep yang sama untuk setiap fungsi, bukan term yang paling ringkas."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa hubungan lema ketiga dengan $\\mathrm{Pred}$ di bagian pasangan?",
+        "answer": "Gagasannya sama: mengulang atas pasangan supaya satu bilangan tambahan ikut diingat. $\\mathrm{Pred}$ memakai $\\langle \\mathrm{nilai}, \\mathrm{pencacah} \\rangle$ dan mengambil hasil dengan $\\mathrm{Fst}$; $H$ memakai $\\langle \\mathrm{pencacah}, \\mathrm{nilai} \\rangle$ dan mengambil hasil dengan $\\mathrm{Snd}$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Di mana sifat Church–Rosser dipakai?",
+        "answer": "Untuk memastikan bentuk normal tunggal: bila $H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{h(n, m)}$, tidak ada bentuk normal lain, jadi tidak ada numeral lain yang juga bisa dicapai. Bukti sendiri hanya menunjukkan satu jalan reduksi yang berhasil."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa langkah berikutnya sesudah bagian ini?",
+        "answer": "Minimisasi. Fungsi rekursif umum juga memakai minimisasi regular, yang banyak langkahnya tidak diketahui di awal. Numeral tidak bisa mengulang sebanyak yang belum diketahui, jadi diperlukan kombinator titik tetap."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah kebalikannya juga benar?",
+        "answer": "Tidak untuk kelas ini: ada fungsi terdefinisi-$\\lambda$ yang tidak rekursif primitif, misalnya fungsi Ackermann, karena semua fungsi rekursif umum terdefinisi-$\\lambda$. Yang benar adalah kesetaraan dengan kelas yang lebih besar: fungsi terdefinisi-$\\lambda$ tepat fungsi rekursif parsial, sebagaimana dibahas di akhir bab. (Contoh Ackermann adalah pengayaan.)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang bukti bahwa setiap fungsi rekursif primitif terdefinisi lambda: tiga lema dan proposisinya, beserta pengingat definisi fungsi rekursif primitif, numeral Church, terdefinisi lambda, dan pasangan dari bagian-bagian sebelumnya. Sesudahnya ada catatan untuk pemula: jawaban latihan naskah, penelusuran reduksi, arti singkatan, kasus banyak parameter, tiga contoh yang dihitung, jebakan yang umum, dan lima latihan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Fungsi Rekursif Primitif",
+        "body": "Ingat bahwa fungsi rekursif primitif adalah fungsi yang dapat didefinisikan dari fungsi dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$ dengan komposisi dan rekursi primitif.",
+        "formula": "h(x_1, \\dots, x_n, y+1) = g(x_1, \\dots, x_n, y, h(x_1, \\dots, x_n, y))"
+      },
+      {
+        "kind": "defn",
+        "title": "Pengingat: Numeral Church dan Terdefinisi Lambda",
+        "body": "Dari pengantar bab: numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$. Term $F$ mendefinisikan-$\\lambda$ $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_0, \\dots, n_{k-1}$, $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal bila tidak.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)"
+      },
+      {
+        "kind": "defn",
+        "title": "Pengingat: Pasangan",
+        "body": "Dari bagian tentang pasangan: $\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N$, dengan pengambil $\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$ dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$.",
+        "formula": "\\mathrm{Fst}\\, \\langle M, N \\rangle \\twoheadrightarrow M, \\qquad \\mathrm{Snd}\\, \\langle M, N \\rangle \\twoheadrightarrow N"
+      },
+      {
+        "kind": "prop",
+        "tag": "Lema 1",
+        "title": "Lema (fungsi dasar)",
+        "body": "Fungsi rekursif primitif dasar $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan proyeksi $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Fungsi-fungsi itu didefinisikan-$\\lambda$ oleh term berikut: $\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x$, $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)$, dan $\\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i$.",
+        "formula": "\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x, \\quad \\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x), \\quad \\mathrm{Proj}^n_i \\equiv \\lambda x_0 \\dots x_{n-1}.\\, x_i"
+      },
+      {
+        "kind": "prop",
+        "tag": "Lema 2",
+        "title": "Lema (komposisi)",
+        "body": "Misalkan fungsi $k$ argumen $f$ dan fungsi $n$ argumen $g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$ oleh term $F, G_0, \\dots, G_{k-1}$, dan $h$ didefinisikan dari mereka dengan komposisi. Maka $h$ terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "$h$ dapat didefinisikan-$\\lambda$ oleh term $H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})$. Pemeriksaan fakta ini kami serahkan sebagai latihan.",
+        "formula": "H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan (naskah)",
+        "body": "Lengkapi bukti lema komposisi dengan menunjukkan bahwa $H\\, \\overline{n_0} \\cdots \\overline{n_{n-1}} \\twoheadrightarrow \\overline{h(n_0, \\dots, n_{n-1})}$."
+      },
+      {
+        "kind": "paragraph",
+        "body": "Perhatikan bahwa lema komposisi tidak mensyaratkan $f$ dan $g_0, \\dots, g_{k-1}$ rekursif primitif; yang disyaratkan hanya bahwa mereka total dan terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "prop",
+        "tag": "Lema 3",
+        "title": "Lema (rekursi primitif)",
+        "body": "Misalkan $f$ fungsi $n$ argumen dan $g$ fungsi $n+2$ argumen, keduanya terdefinisi-$\\lambda$ oleh term $F$ dan $G$, dan fungsi $h$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif. Maka $h$ juga terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (gagasan dan term)",
+        "body": "Ingat bahwa $h$ didefinisikan oleh $h(x_1, \\dots, x_n, 0) = f(x_1, \\dots, x_n)$ dan $h(x_1, \\dots, x_n, y+1) = g(x_1, \\dots, x_n, y, h(x_1, \\dots, x_n, y))$. Secara informal, definisi rekursif primitif mengulang penerapan fungsi $g$ sebanyak $y$ kali dan menerapkannya pada $f(x_1, \\dots, x_n)$. Ini mengingatkan pada definisi numeral Church, yang juga didefinisikan sebagai pengulang.\nDemi kesederhanaan, kami memberi definisi dan bukti untuk satu argumen tambahan $x$. Fungsi $h$ didefinisikan-$\\lambda$ oleh $H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)$, dengan $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), (G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p)) \\rangle$.\nKeadaan iterasi yang kami pelihara adalah pasangan; komponen pertamanya adalah $y$ saat ini dan komponen keduanya adalah nilai $h$ yang bersesuaian. Untuk setiap langkah iterasi kami membuat pasangan berisi nilai $y$ dan $h$ yang baru; setelah iterasi selesai, kami mengembalikan bagian kedua pasangan, dan itulah nilai akhir $h$. Sekarang kami buktikan bahwa ini memang representasi rekursi primitif.",
+        "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle), \\qquad D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (klaim dan kasus dasar)",
+        "body": "Kami ingin membuktikan bahwa untuk setiap $n$ dan $m$, $H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{h(n, m)}$. Untuk itu kami tunjukkan lebih dulu bahwa bila $D_n \\equiv D[\\overline{n}/x]$, maka $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$. Kami melakukan induksi pada $m$.\nBila $m = 0$, kami ingin $D_n^0\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{h(n, 0)} \\rangle$. Namun $D_n^0\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle$ tidak lain adalah $\\langle \\overline{0}, F\\, \\overline{n} \\rangle$. Karena $F$ mendefinisikan-$\\lambda$ $f$, ini tereduksi ke $\\langle \\overline{0}, \\overline{f(n)} \\rangle$, dan karena $f(n) = h(n, 0)$, ini adalah $\\langle \\overline{0}, \\overline{h(n, 0)} \\rangle$.",
+        "formula": "D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (langkah induksi)",
+        "body": "Sekarang andaikan $D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$. Kami ingin menunjukkan $D_n^{m+1}\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m+1}, \\overline{h(n, m+1)} \\rangle$.\n$D_n^{m+1}\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\equiv D_n(D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle) \\twoheadrightarrow D_n\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$ (menurut hipotesis induksi)\n$\\equiv (\\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), (G\\, \\overline{n}\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p)) \\rangle)\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle$\n$\\rightarrow \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle), (G\\, \\overline{n}\\, (\\mathrm{Fst}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle)\\, (\\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle)) \\rangle$\n$\\twoheadrightarrow \\langle \\mathrm{Succ}\\, \\overline{m}, (G\\, \\overline{n}\\, \\overline{m}\\, \\overline{h(n, m)}) \\rangle$\n$\\twoheadrightarrow \\langle \\overline{m+1}, \\overline{g(n, m, h(n, m))} \\rangle$.\nKarena $g(n, m, h(n, m)) = h(n, m+1)$, selesai.",
+        "formula": "D_n^{m+1}\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m+1}, \\overline{g(n, m, h(n, m))} \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (penutup)",
+        "body": "Akhirnya, perhatikan\n$H\\, \\overline{n}\\, \\overline{m} \\equiv (\\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, (\\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), (G\\, x\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p)) \\rangle)\\, \\langle \\overline{0}, F x \\rangle))\\, \\overline{n}\\, \\overline{m}$\n$\\twoheadrightarrow \\mathrm{Snd}\\, (\\overline{m}\\, D_n\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle)$, dengan $D_n$ adalah $\\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), (G\\, \\overline{n}\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p)) \\rangle$\n$\\twoheadrightarrow \\mathrm{Snd}\\, (D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle) \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\overline{m}, \\overline{h(n, m)} \\rangle \\twoheadrightarrow \\overline{h(n, m)}$.",
+        "formula": "H\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Snd}\\, (D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle) \\twoheadrightarrow \\overline{h(n, m)}"
+      },
+      {
+        "kind": "prop",
+        "tag": "Proposisi",
+        "title": "Proposisi",
+        "body": "Setiap fungsi rekursif primitif terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Menurut lema fungsi dasar, semua fungsi dasar terdefinisi-$\\lambda$, dan menurut lema komposisi dan lema rekursi primitif, fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Memeriksa Term Fungsi Dasar",
+        "body": "Naskah hanya menuliskan termnya. Pemeriksaannya: $\\mathrm{Zero}\\, \\overline{n} \\rightarrow \\lambda fx.\\, x \\equiv \\overline{0}$ karena $a$ tidak muncul di badan; $\\mathrm{Succ}\\, \\overline{n} \\rightarrow \\lambda fx.\\, f(\\overline{n} f x) \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}$; dan $\\mathrm{Proj}^n_i\\, \\overline{m_0} \\cdots \\overline{m_{n-1}} \\twoheadrightarrow \\overline{m_i}$ dalam $n$ langkah. Perhatikan bahwa $\\mathrm{Zero}$ adalah fungsi satu argumen, berbeda dari numeral $\\overline{0}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jawaban Latihan Naskah",
+        "body": "Tulis $\\overline{\\vec n}$ untuk $\\overline{n_0} \\cdots \\overline{n_{n-1}}$. Pertama, $n$ reduksi-$\\beta$ memberi $H\\, \\overline{\\vec n} \\twoheadrightarrow F\\, (G_0\\, \\overline{\\vec n}) \\dots (G_{k-1}\\, \\overline{\\vec n})$; tidak ada penangkapan variabel karena numeral tertutup. Kedua, karena $G_i\\, \\overline{\\vec n} \\twoheadrightarrow \\overline{g_i(\\vec n)}$ dan reduksi boleh dikerjakan di dalam argumen, term itu tereduksi ke $F\\, \\overline{g_0(\\vec n)} \\dots \\overline{g_{k-1}(\\vec n)}$. Ketiga, karena $F$ mendefinisikan-$\\lambda$ $f$, ini tereduksi ke $\\overline{f(g_0(\\vec n), \\dots, g_{k-1}(\\vec n))} = \\overline{h(\\vec n)}$. Langkah kedua memerlukan setiap $g_i$ total.",
+        "formula": "H\\, \\overline{\\vec n} \\twoheadrightarrow F\\, \\overline{g_0(\\vec n)} \\dots \\overline{g_{k-1}(\\vec n)} \\twoheadrightarrow \\overline{h(\\vec n)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Pasangan",
+        "body": "Bila langkah $g$ tidak memakai $y$, cukup mengulang satu term langkah $y$ kali, seperti $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$. Namun $g(x, y, z)$ boleh bergantung pada $y$, dan term yang diulang numeral selalu sama di setiap langkah. Pasangan $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$ membawa pencacah $k$ sehingga setiap langkah bisa membacanya. Gagasan ini sama dengan $\\mathrm{Pred}$ di bagian pasangan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Singkatan di Luar Kalkulus",
+        "body": "$D_n$ adalah hasil substitusi $D[\\overline{n}/x]$. $D_n^m\\, X$ menyingkat $m$ penerapan $D_n$, dan $D_n^0\\, X$ adalah $X$. Term yang sebenarnya muncul dalam reduksi adalah $\\overline{m}\\, D_n\\, X$, yang tereduksi ke $D_n^m\\, X$ karena numeral adalah pengulang. Penulisan $\\overline{h(n, m)}$ menyatakan numeral untuk bilangan $h(n, m)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Banyak Parameter",
+        "body": "Untuk $n$ parameter: $H \\equiv \\lambda x_1 \\dots x_n.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F\\, x_1 \\dots x_n \\rangle)$ dan $D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}\\, (\\mathrm{Fst}\\, p), G\\, x_1 \\dots x_n\\, (\\mathrm{Fst}\\, p)\\, (\\mathrm{Snd}\\, p) \\rangle$. Bukti naskah berlaku kata demi kata dengan $D_{\\vec n}$ menggantikan $D_n$. Untuk $n = 0$, $F$ cukup sebuah term yang tereduksi ke numeral nilai awal."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Penjumlahan (Pengayaan)",
+        "body": "$x + 0 = x$ dan $x + (y+1) = \\mathrm{Succ}(x + y)$. Ambil $F \\equiv \\mathrm{Proj}^1_0$ dan $G \\equiv \\lambda x_0 x_1 x_2.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^3_2\\, x_0\\, x_1\\, x_2)$ (lema komposisi). Maka $H_{+}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\mathrm{Snd}\\, (D_2\\, \\langle \\overline{0}, F\\, \\overline{2} \\rangle) \\twoheadrightarrow \\mathrm{Snd}\\, \\langle \\mathrm{Succ}\\, \\overline{0}, G\\, \\overline{2}\\, \\overline{0}\\, (F\\, \\overline{2}) \\rangle \\twoheadrightarrow G\\, \\overline{2}\\, \\overline{0}\\, (F\\, \\overline{2}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}$.",
+        "formula": "H_{+}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow \\overline{3}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Perkalian (Pengayaan)",
+        "body": "$x \\cdot 0 = 0$ dan $x \\cdot (y+1) = x \\cdot y + x$. Ambil $F \\equiv \\mathrm{Zero}$ dan $G \\equiv \\lambda x_0 x_1 x_2.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^3_2\\, x_0\\, x_1\\, x_2)\\, (\\mathrm{Proj}^3_0\\, x_0\\, x_1\\, x_2)$, dengan $\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, a f (b f x)$. Untuk $x = 3$ pasangan-pasangannya $\\langle \\overline{0}, \\overline{0} \\rangle$, $\\langle \\overline{1}, \\overline{3} \\rangle$, $\\langle \\overline{2}, \\overline{6} \\rangle$, sehingga $H_{\\times}\\, \\overline{3}\\, \\overline{2} \\twoheadrightarrow \\overline{6}$.",
+        "formula": "\\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{3} \\rangle \\mapsto \\langle \\overline{2}, \\overline{6} \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Siku demi Siku (Pengayaan)",
+        "body": "$h(x, 0) = x$ dan $h(x, y+1) = h(x, y) + 2y + 1$, sehingga $h(x, y) = x + y^2$. Langkahnya memakai $y$. Ambil $F \\equiv \\mathrm{Proj}^1_0$ dan $G \\equiv \\lambda xyz.\\, \\mathrm{Succ}\\, (\\mathrm{Add}\\, z\\, (\\mathrm{Add}\\, y\\, y))$. Untuk $x = 2$: $\\langle \\overline{0}, \\overline{2} \\rangle$, lalu $\\langle \\mathrm{Succ}\\, \\overline{0}, G\\, \\overline{2}\\, \\overline{0}\\, \\overline{2} \\rangle \\twoheadrightarrow \\langle \\overline{1}, \\overline{3} \\rangle$, lalu $\\langle \\mathrm{Succ}\\, \\overline{1}, G\\, \\overline{2}\\, \\overline{1}\\, \\overline{3} \\rangle \\twoheadrightarrow \\langle \\overline{2}, \\overline{6} \\rangle$. Jadi $H\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{6}$.",
+        "formula": "H\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\overline{6} = \\overline{2 + 2^2}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tempat dalam Bab",
+        "body": "Hasil ini mengurus tiga dari empat bahan fungsi rekursif umum. Bahan keempat, minimisasi regular, dibahas sesudah kombinator titik tetap. Untuk fungsi rekursif parsial naskah mencatat teoremanya tanpa bukti, dan arah sebaliknya, bahwa fungsi terdefinisi-$\\lambda$ rekursif parsial, diberikan sebagai sketsa di akhir bab."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Dua Gerak Dasar",
+        "body": "Tunjukkan $\\mathrm{Zero}\\, \\overline{5} \\rightarrow \\overline{0}$ dan $\\mathrm{Proj}^4_2\\, \\overline{1}\\, \\overline{0}\\, \\overline{6}\\, \\overline{2} \\twoheadrightarrow \\overline{6}$. Jawaban: satu langkah, dan empat langkah (setiap numeral menghabiskan satu $\\lambda$; yang tersisa adalah numeral ketiga, $\\overline{6}$)."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Komposisi Kecil",
+        "body": "Tuliskan term komposisi untuk $h(x, y) = \\mathrm{Succ}(\\mathrm{Proj}^2_1(x, y))$ dan hitung $H\\, \\overline{4}\\, \\overline{1}$. Jawaban: $H \\equiv \\lambda x_0 x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, x_0\\, x_1)$, dan $H\\, \\overline{4}\\, \\overline{1} \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{1} \\twoheadrightarrow \\overline{2}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Pangkat",
+        "body": "$h(x, 0) = 1$ dan $h(x, y+1) = x \\cdot h(x, y)$. Jawaban: $F \\equiv \\lambda x_0.\\, \\mathrm{Succ}\\, (\\mathrm{Zero}\\, x_0)$ (komposisi $\\mathrm{Succ}$ dengan $\\mathrm{Zero}$) dan $G \\equiv \\lambda x_0 x_1 x_2.\\, \\mathrm{Mult}\\, (\\mathrm{Proj}^3_0\\, x_0\\, x_1\\, x_2)\\, (\\mathrm{Proj}^3_2\\, x_0\\, x_1\\, x_2)$ dengan $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a (b f) x$. Pasangan untuk $x = 2$: $\\langle \\overline{0}, \\overline{1} \\rangle$, $\\langle \\overline{1}, \\overline{2} \\rangle$, $\\langle \\overline{2}, \\overline{4} \\rangle$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Siku dari Nol",
+        "body": "Untuk resep siku dengan $x = 0$, tuliskan pasangan-pasangan untuk $H\\, \\overline{0}\\, \\overline{3}$. Jawaban: $\\langle \\overline{0}, \\overline{0} \\rangle$, $\\langle \\overline{1}, \\overline{1} \\rangle$, $\\langle \\overline{2}, \\overline{4} \\rangle$, $\\langle \\overline{3}, \\overline{9} \\rangle$; nilai akhirnya $\\overline{9}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Nol yang Keliru",
+        "body": "Seseorang memakai $F \\equiv \\overline{0}$ untuk perkalian. Apa yang salah? Jawaban: $\\overline{0}\\, \\overline{3} \\rightarrow \\lambda x.\\, x$, bukan $\\overline{0}$, sehingga $H\\, \\overline{3}\\, \\overline{0}$ berakhir di $\\lambda x.\\, x$, yang bukan numeral. Lebih licik lagi, $\\mathrm{Add}\\, (\\lambda x.\\, x)\\, \\overline{3} \\twoheadrightarrow \\overline{4}$, karena $\\lambda x.\\, x$ berperilaku seperti satu di dalam $\\mathrm{Add}$; maka untuk $y \\geq 1$ hasilnya $\\overline{3y + 1}$. Pakai $\\mathrm{Zero}$ atau $\\lambda a.\\, \\overline{0}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Lapak Nanas Prabumulih",
+        "body": "Tiga gerak Si Angguk adalah lema fungsi dasar: kosongkan ($\\mathrm{Zero}$), tambah satu ($\\mathrm{Succ}$), pungut ($\\mathrm{Proj}^n_i$). Kartu yang disambung adalah lema komposisi. Keranjang Dua Kamar adalah pasangan $\\langle \\overline{k}, \\overline{h(x, k)} \\rangle$, satu anggukan adalah $D_n$, angka hari adalah numeral yang mengulang, dan kamar kanan yang diserahkan adalah $\\mathrm{Snd}$. Resep siku Wak Rodiah adalah $h(x, y) = x + y^2$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Primitive Recursive Functions are \\usetoken{S}{lambda definable}} \n\nRecall that the primitive recursive functions are those that can be\ndefined from the basic functions $\\Zero$, $\\Succ$, and $\\Proj{n}{i}$\nby composition and primitive recursion.\n\n\\begin{lem}\n  \\ollabel{lem:basic}\n  The basic primitive recursive functions $\\Zero$, $\\Succ$, and\n  projections~$\\Proj{n}{i}$ are !!{lambda definable}.\n\\end{lem}\n\n\\begin{proof}\nThey are !!{lambda define}d by the following terms:\n\\begin{align*}\n  \\fn{Zero} & \\ident \\lambd[a][\\lambd[fx][x]]\\\\\n  \\fn{Succ} & \\ident \\lambd[a][\\lambd[fx][f (a f x)]] \\\\\n  \\fn{Proj}^n_i & \\ident \\lambd[x_0\\dots x_{n-1}][x_i]\n\\end{align*}\n\\end{proof}\n\n\\begin{lem}\n  \\ollabel{lem:comp} Suppose the $k$-ary function~$f$ and $n$-ary\n  functions $g_0$, \\dots,~$g_{k-1}$ are !!{lambda definable} by terms\n  $F$, $G_0$, \\dots, $G_{k-1}$, and $h$ is defined from them by\n  composition. Then $h$ is !!{lambda definable}.\n\\end{lem}\n\n\\begin{proof}\n  $h$ can be !!{lambda define}d by the term\n  \\[\n  H \\ident \\lambd[x_0 \\dots x_{n-1}][F\\, (G_0 x_0 \\dots\n    x_{n-1}) \\dots (G_{k-1} x_0 \\dots x_{n-1})]\n  \\]\n  We leave verification of this fact as an exercise.\n\\end{proof}\n\n\\begin{prob}\n  Complete the proof of \\olref[lam][ldf][prf]{lem:comp} by showing\n  that $H\\num{n_0}\\dots\\num{n_{n-1}} \\red \\num{h(n_0, \\dots,\n    n_{n-1})}$.\n\\end{prob}\n\nNote that \\olref{lem:comp} did not require that $f$ and $g_0$,\n\\dots,~$g_{k-1}$ are primitive recursive; it is only required that\nthey are total and !!{lambda definable}.\n\n\\begin{lem}\\ollabel{lem:prim}\n  Suppose $f$ is an $n$-ary function and~$g$ is an $n+2$-ary function,\n  they are !!{lambda definable} by terms $F$ and~$G$, and the\n  function~$h$ is defined from $f$ and $g$ by primitive\n  recursion. Then $h$ is also !!{lambda definable}.\n\\end{lem}\n\n\\begin{proof}\n  Recall that $h$ is defined by\n  \\begin{align*}\n    h(x_1, \\dots, x_n, 0) &= f(x_1, \\dots, x_n)\\\\\n    h(x_1, \\dots, x_n, y+1) & = g(x_1, \\dots, x_n, y, h(x_1, \\dots, x_n, y)).\n  \\end{align*}\n  Informally speaking, the primitive recursive definition iterates the\n  application of the function $g$ $y$ times and applies it to $f(x_1,\n  \\dots, x_n)$. This is reminiscent of the definition of Church\n  numerals, which are also defined as iterators.\n\n  For simplicity, we give the definition and proof for a single\n  additional argument~$x$. The function $h$ is !!{lambda define}d by:\n  \\begin{align*}\n    H \\ident & \\lambd[x][\\lambd[y][\\fn{Snd} (y\n        D \\tuple{\\num{0}, F x})]]\n    \\intertext{where }\n    D \\ident & \\lambd[p][\\tuple{\\fn{Succ} (\\fn{Fst}\\, p), (G x\n          (\\fn{Fst}\\, p) (\\fn{Snd}\\, p))}]\n  \\end{align*}\n  The iteration state we maintain is a pair, the first of which is the\n  current $y$ and the second is the corresponding value of~$h$. For\n  every step of iteration we create a pair of new values of $y$ and\n  $h$; after the iteration is done we return the second part of the\n  pair and that's the final $h$ value. We now prove this is indeed a\n  representation of primitive recursion.\n\n  We want to prove that for any $n$ and $m$, $H\\,\\num{n}\\,\\num{m} \\red\n  \\num{h(n,m)}$. To do this we first show that if $D_n \\ident\n  \\Subst{D}{\\num{n}}{x}$, then $D_n^m \\tuple{\\num{0}, F\\, \\num{n}} \\red\n  \\tuple{\\num{m}, \\num{h(n, m)}}$ We proceed by induction on~$m$.\n\n  If $m=0$, we want $D_n^0 \\tuple{\\num{0}, F\\, \\num{n}} \\red\n  \\tuple{\\num{0}, \\num{h(n, 0)}}$. But $D_n^0 \\tuple{\\num{0}, F\\,\n    \\num{n}}$ just is $\\tuple{\\num{0}, F\\, \\num{n}}$. Since $F$\n  !!{lambda define}s~$f$, this reduces to $\\tuple{\\num{0},\n    \\num{f(n)}}$, and since $f(n) = h(n, 0)$, this is $\\tuple{\\num{0},\n    \\num{h(n,0)}}$\n\n  Now suppose that $D_n^m \\tuple{\\num{0}, F\\, \\num{n}} \\red\n  \\tuple{\\num{m}, \\num{h(n, m)}}$. We want to\n  show that $D_n^{m+1} \\tuple{\\num{0}, F\\, \\num{n}} \\red\n  \\tuple{\\num{m+1}, \\num{h(n, m+1)}}$.\n  \\begin{align*}\n    D_n^{m+1} \\tuple{\\num{0}, F\\, \\num{n}}\n    & \\ident D_n(D_n^{m} \\tuple{\\num{0}, F\\, \\num{n}})\\\\\n    & \\red D_n\\,\\tuple{\\num{m}, \\num{h(n, m)}} \\text{\\qquad (by IH)}\\\\\n    & \\ident (\\lambd[p][\n      \\tuple{\n        \\fn{Succ} (\\fn{Fst}\\, p), (G \\, \\num{n} (\\fn{Fst}\\, p) (\\fn{Snd}\\, p))\n    }]) \\tuple{\\num{m}, \\num{h(n,m)}}\\\\\n    & \\redone\n    \\tuple{\\fn{Succ} (\\fn{Fst}\\, \\tuple{\\num{m}, \\num{h(n,m)}}),\\\\\n      & \\qquad (G \\, \\num{n} (\\fn{Fst}\\, \\tuple{\\num{m}, \\num{h(n,m)}}) (\\fn{Snd}\\, \\tuple{\\num{m}, \\num{h(n,m)}}))}\\\\\n    & \\red \n    \\tuple{\\fn{Succ}\\, \\num{m}, (G \\, \\num{n} \\,\\num{m} \\, \\num{h(n,m)})}\\\\\n    & \\red \\tuple{\\num{m+1}, \\num{g(n, m, h(n, m))}}\n  \\end{align*}\n  Since $g(n, m, h(n, m)) = h(n, m+1)$, we are done.\n\n  Finally, consider\n  \\begin{align*}\n    H\\,\\num n\\,\\num m &\\ident \\lambd[x][\\lambd[y][\\fn{Snd} (y\n        (\\lambd[p].\\tuple{\\fn{Succ} (\\fn{Fst}\\, p), (G\\, x\\,\n          (\\fn{Fst}\\, p)\\, (\\fn{Snd}\\, p))}) \\tuple{\\num{0}, F x})]]\\\\\n    & \\qquad\\,\\num n\\, \\num m\\\\\n    & \\red \\fn{Snd} (\\num m \\,\n    \\underbrace{(\\lambd[p].\\tuple{\\fn{Succ} (\\fn{Fst}\\, p), (G \\,\\num n\\,\n      (\\fn{Fst}\\, p) (\\fn{Snd}\\, p))})}_{D_n} \\tuple{\\num{0}, F \\num n})\\\\\n    & \\ident \\fn{Snd} (\\num m \\, D_n\\, \\tuple{\\num{0}, F \\num n})\\\\\n    & \\red \\fn{Snd} \\,(D_n^m  \\tuple{\\num{0}, F \\num n})\\\\\n    & \\red \\fn{Snd} \\,\\tuple{\\num{m}, \\num{h(n, m)}} \\\\\n    & \\red \\num{h(n,m)}. \n  \\end{align*}  \n\\end{proof}\n\n\n\\begin{prop}\n  Every primitive recursive function is !!{lambda definable}.\n\\end{prop}\n\n\\begin{proof}\n  By \\olref{lem:basic}, all basic functions are !!{lambda definable},\n  and by \\olref{lem:comp} and \\olref{lem:prim}, the !!{lambda definable}\n  functions are closed under composition and primitive recursion.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Basic Functions",
+        "text": "The basic primitive recursive functions Zero, Succ, and the projections are lambda definable, by terms that discard an argument, apply f once more, or return the i-th argument.",
+        "formula": "\\mathrm{Zero} \\equiv \\lambda a.\\, \\lambda fx.\\, x, \\quad \\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(a f x)"
+      },
+      {
+        "heading": "Closure under Composition",
+        "text": "If f and g_0, ..., g_(k-1) are lambda definable, their composition is defined by a term that feeds the outputs of the G_i into F. Only totality and lambda definability are required.",
+        "formula": "H \\equiv \\lambda x_0 \\dots x_{n-1}.\\, F\\, (G_0\\, x_0 \\dots x_{n-1}) \\dots (G_{k-1}\\, x_0 \\dots x_{n-1})"
+      },
+      {
+        "heading": "Closure under Primitive Recursion",
+        "text": "Primitive recursion iterates g y times starting from f(x), like a Church numeral; the iteration state is a pair of the current y and the corresponding value of h.",
+        "formula": "H \\equiv \\lambda x.\\, \\lambda y.\\, \\mathrm{Snd}\\, (y\\, D\\, \\langle \\overline{0}, F x \\rangle)"
+      },
+      {
+        "heading": "The Induction",
+        "text": "By induction on m, m applications of D_n to the initial pair yield the pair of m and h(n, m); applying Snd gives the value of h.",
+        "formula": "D_n^m\\, \\langle \\overline{0}, F\\, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{m}, \\overline{h(n, m)} \\rangle"
+      }
+    ]
+  }
+}

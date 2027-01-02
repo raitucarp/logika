@@ -1,0 +1,1712 @@
+{
+  "sectionId": "lam-int-syn",
+  "slug": "sekilas-sintaks-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Tiga Tusuk untuk Segala Pola",
+  "originalTitle": "The Syntax of the Lambda Calculus",
+  "texPath": "content/lambda-calculus/introduction/syntax.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/syntax.tex",
+  "concepts": [
+    {
+      "id": "syn-ingredients",
+      "kind": "Penjelasan",
+      "label": "Bahan Dasar: Variabel dan Konstanta",
+      "formula": "x,\\; y,\\; z,\\; \\dots \\qquad a,\\; b,\\; c,\\; \\dots",
+      "summary": "Kalkulus lambda dimulai dari barisan variabel $x, y, z, \\dots$ dan, bila mau, beberapa lambang konstanta $a, b, c, \\dots$. Hanya dari bahan ini, ditambah lambang $\\lambda$, titik, dan tanda kurung, semua term lambda disusun.",
+      "connectionNote": "Di bengkel Bu Rukoyah, bahannya petak bernama yang masih kosong dan emblem jadi yang dibeli dari Surabaya. Petak diberi nama lewat warna benang penanda: nila, soga, emas."
+    },
+    {
+      "id": "syn-term-def",
+      "kind": "Definisi",
+      "label": "Term Lambda, Didefinisikan secara Induktif",
+      "formula": "x \\qquad a \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+      "summary": "Himpunan term didefinisikan secara induktif: (1) setiap variabel adalah term; (2) setiap konstanta adalah term; (3) bila $M$ dan $N$ term, maka $(MN)$ term; (4) bila $M$ term dan $x$ variabel, maka $(\\lambda x.\\, M)$ term. Tak ada term lain selain yang diperoleh dengan aturan-aturan ini.",
+      "connectionNote": "Kartu Pola Si Pidang hanya mengenal tiga jenis lubang: petak bernama, tempel, dan pesanan. Emblem jadi adalah jenis keempat yang jarang dipakai di bengkel itu."
+    },
+    {
+      "id": "syn-application",
+      "kind": "Definisi",
+      "label": "Aplikasi $(MN)$",
+      "formula": "(MN)",
+      "summary": "Term berbentuk $(MN)$ disebut aplikasi: term $M$ diterapkan pada term $N$. Tak ada larangan apa pun tentang $M$ dan $N$; term boleh diterapkan pada dirinya sendiri, seperti $(xx)$.",
+      "connectionNote": "Tempel: pola kiri menerima pola kanan. Pola apa pun boleh ditempelkan pada pola apa pun, bahkan pada salinan dirinya sendiri."
+    },
+    {
+      "id": "syn-abstraction",
+      "kind": "Definisi",
+      "label": "Abstraksi $(\\lambda x.\\, M)$",
+      "formula": "(\\lambda x.\\, M)",
+      "summary": "Term berbentuk $(\\lambda x.\\, M)$ disebut abstraksi. Ia menyatakan fungsi yang, bila diberi sesuatu, menaruh sesuatu itu di tempat $x$ di dalam $M$. Term $M$ adalah cakupan $\\lambda x$ itu.",
+      "connectionNote": "Pesanan: pola M dijadikan pola yang menunggu isian, dengan petak bertanda benang tertentu sebagai tempat isian."
+    },
+    {
+      "id": "syn-pure",
+      "kind": "Definisi",
+      "label": "Kalkulus Lambda Murni",
+      "summary": "Sistem tanpa konstanta sama sekali disebut kalkulus lambda murni. Naskah terutama bekerja di sistem ini, jadi semua huruf kecil menyatakan variabel, dan huruf besar seperti $M$, $N$, $P$, $Q$ menyatakan term.",
+      "connectionNote": "Bengkel tanpa emblem jadi: semua pola dirakit dari petak bernama, tempel, dan pesanan saja."
+    },
+    {
+      "id": "syn-metavariables",
+      "kind": "Penjelasan",
+      "label": "Huruf Besar Bukan Lambang Kalkulus",
+      "summary": "Huruf besar $M$, $N$, $P$ bukan bagian dari bahasa kalkulus lambda. Mereka nama yang kita pakai untuk membicarakan term sembarang, sama seperti $\\varphi$ dan $\\psi$ dipakai untuk membicarakan formula sembarang di logika proposisional. Istilah untuk huruf semacam ini, metavariabel, adalah pengayaan.",
+      "connectionNote": "Bu Rukoyah menyebut \"pola besar\" untuk pola apa pun yang sedang dibicarakan, tanpa peduli isinya."
+    },
+    {
+      "id": "syn-conv-left",
+      "kind": "Definisi",
+      "label": "Konvensi 1: Aplikasi Berkelompok ke Kiri",
+      "formula": "MNPQ \\;\\text{ menyingkat }\\; (((MN)P)Q)",
+      "summary": "Bila kurung dihilangkan, aplikasi dilakukan dari kiri ke kanan. Jadi $MNPQ$ menyingkat $(((MN)P)Q)$: mula-mula $M$ diterapkan pada $N$, hasilnya diterapkan pada $P$, lalu hasil itu diterapkan pada $Q$.",
+      "connectionNote": "Tempel dari kiri: setiap pola baru ditempelkan pada seluruh rangkaian yang sudah jadi di sebelah kirinya."
+    },
+    {
+      "id": "syn-conv-scope",
+      "kind": "Definisi",
+      "label": "Konvensi 2: Cakupan Lambda Seluas Mungkin",
+      "formula": "\\lambda x.\\, MNP \\;\\text{ dibaca }\\; (\\lambda x.\\, ((MN)P))",
+      "summary": "Bila kurung dihilangkan, cakupan $\\lambda$ dibuat seluas mungkin, yaitu sampai ujung kanan term atau sampai kurung tutup yang mengurungnya. Jadi $\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, ((MN)P))$, bukan $((\\lambda x.\\, M)N)P$.",
+      "connectionNote": "Pesanan menjangkau sampai ujung kartu, kecuali ram yang mengurungnya berhenti lebih dulu."
+    },
+    {
+      "id": "syn-conv-multi",
+      "kind": "Definisi",
+      "label": "Konvensi 3: Satu Lambda untuk Beberapa Variabel",
+      "formula": "\\lambda xyz.\\, M \\;\\text{ menyingkat }\\; \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M",
+      "summary": "Satu $\\lambda$ boleh mengabstraksi beberapa variabel sekaligus: $\\lambda xyz.\\, M$ adalah singkatan dari $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, yaitu tiga abstraksi yang bersarang.",
+      "connectionNote": "Satu bintang pesanan yang diikat tiga benang berarti tiga pesanan yang bersarang, yang luar lebih dulu."
+    },
+    {
+      "id": "syn-example-expand",
+      "kind": "Contoh",
+      "label": "Membuka Singkatan dari Naskah",
+      "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\;\\text{ menyingkat }\\; \\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))",
+      "summary": "Konvensi 3 memecah $\\lambda xy$ menjadi $\\lambda x.\\, \\lambda y$. Konvensi 2 membuat cakupan $\\lambda y$ meliputi seluruh $xxyx\\, \\lambda z.\\, xz$. Konvensi 1 mengelompokkan $xxyx$ menjadi $((xx)y)x$, yang lalu diterapkan pada $\\lambda z.\\, xz$, sedangkan $\\lambda z.\\, xz$ sendiri adalah $(\\lambda z.\\, (xz))$.",
+      "connectionNote": "Kartu pesanan Pak Rofiq yang padat, dibuka Nailah menjadi kartu gemuk berisi ram di dalam ram."
+    },
+    {
+      "id": "syn-example-compress",
+      "kind": "Contoh",
+      "label": "Memadatkan Term Berkurung Penuh",
+      "formula": "(\\lambda u.\\, (\\lambda v.\\, ((vu)(uv)))) \\;\\text{ disingkat }\\; \\lambda uv.\\, vu(uv)",
+      "summary": "Kurung luar dan kurung di sekitar $\\lambda v.\\, \\dots$ boleh dibuang karena konvensi 2; $\\lambda u.\\, \\lambda v$ digabung menjadi $\\lambda uv$ karena konvensi 3; $(vu)$ tak perlu kurung karena konvensi 1. Tetapi kurung di sekitar $uv$ harus tetap ada, sebab $vuuv$ akan berarti $((vu)u)v$.",
+      "connectionNote": "Memadatkan kartu gemuk: ram boleh dibuang hanya bila kebiasaan bengkel sudah menjamin pembacaan yang sama."
+    },
+    {
+      "id": "syn-reading-order",
+      "kind": "Penjelasan",
+      "label": "Urutan Aman Membuka Singkatan",
+      "formula": "\\lambda xy.\\, yx\\, \\lambda z.\\, zx \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda z.\\, (zx)))))",
+      "summary": "Saat membuka singkatan: (1) pecah setiap lambda berbanyak variabel menjadi lambda bersarang; (2) tentukan cakupan setiap lambda, sampai ujung term atau sampai kurung tutup yang mengurungnya; (3) di dalam setiap cakupan, kelompokkan aplikasi dari kiri. Saat memadatkan, lakukan kebalikannya, dan buang kurung hanya bila hasilnya tetap dibaca sama.",
+      "connectionNote": "Cara Nailah membuka kartu padat: bintang bertiga benang dipecah dulu, ram bintang ditarik sampai ujung, baru tempel dikelompokkan dari kiri."
+    },
+    {
+      "id": "syn-scope",
+      "kind": "Penjelasan",
+      "label": "Cakupan $\\lambda x$",
+      "formula": "(\\lambda x.\\, \\underbrace{M}_{\\text{cakupan}})",
+      "summary": "Dalam abstraksi $(\\lambda x.\\, M)$, term $M$ disebut cakupan $\\lambda x$. Variabel yang berada di dalam cakupan sebuah $\\lambda$ untuk variabel yang sama disebut terikat oleh $\\lambda$ itu.",
+      "connectionNote": "Wilayah berlakunya sebuah pesanan: semua petak di dalam ram pesanan itu."
+    },
+    {
+      "id": "syn-bound-free",
+      "kind": "Definisi",
+      "label": "Variabel Terikat dan Variabel Bebas",
+      "formula": "(\\lambda z.\\, yz)x \\qquad z \\text{ terikat}, \\quad x, y \\text{ bebas}",
+      "summary": "Variabel yang berada dalam cakupan sebuah $\\lambda$ (untuk variabel itu) disebut terikat; yang lain disebut bebas. Dalam $(\\lambda z.\\, yz)x$, variabel $z$ terikat, sedangkan $y$ dan $x$ bebas. Term $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ tidak punya variabel bebas sama sekali.",
+      "connectionNote": "Petak yang terkurung oleh pesanan senama menunggu isian dari pemesan; petak bebas diisi oleh dunia di luar kartu, misalnya logo madrasah mana pun yang sedang memesan."
+    },
+    {
+      "id": "syn-alpha",
+      "kind": "Definisi",
+      "label": "Setara-$\\alpha$",
+      "formula": "\\lambda x.\\, x \\quad \\text{dan} \\quad \\lambda y.\\, y",
+      "summary": "Dua term yang hanya berbeda pada nama variabel terikatnya disebut setara-$\\alpha$ ($\\alpha$-equivalent), misalnya $\\lambda x.\\, x$ dan $\\lambda y.\\, y$. Naskah menganggap keduanya term yang \"sama\": bila kita berkata $M$ dan $N$ sama, artinya sama sampai penggantian nama variabel terikat.",
+      "connectionNote": "Mengganti benang penanda pesanan dari nila menjadi hijau, bersama semua petak yang dikurungnya, menghasilkan bordiran yang persis sama."
+    },
+    {
+      "id": "syn-alpha-trap",
+      "kind": "Penjelasan",
+      "label": "Nama Baru Tak Boleh Menangkap Variabel Bebas",
+      "formula": "\\lambda x.\\, xy \\quad \\text{bukan setara-}\\alpha\\text{ dengan} \\quad \\lambda y.\\, yy",
+      "summary": "Penggantian nama hanya sah bila nama baru belum dipakai secara bebas di cakupannya. Di $\\lambda x.\\, xy$, variabel $y$ bebas; mengganti $x$ dengan $y$ menghasilkan $\\lambda y.\\, yy$, yang kedua $y$-nya terikat. Artinya berubah. Syarat ini pengayaan; bab Sintaks Kalkulus Lambda merumuskannya dengan tepat.",
+      "connectionNote": "Nailah mewarnai ulang benang pesanan dengan soga, padahal soga sudah dipakai petak logo yang bebas. Logo itu ikut terkurung, dan bordirannya rusak."
+    },
+    {
+      "id": "syn-both",
+      "kind": "Contoh",
+      "label": "Satu Variabel, Bebas dan Terikat Sekaligus",
+      "formula": "x(\\lambda x.\\, x)",
+      "summary": "Bebas dan terikat adalah sifat sebuah kemunculan, bukan sifat variabel. Dalam $x(\\lambda x.\\, x)$, kemunculan $x$ yang pertama bebas, dan kemunculan $x$ di dalam $\\lambda x.\\, x$ terikat. Ini pengayaan yang dirinci di bab Sintaks Kalkulus Lambda.",
+      "connectionNote": "Dua petak sama-sama bertanda nila, tetapi hanya yang berada di dalam ram pesanan nila yang terkurung."
+    },
+    {
+      "id": "syn-not-pure",
+      "kind": "Contoh",
+      "label": "Mengapa $\\lambda x.\\, (x + 3)$ Bukan Term Murni",
+      "formula": "\\lambda x.\\, (x + 3)",
+      "summary": "Di topik sekilas sebelumnya, $\\lambda x.\\, (x+3)$ dipakai sebagai nama fungsi \"tambah tiga\". Lambang $+$ dan $3$ bukan variabel, jadi ungkapan ini hanya bisa menjadi term bila keduanya dijadikan konstanta. Di kalkulus lambda murni, bilangan dan penjumlahan harus dibangun dari variabel, aplikasi, dan abstraksi saja; caranya dibahas di topik tentang fungsi aritmetika yang terdefinisi lambda.",
+      "connectionNote": "Emblem jadi bertuliskan angka tak ada di bengkel murni; angka pun harus dirakit dari tusukan."
+    },
+    {
+      "id": "syn-formation",
+      "kind": "Penjelasan",
+      "label": "Membaca Term dari Langkah Terakhirnya",
+      "formula": "x,\\; y,\\; (xy),\\; (\\lambda x.\\, (xy)),\\; ((\\lambda x.\\, (xy))y)",
+      "summary": "Setiap term berkurung penuh bisa dibaca dengan bertanya: aturan mana yang dipakai paling akhir? Bila kurung bukanya langsung diikuti lambang $\\lambda$, ia abstraksi; bila tidak, ia aplikasi dari dua term. Di bab Sintaks Kalkulus Lambda, sifat bahwa pembacaan ini selalu tunggal disebut keterbacaan tunggal. Cara membaca ini pengayaan.",
+      "connectionNote": "Si Pidang membongkar kartu dari ram paling luar ke dalam, lalu menjahit dari dalam ke luar."
+    },
+    {
+      "id": "syn-self-application",
+      "kind": "Penjelasan",
+      "label": "Apa Saja Boleh Diterapkan pada Apa Saja",
+      "formula": "(xx) \\qquad ((\\lambda x.\\, (xx))(\\lambda x.\\, (xx)))",
+      "summary": "Karena aturan aplikasi tidak memberi syarat, $(xx)$ dan $((\\lambda x.\\, (xx))(\\lambda x.\\, (xx)))$ adalah term yang sah. Inilah arti \"tanpa tipe\" (untyped) yang disebut di topik sekilas sebelumnya: tidak ada larangan tentang apa yang boleh diterapkan pada apa.",
+      "connectionNote": "Pola boleh ditempelkan pada salinannya sendiri; Si Pidang tidak pernah menolak kartu karena itu."
+    },
+    {
+      "id": "syn-parenthesized",
+      "kind": "Penjelasan",
+      "label": "Bentuk Berkurung Penuh",
+      "formula": "(((xy)z)(\\lambda w.\\, (wx))) \\;\\equiv\\; xyz(\\lambda w.\\, wx)",
+      "summary": "Term yang ditulis persis menurut definisi, dengan kurung di setiap aplikasi dan setiap abstraksi, disebut di sini bentuk berkurung penuh. Bentuk ini tak pernah ambigu, tetapi cepat penuh kurung: $(((xy)z)(\\lambda w.\\, (wx)))$ punya delapan tanda kurung untuk empat variabel. Dengan konvensi, term yang sama cukup ditulis $xyz(\\lambda w.\\, wx)$.",
+      "connectionNote": "Kartu gemuk Bu Rukoyah: setiap tempel dan setiap pesanan dibungkus ramnya sendiri, sampai Si Pidang macet di pengumpan."
+    },
+    {
+      "id": "syn-two-traps",
+      "kind": "Contoh",
+      "label": "Dua Jebakan Pembacaan",
+      "formula": "MNP \\not\\equiv M(NP) \\qquad \\lambda x.\\, MN \\not\\equiv (\\lambda x.\\, M)N",
+      "summary": "Aplikasi tidak asosiatif: $MNP$ berarti $(MN)P$, bukan $M(NP)$. Cakupan lambda seluas mungkin: $\\lambda x.\\, MN$ berarti $\\lambda x.\\, (MN)$, bukan $(\\lambda x.\\, M)N$. Dalam kedua kasus, bentuk yang kedua hanya bisa ditulis dengan kurung.",
+      "connectionNote": "Pola yang salah tempel dan pesanan yang terlalu pendek adalah dua kesalahan yang paling sering dibuat Nailah di minggu pertamanya."
+    },
+    {
+      "id": "syn-scope-stop",
+      "kind": "Contoh",
+      "label": "Kurung Tutup Menghentikan Cakupan",
+      "formula": "(\\lambda x.\\, xy)z \\;\\equiv\\; ((\\lambda x.\\, (xy))z) \\qquad \\lambda x.\\, xyz \\;\\equiv\\; (\\lambda x.\\, ((xy)z))",
+      "summary": "Konvensi 2 membuat cakupan lambda seluas mungkin, tetapi tak pernah melewati kurung tutup yang mengurung lambda itu. Di $(\\lambda x.\\, xy)z$, cakupan $\\lambda x$ hanya $xy$, dan $z$ berada di luar. Tanpa kurung, $\\lambda x.\\, xyz$, cakupan $\\lambda x$ meliputi $xyz$.",
+      "connectionNote": "Bintang pesanan menjangkau sampai ujung kartu, kecuali lengkung penutup ram yang membungkusnya datang lebih dulu."
+    },
+    {
+      "id": "syn-free-fixed",
+      "kind": "Penjelasan",
+      "label": "Variabel Bebas Tidak Boleh Diganti Namanya",
+      "formula": "\\lambda x.\\, xy \\;\\not\\equiv\\; \\lambda x.\\, xz",
+      "summary": "Setara-$\\alpha$ hanya mengizinkan penggantian nama variabel terikat. $\\lambda x.\\, xy$ dan $\\lambda x.\\, xz$ bukan term yang sama, karena yang berbeda adalah variabel bebas, dan variabel bebas menunjuk ke luar term. Mengganti $y$ dengan $z$ sama saja dengan mengganti siapa yang ditunjuk.",
+      "connectionNote": "Mengganti warna benang petak logo berarti mengganti logo madrasah mana yang akan dibordir, bukan sekadar mengganti nama."
+    },
+    {
+      "id": "syn-practice",
+      "kind": "Latihan",
+      "label": "Lima Kartu untuk Dicoba",
+      "summary": "(1) Buka $\\lambda uv.\\, vuv$ menjadi bentuk berkurung penuh. (2) Buka $xy(\\lambda z.\\, zy)x$. (3) Padatkan $(\\lambda x.\\, (\\lambda y.\\, ((yx)y)))$. (4) Tandai variabel bebas dan terikat di $\\lambda x.\\, (\\lambda y.\\, yx)z$. (5) Apakah $\\lambda x.\\, xz$ setara-$\\alpha$ dengan $\\lambda z.\\, zz$? Kuncinya ada di Materi Lengkap.",
+      "connectionNote": "Lima kartu latihan yang ditinggalkan Bu Rukoyah di meja untuk Nailah."
+    },
+    {
+      "id": "syn-why-matters",
+      "kind": "Penjelasan",
+      "label": "Mengapa Sintaks Dulu",
+      "summary": "Sebelum bisa menyederhanakan term, kita harus tahu pasti term mana yang sedang ditulis. Topik berikutnya, reduksi, mengganti variabel terikat dengan term lain; tanpa tahu cakupan dan mana yang bebas, penggantian itu bisa salah tempat.",
+      "connectionNote": "Si Pidang baru boleh menjahit isian setelah tahu petak mana yang dikurung pesanan mana."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 02",
+    "headline": "Tiga Tusuk, dan Setiap Pola Fungsi Bisa Ditulis",
+    "subheadline": "Setiap term kalkulus lambda dirakit dari tiga bahan saja: variabel seperti x, aplikasi (MN), dan abstraksi (λx.M). Tiga kebiasaan menulis membuang kurung yang berlebihan: MNPQ berarti (((MN)P)Q), cakupan λ dibuat seluas mungkin, dan λxyz.M menyingkat λx.λy.λz.M. Di sebuah bengkel bordir rumahan di Bangil, Pasuruan, seorang nenek perajin bordir, cucunya yang duduk di kelas delapan, keponakannya yang kuliah informatika, dan sebuah robot bordir bambu belajar membaca kartu pola yang padat, membedakan petak yang terkurung pesanan dari petak yang bebas, dan mengganti nama tanpa mengubah hasil bordiran.",
+    "heroImage": "/images/sekilas-sintaks-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tiga cara membentuk term",
+        "detail": "Di kalkulus lambda murni, term adalah variabel $x$, aplikasi $(MN)$, atau abstraksi $(\\lambda x.\\, M)$. Bila konstanta $a, b, c, \\dots$ diizinkan, konstanta juga term. Tak ada term lain."
+      },
+      {
+        "title": "Aplikasi dari kiri",
+        "detail": "Bila kurung dihilangkan, $MNPQ$ berarti $(((MN)P)Q)$. Untuk menerapkan $M$ pada $NP$, kurungnya wajib ditulis: $M(NP)$."
+      },
+      {
+        "title": "Cakupan lambda seluas mungkin",
+        "detail": "$\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, ((MN)P))$. Cakupan $\\lambda x$ berlanjut sampai ujung term atau sampai kurung tutup yang mengurungnya."
+      },
+      {
+        "title": "Satu lambda, banyak variabel",
+        "detail": "$\\lambda xyz.\\, M$ menyingkat $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$. Contoh dari naskah: $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ berarti $\\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))$."
+      },
+      {
+        "title": "Bebas, terikat, dan setara-α",
+        "detail": "Dalam $(\\lambda z.\\, yz)x$, $z$ terikat sedangkan $x$ dan $y$ bebas. Term yang hanya berbeda nama variabel terikat, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$, dianggap sama."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa menyusun term lambda dari variabel lewat aplikasi dan abstraksi, membuka ungkapan fungsi yang kurungnya dihemat menjadi bentuk berkurung penuh dan sebaliknya, serta menandai variabel mana yang terikat dan mana yang bebas di dalam sebuah term."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Surat yang Menyebut \"Dia\"",
+      "body": "Bayangkan kamu menemukan selembar surat di laci meja. Isinya: \"Tolong jemput dia di stasiun, lalu antarkan dia ke rumah Bu Tini.\" Siapa \"dia\"? Surat itu tidak bilang. Kata \"dia\" hanya tempat kosong yang menunggu diisi oleh siapa pun yang dimaksud pengirim. Kalau kata itu diganti \"si tamu\" di setiap tempat, isi suratnya tidak berubah sedikit pun.\nLain halnya dengan \"Bu Tini\". Nama itu tidak ditentukan oleh surat. Ia menunjuk seseorang di luar surat, dan siapa orangnya bergantung pada kampung tempat surat itu dibaca.\nKalkulus lambda punya dua jenis nama yang persis seperti itu. Ada variabel yang terikat, seperti \"dia\", yang hanya bermakna di dalam satu ungkapan dan boleh diganti namanya. Ada variabel yang bebas, seperti \"Bu Tini\", yang menunjuk ke luar. Sebelum bisa membedakan keduanya, kita perlu tahu dulu bagaimana sebuah ungkapan kalkulus lambda ditulis dan dibaca."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Bengkel Bordir di Bangil",
+        "title": "Pagi di Bengkel Bu Rukoyah",
+        "analogy": "Pukul enam pagi, mesin-mesin bordir di rumah Bu Rukoyah sudah berdengung. Bangil, kota kecil di Kabupaten Pasuruan, dikenal sebagai kota bordir: di banyak rumah, kebaya, mukena, dan kerudung diberi sulaman bunga dengan mesin berpedal atau mesin bordir komputer. Bengkel Bu Rukoyah punya keduanya, dan satu lagi yang tak dimiliki tetangga: Si Pidang, robot setinggi pinggang dari bambu, rotan, dan kuningan, berkepala ram bordir kayu dengan satu lensa di tengahnya. Si Pidang hanya bekerja dari Kartu Pola, lembaran tebal berlubang yang dibuat Bu Rukoyah. Cucunya, Nailah, siswi kelas delapan, membantu sebelum berangkat sekolah. Setiap Sabtu, Mas Khoirul, keponakan Bu Rukoyah yang kuliah informatika di Surabaya, pulang naik kereta komuter.",
+        "explanation": "Topik sekilas sebelumnya memperkenalkan gagasan besar kalkulus lambda: fungsi bisa disebut langsung lewat ungkapan seperti $\\lambda x.\\, (x + 3)$, fungsi bisa diterapkan pada apa saja, dan segala sesuatu adalah fungsi.\nTopik ini menjawab pertanyaan yang lebih teliti: ungkapan mana persisnya yang boleh ditulis? Naskah Open Logic menjawabnya dengan definisi induktif himpunan term, lalu memberi tiga kebiasaan penulisan untuk menghemat kurung, dan menutup dengan dua gagasan tentang nama: setara-$\\alpha$, serta variabel bebas dan terikat.\nIni topik sekilas. Bab Sintaks Kalkulus Lambda nanti mengulang semuanya dengan definisi dan bukti lengkap. Di sini kita mengejar intuisi dan kecakapan membaca.",
+        "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+        "formulaCaption": "Tiga bentuk term di kalkulus lambda murni: variabel, aplikasi, dan abstraksi.",
+        "image": "/images/sekilas-sintaks-lambda/hero.webp",
+        "imageCaption": "Pagi di bengkel bordir Bangil: seorang nenek berkerudung nila duduk di mesin bordir berpedal, cucunya memegang ram kayu, seorang pemuda berkacamata bulat membuka buku catatan, dan robot bambu berkepala ram membaca kartu berlubang."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Dari Topik Sebelumnya",
+        "title": "Fungsi yang Dipanggil Tanpa Nama",
+        "analogy": "\"Di kuliah kemarin,\" kata Mas Khoirul sambil menyeruput kopi, \"dosen menulis fungsi tanpa memberinya nama. Bukan 'misalkan f fungsi yang menambah tiga', tapi langsung 'lambda x, x tambah tiga'.\" Bu Rukoyah tertawa. \"Seperti pesanan di bengkel ini. Orang tidak bilang 'pola nomor tujuh'. Mereka bilang 'bunga melati, lalu nama pemesan di bawahnya'. Polanya disebut lewat isinya.\"",
+        "explanation": "Ingat dua gagasan dari topik sekilas. Abstraksi lambda membuat nama fungsi langsung dari ungkapan yang mendefinisikannya: $\\lambda x.\\, (x + 3)$ adalah fungsi yang menambah tiga pada argumennya, dan $\\lambda y.\\, (y + 3)$ adalah fungsi yang sama. Aplikasi adalah sisi sebaliknya: fungsi diterapkan pada suatu nilai, dan $(\\lambda x.\\, (x + 3))(2)$ bisa disederhanakan menjadi $2 + 3$.\nTopik sekilas juga menyebut tiga ciri kerangka kalkulus lambda: segala sesuatu menyatakan fungsi, fungsi didefinisikan lewat abstraksi lambda, dan apa saja boleh diterapkan pada apa saja.\nPertanyaan topik ini: bagaimana tiga ciri itu dituangkan menjadi aturan penulisan yang tepat?",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\quad \\text{disederhanakan menjadi} \\quad 2 + 3",
+        "formulaCaption": "Pengingat dari topik sekilas: abstraksi lalu aplikasi. Lambang + dan 3 di sini belum termasuk kalkulus lambda murni."
+      },
+      {
+        "id": "sec-ingredients",
+        "badge": "Bahan · Variabel dan Konstanta",
+        "title": "Petak Kosong dan Emblem Jadi",
+        "analogy": "Di laci meja kerja ada dua kotak. Kotak pertama berisi petak-petak kain kosong berbingkai jahitan tipis, masing-masing diberi sehelai benang penanda: nila, soga, emas, hijau. \"Petak bernama,\" kata Bu Rukoyah. \"Isinya belum ada. Yang ada baru namanya, warna benang itu.\" Kotak kedua berisi emblem jadi yang dibeli dari Surabaya: bunga, bintang, logo. \"Emblem jadi sudah punya isi. Tapi bengkel ini hampir tak pernah memakainya.\"",
+        "explanation": "Naskah memulai dengan dua jenis bahan. Pertama, barisan variabel $x$, $y$, $z$, dan seterusnya; persediaannya tak pernah habis. Kedua, beberapa lambang konstanta $a$, $b$, $c$, dan seterusnya.\nVariabel adalah nama yang belum punya isi tetap. Konstanta adalah lambang yang maknanya sudah ditetapkan, misalnya bila kita ingin kalkulus lambda berbicara tentang bilangan atau operasi tertentu.\nSelain dua bahan ini, term memakai lambang $\\lambda$, titik, dan tanda kurung. Itu saja alfabetnya.",
+        "formula": "\\underbrace{x,\\; y,\\; z,\\; \\dots}_{\\text{variabel}} \\qquad \\underbrace{a,\\; b,\\; c,\\; \\dots}_{\\text{konstanta}}",
+        "formulaCaption": "Dua jenis bahan dasar term."
+      },
+      {
+        "id": "sec-definition",
+        "badge": "Definisi · Term Lambda",
+        "title": "Empat Aturan di Balik Setiap Kartu Pola",
+        "analogy": "Bu Rukoyah menyalakan lampu meja dan mengangkat sebuah Kartu Pola ke arah cahaya. Lubang-lubangnya berbentuk tiga macam: lubang bulat, sepasang lubang yang dihubungkan celah, dan lubang berbentuk bintang. \"Lubang bulat itu petak bernama. Sepasang lubang itu tempel. Bintang itu pesanan. Dulu ada lubang keempat untuk emblem jadi, tapi sudah lama tidak kubuat.\" Mas Khoirul mengangguk pelan. \"Empat aturan. Persis seperti di catatanku.\"",
+        "explanation": "Himpunan term didefinisikan secara induktif:\n1. Setiap variabel adalah term.\n2. Setiap konstanta adalah term.\n3. Bila $M$ dan $N$ term, maka $(MN)$ juga term.\n4. Bila $M$ term dan $x$ variabel, maka $(\\lambda x.\\, M)$ juga term.\n\"Induktif\" berarti term hanyalah yang bisa diperoleh dari aturan 1 dan 2 dengan memakai aturan 3 dan 4 berulang kali, berhingga banyaknya. Cara mendefinisikan ini sama dengan cara formula didefinisikan di bab Sintaks dan Semantik logika proposisional: bahan atomik dulu, lalu aturan untuk membangun yang lebih besar.",
+        "formula": "\\begin{aligned} &x \\text{ variabel} \\;\\Rightarrow\\; x \\text{ term} \\\\ &a \\text{ konstanta} \\;\\Rightarrow\\; a \\text{ term} \\\\ &M, N \\text{ term} \\;\\Rightarrow\\; (MN) \\text{ term} \\\\ &M \\text{ term},\\ x \\text{ variabel} \\;\\Rightarrow\\; (\\lambda x.\\, M) \\text{ term} \\end{aligned}",
+        "formulaCaption": "Definisi induktif term lambda, empat aturan dari naskah."
+      },
+      {
+        "id": "sec-application",
+        "badge": "Definisi · Aplikasi",
+        "title": "Tempel: Pola Kiri Menerima Pola Kanan",
+        "analogy": "\"Tempel itu sederhana,\" kata Bu Rukoyah. \"Ambil dua pola. Yang kiri menerima yang kanan. Kalau yang kiri adalah pesanan, yang kanan menjadi isiannya. Kalau yang kiri cuma petak kosong, ya tetap ditempel, nanti diisi belakangan.\" Nailah bertanya apakah sebuah pola boleh ditempel pada salinannya sendiri. Bu Rukoyah mengangkat bahu. \"Kenapa tidak? Si Pidang tidak pernah menolak kartu karena itu.\"",
+        "explanation": "Term berbentuk $(MN)$ disebut aplikasi. Kita membacanya \"$M$ diterapkan pada $N$\": $M$ berperan sebagai fungsi dan $N$ sebagai argumennya.\nAturan 3 tidak memberi syarat apa pun tentang $M$ dan $N$. Karena itu $(xy)$, $(xx)$, dan $((\\lambda x.\\, x)(\\lambda x.\\, x))$ semuanya term. Inilah maksud \"apa saja boleh diterapkan pada apa saja\" dari topik sekilas: di kalkulus lambda tanpa tipe, tak ada larangan tentang apa yang boleh diterapkan pada apa.\nPerhatikan bahwa aplikasi ditulis dengan menjajarkan dua term, tanpa kurung argumen seperti $f(2)$ dalam matematika sehari-hari. Kurung di $(MN)$ membungkus seluruh aplikasi, bukan hanya argumennya.",
+        "formula": "(xy) \\qquad (xx) \\qquad ((\\lambda x.\\, x)(\\lambda x.\\, x))",
+        "formulaCaption": "Tiga aplikasi yang sah, termasuk term yang diterapkan pada dirinya sendiri."
+      },
+      {
+        "id": "sec-abstraction",
+        "badge": "Definisi · Abstraksi",
+        "title": "Pesanan: Pola dengan Petak yang Menunggu",
+        "analogy": "Lubang bintang di Kartu Pola selalu diikat sehelai benang. \"Bintang berbenang nila artinya begini,\" kata Bu Rukoyah. \"Pola di dalam ram ini adalah pesanan. Siapa pun yang nanti memberi isian, isian itu dijahitkan di setiap petak bertanda nila di dalam ram ini.\" Nailah memandangi pesanan kerudung di meja: bunga melati di sudut dan satu petak kosong bertanda nila di bawahnya, tempat nama pemesan akan dibordir.",
+        "explanation": "Term berbentuk $(\\lambda x.\\, M)$ disebut abstraksi. Variabel $x$ yang menempel pada $\\lambda$ adalah variabel yang diabstraksi, dan $M$ adalah cakupannya.\nSecara intuitif, $(\\lambda x.\\, M)$ menyatakan fungsi yang, bila diberi sesuatu, menaruh sesuatu itu di setiap tempat $x$ muncul di dalam $M$. Bagaimana \"menaruh\" itu dikerjakan dengan tepat adalah pokok topik reduksi berikutnya. Untuk sekarang cukup diingat bentuknya.\nAturan 4 juga tak memberi syarat pada $M$: $M$ boleh tidak memuat $x$ sama sekali. Jadi $(\\lambda x.\\, y)$ term yang sah, yaitu fungsi yang mengabaikan argumennya.",
+        "formula": "(\\lambda x.\\, (xy)) \\qquad (\\lambda x.\\, y) \\qquad (\\lambda x.\\, (\\lambda y.\\, (yx)))",
+        "formulaCaption": "Tiga abstraksi yang sah, termasuk yang cakupannya tidak memuat variabel yang diabstraksi."
+      },
+      {
+        "id": "sec-building",
+        "badge": "Contoh · Membangun Langkah demi Langkah",
+        "title": "Dari Dua Petak ke Satu Pesanan",
+        "analogy": "Nailah mencoba membuat kartu sendiri. Ia mulai dari dua petak, nila dan soga. Ia menempelkan petak nila pada petak soga. Lalu ia membungkus hasil tempelan itu dengan bintang berbenang nila. \"Jadi ini pesanan yang menunggu isian untuk petak nila,\" katanya. \"Petak soganya tidak ikut menunggu.\" Si Pidang menelan kartu itu, berdengung, dan mengeluarkan sehelai kain dengan dua petak kecil terhubung benang emas, terbingkai ram bintang.",
+        "explanation": "Mari membangun sebuah term dengan aturan-aturan tadi, memakai $x$ untuk petak nila dan $y$ untuk petak soga.\nLangkah 1 dan 2: $x$ dan $y$ term, karena keduanya variabel (aturan 1).\nLangkah 3: $(xy)$ term, karena aplikasi dari dua term (aturan 3).\nLangkah 4: $(\\lambda x.\\, (xy))$ term, karena abstraksi $x$ atas term $(xy)$ (aturan 4).\nLangkah 5: $((\\lambda x.\\, (xy))y)$ term, karena aplikasi term langkah 4 pada $y$ (aturan 3).\nSetiap term punya riwayat pembentukan seperti ini. Barisan $x, y, (xy), (\\lambda x.\\, (xy)), ((\\lambda x.\\, (xy))y)$ memperlihatkan bahwa term terakhir memang term.",
+        "formula": "x,\\quad y,\\quad (xy),\\quad (\\lambda x.\\, (xy)),\\quad ((\\lambda x.\\, (xy))y)",
+        "formulaCaption": "Riwayat pembentukan sebuah term, satu aturan per langkah.",
+        "image": "/images/sekilas-sintaks-lambda/section-petak.webp",
+        "imageCaption": "Pagi di meja kerja: selembar kain krem terentang di ram kayu, memuat tepat dua petak kecil kosong yang dihubungkan benang emas, satu bertanda benang nila dan satu bertanda benang soga."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Makna · Definisi Induktif",
+        "title": "Tak Ada Pola di Luar Tiga Tusuk",
+        "analogy": "Suatu sore seorang pembeli membawa kain dengan sulaman aneh dan bertanya apakah Si Pidang bisa membuatnya. Bu Rukoyah memutar kain itu, mencari di mana tempelnya, di mana pesanannya. \"Tidak bisa,\" katanya akhirnya. \"Pola ini tidak punya urutan tusukan. Kalau Si Pidang tidak bisa menjahitnya dari petak, tempel, dan pesanan, pola itu bukan pola bengkel ini.\"",
+        "explanation": "Definisi induktif membawa janji yang penting: setiap term terbentuk dari variabel dan konstanta lewat aturan 3 dan 4, langkah demi langkah, berhingga kali. Tak ada term yang muncul dari tempat lain.\nAkibatnya ada dua keuntungan. Pertama, kita bisa memeriksa apakah sebuah untaian lambang adalah term dengan mencari riwayat pembentukannya. Untaian seperti $(\\lambda x)$ atau $(x\\lambda y)$ bukan term, karena tak ada aturan yang menghasilkannya.\nKedua, sifat-sifat semua term bisa dibuktikan dengan induksi pada pembentukan term, sama seperti induksi pada formula di logika proposisional. Bab Sintaks Kalkulus Lambda memakai cara ini berkali-kali.",
+        "formula": "(\\lambda x) \\;\\text{ dan }\\; (x\\lambda y) \\;\\text{ bukan term}",
+        "formulaCaption": "Untaian lambang yang tidak punya riwayat pembentukan bukan term."
+      },
+      {
+        "id": "sec-pure",
+        "badge": "Definisi · Kalkulus Lambda Murni",
+        "title": "Bengkel Tanpa Emblem Jadi",
+        "analogy": "\"Kenapa Nenek tidak pernah memakai emblem jadi?\" tanya Nailah. Bu Rukoyah menunjuk Si Pidang. \"Dulu aku kira emblem itu perlu. Lalu kakekmu menunjukkan bahwa bunga, bintang, bahkan logo bisa dirakit dari petak, tempel, dan pesanan saja. Sejak itu kotak emblem tinggal hiasan.\" Mas Khoirul menambahkan, \"Di kuliah namanya kalkulus lambda murni. Tidak ada konstanta. Semuanya dirakit.\"",
+        "explanation": "Sistem tanpa konstanta sama sekali disebut kalkulus lambda murni. Naskah terutama bekerja di sistem ini, dan bab-bab berikutnya juga.\nDi kalkulus lambda murni, aturan 2 tidak pernah dipakai. Term hanya tiga macam: variabel, aplikasi, dan abstraksi. Karena tak ada konstanta, semua huruf kecil menyatakan variabel.\nApakah sistem semiskin ini cukup untuk berhitung? Naskah kelak menunjukkan bahwa bilangan asli, penjumlahan, bahkan semua fungsi terhitung bisa dinyatakan di kalkulus lambda murni. Itu cerita topik-topik keterdefinisian lambda di akhir bab ini.",
+        "formula": "M ::= x \\mid (MN) \\mid (\\lambda x.\\, M)",
+        "formulaCaption": "Ringkasan term kalkulus lambda murni dalam gaya tata bahasa (notasi pengayaan)."
+      },
+      {
+        "id": "sec-constants",
+        "badge": "Pengayaan · Kalkulus Lambda dengan Konstanta",
+        "title": "Kalau Emblem Jadi Dipakai Juga",
+        "analogy": "Sesekali, pemesan yang terburu-buru minta emblem jadi saja. Bu Rukoyah lalu menambahkan lubang keempat di kartu, lubang persegi, tanda bahwa di situ harus dijahitkan emblem tertentu dari kotak berdebu. \"Emblem itu tidak menunggu isian,\" katanya. \"Ia sudah jadi. Tapi ia tetap bisa ditempel pada pola lain, atau pola lain ditempel padanya.\"",
+        "explanation": "Naskah memasukkan konstanta ke definisi term, walaupun kemudian terutama bekerja tanpa konstanta. Bagian ini pengayaan untuk melihat perannya.\nKonstanta $a, b, c, \\dots$ berperilaku seperti variabel dalam hal bentuk: $a$ term, $(ab)$ term, $(\\lambda x.\\, (ax))$ term. Bedanya, konstanta tak pernah terikat oleh lambda, karena lambda hanya mengabstraksi variabel: $\\lambda a.\\, M$ bukan term. Konstanta dipakai bila kita ingin kalkulus lambda berbicara tentang benda tertentu, misalnya bilangan dan operasinya.\nDengan konstanta $p$ untuk penjumlahan dan $t$ untuk tiga, fungsi \"tambah tiga\" dari topik sekilas bisa ditulis $\\lambda x.\\, ((px)t)$, atau disingkat $\\lambda x.\\, pxt$. Kalkulus lambda murni memilih jalan yang lebih hemat: bilangan pun dirakit dari variabel.",
+        "formula": "(ab) \\qquad (\\lambda x.\\, (ax)) \\qquad \\lambda x.\\, pxt \\qquad \\lambda a.\\, M \\text{ bukan term}",
+        "formulaCaption": "Konstanta ikut dalam aplikasi dan boleh berada di dalam cakupan lambda, tetapi tak bisa diabstraksi."
+      },
+      {
+        "id": "sec-metavariables",
+        "badge": "Notasi · Huruf Besar dan Huruf Kecil",
+        "title": "Nama Pola dan Nama Petak",
+        "analogy": "Di buku catatannya, Mas Khoirul menulis huruf kecil untuk petak dan huruf besar untuk pola. \"Petak nila aku tulis x. Tapi kalau aku mau membicarakan pola apa saja, yang belum jelas isinya, aku tulis M atau N.\" Nailah mengernyit. \"Jadi M itu bukan petak?\" \"Bukan. M itu cara kita menunjuk pola mana pun yang sedang dibicarakan.\"",
+        "explanation": "Naskah memakai dua jenis huruf. Huruf kecil seperti $x$, $y$, $z$ adalah variabel kalkulus lambda, lambang yang benar-benar muncul di dalam term.\nHuruf besar seperti $M$, $N$, $P$, $Q$ bukan lambang kalkulus lambda. Mereka nama yang kita pakai, dari luar, untuk membicarakan term sembarang. Kalimat \"bila $M$ dan $N$ term, maka $(MN)$ term\" berlaku untuk setiap pilihan term $M$ dan $N$.\nPerannya sama dengan $\\varphi$ dan $\\psi$ di logika proposisional, yang mewakili formula sembarang. Huruf semacam ini sering disebut metavariabel; istilah itu pengayaan, tidak dipakai naskah bagian ini.",
+        "formula": "M = (\\lambda x.\\, x),\\; N = y \\quad\\Rightarrow\\quad (MN) = ((\\lambda x.\\, x)y)",
+        "formulaCaption": "Mengisi M dan N dengan term tertentu memberi aplikasi tertentu."
+      },
+      {
+        "id": "sec-parentheses",
+        "badge": "Masalah · Lautan Kurung",
+        "title": "Ram di Dalam Ram di Dalam Ram",
+        "analogy": "Pesanan Pak Rofiq, guru madrasah di kampung sebelah, datang pada hari Jumat: seratus seragam dengan bordir bunga, nama siswa, dan logo madrasah. Kartu Pola-nya panjang sekali karena setiap tempel dan setiap pesanan dibungkus ramnya sendiri. Ram di dalam ram di dalam ram. Di tengah kartu, Si Pidang berhenti berdengung dan lensanya berkedip merah. Kartunya macet di pengumpan.",
+        "explanation": "Definisi resmi menuntut kurung di setiap aplikasi dan setiap abstraksi. Akibatnya term cepat penuh kurung. Lihat misalnya\n$(((xy)z)(\\lambda w.\\, (wx)))$,\nyang hanya memuat empat variabel tetapi sudah punya delapan tanda kurung. Term yang lebih besar bisa memuat puluhan kurung, dan mata kita lelah mencari pasangannya.\nKeuntungan kurung penuh: tidak pernah ada keraguan tentang cara membaca sebuah term. Kerugiannya: sulit ditulis dan sulit dibaca manusia. Naskah mengambil jalan tengah, yaitu tiga konvensi yang membolehkan kita membuang kurung tanpa menimbulkan keraguan.",
+        "formula": "(((xy)z)(\\lambda w.\\, (wx)))",
+        "formulaCaption": "Empat variabel, delapan tanda kurung. Dengan konvensi, term ini cukup ditulis xyz(λw.wx).",
+        "image": "/images/sekilas-sintaks-lambda/section-ram.webp",
+        "imageCaption": "Siang di bengkel: empat ram bordir kayu bersarang, yang kecil di dalam yang lebih besar, masing-masing merangkum satu tempelan lagi, sementara robot bambu berkepala ram memiringkan kepalanya di depan kartu yang macet."
+      },
+      {
+        "id": "sec-convention-left",
+        "badge": "Konvensi 1 · Aplikasi dari Kiri",
+        "title": "Tempel dari Kiri",
+        "analogy": "Bu Rukoyah mengambil pensil dan mencoret separuh ram di kartu Pak Rofiq. \"Kebiasaan pertama bengkel ini: kalau tak ada ram, tempel dari kiri. Pola pertama menerima pola kedua. Hasilnya menerima pola ketiga. Hasil itu menerima pola keempat.\" Nailah membayangkan antrean di loket stasiun Bangil: yang paling kiri dilayani lebih dulu, dan orang baru selalu berdiri di belakang seluruh antrean.",
+        "explanation": "Konvensi pertama: bila kurung dihilangkan, aplikasi dilakukan dari kiri ke kanan. Jadi, untuk term $M$, $N$, $P$, dan $Q$,\n$MNPQ$ menyingkat $(((MN)P)Q)$.\nArtinya, $M$ diterapkan pada $N$ lebih dulu; hasilnya, $(MN)$, diterapkan pada $P$; lalu $((MN)P)$ diterapkan pada $Q$. Orang menyebut ini aplikasi berasosiasi ke kiri.\nAkibat penting: $MNP$ tidak sama dengan $M(NP)$. Pada $M(NP)$, yang diterapkan pada $M$ adalah hasil penerapan $N$ pada $P$. Bila itu yang dimaksud, kurungnya wajib ditulis.",
+        "formula": "MNPQ \\;\\equiv\\; (((MN)P)Q) \\qquad\\text{tetapi}\\qquad M(NP) \\;\\equiv\\; (M(NP))",
+        "formulaCaption": "Konvensi 1: tanpa kurung, aplikasi dikelompokkan dari kiri. Lambang ≡ di sini berarti \"menyatakan term yang sama\"."
+      },
+      {
+        "id": "sec-convention-left-why",
+        "badge": "Pengayaan · Mengapa dari Kiri",
+        "title": "Satu Isian untuk Satu Pesanan",
+        "analogy": "\"Kenapa dari kiri, bukan dari kanan?\" tanya Nailah. Bu Rukoyah mengambil pesanan kerudung bertanda dua benang: nila untuk nama, soga untuk kota. \"Pesanan ini menerima isian satu per satu. Nama dulu. Hasilnya pesanan baru yang tinggal menunggu kota. Lalu kota.\" Ia menunjuk deretan pola di kartu. \"Kalau pola pertama menerima isian satu demi satu dari kiri, maka membaca dari kiri itu paling wajar.\"",
+        "explanation": "Naskah tidak menjelaskan alasan konvensi 1, jadi bagian ini pengayaan. Alasannya berkaitan dengan cara kalkulus lambda menangani fungsi dua argumen.\nKalkulus lambda tidak punya pasangan argumen seperti $f(x, y)$. Fungsi dua argumen ditulis sebagai fungsi yang menerima argumen pertama lalu mengembalikan fungsi yang menunggu argumen kedua. Kalau $F$ adalah fungsi seperti itu, maka \"$F$ diberi $M$ lalu $N$\" ditulis $((FM)N)$, dan konvensi 1 membolehkan kita menulisnya $FMN$, mirip $F(M, N)$ dalam matematika biasa.\nCara menulis fungsi banyak argumen ini disebut *currying*, dan menjadi pokok topik tersendiri di bab ini.",
+        "formula": "FMN \\;\\equiv\\; ((FM)N)",
+        "formulaCaption": "Fungsi dua argumen diberi argumen satu per satu; konvensi 1 membuat penulisannya ringkas."
+      },
+      {
+        "id": "sec-convention-scope",
+        "badge": "Konvensi 2 · Cakupan Seluas Mungkin",
+        "title": "Pesanan Menjangkau sampai Ujung",
+        "analogy": "\"Kebiasaan kedua,\" kata Bu Rukoyah, \"kalau sebuah bintang pesanan tak diberi ram, pesanan itu menjangkau sejauh mungkin ke kanan. Sampai ujung kartu, atau sampai bertemu ram yang membungkusnya.\" Ia menggambar bintang di depan tiga pola. \"Jadi bintang ini memesan ketiga pola sekaligus, bukan hanya pola pertama.\"",
+        "explanation": "Konvensi kedua: bila kurung dihilangkan, abstraksi lambda diberi cakupan seluas mungkin. Contoh dari naskah:\n$\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, ((MN)P))$.\nCakupan $\\lambda x$ di sini adalah seluruh $MNP$, yang dikelompokkan menurut konvensi 1. Ini berbeda jauh dari $((\\lambda x.\\, M)N)P$, yaitu abstraksi $\\lambda x.\\, M$ yang diterapkan pada $N$ lalu pada $P$.\nCakupan berhenti di kurung tutup yang mengurung $\\lambda$ itu. Dalam $(\\lambda x.\\, xy)z$, cakupan $\\lambda x$ hanya $xy$, karena kurung tutup datang sebelum $z$.",
+        "formula": "\\lambda x.\\, MNP \\;\\equiv\\; (\\lambda x.\\, ((MN)P)) \\qquad (\\lambda x.\\, xy)z \\;\\equiv\\; ((\\lambda x.\\, (xy))z)",
+        "formulaCaption": "Konvensi 2: lambda meraih sejauh mungkin ke kanan, tetapi tidak melewati kurung tutup yang mengurungnya."
+      },
+      {
+        "id": "sec-convention-multi",
+        "badge": "Konvensi 3 · Banyak Variabel Satu Lambda",
+        "title": "Satu Bintang, Tiga Benang",
+        "analogy": "Pesanan kerudung pengantin datang dengan tiga isian: nama mempelai perempuan, nama mempelai laki-laki, dan tanggal. Di kartunya, Bu Rukoyah hanya melubangi satu bintang, lalu mengikatnya dengan tiga benang sekaligus, nila, soga, dan emas. \"Satu bintang tiga benang artinya tiga pesanan bersarang,\" katanya. \"Benang pertama yang paling luar.\"",
+        "explanation": "Konvensi ketiga: satu lambda boleh mengabstraksi beberapa variabel sekaligus. Contoh dari naskah:\n$\\lambda xyz.\\, M$ adalah singkatan dari $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$.\nBila ditulis dengan kurung penuh, itu adalah $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))$: tiga abstraksi yang bersarang, dengan $\\lambda x$ paling luar.\nKonvensi ini cocok dengan konvensi 1. Term $\\lambda xy.\\, M$ menunggu dua argumen, dan $(\\lambda xy.\\, M)NP$ memberi $N$ sebagai argumen pertama dan $P$ sebagai argumen kedua.",
+        "formula": "\\lambda xyz.\\, M \\;\\equiv\\; \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))",
+        "formulaCaption": "Konvensi 3: beberapa variabel di satu lambda berarti abstraksi bersarang, yang pertama paling luar."
+      },
+      {
+        "id": "sec-example-expand",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Membuka Kartu yang Padat",
+        "analogy": "Bu Rukoyah menulis ulang kartu Pak Rofiq dengan tiga kebiasaan itu. Kartunya tinggal sepertiga panjang semula. Lalu ia menyerahkannya kepada Nailah. \"Sekarang kebalikannya. Buka lagi kartu padat ini menjadi kartu gemuk, dengan semua ramnya. Kalau hasilmu sama dengan kartu lama, berarti kamu sudah bisa membaca.\"",
+        "explanation": "Naskah memberi contoh: term\n$\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$\nmenyingkat\n$\\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))$.\nMari membukanya langkah demi langkah.\n1. Konvensi 3: $\\lambda xy$ berarti $\\lambda x.\\, \\lambda y$.\n2. Konvensi 2: cakupan $\\lambda y$ meliputi seluruh sisanya, $xxyx\\, \\lambda z.\\, xz$.\n3. Di dalam cakupan itu ada lima bagian berjajar: $x$, $x$, $y$, $x$, dan $\\lambda z.\\, xz$. Konvensi 1 mengelompokkannya dari kiri: $(((xx)y)x)$ diterapkan pada $(\\lambda z.\\, xz)$.\n4. Cakupan $\\lambda z$ hanya $xz$, yaitu $(xz)$.\nHasilnya persis seperti di naskah. Naskah menulis $\\lambda x.\\, \\lambda y$ tanpa kurung luar; bentuk berkurung penuh menambah $(\\lambda x.\\, (\\lambda y.\\, \\dots))$ di sekelilingnya.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\;\\equiv\\; \\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))",
+        "formulaCaption": "Contoh naskah: tiga konvensi dipakai sekaligus."
+      },
+      {
+        "id": "sec-example-compress",
+        "badge": "Contoh · Arah Sebaliknya",
+        "title": "Memadatkan Kartu yang Gemuk",
+        "analogy": "Nailah berhasil. Ia lalu mengambil kartu gemuk lain dari laci dan mencoba memadatkannya sendiri. Di satu tempat ia ragu: dua pola yang ditempel di dalam ram kecil, di ujung kanan rangkaian. \"Kalau ram ini kubuang,\" gumamnya, \"Si Pidang akan menempelkan pola itu satu per satu pada seluruh rangkaian. Artinya lain.\" Ram kecil itu ia biarkan.",
+        "explanation": "Sekarang arah sebaliknya, dengan term yang bukan dari naskah. Mulai dari bentuk berkurung penuh\n$(\\lambda u.\\, (\\lambda v.\\, ((vu)(uv))))$.\n1. Kurung terluar dan kurung di sekitar $\\lambda v.\\, \\dots$ boleh dibuang, karena konvensi 2 membuat cakupan $\\lambda u$ dan $\\lambda v$ sampai ujung: $\\lambda u.\\, \\lambda v.\\, (vu)(uv)$.\n2. Konvensi 3 menggabungkan $\\lambda u.\\, \\lambda v$ menjadi $\\lambda uv$.\n3. Kurung di sekitar $vu$ boleh dibuang karena konvensi 1: $vu(uv)$ berarti $((vu)(uv))$.\n4. Kurung di sekitar $uv$ tidak boleh dibuang. Tanpa kurung itu, $vuuv$ akan berarti $(((vu)u)v)$, term yang lain.\nHasilnya $\\lambda uv.\\, vu(uv)$.",
+        "formula": "(\\lambda u.\\, (\\lambda v.\\, ((vu)(uv)))) \\;\\equiv\\; \\lambda uv.\\, vu(uv) \\;\\not\\equiv\\; \\lambda uv.\\, vuuv",
+        "formulaCaption": "Kurung boleh dibuang hanya bila konvensi menjamin pembacaan yang sama."
+      },
+      {
+        "id": "sec-example-reading",
+        "badge": "Contoh · Membaca dengan Tiga Konvensi",
+        "title": "Kartu Kerudung Wisuda",
+        "analogy": "Kartu kerudung wisuda yang dibuat Bu Rukoyah berbunyi, kalau diterjemahkan ke catatan Mas Khoirul: satu bintang dua benang, lalu petak soga ditempeli petak nila, lalu seluruhnya ditempeli sebuah pesanan kecil berbenang emas. Nailah membacanya keras-keras, satu kebiasaan demi satu kebiasaan, sampai Si Pidang berdengung puas.",
+        "explanation": "Mari membaca satu term lagi yang bukan dari naskah:\n$\\lambda xy.\\, yx\\, \\lambda z.\\, zx$.\n1. Konvensi 3: $\\lambda xy$ berarti $\\lambda x.\\, \\lambda y$.\n2. Konvensi 2: cakupan $\\lambda y$ adalah seluruh $yx\\, \\lambda z.\\, zx$. Di dalamnya, $\\lambda z$ juga meraih sampai ujung, jadi cakupannya $zx$.\n3. Konvensi 1: $y$, $x$, dan $\\lambda z.\\, zx$ dikelompokkan dari kiri, menjadi $((yx)(\\lambda z.\\, zx))$.\nBentuk berkurung penuhnya: $(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda z.\\, (zx)))))$.\nTak ada variabel bebas di term ini: $y$ terikat oleh $\\lambda y$, $z$ oleh $\\lambda z$, dan kedua kemunculan $x$ oleh $\\lambda x$, karena keduanya berada di dalam cakupan $\\lambda x$ yang meliputi seluruh term.",
+        "formula": "\\lambda xy.\\, yx\\, \\lambda z.\\, zx \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda z.\\, (zx)))))",
+        "formulaCaption": "Satu term, tiga konvensi, tanpa variabel bebas."
+      },
+      {
+        "id": "sec-memorize",
+        "badge": "Nasihat · Dari Naskah",
+        "title": "Mula-mula Bikin Pusing",
+        "analogy": "Malam itu Nailah mengeluh. \"Kebiasaan bengkel ini bikin pusing, Nek.\" Bu Rukoyah tersenyum. \"Dulu aku juga pusing. Tapi coba bayangkan kartu Pak Rofiq dengan semua ramnya lagi. Setelah seminggu, kamu akan lebih pusing melihat ram-ram itu daripada melihat kebiasaan kita.\"",
+        "explanation": "Naskah memberi nasihat jujur: hafalkan konvensi ini. Mula-mula konvensi itu akan membuatmu pusing, tetapi lama-lama kamu terbiasa, dan setelah beberapa waktu konvensi itu tidak semembingungkan lautan kurung.\nTiga jebakan yang paling sering menjerat pemula:\n1. Membaca $MNP$ sebagai $M(NP)$. Yang benar $(MN)P$.\n2. Membaca $\\lambda x.\\, MN$ sebagai $(\\lambda x.\\, M)N$. Yang benar $\\lambda x.\\, (MN)$.\n3. Lupa bahwa kurung tutup menghentikan cakupan: di $(\\lambda x.\\, x)y$, variabel $y$ berada di luar cakupan $\\lambda x$.\nCara paling aman saat ragu: tulis ulang term dalam bentuk berkurung penuh, lalu baca dari kurung terluar.",
+        "formula": "MNP \\equiv (MN)P \\qquad \\lambda x.\\, MN \\equiv \\lambda x.\\, (MN) \\qquad (\\lambda x.\\, x)y \\not\\equiv \\lambda x.\\, xy",
+        "formulaCaption": "Tiga jebakan pembacaan dan cara membaca yang benar."
+      },
+      {
+        "id": "sec-scope",
+        "badge": "Makna · Cakupan",
+        "title": "Sampai Mana Sebuah Pesanan Berlaku",
+        "analogy": "Si Pidang punya cara sendiri untuk tahu petak mana yang harus diisi. Begitu bertemu bintang pesanan, lensanya mengikuti benang bintang itu ke dalam ram pesanan, dan hanya ke dalam ram itu. Petak bertanda nila di luar ram tidak ia hiraukan, betapapun mirip warnanya.",
+        "explanation": "Setiap abstraksi $(\\lambda x.\\, M)$ punya wilayah berlaku, yaitu term $M$. Wilayah ini disebut cakupan $\\lambda x$.\nDengan konvensi 2, cakupan sebuah $\\lambda$ yang tak berkurung berlanjut sampai ujung term atau sampai kurung tutup yang mengurungnya. Contoh:\ndi $\\lambda x.\\, xy$, cakupan $\\lambda x$ adalah $xy$;\ndi $(\\lambda x.\\, x)y$, cakupan $\\lambda x$ hanya $x$;\ndi $\\lambda x.\\, (\\lambda y.\\, yx)z$, cakupan $\\lambda x$ adalah $(\\lambda y.\\, yx)z$, sedangkan cakupan $\\lambda y$ hanya $yx$.\nCakupan menentukan variabel mana yang \"diurus\" oleh sebuah $\\lambda$. Itu bahan untuk gagasan berikutnya.",
+        "formula": "(\\lambda x.\\, \\underbrace{(\\lambda y.\\, \\underbrace{yx}_{\\text{cakupan } \\lambda y})z}_{\\text{cakupan } \\lambda x})",
+        "formulaCaption": "Cakupan dua lambda yang bersarang."
+      },
+      {
+        "id": "sec-bound-free",
+        "badge": "Definisi · Bebas dan Terikat",
+        "title": "Petak yang Terkurung dan Petak yang Bebas",
+        "analogy": "Pada pesanan Pak Rofiq, ada dua petak kosong di setiap seragam. Petak bertanda nila terkurung oleh bintang pesanan nila: isinya nama siswa, yang diberikan satu per satu saat pesanan dijahit. Petak bertanda soga tidak dikurung pesanan apa pun. \"Itu petak logo,\" kata Bu Rukoyah. \"Isinya bukan urusan kartu ini. Kalau kartunya dipakai madrasah Pak Rofiq, logonya logo madrasah itu. Kalau dipakai sekolah lain, logonya lain.\"",
+        "explanation": "Naskah menyebut variabel yang berada dalam cakupan sebuah $\\lambda$ sebagai terikat, dan yang lain sebagai bebas. Lebih teliti: sebuah kemunculan $x$ terikat bila ia berada dalam cakupan sebuah $\\lambda x$, yaitu lambda untuk variabel yang sama; $\\lambda z$ tidak mengikat $y$.\nContoh dari naskah: dalam\n$(\\lambda z.\\, yz)x$,\nvariabel $z$ terikat oleh $\\lambda z$, sedangkan $y$ dan $x$ bebas. Variabel $y$ memang berada di dalam cakupan $\\lambda z$, tetapi lambda itu hanya mengikat $z$. Variabel $x$ berada di luar kurung, jadi di luar cakupan mana pun.\nNaskah juga mencatat bahwa contoh sebelumnya, $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, tidak punya variabel bebas: setiap $x$, $y$, dan $z$ di dalamnya terikat.",
+        "formula": "(\\lambda z.\\, y\\,z)\\,x \\qquad z:\\ \\text{terikat} \\qquad y, x:\\ \\text{bebas}",
+        "formulaCaption": "Contoh naskah: satu variabel terikat dan dua variabel bebas.",
+        "image": "/images/sekilas-sintaks-lambda/section-pesanan.webp",
+        "imageCaption": "Petang di bawah lampu meja: sehelai seragam putih di ram kayu dengan bunga melati terbordir, satu petak kosong yang dikurung benang bintang nila, dan satu petak kosong bertanda benang soga yang benangnya menjulur keluar ram ke arah jendela."
+      },
+      {
+        "id": "sec-bound-precise",
+        "badge": "Pengayaan · Lebih Teliti",
+        "title": "Pesanan Hanya Mengurung Petak Senamanya",
+        "analogy": "Nailah menemukan kartu lama yang membingungkan: ada petak nila di luar ram pesanan nila, dan petak nila lain di dalamnya. \"Petak yang mana yang terkurung?\" Bu Rukoyah menunjuk satu per satu. \"Yang di dalam ram pesanan nila, terkurung. Yang di luar, bebas. Warnanya sama, nasibnya beda.\"",
+        "explanation": "Dua hal kecil yang berguna, sebagai pengayaan yang dirinci di bab Sintaks Kalkulus Lambda.\nPertama, bebas dan terikat adalah sifat sebuah kemunculan, bukan sifat variabel. Dalam $x(\\lambda x.\\, x)$, kemunculan $x$ yang pertama bebas, sedangkan kemunculan $x$ di dalam $\\lambda x.\\, x$ terikat. Jadi satu variabel bisa muncul bebas dan terikat di term yang sama.\nKedua, bila dua lambda untuk variabel yang sama bersarang, yang mengikat adalah yang paling dalam. Dalam $\\lambda x.\\, (\\lambda x.\\, x)x$, kemunculan $x$ di dalam $\\lambda x.\\, x$ diikat oleh $\\lambda x$ yang kedua, sedangkan kemunculan $x$ yang terakhir diikat oleh $\\lambda x$ yang pertama.\nKemunculan $x$ yang menempel pada lambda, seperti $x$ di $\\lambda x$, biasanya tidak dihitung sebagai bebas maupun terikat; ia penanda variabel yang diabstraksi.",
+        "formula": "x\\,(\\lambda x.\\, x) \\qquad\\qquad \\lambda x.\\, (\\lambda x.\\, x)\\, x",
+        "formulaCaption": "Kiri: kemunculan bebas dan terikat dari variabel yang sama. Kanan: lambda terdalam mengikat lebih dulu."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Makna · Variabel Bebas dan Dunia Luar",
+        "title": "Kartu yang Tak Bergantung pada Pemesan",
+        "analogy": "Bu Rukoyah menyimpan kartu-kartu yang tak punya petak bebas di map terpisah. \"Kartu-kartu ini bisa kukirim ke bengkel mana saja di Bangil,\" katanya. \"Hasilnya sama di mana pun. Kartu yang punya petak bebas harus disertai catatan: logo siapa, nama kota apa. Tanpa catatan, tak ada yang tahu isinya.\"",
+        "explanation": "Mengapa perbedaan bebas dan terikat penting? Bagian ini pengayaan yang memperjelas intuisi naskah.\nVariabel terikat adalah urusan dalam term itu sendiri: maknanya ditentukan oleh lambda yang mengikatnya. Variabel bebas menunjuk ke luar term; maknanya bergantung pada keadaan di sekitar term, misalnya nilai apa yang sedang diberikan kepada variabel itu.\nTerm tanpa variabel bebas, seperti $\\lambda x.\\, x$ atau contoh naskah $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, berdiri sendiri: maknanya tidak bergantung pada apa pun di luar. Bab Sintaks Kalkulus Lambda memberi nama untuk term semacam ini dan mendefinisikan himpunan variabel bebas sebuah term secara induktif.",
+        "formula": "\\lambda x.\\, x \\qquad \\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\qquad \\text{(tanpa variabel bebas)}",
+        "formulaCaption": "Term yang semua variabelnya terikat tidak bergantung pada dunia di luarnya."
+      },
+      {
+        "id": "sec-alpha",
+        "badge": "Definisi · Setara-α",
+        "title": "Ganti Warna Benang, Bordiran Tetap Sama",
+        "analogy": "Benang nila di laci habis. Nailah mengganti benang pesanan di sebuah kartu dengan benang hijau, lalu mengganti semua penanda petak yang dikurung pesanan itu dengan hijau juga. Malamnya Si Pidang menjahit kartu lama dan kartu baru. Dua kerudung keluar berdampingan di bawah lampu. Nailah membolak-balik keduanya dan tak menemukan satu tusukan pun yang berbeda.",
+        "explanation": "Naskah: dua term yang hanya berbeda pada nama variabel terikatnya disebut setara-$\\alpha$ ($\\alpha$-equivalent). Contohnya $\\lambda x.\\, x$ dan $\\lambda y.\\, y$: keduanya fungsi yang mengembalikan argumennya sendiri.\nNaskah memutuskan untuk menganggap term-term seperti itu sebagai term yang \"sama\". Bila kita berkata $M$ dan $N$ sama, yang dimaksud adalah sama sampai penggantian nama variabel terikat.\nIni cocok dengan intuisi dari topik sekilas: $\\lambda x.\\, (x+3)$ dan $\\lambda y.\\, (y+3)$ adalah fungsi yang sama, dan $x$ hanya tempat penampung. Contoh lain: $\\lambda xy.\\, yx$ setara-$\\alpha$ dengan $\\lambda uv.\\, vu$.",
+        "formula": "\\lambda x.\\, x \\;\\text{ dan }\\; \\lambda y.\\, y \\qquad \\lambda xy.\\, yx \\;\\text{ dan }\\; \\lambda uv.\\, vu",
+        "formulaCaption": "Dua pasang term yang setara-α: hanya nama variabel terikatnya yang berbeda."
+      },
+      {
+        "id": "sec-alpha-trap",
+        "badge": "Jebakan · Nama yang Sudah Dipakai",
+        "title": "Jangan Memakai Warna Tetangga",
+        "analogy": "Minggu berikutnya benang hijau juga habis. Kali ini Nailah memakai soga untuk menggantikan nila. Si Pidang menjahit, dan hasilnya aneh: petak logo, yang bertanda soga sejak awal, ikut terkurung pesanan dan terisi nama siswa. \"Soga sudah dipakai petak bebas,\" kata Mas Khoirul pelan. \"Warna baru tidak boleh warna yang sudah dipakai petak bebas di dalam ram itu.\"",
+        "explanation": "Penggantian nama tidak selalu aman. Bagian ini pengayaan; bab Sintaks Kalkulus Lambda merumuskan syaratnya dengan tepat lewat konversi-$\\alpha$.\nAmbil $\\lambda x.\\, xy$. Variabel $x$ terikat dan $y$ bebas. Bila $x$ diganti $z$, kita mendapat $\\lambda z.\\, zy$, yang setara-$\\alpha$. Tetapi bila $x$ diganti $y$, kita mendapat $\\lambda y.\\, yy$, dan kini kedua $y$ terikat. Variabel $y$ yang tadinya menunjuk ke luar tertangkap oleh lambda. Artinya berubah, jadi $\\lambda y.\\, yy$ tidak setara-$\\alpha$ dengan $\\lambda x.\\, xy$.\nSatu lagi: yang boleh diganti hanya variabel terikat. $\\lambda x.\\, xy$ dan $\\lambda x.\\, xz$ bukan term yang sama, karena yang berbeda adalah variabel bebas.",
+        "formula": "\\lambda x.\\, xy \\;\\text{ setara-}\\alpha\\text{ dengan }\\; \\lambda z.\\, zy, \\;\\text{ tetapi tidak dengan }\\; \\lambda y.\\, yy \\;\\text{ ataupun }\\; \\lambda x.\\, xz",
+        "formulaCaption": "Nama baru tidak boleh menangkap variabel bebas, dan variabel bebas tidak boleh diganti."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Kartu di Meja Nailah",
+        "analogy": "Sebelum berangkat ke pasar, Bu Rukoyah meninggalkan lima kartu di meja kerja dengan catatan kecil: \"Buka, padatkan, tandai. Jangan tanya Si Pidang.\" Nailah menyingsingkan lengan baju.",
+        "explanation": "Coba kerjakan sebelum melihat kunci di Materi Lengkap.\n1. Buka $\\lambda uv.\\, vuv$ menjadi bentuk berkurung penuh.\n2. Buka $xy(\\lambda z.\\, zy)x$ menjadi bentuk berkurung penuh.\n3. Padatkan $(\\lambda x.\\, (\\lambda y.\\, ((yx)y)))$ sehemat mungkin.\n4. Di $\\lambda x.\\, (\\lambda y.\\, yx)z$, tandai setiap kemunculan variabel sebagai bebas atau terikat, dan sebutkan lambda yang mengikatnya.\n5. Apakah $\\lambda x.\\, xz$ setara-$\\alpha$ dengan $\\lambda z.\\, zz$? Bagaimana dengan $\\lambda w.\\, wz$?",
+        "formula": "\\lambda uv.\\, vuv \\qquad xy(\\lambda z.\\, zy)x \\qquad (\\lambda x.\\, (\\lambda y.\\, ((yx)y))) \\qquad \\lambda x.\\, (\\lambda y.\\, yx)z",
+        "formulaCaption": "Empat term untuk soal 1 sampai 4."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dibawa Pulang",
+        "title": "Tiga Tusuk, Tiga Kebiasaan, Dua Jenis Petak",
+        "analogy": "Kartu Pak Rofiq akhirnya selesai dijahit pada Minggu sore. Seratus seragam terlipat di kardus, masing-masing dengan bunga melati, nama siswa, dan satu petak logo yang nanti diisi madrasah sendiri. Nailah menempelkan catatan di dinding bengkel: tiga tusuk, tiga kebiasaan, dua jenis petak.",
+        "explanation": "Tiga tusuk: di kalkulus lambda murni, term adalah variabel $x$, aplikasi $(MN)$, atau abstraksi $(\\lambda x.\\, M)$; dengan konstanta, konstanta juga term.\nTiga kebiasaan: aplikasi dikelompokkan dari kiri ($MNPQ$ berarti $(((MN)P)Q)$); cakupan lambda seluas mungkin ($\\lambda x.\\, MNP$ berarti $(\\lambda x.\\, ((MN)P))$); satu lambda untuk beberapa variabel ($\\lambda xyz.\\, M$ berarti $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$).\nDua jenis variabel: yang terikat, berada dalam cakupan lambda untuk variabel itu; yang bebas, tidak. Term yang hanya berbeda nama variabel terikat, dengan syarat tak ada variabel bebas yang tertangkap, dianggap sama (setara-$\\alpha$).",
+        "formula": "M ::= x \\mid (MN) \\mid (\\lambda x.\\, M) \\qquad MNPQ \\equiv (((MN)P)Q) \\qquad \\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M",
+        "formulaCaption": "Seluruh topik dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Menuju Sungai Reduksi",
+        "analogy": "Malam itu Nailah bermimpi tentang sebuah pulau tempat setiap pola bisa menerima pola lain, dan ram-ram bersarang melayang di atas air. Di kejauhan ada sungai yang berkelok-kelok, dan semua kelokannya tampak menuju muara yang sama. Ia belum sempat mendekat sebelum azan subuh membangunkannya.",
+        "explanation": "Kita sekarang tahu apa itu term, bagaimana membacanya, dan variabel mana yang terikat. Tetapi kita belum melakukan apa-apa dengan term.\nTopik berikutnya, reduksi term lambda, menjawab pertanyaan \"apa yang bisa kita lakukan dengan term?\" Jawabannya: menyederhanakannya, dengan mengganti variabel terikat sebuah abstraksi dengan argumen yang diberikan kepadanya. Penggantian itu hanya bisa dikerjakan dengan benar bila kita tahu persis cakupan setiap lambda dan mana variabel yang bebas, yaitu bahan topik ini.\nSesudahnya bab ini membahas sifat Church–Rosser, *currying*, dan bagaimana bilangan serta fungsi terhitung dinyatakan di kalkulus lambda.",
+        "formula": "(\\lambda x.\\, M)N \\;\\leadsto\\; \\text{?}",
+        "formulaCaption": "Pertanyaan untuk topik berikutnya: apa yang terjadi bila abstraksi diterapkan pada sebuah term?"
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu Pola Bu Rukoyah",
+    "subtitle": "Sebuah cerpen tentang seorang nenek perajin bordir, cucunya yang duduk di kelas delapan, keponakannya yang kuliah informatika, dan sebuah robot bambu berkepala ram, di sebuah bengkel bordir rumahan di Bangil, tempat kartu pola yang kelebihan ram dipadatkan dengan tiga kebiasaan dan seratus seragam madrasah nyaris salah logo",
+    "setting": "Bangil, Kabupaten Pasuruan, Jawa Timur, pada pekan-pekan menjelang tahun ajaran baru: bengkel bordir rumahan di sebuah gang dekat Kali Kedunglarangan, mesin bordir berpedal dan mesin bordir komputer yang berdengung sejak subuh, ram kayu bertumpuk di rak, gulungan benang rayon dan benang emas, kebaya dan mukena bordir di etalase toko-toko sepanjang jalan, nasi punel berbungkus daun pisang untuk sarapan, Gunung Penanggungan dan Arjuno di kaki langit barat, dan, dalam mimpi seorang anak, Pulau Abstraksi tempat setiap pola bisa menerima pola lain",
+    "backgroundImage": "/images/sekilas-sintaks-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Bangil, pagi tidak dimulai dengan kokok ayam, tetapi dengan dengung mesin bordir. Dari gang-gang dekat Kali Kedunglarangan, bunyinya bersahutan: tik-tik-tik mesin berpedal, lalu desing panjang mesin komputer. Di rumah Bu Rukoyah, dengung itu punya satu suara tambahan, derit halus roda kayu. Itu suara Si Pidang, robot setinggi pinggang dengan badan bambu, dada anyaman rotan, dua lengan kuningan, dan kepala berupa ram bordir kayu yang bundar dengan satu lensa kaca di tengahnya. Ia berjalan di atas tiga roda kecil dari kayu sawo, dan ia hanya mau bekerja dari Kartu Pola.",
+      "Kartu Pola adalah lembaran karton tebal yang dilubangi Bu Rukoyah dengan pembolong besi peninggalan almarhum suaminya. Lubangnya cuma tiga macam. Lubang bulat berarti petak bernama: sepetak kain kosong yang belum berisi apa-apa, hanya diberi benang penanda, nila atau soga atau emas. Sepasang lubang yang dihubungkan celah berarti tempel: pola di kiri menerima pola di kanan. Lubang bintang yang diikat sehelai benang berarti pesanan: pola di dalam ramnya menunggu isian, dan isian itu kelak dijahitkan di setiap petak yang warnanya sama dengan benang bintang. Setiap tempel dan setiap pesanan dibungkus ram, yaitu sepasang garis lengkung yang dilubangi di karton, seperti tanda kurung.",
+      "Nailah, cucu Bu Rukoyah yang duduk di kelas delapan, sudah hafal bunyi Si Pidang saat sedang senang dan saat sedang bingung. Setiap pagi sebelum sekolah, ia merapikan gulungan benang dan menyapu serpihan karton di bawah meja pembolong. Kerudungnya yang krem selalu kemasukan benang nila, dan neneknya selalu memungutinya sambil menggerutu sayang. Sabtu itu, Mas Khoirul datang dengan kereta komuter pertama dari Surabaya, ransel kanvas di punggung, kacamata bulat berbingkai hitam, kemeja batik nila lengan pendek yang sama setiap minggu. Ia kuliah informatika, dan katanya semester ini sedang pusing oleh sesuatu bernama kalkulus lambda.",
+      "\"Coba lihat ini, Mas,\" kata Nailah sambil mengangkat sebuah Kartu Pola ke jendela. Cahaya pagi menembus lubang-lubangnya. Mas Khoirul memandanginya lama, lalu membuka buku catatannya dan menulis tiga baris: x, lalu (MN), lalu (λx.M). \"Variabel. Aplikasi. Abstraksi,\" katanya. \"Petak bernama, tempel, pesanan. Nek, kartu ini persis bahasa yang sedang kupelajari.\" Bu Rukoyah, yang sedang menyambung benang di mesin berpedal, tidak menoleh. \"Bahasa apa pun itu,\" katanya, \"Si Pidang sudah bicara dengannya sejak kamu masih SD.\"",
+      "Masalahnya datang hari Jumat sebelumnya, bersama Pak Rofiq, guru madrasah di kampung sebelah. Ia memesan seratus seragam: bordir bunga melati di saku, nama siswa di bawahnya, dan logo madrasah di lengan. Bu Rukoyah membuat kartunya semalaman, dan kartunya panjang sekali, karena setiap tempel dan setiap pesanan ia bungkus ramnya sendiri. Ram di dalam ram di dalam ram. Pagi ini, di tengah kartu itu, Si Pidang berhenti. Lensanya berkedip merah, dan kartunya macet di pengumpan, tertekuk di antara lubang-lubang lengkung yang terlalu rapat.",
+      "\"Kebanyakan ram,\" kata Bu Rukoyah. Ia mengambil pensil dan kartu baru. \"Kita pakai kebiasaan bengkel. Kebiasaan pertama: kalau tak ada ram, tempel dari kiri. Pola pertama menerima pola kedua, hasilnya menerima pola ketiga, hasil itu menerima pola keempat.\" Mas Khoirul menulis di bukunya: MNPQ sama dengan (((MN)P)Q). \"Aplikasi berasosiasi ke kiri,\" gumamnya. Nailah membayangkan antrean loket di stasiun Bangil: yang paling kiri dilayani lebih dulu, dan orang baru selalu berdiri di belakang seluruh antrean, bukan menyela di tengah.",
+      "\"Kebiasaan kedua,\" lanjut Bu Rukoyah, \"bintang pesanan yang tak diberi ram menjangkau sejauh mungkin ke kanan. Sampai ujung kartu, atau sampai bertemu lengkung penutup yang membungkusnya.\" Ia melubangi satu bintang, lalu tiga pasang lubang tempel di kanannya. \"Bintang ini memesan seluruh rangkaian, bukan cuma pola pertama.\" Mas Khoirul menulis: λx.MNP dibaca (λx.((MN)P)). \"Kalau Nenek mau bintang itu cuma memesan pola pertama, bagaimana?\" \"Ya diberi ram,\" kata Bu Rukoyah. \"Ram hanya dipakai kalau kebiasaan akan membacanya lain.\"",
+      "\"Kebiasaan ketiga paling kusuka,\" kata Bu Rukoyah. Ia mengambil sebuah kartu kerudung pengantin dari map: tiga isian, nama mempelai perempuan, nama mempelai laki-laki, dan tanggal. Di kartu itu hanya ada satu lubang bintang, diikat tiga benang sekaligus, nila, soga, emas. \"Satu bintang tiga benang, artinya tiga pesanan bersarang. Benang pertama paling luar. Dulu aku membolong tiga bintang berjajar dan tiga ram. Karton habis, tanganku pegal.\" Mas Khoirul tersenyum. \"λxyz.M sama dengan λx.λy.λz.M.\"",
+      "Dengan tiga kebiasaan itu, kartu Pak Rofiq tinggal sepertiga panjangnya. Si Pidang menelannya tanpa tersedak. Tetapi Bu Rukoyah belum puas. Ia menyerahkan kartu padat itu kepada Nailah. \"Buka lagi menjadi kartu gemuk, dengan semua ramnya. Kalau hasilmu sama dengan kartu lamaku, berarti kamu bisa membaca.\" Nailah duduk di lantai dengan pensil di mulut. Ia memecah bintang bertiga benang menjadi tiga bintang, menarik ram setiap bintang sampai ke ujung, lalu mengelompokkan tempel dari kiri, pasangan demi pasangan. Dua jam kemudian kartunya sama persis dengan kartu lama, kecuali satu ram kecil yang ia lupa, dan yang, kata neneknya, memang tak boleh dilupakan.",
+      "Ram kecil itu ada di ujung kanan sebuah kartu kerudung: dua pola yang ditempel satu sama lain, lalu hasil tempelan itu diberikan kepada seluruh rangkaian di kirinya. \"Kenapa yang ini tidak boleh dibuang, Nek? Kan sudah di ujung.\" Bu Rukoyah mengambil dua kancing dari kaleng dan menjajarkannya di meja bersama tiga kancing lain. \"Kalau ramnya dibuang, Si Pidang akan membaca dengan kebiasaan pertama. Rangkaian menerima kancing keempat dulu, baru hasilnya menerima kancing kelima. Padahal maksudku, kancing keempat menerima kancing kelima dulu, lalu hasilnya diberikan kepada rangkaian.\" Mas Khoirul menulis: vu(uv) tidak sama dengan vuuv. \"Kebiasaan hanya bisa menebak satu cara,\" katanya. \"Kalau yang kita mau cara lain, kita harus bilang dengan kurung.\"",
+      "Sore harinya, Nailah memperhatikan sesuatu di kartu seragam. Setiap seragam punya dua petak kosong. Yang bertanda nila terkurung oleh bintang pesanan nila; isinya nama siswa, yang diberikan satu per satu saat kartu dijahit. Yang bertanda soga tidak dikurung bintang apa pun. \"Itu petak logo,\" kata Bu Rukoyah. \"Isinya bukan urusan kartu ini. Kalau kartunya dipakai madrasah Pak Rofiq, logonya logo madrasah itu. Kalau besok dipakai sekolah lain, logonya lain.\" Mas Khoirul menulis (λz.yz)x di bukunya dan melingkari y dan x. \"Variabel bebas,\" katanya. \"Maknanya datang dari luar. Yang z terikat: urusan dalam.\"",
+      "Nailah lalu menemukan kartu lama yang membuatnya bingung. Di situ ada dua petak bertanda nila. Satu berada di luar ram pesanan nila, satu lagi di dalamnya. \"Jadi petak nila itu terkurung atau bebas?\" tanyanya. Bu Rukoyah menunjuk dengan ujung gunting. \"Tanyakan untuk setiap petak, bukan untuk warnanya. Yang di dalam ram pesanan nila, terkurung. Yang di luar, bebas. Warnanya sama, nasibnya beda.\" Mas Khoirul mencatat x(λx.x) dan melingkari dua x dengan dua warna pena yang berbeda. \"Bebas dan terikat itu sifat kemunculan,\" gumamnya, \"bukan sifat nama.\" Si Pidang, seperti biasa, hanya mengikuti benang bintang ke dalam ramnya sendiri dan tak pernah keliru soal itu.",
+      "Malam itu benang nila di laci habis. Nailah, yang ingin membantu, mengganti benang bintang pesanan di sebuah kartu kerudung dengan benang hijau, lalu mengganti semua penanda petak yang dikurung bintang itu dengan hijau juga. Si Pidang menjahit kartu lama, yang masih berbenang nila dari stok terakhir, dan kartu baru. Dua kerudung keluar berdampingan di bawah lampu meja. Nailah membolak-baliknya lama sekali dan tak menemukan satu tusukan pun yang berbeda. \"Setara-alfa,\" kata Mas Khoirul. \"λx.x dan λy.y. Nama yang terikat cuma penampung. Diganti pun tak mengubah apa-apa.\"",
+      "Seminggu kemudian, benang hijau pun habis. Mas Khoirul sudah kembali ke Surabaya, dan Nailah, yang kini merasa pandai, memakai benang soga untuk menggantikan nila di kartu seragam Pak Rofiq. Si Pidang menjahit sepuluh seragam pertama, dan hasilnya aneh: petak logo, yang sejak awal bertanda soga, ikut terkurung pesanan dan terisi nama siswa. Sepuluh seragam dengan nama \"Ahmad\" di lengan, tempat logo seharusnya. Nailah menelepon Mas Khoirul dengan suara bergetar. \"Soga sudah dipakai petak bebas,\" kata suara di seberang. \"Nama baru tak boleh nama yang sudah dipakai variabel bebas di dalam cakupannya. λx.xy itu bukan λy.yy.\"",
+      "Bu Rukoyah tidak marah. Ia membongkar sepuluh bordiran itu sendiri, benang demi benang, sambil bercerita tentang kakek Nailah, yang dulu mengajarinya bahwa bunga, bintang, bahkan logo bisa dirakit dari petak, tempel, dan pesanan saja, tanpa emblem jadi. \"Bengkel murni, katanya. Tiga tusuk untuk segala pola.\" Kotak emblem jadi di rak paling atas sudah lama berdebu. Malam itu Nailah tertidur di kursi dekat mesin, dan bermimpi tentang sebuah pulau tempat setiap pola bisa menerima pola lain: ram di dalam ram melayang di atas air, bintang-bintang pesanan berkelip seperti lampu perahu, dan di kejauhan sebuah sungai berkelok-kelok yang semua kelokannya seakan menuju satu muara.",
+      "Azan subuh dari masjid di ujung gang membangunkannya. Si Pidang sudah berdengung di sudut, menunggu kartu. Nailah mengambil selembar karton baru dan menulis di pojoknya dengan pensil, kecil sekali, supaya neneknya tak melihat: tiga tusuk, tiga kebiasaan, dua jenis petak. Lalu ia mulai membolong. Di luar, kabut tipis naik dari Kali Kedunglarangan, dan di kaki langit barat, Penanggungan perlahan keluar dari gelap, berlapis-lapis seperti ram yang bersarang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/sekilas-sintaks-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di meja pembolong: Bu Rukoyah mengangkat sebuah kartu berlubang ke arah jendela, Nailah memegang ram kayu kecil di sampingnya, Mas Khoirul menulis di buku catatan, dan Si Pidang menunggu dengan lensa menyala di ambang pintu bengkel.",
+        "quote": "Bahasa apa pun itu, Si Pidang sudah bicara dengannya sejak kamu masih SD."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/sekilas-sintaks-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Malam di bawah lampu meja: dua kerudung krem berbordir bunga terbentang berdampingan, identik, sementara Nailah membolak-balik ujung salah satunya, Mas Khoirul menunjuk dengan pensil, dan lensa Si Pidang berpendar lembut di belakang mereka.",
+        "quote": "Nama yang terikat cuma penampung. Diganti pun tak mengubah apa-apa."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Petak kosong dengan benang penanda nila, soga, atau emas",
+        "texConcept": "Variabel",
+        "formula": "x,\\; y,\\; z,\\; \\dots",
+        "explanation": "Variabel adalah term paling sederhana: nama tanpa isi tetap. Warna benang penanda memainkan peran nama variabel."
+      },
+      {
+        "storyElement": "Emblem jadi dari Surabaya di kotak yang berdebu",
+        "texConcept": "Konstanta",
+        "formula": "a,\\; b,\\; c,\\; \\dots",
+        "explanation": "Konstanta adalah term yang maknanya sudah ditetapkan. Kalkulus lambda murni tidak memakainya."
+      },
+      {
+        "storyElement": "Sepasang lubang tempel: pola kiri menerima pola kanan",
+        "texConcept": "Aplikasi",
+        "formula": "(MN)",
+        "explanation": "Bila M dan N term, maka (MN) term: M diterapkan pada N. Tak ada syarat tentang apa yang boleh diterapkan pada apa."
+      },
+      {
+        "storyElement": "Lubang bintang berbenang yang membungkus pola dalam ram",
+        "texConcept": "Abstraksi",
+        "formula": "(\\lambda x.\\, M)",
+        "explanation": "Bila M term dan x variabel, maka (λx.M) term: fungsi yang kelak menaruh argumennya di tempat x di dalam M."
+      },
+      {
+        "storyElement": "Hanya tiga macam lubang di setiap Kartu Pola",
+        "texConcept": "Definisi induktif term",
+        "explanation": "Term hanyalah yang bisa dibentuk dari variabel (dan konstanta) dengan aturan aplikasi dan abstraksi, berhingga kali."
+      },
+      {
+        "storyElement": "Bengkel murni tanpa emblem jadi, warisan kakek Nailah",
+        "texConcept": "Kalkulus lambda murni",
+        "explanation": "Sistem tanpa konstanta. Semua huruf kecil menyatakan variabel; huruf besar menyatakan term."
+      },
+      {
+        "storyElement": "Ram di setiap tempel dan setiap pesanan",
+        "texConcept": "Tanda kurung pada definisi resmi",
+        "formula": "(((xy)z)(\\lambda w.\\, (wx)))",
+        "explanation": "Definisi resmi menuntut kurung di setiap aplikasi dan abstraksi, sehingga term cepat penuh kurung."
+      },
+      {
+        "storyElement": "Kartu Pak Rofiq yang macet karena kebanyakan ram",
+        "texConcept": "Alasan adanya konvensi penulisan",
+        "explanation": "Kurung penuh tidak pernah ambigu tetapi sulit ditulis dan dibaca; konvensi menghemat kurung tanpa menimbulkan keraguan."
+      },
+      {
+        "storyElement": "Kebiasaan pertama: tempel dari kiri, seperti antrean loket stasiun",
+        "texConcept": "Konvensi 1: aplikasi berkelompok ke kiri",
+        "formula": "MNPQ \\equiv (((MN)P)Q)",
+        "explanation": "Tanpa kurung, M diterapkan pada N lebih dulu, lalu hasilnya pada P, lalu pada Q."
+      },
+      {
+        "storyElement": "Kebiasaan kedua: bintang menjangkau sampai ujung kartu",
+        "texConcept": "Konvensi 2: cakupan lambda seluas mungkin",
+        "formula": "\\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P))",
+        "explanation": "Cakupan lambda berlanjut sampai ujung term atau sampai kurung tutup yang mengurungnya."
+      },
+      {
+        "storyElement": "Satu bintang diikat tiga benang untuk kerudung pengantin",
+        "texConcept": "Konvensi 3: satu lambda untuk beberapa variabel",
+        "formula": "\\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M",
+        "explanation": "Beberapa variabel di satu lambda berarti abstraksi bersarang, yang pertama paling luar."
+      },
+      {
+        "storyElement": "Nailah membuka kartu padat menjadi kartu gemuk",
+        "texConcept": "Membuka singkatan menjadi bentuk berkurung penuh",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv \\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))",
+        "explanation": "Contoh dari naskah: ketiga konvensi dipakai sekaligus untuk memulihkan semua kurung."
+      },
+      {
+        "storyElement": "Satu ram kecil yang tak boleh dilupakan",
+        "texConcept": "Kurung yang tidak bisa dibuang",
+        "formula": "vu(uv) \\not\\equiv vuuv",
+        "explanation": "Kurung hanya boleh dibuang bila konvensi menjamin pembacaan yang sama; argumen yang berupa aplikasi tetap perlu kurung."
+      },
+      {
+        "storyElement": "Lensa Si Pidang hanya mengikuti benang bintang ke dalam ramnya",
+        "texConcept": "Cakupan sebuah lambda",
+        "explanation": "Dalam (λx.M), term M adalah cakupan λx. Hanya kemunculan x di dalam cakupan itu yang diurus oleh λx."
+      },
+      {
+        "storyElement": "Petak nama siswa yang terkurung bintang pesanan nila",
+        "texConcept": "Variabel terikat",
+        "formula": "(\\lambda z.\\, yz)x:\\ z \\text{ terikat}",
+        "explanation": "Kemunculan variabel yang berada dalam cakupan lambda untuk variabel itu disebut terikat; maknanya urusan dalam term."
+      },
+      {
+        "storyElement": "Petak logo bertanda soga yang isinya ditentukan madrasah pemesan",
+        "texConcept": "Variabel bebas",
+        "formula": "(\\lambda z.\\, yz)x:\\ x, y \\text{ bebas}",
+        "explanation": "Variabel yang tidak terikat lambda mana pun menunjuk ke luar term; maknanya bergantung pada keadaan di sekitar term."
+      },
+      {
+        "storyElement": "Dua petak bertanda nila di kartu lama, satu di dalam ram pesanan nila dan satu di luarnya",
+        "texConcept": "Kemunculan bebas dan terikat dari variabel yang sama",
+        "formula": "x(\\lambda x.\\, x)",
+        "explanation": "Bebas dan terikat adalah sifat kemunculan: x yang pertama bebas, x di dalam λx.x terikat (pengayaan)."
+      },
+      {
+        "storyElement": "Dua kerudung identik dari kartu berbenang nila dan berbenang hijau",
+        "texConcept": "Setara-α",
+        "formula": "\\lambda x.\\, x \\;\\text{ dan }\\; \\lambda y.\\, y",
+        "explanation": "Term yang hanya berbeda nama variabel terikatnya dianggap sama."
+      },
+      {
+        "storyElement": "Sepuluh seragam dengan nama siswa di tempat logo",
+        "texConcept": "Penggantian nama yang menangkap variabel bebas",
+        "formula": "\\lambda x.\\, xy \\;\\text{ bukan }\\; \\lambda y.\\, yy",
+        "explanation": "Nama baru tidak boleh nama yang sudah dipakai variabel bebas di dalam cakupan; kalau tidak, variabel bebas itu tertangkap dan artinya berubah (pengayaan)."
+      },
+      {
+        "storyElement": "Sungai berkelok di kejauhan Pulau Abstraksi yang menuju satu muara",
+        "texConcept": "Isyarat topik berikutnya: reduksi",
+        "explanation": "Setelah tahu cara membaca term, topik berikutnya membahas cara menyederhanakannya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Nen Cinenen dan Sarang yang Dijahit",
+    "subtitle": "Dongeng ceria tentang seekor burung cinenen kecil yang belajar menjahit daun menjadi sarang di pohon jambu air di belakang sebuah bengkel bordir, ibunya yang sabar, seekor burung sikatan tetangga, dan seekor belalang yang bingung siapa \"si kecil\" itu",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Nen Ingin Menjahit",
+        "text": "Di belakang sebuah bengkel bordir di Bangil, tumbuh pohon jambu air yang rindang. Di dahannya tinggal Nen Cinenen, burung kecil berpunggung hijau dan bertopi jingga. Setiap pagi Nen mendengar mesin jahit berbunyi tik-tik-tik. \"Mak,\" katanya kepada Mak Cinenen, \"aku juga ingin menjahit!\" Mak Cinenen tertawa. \"Kita burung penjahit, Nen. Hari ini kita menjahit sarang dari daun.\"",
+        "image": "/images/sekilas-sintaks-lambda/fabel-1.webp",
+        "parentTip": "Burung cinenen sungguh-sungguh menjahit daun dengan paruhnya untuk membuat sarang. Tanyakan kepada anak: barang apa di rumah yang dibuat dengan cara dijahit?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Daun Pertama, Lalu yang Berikutnya",
+        "text": "Mak Cinenen menunjuk tiga helai daun besar. \"Jahit daun pertama dengan daun kedua dulu,\" katanya. \"Sudah? Sekarang yang sudah jadi itu dijahit dengan daun ketiga.\" Nen menjahit dari kiri. Satu, dua, lalu tiga. \"Jangan lompat ke tengah, ya,\" kata Mak. \"Yang sudah jadi selalu menerima daun yang berikutnya.\"",
+        "image": "/images/sekilas-sintaks-lambda/fabel-2.webp",
+        "parentTip": "Nen menjahit dari kiri: dua daun pertama dulu, lalu hasilnya dengan daun ketiga. Dalam kalkulus lambda, ungkapan tanpa kurung juga dibaca dari kiri seperti ini."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kantong untuk Si Kecil",
+        "text": "Daun-daun itu kini menjadi kantong. \"Nanti, siapa pun yang tidur di kantong ini,\" kata Mak Cinenen, \"kita panggil si kecil. Si kecil makan ulat. Si kecil tidur di kantong.\" Nen bertanya, \"Si kecil itu siapa, Mak?\" \"Belum ada,\" jawab Mak. \"Nama itu menunggu. Siapa pun yang menetas di sini, dialah si kecil.\"",
+        "image": "/images/sekilas-sintaks-lambda/fabel-3.webp",
+        "parentTip": "\"Si kecil\" adalah nama yang menunggu diisi, seperti variabel yang terikat pada sebuah lambda. Ajak anak membuat kalimat dengan \"si kecil\" lalu mengisinya dengan nama boneka kesayangannya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Si Kecil Siapa?",
+        "text": "Pak Walang si belalang hijau melompat ke dahan. \"Aku dengar Bu Sikatan juga bilang 'si kecil' di sarangnya,\" katanya bingung. \"Jadi si kecilnya sama?\" Mak Cinenen menggeleng. \"Si kecil di sarang Bu Sikatan adalah anak Bu Sikatan. Si kecil di sarang kami adalah anak kami. Nama itu hanya berlaku di dalam sarangnya sendiri.\"",
+        "image": "/images/sekilas-sintaks-lambda/fabel-4.webp",
+        "parentTip": "Nama yang sama bisa menunjuk dua anak yang berbeda, karena masing-masing hanya berlaku di sarangnya. Dalam matematika, ini mirip variabel terikat yang hanya bermakna di dalam cakupan lambdanya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Si Mungil Juga Boleh",
+        "text": "Senja turun. Sarang sudah jadi. \"Mak,\" kata Nen, \"boleh aku memanggilnya si mungil saja?\" \"Tentu,\" jawab Mak Cinenen. \"Asal di seluruh sarang kita memanggilnya sama. Si mungil makan ulat, si mungil tidur di kantong. Tak ada yang berubah.\" Pak Walang tertawa. \"Tapi jangan panggil dia Pak Walang, ya. Itu namaku!\"",
+        "image": "/images/sekilas-sintaks-lambda/fabel-5.webp",
+        "parentTip": "Mengganti nama yang menunggu dari \"si kecil\" menjadi \"si mungil\" tidak mengubah apa pun, asal diganti di semua tempat dan tidak memakai nama yang sudah dimiliki orang lain. Matematikawan menyebutnya setara-α."
+      }
+    ],
+    "moral": "Sesuatu yang besar bisa dijahit dari yang kecil, satu langkah demi satu langkah dari kiri. Dan nama yang menunggu di dalam sebuah sarang hanya berlaku di sarang itu; kita boleh menggantinya, asal tidak meminjam nama milik tetangga."
+  },
+  "poem": {
+    "title": "Ram di Dalam Ram",
+    "subtitle": "Sepuluh bait empat baris tentang tiga tusuk, kartu yang kelebihan kurung, kebiasaan membaca dari kiri, bintang yang menjangkau sampai ujung, dan nama yang terkurung atau bebas, dari sebuah bengkel bordir di Bangil",
+    "image": "/images/sekilas-sintaks-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Subuh di Bangil, mesin berdengung,",
+          "benang nila melintas di ram kayu;",
+          "tiga tusuk saja yang dikandung:",
+          "petak, tempel, pesanan yang menunggu."
+        ]
+      },
+      {
+        "lines": [
+          "Petak bernama masih kosong isinya,",
+          "hanya sehelai benang jadi tandanya;",
+          "emblem jadi tersimpan di rak atas,",
+          "bengkel murni tak butuh yang sudah tuntas."
+        ]
+      },
+      {
+        "lines": [
+          "Tempel: yang kiri menerima yang kanan,",
+          "apa pun boleh diberi pada apa pun;",
+          "pola menerima salinannya sendiri,",
+          "tak ada larangan, tak ada tirai."
+        ]
+      },
+      {
+        "lines": [
+          "Pesanan: bintang diikat benang,",
+          "pola di dalam ram menanti isian;",
+          "setiap petak yang sewarna benang",
+          "kelak diisi oleh sang pemesan."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu Pak Rofiq penuh lengkung,",
+          "ram di dalam ram di dalam ram;",
+          "Si Pidang berhenti, lensanya murung,",
+          "kurung bertumpuk, jalan pun padam."
+        ]
+      },
+      {
+        "lines": [
+          "Tempel dari kiri, kata Nenek,",
+          "seperti antrean di loket kereta;",
+          "yang pertama menerima yang berikut,",
+          "hasilnya menerima yang ketiga."
+        ]
+      },
+      {
+        "lines": [
+          "Bintang tanpa ram menjangkau jauh,",
+          "sampai ujung kartu, sampai lengkung penutup;",
+          "satu bintang dengan tiga benang utuh",
+          "adalah tiga pesanan yang bersarang rapat."
+        ]
+      },
+      {
+        "lines": [
+          "Petak nila di dalam ram bintang nila",
+          "terkurung, menunggu nama siswa;",
+          "petak soga tak dikurung siapa-siapa,",
+          "logonya datang dari luar kartu saja."
+        ]
+      },
+      {
+        "lines": [
+          "Ganti nila dengan hijau, tusukan tak berubah,",
+          "dua kerudung kembar di bawah lampu;",
+          "tapi jangan pinjam soga yang sudah",
+          "milik petak bebas, nanti logo pun keliru."
+        ]
+      },
+      {
+        "lines": [
+          "Malam turun di atas Kedunglarangan,",
+          "Penanggungan berlapis seperti ram;",
+          "di pulau mimpi, pola menerima pola,",
+          "dan sungai di kejauhan menuju satu muara."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, memakai citra dari bengkel bordir rumahan di Bangil: dengung mesin berpedal, benang nila dan soga, ram kayu, lubang bintang di kartu pola, dan Gunung Penanggungan di kaki langit. Bait pertama dan kedua memperkenalkan tiga bentuk term dan menyebut kalkulus lambda murni tanpa konstanta. Bait ketiga tentang aplikasi tanpa batasan, bait keempat tentang abstraksi. Bait kelima menggambarkan lautan kurung pada definisi resmi. Bait keenam dan ketujuh menyatakan tiga konvensi: aplikasi dari kiri, cakupan lambda seluas mungkin, dan satu lambda untuk beberapa variabel. Bait kedelapan membedakan variabel terikat dari variabel bebas, dan bait kesembilan menyatakan setara-α beserta jebakannya. Bait terakhir mengisyaratkan topik reduksi dan sifat Church–Rosser lewat sungai yang semua kelokannya menuju satu muara."
+  },
+  "verse": {
+    "surahTitle": "Petak yang Menunggu Nama",
+    "subtitle": "Sembilan ayat alegoris tentang tiga cara membentuk, kebiasaan yang menghemat kurung, nama yang terkurung, nama yang bebas, dan nama yang boleh diganti",
+    "invocation": "Dengan kesabaran seorang perajin yang membongkar sepuluh bordiran salah benang demi benang, dan keberanian seorang anak yang mengaku tidak mengerti mengapa satu ram kecil tidak boleh dibuang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pola-pola yang tak terhitung banyaknya. Semuanya dijahit dari tiga tusuk saja: petak yang bernama, tempelan, dan pesanan.",
+        "gloss": "Di kalkulus lambda murni, setiap term adalah variabel $x$, aplikasi $(MN)$, atau abstraksi $(\\lambda x.\\, M)$."
+      },
+      {
+        "number": 2,
+        "text": "Dan tak ada pola yang datang dari tempat lain. Yang tak bisa dijahit dari tiga tusuk itu bukanlah pola bengkel ini.",
+        "gloss": "Himpunan term didefinisikan secara induktif: hanya yang diperoleh dari aturan-aturan itu, berhingga kali, yang merupakan term."
+      },
+      {
+        "number": 3,
+        "text": "Apa pun boleh diberikan kepada apa pun. Bahkan sebuah pola boleh menerima dirinya sendiri, dan tak ada yang melarangnya.",
+        "gloss": "Aturan aplikasi tidak memberi syarat; $(xx)$ dan $((\\lambda x.\\, xx)(\\lambda x.\\, xx))$ term yang sah. Inilah kalkulus lambda tanpa tipe."
+      },
+      {
+        "number": 4,
+        "text": "Ram yang bertumpuk menyesakkan jalan. Maka dibuatlah kebiasaan: yang di kiri menerima lebih dulu, dan yang sudah jadi selalu menerima yang berikutnya.",
+        "gloss": "Konvensi 1: $MNPQ$ menyingkat $(((MN)P)Q)$."
+      },
+      {
+        "number": 5,
+        "text": "Pesanan yang tak dibatasi menjangkau sejauh-jauhnya, sampai ujung, atau sampai dinding yang mengurungnya.",
+        "gloss": "Konvensi 2: $\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, ((MN)P))$; cakupan berhenti di kurung tutup yang mengurung lambda itu."
+      },
+      {
+        "number": 6,
+        "text": "Satu tanda boleh memikul beberapa pesanan sekaligus, asal diingat bahwa yang pertama selalu berada paling luar.",
+        "gloss": "Konvensi 3: $\\lambda xyz.\\, M$ menyingkat $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$."
+      },
+      {
+        "number": 7,
+        "text": "Ada nama yang terkurung oleh pesanannya sendiri. Ia tidak menunjuk siapa pun di luar; ia menunggu siapa pun yang kelak diberikan.",
+        "gloss": "Variabel terikat: dalam $(\\lambda z.\\, yz)x$, variabel $z$ terikat oleh $\\lambda z$."
+      },
+      {
+        "number": 8,
+        "text": "Dan ada nama yang bebas. Maknanya datang dari luar, dari siapa pun yang memegang kartu itu di kampungnya sendiri.",
+        "gloss": "Variabel bebas: dalam $(\\lambda z.\\, yz)x$, variabel $y$ dan $x$ bebas; maknanya bergantung pada keadaan di luar term."
+      },
+      {
+        "number": 9,
+        "text": "Gantilah nama yang terkurung, dan tak ada yang berubah. Tetapi jangan meminjam nama yang sudah dipakai yang bebas, sebab yang bebas akan tertangkap dan hilang dari dunianya.",
+        "gloss": "Setara-$\\alpha$: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dianggap sama. Tetapi $\\lambda x.\\, xy$ tidak setara-$\\alpha$ dengan $\\lambda y.\\, yy$ (pengayaan)."
+      }
+    ],
+    "closingReflection": "Sering kali kita menyebut seseorang dengan kata yang hanya bermakna di satu ruangan: \"dia\", \"si kecil\", \"yang bertugas hari ini\". Di ruangan itu semua orang paham. Di luar ruangan, kata yang sama menunjuk orang lain, atau tidak menunjuk siapa-siapa. Belajar membaca dengan teliti berarti belajar bertanya: nama ini berlaku sampai mana, dan siapa yang mengisinya? Pertanyaan sederhana itu melindungi kita dari salah paham yang besar, seperti seratus seragam yang nyaris salah logo."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Membaca Sebuah Fungsi Tanpa Tersesat di Kurung?",
+    "setting": "Di bangku kayu di teras bengkel bordir di Bangil, pada sore menjelang magrib, ketika mesin berpedal sudah berhenti, kartu-kartu pola berlubang bertumpuk di meja, segulung benang nila dan segulung benang soga tergeletak di samping ram kayu, dan robot bambu berkepala ram berdengung pelan di sudut",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di kalkulus lambda murni, dari apa saja sebuah term bisa dibentuk?",
+        "choices": [
+          {
+            "label": "Dari variabel, dengan dua cara membangun: aplikasi $(MN)$ dan abstraksi $(\\lambda x.\\, M)$.",
+            "nextId": "t2",
+            "insight": "Tepat. Tanpa konstanta, hanya ada tiga bentuk term: variabel, aplikasi, dan abstraksi."
+          },
+          {
+            "label": "Dari bilangan, tanda tambah, dan variabel, seperti $\\lambda x.\\, (x + 3)$.",
+            "nextId": "t2",
+            "insight": "Ungkapan itu dipakai di topik sekilas sebagai ilustrasi. Di kalkulus lambda murni tak ada konstanta seperti $+$ dan $3$; yang ada hanya variabel, aplikasi, dan abstraksi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila $M$ dan $N$ term, apakah ada syarat agar $(MN)$ juga term? Misalnya, bolehkah $(xx)$?",
+        "choices": [
+          {
+            "label": "Tak ada syarat. $(xx)$ term yang sah: sebuah term boleh diterapkan pada dirinya sendiri.",
+            "nextId": "t3",
+            "insight": "Benar. Inilah arti \"tanpa tipe\": tak ada larangan tentang apa yang boleh diterapkan pada apa."
+          },
+          {
+            "label": "Tidak boleh, karena fungsi tak bisa menjadi argumennya sendiri.",
+            "nextId": "t3",
+            "insight": "Di matematika himpunan hal itu memang janggal, tetapi aturan aplikasi kalkulus lambda tidak memberi syarat apa pun. $(xx)$ adalah term."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Definisi itu disebut induktif. Apakah $(x\\lambda y)$ sebuah term?",
+        "choices": [
+          {
+            "label": "Bukan. Tak ada aturan yang menghasilkan untaian itu, karena setelah $\\lambda y$ harus ada titik dan sebuah term.",
+            "nextId": "t4",
+            "insight": "Tepat. Term hanyalah yang bisa dibentuk lewat aturan-aturan, langkah demi langkah, berhingga kali. Untaian lain bukan term, walaupun semua lambangnya lambang kalkulus lambda. Karena itu pula sifat semua term bisa dibuktikan dengan induksi pada pembentukannya, seperti induksi pada formula di logika proposisional."
+          },
+          {
+            "label": "Ya, karena semua lambangnya adalah lambang kalkulus lambda.",
+            "nextId": "t4",
+            "insight": "Memakai lambang yang benar belum cukup. Definisi induktif hanya menerima untaian yang punya riwayat pembentukan, dan $(x\\lambda y)$ tidak punya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bentuk resmi seperti $(((xy)z)(\\lambda w.\\, (wx)))$ penuh kurung. Naskah memberi konvensi pertama. Bagaimana kita membaca $MNPQ$?",
+        "choices": [
+          {
+            "label": "Sebagai $(((MN)P)Q)$: aplikasi dikelompokkan dari kiri.",
+            "nextId": "t5",
+            "insight": "Benar. $M$ diterapkan pada $N$ lebih dulu, lalu hasilnya pada $P$, lalu pada $Q$."
+          },
+          {
+            "label": "Sebagai $(M(N(PQ)))$: yang paling kanan dikerjakan lebih dulu.",
+            "nextId": "t5",
+            "insight": "Itu kebalikannya. Konvensi naskah: tanpa kurung, aplikasi berlangsung dari kiri ke kanan, jadi $MNPQ$ adalah $(((MN)P)Q)$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Lalu apakah $MNP$ dan $M(NP)$ term yang sama?",
+        "choices": [
+          {
+            "label": "Tidak. $MNP$ adalah $((MN)P)$, sedangkan $M(NP)$ menerapkan $M$ pada hasil $(NP)$.",
+            "nextId": "t6",
+            "insight": "Tepat. Bila yang dimaksud adalah $M$ diterapkan pada $NP$, kurungnya wajib ditulis. Konvensi hanya bisa menebak satu cara pengelompokan, yaitu dari kiri; cara lain harus dinyatakan dengan kurung."
+          },
+          {
+            "label": "Ya, urutan pengelompokan tidak penting.",
+            "nextId": "t6",
+            "insight": "Aplikasi tidak bersifat asosiatif. $((MN)P)$ dan $(M(NP))$ adalah term yang berbeda, dan keduanya bisa berperilaku sangat berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Konvensi kedua berbicara tentang cakupan lambda. Bagaimana membaca $\\lambda x.\\, MNP$?",
+        "choices": [
+          {
+            "label": "Sebagai $(\\lambda x.\\, ((MN)P))$: cakupan $\\lambda x$ dibuat seluas mungkin.",
+            "nextId": "t7",
+            "insight": "Benar. Cakupan lambda berlanjut sampai ujung term, atau sampai kurung tutup yang mengurungnya. Jadi di $(\\lambda x.\\, xy)z$ cakupan $\\lambda x$ hanya $xy$, sedangkan di $\\lambda x.\\, xyz$ cakupannya $xyz$."
+          },
+          {
+            "label": "Sebagai $((\\lambda x.\\, M)N)P$: lambda hanya mengikat term pertama.",
+            "nextId": "t7",
+            "insight": "Itu yang tidak dimaksud naskah. Untuk membatasi cakupan seperti itu, kita harus menulis kurungnya: $(\\lambda x.\\, M)NP$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dan konvensi ketiga? Apa arti $\\lambda xyz.\\, M$?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, tiga abstraksi bersarang dengan $\\lambda x$ paling luar.",
+            "nextId": "t8",
+            "insight": "Tepat. Bila ditulis penuh: $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))$."
+          },
+          {
+            "label": "Satu abstraksi atas tiga variabel sekaligus, seperti fungsi $f(x, y, z)$.",
+            "nextId": "t8",
+            "insight": "Kalkulus lambda tidak punya abstraksi atas tiga variabel sekaligus. $\\lambda xyz$ hanyalah singkatan untuk tiga abstraksi bersarang, satu variabel per lambda."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mari uji ketiganya. Naskah menulis $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$. Apa bentuk panjangnya?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))$.",
+            "nextId": "t9",
+            "insight": "Benar. $\\lambda xy$ dipecah, cakupan $\\lambda y$ meliputi seluruh sisanya, dan $x, x, y, x, \\lambda z.\\, xz$ dikelompokkan dari kiri."
+          },
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, (xx)(yx)(\\lambda z.\\, xz)$.",
+            "nextId": "t9",
+            "insight": "Pengelompokannya keliru. Konvensi 1 mengelompokkan dari kiri satu per satu: $((((xx)y)x)(\\lambda z.\\, xz))$, bukan berpasangan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang tentang nama. Dalam $(\\lambda z.\\, yz)x$, variabel mana yang terikat dan mana yang bebas?",
+        "choices": [
+          {
+            "label": "$z$ terikat oleh $\\lambda z$; $y$ dan $x$ bebas.",
+            "nextId": "t10",
+            "insight": "Tepat, sama seperti di naskah. $y$ memang di dalam cakupan $\\lambda z$, tetapi $\\lambda z$ hanya mengikat $z$; $x$ berada di luar kurung."
+          },
+          {
+            "label": "$z$ dan $y$ terikat, karena keduanya di dalam cakupan $\\lambda z$; hanya $x$ yang bebas.",
+            "nextId": "t10",
+            "insight": "Sebuah $\\lambda z$ hanya mengikat kemunculan $z$. Variabel $y$ di dalam cakupannya tetap bebas."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ setara-$\\alpha$, dan kita menganggapnya sama. Mengapa hal itu wajar?",
+        "choices": [
+          {
+            "label": "Karena keduanya hanya berbeda pada nama variabel terikat, yang hanya penampung; keduanya fungsi yang mengembalikan argumennya.",
+            "nextId": "t11",
+            "insight": "Benar. Sama seperti $\\lambda x.\\, (x+3)$ dan $\\lambda y.\\, (y+3)$ di topik sekilas: fungsi yang sama dengan nama penampung yang berbeda."
+          },
+          {
+            "label": "Karena $x$ dan $y$ selalu bernilai sama.",
+            "nextId": "t11",
+            "insight": "Variabel tidak punya nilai tetap. Kesamaan itu datang dari kenyataan bahwa yang berbeda hanyalah nama variabel terikat."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bolehkah, dalam $\\lambda x.\\, xy$, kita mengganti $x$ dengan $y$ dan menulis $\\lambda y.\\, yy$?",
+        "choices": [
+          {
+            "label": "Tidak. $y$ bebas di $\\lambda x.\\, xy$; sesudah diganti, $y$ itu tertangkap oleh $\\lambda y$ dan artinya berubah.",
+            "nextId": "t12",
+            "insight": "Tepat. Nama baru tak boleh nama yang sudah dipakai secara bebas di cakupan itu. Bab Sintaks Kalkulus Lambda merumuskan syarat ini dengan tepat."
+          },
+          {
+            "label": "Boleh, karena $x$ terikat dan nama variabel terikat selalu boleh diganti.",
+            "nextId": "t12",
+            "insight": "Hampir, tetapi ada syaratnya. Mengganti $x$ dengan $y$ membuat $y$ yang tadinya bebas ikut terikat. $\\lambda x.\\, xy$ setara-$\\alpha$ dengan $\\lambda z.\\, zy$, tetapi tidak dengan $\\lambda y.\\, yy$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Tiga cara membentuk term: variabel, aplikasi, abstraksi, dan bila kita mau, konstanta. Definisi itu induktif, jadi tak ada term selain yang dibentuk dengan aturan-aturan tersebut. Tiga kebiasaan menghemat kurung: aplikasi dikelompokkan dari kiri, cakupan lambda dibuat seluas mungkin sampai kurung tutup yang mengurungnya, dan satu lambda boleh mengabstraksi beberapa variabel secara bersarang. Dan dua jenis variabel: yang terikat, urusan dalam sebuah term yang namanya boleh diganti asal tidak menangkap yang bebas, dan yang bebas, yang menunjuk ke luar. Tetapi kita belum berbuat apa-apa dengan term. Topik berikutnya menunjukkan bagaimana term disederhanakan, dengan mengganti variabel terikat oleh argumen yang diberikan, dan di situlah kecermatan membaca cakupan akan diuji."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Khoirul · Ram di Dalam Ram",
+    "authorHandle": "@irul_ramdalamram",
+    "authorBio": "Mahasiswa informatika di Surabaya. Tiap Sabtu pulang ke Bangil naik komuter, bantu bengkel bordir bulik. Sekarang belajar kalkulus lambda dari kartu pola dan robot bambu.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semester ini aku pusing sama kalkulus lambda. Pulang ke Bangil, ternyata bulikku, perajin bordir, sudah \"menulis\" kalkulus lambda di kartu pola robot bordirnya sejak bertahun-tahun lalu. Utas soal SINTAKS-nya:",
+        "likes": "734",
+        "reposts": "158"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kartu pola Bu Rukoyah cuma punya 3 jenis lubang: petak bernama (variabel), tempel (aplikasi), pesanan (abstraksi). Itu persis definisi term di kalkulus lambda murni. Nggak ada jenis keempat.",
+        "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+        "likes": "402",
+        "reposts": "77",
+        "reply": {
+          "handle": "@nailah_benangnila",
+          "displayName": "Nailah",
+          "time": "4 jam lalu",
+          "text": "Sebenernya ada jenis keempat, emblem jadi. Tapi kotaknya udah berdebu"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Nailah benar: yang keempat itu KONSTANTA (a, b, c, ...). Naskah Open Logic memasukkannya ke definisi, tapi hampir selalu kerja di kalkulus lambda MURNI, tanpa konstanta. Jadi semua huruf kecil = variabel, huruf besar M, N = term sembarang.",
+        "likes": "288",
+        "reposts": "41"
+      },
+      {
+        "index": 4,
+        "text": "3/ Aturan aplikasi nggak punya syarat. (xx) itu term sah. Term boleh diterapkan ke dirinya sendiri. Robot bulikku juga nggak pernah nolak kartu yang nempelin pola ke salinannya sendiri. Ini yang disebut \"untyped\".",
+        "formula": "(xx)",
+        "likes": "319",
+        "reposts": "52"
+      },
+      {
+        "index": 5,
+        "text": "4/ Masalah: kurung resmi bikin kartu kepanjangan sampai macet. Solusinya 3 kebiasaan. (a) Aplikasi dari kiri: MNPQ = (((MN)P)Q). Kayak antrean loket stasiun Bangil, orang baru berdiri di belakang SELURUH antrean.",
+        "formula": "MNPQ \\equiv (((MN)P)Q)",
+        "likes": "466",
+        "reposts": "98",
+        "reply": {
+          "handle": "@bu_rukoyah_bordir",
+          "displayName": "Bu Rukoyah",
+          "time": "4 jam lalu",
+          "text": "Tempel dari kiri. Sudah kubilang dari dulu."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ (b) Cakupan λ seluas mungkin: λx.MNP = (λx.((MN)P)), bukan ((λx.M)N)P. Kalau mau yang kedua, tulis kurungnya. (c) λxyz.M = λx.λy.λz.M. Contoh naskah: λxy.xxyx λz.xz itu λx.λy.((((xx)y)x)(λz.(xz))). Coba buka sendiri, seru.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv \\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))",
+        "likes": "511",
+        "reposts": "124"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bebas vs terikat: di (λz.yz)x, z terikat (urusan dalam), y dan x bebas (maknanya dari luar). Di kartu seragam madrasah: petak nama siswa terikat pesanan, petak logo bebas, diisi madrasah yang pakai kartunya.",
+        "formula": "(\\lambda z.\\, yz)x",
+        "likes": "378",
+        "reposts": "66"
+      },
+      {
+        "index": 8,
+        "text": "7/ Setara-α: λx.x dan λy.y dianggap SAMA. Tapi hati-hati: λx.xy ≠ λy.yy, karena y yang bebas jadi ketangkep. Pelajaran mahal: 10 seragam dengan nama \"Ahmad\" di tempat logo. Nailah, maaf ya, harusnya aku bilang dari awal",
+        "likes": "592",
+        "reposts": "143",
+        "reply": {
+          "handle": "@nailah_benangnila",
+          "displayName": "Nailah",
+          "time": "3 jam lalu",
+          "text": "Nenek yang bongkar semua. Aku cuma nangis sambil megang gunting.",
+          "nestedReply": {
+            "handle": "@irul_ramdalamram",
+            "displayName": "Khoirul",
+            "time": "3 jam lalu",
+            "text": "Minggu depan aku bawain benang nila sekardus."
+          }
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bengkel bordir di Bangil.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Segala pola yang mungkin dijahit dari tiga tusuk saja.",
+        "resonance": "Term kalkulus lambda murni hanya tiga macam: variabel $x$, aplikasi $(MN)$, abstraksi $(\\lambda x.\\, M)$."
+      },
+      {
+        "number": "02",
+        "text": "Yang tak punya riwayat pembentukan bukan anggota keluarga.",
+        "resonance": "Definisi induktif: hanya untaian yang dibentuk lewat aturan-aturan, berhingga kali, yang merupakan term; $(x\\lambda y)$ bukan term."
+      },
+      {
+        "number": "03",
+        "text": "Kurung yang tak pernah salah belum tentu mudah dibaca.",
+        "resonance": "Bentuk berkurung penuh tidak pernah ambigu, tetapi cepat menjadi lautan kurung; karena itulah ada konvensi."
+      },
+      {
+        "number": "04",
+        "text": "Yang di kiri selalu menerima lebih dulu.",
+        "resonance": "Konvensi 1: $MNPQ$ menyingkat $(((MN)P)Q)$, dan $MNP$ tidak sama dengan $M(NP)$."
+      },
+      {
+        "number": "05",
+        "text": "Pesanan yang tak dibatasi menjangkau sampai dinding terdekat.",
+        "resonance": "Konvensi 2: cakupan lambda seluas mungkin, berhenti di ujung term atau di kurung tutup yang mengurungnya."
+      },
+      {
+        "number": "06",
+        "text": "Satu tanda bisa memikul banyak pesanan, asal yang pertama tetap di luar.",
+        "resonance": "Konvensi 3: $\\lambda xyz.\\, M$ adalah $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$."
+      },
+      {
+        "number": "07",
+        "text": "Nama yang terkurung hanya bermakna di dalam kurungannya; nama yang bebas bermakna di mana pun kartu itu dibawa.",
+        "resonance": "Dalam $(\\lambda z.\\, yz)x$, variabel $z$ terikat sedangkan $y$ dan $x$ bebas."
+      },
+      {
+        "number": "08",
+        "text": "Mengganti nama penampung tak mengubah apa-apa, kecuali bila nama itu sudah milik orang lain.",
+        "resonance": "$\\lambda x.\\, x$ dan $\\lambda y.\\, y$ setara-$\\alpha$; tetapi $\\lambda x.\\, xy$ tidak setara-$\\alpha$ dengan $\\lambda y.\\, yy$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tusuk, Tempel, Pesan",
+    "subtitle": "Catatan batin sebuah robot bordir bambu berkepala ram di sebuah bengkel di Bangil, dari kartu yang macet di pagi hari sampai benang soga yang salah tempat dan mimpi tentang sebuah pulau",
+    "paragraphs": [
+      "Lubang bulat, petak bernama, benang nila, aku menyimpannya, lubang berpasangan, tempel, yang kiri menerima yang kanan, aku menyambungnya, lubang bintang berbenang, pesanan, aku membuka ram dan menunggu, tiga jenis lubang, hanya tiga, dan dari tiga itu aku sudah menjahit ribuan kerudung, mukena, seragam, bunga melati yang sama dan bunga melati yang tak pernah sama, dan Bu Rukoyah duduk di mesin berpedal dengan kacamata emas tergantung di dada, dan anak berkerudung krem itu menyapu serpihan karton sambil bersenandung, dan pagi ini kartunya terlalu panjang, ram di dalam ram di dalam ram, lengkung pembuka, lengkung pembuka, lengkung pembuka, aku menghitung dan menghitung dan hitunganku tak pernah selesai sebelum karton tertekuk di pengumpanku dan lensaku memerah sendiri tanpa kuminta.",
+      "Lalu kebiasaan, begitu Bu Rukoyah menyebutnya, tempel dari kiri, aku suka kebiasaan itu karena aku memang membaca dari kiri, yang sudah jadi menerima yang berikutnya, yang sudah jadi menerima yang berikutnya, seperti benang yang tak pernah menoleh ke belakang, dan bintang tanpa ram menjangkau sampai ujung, aku suka itu juga, aku tinggal mengikuti benang bintang sampai bertemu lengkung penutup atau sampai karton habis, dan satu bintang tiga benang, tiga pesanan bersarang, nila paling luar, aku membuka ram tiga kali dan menunggu tiga kali, dan kartu Pak Rofiq tinggal sepertiga, dan aku menelannya tanpa tersedak, dan pemuda berkacamata bulat itu menulis huruf-huruf yang tidak bisa kubaca, lambda, katanya, dan aku berpikir dengan caraku yang lambat bahwa nama tidak penting bagiku, yang penting lubangnya dan benangnya dan ke mana benang itu pergi.",
+      "Dan benang itu pergi ke mana-mana, itulah yang tidak diketahui anak itu, aku mengikuti benang bintang nila ke dalam ramnya dan hanya ke dalam ramnya, petak nila di luar ram bukan urusanku, petak soga bukan urusanku, petak soga adalah logo, logo datang dari luar kartu, dari madrasah, dari sekolah lain, dari siapa pun, tetapi minggu ini bintangnya berbenang soga, dan aku mengikuti benang soga ke dalam ram, dan di dalam ram ada petak logo bertanda soga, dan aku mengisinya dengan nama, Ahmad, Ahmad, Ahmad, sepuluh kali, karena begitulah lubangnya berkata, aku tidak salah, lubangnya yang berkata, dan anak itu menangis, dan Bu Rukoyah membongkar benang demi benang tanpa marah, dan malamnya anak itu tertidur di kursi dekat mesin dan menggumamkan sebuah pulau tempat setiap pola menerima pola, dan aku, yang tidak pernah bermimpi, berdengung pelan sampai subuh, menunggu kartu berikutnya, lubang bulat, lubang berpasangan, lubang bintang."
+    ]
+  },
+  "song": {
+    "title": "Tempel dari Kiri",
+    "artist": "Grup Patrol Kedunglarangan",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Kedua",
+    "tempo": "104 BPM · Irama patrol kentongan yang berjalan",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/sekilas-sintaks-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Bangil mesin bernyanyi,",
+          "ram kayu bundar benang berganti,",
+          "petak, tempel, pesanan menanti,",
+          "tiga tusuk saja, tak ada lagi."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu Pak Rofiq penuh lengkungan,",
+          "ram dalam ram tak ada habisnya,",
+          "Si Pidang macet di pengumpan,",
+          "lensanya merah tak tahu sebabnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tempel dari kiri, tempel dari kiri,",
+          "yang sudah jadi menerima yang nanti,",
+          "bintang tanpa ram menjangkau jauh,",
+          "satu bintang tiga benang utuh."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Petak nila di dalam ramnya,",
+          "terkurung menunggu nama siswa,",
+          "petak soga bebas di luar sana,",
+          "logonya datang dari mana-mana."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ganti nila jadi hijau, sama saja,",
+          "dua kerudung kembar di bawah pelita,",
+          "tapi jangan pinjam warna tetangga,",
+          "nanti logo berganti nama siswa."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tempel dari kiri sampai pagi,", "tiga tusuk untuk segala yang dicari."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh grup musik patrol, ansambel kentongan bambu, bedug kecil, dan seruling yang biasa berkeliling kampung-kampung di Jawa Timur membangunkan orang sahur. Bait 1 dibuka oleh satu kentongan kecil dengan ketukan rapat dan teratur, seperti jarum mesin bordir. Bait 2 melambat dan kentongan besar masuk dengan ketukan yang makin rapat lalu tiba-tiba berhenti, seperti kartu yang macet. Reff masuk dengan semua alat bersama; pada baris 'tempel dari kiri' setiap alat masuk bergiliran dari yang paling kiri dalam barisan patrol, sehingga bunyinya menumpuk dari kiri ke kanan. Bait 3 memakai dua suara: suara rendah untuk petak yang terkurung, suara tinggi yang bersahutan dari kejauhan untuk petak yang bebas. Bridge dinyanyikan pelan hanya dengan seruling. Outro kembali ke kentongan kecil yang berjalan menjauh, seperti rombongan patrol yang membelok di ujung gang menjelang subuh."
+  },
+  "guidedImagery": {
+    "title": "Dari Kali Subuh ke Pulau Pola",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tepi sungai yang berkabut di subuh hari ke sebuah bengkel bordir, melewati siang yang penuh kartu dan sore yang penuh nama, sampai malam ketika sebuah pulau muncul dalam mimpi, dan merasakan bagaimana setiap ungkapan fungsi dirakit dari tiga tusuk saja.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Tepi Kali",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi Kali Kedunglarangan di Bangil, tepat setelah azan subuh. Kabut tipis naik dari permukaan air yang gelap. Di kaki langit barat, siluet Gunung Penanggungan perlahan muncul, berlapis-lapis biru nila. Dari gang di belakangmu terdengar bunyi pertama hari itu: tik, tik, tik, sebuah mesin bordir mulai bekerja.",
+        "sensoryCue": "Rasakan udara subuh yang lembap di pipimu dan dengarkan ketukan jarum yang pelan dan teratur.",
+        "image": "/images/sekilas-sintaks-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: ungkapan mana persisnya yang boleh ditulis di kalkulus lambda, dan bagaimana membacanya tanpa ragu?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tiga Lubang di Sehelai Kartu",
+        "durationSeconds": 35,
+        "prompt": "Pagi sudah terang. Kamu masuk ke bengkel dan mengangkat sehelai kartu tebal ke arah jendela. Cahaya menembus lubang-lubangnya. Perhatikan bentuknya: lubang bulat, sepasang lubang bercelah, dan lubang bintang yang diikat benang. Hanya tiga macam. Di meja, selembar kain krem terentang di ram kayu, dengan dua petak kecil kosong yang dihubungkan benang emas.",
+        "sensoryCue": "Rasakan tepi karton yang kasar di ujung jarimu dan hangatnya cahaya pagi yang menembus lubang-lubang itu.",
+        "image": "/images/sekilas-sintaks-lambda/section-petak.webp",
+        "conceptAnchor": "Tiga bentuk term: variabel $x$, aplikasi $(MN)$, abstraksi $(\\lambda x.\\, M)$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Ram di Dalam Ram",
+        "durationSeconds": 40,
+        "prompt": "Siang hari, di atas meja yang sama, kamu melihat empat ram kayu bersarang: yang terkecil memeluk dua petak, yang lebih besar memeluk ram itu dan satu petak lagi, dan seterusnya, selalu bertambah dari kiri. Sekarang bayangkan semua ram itu perlahan menghilang, tetapi petak-petaknya tetap tersambung dengan urutan yang sama, karena kamu tahu kebiasaannya: yang di kiri selalu menerima lebih dulu.",
+        "sensoryCue": "Dengarkan bunyi kayu ram yang diletakkan satu per satu di meja, lalu keheningan ketika ram-ram itu menghilang.",
+        "image": "/images/sekilas-sintaks-lambda/section-ram.webp",
+        "conceptAnchor": "Konvensi 1: $MNPQ$ menyingkat $(((MN)P)Q)$. Kurung hanya perlu bila pengelompokannya lain, misalnya $M(NP)$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Kerudung di Bawah Lampu",
+        "durationSeconds": 40,
+        "prompt": "Malam telah turun. Di bawah lampu meja yang kuning, dua kerudung krem berbordir bunga terbentang berdampingan. Yang satu dijahit dari kartu berbenang nila, yang lain dari kartu berbenang hijau. Bolak-balik ujungnya pelan-pelan. Tak ada satu tusukan pun yang berbeda. Lalu perhatikan satu petak di sudut yang benangnya menjulur keluar dari ram, ke arah jendela dan kampung di luar: petak itu menunggu sesuatu dari luar.",
+        "sensoryCue": "Rasakan halusnya benang bordir di bawah jarimu dan dengarkan dengung pelan sebuah mesin yang belum dimatikan.",
+        "image": "/images/sekilas-sintaks-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Setara-$\\alpha$: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dianggap sama. Variabel bebas, seperti $y$ dan $x$ dalam $(\\lambda z.\\, yz)x$, maknanya datang dari luar term."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pulau Tempat Pola Menerima Pola",
+        "durationSeconds": 45,
+        "prompt": "Matamu terpejam, dan kamu bermimpi. Di bawah bulan, sebuah pulau muncul di tengah air yang tenang. Ram-ram kayu bersarang melayang di atasnya, setiap ram memeluk pola yang sedang menerima pola lain. Bintang-bintang pesanan berkelip seperti lampu perahu, masing-masing dengan benangnya sendiri, masing-masing hanya menerangi ramnya sendiri. Di kejauhan, sebuah sungai berkelok-kelok, dan semua kelokannya tampak menuju satu muara. Tarik napas panjang. Kamu belum perlu ke sana. Cukup tahu bahwa setiap pola di pulau ini, sebesar apa pun, dirakit dari tiga tusuk yang sama.",
+        "sensoryCue": "Rasakan angin malam yang sejuk dan dengarkan gemericik sungai yang sangat jauh.",
+        "image": "/images/sekilas-sintaks-lambda/puisi-art.webp",
+        "conceptAnchor": "Definisi induktif: setiap term, sebesar apa pun, dibentuk dari variabel lewat aplikasi dan abstraksi. Topik berikutnya, reduksi, membahas sungai itu."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh sembilan pertanyaan yang paling sering muncul tentang sintaks kalkulus lambda: bahan dasar dan definisi induktif term, aplikasi dan abstraksi, kalkulus lambda murni, tiga konvensi penghemat kurung beserta jebakannya, cakupan, variabel bebas dan terikat, serta setara-$\\alpha$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa saja bahan dasar term kalkulus lambda?",
+        "answer": "Barisan variabel $x, y, z, \\dots$ yang tak pernah habis, dan bila diinginkan, lambang konstanta $a, b, c, \\dots$. Selain itu term memakai lambang $\\lambda$, titik, dan tanda kurung."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bagaimana naskah mendefinisikan term?",
+        "answer": "Secara induktif: setiap variabel term; setiap konstanta term; bila $M$ dan $N$ term, maka $(MN)$ term; bila $M$ term dan $x$ variabel, maka $(\\lambda x.\\, M)$ term. Tak ada term lain.",
+        "formula": "x \\qquad a \\qquad (MN) \\qquad (\\lambda x.\\, M)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa beda aplikasi dan abstraksi?",
+        "answer": "Aplikasi $(MN)$ menerapkan term $M$ pada term $N$. Abstraksi $(\\lambda x.\\, M)$ membuat fungsi dari term $M$ dengan $x$ sebagai tempat argumen. Yang pertama memakai fungsi, yang kedua membuat fungsi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu kalkulus lambda murni?",
+        "answer": "Kalkulus lambda tanpa konstanta sama sekali. Term hanya variabel, aplikasi, dan abstraksi. Naskah terutama bekerja di sistem ini, jadi semua huruf kecil menyatakan variabel."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu variabel bebas dan variabel terikat?",
+        "answer": "Kemunculan variabel $x$ yang berada dalam cakupan sebuah $\\lambda x$ disebut terikat; yang tidak, disebut bebas. Dalam $(\\lambda z.\\, yz)x$, $z$ terikat, sedangkan $y$ dan $x$ bebas.",
+        "formula": "(\\lambda z.\\, yz)x"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apakah setiap untaian lambang kalkulus lambda adalah term?",
+        "answer": "Tidak. Hanya untaian yang punya riwayat pembentukan menurut aturan-aturan definisi. Untaian seperti $(\\lambda x)$, $(x\\lambda y)$, atau $\\lambda.\\, x$ bukan term, karena tak ada aturan yang menghasilkannya."
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Apakah konstanta bisa diikat oleh lambda?",
+        "answer": "Tidak. Aturan abstraksi hanya berlaku untuk variabel: bila $M$ term dan $x$ variabel, maka $(\\lambda x.\\, M)$ term. Jadi $\\lambda a.\\, M$ dengan $a$ konstanta bukan term. Konstanta boleh muncul di dalam cakupan lambda, seperti di $\\lambda x.\\, ax$, tetapi tetap konstanta."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa aplikasi ditulis $MN$, bukan $M(N)$?",
+        "answer": "Karena di kalkulus lambda aplikasi begitu sering muncul sehingga cukup ditandai dengan menjajarkan dua term. Kurung di $(MN)$ membungkus seluruh aplikasi, bukan hanya argumennya. Menulis $M(N)$ juga sah, karena $(N)$ hanya kurung tambahan di sekitar $N$ yang boleh dibuang."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $MNPQ$?",
+        "answer": "Menurut konvensi 1, aplikasi dikelompokkan dari kiri: $MNPQ$ menyingkat $(((MN)P)Q)$.",
+        "formula": "MNPQ \\equiv (((MN)P)Q)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lambda x.\\, MNP$?",
+        "answer": "Menurut konvensi 2, cakupan lambda seluas mungkin, jadi $\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, ((MN)P))$. Cakupan $\\lambda x$ meliputi seluruh $MNP$.",
+        "formula": "\\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P))"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lambda xyz.\\, M$?",
+        "answer": "Menurut konvensi 3, itu singkatan dari $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, yaitu tiga abstraksi bersarang dengan $\\lambda x$ paling luar.",
+        "formula": "\\lambda xyz.\\, M \\equiv (\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa bentuk berkurung penuh dari $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$?",
+        "answer": "Menurut naskah, term itu menyingkat $\\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))$. Dengan kurung luar lengkap: $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Apakah huruf besar $M$ dan $N$ bagian dari kalkulus lambda?",
+        "answer": "Bukan. Huruf besar adalah nama yang kita pakai dari luar untuk membicarakan term sembarang, seperti $\\varphi$ dan $\\psi$ untuk formula sembarang di logika proposisional. Yang muncul di dalam term hanyalah variabel (huruf kecil), $\\lambda$, titik, kurung, dan konstanta bila ada."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $MNP$ sama dengan $M(NP)$?",
+        "answer": "Tidak. $MNP$ adalah $((MN)P)$: $M$ diterapkan pada $N$, lalu hasilnya pada $P$. $M(NP)$ menerapkan $M$ pada hasil $(NP)$. Aplikasi tidak asosiatif, jadi kurung di $M(NP)$ wajib."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, xy$ sama dengan $(\\lambda x.\\, x)y$?",
+        "answer": "Tidak. $\\lambda x.\\, xy$ adalah abstraksi dengan cakupan $xy$. $(\\lambda x.\\, x)y$ adalah aplikasi: abstraksi $\\lambda x.\\, x$ diterapkan pada $y$, dan $y$ berada di luar cakupan $\\lambda x$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Bila $y$ berada di dalam cakupan $\\lambda z$, apakah $y$ terikat?",
+        "answer": "Tidak. Sebuah $\\lambda z$ hanya mengikat kemunculan $z$. Dalam $(\\lambda z.\\, yz)x$, $y$ memang di dalam cakupan $\\lambda z$, tetapi tetap bebas."
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah mengganti nama variabel terikat dengan nama apa saja?",
+        "answer": "Tidak dengan nama apa saja. Nama baru tidak boleh nama yang sudah muncul bebas di cakupan itu. $\\lambda x.\\, xy$ setara-$\\alpha$ dengan $\\lambda z.\\, zy$, tetapi tidak dengan $\\lambda y.\\, yy$, karena $y$ yang bebas akan tertangkap. Syarat ini pengayaan dan dirumuskan tepat di bab Sintaks Kalkulus Lambda."
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Di $(\\lambda x.\\, x)y$, apakah cakupan $\\lambda x$ meliputi $y$?",
+        "answer": "Tidak. Konvensi 2 membuat cakupan lambda seluas mungkin, tetapi cakupan itu berhenti di kurung tutup yang mengurung lambda. Di sini kurung tutup datang sebelum $y$, jadi cakupan $\\lambda x$ hanya $x$, dan $y$ bebas."
+      },
+      {
+        "id": "faq-19",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, xy$ dan $\\lambda x.\\, xz$ setara-$\\alpha$?",
+        "answer": "Tidak. Yang berbeda adalah variabel bebas, $y$ dan $z$, bukan variabel terikat. Setara-$\\alpha$ hanya mengizinkan penggantian nama variabel terikat, karena variabel bebas menunjuk ke luar term dan menggantinya mengubah apa yang ditunjuk."
+      },
+      {
+        "id": "faq-20",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda xy.\\, M$ sama dengan $\\lambda yx.\\, M$?",
+        "answer": "Umumnya tidak. Urutan variabel di satu lambda menentukan urutan sarangnya, dan karena itu urutan argumen. Contohnya $\\lambda xy.\\, x$ mengembalikan argumen pertama, sedangkan $\\lambda yx.\\, x$ mengembalikan argumen kedua. Keduanya bahkan tidak setara-$\\alpha$: mengganti nama pun tak bisa menukar urutan sarang.",
+        "formula": "\\lambda xy.\\, x \\;\\not\\equiv\\; \\lambda yx.\\, x"
+      },
+      {
+        "id": "faq-21",
+        "category": "Analogi",
+        "question": "Mengapa bengkel bordir cocok untuk menggambarkan sintaks kalkulus lambda?",
+        "answer": "Karena Kartu Pola Si Pidang hanya punya tiga jenis lubang, sama seperti kalkulus lambda murni hanya punya tiga bentuk term: petak bernama untuk variabel, tempel untuk aplikasi, dan bintang pesanan untuk abstraksi. Ram bordir memainkan peran kurung, dan kebiasaan bengkel memainkan peran konvensi."
+      },
+      {
+        "id": "faq-22",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan petak logo bertanda soga dalam cerita?",
+        "answer": "Variabel bebas. Petak itu tidak dikurung pesanan apa pun, jadi isinya ditentukan dari luar kartu, yaitu oleh madrasah yang memakai kartu itu, sama seperti makna variabel bebas bergantung pada keadaan di luar term."
+      },
+      {
+        "id": "faq-23",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan dongeng Nen Cinenen?",
+        "answer": "Tiga gagasan topik ini dalam bahasa anak. Nen menjahit daun dari kiri, dua daun pertama dulu lalu hasilnya dengan daun ketiga, seperti konvensi $MNP = (MN)P$. \"Si kecil\" adalah nama yang hanya berlaku di dalam sarangnya sendiri, seperti variabel terikat dalam cakupan lambdanya. Dan mengganti \"si kecil\" dengan \"si mungil\" tidak mengubah apa pun, asal tidak memakai nama milik tetangga, seperti setara-$\\alpha$."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah menganggap $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ term yang sama?",
+        "answer": "Karena keduanya hanya berbeda pada nama variabel terikat, yang hanya penampung; keduanya menyatakan fungsi yang mengembalikan argumennya. Term seperti itu disebut setara-$\\alpha$, dan naskah selalu membicarakan term sampai penggantian nama variabel terikat."
+      },
+      {
+        "id": "faq-25",
+        "category": "Lanjutan",
+        "question": "Bisakah satu variabel muncul bebas dan terikat di term yang sama?",
+        "answer": "Bisa. Bebas dan terikat adalah sifat kemunculan. Dalam $x(\\lambda x.\\, x)$, kemunculan $x$ yang pertama bebas dan yang di dalam $\\lambda x.\\, x$ terikat. Ini pengayaan yang dirinci di bab Sintaks Kalkulus Lambda.",
+        "formula": "x(\\lambda x.\\, x)"
+      },
+      {
+        "id": "faq-26",
+        "category": "Lanjutan",
+        "question": "Apakah $\\lambda x.\\, (x + 3)$ dari topik sekilas adalah term kalkulus lambda murni?",
+        "answer": "Bukan. Lambang $+$ dan $3$ bukan variabel. Ungkapan itu hanya bisa menjadi term bila $+$ dan $3$ dijadikan konstanta. Di kalkulus lambda murni, bilangan dan penjumlahan harus dibangun dari variabel, aplikasi, dan abstraksi; caranya dibahas di topik keterdefinisian lambda."
+      },
+      {
+        "id": "faq-27",
+        "category": "Lanjutan",
+        "question": "Mengapa sintaks perlu dipahami sebelum reduksi?",
+        "answer": "Reduksi, pokok topik berikutnya, mengganti variabel terikat sebuah abstraksi dengan argumennya. Untuk itu kita harus tahu pasti term mana yang sedang ditulis, sampai mana cakupan setiap lambda, dan variabel mana yang bebas, supaya penggantian tidak salah tempat dan tidak menangkap variabel bebas."
+      },
+      {
+        "id": "faq-28",
+        "category": "Lanjutan",
+        "question": "Mengapa konvensi mengelompokkan aplikasi ke kiri, bukan ke kanan?",
+        "answer": "Naskah tidak menjelaskannya. Alasan yang lazim: fungsi banyak argumen diberi argumen satu per satu. Bila $F$ menunggu dua argumen, memberinya $M$ lalu $N$ ditulis $((FM)N)$, dan konvensi ke kiri membuatnya cukup $FMN$. Cara ini disebut *currying* dan dibahas di topik tersendiri di bab ini.",
+        "formula": "FMN \\equiv ((FM)N)"
+      },
+      {
+        "id": "faq-29",
+        "category": "Lanjutan",
+        "question": "Mungkinkah sebuah singkatan dibaca dengan dua cara?",
+        "answer": "Tidak, bila ketiga konvensi diikuti. Konvensi itu dipilih supaya setiap singkatan punya tepat satu bentuk berkurung penuh. Bentuk berkurung penuh sendiri juga hanya bisa dibaca satu cara; sifat ini disebut keterbacaan tunggal dan dibuktikan di bab Sintaks Kalkulus Lambda."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang sintaks kalkulus lambda: bahan dasar berupa variabel dan konstanta, definisi induktif term, aplikasi dan abstraksi, kalkulus lambda murni, tiga konvensi penulisan beserta contoh naskah, nasihat untuk menghafalkannya, setara-α, serta variabel bebas dan terikat. Sesudahnya ada catatan tambahan yang ditandai: membaca term dari langkah terakhirnya, cakupan yang tepat, konstanta, tiga konvensi yang bekerja bersama, hubungan dengan definisi formula proposisional, term yang diterapkan pada dirinya sendiri, huruf besar dan huruf kecil, variabel bebas dan dunia luar, alasan term setara-α dianggap sama, kemunculan bebas dan terikat dari variabel yang sama, jebakan penggantian nama, mengapa λx.(x + 3) bukan term murni, kurung yang tak bisa dibuang, latihan beserta kuncinya, dan contoh berjalan dari bengkel bordir Bangil.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Bahan Dasar",
+        "body": "Kita mulai dengan barisan variabel $x$, $y$, $z$, $\\dots$ dan beberapa lambang konstanta $a$, $b$, $c$, $\\dots$. Himpunan term didefinisikan secara induktif, sebagai berikut."
+      },
+      {
+        "kind": "defn",
+        "title": "Term",
+        "body": "(1) Setiap variabel adalah term. (2) Setiap konstanta adalah term. (3) Bila $M$ dan $N$ term, maka $(MN)$ juga term. (4) Bila $M$ term dan $x$ variabel, maka $(\\lambda x.\\, M)$ juga term.",
+        "formula": "\\begin{aligned} &x \\text{ variabel} \\;\\Rightarrow\\; x \\text{ term} \\\\ &a \\text{ konstanta} \\;\\Rightarrow\\; a \\text{ term} \\\\ &M, N \\text{ term} \\;\\Rightarrow\\; (MN) \\text{ term} \\\\ &M \\text{ term},\\ x \\text{ variabel} \\;\\Rightarrow\\; (\\lambda x.\\, M) \\text{ term} \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Aplikasi dan Abstraksi",
+        "body": "Term berbentuk $(MN)$ disebut aplikasi, dan term berbentuk $(\\lambda x.\\, M)$ disebut abstraksi."
+      },
+      {
+        "kind": "defn",
+        "title": "Kalkulus Lambda Murni",
+        "body": "Sistem tanpa konstanta sama sekali disebut kalkulus lambda murni. Kita akan terutama bekerja di kalkulus-$\\lambda$ murni, jadi semua huruf kecil menyatakan variabel. Kita memakai huruf besar ($M$, $N$, dan seterusnya) untuk menyatakan term kalkulus-$\\lambda$."
+      },
+      {
+        "kind": "defn",
+        "title": "Konvensi Penulisan",
+        "body": "Kita mengikuti beberapa konvensi penulisan. (1) Bila kurung dihilangkan, aplikasi berlangsung dari kiri ke kanan. Misalnya, bila $M$, $N$, $P$, dan $Q$ term, maka $MNPQ$ menyingkat $(((MN)P)Q)$. (2) Juga bila kurung dihilangkan, abstraksi lambda diberi cakupan seluas mungkin. Misalnya, $\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, ((MN)P))$. (3) Satu lambda boleh dipakai untuk mengabstraksi beberapa variabel. Misalnya, $\\lambda xyz.\\, M$ adalah singkatan dari $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$.",
+        "formula": "MNPQ \\equiv (((MN)P)Q) \\qquad \\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P)) \\qquad \\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "Sebagai contoh, term berikut di kiri menyingkat term di kanan.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\quad\\text{menyingkat}\\quad \\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))"
+      },
+      {
+        "kind": "explain",
+        "title": "Hafalkan Konvensinya",
+        "body": "Sebaiknya kamu menghafalkan konvensi-konvensi ini. Mula-mula konvensi itu akan membuatmu pusing, tetapi kamu akan terbiasa, dan setelah beberapa waktu konvensi itu tidak semembingungkan keharusan berurusan dengan lautan kurung."
+      },
+      {
+        "kind": "defn",
+        "title": "Setara-α",
+        "body": "Dua term yang hanya berbeda pada nama variabel terikatnya disebut setara-$\\alpha$; misalnya, $\\lambda x.\\, x$ dan $\\lambda y.\\, y$. Akan memudahkan bila kita menganggap keduanya term yang \"sama\"; dengan kata lain, bila kita berkata $M$ dan $N$ sama, yang kita maksud juga \"sampai penggantian nama variabel terikat\".",
+        "formula": "\\lambda x.\\, x \\quad \\text{dan} \\quad \\lambda y.\\, y"
+      },
+      {
+        "kind": "defn",
+        "title": "Variabel Bebas dan Terikat",
+        "body": "Variabel yang berada di dalam cakupan sebuah $\\lambda$ disebut \"terikat\", sedangkan yang lain disebut \"bebas\". Tidak ada variabel bebas di contoh sebelumnya; tetapi dalam $(\\lambda z.\\, yz)x$, variabel $y$ dan $x$ bebas, dan $z$ terikat.",
+        "formula": "(\\lambda z.\\, yz)x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Term dari Langkah Terakhirnya",
+        "body": "Untuk memahami sebuah term berkurung penuh, tanyakan aturan mana yang dipakai paling akhir. Term $((\\lambda x.\\, (xy))y)$ tidak diawali kurung buka yang langsung diikuti $\\lambda$, jadi ia aplikasi dari dua term: $(\\lambda x.\\, (xy))$ dan $y$. Term $(\\lambda x.\\, (xy))$ adalah abstraksi $x$ atas $(xy)$, dan $(xy)$ aplikasi $x$ pada $y$. Dibaca mundur, kita mendapat riwayat pembentukan $x, y, (xy), (\\lambda x.\\, (xy)), ((\\lambda x.\\, (xy))y)$. Bahwa setiap term punya tepat satu cara dibaca seperti ini disebut keterbacaan tunggal; bab Sintaks Kalkulus Lambda membuktikannya.",
+        "formula": "x,\\; y,\\; (xy),\\; (\\lambda x.\\, (xy)),\\; ((\\lambda x.\\, (xy))y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cakupan yang Tepat",
+        "body": "Rumusan naskah \"variabel yang berada di dalam cakupan sebuah $\\lambda$ disebut terikat\" perlu dibaca dengan teliti: yang dimaksud adalah cakupan sebuah $\\lambda$ untuk variabel yang sama. Contoh naskah sendiri memperlihatkannya: dalam $(\\lambda z.\\, yz)x$, variabel $y$ berada di dalam cakupan $\\lambda z$, tetapi tetap bebas, karena $\\lambda z$ hanya mengikat $z$. Dalam $(\\lambda x.\\, M)$, term $M$ disebut cakupan $\\lambda x$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bebas dan Terikat adalah Sifat Kemunculan",
+        "body": "Satu variabel bisa muncul bebas dan terikat di term yang sama. Dalam $x(\\lambda x.\\, x)$, kemunculan $x$ yang pertama bebas, sedangkan yang di dalam $\\lambda x.\\, x$ terikat. Bila dua lambda untuk variabel yang sama bersarang, yang terdalam mengikat lebih dulu: dalam $\\lambda x.\\, (\\lambda x.\\, x)x$, kemunculan $x$ di dalam $\\lambda x.\\, x$ diikat oleh $\\lambda x$ kedua, dan kemunculan terakhir oleh $\\lambda x$ pertama.",
+        "formula": "x(\\lambda x.\\, x) \\qquad \\lambda x.\\, (\\lambda x.\\, x)x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jebakan Penggantian Nama",
+        "body": "Setara-$\\alpha$ hanya mengizinkan penggantian nama variabel terikat, dan nama baru tidak boleh menangkap variabel bebas. $\\lambda x.\\, xy$ setara-$\\alpha$ dengan $\\lambda z.\\, zy$. Tetapi mengganti $x$ dengan $y$ menghasilkan $\\lambda y.\\, yy$, yang kedua $y$-nya terikat; $y$ yang tadinya bebas tertangkap. Juga, $\\lambda x.\\, xy$ dan $\\lambda x.\\, xz$ berbeda karena yang berbeda adalah variabel bebas. Bab Sintaks Kalkulus Lambda merumuskan penggantian nama yang sah sebagai konversi-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Term Setara-α Dianggap Sama",
+        "body": "Variabel terikat hanya menandai tempat argumen akan ditaruh. Nama tempat itu tidak terlihat dari luar: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ sama-sama mengembalikan apa pun yang diberikan kepadanya. Menganggap keduanya sama membuat kita bebas memilih nama yang tidak bentrok saat dua term digabungkan, dan kebebasan ini sangat penting saat menyederhanakan term di topik berikutnya. Di bab Sintaks Kalkulus Lambda, penggantian nama yang sah dirumuskan sebagai konversi-$\\alpha$, dan term selalu dibicarakan sampai konversi-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa $\\lambda x.\\, (x + 3)$ Bukan Term Murni",
+        "body": "Di topik sekilas, $\\lambda x.\\, (x+3)$ dipakai sebagai nama fungsi yang menambah tiga. Di kalkulus lambda murni ungkapan ini bukan term, karena $+$ dan $3$ bukan variabel. Bila keduanya dijadikan konstanta, misalnya $p$ untuk penjumlahan dan $t$ untuk tiga, term yang mendekatinya adalah $\\lambda x.\\, ((px)t)$, atau disingkat $\\lambda x.\\, pxt$. Kalkulus lambda murni memilih jalan lain: bilangan dan penjumlahan dibangun dari variabel, aplikasi, dan abstraksi, seperti ditunjukkan di topik-topik keterdefinisian lambda.",
+        "formula": "\\lambda x.\\, ((px)t) \\equiv \\lambda x.\\, pxt"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kurung yang Tidak Bisa Dibuang",
+        "body": "Konvensi hanya menghapus kurung yang pembacaannya sudah dijamin. Dua jenis kurung tetap perlu. Pertama, kurung di sekitar argumen yang berupa aplikasi: $M(NP)$ tidak bisa ditulis $MNP$. Kedua, kurung yang menghentikan cakupan lambda lebih awal: $(\\lambda x.\\, M)N$ tidak bisa ditulis $\\lambda x.\\, MN$. Contoh: $(\\lambda u.\\, (\\lambda v.\\, ((vu)(uv))))$ dipadatkan menjadi $\\lambda uv.\\, vu(uv)$, dan kurung di sekitar $uv$ harus tetap ada.",
+        "formula": "(\\lambda u.\\, (\\lambda v.\\, ((vu)(uv)))) \\equiv \\lambda uv.\\, vu(uv)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Aplikasi Dikelompokkan ke Kiri",
+        "body": "Naskah tidak memberi alasan konvensi 1. Alasan yang lazim: fungsi dua argumen di kalkulus lambda ditulis sebagai fungsi yang menerima argumen pertama lalu mengembalikan fungsi yang menunggu argumen kedua. Memberikan $M$ lalu $N$ kepada $F$ ditulis $((FM)N)$, dan konvensi 1 membuatnya cukup ditulis $FMN$. Cara ini disebut *currying* dan dibahas di topik tersendiri di bab ini. Konvensi 3 melengkapinya: $(\\lambda xy.\\, M)NP$ memberi $N$ untuk $x$ dan $P$ untuk $y$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Definisi Induktif dan Formula Proposisional",
+        "body": "Definisi term mengikuti pola yang sama dengan definisi formula logika proposisional: bahan atomik lebih dulu (variabel dan konstanta, seperti variabel proposisi dan $\\bot$), lalu aturan pembentukan (aplikasi dan abstraksi, seperti penghubung). Karena itu, seperti pada formula, setiap term punya riwayat pembentukan yang berhingga, dan sifat semua term bisa dibuktikan dengan induksi pada pembentukan term. Untaian yang tak punya riwayat pembentukan, seperti $(x\\lambda y)$, bukan term."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Apa Saja Boleh Diterapkan pada Apa Saja",
+        "body": "Aturan aplikasi tidak memberi syarat, jadi $(xx)$ dan $((\\lambda x.\\, (xx))(\\lambda x.\\, (xx)))$ adalah term. Di matematika himpunan, fungsi yang diterapkan pada dirinya sendiri terasa janggal, karena sebuah fungsi biasanya tidak termasuk daerah asalnya sendiri. Kalkulus lambda tanpa tipe tidak peduli: ia hanya mengatur bentuk ungkapan, bukan jenis benda yang dinyatakannya. Topik berikutnya memperlihatkan bahwa term kedua di atas berperilaku aneh saat disederhanakan.",
+        "formula": "(xx) \\qquad ((\\lambda x.\\, (xx))(\\lambda x.\\, (xx)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Huruf Besar dan Huruf Kecil",
+        "body": "Dalam kalimat \"bila $M$ dan $N$ term, maka $(MN)$ term\", huruf $M$ dan $N$ bukan lambang kalkulus lambda. Keduanya mewakili term sembarang. Mengisi $M$ dengan $\\lambda x.\\, x$ dan $N$ dengan $y$ memberi term tertentu $((\\lambda x.\\, x)y)$. Sebaliknya, huruf kecil seperti $x$ adalah variabel yang benar-benar muncul di dalam term. Di kalkulus lambda murni, semua huruf kecil variabel; bila konstanta diizinkan, naskah memakai $a$, $b$, $c$ untuknya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Variabel Bebas dan Dunia Luar",
+        "body": "Variabel terikat adalah urusan dalam term: maknanya ditentukan oleh lambda yang mengikatnya, dan namanya boleh diganti. Variabel bebas menunjuk ke luar term: maknanya bergantung pada keadaan di sekitar term. Karena itu term tanpa variabel bebas, seperti $\\lambda x.\\, x$ dan contoh naskah $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, berdiri sendiri. Bab Sintaks Kalkulus Lambda memberi nama untuk term seperti itu dan mendefinisikan himpunan variabel bebas sebuah term secara induktif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Konstanta",
+        "body": "Konstanta ikut dalam pembentukan term seperti variabel: $a$ term, $(ab)$ term, dan $(\\lambda x.\\, (ax))$ term. Tetapi konstanta tak pernah diabstraksi, karena aturan 4 hanya berlaku untuk variabel; $\\lambda a.\\, M$ bukan term. Konstanta berguna bila kalkulus lambda dipakai untuk berbicara tentang benda tertentu. Naskah terutama bekerja tanpa konstanta, di kalkulus lambda murni."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Konvensi Bekerja Bersama",
+        "body": "Saat membuka singkatan, urutan yang aman adalah: (1) pecah setiap $\\lambda$ berbanyak variabel menjadi lambda bersarang; (2) tentukan cakupan setiap lambda, yaitu sampai ujung term atau sampai kurung tutup yang mengurungnya; (3) di dalam setiap cakupan, kelompokkan aplikasi dari kiri. Saat memadatkan, lakukan kebalikannya, dan buang sebuah kurung hanya bila hasilnya tetap dibaca sama. Contoh: $\\lambda xy.\\, yx\\, \\lambda z.\\, zx$ dibuka menjadi $(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda z.\\, (zx)))))$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Membuka Singkatan",
+        "body": "Tuliskan bentuk berkurung penuh dari (a) $\\lambda uv.\\, vuv$ dan (b) $xy(\\lambda z.\\, zy)x$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Memadatkan",
+        "body": "Tuliskan $(\\lambda x.\\, (\\lambda y.\\, ((yx)y)))$ sehemat mungkin dengan ketiga konvensi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Bebas, Terikat, dan Setara-α",
+        "body": "(a) Di $\\lambda x.\\, (\\lambda y.\\, yx)z$, tandai setiap kemunculan variabel sebagai bebas atau terikat, dan sebutkan lambda yang mengikatnya. (b) Apakah $\\lambda x.\\, xz$ setara-$\\alpha$ dengan $\\lambda z.\\, zz$? Dengan $\\lambda w.\\, wz$?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Membaca dan Menandai",
+        "body": "Tuliskan bentuk berkurung penuh dari $\\lambda xy.\\, yx\\, \\lambda z.\\, zx$, lalu tunjukkan bahwa term itu tidak punya variabel bebas. Setelah itu, tuliskan sebuah term yang punya tepat satu variabel bebas dan satu variabel terikat yang namanya sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kunci Latihan",
+        "body": "Latihan 1: (a) $(\\lambda u.\\, (\\lambda v.\\, ((vu)v)))$; (b) $(((xy)(\\lambda z.\\, (zy)))x)$. Latihan 2: $\\lambda xy.\\, yxy$. Latihan 3: (a) kemunculan $y$ di $yx$ terikat oleh $\\lambda y$; kemunculan $x$ di $yx$ terikat oleh $\\lambda x$, karena cakupan $\\lambda x$ adalah seluruh $(\\lambda y.\\, yx)z$; kemunculan $z$ bebas. Term ini punya satu variabel bebas, yaitu $z$. (b) $\\lambda x.\\, xz$ tidak setara-$\\alpha$ dengan $\\lambda z.\\, zz$, karena $z$ yang bebas akan tertangkap; tetapi $\\lambda x.\\, xz$ setara-$\\alpha$ dengan $\\lambda w.\\, wz$.",
+        "formula": "\\lambda uv.\\, vuv \\equiv (\\lambda u.\\, (\\lambda v.\\, ((vu)v))) \\qquad xy(\\lambda z.\\, zy)x \\equiv (((xy)(\\lambda z.\\, (zy)))x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kunci Latihan 4",
+        "body": "Bentuk berkurung penuhnya $(\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda z.\\, (zx)))))$. Kemunculan $y$ terikat oleh $\\lambda y$, $z$ oleh $\\lambda z$, dan kedua kemunculan $x$ oleh $\\lambda x$, yang cakupannya seluruh sisa term. Contoh untuk bagian kedua: $x(\\lambda x.\\, x)$, dengan kemunculan $x$ pertama bebas dan kemunculan di dalam $\\lambda x.\\, x$ terikat.",
+        "formula": "\\lambda xy.\\, yx\\, \\lambda z.\\, zx \\equiv (\\lambda x.\\, (\\lambda y.\\, ((yx)(\\lambda z.\\, (zx)))))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Kartu Pola Bangil",
+        "body": "Di bengkel Bu Rukoyah, petak bernama dengan benang nila, soga, dan emas memainkan peran variabel $x$, $y$, $z$; sepasang lubang tempel memainkan peran aplikasi; lubang bintang berbenang memainkan peran abstraksi; dan ram bordir memainkan peran kurung. Kartu seragam Pak Rofiq memuat petak nama siswa yang terkurung pesanan nila, variabel terikat, dan petak logo bertanda soga, variabel bebas. Mengganti benang pesanan nila dengan hijau menghasilkan bordiran yang sama, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$; menggantinya dengan soga membuat petak logo tertangkap, seperti $\\lambda x.\\, xy$ yang berubah menjadi $\\lambda y.\\, yy$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Syntax of the Lambda Calculus}\n\nOne starts with a sequence of variables $x$, $y$, $z$,~\\dots and some\nconstant symbols $a$, $b$, $c$,~\\dots. The set of terms is defined\ninductively, as follows:\n\\begin{enumerate}\n\\item Each variable is a term.\n\\item Each constant is a term.\n\\item If $M$ and $N$ are terms, so is $(MN)$.\n\\item If $M$ is a term and $x$ is a variable, then $(\\lambd[x][M])$ is a\n  term.\n\\end{enumerate}\nTerms of the form $(MN)$ are called \\emph{applications} and those of\nthe form $(\\lambd[x][M])$ \\emph{abstractions}.\n\n[...]\n\n\\begin{conv}\n\\begin{enumerate}\n\\item When parentheses are left out, application takes place from left\n  to right. For example, if $M$, $N$, $P$, and $Q$ are terms, then\n  $MNPQ$ abbreviates $(((MN)P)Q)$.\n\\item Again, when parentheses are left out, lambda abstraction is to\n  be given the widest scope possible. For example, $\\lambd[x][MNP]$ is\n  read $(\\lambd[x][((MN)P)])$.\n\\item A lambda can be used to abstract multiple variables. For\n  example, $\\lambd[xyz][M]$ is short for\n  $\\lambd[x][\\lambd[y][\\lambd[z][M]]]$.\n\\end{enumerate}\n\\end{conv}\n\n[...]\n\nTwo terms that differ only in the names of the bound variables are\ncalled $\\alpha$-equivalent; for example, $\\lambd[x][x]$ and\n$\\lambd[y][y]$. [...]\nin\n\\[\n(\\lambd[z][yz])x\n\\]\n$y$ and $x$ are free, and $z$ is bound.",
+    "sourceExcerpts": [
+      {
+        "heading": "Terms, Defined Inductively",
+        "text": "Starting from variables and, optionally, constant symbols, terms are closed under two constructions: application of one term to another, and lambda abstraction of a variable over a term. The system without constants is the pure lambda calculus.",
+        "formula": "x \\qquad a \\qquad (MN) \\qquad (\\lambda x.\\, M)"
+      },
+      {
+        "heading": "Three Notational Conventions",
+        "text": "Application associates to the left, lambda abstraction takes the widest possible scope, and a single lambda may abstract several variables in turn.",
+        "formula": "MNPQ \\equiv (((MN)P)Q) \\qquad \\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P)) \\qquad \\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M"
+      },
+      {
+        "heading": "An Abbreviated Term Unpacked",
+        "text": "All three conventions together restore the parentheses of a compact term; the reader is advised to memorize them.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv \\lambda x.\\, \\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))"
+      },
+      {
+        "heading": "Bound Names and Free Names",
+        "text": "Terms differing only in the names of bound variables are alpha-equivalent and treated as the same. Variables in the scope of a lambda are bound, the others free.",
+        "formula": "(\\lambda z.\\, yz)x"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1556 @@
+{
+  "sectionId": "lam-int-bas",
+  "slug": "fungsi-dasar-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Satu Gepukan Lagi di Kaki Merbabu",
+  "originalTitle": "The Basic Primitive Recursive Functions are lambda definable",
+  "texPath": "content/lambda-calculus/introduction/basic-pr-lambda.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/basic-pr-lambda.tex",
+  "concepts": [
+    {
+      "id": "bas-plan",
+      "kind": "Penjelasan",
+      "label": "Rencana Bukti: Mulai dari Fungsi Dasar",
+      "formula": "\\text{fungsi dasar terdefinisi-}\\lambda \\;+\\; \\text{tertutup terhadap komposisi, rekursi primitif, pencarian} \\;\\Rightarrow\\; \\text{setiap fungsi terhitung terdefinisi-}\\lambda",
+      "summary": "Bagian sebelumnya menyusun rencana: untuk menunjukkan bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$, cukup tunjukkan bahwa fungsi-fungsi dasar terdefinisi-$\\lambda$, lalu bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Bagian ini mengerjakan langkah pertama.",
+      "connectionNote": "Sebelum Oma Giok mau menerima resep baru, ia ingin melihat tiga gerakan paling dasar di bengkelnya bisa ditulis di kartu pola: tidak menggepuk sama sekali, menggepuk sekali lagi, dan memilih satu nampan dari deretan."
+    },
+    {
+      "id": "bas-numeral",
+      "kind": "Definisi",
+      "label": "Pengingat: Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} = \\lambda x.\\lambda y.\\,\\underbrace{x(x(\\cdots x}_{n \\text{ kali}}(y)\\cdots))",
+      "summary": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term $\\lambda x.\\lambda y.\\,x(x(\\cdots x(y)\\cdots))$ dengan tepat $n$ buah $x$. Jadi $\\overline{0} = \\lambda x.\\lambda y.\\,y$, $\\overline{1} = \\lambda x.\\lambda y.\\,xy$, $\\overline{2} = \\lambda x.\\lambda y.\\,x(xy)$. Setiap numeral berbentuk normal dan tertutup (tanpa variabel bebas).",
+      "connectionNote": "Kartu pola Si Gepuk: kartu berlubang $n$ berkata \"beri aku sebuah gerakan dan adonan awal, akan kulakukan gerakan itu $n$ kali\". Kartu tanpa lubang pun tetap kartu."
+    },
+    {
+      "id": "bas-iterator",
+      "kind": "Penjelasan",
+      "label": "Numeral sebagai Pengulang",
+      "formula": "\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)",
+      "summary": "Naskah menyebut numeral sebagai \"pengulang\" (iterator): diberi fungsi $f$, $\\overline{n}$ mengembalikan fungsi yang memetakan $y$ ke $f^n(y)$, yaitu $f$ yang diterapkan $n$ kali mulai dari $y$. Numeral tidak peduli apa $f$ dan apa $y$; yang ia simpan hanyalah berapa kali.",
+      "connectionNote": "Kartu berlubang tiga tidak tahu apakah yang digepuk adonan kacang atau adonan wijen. Ia hanya tahu: tiga kali."
+    },
+    {
+      "id": "bas-define",
+      "kind": "Definisi",
+      "label": "Pengingat: Mendefinisikan Fungsi lewat Term Lambda",
+      "formula": "F\\,\\overline{n_0}\\,\\overline{n_1}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, term $F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}}$ tereduksi ke numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilai itu terdefinisi, dan tak punya bentuk normal ketika tidak terdefinisi. Fungsi dasar selalu terdefinisi di mana-mana, jadi di bagian ini hanya syarat pertama yang perlu dicek.",
+      "connectionNote": "Sebuah kartu dianggap \"menghitung\" sebuah resep bila setiap kali diberi kartu-kartu bilangan, hasilnya selalu berakhir pada kartu bilangan yang benar."
+    },
+    {
+      "id": "bas-basic-functions",
+      "kind": "Definisi",
+      "label": "Pengingat: Tiga Jenis Fungsi Dasar",
+      "formula": "\\mathrm{zero}(x) = 0 \\qquad \\mathrm{succ}(x) = x + 1 \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i \\;\\; (i < n)",
+      "summary": "Dari bab fungsi rekursif: fungsi rekursif primitif dibangun dari fungsi nol, fungsi penerus, dan fungsi-fungsi proyeksi dengan komposisi dan rekursi primitif. Naskah bagian ini menulis ketiganya sebagai $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$; di topik ini huruf besar dipakai untuk term lambdanya, huruf kecil untuk fungsinya.",
+      "connectionNote": "Tiga gerakan dasar di bengkel Oma Giok: membiarkan adonan apa adanya, menambah satu gepukan, dan memungut satu nampan dari deretan."
+    },
+    {
+      "id": "bas-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Fungsi Dasar Terdefinisi-$\\lambda$",
+      "formula": "\\mathrm{zero},\\; \\mathrm{succ},\\; P^n_i \\;\\text{ terdefinisi-}\\lambda",
+      "summary": "Lema di naskah: fungsi $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$. Buktinya cukup dengan menunjukkan term untuk masing-masing.",
+      "connectionNote": "Kak Gerson menempelkan tiga kartu di dinding bengkel: kartu kosong, Mesin Sekali Lagi, dan meja pengemas. \"Tiga bata pertama,\" katanya."
+    },
+    {
+      "id": "bas-zero",
+      "kind": "Penjelasan",
+      "label": "Nol: Term $\\lambda x.\\lambda y.\\,y$",
+      "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}",
+      "summary": "Naskah: $\\mathrm{Zero}$ adalah $\\lambda x.\\lambda y.\\,y$ begitu saja. Term ini tidak lain numeral $\\overline{0}$: diberi gerakan $x$ dan titik awal $y$, ia mengembalikan $y$ tanpa menerapkan $x$ sekali pun. Karena sudah berbentuk normal, ia tereduksi ke $\\overline{0}$ dalam nol langkah.",
+      "connectionNote": "Kartu kosong Pak Wagiman: Si Gepuk berdiri diam, dan adonan di meja kembali persis seperti saat diletakkan."
+    },
+    {
+      "id": "bas-zero-arity",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Nol yang Menerima Satu Masukan",
+      "formula": "(\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\lambda y.\\,y \\qquad (\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\lambda x.\\lambda y.\\,y = \\overline{0}",
+      "summary": "Term $\\lambda x.\\lambda y.\\,y$ mendefinisikan nol sebagai konstanta tanpa masukan. Di bab fungsi rekursif, fungsi nol bertempat satu: $\\mathrm{zero}(x) = 0$. Untuk versi itu, $\\lambda x.\\lambda y.\\,y$ tidak cukup, sebab $(\\lambda x.\\lambda y.\\,y)\\,\\overline{4}$ tereduksi ke $\\lambda y.\\,y$, yang bukan numeral. Term yang tepat adalah $\\lambda u.\\lambda x.\\lambda y.\\,y$, yang membuang masukannya dulu. Catatan ini pengayaan; bab keterdefinisian lambda memakai versi bertempat satu ini.",
+      "connectionNote": "Kartu kosong lama tidak siap menerima nampan. Kak Gerson menjahit saku di depannya: nampan yang masuk ditelan saku, lalu kartu kosong bekerja seperti biasa."
+    },
+    {
+      "id": "bas-succ",
+      "kind": "Definisi",
+      "label": "Penerus: Term $\\mathrm{Succ}$",
+      "formula": "\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy), \\quad\\text{yaitu}\\quad \\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)",
+      "summary": "Naskah mendefinisikan fungsi penerus dengan $\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$. Menurut konvensi penulisan bagian sebelumnya, ini berarti $\\mathrm{Succ}$ adalah term $\\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$.",
+      "connectionNote": "Mesin Sekali Lagi menerima satu kartu $u$ dan mengeluarkan kartu baru bertuliskan perintah: lakukan apa kata kartu $u$ dengan gerakan $x$ mulai dari adonan $y$, lalu gepuk sekali lagi."
+    },
+    {
+      "id": "bas-succ-meaning",
+      "kind": "Penjelasan",
+      "label": "Makna Penerus: $n$ Kali, lalu Sekali Lagi",
+      "formula": "\\mathrm{Succ}\\,\\overline{n}\\,f \\twoheadrightarrow \\lambda y.\\,f(f^n(y))",
+      "summary": "Naskah meminta pembaca memikirkan mengapa term ini bekerja: untuk setiap numeral $\\overline{n}$, dipandang sebagai pengulang, dan setiap fungsi $f$, $\\mathrm{Succ}(\\overline{n}, f)$ adalah fungsi yang, diberi $y$, menerapkan $f$ sebanyak $n$ kali mulai dari $y$, lalu menerapkannya sekali lagi. Bagian $uxy$ menjalankan kartu lama; $x$ di depannya adalah gepukan tambahan.",
+      "connectionNote": "\"Pola dua, lalu satu lagi,\" kata Tirza sambil menghitung gepukan Si Gepuk. Tuk, tuk, lalu tuk."
+    },
+    {
+      "id": "bas-succ-example",
+      "kind": "Contoh",
+      "label": "Contoh: $\\mathrm{Succ}\\,\\overline{2} \\twoheadrightarrow \\overline{3}$",
+      "formula": "\\mathrm{Succ}\\,\\overline{2} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy) \\rightarrow \\lambda x.\\lambda y.\\,x((\\lambda b.\\,x(xb))\\,y) \\rightarrow \\lambda x.\\lambda y.\\,x(x(xy)) = \\overline{3}",
+      "summary": "Dengan $\\overline{2}$ ditulis ulang sebagai $\\lambda a.\\lambda b.\\,a(ab)$ (nama variabel terikat boleh diganti), tiga langkah reduksi-$\\beta$ membawa $\\mathrm{Succ}\\,\\overline{2}$ ke $\\lambda x.\\lambda y.\\,x(x(xy))$, yaitu $\\overline{3}$. Langkah kedua dan ketiga terjadi di dalam badan abstraksi, yang diperbolehkan karena reduksi-$\\beta$ boleh mengenai subterm mana saja.",
+      "connectionNote": "Kartu dua masuk ke Mesin Sekali Lagi. Kartu yang keluar, setelah perintahnya disederhanakan, berlubang tiga."
+    },
+    {
+      "id": "bas-succ-general",
+      "kind": "Proposisi",
+      "label": "Pengayaan: $\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}$ untuk Setiap $n$",
+      "formula": "\\mathrm{Succ}\\,\\overline{n} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{n}\\,xy) \\rightarrow \\lambda x.\\lambda y.\\,x((\\lambda b.\\,x^n b)\\,y) \\rightarrow \\lambda x.\\lambda y.\\,x(x^n y) = \\overline{n+1}",
+      "summary": "Pola contoh tadi berlaku untuk setiap $n$: tiga langkah reduksi, tak lebih. Karena $\\overline{n}$ tertutup, substitusinya tak pernah menabrak nama variabel, jadi tak ada penggantian nama yang diperlukan. Rincian ini pengayaan; naskah cukup meminta pembaca memikirkannya.",
+      "connectionNote": "Berapa pun lubang kartu yang dimasukkan, Mesin Sekali Lagi bekerja dengan tiga putaran engkol yang sama."
+    },
+    {
+      "id": "bas-proj",
+      "kind": "Definisi",
+      "label": "Proyeksi: Term $\\mathrm{Proj}^n_i$",
+      "formula": "\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i, \\quad\\text{yaitu}\\quad \\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i",
+      "summary": "Naskah: tak ada yang perlu dikatakan tentang proyeksi. $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$; dengan kata lain, menurut konvensi kita, $\\mathrm{Proj}^n_i$ adalah term lambda $\\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$. Indeks dihitung dari nol, dan $i < n$.",
+      "connectionNote": "Meja pengemas Tirza menerima tiga nampan berturut-turut, lalu menyerahkan nampan bernomor satu (nampan kedua dari kiri) ke etalase depan dan mengabaikan yang lain."
+    },
+    {
+      "id": "bas-proj-example",
+      "kind": "Contoh",
+      "label": "Contoh: $\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3} \\twoheadrightarrow \\overline{5}$",
+      "formula": "(\\lambda x_0.\\lambda x_1.\\lambda x_2.\\,x_1)\\,\\overline{2}\\,\\overline{5}\\,\\overline{3} \\rightarrow (\\lambda x_1.\\lambda x_2.\\,x_1)\\,\\overline{5}\\,\\overline{3} \\rightarrow (\\lambda x_2.\\,\\overline{5})\\,\\overline{3} \\rightarrow \\overline{5}",
+      "summary": "Setiap langkah melepas satu $\\lambda$. Pada langkah pertama $\\overline{2}$ lenyap karena $x_0$ tak muncul di badan; pada langkah kedua $\\overline{5}$ masuk menggantikan $x_1$; pada langkah ketiga $\\overline{3}$ lenyap. Secara umum $\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}}$ tereduksi ke $\\overline{m_i}$ dalam tepat $n$ langkah.",
+      "connectionNote": "Nampan isi dua gepukan, lima gepukan, dan tiga gepukan datang berurutan. Yang sampai ke etalase hanya nampan lima gepukan."
+    },
+    {
+      "id": "bas-proj-special",
+      "kind": "Contoh",
+      "label": "Proyeksi yang Sudah Dikenal",
+      "formula": "\\mathrm{Proj}^1_0 = \\lambda x_0.\\,x_0 \\qquad \\mathrm{Proj}^2_0 = \\lambda x_0.\\lambda x_1.\\,x_0 \\qquad \\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1 =_\\alpha \\lambda x.\\lambda y.\\,y = \\overline{0}",
+      "summary": "$\\mathrm{Proj}^1_0$ adalah fungsi identitas. $\\mathrm{Proj}^2_0$ adalah term $\\lambda x.\\lambda y.\\,x$ dari bagian currying, yang mengembalikan masukan pertama. Dan $\\mathrm{Proj}^2_1$, setelah variabel terikatnya diganti nama, adalah term yang sama dengan $\\mathrm{Zero}$ dan $\\overline{0}$. Dalam kalkulus lambda tanpa tipe, satu term bisa memainkan beberapa peran.",
+      "connectionNote": "Tirza menganyam kartu untuk meja yang memilih yang kedua dari dua nampan, lalu meletakkannya di atas kartu kosong Pak Wagiman. Kedua anyaman itu sama persis."
+    },
+    {
+      "id": "bas-notation",
+      "kind": "Penjelasan",
+      "label": "Notasi: $M(x, y, z)$ untuk $Mxyz$",
+      "formula": "M(x, y, z) \\;\\text{ berarti }\\; Mxyz, \\qquad \\text{\"definisikan } M(x,y,z) = \\dots\\text{\"} \\;\\text{ berarti }\\; M = \\lambda x.\\lambda y.\\lambda z.\\,\\dots",
+      "summary": "Seperti di bagian sebelumnya, naskah menulis penerapan beruntun dengan gaya fungsi biasa. Penulisan $\\mathrm{Succ}(u) = \\dots$ dan $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$ adalah singkatan untuk abstraksi. Term tidak punya aritas bawaan; notasi hanya menunjukkan berapa masukan yang kita niatkan.",
+      "connectionNote": "Kak Gerson menulis \"Sekali Lagi(kartu)\" di papan tulis kecil, lalu menjelaskan bahwa itu hanya cara cepat menulis mesin yang menunggu satu kartu."
+    },
+    {
+      "id": "bas-trap-identity",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Identitas Bukan $\\overline{1}$",
+      "formula": "\\lambda x.\\,x \\neq \\overline{1} = \\lambda x.\\lambda y.\\,xy, \\qquad \\text{tetapi}\\quad \\mathrm{Succ}\\,(\\lambda x.\\,x) \\twoheadrightarrow \\lambda x.\\lambda y.\\,x(xy) = \\overline{2}",
+      "summary": "Term $\\lambda x.\\,x$ dan $\\overline{1}$ sama-sama berbentuk normal dan berbeda, jadi menurut sifat Church–Rosser keduanya tak setara-$\\beta$. Namun bila diberi dua masukan, keduanya berperilaku sama: $(\\lambda x.\\,x)\\,fy \\twoheadrightarrow fy$ dan $\\overline{1}\\,fy \\twoheadrightarrow fy$. Akibatnya $\\mathrm{Succ}$ yang diberi identitas pun menghasilkan $\\overline{2}$. Definisi keterdefinisian hanya menjanjikan hasil untuk masukan numeral.",
+      "connectionNote": "Kartu \"kembalikan apa yang diberikan\" bukan kartu berlubang satu, tetapi ketika dimasukkan ke Mesin Sekali Lagi, kartu yang keluar menggepuk dua kali."
+    },
+    {
+      "id": "bas-cr",
+      "kind": "Penjelasan",
+      "label": "Jawaban Tak Bergantung Urutan",
+      "formula": "\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\twoheadrightarrow \\overline{2} \\quad \\text{lewat jalur dalam maupun jalur luar}",
+      "summary": "Numeral berbentuk normal, dan menurut akibat sifat Church–Rosser bentuk normal sebuah term tunggal. Jadi bila sebuah term tereduksi ke numeral, urutan reduksinya tak mengubah numeral yang dicapai. Contohnya $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$: menyederhanakan $\\mathrm{Succ}\\,\\overline{0}$ lebih dulu atau membuka $\\mathrm{Succ}$ yang luar lebih dulu, keduanya tiba di $\\overline{2}$.",
+      "connectionNote": "Dalam mimpi Tirza, kartu-kartu hanyut di sungai kabut dari lereng Merbabu lewat dua alur berbeda, dan keduanya tiba di muara yang sama."
+    },
+    {
+      "id": "bas-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Menulis dan Menguji Term Dasar",
+      "formula": "\\mathrm{Proj}^4_2 = \\;? \\qquad \\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{1}) \\twoheadrightarrow \\;? \\qquad (\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{7} \\twoheadrightarrow \\;?",
+      "summary": "Tuliskan $\\mathrm{Proj}^4_2$ sebagai term lambda dan reduksikan $\\mathrm{Proj}^4_2\\,\\overline{1}\\,\\overline{0}\\,\\overline{6}\\,\\overline{2}$. Hitung bentuk normal $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{1})$ langkah demi langkah. Periksa bahwa $\\lambda u.\\lambda x.\\lambda y.\\,y$ mendefinisikan fungsi nol bertempat satu. Latihan ini tambahan, bukan dari naskah.",
+      "connectionNote": "Soal-soal yang Kak Gerson tinggalkan di balik kertas pembungkus enting-enting sebelum kembali ke kampus."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 09",
+    "headline": "Kartu Kosong, Satu Gepukan Lagi, dan Nampan Kedua",
+    "subheadline": "Rencana besar bab ini adalah menunjukkan bahwa setiap fungsi terhitung bisa ditulis sebagai term lambda. Langkah pertamanya: tiga fungsi dasar. Nol cukup ditulis λx.λy.y, penerus ditulis Succ = λu.λx.λy.x(uxy), yaitu \"lakukan n kali, lalu sekali lagi\", dan proyeksi ditulis λx₀…λxₙ₋₁.xᵢ. Di sebuah rumah produksi enting-enting gepuk di Salatiga, di kaki Gunung Merbabu, seorang nenek pemilik usaha, cucunya, seorang penggepuk senior, seorang mahasiswa informatika dari Soe, dan robot penggepuk dari bambu menulis tiga gerakan paling dasar di bengkel itu sebagai kartu pola, lalu mengujinya gepukan demi gepukan.",
+    "heroImage": "/images/fungsi-dasar-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Nol adalah numeral nol itu sendiri",
+        "detail": "Naskah: $\\mathrm{Zero}$ adalah $\\lambda x.\\lambda y.\\,y$, term yang sama dengan $\\overline{0}$. Diberi gerakan $x$ dan titik awal $y$, ia mengembalikan $y$ tanpa menerapkan $x$ sama sekali."
+      },
+      {
+        "title": "Penerus: n kali, lalu sekali lagi",
+        "detail": "$\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$. Bagian $uxy$ menjalankan numeral lama, dan $x$ di depannya menambah satu penerapan. Tiga langkah reduksi membawa $\\mathrm{Succ}\\,\\overline{n}$ ke $\\overline{n+1}$."
+      },
+      {
+        "title": "Proyeksi tak butuh kerja apa-apa",
+        "detail": "$\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$. Diberi $n$ numeral, term ini melepas satu $\\lambda$ per langkah dan menyisakan numeral ke-$i$, dihitung dari nol."
+      },
+      {
+        "title": "Satu term, beberapa peran",
+        "detail": "$\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$ adalah term yang sama dengan $\\overline{0}$ setelah ganti nama variabel terikat, dan $\\mathrm{Proj}^2_0$ adalah $\\lambda x.\\lambda y.\\,x$ dari bagian currying."
+      },
+      {
+        "title": "Perhatikan banyaknya masukan",
+        "detail": "Sebagai pengayaan: $\\lambda x.\\lambda y.\\,y$ mendefinisikan nol tanpa masukan. Untuk fungsi nol bertempat satu, $\\mathrm{zero}(x) = 0$, term yang tepat adalah $\\lambda u.\\lambda x.\\lambda y.\\,y$."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa menuliskan term lambda untuk nol, penerus, dan proyeksi, mereduksi $\\mathrm{Succ}\\,\\overline{n}$ dan $\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}}$ langkah demi langkah sampai numeral hasilnya, dan memeriksa apakah sebuah term benar-benar mendefinisikan fungsi dengan banyak masukan yang dimaksud."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Resep yang Tidak Menyebut Adonannya",
+      "body": "Bayangkan sebuah resep yang hanya berbunyi: \"Lakukan tiga kali.\" Tidak disebut apa yang dilakukan. Tidak disebut pada apa. Kedengarannya seperti resep yang belum selesai ditulis.\nTetapi coba berikan resep itu kepada seorang penggepuk adonan, lalu berikan palu dan adonan. Ia akan menggepuk tiga kali. Berikan kepada seorang penyapu, lalu sapu dan lantai. Ia akan menyapu tiga kali. Resep itu menyimpan satu hal saja, yaitu berapa kali, dan justru karena itu ia bisa dipakai di mana saja.\nBegitulah kalkulus lambda menyimpan bilangan. Lalu muncul pertanyaan yang lebih menarik: bisakah kita menulis resep yang menerima resep lain dan mengembalikan resep yang \"satu kali lebih banyak\"? Bisakah kita menulis resep yang menerima lima nampan dan hanya menyerahkan nampan ketiga? Topik ini menjawab ya, dengan term yang sangat pendek."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pagi di Kaki Merbabu",
+        "title": "Bau Kacang Sangrai di Gang Dekat Pasar Raya",
+        "analogy": "Kabut belum terangkat dari puncak Merbabu ketika pintu rumah produksi Oma Giok dibuka. Di sebuah gang dekat Pasar Raya Salatiga, keluarga itu sudah tiga generasi membuat enting-enting gepuk: gula dimasak sampai mengental, dicampur kacang tanah sangrai, lalu digepuk dengan palu kayu di atas meja selagi hangat. Pak Wagiman, penggepuk paling senior, sudah mengikat handuk putih di bahunya. Tirza, cucu Oma Giok yang duduk di kelas enam, sedang libur sekolah dan ditugasi membantu di meja pengemas. Di sudut, Si Gepuk, robot penggepuk dari rangka bambu, ikatan rotan, dan sendi kuningan, menunggu kartu polanya. Robot itu dirakit Kak Gerson Taneo, mahasiswa informatika dari Soe, Timor Tengah Selatan, yang indekos di rumah sebelah dan kuliah di kampus Satya Wacana.",
+        "explanation": "Bab ini, Pengantar Kalkulus Lambda, adalah sekilas seluruh Tahap Kalkulus Lambda. Bagian sebelumnya menyusun rencana untuk membuktikan bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$: tunjukkan bahwa fungsi-fungsi dasar terdefinisi-$\\lambda$, lalu bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.\nTopik ini mengerjakan langkah pertama rencana itu. Isinya satu lema dengan bukti yang pendek: fungsi nol, fungsi penerus, dan fungsi proyeksi terdefinisi-$\\lambda$. Buktinya hanya menunjukkan term untuk masing-masing.\nPendek bukan berarti sepele. Kita akan membuka setiap term itu, menjalankan reduksinya langkah demi langkah, dan melihat mengapa term yang sependek $\\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$ benar-benar menambah satu. Bab keterdefinisian lambda nanti membahas ulang semua ini dengan lebih rinci; di sini kita menekankan gambaran dan intuisinya.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y \\qquad \\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy) \\qquad \\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i",
+        "formulaCaption": "Tiga term yang dibahas topik ini: nol, penerus, dan proyeksi.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Pagi di gang dekat Pasar Raya Salatiga: asap tipis dari wajan gula, seorang penggepuk berhanduk putih di meja kayu, seorang gadis berjepit rambut kuning di meja pengemas, seorang nenek berkebaya hijau pucat di ambang pintu, robot bambu yang menunggu kartu polanya, dan Gunung Merbabu berkabut di ujung gang."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Kartu yang Hanya Menyimpan Berapa Kali",
+        "analogy": "Kartu pola Si Gepuk dianyam dari bilah bambu tipis. Setiap kartu punya sederet lubang. \"Kartu berlubang tiga,\" kata Kak Gerson, \"tidak berkata 'gepuk adonan kacang tiga kali'. Ia berkata: beri aku sebuah gerakan dan sebuah adonan awal, akan kulakukan gerakan itu tiga kali.\" Tirza mengernyit. \"Jadi kartunya tidak tahu apa yang digepuk?\" \"Justru itu kekuatannya.\"",
+        "explanation": "Dari bagian tentang fungsi aritmetika yang terdefinisi-$\\lambda$: untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term $\\lambda x.\\lambda y.\\,x(x(\\cdots x(y)\\cdots))$ dengan tepat $n$ buah $x$. Beberapa yang pertama:\n$\\overline{0} = \\lambda x.\\lambda y.\\,y$\n$\\overline{1} = \\lambda x.\\lambda y.\\,xy$\n$\\overline{2} = \\lambda x.\\lambda y.\\,x(xy)$\n$\\overline{3} = \\lambda x.\\lambda y.\\,x(x(xy))$\nNaskah menyebut numeral sebagai pengulang: diberi $f$, $\\overline{n}$ mengembalikan fungsi yang memetakan $y$ ke $f^n(y)$. Setiap numeral berbentuk normal, dan tak punya variabel bebas. Dua fakta kecil ini akan sangat berguna: karena tertutup, numeral bisa disubstitusikan ke mana saja tanpa risiko menabrak nama variabel.",
+        "formula": "\\overline{n}\\,f\\,y \\twoheadrightarrow \\underbrace{f(f(\\cdots f}_{n \\text{ kali}}(y)\\cdots)) = f^n(y)",
+        "formulaCaption": "Numeral Church sebagai pengulang: n kali menerapkan f, mulai dari y."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Arti Terdefinisi Lambda",
+        "title": "Kapan Sebuah Kartu Menghitung Sebuah Resep",
+        "analogy": "Oma Giok punya buku resep lama yang ditulis tangan ibunya. Setiap resep menyebut berapa gepukan untuk berapa takar adonan. \"Kartumu boleh rumit,\" katanya kepada Kak Gerson, \"asal setiap kali aku beri takaran, hasilnya jatuh tepat di angka yang tertulis di buku ini.\"",
+        "explanation": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$:\njika $f(n_0, \\dots, n_{k-1})$ terdefinisi, maka $F\\,\\overline{n_0}\\,\\overline{n_1}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$;\njika tidak terdefinisi, maka $F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}}$ tak punya bentuk normal.\nKetiga jenis fungsi dasar terdefinisi untuk setiap masukan, jadi di topik ini kita hanya perlu memeriksa syarat pertama: masukkan numeral, reduksikan, dan pastikan hasilnya numeral yang benar.\nPerhatikan bahwa definisi ini tidak berkata apa pun tentang apa yang terjadi bila $F$ diberi sesuatu yang bukan numeral. Kita akan kembali ke hal ini.",
+        "formula": "F\\,\\overline{n_0}\\,\\overline{n_1}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat yang harus dipenuhi term untuk fungsi yang selalu terdefinisi."
+      },
+      {
+        "id": "sec-recall-basic",
+        "badge": "Pengingat · Fungsi Dasar",
+        "title": "Tiga Gerakan Paling Dasar",
+        "analogy": "Pak Wagiman pernah berkata bahwa seluruh pekerjaan di bengkel ini, serumit apa pun pesanannya, bisa diuraikan menjadi gerakan-gerakan kecil. Membiarkan adonan apa adanya. Menambah satu gepukan. Memungut satu nampan dari deretan. \"Sisanya,\" katanya, \"cuma cara menyambung gerakan.\"",
+        "explanation": "Dari bab fungsi rekursif: fungsi rekursif primitif dibangun dari tiga jenis fungsi dasar, yaitu\nfungsi nol, $\\mathrm{zero}(x) = 0$;\nfungsi penerus, $\\mathrm{succ}(x) = x + 1$;\nfungsi proyeksi, $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk $i < n$;\nlalu ditutup terhadap komposisi dan rekursi primitif. Fungsi rekursif parsial ditambah lagi dengan minimisasi.\nNaskah bagian ini menulis ketiga fungsi dasar sebagai $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$, sekaligus memakai nama yang sama untuk term lambdanya. Supaya tidak tertukar, di topik ini fungsi bilangan ditulis dengan huruf kecil ($\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$) dan term lambda dengan huruf besar ($\\mathrm{Zero}$, $\\mathrm{Succ}$, $\\mathrm{Proj}^n_i$).",
+        "formula": "\\mathrm{zero}(x) = 0 \\qquad \\mathrm{succ}(x) = x + 1 \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+        "formulaCaption": "Fungsi dasar dari bab fungsi rekursif."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Dari Naskah",
+        "title": "Tiga Kartu di Dinding Bengkel",
+        "analogy": "Kak Gerson menempelkan tiga kartu di dinding bengkel, di samping kalender pesanan. Kartu kosong. Sketsa Mesin Sekali Lagi. Sketsa meja pengemas. \"Kalau tiga ini beres,\" katanya, \"sisanya tinggal menyambung.\"",
+        "explanation": "Lema di naskah berbunyi: fungsi $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$.\nBuktinya tidak memakai induksi, tidak memakai bilangan Gödel, tidak memakai mesin apa pun. Bukti itu hanya menyebut tiga term, dengan satu kalimat penjelasan untuk penerus. Sisanya diserahkan kepada pembaca: \"Kamu sebaiknya memikirkan mengapa ini bekerja.\"\nKita akan memikirkannya bersama, satu term demi satu term. Untuk setiap term kita akan bertanya: apa bentuknya, apa yang terjadi bila ia diberi numeral, dan berapa langkah sampai hasilnya muncul.",
+        "formula": "\\text{Lema: } \\mathrm{Zero},\\; \\mathrm{Succ},\\; \\mathrm{Proj}^n_i \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Lema bagian ini, langkah pertama rencana bukti."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Bukti · Nol",
+        "title": "Kartu Kosong Juga Kartu",
+        "analogy": "Pak Wagiman memasukkan sebuah kartu tanpa lubang ke celah di dada Si Gepuk. Robot itu mengangkat palu sonokelingnya, menunggu, lalu menurunkannya lagi tanpa menyentuh adonan. Adonan di meja tetap seperti saat diletakkan. \"Rusak?\" tanya Tirza. Pak Wagiman tertawa. \"Tidak. Itu resep nol gepukan. Ada pesanan yang memang cuma minta adonan didinginkan.\"",
+        "explanation": "Naskah: $\\mathrm{Zero}$ adalah $\\lambda x.\\lambda y.\\,y$ begitu saja.\nBandingkan dengan daftar numeral: ini persis $\\overline{0}$. Term itu menerima sebuah gerakan $x$, lalu titik awal $y$, dan mengembalikan $y$ tanpa menerapkan $x$ sekali pun.\nMengapa ini cukup? Dibaca sebagai fungsi tanpa masukan, yaitu konstanta $0$, syarat keterdefinisian menuntut term itu tereduksi ke $\\overline{0}$. Ia memang sudah $\\overline{0}$, dan sudah berbentuk normal, jadi reduksinya terdiri atas nol langkah.\nDi bagian berikutnya kita akan melihat bahwa bila fungsi nol dibaca sebagai fungsi bertempat satu, seperti di bab fungsi rekursif, term ini perlu sedikit ditambah.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}",
+        "formulaCaption": "Term untuk nol di naskah: numeral nol itu sendiri.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/section-kosong.webp",
+        "imageCaption": "Sebuah kartu pola anyaman bambu tanpa satu lubang pun tergeletak di meja kayu, di samping palu sonokeling yang diam dan segumpal adonan kacang yang utuh."
+      },
+      {
+        "id": "sec-zero-arity",
+        "badge": "Pengayaan · Banyak Masukan",
+        "title": "Kartu Kosong yang Diberi Nampan",
+        "analogy": "Suatu siang, karena tergesa, Tirza menyodorkan sebuah nampan ke kartu kosong sebelum memberinya gerakan dan adonan. Si Gepuk mengeluarkan sesuatu yang aneh: bukan kartu berlubang, melainkan selembar anyaman yang hanya berkata \"kembalikan apa saja yang diberikan kepadaku\". Kak Gerson tersenyum. \"Kartu kosong itu tidak dibuat untuk menerima nampan. Ia langsung menganggap nampanmu sebagai gerakan.\" Sore itu ia menjahit saku di depan kartu kosong: nampan yang masuk ditelan saku, baru sesudahnya kartu bekerja seperti biasa.",
+        "explanation": "Catatan ini pengayaan, bukan dari naskah bagian ini.\nDi bab fungsi rekursif, fungsi nol bertempat satu: $\\mathrm{zero}(x) = 0$. Untuk fungsi bertempat satu, syarat keterdefinisian menuntut $F\\,\\overline{m} \\twoheadrightarrow \\overline{0}$ untuk setiap $m$. Coba dengan $F = \\lambda x.\\lambda y.\\,y$ dan $m = 4$:\n$(\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\lambda y.\\,y$.\nVariabel $x$ tak muncul di badan $\\lambda y.\\,y$, jadi $\\overline{4}$ lenyap, dan yang tersisa adalah fungsi identitas $\\lambda y.\\,y$. Term ini berbentuk normal, tetapi bukan numeral: numeral selalu diawali dua $\\lambda$. Karena bentuk normal tunggal, $\\lambda x.\\lambda y.\\,y$ tidak mendefinisikan fungsi nol bertempat satu.\nPerbaikannya: tambahkan satu abstraksi yang membuang masukan. $(\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\lambda x.\\lambda y.\\,y = \\overline{0}$, untuk setiap $m$.\nJadi $\\lambda x.\\lambda y.\\,y$ di naskah tepat untuk nol sebagai konstanta tanpa masukan, sedangkan $\\lambda u.\\lambda x.\\lambda y.\\,y$ tepat untuk $\\mathrm{zero}(x) = 0$. Bab keterdefinisian lambda nanti memakai versi kedua.",
+        "formula": "(\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\lambda y.\\,y \\qquad (\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\lambda x.\\lambda y.\\,y = \\overline{0}",
+        "formulaCaption": "Pengayaan: nol tanpa masukan dan nol bertempat satu membutuhkan term yang berbeda."
+      },
+      {
+        "id": "sec-succ",
+        "badge": "Bukti · Penerus",
+        "title": "Mesin Sekali Lagi",
+        "analogy": "Musim hujan membuat udara Salatiga lembap, dan Oma Giok memutuskan bahwa setiap resep untuk pesanan bulan ini butuh satu gepukan tambahan supaya enting-entingnya tetap renyah. Menganyam ulang semua kartu akan makan waktu berhari-hari. Kak Gerson punya ide lain. Ia merakit sebuah mesin dari kayu dan engkol kuningan: masukkan satu kartu ke celah atas, putar engkolnya, dan sebuah kartu baru keluar dari celah bawah. Perintah di kartu baru itu selalu sama bentuknya: \"lakukan apa kata kartu lama, lalu gepuk sekali lagi\". Ia menamainya Mesin Sekali Lagi.",
+        "explanation": "Naskah: fungsi penerus didefinisikan dengan $\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$.\nMenurut konvensi penulisan bagian sebelumnya, \"definisikan $\\mathrm{Succ}(u) = \\dots$\" berarti \"definisikan $\\mathrm{Succ} = \\lambda u.\\,\\dots$\". Jadi term penerus adalah\n$\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$.\nBaca dari luar ke dalam. Term ini menunggu $u$, yang kita niatkan sebagai numeral. Sesudah itu ia berbentuk $\\lambda x.\\lambda y.\\,\\dots$, persis bentuk luar sebuah numeral: menunggu gerakan $x$ dan titik awal $y$.\nBadannya $x(uxy)$. Menurut konvensi kurung, $uxy$ berarti $(ux)y$: numeral $u$ diberi gerakan $x$ dan titik awal $y$, jadi ia menjalankan gerakan itu sebanyak bilangannya. Lalu $x$ di depan menerapkan gerakan itu sekali lagi pada hasilnya.\nBab Keterdefinisian Lambda menulis penerus yang sama sebagai $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$; hanya nama variabel terikatnya yang berbeda, jadi keduanya setara-$\\alpha$.",
+        "formula": "\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)",
+        "formulaCaption": "Term penerus: jalankan numeral u dengan x dari y, lalu terapkan x sekali lagi."
+      },
+      {
+        "id": "sec-succ-meaning",
+        "badge": "Makna · Dari Naskah",
+        "title": "Tuk, Tuk, lalu Tuk",
+        "analogy": "Tirza memasukkan kartu berlubang dua ke Mesin Sekali Lagi, memutar engkolnya, lalu menyerahkan kartu baru kepada Si Gepuk. Ia menghitung keras-keras. Tuk, tuk. Jeda sepersekian detik, seperti robot itu sedang membaca baris kedua perintah. Tuk. \"Pola dua,\" kata Tirza, \"lalu satu lagi.\"",
+        "explanation": "Naskah memberi penjelasan satu kalimat: untuk setiap numeral $\\overline{n}$, dipandang sebagai pengulang, dan setiap fungsi $f$, $\\mathrm{Succ}(\\overline{n}, f)$ adalah fungsi yang, diberi masukan $y$, menerapkan $f$ sebanyak $n$ kali mulai dari $y$, lalu menerapkannya sekali lagi.\nKita bisa melihatnya langsung. Dengan notasi fungsi biasa, $\\mathrm{Succ}(\\overline{n}, f)$ berarti $\\mathrm{Succ}\\,\\overline{n}\\,f$. Reduksikan:\n$\\mathrm{Succ}\\,\\overline{n}\\,f \\rightarrow (\\lambda x.\\lambda y.\\,x(\\overline{n}\\,xy))\\,f \\rightarrow \\lambda y.\\,f(\\overline{n}\\,fy)$.\nSekarang $\\overline{n}\\,fy$ tereduksi ke $f^n(y)$, karena itulah arti numeral sebagai pengulang. Jadi $\\mathrm{Succ}\\,\\overline{n}\\,f \\twoheadrightarrow \\lambda y.\\,f(f^n(y))$: fungsi yang menerapkan $f$ sebanyak $n$ kali mulai dari $y$, lalu sekali lagi.\nItu tepat $\\lambda y.\\,f^{n+1}(y)$, yaitu apa yang dilakukan $\\overline{n+1}$ bila diberi $f$.",
+        "formula": "\\mathrm{Succ}\\,\\overline{n}\\,f \\twoheadrightarrow \\lambda y.\\,f(\\overline{n}\\,f\\,y) \\twoheadrightarrow \\lambda y.\\,f(f^n(y)) = \\lambda y.\\,f^{n+1}(y)",
+        "formulaCaption": "Penjelasan naskah dalam lambang: n kali, lalu sekali lagi.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/section-sekali.webp",
+        "imageCaption": "Siang di bengkel: robot bambu mengangkat palu sonokeling di atas adonan kacang, sebuah kartu anyaman berlubang tiga terselip di dadanya, dan di meja sebelah sebuah mesin kayu berengkol kuningan baru saja mengeluarkan kartu itu."
+      },
+      {
+        "id": "sec-succ-example",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Kartu Dua Masuk, Kartu Tiga Keluar",
+        "analogy": "Kak Gerson tidak puas dengan hitungan Tirza. \"Dengar bunyinya itu bagus. Tapi coba kita buka kartu barunya dan sederhanakan perintahnya di atas kertas, sampai tak bisa disederhanakan lagi.\" Ia menulis di balik kertas pembungkus enting-enting, baris demi baris.",
+        "explanation": "Contoh ini pengayaan. Kita hitung bentuk normal $\\mathrm{Succ}\\,\\overline{2}$.\nSupaya nama variabel tidak membingungkan, tulis $\\overline{2}$ dengan nama variabel terikat yang lain: $\\overline{2} = \\lambda a.\\lambda b.\\,a(ab)$. Ini term yang sama, karena term yang hanya berbeda nama variabel terikatnya dianggap sama.\nLangkah 1. $\\mathrm{Succ}\\,\\overline{2} = (\\lambda u.\\lambda x.\\lambda y.\\,x(uxy))\\,\\overline{2} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy)$.\nLangkah 2. Di dalam badan ada redeks $\\overline{2}\\,x = (\\lambda a.\\lambda b.\\,a(ab))\\,x$, yang tereduksi ke $\\lambda b.\\,x(xb)$. Hasilnya $\\lambda x.\\lambda y.\\,x((\\lambda b.\\,x(xb))\\,y)$.\nLangkah 3. Redeks $(\\lambda b.\\,x(xb))\\,y$ tereduksi ke $x(xy)$. Hasilnya $\\lambda x.\\lambda y.\\,x(x(xy))$.\nTak ada redeks lagi, dan yang kita dapat adalah $\\overline{3}$. Langkah 2 dan 3 terjadi di dalam badan abstraksi $\\lambda x.\\lambda y.\\,\\dots$. Itu sah: reduksi-$\\beta$ satu langkah boleh mengenai subterm mana pun.",
+        "formula": "\\mathrm{Succ}\\,\\overline{2} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy) \\rightarrow \\lambda x.\\lambda y.\\,x((\\lambda b.\\,x(xb))\\,y) \\rightarrow \\lambda x.\\lambda y.\\,x(x(xy)) = \\overline{3}",
+        "formulaCaption": "Tiga langkah reduksi-β dari Succ 2 ke numeral 3."
+      },
+      {
+        "id": "sec-succ-general",
+        "badge": "Pengayaan · Untuk Setiap Bilangan",
+        "title": "Tiga Putaran Engkol, Berapa pun Lubangnya",
+        "analogy": "Tirza mencoba kartu berlubang lima, lalu berlubang sembilan. Setiap kali, Kak Gerson menulis tiga baris sederhana, dan setiap kali baris terakhir adalah kartu yang berlubang satu lebih banyak. \"Mesinnya tidak menghitung lubang,\" katanya. \"Ia cuma menempelkan satu gepukan di depan apa pun yang dilakukan kartu lama.\"",
+        "explanation": "Catatan ini pengayaan yang merinci ajakan naskah untuk memikirkan mengapa $\\mathrm{Succ}$ bekerja.\nTulis $\\overline{n} = \\lambda a.\\lambda b.\\,a^n b$, dengan $a^n b$ singkatan untuk $a(a(\\cdots a(b)\\cdots))$ yang memuat $n$ buah $a$. Maka\n$\\mathrm{Succ}\\,\\overline{n} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{n}\\,xy)$,\n$\\overline{n}\\,x \\rightarrow \\lambda b.\\,x^n b$, sehingga term menjadi $\\lambda x.\\lambda y.\\,x((\\lambda b.\\,x^n b)\\,y)$,\n$(\\lambda b.\\,x^n b)\\,y \\rightarrow x^n y$, sehingga term menjadi $\\lambda x.\\lambda y.\\,x(x^n y) = \\lambda x.\\lambda y.\\,x^{n+1} y = \\overline{n+1}$.\nTiga langkah, untuk setiap $n$. Satu hal yang membuat semuanya mulus: $\\overline{n}$ tertutup, jadi ketika ia disubstitusikan untuk $u$, tak ada variabel bebasnya yang bisa tertangkap oleh $\\lambda x$ atau $\\lambda y$. Kita tak perlu mengganti nama apa pun.\nDengan demikian, untuk setiap $n$, $\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{\\mathrm{succ}(n)}$. Itulah syarat keterdefinisian untuk fungsi bertempat satu.",
+        "formula": "\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1} \\quad \\text{dalam tepat tiga langkah, untuk setiap } n \\in \\mathbb{N}",
+        "formulaCaption": "Pengayaan: bukti lengkap bahwa Succ mendefinisikan fungsi penerus dalam kalkulus lambda."
+      },
+      {
+        "id": "sec-succ-compose",
+        "badge": "Pengayaan · Cara Lain Membaca",
+        "title": "Gepukan Tambahan sebagai Gerakan Terakhir",
+        "analogy": "Pak Wagiman, yang tidak pernah kuliah informatika, punya cara sendiri menjelaskan Mesin Sekali Lagi kepada penggepuk muda. \"Kartu lama itu satu rangkaian gerakan. Mesin ini cuma menaruh satu gerakan lagi di ujung rangkaiannya. Rangkaiannya tidak diutak-atik sama sekali.\"",
+        "explanation": "Catatan ini pengayaan, bukan dari naskah.\nPerhatikan bahwa $\\lambda y.\\,x(uxy)$ adalah fungsi yang, diberi $y$, lebih dulu menjalankan $ux$ pada $y$, lalu menjalankan $x$ pada hasilnya. Dalam bahasa fungsi biasa, itu komposisi: $x \\circ (ux)$, \"kerjakan $ux$, lalu kerjakan $x$\".\nJadi $\\mathrm{Succ}\\,u$ bisa dibaca sebagai $\\lambda x.\\,(x \\circ ux)$. Bila $u = \\overline{n}$, maka $ux$ berperilaku seperti $x^n$, dan $x \\circ x^n$ adalah $x^{n+1}$.\nCara membaca ini berguna untuk dua hal. Pertama, ia menjelaskan mengapa $x$ ditaruh di luar: gerakan tambahan dikerjakan paling akhir. Kedua, ia memberi bayangan awal untuk topik berikutnya: dalam kalkulus lambda, menyambung fungsi ke fungsi cukup ditulis dengan menaruh yang satu di dalam kurung yang lain.\nLambang $\\circ$ di sini hanya alat baca. Ia bukan bagian dari sintaks kalkulus lambda; yang ada di sintaks hanyalah variabel, aplikasi, dan abstraksi.",
+        "formula": "\\mathrm{Succ}\\,u \\twoheadrightarrow \\lambda x.\\lambda y.\\,x(uxy) \\quad\\text{dibaca}\\quad \\lambda x.\\,(x \\circ ux), \\qquad x \\circ x^n = x^{n+1}",
+        "formulaCaption": "Pengayaan: penerus sebagai satu gerakan tambahan di ujung rangkaian."
+      },
+      {
+        "id": "sec-succ-nonnumeral",
+        "badge": "Jebakan · Bukan Numeral",
+        "title": "Memasukkan yang Bukan Kartu Berlubang",
+        "analogy": "\"Bagaimana kalau aku masukkan sesuatu yang bukan kartu berlubang?\" tanya Tirza. Ia mengambil selembar anyaman kosong tanpa perintah apa pun, yang biasa dipakai Kak Gerson untuk mencoba celah mesin. Mesin Sekali Lagi tetap berputar dan tetap mengeluarkan kartu. Tetapi kartu itu berbunyi: \"lakukan apa kata anyaman tadi, lalu sekali lagi\", dan karena anyaman tadi tak berkata apa-apa, perintahnya berhenti di situ. Bukan kartu berlubang berapa pun.",
+        "explanation": "Pertama, $\\mathrm{Succ}$ sendiri bukan numeral. $\\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$ diawali tiga $\\lambda$ dan badannya memuat $uxy$, yang tak ada di numeral mana pun. Ia juga berbentuk normal, karena tak memuat redeks.\nKedua, $\\mathrm{Succ}$ bisa diterapkan pada apa saja, sebab dalam kalkulus lambda tanpa tipe apa pun boleh diterapkan pada apa pun. Misalnya pada variabel $z$:\n$\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy)$.\nHasilnya berbentuk normal dan bukan numeral. Itu bukan cacat. Syarat keterdefinisian hanya berbicara tentang apa yang terjadi bila term diberi numeral. Di luar numeral, term bebas berperilaku apa saja.",
+        "formula": "\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy) \\quad \\text{(normal, tetapi bukan numeral)}",
+        "formulaCaption": "Syarat keterdefinisian hanya menjanjikan hasil untuk masukan numeral."
+      },
+      {
+        "id": "sec-proj",
+        "badge": "Bukti · Proyeksi",
+        "title": "Meja yang Hanya Memungut Nampan Bernomor Satu",
+        "analogy": "Setiap sore tiga penggepuk menyetor nampan ke meja pengemas, selalu dengan urutan yang sama. Aturan Oma Giok: nampan yang datang kedua dipajang di etalase toko depan, sisanya dikemas untuk titipan warung. Tirza membuat sebuah meja putar kecil dari bambu yang melakukan hal itu tanpa bertanya: menerima nampan pertama, menerima nampan kedua, menerima nampan ketiga, lalu menyerahkan nampan kedua ke etalase. Kak Gerson menempelkan tiga label di meja itu: nol, satu, dua. \"Di kalkulus lambda kita mulai menghitung dari nol,\" katanya. \"Jadi yang kamu pajang itu nampan nomor satu.\"",
+        "explanation": "Naskah: tak ada yang perlu dikatakan tentang proyeksi. $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$. Dengan kata lain, menurut konvensi kita, $\\mathrm{Proj}^n_i$ adalah term lambda\n$\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$.\nTerm ini menerima $n$ masukan satu per satu dan mengembalikan masukan ke-$i$. Indeks dihitung dari nol, jadi $i$ bisa $0, 1, \\dots, n-1$. Tiga kalimat naskah itu memang sudah lengkap: keterdefinisian proyeksi hampir seperti definisinya sendiri.\nMengapa begitu mudah? Karena currying. Fungsi $n$ masukan ditulis sebagai $n$ abstraksi bersarang, dan \"mengembalikan masukan ke-$i$\" cukup ditulis dengan meletakkan $x_i$ di badan.",
+        "formula": "\\mathrm{Proj}^n_i = \\lambda x_0.\\lambda x_1.\\cdots\\lambda x_{n-1}.\\,x_i \\qquad (0 \\le i < n)",
+        "formulaCaption": "Term proyeksi: n abstraksi bersarang, dengan badan berupa variabel ke-i.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/section-nampan.webp",
+        "imageCaption": "Sore di meja pengemas: tepat tiga nampan bambu berisi potongan enting-enting berjajar di meja putar, dan sebuah lengan bambu mengangkat hanya nampan yang di tengah menuju etalase kaca."
+      },
+      {
+        "id": "sec-proj-example",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Dua, Lima, Tiga",
+        "analogy": "Sore itu nampan pertama berisi adonan yang digepuk dua kali, nampan kedua lima kali, nampan ketiga tiga kali. Meja putar Tirza berderak tiga kali. Nampan lima gepukan naik ke etalase.",
+        "explanation": "Contoh ini pengayaan. Kita reduksikan $\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3}$.\nIngat konvensi kurung: $\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3}$ berarti $((\\mathrm{Proj}^3_1\\,\\overline{2})\\,\\overline{5})\\,\\overline{3}$. Redeks terdalam diselesaikan lebih dulu di sini, walau urutan lain pun sampai ke hasil yang sama.\nLangkah 1. $(\\lambda x_0.\\lambda x_1.\\lambda x_2.\\,x_1)\\,\\overline{2} \\rightarrow \\lambda x_1.\\lambda x_2.\\,x_1$. Variabel $x_0$ tak muncul di badan, jadi $\\overline{2}$ lenyap.\nLangkah 2. $(\\lambda x_1.\\lambda x_2.\\,x_1)\\,\\overline{5} \\rightarrow \\lambda x_2.\\,\\overline{5}$. Numeral $\\overline{5}$ masuk menggantikan $x_1$.\nLangkah 3. $(\\lambda x_2.\\,\\overline{5})\\,\\overline{3} \\rightarrow \\overline{5}$. Variabel $x_2$ tak muncul, jadi $\\overline{3}$ lenyap.\nHasilnya $\\overline{5}$, yaitu $\\overline{P^3_1(2, 5, 3)}$. Secara umum, $\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}}$ tereduksi ke $\\overline{m_i}$ dalam tepat $n$ langkah, satu langkah per $\\lambda$. Karena numeral tertutup, substitusi $\\overline{m_i}$ ke dalam $\\lambda x_{i+1}.\\cdots$ tak pernah menangkap variabel.",
+        "formula": "\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3} \\rightarrow (\\lambda x_1.\\lambda x_2.\\,x_1)\\,\\overline{5}\\,\\overline{3} \\rightarrow (\\lambda x_2.\\,\\overline{5})\\,\\overline{3} \\rightarrow \\overline{5}",
+        "formulaCaption": "Tiga langkah: dua masukan dibuang, satu dipertahankan."
+      },
+      {
+        "id": "sec-proj-index",
+        "badge": "Jebakan · Menghitung dari Nol",
+        "title": "Nampan Nol, Nampan Satu, Nampan Dua",
+        "analogy": "Pak Wagiman tidak setuju. \"Nampan yang pertama datang ya nampan satu. Sejak zaman Oma masih gadis begitu.\" Kak Gerson mengangguk sopan. \"Di bengkel, Pak, silakan. Di kertas ini, supaya cocok dengan bab fungsi rekursif, kita sebut nampan nol.\" Mereka sepakat: di dinding pakai angka Pak Wagiman, di kertas pakai angka Kak Gerson, asal tidak dicampur.",
+        "explanation": "Indeks proyeksi dihitung dari nol: $P^n_i$ mengembalikan $x_i$ dari $x_0, \\dots, x_{n-1}$. Jadi $\\mathrm{Proj}^3_1$ mengembalikan masukan kedua, bukan yang pertama.\nDua kekeliruan yang sering muncul:\nmenulis $\\mathrm{Proj}^3_3$. Tidak ada; indeks harus lebih kecil dari $n$.\nmengira $\\mathrm{Proj}^3_1$ mengambil yang pertama. Yang pertama adalah $\\mathrm{Proj}^3_0$.\nSatu hal lagi: superskrip $n$ bukan hiasan. $\\mathrm{Proj}^3_1 = \\lambda x_0.\\lambda x_1.\\lambda x_2.\\,x_1$ dan $\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$ adalah term yang berbeda. Diberi tiga numeral, yang pertama tereduksi ke numeral kedua; yang kedua malah menerapkan numeral kedua pada numeral ketiga.",
+        "formula": "\\mathrm{Proj}^3_0\\,\\overline{a}\\,\\overline{b}\\,\\overline{c} \\twoheadrightarrow \\overline{a} \\qquad \\mathrm{Proj}^3_1\\,\\overline{a}\\,\\overline{b}\\,\\overline{c} \\twoheadrightarrow \\overline{b} \\qquad \\mathrm{Proj}^3_2\\,\\overline{a}\\,\\overline{b}\\,\\overline{c} \\twoheadrightarrow \\overline{c}",
+        "formulaCaption": "Tiga proyeksi bertempat tiga, dengan indeks 0, 1, dan 2."
+      },
+      {
+        "id": "sec-proj-special",
+        "badge": "Makna · Wajah-Wajah yang Sudah Dikenal",
+        "title": "Dua Anyaman yang Sama Persis",
+        "analogy": "Iseng, Tirza menganyam kartu untuk meja yang lebih kecil: meja yang menerima dua nampan dan memajang yang kedua. Ketika selesai, ia meletakkannya di atas kartu kosong Pak Wagiman untuk membandingkan ukuran. Lubang demi lubang, anyaman demi anyaman, keduanya sama persis. Pak Wagiman menggaruk kepala. \"Jadi kartu kosongku itu juga meja pemilih?\"",
+        "explanation": "Beberapa proyeksi kecil ternyata sudah kita temui dengan nama lain.\n$\\mathrm{Proj}^1_0 = \\lambda x_0.\\,x_0$: fungsi identitas, yang di bagian reduksi muncul sebagai $\\lambda z.\\,z$.\n$\\mathrm{Proj}^2_0 = \\lambda x_0.\\lambda x_1.\\,x_0$: setelah ganti nama, inilah $\\lambda x.\\lambda y.\\,x$ dari bagian currying, fungsi yang menerima dua masukan dan mengembalikan yang pertama. Di bagian rekursi primitif nanti ia dipakai lagi dengan nama $K$.\n$\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$: setelah ganti nama, inilah $\\lambda x.\\lambda y.\\,y$, yaitu $\\mathrm{Zero}$, yaitu $\\overline{0}$.\nYang terakhir itu mengejutkan pada pandangan pertama. Tetapi dalam kalkulus lambda tanpa tipe, sebuah term tidak membawa label \"aku bilangan\" atau \"aku pemilih\". Kita yang memutuskan bagaimana memakainya. Diberi dua masukan sembarang, $\\lambda x.\\lambda y.\\,y$ mengembalikan yang kedua; diberi gerakan dan titik awal, ia tidak menerapkan gerakan itu sekali pun. Dua cerita, satu term.",
+        "formula": "\\mathrm{Proj}^1_0 = \\lambda x_0.\\,x_0 \\qquad \\mathrm{Proj}^2_0 =_\\alpha \\lambda x.\\lambda y.\\,x \\qquad \\mathrm{Proj}^2_1 =_\\alpha \\lambda x.\\lambda y.\\,y = \\mathrm{Zero} = \\overline{0}",
+        "formulaCaption": "Proyeksi kecil: identitas, pemilih yang pertama, dan pemilih yang kedua yang sama dengan nol."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Catatan · Notasi Fungsi Biasa",
+        "title": "Menulis Sekali Lagi(kartu)",
+        "analogy": "Di papan tulis kecil di bengkel, Kak Gerson menulis \"Sekali Lagi(kartu)\". Tirza protes: \"Mesinnya kan cuma punya satu celah. Kenapa ditulis seperti fungsi?\" \"Supaya kelihatan apa yang kita niatkan,\" jawabnya. \"Sebenarnya mesin itu menunggu satu kartu, lalu berubah menjadi kartu yang menunggu gerakan, lalu adonan.\"",
+        "explanation": "Bagian sebelumnya memperkenalkan konvensi yang dipakai di sini: kita menulis $M(x, y, z)$ untuk $Mxyz$, dan \"definisikan $M(x, y, z) = \\dots$\" untuk \"definisikan $M = \\lambda x.\\lambda y.\\lambda z.\\,\\dots$\".\nJadi dua baris di naskah,\n$\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$ dan $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$,\nadalah singkatan untuk $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$ dan $\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$.\nNaskah juga mengingatkan bahwa term dalam kalkulus lambda tanpa tipe tidak punya aritas bawaan. Untuk term yang sama, menulis $M(x, y)$ sama masuk akalnya dengan menulis $M(x, y, z, w)$. Notasi hanya menunjukkan berapa masukan yang kita niatkan. Karena itu pula ungkapan naskah \"$\\mathrm{Succ}(\\overline{n}, f)$\" sah: ia berarti $\\mathrm{Succ}\\,\\overline{n}\\,f$, walau $\\mathrm{Succ}$ kita niatkan sebagai fungsi satu masukan.",
+        "formula": "\\mathrm{Succ}(\\overline{n}, f) = \\mathrm{Succ}\\,\\overline{n}\\,f \\qquad \\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = \\mathrm{Proj}^n_i\\,x_0 \\cdots x_{n-1}",
+        "formulaCaption": "Notasi fungsi biasa hanyalah cara menulis penerapan beruntun."
+      },
+      {
+        "id": "sec-check-all",
+        "badge": "Makna · Mencocokkan dengan Definisi",
+        "title": "Tiga Kartu, Tiga Pemeriksaan",
+        "analogy": "Sebelum libur berakhir, Oma Giok meminta bukti yang bisa ia periksa sendiri. Kak Gerson membuat tabel kecil di balik kalender pesanan: tiga baris, satu untuk tiap kartu. Kolom pertama, berapa bahan yang diterima kartu. Kolom kedua, apa yang keluar. Kolom ketiga, apakah cocok dengan buku resep. Oma Giok mencentang ketiganya dengan pulpen merah.",
+        "explanation": "Mari cocokkan ketiga term dengan definisi keterdefinisian, satu per satu, dengan memperhatikan banyaknya masukan.\nNol, tanpa masukan ($k = 0$). Syaratnya: $\\mathrm{Zero} \\twoheadrightarrow \\overline{0}$. Terpenuhi dalam nol langkah, karena $\\mathrm{Zero}$ sudah $\\overline{0}$.\nPenerus, satu masukan ($k = 1$). Syaratnya: $\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}$ untuk setiap $n$. Terpenuhi dalam tiga langkah.\nProyeksi, $n$ masukan ($k = n$). Syaratnya: $\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}} \\twoheadrightarrow \\overline{m_i}$ untuk setiap $m_0, \\dots, m_{n-1}$. Terpenuhi dalam $n$ langkah.\nSyarat kedua definisi, tentang masukan yang membuat fungsi tak terdefinisi, tak perlu diperiksa, karena ketiga fungsi terdefinisi untuk setiap masukan.\nBila nol dibaca sebagai $\\mathrm{zero}(x) = 0$ yang bertempat satu, baris pertama berubah: syaratnya menjadi $F\\,\\overline{m} \\twoheadrightarrow \\overline{0}$, dan yang memenuhinya adalah $\\lambda u.\\lambda x.\\lambda y.\\,y$, bukan $\\lambda x.\\lambda y.\\,y$.",
+        "formula": "\\mathrm{Zero} \\twoheadrightarrow \\overline{0} \\qquad \\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1} \\qquad \\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}} \\twoheadrightarrow \\overline{m_i}",
+        "formulaCaption": "Tiga syarat keterdefinisian, masing-masing dengan banyak masukan yang sesuai."
+      },
+      {
+        "id": "sec-trap-identity",
+        "badge": "Jebakan · Identitas dan Satu",
+        "title": "Kartu yang Mengembalikan Apa Pun",
+        "analogy": "Kartu paling sederhana yang pernah dianyam Kak Gerson berbunyi: \"kembalikan apa pun yang diberikan kepadaku\". Tirza menduga kartu itu sama dengan kartu berlubang satu. \"Kan sama-sama sekali?\" Ia memasukkannya ke Mesin Sekali Lagi, menyerahkan hasilnya ke Si Gepuk, dan menghitung. Tuk, tuk. Dua. Ia menatap Kak Gerson. \"Kartu ini bukan kartu satu, tapi ditambah satu jadi dua?\"",
+        "explanation": "Catatan ini pengayaan. Identitas $\\lambda x.\\,x$ dan numeral $\\overline{1} = \\lambda x.\\lambda y.\\,xy$ adalah dua term berbentuk normal yang berbeda. Menurut akibat sifat Church–Rosser, dua bentuk normal yang berbeda tak pernah setara-$\\beta$. Jadi $\\lambda x.\\,x$ bukan $\\overline{1}$.\nTetapi keduanya berperilaku sama bila diberi dua masukan:\n$(\\lambda x.\\,x)\\,fy \\rightarrow fy$ dan $\\overline{1}\\,fy \\twoheadrightarrow fy$.\nAkibatnya, $\\mathrm{Succ}$ yang diberi identitas pun menghasilkan numeral:\n$\\mathrm{Succ}\\,(\\lambda z.\\,z) \\rightarrow \\lambda x.\\lambda y.\\,x((\\lambda z.\\,z)\\,xy) \\rightarrow \\lambda x.\\lambda y.\\,x(xy) = \\overline{2}$.\nPelajarannya: keterdefinisian hanya menjamin hasil untuk masukan numeral. Term bukan numeral kadang menghasilkan numeral juga, dan itu tidak apa-apa. Sekadar catatan: dalam kalkulus lambda yang juga memakai konversi-$\\eta$, $\\overline{1}$ dan $\\lambda x.\\,x$ disamakan; di sini kita hanya memakai reduksi-$\\beta$.",
+        "formula": "\\lambda x.\\,x \\neq \\overline{1} \\qquad \\mathrm{Succ}\\,(\\lambda z.\\,z) \\twoheadrightarrow \\lambda x.\\lambda y.\\,x(xy) = \\overline{2}",
+        "formulaCaption": "Pengayaan: identitas bukan numeral satu, tetapi penerusnya tetap numeral dua."
+      },
+      {
+        "id": "sec-cr",
+        "badge": "Makna · Urutan Tak Mengubah Jawaban",
+        "title": "Dua Alur ke Satu Muara",
+        "analogy": "Tirza ingin kartu dua gepukan dari kartu kosong, jadi ia memasukkan kartu kosong ke Mesin Sekali Lagi, dan hasilnya langsung dimasukkan lagi tanpa dibuka. Kak Gerson mengusulkan dua cara menyederhanakan perintah di kartu terakhir: buka dulu kartu yang di dalam, atau buka dulu mesin yang di luar. Mereka mengerjakannya berdua, Tirza dengan cara pertama, Kak Gerson dengan cara kedua. Baris terakhir mereka sama.",
+        "explanation": "Catatan ini pengayaan yang menghubungkan topik ini dengan sifat Church–Rosser.\nTerm $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$ punya dua redeks sejak awal: yang luar ($\\mathrm{Succ}$ diterapkan pada $\\mathrm{Succ}\\,\\overline{0}$) dan yang dalam ($\\mathrm{Succ}\\,\\overline{0}$).\nJalur dalam: $\\mathrm{Succ}\\,\\overline{0} \\twoheadrightarrow \\overline{1}$ dalam tiga langkah, lalu $\\mathrm{Succ}\\,\\overline{1} \\twoheadrightarrow \\overline{2}$ dalam tiga langkah lagi.\nJalur luar: $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\rightarrow \\lambda x.\\lambda y.\\,x((\\mathrm{Succ}\\,\\overline{0})\\,xy)$. Lalu $\\mathrm{Succ}\\,\\overline{0} \\twoheadrightarrow \\lambda x'.\\lambda y'.\\,x'y'$ di dalamnya, dan $(\\lambda x'.\\lambda y'.\\,x'y')\\,xy \\twoheadrightarrow xy$. Hasilnya $\\lambda x.\\lambda y.\\,x(xy)$.\nKeduanya tiba di $\\overline{2}$. Itu bukan kebetulan. Numeral berbentuk normal, dan menurut akibat sifat Church–Rosser bentuk normal sebuah term, bila ada, tunggal. Jadi jawaban \"numeral berapa\" tidak bergantung pada urutan kita menyederhanakan.",
+        "formula": "\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\twoheadrightarrow \\mathrm{Succ}\\,\\overline{1} \\twoheadrightarrow \\overline{2} \\qquad \\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\twoheadrightarrow \\lambda x.\\lambda y.\\,x((\\mathrm{Succ}\\,\\overline{0})\\,xy) \\twoheadrightarrow \\overline{2}",
+        "formulaCaption": "Pengayaan: dua urutan reduksi, satu bentuk normal."
+      },
+      {
+        "id": "sec-why-enough",
+        "badge": "Makna · Tiga Bata Pertama",
+        "title": "Dari Tiga Gerakan ke Semua Resep",
+        "analogy": "Malam itu, di Lapangan Pancasila, sambil menunggu wedang ronde, Kak Gerson menggambar di serbet kertas. Tiga bata di bawah: kartu kosong, Mesin Sekali Lagi, meja pengemas. Di atasnya tiga cara menyusun: menyambung mesin ke mesin, mengulang dengan catatan, dan mencari sampai ketemu. \"Semua resep yang bisa dihitung,\" katanya, \"berdiri di atas tiga bata ini.\"",
+        "explanation": "Di mana posisi lema ini dalam bukti besar? Bagian sebelumnya menyusun rencananya. Dengan teorema bentuk normal Kleene, untuk menunjukkan bahwa setiap fungsi parsial terhitung terdefinisi-$\\lambda$, cukup tunjukkan:\nfungsi-fungsi dasar terdefinisi-$\\lambda$ (topik ini);\nfungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi (topik berikutnya);\ntertutup terhadap rekursi primitif (topik sesudahnya, yang butuh pasangan dan sedikit kerja);\ntertutup terhadap pencarian tak terbatas (yang butuh kombinator titik tetap).\nDua langkah pertama ternyata yang paling ringan. Kalkulus lambda dibuat untuk menulis fungsi, jadi fungsi dasar dan komposisi hampir bisa ditulis apa adanya. Kerja sungguhan baru dimulai di rekursi primitif.",
+        "formula": "\\underbrace{\\mathrm{Zero},\\ \\mathrm{Succ},\\ \\mathrm{Proj}^n_i}_{\\text{topik ini}} \\;\\to\\; \\text{komposisi} \\;\\to\\; \\text{rekursi primitif} \\;\\to\\; \\text{minimisasi}",
+        "formulaCaption": "Urutan langkah rencana bukti di bab ini."
+      },
+      {
+        "id": "sec-lookahead",
+        "badge": "Pengayaan · Dipakai Lagi Nanti",
+        "title": "Mesin Sekali Lagi di Bengkel Sebelah",
+        "analogy": "Kak Gerson memberi tahu Tirza bahwa Mesin Sekali Lagi tidak akan pensiun. \"Nanti, waktu kita mau meniru hitungan bertahap, ada mesin lain yang tiap langkahnya menaikkan pencacah satu. Pencacah itu dinaikkan pakai mesin ini juga.\"",
+        "explanation": "Catatan ini pengayaan yang menengok ke depan.\nDi bagian tentang rekursi primitif, naskah membangun term $T$ yang memindahkan pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$ ke pasangan berikutnya $\\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$:\n$T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$.\nHuruf $S$ di situ adalah term penerus dari topik ini. Jadi $\\mathrm{Succ}$ bukan hanya bukti bahwa fungsi penerus terdefinisi-$\\lambda$, melainkan juga alat kerja untuk bukti-bukti berikutnya. Begitu pula $K = \\lambda y.\\lambda x.\\,y$ di bagian yang sama: itu $\\mathrm{Proj}^2_0$ dengan nama lain.",
+        "formula": "T(u) = \\langle S((u)_0),\\ H((u)_0, (u)_1) \\rangle \\qquad K = \\lambda y.\\lambda x.\\,y =_\\alpha \\mathrm{Proj}^2_0",
+        "formulaCaption": "Pengayaan: penerus dan proyeksi dipakai lagi di bagian rekursi primitif."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah Singkat",
+        "title": "Menambah Itu Mudah, Mengurangi Itu Sulit",
+        "analogy": "Tirza bertanya apakah ada Mesin Kurang Sekali. Kak Gerson tertawa. \"Itu pertanyaan yang pernah bikin pusing orang-orang pintar. Menambah satu gepukan gampang, tinggal tempel di depan. Mencabut satu gepukan dari kartu yang sudah jadi? Kartunya tidak mau dibuka dari belakang.\"",
+        "explanation": "Catatan ini pengayaan sejarah, bukan dari naskah.\nAlonzo Church merancang kalkulus lambda pada awal 1930-an. Bahwa penerus bisa didefinisikan dengan term sependek $\\mathrm{Succ}$ tidaklah sulit dilihat. Fungsi pendahulu, $\\mathrm{pred}(n+1) = n$ dengan $\\mathrm{pred}(0) = 0$, jauh lebih licin, karena numeral hanya bisa \"dijalankan\", tidak bisa \"dibongkar\".\nStephen Kleene, murid Church, menemukan cara mendefinisikan pendahulu pada awal 1930-an, dan penemuan itu ikut meyakinkan orang bahwa kalkulus lambda jauh lebih kuat dari kelihatannya. Gagasan pasangan yang dipakai naskah untuk rekursi primitif berkerabat dengan trik itu: simpan dua nilai sekaligus, dan majukan keduanya selangkah demi selangkah.",
+        "formula": "\\mathrm{succ}(n) = n + 1 \\;\\text{(mudah)} \\qquad \\mathrm{pred}(n+1) = n,\\ \\mathrm{pred}(0) = 0 \\;\\text{(butuh akal)}",
+        "formulaCaption": "Pengayaan: penerus ditulis langsung, pendahulu butuh trik pasangan."
+      },
+      {
+        "id": "sec-trap-reduce",
+        "badge": "Jebakan · Reduksi di Dalam Abstraksi",
+        "title": "Perintah yang Belum Dibuka Tetap Perintah",
+        "analogy": "Setelah Mesin Sekali Lagi berputar sekali, kartu yang keluar belum tampak seperti kartu berlubang tiga. Ia masih bertuliskan \"lakukan kartu dua, lalu sekali lagi\". Tirza hampir membuangnya. \"Ini bukan kartu tiga.\" Kak Gerson menahan tangannya. \"Belum. Sederhanakan dulu bagian dalamnya.\"",
+        "explanation": "Setelah satu langkah, $\\mathrm{Succ}\\,\\overline{2}$ menjadi $\\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy)$. Term ini belum numeral, karena badannya masih memuat redeks $\\overline{2}\\,x$.\nAda yang mengira reduksi harus berhenti di sini, karena term sudah diawali $\\lambda x.\\lambda y$. Itu keliru. Menurut definisi di bagian reduksi, $P \\rightarrow P'$ bila $P'$ diperoleh dengan mengontraksi redeks pada subterm mana saja, termasuk subterm di dalam badan abstraksi. Jadi kita boleh, dan harus, terus menyederhanakan di dalam $\\lambda x.\\lambda y.\\,\\dots$ sampai tak ada redeks.\nSyarat keterdefinisian berbicara tentang $\\twoheadrightarrow$, reduksi dalam berapa pun langkah. Berhenti terlalu cepat membuat kita salah menyimpulkan bahwa $\\mathrm{Succ}$ gagal.",
+        "formula": "\\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy) \\;\\text{belum normal: redeks } \\overline{2}\\,x \\text{ ada di dalam badan}",
+        "formulaCaption": "Reduksi-β boleh mengenai subterm di dalam abstraksi."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Balik Kertas Pembungkus",
+        "analogy": "Sebelum kembali ke kampus, Kak Gerson menulis lima soal di balik selembar kertas pembungkus enting-enting dan menyelipkannya di bawah kaleng kacang. \"Kerjakan waktu adonan sedang didinginkan,\" pesannya kepada Tirza.",
+        "explanation": "Latihan tambahan, bukan dari naskah.\n1. Tuliskan $\\mathrm{Proj}^4_2$ sebagai term lambda, lalu reduksikan $\\mathrm{Proj}^4_2\\,\\overline{1}\\,\\overline{0}\\,\\overline{6}\\,\\overline{2}$ langkah demi langkah. Berapa langkah yang dibutuhkan?\n2. Hitung bentuk normal $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{1})$, dengan jalur dalam dan jalur luar.\n3. Tunjukkan bahwa $\\lambda u.\\lambda x.\\lambda y.\\,y$ mendefinisikan-$\\lambda$ fungsi $\\mathrm{zero}(x) = 0$. Term apa yang mendefinisikan fungsi nol bertempat dua?\n4. Reduksikan $\\mathrm{Succ}\\,(\\lambda x.\\lambda y.\\,x)$. Apakah hasilnya numeral?\n5. Periksa bahwa $\\mathrm{Proj}^2_1\\,\\overline{3}\\,\\overline{4} \\twoheadrightarrow \\overline{4}$ dan $\\overline{0}\\,\\overline{3}\\,\\overline{4} \\twoheadrightarrow \\overline{4}$. Mengapa tidak mengherankan?\nPetunjuk dan jawaban singkat ada di Materi Lengkap.",
+        "formula": "\\mathrm{Proj}^4_2\\,\\overline{1}\\,\\overline{0}\\,\\overline{6}\\,\\overline{2} \\twoheadrightarrow\\; ? \\qquad \\mathrm{Succ}\\,(\\lambda x.\\lambda y.\\,x) \\twoheadrightarrow\\; ?",
+        "formulaCaption": "Latihan tambahan: proyeksi, penerus, dan nol bertempat banyak."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Tiga Term",
+        "title": "Yang Tertempel di Dinding Bengkel",
+        "analogy": "Di akhir libur, tiga kartu di dinding bengkel sudah diberi catatan tulisan tangan Tirza. Di bawah kartu kosong: \"tidak menggepuk\". Di bawah sketsa Mesin Sekali Lagi: \"kartu lama, lalu satu lagi\". Di bawah sketsa meja pengemas: \"ambil nomor i, hitung dari nol\".",
+        "explanation": "Lema: fungsi-fungsi dasar terdefinisi-$\\lambda$.\nNol. $\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}$. Sebagai pengayaan: untuk $\\mathrm{zero}(x) = 0$ yang bertempat satu, pakai $\\lambda u.\\lambda x.\\lambda y.\\,y$.\nPenerus. $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$, dan $\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}$ dalam tiga langkah: $n$ kali, lalu sekali lagi.\nProyeksi. $\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$, dan $\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}} \\twoheadrightarrow \\overline{m_i}$ dalam $n$ langkah.\nPelajaran sampingan: numeral tertutup sehingga substitusinya aman; reduksi boleh masuk ke dalam abstraksi; hasilnya tak bergantung urutan karena sifat Church–Rosser; dan keterdefinisian hanya menjanjikan perilaku pada masukan numeral.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y \\qquad \\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy) \\qquad \\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i",
+        "formulaCaption": "Ringkasan: tiga term untuk tiga jenis fungsi dasar."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Menyambung Mesin ke Mesin",
+        "analogy": "Oma Giok menutup etalase sore itu dengan satu pertanyaan. \"Kalau kartu-kartumu bisa tidak menggepuk, menggepuk sekali lagi, dan memilih nampan, bisakah hasil satu mesin langsung jadi bahan mesin lain, tanpa aku mengangkatnya?\" Kak Gerson mengangguk. \"Itu yang paling gampang, Oma. Bahasa kartu ini memang dibuat untuk itu.\"",
+        "explanation": "Sekarang kamu bisa menuliskan term lambda untuk nol, penerus, dan proyeksi, mereduksi $\\mathrm{Succ}\\,\\overline{n}$ sampai $\\overline{n+1}$ dan $\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}}$ sampai $\\overline{m_i}$, serta memeriksa apakah sebuah term mendefinisikan fungsi dengan banyak masukan yang tepat.\nTopik berikutnya menunjukkan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi. Bila $h$ didefinisikan-$\\lambda$ oleh $H$ dan $g_0, \\dots, g_{k-1}$ oleh $G_0, \\dots, G_{k-1}$, maka komposisinya didefinisikan-$\\lambda$ oleh term yang ditulis hampir apa adanya: $F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))",
+        "formulaCaption": "Jembatan ke topik berikutnya: komposisi fungsi terdefinisi lambda."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Satu Gepukan Lagi",
+    "subtitle": "Sebuah cerpen tentang seorang nenek pemilik usaha enting-enting gepuk, cucunya yang sedang libur, seorang penggepuk senior, seorang mahasiswa informatika dari Soe, dan robot penggepuk dari bambu, di sebuah gang di Salatiga, tempat kartu kosong, satu gepukan tambahan, dan nampan kedua ternyata bisa ditulis dengan term yang sangat pendek",
+    "setting": "Kota Salatiga, Jawa Tengah, pada musim hujan dan libur sekolah: rumah produksi keluarga enting-enting gepuk di sebuah gang dekat Pasar Raya, wajan gula yang mengental, kacang tanah sangrai di tampah, palu kayu dan meja gepuk, nampan-nampan bambu di meja pengemas, etalase kaca di toko depan, Gunung Merbabu dan Telomoyo di ujung pandangan, mahasiswa rantau dari seluruh Nusantara di sekitar kampus Satya Wacana, wedang ronde di Lapangan Pancasila pada malam hari, dan, dalam mimpi seorang anak, kabut Merbabu yang mengalir seperti sungai menuju satu muara",
+    "backgroundImage": "/images/fungsi-dasar-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Salatiga, kabut pagi turun dari Merbabu dan berhenti di atap-atap seng, seolah ragu mau masuk ke gang. Bau kacang sangrai lebih berani. Ia keluar dari rumah produksi Oma Giok sejak subuh dan memenuhi gang di dekat Pasar Raya itu sampai ke ujung. Tirza, cucu Oma yang duduk di kelas enam, berjepit rambut kuning dan berkaus kuning mustard, sedang libur sekolah. Ibunya mengantarnya ke rumah Oma dengan satu pesan: bantu Oma, jangan cuma makan enting-enting. Oma Giok, dengan rambut perak yang disanggul rendah, kacamata bulat berbingkai kawat, dan kebaya encim hijau pucat berbordir putih, menyambutnya dengan sebuah celemek dan satu tugas: meja pengemas.",
+      "Pak Wagiman sudah tiga puluh tahun menggepuk adonan di rumah itu. Ia selalu berkemeja lurik nila yang lengannya digulung, berpeci hitam, dan berhanduk putih di bahu. Gula yang dimasak sampai mengental dituangkan ke atas kacang tanah sangrai, diaduk cepat, lalu dipindah ke meja kayu tebal dan digepuk dengan palu kayu selagi hangat. Setiap resep di buku tulisan tangan ibu Oma Giok menyebut berapa kali adonan digepuk. \"Kurang, remuk,\" kata Pak Wagiman. \"Lebih, keras seperti batu.\"",
+      "Di sudut bengkel berdiri Si Gepuk, robot setinggi pinggang dari rangka bambu yang dipernis, diikat rotan, dengan sendi-sendi kuningan dan satu mata lampu kuningan yang bulat. Lengan kirinya menahan nampan, lengan kanannya memegang palu sonokeling. Di dadanya ada celah untuk kartu pola, lembaran anyaman bambu tipis dengan sederet lubang. Robot itu dirakit Kak Gerson Taneo, mahasiswa informatika dari Soe, Timor Tengah Selatan, yang indekos di rumah sebelah dan kuliah di Satya Wacana. Ia berkacamata bingkai hitam, berambut ikal pendek, dan hampir selalu memakai jaket bertudung merah marun dengan sebaris pita tenun Timor di dadanya.",
+      "\"Kartu berlubang tiga tidak berkata 'gepuk adonan kacang tiga kali',\" jelas Kak Gerson ketika Tirza bertanya. \"Ia berkata: beri aku sebuah gerakan dan sebuah adonan awal, akan kulakukan gerakan itu tiga kali. Kalau kuberikan gerakan menyapu dan lantai, ia akan menyapu tiga kali.\" Tirza memandangi kartu itu lama. \"Jadi kartunya tidak tahu apa yang digepuk?\" \"Justru itu yang membuatnya bilangan.\" Pagi itu Pak Wagiman memasukkan kartu tanpa lubang. Si Gepuk mengangkat palunya, menunggu, lalu menurunkannya lagi tanpa menyentuh adonan. \"Resep nol gepukan,\" katanya. \"Kartu kosong juga kartu.\"",
+      "Musim hujan membuat udara lembap, dan Oma Giok memutuskan bahwa setiap resep bulan ini butuh satu gepukan tambahan supaya enting-entingnya tetap renyah sampai di tangan pembeli di Semarang dan Solo. Menganyam ulang semua kartu akan makan waktu berhari-hari. Kak Gerson datang sore harinya dengan sebuah mesin kayu berengkol kuningan. \"Masukkan satu kartu di atas, putar engkolnya, keluar kartu baru di bawah. Perintah kartu baru selalu begini: lakukan apa kata kartu lama, lalu gepuk sekali lagi.\" Pak Wagiman menamainya Mesin Sekali Lagi, dan nama itu yang dipakai semua orang.",
+      "Tirza memasukkan kartu berlubang dua. Kartu yang keluar tidak berlubang tiga; ia bertuliskan perintah panjang tentang kartu dua dan satu gepukan. Tirza hampir membuangnya. Kak Gerson menahan tangannya, lalu menulis di balik kertas pembungkus. Baris pertama, mesin dibuka. Baris kedua, kartu dua diberi gerakan. Baris ketiga, gerakan itu diterapkan pada adonan. \"Tiga baris, dan yang tersisa kartu tiga. Kalau kamu berhenti di baris pertama, kamu akan mengira mesinnya gagal.\" Si Gepuk menjalankan kartu itu. Tuk, tuk, jeda kecil, tuk.",
+      "\"Kalau yang kumasukkan bukan kartu berlubang?\" tanya Tirza. Ia menyodorkan selembar anyaman kosong yang biasa dipakai Kak Gerson untuk mencoba celah. Mesin tetap berputar, tetap mengeluarkan kartu, tetapi perintahnya tak bisa disederhanakan menjadi kartu berlubang berapa pun. \"Mesin ini cuma berjanji untuk kartu berlubang,\" kata Kak Gerson. \"Di luar itu ia boleh mengeluarkan apa saja. Janjinya tidak dilanggar.\"",
+      "Setiap sore tiga penggepuk menyetor nampan ke meja pengemas, selalu dengan urutan yang sama. Aturan Oma Giok sudah berumur puluhan tahun: nampan yang datang kedua dipajang di etalase toko depan, sisanya dikemas untuk titipan warung. Tirza membuat meja putar kecil dari bambu yang melakukannya tanpa bertanya. Menerima tiga nampan satu per satu, lalu mengangkat yang kedua. Kak Gerson menempelkan tiga label di tepi meja: nol, satu, dua. Pak Wagiman menggeleng. \"Yang pertama datang ya nampan satu.\" Mereka sepakat: di dinding pakai angka Pak Wagiman, di kertas pakai angka Kak Gerson.",
+      "Iseng, Tirza menganyam kartu untuk meja yang lebih kecil, yang menerima dua nampan dan memajang yang kedua. Ketika selesai, ia menumpukkannya di atas kartu kosong Pak Wagiman untuk membandingkan ukuran. Keduanya sama persis, anyaman demi anyaman. Pak Wagiman tertawa sampai handuknya jatuh. \"Jadi kartu kosongku itu meja pemilih juga?\" \"Tergantung Bapak kasih apa,\" kata Kak Gerson. \"Dikasih gerakan dan adonan, ia tidak menggepuk. Dikasih dua nampan, ia memilih yang kedua. Kartunya sama, ceritanya dua.\"",
+      "Suatu siang, karena tergesa, Tirza menyodorkan nampan ke kartu kosong sebelum memberinya gerakan dan adonan. Yang keluar bukan kartu berlubang, melainkan anyaman yang hanya berkata \"kembalikan apa saja yang diberikan kepadaku\". Kak Gerson tidak marah. \"Kartu kosong itu dibuat untuk resep tanpa bahan. Nampanmu dianggapnya gerakan, lalu dibuang, dan yang tersisa setengah kartu.\" Sore itu ia menjahit saku di depan kartu kosong. Nampan yang masuk ditelan saku, dan baru sesudahnya kartu bekerja seperti biasa. \"Kartu nol untuk satu bahan,\" katanya. \"Lain kali kita tulis dari awal berapa bahan yang mau diterima.\"",
+      "Kartu paling sederhana yang pernah dianyam Kak Gerson berbunyi \"kembalikan apa pun yang diberikan kepadaku\". Tirza yakin kartu itu sama dengan kartu berlubang satu. Ia memasukkannya ke Mesin Sekali Lagi dan menghitung gepukan Si Gepuk. Tuk, tuk. \"Dua?\" Kak Gerson mengangguk. \"Kartu itu bukan kartu satu. Anyamannya lain. Tapi kalau diberi gerakan dan adonan sekaligus, ia bekerja seperti kartu satu, jadi ditambah satu gepukan hasilnya dua. Mesin Sekali Lagi tidak pernah berjanji apa-apa untuk kartu yang bukan kartu berlubang. Kadang hasilnya tetap bagus.\"",
+      "Malam itu mereka duduk di tepi Lapangan Pancasila, menunggu wedang ronde. Kak Gerson menggambar di serbet kertas: tiga bata di bawah, kartu kosong, Mesin Sekali Lagi, meja pengemas. Di atasnya tiga cara menyusun: menyambung mesin ke mesin, mengulang dengan catatan, mencari sampai ketemu. \"Semua resep yang bisa dihitung, semua, berdiri di atas bata-bata ini,\" katanya. Oma Giok, yang ikut karena ingin ronde, bertanya kenapa bata paling bawah begitu sederhana. \"Karena bata yang sederhana paling mudah dipercaya, Oma.\"",
+      "Malamnya Tirza bermimpi kabut Merbabu turun ke kota dan mengalir di jalan-jalan seperti sungai. Kartu-kartu pola hanyut di atasnya, melewati dua alur di kiri dan kanan Lapangan Pancasila. Di alur kiri, sebuah kartu kosong masuk Mesin Sekali Lagi dua kali, dibuka dari dalam. Di alur kanan, kartu yang sama dibuka dari luar. Kedua alur bertemu di satu muara, dan di muara itu mengapung satu kartu berlubang dua. Di tepi sungai kabut berdiri mesin-mesin yang menerima mesin lain dan mengeluarkan mesin baru, seperti pulau yang seluruhnya terbuat dari fungsi.",
+      "Pagi terakhir liburnya, Oma Giok meminta Tirza menjelaskan apa yang ia pelajari. Tirza mengambil kapur dan menulis tiga baris di papan tulis kecil bengkel. Kartu kosong: tidak menggepuk. Mesin Sekali Lagi: kartu lama, lalu satu lagi. Meja pengemas: ambil nomor i, hitung dari nol. Oma Giok membaca pelan-pelan, lalu mengangguk ke arah Pak Wagiman. \"Sama dengan yang Bapak bilang tiga puluh tahun lalu. Tiga gerakan, sisanya cara menyambung.\" Di luar, kabut terangkat dari Merbabu, dan bau kacang sangrai kembali memenuhi gang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di bengkel: Pak Wagiman menyelipkan kartu anyaman tanpa lubang ke dada robot bambu, Tirza mengintip dari balik meja pengemas, dan Kak Gerson menunjuk deretan kartu berlubang yang tergantung di dinding.",
+        "quote": "Kartu kosong juga kartu."
+      },
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Sore di meja pengemas, di bawah lampu gantung yang mulai menyala: Tirza menumpukkan dua kartu anyaman yang sama persis, Pak Wagiman tertawa dengan handuk melorot dari bahunya, dan tiga nampan bambu menunggu di meja putar.",
+        "quote": "Kartunya sama, ceritanya dua."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kartu pola berlubang n yang tidak menyebut apa yang digepuk",
+        "texConcept": "Numeral Church",
+        "formula": "\\overline{n} = \\lambda x.\\lambda y.\\,x(x(\\cdots x(y)\\cdots))",
+        "explanation": "Numeral menerima gerakan x dan titik awal y, lalu menerapkan x sebanyak n kali. Ia hanya menyimpan berapa kali."
+      },
+      {
+        "storyElement": "Gerakan menyapu dan lantai sebagai ganti palu dan adonan",
+        "texConcept": "Numeral sebagai pengulang",
+        "formula": "\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)",
+        "explanation": "Numeral bekerja untuk fungsi apa pun: diberi f, ia mengembalikan fungsi yang memetakan y ke fⁿ(y)."
+      },
+      {
+        "storyElement": "Buku resep: hasil harus jatuh tepat di angka yang tertulis",
+        "texConcept": "Keterdefinisian lambda",
+        "formula": "F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "explanation": "Term F mendefinisikan f bila, diberi numeral, ia selalu tereduksi ke numeral nilai f."
+      },
+      {
+        "storyElement": "Tiga gerakan Pak Wagiman: membiarkan, menambah satu, memungut satu",
+        "texConcept": "Fungsi dasar",
+        "formula": "\\mathrm{zero},\\ \\mathrm{succ},\\ P^n_i",
+        "explanation": "Fungsi nol, penerus, dan proyeksi: bahan awal fungsi rekursif primitif."
+      },
+      {
+        "storyElement": "Kartu kosong: Si Gepuk mengangkat palu lalu menurunkannya tanpa menyentuh adonan",
+        "texConcept": "Term nol",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}",
+        "explanation": "Naskah: Zero adalah λx.λy.y, yaitu numeral 0. Ia mengembalikan y tanpa menerapkan x."
+      },
+      {
+        "storyElement": "Mesin Sekali Lagi: kartu lama masuk, kartu 'lakukan kartu lama, lalu sekali lagi' keluar",
+        "texConcept": "Term penerus",
+        "formula": "\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)",
+        "explanation": "uxy menjalankan numeral u dengan x dari y; x di depannya adalah satu penerapan tambahan."
+      },
+      {
+        "storyElement": "Tuk, tuk, jeda kecil, tuk",
+        "texConcept": "Makna penerus menurut naskah",
+        "formula": "\\mathrm{Succ}\\,\\overline{n}\\,f \\twoheadrightarrow \\lambda y.\\,f(f^n(y))",
+        "explanation": "Succ(n, f) menerapkan f sebanyak n kali mulai dari y, lalu sekali lagi."
+      },
+      {
+        "storyElement": "Tiga baris di balik kertas pembungkus sampai tersisa kartu tiga",
+        "texConcept": "Reduksi Succ 2 ke 3",
+        "formula": "\\mathrm{Succ}\\,\\overline{2} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy) \\rightarrow \\lambda x.\\lambda y.\\,x((\\lambda b.\\,x(xb))\\,y) \\rightarrow \\overline{3}",
+        "explanation": "Tiga langkah reduksi-β; dua yang terakhir terjadi di dalam badan abstraksi."
+      },
+      {
+        "storyElement": "Tirza hampir membuang kartu yang belum disederhanakan",
+        "texConcept": "Reduksi di dalam abstraksi",
+        "formula": "\\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy)",
+        "explanation": "Term ini belum normal; redeks di dalam badan abstraksi tetap boleh dan perlu direduksi."
+      },
+      {
+        "storyElement": "Anyaman kosong yang dimasukkan ke Mesin Sekali Lagi",
+        "texConcept": "Succ pada masukan bukan numeral",
+        "formula": "\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy)",
+        "explanation": "Hasilnya normal tetapi bukan numeral; keterdefinisian hanya menjanjikan hasil untuk masukan numeral."
+      },
+      {
+        "storyElement": "Meja putar yang menerima tiga nampan dan memajang yang kedua",
+        "texConcept": "Term proyeksi",
+        "formula": "\\mathrm{Proj}^3_1 = \\lambda x_0.\\lambda x_1.\\lambda x_2.\\,x_1",
+        "explanation": "Proj menerima n masukan satu per satu dan mengembalikan yang ke-i."
+      },
+      {
+        "storyElement": "Label nol, satu, dua di tepi meja dan protes Pak Wagiman",
+        "texConcept": "Indeks proyeksi dimulai dari nol",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i, \\quad i < n",
+        "explanation": "Masukan kedua berindeks 1. Tidak ada Proj³₃."
+      },
+      {
+        "storyElement": "Nampan dua, lima, dan tiga gepukan; yang lima naik ke etalase",
+        "texConcept": "Reduksi proyeksi",
+        "formula": "\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3} \\twoheadrightarrow \\overline{5}",
+        "explanation": "Satu langkah per λ: dua numeral dibuang, satu dipertahankan."
+      },
+      {
+        "storyElement": "Kartu meja dua-nampan yang sama persis dengan kartu kosong",
+        "texConcept": "Proj²₁ sama dengan numeral nol",
+        "formula": "\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1 =_\\alpha \\lambda x.\\lambda y.\\,y = \\overline{0}",
+        "explanation": "Setelah ganti nama variabel terikat, keduanya satu term. Dalam kalkulus tanpa tipe, satu term bisa berperan ganda."
+      },
+      {
+        "storyElement": "Kartu kosong yang diberi nampan, lalu dijahitkan saku",
+        "texConcept": "Pengayaan: nol bertempat satu",
+        "formula": "(\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\lambda y.\\,y, \\qquad (\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\overline{0}",
+        "explanation": "λx.λy.y cocok untuk nol tanpa masukan; untuk zero(x) = 0 dibutuhkan satu abstraksi tambahan yang membuang masukan."
+      },
+      {
+        "storyElement": "Kartu 'kembalikan apa pun' yang ditambah satu menjadi dua",
+        "texConcept": "Identitas bukan numeral satu",
+        "formula": "\\mathrm{Succ}\\,(\\lambda z.\\,z) \\twoheadrightarrow \\overline{2}",
+        "explanation": "λz.z dan 1 berbeda bentuk normal, tetapi berperilaku sama bila diberi dua masukan."
+      },
+      {
+        "storyElement": "Dua alur sungai kabut bertemu di satu muara",
+        "texConcept": "Sifat Church–Rosser",
+        "formula": "\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\twoheadrightarrow \\overline{2}",
+        "explanation": "Bentuk normal tunggal, jadi urutan reduksi tak mengubah numeral hasil."
+      },
+      {
+        "storyElement": "Tiga bata di serbet kertas dan tiga cara menyusun di atasnya",
+        "texConcept": "Rencana bukti keterdefinisian",
+        "formula": "\\text{fungsi dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi}",
+        "explanation": "Fungsi dasar adalah langkah pertama; berikutnya ketertutupan terhadap tiga cara penyusunan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Thitik Belajar Mengetuk",
+    "subtitle": "Dongeng ceria tentang seekor burung pelatuk muda di hutan lereng Merbabu yang ingin ikut pertunjukan ketukan pagi, dan belajar tiga hal: diam saja, mengetuk sekali lagi, dan memilih yang kedua",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pertunjukan Ketukan Pagi",
+        "text": "Di hutan lereng Gunung Merbabu, setiap pagi para burung pelatuk mengetuk batang pohon bersama-sama. Tok, tok, tok! Thitik, pelatuk muda berpunggung kuning keemasan dan berjambul merah, ingin sekali ikut. \"Boleh aku ikut, Nini?\" tanyanya kepada Nini Srigunting, burung srigunting tua berbulu abu-abu batu dan berekor panjang bercabang yang memimpin pertunjukan. Nini Srigunting tersenyum. \"Boleh, kalau kau bisa tiga hal.\"",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Ajak anak mengetuk meja bersama: dua kali, tiga kali. Bilangan bisa didengar sebagai banyaknya ketukan."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Hal Pertama: Diam Saja",
+        "text": "\"Kalau aku bernyanyi 'nol', apa yang kau lakukan?\" tanya Nini Srigunting. Thitik mengangkat paruhnya, siap mengetuk. \"Eh, tunggu! Nol artinya tidak mengetuk sama sekali.\" Thitik menahan paruhnya. Batang pohon tetap mulus seperti tadi. \"Bagus,\" kata Nini. \"Diam juga bagian dari lagu.\"",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Tanyakan: kalau kita mengetuk nol kali, apa yang berubah? Tidak ada. Dalam matematika, nol juga sebuah bilangan yang berarti 'tidak sekali pun'."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Hal Kedua: Sekali Lagi",
+        "text": "Seekor pelatuk dewasa mengetuk: tok, tok. \"Sekarang tiru dia,\" kata Nini Srigunting, \"lalu tambah sekali lagi.\" Thitik mengetuk: tok, tok... tok! \"Tiga!\" seru para burung. Thitik tertawa. Ia tidak perlu menghitung sampai tiga. Ia cukup meniru, lalu menambah satu.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Ketuk meja beberapa kali, lalu minta anak meniru dan menambah satu ketukan. Inilah 'bilangan berikutnya': lakukan yang sama, lalu sekali lagi."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Hal Ketiga: Pilih yang Kedua",
+        "text": "Tiga bajing bersaudara datang, masing-masing membawa satu buah pinus. \"Thitik,\" kata Nini Srigunting, \"ambilkan buah dari bajing yang kedua, dan biarkan yang lain.\" Thitik melihat bajing pertama, melompati dia, dan mengambil buah dari bajing kedua. Bajing pertama dan ketiga tetap memegang buahnya. \"Tepat sekali!\"",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Letakkan tiga benda berjajar dan minta anak mengambil yang kedua. Di kelas matematika lanjut, yang pertama kadang diberi nomor nol, jadi yang kedua bernomor satu."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Thitik Ikut Tampil",
+        "text": "Keesokan paginya, ketika matahari muncul di balik gunung, Thitik bertengger di antara para pelatuk. Ia diam ketika lagu berkata nol. Ia menambah satu ketukan ketika lagu berkata sekali lagi. Ia memilih ketukan teman yang kedua ketika lagu berkata pilih. Seluruh hutan bergema. Nini Srigunting bernyanyi paling keras.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Ulangi tiga hal Thitik bersama anak: diam, tambah satu, pilih yang kedua. Tiga gerakan kecil ini adalah bahan dasar semua hitungan."
+      }
+    ],
+    "moral": "Hal-hal besar sering tersusun dari gerakan yang sangat kecil: tahu kapan diam, tahu cara menambah satu, dan tahu cara memilih yang tepat dari deretan."
+  },
+  "poem": {
+    "title": "Kartu Kosong",
+    "subtitle": "Sepuluh bait empat baris tentang kartu pola yang hanya menyimpan berapa kali, kartu tanpa lubang, mesin yang menambah satu gepukan, meja yang memungut nampan kedua, dan kabut Merbabu yang bermuara di satu kartu",
+    "image": "/images/fungsi-dasar-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun dari Merbabu,",
+          "berhenti ragu di atap seng;",
+          "bau kacang lebih dulu tahu",
+          "jalan masuk ke setiap lorong."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu bambu berlubang tiga",
+          "tak menyebut apa yang digepuk;",
+          "ia hanya berkata: berapa,",
+          "dan selebihnya kauberikan sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Ada kartu tanpa satu lubang,",
+          "palu diangkat lalu diturunkan;",
+          "adonan kembali seperti datang:",
+          "nol juga sebuah jawaban."
+        ]
+      },
+      {
+        "lines": [
+          "Musim hujan minta tambahan,",
+          "satu gepuk di ujung resep;",
+          "mesin kayu berengkol kuningan",
+          "menempelkannya tanpa bertanya."
+        ]
+      },
+      {
+        "lines": [
+          "Masuk kartu dua, keluar perintah",
+          "yang belum tampak seperti tiga;",
+          "buka pelan, langkah demi langkah,",
+          "tiga baris, lalu ia tiba."
+        ]
+      },
+      {
+        "lines": [
+          "Tuk, tuk, lalu tuk yang lain,",
+          "yang lama dijalankan utuh;",
+          "yang baru hanya satu denting",
+          "di depan semua yang sudah."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga nampan datang berderet,",
+          "yang kedua naik ke etalase;",
+          "dua dilepas tanpa debat,",
+          "satu dipungut, hitung dari nol."
+        ]
+      },
+      {
+        "lines": [
+          "Dua anyaman ditumpuk sejajar:",
+          "kartu kosong, meja pemilih;",
+          "lubang demi lubang tak bergeser,",
+          "satu benda, dua kisah."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu kosong diberi nampan",
+          "menjadi setengah kartu saja;",
+          "dijahit saku di bagian depan,",
+          "bahan ditelan, nol kembali."
+        ]
+      },
+      {
+        "lines": [
+          "Malam kabut mengalir ke kota,",
+          "dua alur di kiri dan kanan;",
+          "bertemu di satu muara",
+          "satu kartu, berlubang dua."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang sengaja tidak selalu tertib, dan citra dari rumah produksi enting-enting gepuk di Salatiga: kabut Merbabu, atap seng, bau kacang sangrai, kartu pola anyaman bambu, palu kayu, mesin berengkol kuningan, nampan, dan etalase. Bait pertama membuka latar. Bait kedua memperkenalkan numeral Church sebagai kartu yang hanya menyimpan berapa kali. Bait ketiga adalah term nol, λx.λy.y. Bait keempat sampai keenam mengikuti term penerus, dari gagasannya, reduksi tiga langkah, sampai makna 'n kali lalu sekali lagi'. Bait ketujuh tentang proyeksi dengan indeks dari nol, dan bait kedelapan tentang Proj²₁ yang sama dengan numeral nol. Bait kesembilan menyinggung pengayaan nol bertempat satu, dan bait terakhir menggambarkan sifat Church–Rosser sebagai dua alur yang bermuara sama."
+  },
+  "verse": {
+    "surahTitle": "Sekali Lagi dari yang Sudah Ada",
+    "subtitle": "Sembilan ayat alegoris tentang kartu yang tidak menyebut bahannya, kartu tanpa lubang, tambahan yang ditempel di depan, nampan yang dipungut, dan muara yang satu",
+    "invocation": "Dengan kesabaran seorang penggepuk yang menghitung tanpa bersuara, dan kejujuran seorang anak yang menyederhanakan perintah sampai tak bisa disederhanakan lagi.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kartu yang tidak menyebut apa yang digepuk dan pada apa. Ia hanya menyimpan berapa kali, dan karena itu ia bisa dibawa ke bengkel mana pun.",
+        "gloss": "Numeral Church $\\overline{n} = \\lambda x.\\lambda y.\\,x(\\cdots x(y)\\cdots)$: pengulang yang menerapkan gerakan apa pun sebanyak $n$ kali."
+      },
+      {
+        "number": 2,
+        "text": "Dan ada kartu yang tak berlubang sama sekali. Palu diangkat lalu diturunkan, dan yang diletakkan kembali seperti semula. Janganlah kau sebut ia rusak.",
+        "gloss": "Term nol di naskah: $\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}$."
+      },
+      {
+        "number": 3,
+        "text": "Bila kau ingin satu lebih banyak, tak perlu kau hitung ulang dari awal. Jalankan yang lama seutuhnya, lalu tambahkan satu di depannya.",
+        "gloss": "Term penerus: $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$; bagian $uxy$ menjalankan numeral lama, $x$ di depan menambah satu."
+      },
+      {
+        "number": 4,
+        "text": "Perintah yang baru keluar dari mesin belum tampak seperti hasilnya. Bukalah ia pelan-pelan, juga bagian yang tersembunyi di dalam, sampai tak ada lagi yang bisa dibuka.",
+        "gloss": "$\\mathrm{Succ}\\,\\overline{n}$ tereduksi ke $\\overline{n+1}$ dalam tiga langkah; dua langkah terakhir berada di dalam badan abstraksi."
+      },
+      {
+        "number": 5,
+        "text": "Dan dari deretan nampan yang datang kepadamu, pungutlah yang sudah ditentukan dan lepaskan yang lain tanpa menyesal. Hitunglah dari nol, supaya yang kedua bernama satu.",
+        "gloss": "Term proyeksi: $\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$, dengan indeks dari nol."
+      },
+      {
+        "number": 6,
+        "text": "Ketahuilah bahwa satu anyaman bisa memikul dua kisah. Yang kau sebut tidak berbuat apa-apa, ternyata juga memilih yang terakhir dari dua.",
+        "gloss": "$\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$ sama dengan $\\lambda x.\\lambda y.\\,y = \\overline{0}$ setelah ganti nama variabel terikat."
+      },
+      {
+        "number": 7,
+        "text": "Kartu yang dibuat untuk tanpa bahan akan bingung bila diberi bahan. Tuliskanlah sejak awal berapa yang hendak kau terima.",
+        "gloss": "Pengayaan: $\\lambda x.\\lambda y.\\,y$ mendefinisikan nol tanpa masukan; untuk $\\mathrm{zero}(x) = 0$ dipakai $\\lambda u.\\lambda x.\\lambda y.\\,y$."
+      },
+      {
+        "number": 8,
+        "text": "Mesin hanya berjanji untuk kartu yang semestinya. Bila kau beri yang lain lalu hasilnya baik, bersyukurlah, tetapi jangan menagihnya sebagai janji.",
+        "gloss": "Keterdefinisian hanya menuntut hasil untuk masukan numeral; $\\mathrm{Succ}\\,z$ bukan numeral, sedangkan $\\mathrm{Succ}\\,(\\lambda z.\\,z)$ kebetulan tereduksi ke $\\overline{2}$."
+      },
+      {
+        "number": 9,
+        "text": "Dan kabut yang turun lewat dua jalan akan bertemu di satu muara. Demikianlah yang disederhanakan dengan jujur tak akan berakhir pada dua jawaban.",
+        "gloss": "Sifat Church–Rosser: bentuk normal tunggal, jadi numeral hasil tak bergantung pada urutan reduksi."
+      }
+    ],
+    "closingReflection": "Sering kita mengira bahwa hal yang besar harus dimulai dari sesuatu yang rumit. Kalkulus lambda mulai dari tiga term yang hampir terlalu pendek untuk dipercaya: satu yang tidak berbuat apa-apa, satu yang menambahkan satu di depan apa pun yang sudah ada, dan satu yang memungut satu dari deretan. Semua hitungan yang lebih besar, yang nanti dibangun dengan menyambung, mengulang, dan mencari, berdiri di atas ketiganya. Kesederhanaan di dasar bukan kelemahan; ia yang membuat bangunan di atasnya bisa dipercaya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Seberapa Pendek Term untuk Menambah Satu?",
+    "setting": "Di bangku kayu di depan etalase toko enting-enting gepuk, di sebuah gang dekat Pasar Raya Salatiga, pada sore gerimis ketika kabut mulai turun dari Merbabu dan bau kacang sangrai masih tertinggal di udara.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bagian sebelumnya menyusun rencana untuk membuktikan bahwa setiap fungsi terhitung terdefinisi-$\\lambda$. Menurutmu, dari mana rencana itu harus dimulai?",
+        "choices": [
+          {
+            "label": "Dari fungsi-fungsi dasar: nol, penerus, dan proyeksi.",
+            "nextId": "t2",
+            "insight": "Tepat. Fungsi rekursif dibangun dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi. Bila fungsi dasar terdefinisi-$\\lambda$ dan ketiga cara penyusunan bisa ditiru, rencana selesai."
+          },
+          {
+            "label": "Dari mesin Turing, karena itu definisi keterhitungan yang paling umum.",
+            "nextId": "t2",
+            "insight": "Bisa saja, tetapi naskah memilih jalan lewat fungsi rekursif dan teorema bentuk normal Kleene. Dengan jalan itu, langkah pertamanya adalah fungsi-fungsi dasar."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mari mulai dari nol. Naskah berkata bahwa $\\mathrm{Zero}$ cukup ditulis $\\lambda x.\\lambda y.\\,y$. Apakah term itu kau kenal?",
+        "choices": [
+          {
+            "label": "Itu numeral $\\overline{0}$: menerima gerakan $x$ dan titik awal $y$, lalu mengembalikan $y$ tanpa menerapkan $x$.",
+            "nextId": "t3",
+            "insight": "Benar. Term nol adalah numeral nol itu sendiri. Ia sudah berbentuk normal, jadi tereduksi ke $\\overline{0}$ dalam nol langkah."
+          },
+          {
+            "label": "Itu fungsi identitas $\\lambda y.\\,y$.",
+            "nextId": "t3",
+            "insight": "Hampir. $\\lambda y.\\,y$ adalah identitas, tetapi $\\lambda x.\\lambda y.\\,y$ punya satu abstraksi lagi di luar. Term itu menerima dua masukan dan mengembalikan yang kedua; itulah numeral $\\overline{0}$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang pikirkan fungsi nol di bab fungsi rekursif, $\\mathrm{zero}(x) = 0$, yang menerima satu masukan. Apa yang terjadi bila kita berikan $\\overline{4}$ kepada $\\lambda x.\\lambda y.\\,y$?",
+        "choices": [
+          {
+            "label": "Tereduksi ke $\\lambda y.\\,y$, yang bukan numeral. Untuk nol bertempat satu perlu $\\lambda u.\\lambda x.\\lambda y.\\,y$.",
+            "nextId": "t4",
+            "insight": "Tepat. Ini pengayaan di luar naskah: $\\lambda x.\\lambda y.\\,y$ cocok untuk nol tanpa masukan, sedangkan $\\mathrm{zero}(x) = 0$ butuh satu abstraksi tambahan yang membuang masukannya."
+          },
+          {
+            "label": "Tereduksi ke $\\overline{0}$, karena term itu memang nol.",
+            "nextId": "t4",
+            "insight": "Coba hitung: $(\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\lambda y.\\,y$. Masukan $\\overline{4}$ menggantikan $x$, dan yang tersisa hanya identitas. Untuk nol bertempat satu, pakai $\\lambda u.\\lambda x.\\lambda y.\\,y$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang penerus. Naskah menulis $\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$. Di badan $x(uxy)$, bagian mana yang menjalankan bilangan lama?",
+        "choices": [
+          {
+            "label": "Bagian $uxy$: numeral $u$ diberi gerakan $x$ dan titik awal $y$, jadi ia menerapkan $x$ sebanyak bilangannya.",
+            "nextId": "t5",
+            "insight": "Benar. Lalu $x$ di depan menerapkan gerakan itu sekali lagi. Itulah penjelasan naskah: $n$ kali, lalu sekali lagi."
+          },
+          {
+            "label": "Bagian $x$ yang paling depan.",
+            "nextId": "t5",
+            "insight": "$x$ yang paling depan justru tambahan satunya. Bilangan lama dijalankan oleh $uxy$, yaitu $(ux)y$: numeral $u$ yang diberi gerakan dan titik awal."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Setelah satu langkah, $\\mathrm{Succ}\\,\\overline{2}$ menjadi $\\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy)$. Sudah selesaikah kita?",
+        "choices": [
+          {
+            "label": "Belum. Di dalam badan masih ada redeks $\\overline{2}\\,x$, dan reduksi boleh mengenai subterm di dalam abstraksi. Dua langkah lagi, kita dapat $\\lambda x.\\lambda y.\\,x(x(xy)) = \\overline{3}$.",
+            "nextId": "t6",
+            "insight": "Tepat. Reduksi-$\\beta$ satu langkah boleh mengontraksi redeks di subterm mana saja. Tiga langkah seluruhnya."
+          },
+          {
+            "label": "Sudah, karena term itu sudah diawali $\\lambda x.\\lambda y$ seperti numeral.",
+            "nextId": "t6",
+            "insight": "Bentuk luarnya memang seperti numeral, tetapi badannya masih memuat redeks $\\overline{2}\\,x$. Numeral berbentuk normal, jadi kita harus terus menyederhanakan sampai $\\lambda x.\\lambda y.\\,x(x(xy))$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Ketika kita menyubstitusikan $\\overline{n}$ untuk $u$ di bawah $\\lambda x$ dan $\\lambda y$, perlukah kita mengganti nama variabel terikat supaya tak ada yang tertangkap?",
+        "choices": [
+          {
+            "label": "Tidak perlu, karena $\\overline{n}$ tertutup: ia tak punya variabel bebas yang bisa tertangkap.",
+            "nextId": "t7",
+            "insight": "Benar. Inilah gunanya fakta kecil bahwa setiap numeral tertutup. Substitusi numeral selalu aman."
+          },
+          {
+            "label": "Perlu, karena $\\overline{n}$ juga memakai nama $x$ dan $y$.",
+            "nextId": "t7",
+            "insight": "Nama $x$ dan $y$ di dalam $\\overline{n}$ terikat oleh $\\lambda$ milik $\\overline{n}$ sendiri, jadi tidak bisa tertangkap. Yang bisa tertangkap hanya variabel bebas, dan numeral tak punya variabel bebas."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan proyeksi? Naskah berkata tak ada yang perlu dikatakan. Tuliskan $\\mathrm{Proj}^3_1$ sebagai term.",
+        "choices": [
+          {
+            "label": "$\\lambda x_0.\\lambda x_1.\\lambda x_2.\\,x_1$, yang mengembalikan masukan kedua karena indeks dihitung dari nol.",
+            "nextId": "t8",
+            "insight": "Tepat. Diberi $\\overline{2}\\,\\overline{5}\\,\\overline{3}$, term ini melepas satu $\\lambda$ per langkah dan tiba di $\\overline{5}$ dalam tiga langkah."
+          },
+          {
+            "label": "$\\lambda x_1.\\lambda x_2.\\lambda x_3.\\,x_1$, yang mengembalikan masukan pertama.",
+            "nextId": "t8",
+            "insight": "Di bab fungsi rekursif indeks dimulai dari nol: $P^n_i(x_0, \\dots, x_{n-1}) = x_i$. Jadi $\\mathrm{Proj}^3_1 = \\lambda x_0.\\lambda x_1.\\lambda x_2.\\,x_1$ mengembalikan masukan kedua. Yang pertama adalah $\\mathrm{Proj}^3_0$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Perhatikan $\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$. Pernahkah kau melihat term ini dengan nama lain?",
+        "choices": [
+          {
+            "label": "Ya. Setelah ganti nama variabel terikat, itu $\\lambda x.\\lambda y.\\,y$, yaitu $\\mathrm{Zero}$ dan $\\overline{0}$.",
+            "nextId": "t9",
+            "insight": "Benar. Dalam kalkulus lambda tanpa tipe, satu term tak membawa label peran. Diberi dua masukan, ia memilih yang kedua; diberi gerakan dan titik awal, ia tidak bergerak sama sekali."
+          },
+          {
+            "label": "Tidak. Proyeksi dan numeral adalah jenis term yang berbeda.",
+            "nextId": "t9",
+            "insight": "Tak ada jenis term yang berbeda dalam kalkulus lambda tanpa tipe. $\\lambda x_0.\\lambda x_1.\\,x_1$ dan $\\lambda x.\\lambda y.\\,y$ hanya berbeda nama variabel terikat, jadi keduanya term yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apa yang terjadi bila $\\mathrm{Succ}$ diberi sesuatu yang bukan numeral, misalnya variabel $z$?",
+        "choices": [
+          {
+            "label": "Tereduksi ke $\\lambda x.\\lambda y.\\,x(zxy)$, yang normal tetapi bukan numeral. Itu tidak melanggar apa pun, karena keterdefinisian hanya menuntut hasil untuk masukan numeral.",
+            "nextId": "t10",
+            "insight": "Tepat. Definisi keterdefinisian berbicara tentang $F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}}$, bukan tentang $F$ diberi sembarang term."
+          },
+          {
+            "label": "Tidak boleh; $\\mathrm{Succ}$ hanya boleh diterapkan pada numeral.",
+            "nextId": "t10",
+            "insight": "Dalam kalkulus lambda tanpa tipe, apa pun boleh diterapkan pada apa pun. $\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy)$; hasilnya bukan numeral, dan itu sah karena keterdefinisian hanya berjanji untuk masukan numeral."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Term $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$ punya dua redeks sejak awal. Bila kau menyederhanakan yang dalam lebih dulu dan temanmu yang luar lebih dulu, mungkinkah kalian tiba di numeral yang berbeda?",
+        "choices": [
+          {
+            "label": "Tidak. Numeral berbentuk normal, dan menurut sifat Church–Rosser bentuk normal tunggal. Keduanya tiba di $\\overline{2}$.",
+            "nextId": "t11",
+            "insight": "Benar. Inilah sebabnya pertanyaan \"numeral berapa hasilnya\" selalu punya satu jawaban, apa pun urutan reduksinya."
+          },
+          {
+            "label": "Mungkin, karena urutan reduksi bisa mengubah hasil.",
+            "nextId": "t11",
+            "insight": "Urutan bisa mengubah panjang jalan, bahkan kadang menentukan apakah kita pernah tiba. Tetapi bila dua jalan sama-sama tiba di bentuk normal, bentuk normal itu sama, menurut akibat sifat Church–Rosser."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa, menurutmu, langkah pertama rencana ini begitu ringan, sementara bagian rekursi primitif nanti butuh pasangan dan kerja yang panjang?",
+        "choices": [
+          {
+            "label": "Karena kalkulus lambda dibuat untuk menulis fungsi. Fungsi dasar dan komposisi hampir bisa ditulis apa adanya; rekursi primitif butuh cara menyimpan hasil antara.",
+            "nextId": "t12",
+            "insight": "Tepat. Proyeksi adalah currying murni, penerus menempelkan satu penerapan di depan. Rekursi primitif menuntut kita membawa pencacah dan nilai sekaligus, jadi naskah membangun pasangan lebih dulu."
+          },
+          {
+            "label": "Karena fungsi dasar tidak penting.",
+            "nextId": "t12",
+            "insight": "Fungsi dasar justru fondasinya. Tanpa nol, penerus, dan proyeksi, komposisi dan rekursi tak punya bahan. Mereka ringan karena kalkulus lambda memang bahasa fungsi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Nol adalah numeral nol itu sendiri. Penerus adalah $\\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$: jalankan bilangan lama, lalu sekali lagi. Proyeksi adalah $\\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$: pungut yang ke-$i$, hitung dari nol. Tiga term pendek ini adalah bata pertama. Topik berikutnya menunjukkan bahwa menyambung fungsi ke fungsi, yaitu komposisi, sama ringannya dalam bahasa ini."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Gerson Taneo · Kos Lereng Merbabu",
+    "authorHandle": "@gerson_tanisoe",
+    "authorBio": "Mahasiswa informatika di Salatiga, asal Soe, Timor Tengah Selatan. Indekos di sebelah rumah produksi enting-enting gepuk. Merakit robot bambu, sedang belajar kalkulus lambda.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Libur semester nggak pulang ke Soe, malah bantu bengkel enting-enting gepuk sebelah kos. Hasilnya: cara paling enak buat ngerti FUNGSI DASAR DI KALKULUS LAMBDA. Utas:",
+        "likes": "934",
+        "reposts": "201"
+      },
+      {
+        "index": 2,
+        "text": "1/ Robotku, Si Gepuk, baca kartu pola dari anyaman bambu. Kartu berlubang n artinya: kasih aku gerakan x dan adonan y, aku lakukan x sebanyak n kali. Itu numeral Church. Kartunya nggak tahu apa yang digepuk. Justru itu yang bikin dia bilangan.",
+        "formula": "\\overline{n} = \\lambda x.\\lambda y.\\,x(x(\\cdots x(y)\\cdots))",
+        "likes": "412",
+        "reposts": "77",
+        "reply": {
+          "handle": "@tirza_mejapengemas",
+          "displayName": "Tirza",
+          "time": "4 jam lalu",
+          "text": "Aku yang tiap hari nyusun kartunya lho Kak"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Nol? Kartu tanpa lubang. Palu diangkat, diturunkan, adonan nggak disentuh. Di naskah Open Logic: Zero cukup λx.λy.y. Itu numeral 0 itu sendiri, udah normal, nol langkah reduksi.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}",
+        "likes": "356",
+        "reposts": "58"
+      },
+      {
+        "index": 4,
+        "text": "3/ Catatan tambahan (bukan dari naskah): kalau fungsi nolnya punya satu masukan, zero(x) = 0, λx.λy.y dikasih 4̄ malah jadi λy.y, bukan numeral. Harus λu.λx.λy.y, buang masukannya dulu. Aku sampai jahit saku di kartu kosongnya.",
+        "formula": "(\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{4} \\rightarrow \\overline{0}",
+        "likes": "288",
+        "reposts": "49",
+        "reply": {
+          "handle": "@wagiman_gepuk",
+          "displayName": "Pak Wagiman",
+          "time": "3 jam lalu",
+          "text": "Saku itu bagus. Kartu kosongku sekarang tidak bingung lagi kalau dikasih nampan"
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Penerus: Succ = λu.λx.λy.x(uxy). Bagian uxy jalanin kartu lama, x di depan = satu gepukan lagi. Musim hujan Oma minta +1 gepukan di semua resep, jadi aku bikin Mesin Sekali Lagi dari kayu dan engkol kuningan. Masuk kartu, keluar kartu yang 'kartu lama, lalu sekali lagi'.",
+        "formula": "\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)",
+        "likes": "501",
+        "reposts": "96"
+      },
+      {
+        "index": 6,
+        "text": "5/ Succ 2̄ itu 3 langkah: buka Succ, lalu 2̄ x, lalu (λb.x(xb)) y. Hasil λx.λy.x(x(xy)) = 3̄. Dua langkah terakhir di DALAM abstraksi, dan itu boleh. Tirza hampir buang kartunya di langkah 1 karena 'belum kelihatan kayak kartu tiga'.",
+        "formula": "\\mathrm{Succ}\\,\\overline{2} \\twoheadrightarrow \\lambda x.\\lambda y.\\,x(x(xy)) = \\overline{3}",
+        "likes": "447",
+        "reposts": "83",
+        "reply": {
+          "handle": "@tirza_mejapengemas",
+          "displayName": "Tirza",
+          "time": "3 jam lalu",
+          "text": "Namanya juga belum dibuka semua"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Proyeksi: 'nothing to say', kata naskahnya. Proj = λx₀…λxₙ₋₁.xᵢ. Meja putar Tirza terima 3 nampan, pajang yang nomor 1 (hitung dari NOL, maaf Pak Wagiman). Bonus: Proj²₁ = λx₀.λx₁.x₁ itu SAMA dengan 0̄. Dua anyaman ditumpuk, identik.",
+        "formula": "\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1 =_\\alpha \\overline{0}",
+        "likes": "623",
+        "reposts": "140"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: fungsi dasar terdefinisi lambda, dan itu langkah pertama buat buktiin semua fungsi terhitung bisa ditulis jadi term lambda. Berikutnya komposisi, lalu rekursi primitif (yang ini baru kerja keras). Sekarang mau beli wedang ronde dulu di Lapangan Pancasila.",
+        "likes": "389",
+        "reposts": "64",
+        "reply": {
+          "handle": "@oma_giok_gepuk",
+          "displayName": "Oma Giok",
+          "time": "2 jam lalu",
+          "text": "Sekalian belikan Oma satu, jahenya yang banyak",
+          "nestedReply": {
+            "handle": "@gerson_tanisoe",
+            "displayName": "Gerson Taneo",
+            "time": "2 jam lalu",
+            "text": "Siap, Oma. Satu lagi, seperti Succ"
+          }
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari rumah produksi enting-enting gepuk di Salatiga.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bilangan yang baik tidak bertanya apa yang akan diulang.",
+        "resonance": "Numeral Church $\\overline{n}$ menerapkan gerakan apa pun sebanyak $n$ kali: $\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)$."
+      },
+      {
+        "number": "02",
+        "text": "Tidak berbuat apa-apa pun bisa ditulis dengan tepat.",
+        "resonance": "$\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y$: mengembalikan titik awal tanpa menerapkan gerakan sekali pun."
+      },
+      {
+        "number": "03",
+        "text": "Untuk menambah satu, jalankan dulu yang lama seutuhnya.",
+        "resonance": "$\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$: $uxy$ menjalankan numeral lama, $x$ di depan menambah satu."
+      },
+      {
+        "number": "04",
+        "text": "Perintah yang belum dibuka belum boleh dihakimi.",
+        "resonance": "$\\lambda x.\\lambda y.\\,x(\\overline{2}\\,xy)$ belum normal; dua langkah lagi di dalam abstraksi, baru tampak $\\overline{3}$."
+      },
+      {
+        "number": "05",
+        "text": "Memilih berarti melepaskan yang lain tanpa menyentuhnya.",
+        "resonance": "$\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$: semua masukan selain yang ke-$i$ lenyap karena variabelnya tak muncul di badan."
+      },
+      {
+        "number": "06",
+        "text": "Satu bentuk bisa memikul dua kisah, tergantung apa yang diberikan kepadanya.",
+        "resonance": "$\\mathrm{Proj}^2_1 =_\\alpha \\lambda x.\\lambda y.\\,y = \\overline{0}$: pemilih yang kedua dan numeral nol adalah satu term."
+      },
+      {
+        "number": "07",
+        "text": "Katakan sejak awal berapa yang hendak kau terima.",
+        "resonance": "Pengayaan: $\\lambda x.\\lambda y.\\,y$ untuk nol tanpa masukan, $\\lambda u.\\lambda x.\\lambda y.\\,y$ untuk $\\mathrm{zero}(x) = 0$."
+      },
+      {
+        "number": "08",
+        "text": "Dua jalan yang jujur berakhir di muara yang sama.",
+        "resonance": "Sifat Church–Rosser: $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$ tiba di $\\overline{2}$ lewat urutan reduksi mana pun."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Gepuk, Tahan, Gepuk Lagi",
+    "subtitle": "Catatan batin Si Gepuk, robot penggepuk dari bambu di sebuah rumah produksi enting-enting di Salatiga, dari kartu tanpa lubang sampai kartu yang keluar dari Mesin Sekali Lagi dan meja yang memungut nampan kedua",
+    "paragraphs": [
+      "Kartu masuk, dingin, anyaman bambunya sedikit lembap karena kabut Merbabu belum pergi, aku meraba lubangnya satu per satu dengan jari kuningan di dalam dadaku, dan kali ini tidak ada lubang sama sekali, tidak satu pun, jadi aku mengangkat palu sonokeling karena begitulah tanganku selalu bersiap, lalu menahannya, lalu menurunkannya tanpa menyentuh adonan, dan adonan itu tetap hangat dan utuh seperti saat Pak Wagiman meletakkannya, dan Tirza bertanya apakah aku rusak, dan aku ingin bilang tidak, ini juga resep, resep yang berkata tidak sekali pun, dan tidak sekali pun adalah bilangan yang sah, Kak Gerson menyebutnya λx.λy.y, beri aku gerakan dan adonan, akan kukembalikan adonanmu persis seperti tadi.",
+      "Lalu kartu yang lain, keluar dari mesin kayu yang berderit ketika engkolnya diputar, dan kartu ini tidak berlubang, ia bertuliskan perintah, lakukan apa kata kartu dua dengan gerakanmu dari adonanmu, lalu sekali lagi, dan aku tidak bisa langsung menggepuk karena perintahnya masih berbungkus, jadi kubuka bungkus yang pertama, kartu dua diberi gerakanku, lalu bungkus yang kedua, gerakan itu diberi adonanku, dan sekarang jelas, gepuk, gepuk, dan satu lagi di depan semuanya, gepuk, tiga, Tirza menghitung keras-keras, dan aku suka caranya menghitung, jeda kecil sebelum yang ketiga seperti aku sedang membaca baris terakhir, padahal aku hanya sedang menempelkan satu gepukan di depan semua gepukan yang lama, λu.λx.λy.x(uxy), yang lama dijalankan utuh, yang baru hanya satu.",
+      "Sore, lampu gantung menyala, tiga nampan datang ke meja putar di sebelahku dan aku bukan yang mengangkatnya, tapi aku mendengar bunyinya, nampan nol diterima lalu dilepas, nampan satu diterima dan ditahan, nampan dua diterima lalu dilepas, dan yang satu itu naik ke etalase, dan Pak Wagiman masih bilang itu nampan kedua dan Kak Gerson masih bilang itu nampan satu dan keduanya benar di kertasnya masing-masing, lalu Tirza menumpuk dua kartu di atas mejaku, kartu kosong yang tadi pagi dan kartu meja yang memilih yang kedua dari dua, dan keduanya sama persis, lubang demi lubang, dan aku mengerti sesuatu yang tidak bisa kukatakan dengan palu, bahwa kartu tidak tahu dirinya apa, kitalah yang memberinya sesuatu, dan apa yang kita berikan itulah yang membuatnya menjadi nol atau menjadi pemilih, lalu kabut turun lagi, dan besok pagi kartu-kartu akan masuk lagi, satu per satu."
+    ]
+  },
+  "song": {
+    "title": "Sekali Lagi",
+    "artist": "Orkes Keroncong Lereng Merbabu",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Kesembilan",
+    "tempo": "96 BPM · Irama keroncong yang menggepuk",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/fungsi-dasar-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun dari Merbabu,",
+          "kartu bambu masuk dan menunggu,",
+          "ia tak tanya apa digepuk,",
+          "cuma berapa, lalu mengetuk."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada kartu tanpa lubangnya,",
+          "palu diangkat, turun saja,",
+          "adonan pulang seperti datang,",
+          "nol pun bilangan, bukan hilang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Sekali lagi, sekali lagi,",
+          "jalankan yang lama sampai habis nanti,",
+          "lalu satu di depan berdiri,",
+          "sekali lagi, sekali lagi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tiga nampan datang berderet,",
+          "yang nomor satu naik ke depan,",
+          "yang lain dilepas tanpa debat,",
+          "hitung dari nol, jangan heran."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kartu kosong dan meja pemilih,",
+          "ditumpuk ternyata sama,",
+          "satu anyaman, dua kisah,",
+          "kita yang memberi makna."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Dua alur kabut bertemu di muara,", "satu kartu, satu jawaban, sekali lagi saja."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh orkes keroncong kecil: cak dan cuk yang bersahutan seperti dua palu, cello yang dipetik seperti kendang, biola, dan flute. Bait 1 dibuka oleh cuk sendirian dengan petikan yang rapat, seperti kartu yang dibaca lubang demi lubang. Bait 2 melambat, dan pada baris 'palu diangkat, turun saja' semua alat berhenti satu ketukan penuh, sebuah jeda yang menjadi bunyi nol. Reff masuk dengan semua alat, dan setiap baris ditutup satu petikan cak tambahan, satu lagi di depan semua yang sudah. Bait 3 dinyanyikan bersahutan: penyanyi pertama menyebut nampan, penyanyi kedua hanya mengulang nampan yang nomor satu. Bridge dibawakan pelan dengan biola dan flute memainkan melodi yang sama persis dalam dua oktaf, dua kisah untuk satu bentuk. Outro kembali ke cuk sendirian, berakhir dengan satu petikan terakhir, sekali lagi."
+  },
+  "guidedImagery": {
+    "title": "Dari Kabut Pagi ke Sungai Kartu",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari sebuah gang berkabut di kaki Merbabu, masuk ke bengkel yang berbau kacang sangrai, melewati siang yang riuh oleh palu kayu dan sore di meja pengemas, sampai malam ketika kabut mengalir seperti sungai, dan merasakan bagaimana tiga gerakan sederhana bisa ditulis dengan sangat sedikit kata.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Gang di Kaki Merbabu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ujung sebuah gang di Salatiga, subuh-subuh. Kabut tipis turun dari Gunung Merbabu dan berhenti di atap-atap seng, seolah ragu mau masuk. Udara dingin, dan dari sebuah pintu kayu yang terbuka, bau kacang sangrai dan gula yang mengental keluar dan memenuhi gang. Di kejauhan, puncak gunung masih berselimut awan.",
+        "sensoryCue": "Tarik napas pelan dan rasakan hangatnya bau kacang sangrai di tengah udara pagi yang dingin.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menulis nol, menambah satu, dan memilih satu dari deretan, hanya dengan membuat dan menerapkan fungsi?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kartu Tanpa Lubang",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke bengkel yang terang oleh cahaya pagi. Di atas meja kayu tebal, segumpal adonan kacang masih hangat. Sebuah kartu anyaman bambu tergeletak di sampingnya, dan kartu itu tidak berlubang sama sekali. Lihatlah palu kayu yang diangkat, ditahan, lalu diturunkan tanpa menyentuh adonan. Adonan tetap utuh, persis seperti tadi.",
+        "sensoryCue": "Rasakan permukaan anyaman yang halus dan rata di ujung jarimu, tanpa satu lubang pun.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/section-kosong.webp",
+        "conceptAnchor": "Naskah: $\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y$. Diberi gerakan dan titik awal, ia mengembalikan titik awal tanpa bergerak; itulah $\\overline{0}$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Gepukan Lagi",
+        "durationSeconds": 40,
+        "prompt": "Siang hari, bengkel riuh. Sebuah mesin kayu berengkol kuningan berderit ketika engkolnya diputar, lalu mengeluarkan sebuah kartu baru. Robot bambu di sebelahnya menerima kartu itu dan mengangkat palunya. Dengarkan: tuk, tuk, jeda kecil, lalu tuk. Yang lama dijalankan utuh, lalu satu lagi ditempelkan di depannya.",
+        "sensoryCue": "Rasakan getaran meja di bawah telapak tanganmu: dua getaran yang akrab, lalu satu lagi.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/section-sekali.webp",
+        "conceptAnchor": "$\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$: $uxy$ menjalankan numeral lama, $x$ di depan menambah satu. $\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}$ dalam tiga langkah."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Nampan yang di Tengah",
+        "durationSeconds": 40,
+        "prompt": "Sore datang. Di meja pengemas, tepat tiga nampan bambu berisi potongan enting-enting berjajar di atas meja putar. Perhatikan bagaimana sebuah lengan bambu melewati nampan pertama, mengangkat nampan yang di tengah, dan membawanya ke etalase kaca. Nampan pertama dan ketiga tetap di tempatnya, tidak disentuh sama sekali.",
+        "sensoryCue": "Dengarkan derak pelan meja putar bambu, tiga kali, lalu sunyi ketika nampan tengah terangkat.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/section-nampan.webp",
+        "conceptAnchor": "$\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$. $\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3} \\twoheadrightarrow \\overline{5}$: masukan lain lenyap karena variabelnya tak muncul di badan."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai Kabut di Malam Hari",
+        "durationSeconds": 45,
+        "prompt": "Malam tiba, dan kabut Merbabu turun ke kota, mengalir pelan di jalan-jalan seperti sungai yang berkilau redup di bawah bulan. Kartu-kartu anyaman hanyut di atasnya, terbelah ke dua alur, lalu bertemu lagi di satu muara yang tenang. Di muara itu mengapung satu kartu saja. Biarkan dirimu mengikuti alirannya sampai tiba.",
+        "sensoryCue": "Rasakan sejuknya kabut malam menyentuh pipimu dan keheningan yang datang ketika kedua alur bersatu.",
+        "image": "/images/fungsi-dasar-terdefinisi-lambda/puisi-art.webp",
+        "conceptAnchor": "Sifat Church–Rosser: bentuk normal tunggal, jadi $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$ tiba di $\\overline{2}$ lewat urutan reduksi mana pun."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang fungsi dasar yang terdefinisi lambda: tempat lema ini dalam rencana bukti, term untuk nol, penerus, dan proyeksi, cara mereduksinya, soal banyak masukan, dan jebakan-jebakan kecil di sekitarnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Satu lema: fungsi nol, fungsi penerus, dan fungsi proyeksi terdefinisi-$\\lambda$. Buktinya cukup menunjukkan satu term lambda untuk masing-masing.",
+        "formula": "\\mathrm{zero},\\; \\mathrm{succ},\\; P^n_i \\;\\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa fungsi dasar yang dibuktikan lebih dulu?",
+        "answer": "Karena rencana dari bagian sebelumnya: dengan teorema bentuk normal Kleene, untuk menunjukkan setiap fungsi parsial terhitung terdefinisi-$\\lambda$, cukup tunjukkan fungsi dasar terdefinisi-$\\lambda$ dan fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Fungsi dasar adalah bahan awalnya."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti sebuah term mendefinisikan-$lambda$ sebuah fungsi?",
+        "answer": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f$ bila, untuk setiap masukan bilangan, $F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}}$ tereduksi ke numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilainya terdefinisi, dan tak punya bentuk normal ketika tidak terdefinisi. Fungsi dasar selalu terdefinisi, jadi hanya syarat pertama yang perlu dicek.",
+        "formula": "F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Term apa yang dipakai untuk nol?",
+        "answer": "Naskah: $\\mathrm{Zero}$ adalah $\\lambda x.\\lambda y.\\,y$. Term ini sama dengan numeral $\\overline{0}$: diberi gerakan $x$ dan titik awal $y$, ia mengembalikan $y$ tanpa menerapkan $x$.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y = \\overline{0}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Term apa yang dipakai untuk penerus?",
+        "answer": "Naskah menulis $\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$, yaitu $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$. Bagian $uxy$ menjalankan numeral lama, dan $x$ di depannya menambah satu penerapan.",
+        "formula": "\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca x(uxy)?",
+        "answer": "Menurut konvensi kurung, penerapan berjalan dari kiri ke kanan: $uxy$ berarti $(ux)y$. Jadi $x(uxy)$ berarti $x$ diterapkan pada hasil $(ux)y$. Bila $u$ numeral $\\overline{n}$, maka $(ux)y$ tereduksi ke $x^n y$, dan seluruhnya menjadi $x(x^n y) = x^{n+1} y$.",
+        "formula": "x(uxy) = x((ux)y)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tulisan Succ(u) = … kalau Succ adalah term, bukan fungsi?",
+        "answer": "Itu konvensi dari bagian sebelumnya: \"definisikan $M(x, y, z) = \\dots$\" berarti \"definisikan $M = \\lambda x.\\lambda y.\\lambda z.\\,\\dots$\", dan $M(x, y, z)$ berarti $Mxyz$. Jadi $\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$ berarti $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Berapa langkah reduksi dari Succ n̄ ke numeral berikutnya?",
+        "answer": "Tepat tiga, untuk setiap $n$: buka $\\mathrm{Succ}$, terapkan $\\overline{n}$ pada $x$, lalu terapkan hasilnya pada $y$. Rincian ini pengayaan yang menjawab ajakan naskah untuk memikirkan mengapa $\\mathrm{Succ}$ bekerja.",
+        "formula": "\\mathrm{Succ}\\,\\overline{n} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{n}\\,xy) \\rightarrow \\lambda x.\\lambda y.\\,x((\\lambda b.\\,x^n b)\\,y) \\rightarrow \\overline{n+1}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Term apa yang dipakai untuk proyeksi, dan dari mana indeksnya dihitung?",
+        "answer": "$\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$, dengan $0 \\le i < n$. Indeks dihitung dari nol, seperti di bab fungsi rekursif. Jadi $\\mathrm{Proj}^3_1$ mengembalikan masukan kedua.",
+        "formula": "\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa topik ini memakai huruf besar dan huruf kecil untuk nama yang sama?",
+        "answer": "Naskah memakai nama $\\mathrm{Zero}$, $\\mathrm{Succ}$, $\\mathrm{Proj}^n_i$ untuk fungsi maupun term. Supaya tidak tertukar, topik ini menulis fungsi bilangan dengan huruf kecil, $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, seperti di bab fungsi rekursif, dan term lambda dengan huruf besar."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Setelah satu langkah, Succ 2̄ menjadi λx.λy.x(2̄xy). Apakah itu sudah numeral?",
+        "answer": "Belum. Badannya masih memuat redeks $\\overline{2}\\,x$. Reduksi-$\\beta$ boleh mengenai subterm di dalam abstraksi, jadi kita terus sampai $\\lambda x.\\lambda y.\\,x(x(xy)) = \\overline{3}$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah λx.λy.y juga mendefinisikan fungsi nol bertempat satu, zero(x) = 0?",
+        "answer": "Tidak. Sebagai pengayaan: $(\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\lambda y.\\,y$, yang bukan numeral. Term naskah cocok untuk nol tanpa masukan. Untuk $\\mathrm{zero}(x) = 0$, pakai $\\lambda u.\\lambda x.\\lambda y.\\,y$, yang membuang masukannya lebih dulu.",
+        "formula": "(\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\overline{0}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah λx.x sama dengan numeral 1̄?",
+        "answer": "Tidak. $\\lambda x.\\,x$ dan $\\overline{1} = \\lambda x.\\lambda y.\\,xy$ adalah dua bentuk normal yang berbeda, jadi menurut sifat Church–Rosser keduanya tak setara-$\\beta$. Namun keduanya berperilaku sama bila diberi dua masukan, sehingga $\\mathrm{Succ}\\,(\\lambda x.\\,x)$ pun tereduksi ke $\\overline{2}$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila Succ diberi sesuatu yang bukan numeral?",
+        "answer": "Dalam kalkulus lambda tanpa tipe, penerapan itu sah. Misalnya $\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy)$, yang normal tetapi bukan numeral. Itu tidak melanggar apa pun, karena keterdefinisian hanya menuntut hasil untuk masukan numeral.",
+        "formula": "\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Bagaimana membayangkan numeral, nol, dan penerus dengan gambaran sehari-hari?",
+        "answer": "Bayangkan kartu resep yang hanya berkata \"lakukan $n$ kali\", tanpa menyebut apa dan pada apa. Kartu nol berkata \"tidak sekali pun\". Mesin penerus menerima satu kartu dan mengeluarkan kartu baru: \"lakukan apa kata kartu lama, lalu sekali lagi\"."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Dan proyeksi?",
+        "answer": "Bayangkan meja yang menerima $n$ nampan satu per satu dan hanya menyerahkan nampan bernomor $i$, dengan nomor dimulai dari nol. Nampan lain dilepas tanpa disentuh, sama seperti numeral yang lenyap karena variabelnya tak muncul di badan term."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa substitusi numeral tidak pernah butuh penggantian nama variabel?",
+        "answer": "Karena setiap numeral tertutup: ia tak punya variabel bebas. Penggantian nama hanya diperlukan bila variabel bebas dari term yang masuk bisa tertangkap oleh $\\lambda$ di tempat tujuan. Numeral tak punya variabel bebas, jadi tak ada yang bisa tertangkap."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa Proj²₁ sama dengan numeral nol?",
+        "answer": "$\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$. Ganti nama $x_0$ menjadi $x$ dan $x_1$ menjadi $y$: kita dapat $\\lambda x.\\lambda y.\\,y$, yaitu $\\overline{0}$. Term yang hanya berbeda nama variabel terikat dianggap sama. Dalam kalkulus tanpa tipe, term tak membawa label peran.",
+        "formula": "\\mathrm{Proj}^2_1 =_\\alpha \\lambda x.\\lambda y.\\,y = \\overline{0}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah urutan reduksi bisa mengubah numeral yang dihasilkan?",
+        "answer": "Tidak. Numeral berbentuk normal, dan menurut akibat sifat Church–Rosser bentuk normal sebuah term, bila ada, tunggal. Contohnya $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$ tiba di $\\overline{2}$, baik redeks dalam maupun luar yang dikerjakan lebih dulu."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah term-term ini dipakai lagi di bagian berikutnya?",
+        "answer": "Ya. Di bagian rekursi primitif, term $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$ memakai $S$, term penerus dari topik ini. Term $K = \\lambda y.\\lambda x.\\,y$ di bagian yang sama adalah $\\mathrm{Proj}^2_0$ dengan nama lain."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa hubungan topik ini dengan bab keterdefinisian lambda nanti?",
+        "answer": "Bab ini sekilas seluruh tahap. Bab keterdefinisian lambda membahas ulang fungsi dasar dengan lebih rinci, termasuk versi nol bertempat satu, lalu melanjutkan ke pasangan, nilai kebenaran, pendahulu, dan bukti lengkap untuk rekursi primitif dan minimisasi."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa penerus mudah, sedangkan pendahulu terkenal sulit?",
+        "answer": "Pengayaan sejarah: numeral hanya bisa dijalankan, tidak bisa dibongkar. Menambah satu cukup menempelkan satu penerapan di depan. Mengurangi satu butuh trik; Stephen Kleene, murid Church, menemukannya pada awal 1930-an dengan gagasan yang berkerabat dengan pasangan di bagian rekursi primitif."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang fungsi dasar rekursif primitif yang terdefinisi lambda: lema bahwa nol, penerus, dan proyeksi terdefinisi lambda, beserta bukti naskah untuk masing-masing. Sesudahnya ada catatan tambahan yang ditandai: konvensi huruf, rincian reduksi penerus, reduksi proyeksi, nol bertempat satu, proyeksi yang sudah dikenal, identitas dan numeral satu, hubungan dengan sifat Church–Rosser, pemakaian ulang di bagian rekursi primitif, dan latihan tambahan dengan petunjuk.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Rencana dari Bagian Sebelumnya",
+        "body": "Bagian sebelumnya menyatakan bahwa untuk menunjukkan setiap fungsi rekursif primitif didefinisikan-$\\lambda$ oleh sebuah term lambda, cukup tunjukkan bahwa fungsi-fungsi awal terdefinisi-$\\lambda$, dan bahwa fungsi parsial yang terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Bagian ini mengerjakan langkah pertama: fungsi-fungsi awal."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Fungsi $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$ terdefinisi-$\\lambda$.",
+        "formula": "\\mathrm{Zero},\\; \\mathrm{Succ},\\; \\mathrm{Proj}^n_i \\;\\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Nol",
+        "body": "$\\mathrm{Zero}$ adalah $\\lambda x.\\lambda y.\\,y$ begitu saja.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Penerus",
+        "body": "Fungsi penerus $\\mathrm{Succ}$ didefinisikan dengan $\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)$. Kamu sebaiknya memikirkan mengapa ini bekerja: untuk setiap numeral $\\overline{n}$, dipandang sebagai pengulang, dan setiap fungsi $f$, $\\mathrm{Succ}(\\overline{n}, f)$ adalah fungsi yang, diberi masukan $y$, menerapkan $f$ sebanyak $n$ kali mulai dari $y$, lalu menerapkannya sekali lagi.",
+        "formula": "\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Proyeksi",
+        "body": "Tak ada yang perlu dikatakan tentang proyeksi: $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$. Dengan kata lain, menurut konvensi kita, $\\mathrm{Proj}^n_i$ adalah term lambda $\\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i$.",
+        "formula": "\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Huruf Besar dan Huruf Kecil",
+        "body": "Naskah memakai nama yang sama untuk fungsi dan term. Di topik ini fungsi bilangan ditulis $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ seperti di bab fungsi rekursif, dan term lambdanya $\\mathrm{Zero}$, $\\mathrm{Succ}$, $\\mathrm{Proj}^n_i$. Yang harus dibuktikan: $\\mathrm{Zero}$ mendefinisikan-$\\lambda$ $\\mathrm{zero}$, $\\mathrm{Succ}$ mendefinisikan-$\\lambda$ $\\mathrm{succ}$, dan $\\mathrm{Proj}^n_i$ mendefinisikan-$\\lambda$ $P^n_i$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Nol Cukup λx.λy.y",
+        "body": "Term $\\lambda x.\\lambda y.\\,y$ adalah numeral $\\overline{0}$. Dibaca sebagai fungsi tanpa masukan, yaitu konstanta $0$, syarat keterdefinisian menuntut term itu tereduksi ke $\\overline{0}$. Ia sudah $\\overline{0}$ dan berbentuk normal, jadi reduksinya terdiri atas nol langkah.\nIntuisinya: diberi gerakan $x$ dan titik awal $y$, term ini mengembalikan $y$ tanpa menerapkan $x$ sekali pun.",
+        "formula": "\\mathrm{Zero} = \\overline{0} \\twoheadrightarrow \\overline{0} \\quad\\text{(nol langkah)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nol Bertempat Satu",
+        "body": "Pengayaan di luar naskah. Di bab fungsi rekursif, fungsi nol bertempat satu: $\\mathrm{zero}(x) = 0$. Untuk versi ini, $\\lambda x.\\lambda y.\\,y$ tidak cukup:\n$(\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\lambda y.\\,y$,\ndan $\\lambda y.\\,y$ berbentuk normal tetapi bukan numeral. Karena bentuk normal tunggal, term itu tak pernah tereduksi ke $\\overline{0}$. Term yang tepat adalah $\\lambda u.\\lambda x.\\lambda y.\\,y$:\n$(\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\lambda x.\\lambda y.\\,y = \\overline{0}$.\nBab keterdefinisian lambda nanti memakai versi bertempat satu ini. Secara umum, fungsi nol bertempat $k$ didefinisikan-$\\lambda$ oleh term dengan $k$ abstraksi pembuang di depan $\\overline{0}$.",
+        "formula": "(\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\lambda y.\\,y \\qquad (\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\overline{0}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Reduksi Penerus",
+        "body": "Tulis $\\overline{n} = \\lambda a.\\lambda b.\\,a^n b$, dengan $a^n b$ singkatan untuk $a(a(\\cdots a(b)\\cdots))$ yang memuat $n$ buah $a$. Maka:\n$\\mathrm{Succ}\\,\\overline{n} = (\\lambda u.\\lambda x.\\lambda y.\\,x(uxy))\\,\\overline{n} \\rightarrow \\lambda x.\\lambda y.\\,x(\\overline{n}\\,xy)$;\nredeks $\\overline{n}\\,x$ di dalam badan tereduksi ke $\\lambda b.\\,x^n b$, sehingga term menjadi $\\lambda x.\\lambda y.\\,x((\\lambda b.\\,x^n b)\\,y)$;\nredeks $(\\lambda b.\\,x^n b)\\,y$ tereduksi ke $x^n y$, sehingga term menjadi $\\lambda x.\\lambda y.\\,x(x^n y) = \\overline{n+1}$.\nTiga langkah untuk setiap $n$. Dua langkah terakhir terjadi di dalam badan abstraksi; itu sah karena reduksi-$\\beta$ satu langkah boleh mengontraksi redeks di subterm mana saja. Karena $\\overline{n}$ tertutup, tak ada variabel yang tertangkap, jadi tak perlu penggantian nama.",
+        "formula": "\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penjelasan Naskah dalam Lambang",
+        "body": "Ungkapan naskah $\\mathrm{Succ}(\\overline{n}, f)$ berarti $\\mathrm{Succ}\\,\\overline{n}\\,f$. Reduksikan:\n$\\mathrm{Succ}\\,\\overline{n}\\,f \\rightarrow (\\lambda x.\\lambda y.\\,x(\\overline{n}\\,xy))\\,f \\rightarrow \\lambda y.\\,f(\\overline{n}\\,fy) \\twoheadrightarrow \\lambda y.\\,f(f^n(y))$.\nItulah fungsi yang menerapkan $f$ sebanyak $n$ kali mulai dari $y$, lalu sekali lagi, persis seperti kata naskah, dan persis apa yang dilakukan $\\overline{n+1}$ bila diberi $f$.",
+        "formula": "\\mathrm{Succ}\\,\\overline{n}\\,f \\twoheadrightarrow \\lambda y.\\,f^{n+1}(y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Reduksi Proyeksi",
+        "body": "$\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}}$ tereduksi ke $\\overline{m_i}$ dalam tepat $n$ langkah, satu langkah per $\\lambda$. Pada langkah ke-$j$ (dihitung dari nol), $\\overline{m_j}$ disubstitusikan untuk $x_j$: bila $j \\neq i$, $x_j$ tak muncul di badan sehingga $\\overline{m_j}$ lenyap; bila $j = i$, $\\overline{m_i}$ menggantikan $x_i$.\nContoh: $\\mathrm{Proj}^3_1\\,\\overline{2}\\,\\overline{5}\\,\\overline{3} \\rightarrow (\\lambda x_1.\\lambda x_2.\\,x_1)\\,\\overline{5}\\,\\overline{3} \\rightarrow (\\lambda x_2.\\,\\overline{5})\\,\\overline{3} \\rightarrow \\overline{5}$.\nKarena numeral tertutup, menyubstitusikan $\\overline{m_i}$ ke dalam $\\lambda x_{i+1}.\\cdots$ tak menangkap variabel apa pun.",
+        "formula": "\\mathrm{Proj}^n_i\\,\\overline{m_0}\\cdots\\overline{m_{n-1}} \\twoheadrightarrow \\overline{m_i}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Proyeksi yang Sudah Dikenal",
+        "body": "$\\mathrm{Proj}^1_0 = \\lambda x_0.\\,x_0$ adalah identitas. $\\mathrm{Proj}^2_0 = \\lambda x_0.\\lambda x_1.\\,x_0$ adalah $\\lambda x.\\lambda y.\\,x$ dari bagian currying dan $K$ di bagian rekursi primitif. $\\mathrm{Proj}^2_1 = \\lambda x_0.\\lambda x_1.\\,x_1$ adalah $\\lambda x.\\lambda y.\\,y$, yaitu $\\mathrm{Zero}$ dan $\\overline{0}$. Dalam kalkulus lambda tanpa tipe, term tak membawa label peran; cara pakainya yang menentukan.",
+        "formula": "\\mathrm{Proj}^2_1 =_\\alpha \\lambda x.\\lambda y.\\,y = \\overline{0}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Masukan yang Bukan Numeral",
+        "body": "Keterdefinisian hanya berbicara tentang $F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}}$. Pada masukan lain, term boleh berperilaku apa saja.\n$\\mathrm{Succ}\\,z \\rightarrow \\lambda x.\\lambda y.\\,x(zxy)$: normal, bukan numeral.\n$\\mathrm{Succ}\\,(\\lambda z.\\,z) \\twoheadrightarrow \\lambda x.\\lambda y.\\,x(xy) = \\overline{2}$, walau $\\lambda z.\\,z$ bukan $\\overline{1}$: keduanya bentuk normal yang berbeda, tetapi berperilaku sama bila diberi dua masukan. Dalam kalkulus yang juga memakai konversi-$\\eta$, keduanya disamakan; di sini hanya reduksi-$\\beta$ yang dipakai."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Hubungan dengan Sifat Church–Rosser",
+        "body": "Numeral berbentuk normal, dan menurut akibat sifat Church–Rosser bentuk normal sebuah term, bila ada, tunggal. Jadi bila sebuah term tereduksi ke numeral, numeral itu tak bergantung pada urutan reduksi.\nContoh: $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0})$. Jalur dalam: $\\mathrm{Succ}\\,\\overline{0} \\twoheadrightarrow \\overline{1}$, lalu $\\mathrm{Succ}\\,\\overline{1} \\twoheadrightarrow \\overline{2}$. Jalur luar: $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\rightarrow \\lambda x.\\lambda y.\\,x((\\mathrm{Succ}\\,\\overline{0})\\,xy)$, lalu $\\mathrm{Succ}\\,\\overline{0}$ disederhanakan di dalam dan diterapkan pada $x$ dan $y$, sampai $\\lambda x.\\lambda y.\\,x(xy)$. Keduanya $\\overline{2}$.",
+        "formula": "\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{0}) \\twoheadrightarrow \\overline{2}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dipakai Lagi di Bagian Rekursi Primitif",
+        "body": "Di bagian rekursi primitif, naskah membangun $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$ untuk memajukan pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$ ke $\\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$. Huruf $S$ di situ adalah term penerus dari bagian ini. Term $K(y) = \\lambda x.\\,y$ di bagian yang sama adalah $\\mathrm{Proj}^2_0$.",
+        "formula": "T(u) = \\langle S((u)_0),\\ H((u)_0, (u)_1) \\rangle"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Proyeksi Bertempat Empat",
+        "body": "Tuliskan $\\mathrm{Proj}^4_2$ dan reduksikan $\\mathrm{Proj}^4_2\\,\\overline{1}\\,\\overline{0}\\,\\overline{6}\\,\\overline{2}$.\nPetunjuk: $\\mathrm{Proj}^4_2 = \\lambda x_0.\\lambda x_1.\\lambda x_2.\\lambda x_3.\\,x_2$. Empat langkah; hasilnya $\\overline{6}$.",
+        "formula": "\\mathrm{Proj}^4_2\\,\\overline{1}\\,\\overline{0}\\,\\overline{6}\\,\\overline{2} \\twoheadrightarrow \\overline{6}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dua Kali Penerus",
+        "body": "Hitung bentuk normal $\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{1})$ dengan jalur dalam dan jalur luar.\nPetunjuk: jalur dalam memberi $\\mathrm{Succ}\\,\\overline{2}$ lalu $\\overline{3}$, masing-masing tiga langkah. Jalur luar memberi $\\lambda x.\\lambda y.\\,x((\\mathrm{Succ}\\,\\overline{1})\\,xy)$ lebih dulu. Keduanya tiba di $\\lambda x.\\lambda y.\\,x(x(xy)) = \\overline{3}$.",
+        "formula": "\\mathrm{Succ}\\,(\\mathrm{Succ}\\,\\overline{1}) \\twoheadrightarrow \\overline{3}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Nol dengan Banyak Masukan",
+        "body": "Tunjukkan bahwa $\\lambda u.\\lambda x.\\lambda y.\\,y$ mendefinisikan-$\\lambda$ fungsi $\\mathrm{zero}(x) = 0$. Term apa yang mendefinisikan fungsi nol bertempat dua?\nPetunjuk: $(\\lambda u.\\lambda x.\\lambda y.\\,y)\\,\\overline{m} \\rightarrow \\overline{0}$ dalam satu langkah. Untuk dua masukan, pakai $\\lambda u.\\lambda v.\\lambda x.\\lambda y.\\,y$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4 dan 5",
+        "body": "4. Reduksikan $\\mathrm{Succ}\\,(\\lambda x.\\lambda y.\\,x)$. Petunjuk: hasilnya $\\lambda x.\\lambda y.\\,xx$, yang normal tetapi bukan numeral, karena badan numeral selalu berakhir pada $y$.\n5. Periksa bahwa $\\mathrm{Proj}^2_1\\,\\overline{3}\\,\\overline{4} \\twoheadrightarrow \\overline{4}$ dan $\\overline{0}\\,\\overline{3}\\,\\overline{4} \\twoheadrightarrow \\overline{4}$. Petunjuk: $\\mathrm{Proj}^2_1$ dan $\\overline{0}$ term yang sama, jadi hasilnya pasti sama.",
+        "formula": "\\mathrm{Succ}\\,(\\lambda x.\\lambda y.\\,x) \\twoheadrightarrow \\lambda x.\\lambda y.\\,xx"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Enting-Enting di Salatiga",
+        "body": "Kartu pola berlubang $n$ adalah $\\overline{n}$: \"beri aku gerakan dan adonan, akan kulakukan gerakan itu $n$ kali\".\nKartu kosong Pak Wagiman adalah $\\mathrm{Zero} = \\overline{0}$. Kartu kosong yang dijahitkan saku adalah $\\lambda u.\\lambda x.\\lambda y.\\,y$, nol bertempat satu.\nMesin Sekali Lagi adalah $\\mathrm{Succ}$: kartu lama masuk, kartu \"lakukan kartu lama, lalu sekali lagi\" keluar, dan setelah tiga langkah penyederhanaan, kartu itu berlubang satu lebih banyak.\nMeja putar Tirza adalah $\\mathrm{Proj}^3_1$: tiga nampan masuk, yang bernomor satu (dihitung dari nol) naik ke etalase.\nKartu meja dua-nampan yang sama persis dengan kartu kosong adalah $\\mathrm{Proj}^2_1 =_\\alpha \\overline{0}$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection[The Basic Functions are \\usetoken{S}{lambda definable}]{The Basic Primitive Recursive Functions are \\usetoken{S}{lambda definable}}\n\n\\begin{lem}\nThe functions $\\Zero$, $\\Succ$, and $\\Proj{n}{i}$ are !!{lambda definable}.\n\\end{lem}\n\n\\begin{proof}\n$\\Zero$ is just\n$\\lambd[x][\\lambd[y][y]]$.\n\nThe successor function~$\\Succ$ is\ndefined by $\\fn{Succ}(u) = \\lambd[x][\\lambd[y][x(uxy)]]$. You should\nthink about why this works; [...]\n\nThere is nothing to say about projections: $\\fn{Proj}^n_i(x_0, \\dots,\nx_{n-1}) = x_i$. [...]\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Basic Functions",
+        "text": "The first step toward showing that every computable function is lambda definable is to show that the zero function, the successor function, and the projection functions are lambda definable.",
+        "formula": "\\mathrm{Zero},\\; \\mathrm{Succ},\\; \\mathrm{Proj}^n_i"
+      },
+      {
+        "heading": "Zero",
+        "text": "Zero is simply the term that takes two arguments and returns the second, which is the Church numeral for zero.",
+        "formula": "\\mathrm{Zero} = \\lambda x.\\lambda y.\\,y"
+      },
+      {
+        "heading": "Successor",
+        "text": "The successor term runs the old numeral on an iterated function and a starting value, and then applies the function once more.",
+        "formula": "\\mathrm{Succ}(u) = \\lambda x.\\lambda y.\\,x(uxy)"
+      },
+      {
+        "heading": "Projections",
+        "text": "Projections need no work: by the notational conventions, a projection is just the term that abstracts all its arguments and returns the chosen one.",
+        "formula": "\\mathrm{Proj}^n_i = \\lambda x_0.\\cdots\\lambda x_{n-1}.\\,x_i"
+      }
+    ]
+  }
+}

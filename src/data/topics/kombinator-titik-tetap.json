@@ -1,0 +1,1668 @@
+{
+  "sectionId": "lam-int-fix",
+  "slug": "kombinator-titik-tetap",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Ragi yang Lahir dari Ragi",
+  "originalTitle": "Fixed-Point Combinators",
+  "texPath": "content/lambda-calculus/introduction/fixed-point-combinator.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/fixed-point-combinator.tex",
+  "concepts": [
+    {
+      "id": "fix-question",
+      "kind": "Penjelasan",
+      "label": "Soal: Term yang Tak Berubah oleh $g$",
+      "formula": "k =_\\beta gk",
+      "summary": "Naskah membuka bagian ini dengan soal: diberikan term lambda $g$, carilah term lain $k$ yang setara-$\\beta$ dengan $gk$. Dikenai $g$, makna $k$ tidak berubah. Soalnya berlaku untuk sembarang $g$.",
+      "connectionNote": "Kak Hosniyah bertanya kepada Alfiyah: adakah bungkusan yang, bila dibungkus selapis daun pisang lagi oleh Si Peram, tetap bungkusan yang sama?"
+    },
+    {
+      "id": "fix-point",
+      "kind": "Definisi",
+      "label": "Titik Tetap bagi Sebuah Term",
+      "formula": "gk =_\\beta k",
+      "summary": "Term $k$ dengan $gk =_\\beta k$ disebut titik tetap bagi $g$, mengikuti judul naskah, \"kombinator titik tetap\". Namanya dipinjam dari matematika biasa: $0$ dan $1$ adalah titik tetap $f(x) = x^2$. Berbeda dengan fungsi bilangan, dalam kalkulus lambda setiap term punya titik tetap.",
+      "connectionNote": "Ragi Mbah Saniyah dibiakkan dengan sejumput ragi lama, dan ragi yang lahir tetap ragi yang sama: dibiakkan, ia tidak berubah."
+    },
+    {
+      "id": "fix-equiv",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Kesetaraan-$\\beta$",
+      "formula": "M =_\\beta N \\iff \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P \\text{ dan } N \\twoheadrightarrow_\\beta P",
+      "summary": "Dari topik sifat Church–Rosser: $M =_\\beta N$ berarti keduanya tereduksi ke satu term yang sama. Bila $M \\twoheadrightarrow_\\beta N$, maka $M =_\\beta N$. Naskah menulis kesetaraan ini $\\equiv_\\beta$ di bagian ini; di sini kita memakai $=_\\beta$ seperti topik-topik sebelumnya.",
+      "connectionNote": "Dua besek tape yang diperam pada hari berbeda dianggap Mbah Saniyah satu jenis bila keduanya akhirnya sampai pada tape yang sama manisnya."
+    },
+    {
+      "id": "fix-convention",
+      "kind": "Penjelasan",
+      "label": "Kebiasaan Penulisan $M(x) = \\dots$",
+      "formula": "\\mathrm{diag}(x) = xx \\;\\text{ berarti }\\; \\mathrm{diag} \\equiv \\lambda x.\\, xx",
+      "summary": "Naskah memakai kebiasaan dari topik sebelumnya: \"definisikan $M$ dengan $M(x) = \\dots$\" berarti $M \\equiv \\lambda x.\\, \\dots$, dan $M(x, y)$ berarti $Mxy$. Di bagian ini huruf kecil $g$, $k$, $l$ dipakai untuk term, bukan hanya untuk variabel.",
+      "connectionNote": "Kak Hosniyah mengecat nama pendek di punggung setiap kartu bambu supaya kartu yang ukirannya panjang cukup disebut satu huruf."
+    },
+    {
+      "id": "fix-diag",
+      "kind": "Definisi",
+      "label": "Penerapan Diri $\\mathrm{diag}(x) = xx$",
+      "formula": "\\mathrm{diag}(x) = xx",
+      "summary": "Fungsi $\\mathrm{diag}$ menerima $x$ lalu menerapkan $x$ pada $x$ sendiri. Dalam kalkulus lambda tanpa tipe, penerapan diri selalu bermakna, misalnya $\\mathrm{diag}(I) = II \\rightarrow_\\beta I$ untuk $I \\equiv \\lambda z.\\, z$.",
+      "connectionNote": "Si Peram tak pernah menolak kartu yang diselipkan ke lubang salinannya sendiri: baginya setiap kartu bisa menjadi resep sekaligus bahan."
+    },
+    {
+      "id": "fix-l",
+      "kind": "Definisi",
+      "label": "Term $l \\equiv \\lambda x.\\, g(xx)$",
+      "formula": "l(x) = g(\\mathrm{diag}(x)), \\qquad l \\equiv \\lambda x.\\, g(xx)",
+      "summary": "Langkah pertama naskah: $l$ menerima $x$, menerapkan $x$ pada dirinya sendiri, lalu menyerahkan hasilnya kepada $g$. Term $l$ bergantung pada $g$; bila $g$ memuat $x$ bebas, variabel terikat $x$ diganti namanya lebih dulu.",
+      "connectionNote": "Kartu l menyuruh Si Peram menyalin kartu yang diselipkan, menyelipkan salinannya ke lubang kartu itu sendiri, menjalankannya, lalu menyerahkan hasilnya kepada kartu daun."
+    },
+    {
+      "id": "fix-k",
+      "kind": "Definisi",
+      "label": "Term $k \\equiv ll$",
+      "formula": "k \\equiv ll \\equiv (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))",
+      "summary": "Langkah kedua: terapkan $l$ pada dirinya sendiri. Term $k$ adalah redeks, dua salinan term yang sama, yang kiri sebagai fungsi dan yang kanan sebagai masukan.",
+      "connectionNote": "Kak Hosniyah menyelipkan salinan kartu l ke lubang kartu l yang asli, lalu memasukkan pasangan itu ke celah di dada Si Peram."
+    },
+    {
+      "id": "fix-k-reduces",
+      "kind": "Proposisi",
+      "label": "$k$ Tereduksi Menjadi $gk$",
+      "formula": "k \\equiv (\\lambda x.\\, g(xx))\\,l \\rightarrow_\\beta g(ll) \\equiv gk",
+      "summary": "Mengontraksi redeks $k$ berarti mengganti setiap $x$ di badan $g(xx)$ dengan $l$, menghasilkan $g(ll)$, yaitu $gk$. Jadi $k \\twoheadrightarrow_\\beta gk$, bahkan dalam satu langkah, dan karena itu $k =_\\beta gk$.",
+      "connectionNote": "Alfiyah membuka bungkusan daun yang keluar dari Si Peram dan menemukan di dalamnya pasangan kartu yang persis sama dengan yang tadi dimasukkan."
+    },
+    {
+      "id": "fix-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Trik Ini Berhasil",
+      "formula": "xx \\;\\leadsto\\; ll \\equiv k",
+      "summary": "Term $l$ tidak menyebut dirinya sendiri. Penyebutan-diri lahir dari dua penerapan diri: $l$ menerapkan masukannya pada dirinya ($xx$), dan kita memberi $l$ dirinya sendiri sebagai masukan ($ll$). Ketika keduanya bertemu, $xx$ menjadi $k$.",
+      "connectionNote": "Kartu l tidak memuat dirinya; ia memuat petunjuk untuk membuat dirinya, dan petunjuk itu bekerja ketika yang diselipkan adalah kartu l sendiri."
+    },
+    {
+      "id": "fix-stronger",
+      "kind": "Penjelasan",
+      "label": "Reduksi Lebih Kuat daripada Kesetaraan",
+      "formula": "k \\twoheadrightarrow_\\beta gk \\;\\Rightarrow\\; k =_\\beta gk",
+      "summary": "Soal awal hanya meminta $k =_\\beta gk$. Yang diperoleh lebih kuat: $k \\twoheadrightarrow_\\beta gk$. Sebaliknya $gk$ tidak tereduksi menjadi $k$; reduksi hanya berjalan satu arah.",
+      "connectionNote": "Kak Hosniyah hanya meminta bungkusan yang akhirnya sama; yang didapat malah bungkusan yang sendiri menjadi dirinya yang terbungkus."
+    },
+    {
+      "id": "fix-unfold",
+      "kind": "Contoh",
+      "label": "Penguraian tanpa Akhir",
+      "formula": "k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta g(g(gk)) \\rightarrow_\\beta \\cdots",
+      "summary": "Contoh tambahan: $k$ di dalam $gk$ bisa direduksi lagi, dan lagi. Bila $g$ variabel, barisan ini tak pernah berhenti dan $k$ tak punya bentuk normal; secara intuitif $k$ seperti $g$ yang diterapkan tak hingga kali.",
+      "connectionNote": "Besek Tanpa Dasar di Sungai Reduksi Beta: setiap kali dibuka, isinya selapis daun pisang dan besek yang sama."
+    },
+    {
+      "id": "fix-curry",
+      "kind": "Definisi",
+      "label": "Kombinator Curry",
+      "formula": "Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))",
+      "summary": "Resep $l$ dan $k$ dikemas menjadi satu term tertutup yang menerima $g$ sebagai masukan. Naskah menyebutnya kombinator Curry.",
+      "connectionNote": "Kartu Biang punya lubang untuk kartu g apa saja; ia mengukir kartu l untuk kartu itu dan menyelipkan salinannya ke lubangnya sendiri."
+    },
+    {
+      "id": "fix-curry-prop",
+      "kind": "Proposisi",
+      "label": "$Y_C\\, g =_\\beta g(Y_C\\, g)$",
+      "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(ll) \\;\\leftarrow_\\beta\\; g(Y_C\\, g)",
+      "summary": "Untuk setiap term $g$, $Y_C\\, g \\rightarrow_\\beta ll \\rightarrow_\\beta g(ll)$ dengan $l \\equiv \\lambda x.\\, g(xx)$, dan $g(Y_C\\, g) \\rightarrow_\\beta g(ll)$. Keduanya bertemu, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$. Umumnya $Y_C\\, g$ tidak tereduksi menjadi $g(Y_C\\, g)$.",
+      "connectionNote": "Dua meja kerja Si Peram, satu berisi Kartu Biang dengan kartu g dan satu berisi kartu g dengan pasangan itu di lubangnya, akhirnya menyerahkan bungkusan yang sama."
+    },
+    {
+      "id": "fix-turing",
+      "kind": "Definisi",
+      "label": "Kombinator Turing",
+      "formula": "Y \\equiv AA, \\qquad A \\equiv \\lambda x.\\, \\lambda g.\\, g(xxg)",
+      "summary": "Resep kedua naskah, $(\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))$. Naskah memakai huruf $Y$ untuk kedua kombinator; di seluruh tahap ini huruf $Y$ disimpan untuk kombinator ini, dan kombinator Curry ditulis $Y_C$, seperti di bab Keterdefinisian Lambda.",
+      "connectionNote": "Kartu Biang Kembar menunggu dua hal di lubangnya: salinan dirinya sendiri dan kartu g."
+    },
+    {
+      "id": "fix-turing-prop",
+      "kind": "Proposisi",
+      "label": "$Y g \\twoheadrightarrow_\\beta g(Y g)$",
+      "formula": "Y g \\equiv AAg \\rightarrow_\\beta (\\lambda g.\\, g(AAg))g \\rightarrow_\\beta g(AAg) \\equiv g(Y g)",
+      "summary": "Dua langkah membawa $Y g$ tepat ke $g(Y g)$. Naskah menyebut ini pernyataan yang lebih kuat daripada kesetaraan yang diberikan kombinator Curry.",
+      "connectionNote": "Bungkusan yang keluar dari pasangan Kartu Biang Kembar persis sama dengan bungkusan di meja sebelah, tanpa perlu bertemu di tengah jalan."
+    },
+    {
+      "id": "fix-compare",
+      "kind": "Penjelasan",
+      "label": "Dua Resep, Dua Kekuatan",
+      "formula": "Y_C\\, g =_\\beta g(Y_C\\, g) \\qquad Y g \\twoheadrightarrow_\\beta g(Y g)",
+      "summary": "Keduanya memberi titik tetap bagi setiap $g$. Kombinator Curry hanya menjamin pertemuan di term ketiga; kombinator Turing menjamin reduksi langsung, dan dari reduksi langsung kesetaraan ikut diperoleh.",
+      "connectionNote": "Dua anak dari dua gang bertemu di pos ronda, sedangkan anak ketiga berjalan langsung sampai ke pintu rumah temannya."
+    },
+    {
+      "id": "fix-ex-const",
+      "kind": "Contoh",
+      "label": "Titik Tetap Fungsi Konstan",
+      "formula": "g \\equiv \\lambda y.\\, z: \\qquad k \\rightarrow_\\beta (\\lambda y.\\, z)(ll) \\rightarrow_\\beta z \\;\\leftarrow_\\beta\\; gk",
+      "summary": "Contoh tambahan: untuk $g \\equiv \\lambda y.\\, z$, titik tetap $k \\equiv ll$ tereduksi ke $z$, dan $gk$ juga. Term $z$ sendiri titik tetap bagi $g$, karena $gz \\rightarrow_\\beta z$.",
+      "connectionNote": "Kartu yang selalu menyerahkan besek berpita kuning punya titik tetap yang jelas: besek berpita kuning itu sendiri."
+    },
+    {
+      "id": "fix-ex-id",
+      "kind": "Contoh",
+      "label": "Titik Tetap Fungsi Identitas",
+      "formula": "Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+      "summary": "Contoh tambahan: setiap term titik tetap bagi $\\lambda y.\\, y$, tetapi resep naskah memilih $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, term dari topik reduksi yang tereduksi menjadi dirinya sendiri dan tak punya bentuk normal.",
+      "connectionNote": "Dengan kartu pengantar, Si Peram bekerja terus, dan pasangan kartu yang keluar selalu sama dengan yang masuk."
+    },
+    {
+      "id": "fix-ex-eater",
+      "kind": "Contoh",
+      "label": "Term yang Menelan Masukannya",
+      "formula": "g \\equiv \\lambda y.\\, \\lambda w.\\, y: \\qquad k \\twoheadrightarrow_\\beta \\lambda w.\\, k, \\qquad kN \\twoheadrightarrow_\\beta k",
+      "summary": "Contoh tambahan: titik tetap bagi $\\lambda y.\\, \\lambda w.\\, y$ adalah term $k$ yang, diberi masukan apa pun, membuangnya dan kembali menjadi dirinya. Titik tetap memberi term yang memenuhi persamaan yang menyebut dirinya sendiri.",
+      "connectionNote": "Pasangan kartu yang aneh: apa pun yang diselipkan ke lubangnya lenyap, dan yang keluar selalu pasangan itu sendiri."
+    },
+    {
+      "id": "fix-practice",
+      "kind": "Latihan",
+      "label": "Latihan Titik Tetap",
+      "formula": "Y(\\lambda y.\\, z) \\qquad Y_C(\\lambda y.\\, y) \\qquad Px \\twoheadrightarrow_\\beta xP",
+      "summary": "Reduksi $Y(\\lambda y.\\, z)$ sampai bentuk normal, tunjukkan $Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$, dan temukan term $P$ dengan $PN \\twoheadrightarrow_\\beta NP$ untuk setiap term $N$. Jawabannya di Materi Lengkap.",
+      "connectionNote": "Tiga kartu yang dititipkan Kak Hosniyah kepada Alfiyah untuk dicoba sendiri bersama Si Peram pada hari Minggu."
+    },
+    {
+      "id": "fix-next",
+      "kind": "Penjelasan",
+      "label": "Menuju Minimisasi",
+      "formula": "H \\equiv YU, \\qquad H =_\\beta UH",
+      "summary": "Titik tetap memungkinkan definisi yang menyebut dirinya sendiri: tulis sisi kanan sebagai $U \\equiv \\lambda h.\\, (\\dots h \\dots)$, lalu ambil $H \\equiv YU$. Topik berikutnya memakai cara ini untuk menunjukkan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap minimisasi.",
+      "connectionNote": "Resep ragi Mbah Saniyah memakai hasilnya sendiri, dan justru karena itu resepnya tak pernah habis."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 12",
+    "headline": "Bungkus Sekali Lagi, Tetap yang Itu Juga",
+    "subheadline": "Diberikan term apa saja g, adakah term k yang tak berubah makna setelah dikenai g? Naskah menjawab dengan resep dua baris: susun l = λx.g(xx), lalu terapkan l pada dirinya sendiri. Term k = ll tereduksi menjadi g k dalam satu langkah. Resep itu lalu dikemas menjadi dua mesin yang bekerja untuk setiap g: kombinator Curry, yang membuat Y_C g dan g(Y_C g) bertemu di term ketiga, dan kombinator Turing, yang membuat Yg benar-benar tereduksi menjadi g(Yg). Kita mempelajarinya di kampung pembuat tape di pinggir kota Bondowoso, tempat ragi baru selalu lahir dari sejumput ragi lama.",
+    "heroImage": "/images/kombinator-titik-tetap/hero.webp",
+    "takeaways": [
+      {
+        "title": "Titik tetap: dikenai g, tetap yang itu",
+        "detail": "Term $k$ disebut titik tetap bagi $g$ bila $gk =_\\beta k$. Naskah mencari $k$ seperti itu untuk sembarang term $g$, dan menemukannya. Dalam kalkulus lambda, setiap term punya titik tetap."
+      },
+      {
+        "title": "Bahannya penerapan diri",
+        "detail": "Naskah memakai $\\mathrm{diag}(x) = xx$: terima $x$, terapkan pada dirinya sendiri. Dalam kalkulus lambda tanpa tipe, apa saja boleh diterapkan pada apa saja, termasuk pada dirinya sendiri."
+      },
+      {
+        "title": "Resepnya dua baris",
+        "detail": "Susun $l \\equiv \\lambda x.\\, g(xx)$ dan $k \\equiv ll$. Satu langkah reduksi memberi $k \\rightarrow_\\beta g(ll) \\equiv gk$. Jadi $k \\twoheadrightarrow_\\beta gk$, dan karena itu $k =_\\beta gk$."
+      },
+      {
+        "title": "Kombinator Curry: bertemu di tengah",
+        "detail": "$Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$. Untuk setiap $g$, $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$."
+      },
+      {
+        "title": "Kombinator Turing: langsung tiba",
+        "detail": "$Y \\equiv (\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))$. Dua langkah membawa $Y g$ tepat ke $g(Y g)$, pernyataan yang lebih kuat daripada kesetaraan."
+      },
+      {
+        "title": "Untuk apa: definisi yang menyebut dirinya",
+        "detail": "Bila kita menginginkan term $H$ dengan $H =_\\beta UH$, cukup ambil $H \\equiv YU$. Topik berikutnya memakai cara ini untuk minimisasi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sejumput Ragi Kemarin",
+      "body": "Di banyak dapur Nusantara ada benda kecil yang diwariskan bukan lewat surat, melainkan lewat sejumput. Pembuat ragi tape mengambil sebutir ragi lama, meremukkannya, dan mencampurkannya ke adonan tepung beras yang baru. Tiga hari kemudian adonan itu sudah menjadi ragi yang hidup, sama baiknya dengan ragi yang meremukkannya. Ragi hari ini anak ragi kemarin, cucu ragi bulan lalu, dan begitu seterusnya ke belakang.\nAda yang aneh dalam resep seperti itu: resepnya memakai hasilnya sendiri sebagai bahan. Sepertinya mustahil memulai, karena untuk membuat ragi kita sudah harus punya ragi.\nMatematika kalkulus lambda punya teka-teki yang mirip. Kita ingin term yang, setelah dikenai suatu proses, tetap dirinya sendiri; term yang seolah-olah memuat dirinya. Jawabannya bukan mundur tanpa akhir ke ragi pertama, melainkan sebuah trik yang cerdik dan sangat pendek: salin sesuatu, lalu berikan salinan itu kepada dirinya sendiri. Topik ini tentang trik itu."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Tape",
+        "title": "Pagi di Rumah Ragi",
+        "analogy": "Uap singkong kukus sudah naik dari dapur-dapur di kampung pembuat tape di pinggir kota Bondowoso ketika Alfiyah, anak kelas tujuh, tiba di rumah neneknya. Di beranda, Mbah Saniyah duduk di depan tampah berlapis jerami, membulatkan adonan tepung beras menjadi ragi sebesar kancing baju. Ragi-ragi itulah yang nanti ditaburkan para tetangga ke singkong kukus sebelum diperam dalam besek beralas daun pisang. Dua rumah dari situ berdiri Rumah Biang, gudang kecil milik koperasi perajin tape. Di sana Kak Hosniyah, teknisi yang dulu kuliah informatika di Jember, merawat Si Peram, robot dari anyaman bambu dan kuningan yang bekerja menurut kartu-kartu bambu berukir. Pagi ini Kak Hosniyah membawa teka-teki: adakah bungkusan yang, bila dibungkus selapis daun lagi, tetap bungkusan yang sama?",
+        "explanation": "Topik-topik sebelumnya memberi kita term lambda, reduksi-$\\beta$, kesetaraan-$\\beta$, dan cara mewakili bilangan serta fungsi dengan term. Topik ini menjawab pertanyaan yang kelihatannya mustahil: diberikan sembarang term $g$, dapatkah kita menemukan term $k$ yang tidak berubah makna setelah dikenai $g$, yaitu $k =_\\beta gk$?\nNaskah menjawab ya, dengan resep yang pendek sekali. Susun term $l \\equiv \\lambda x.\\, g(xx)$, lalu terapkan $l$ pada dirinya sendiri. Term $k \\equiv ll$ tereduksi menjadi $gk$ dalam satu langkah.\nSesudah itu resep tersebut dikemas menjadi dua mesin yang bekerja untuk setiap $g$: kombinator Curry, yang membuat $Y_C\\, g$ dan $g(Y_C\\, g)$ bertemu di term ketiga, dan kombinator Turing, yang membuat $Y g$ benar-benar tereduksi menjadi $g(Y g)$. Mesin ini dipakai di topik berikutnya untuk minimisasi.",
+        "formula": "k =_\\beta gk",
+        "formulaCaption": "Yang dicari: term k yang tak berubah makna setelah dikenai g.",
+        "image": "/images/kombinator-titik-tetap/hero.webp",
+        "imageCaption": "Pagi di beranda rumah ragi: seorang nenek membulatkan adonan ragi di tampah berlapis jerami, seorang anak berjilbab ungu muda membawa besek, seorang teknisi bercelemek kuning mostar membawa kartu bambu, dan robot bambu berkepala kuningan menunggu di samping tumpukan besek tape."
+      },
+      {
+        "id": "sec-recall-reduction",
+        "badge": "Pengingat · Reduksi",
+        "title": "Satu Langkah dan Banyak Langkah",
+        "analogy": "Di dinding Rumah Biang tergantung papan catatan Kak Hosniyah dari pelajaran-pelajaran sebelumnya. Setiap kali Si Peram menerima kartu yang di lubang selanya terselip kartu lain, ia menjalankannya: ia membaca ukiran kartu besar, dan di setiap ukiran lubang ia menaruh salinan kartu yang terselip. Satu kali kerja seperti itu disebut satu langkah. Beberapa kali kerja berturut-turut, termasuk tidak bekerja sama sekali, disebut reduksi.",
+        "explanation": "Dari topik tentang reduksi: term berbentuk $(\\lambda x.\\, M)N$ disebut redeks, dan menggantinya dengan $M[N/x]$ disebut kontraksi-$\\beta$. Bila $P'$ diperoleh dari $P$ dengan mengontraksi satu redeks di salah satu subterm, kita menulis $P \\rightarrow_\\beta P'$. Bila $P'$ diperoleh dengan sejumlah langkah seperti itu, termasuk nol langkah, kita menulis $P \\twoheadrightarrow_\\beta P'$.\nIngat juga term yang tereduksi menjadi dirinya sendiri: $(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Term itu akan muncul lagi di topik ini, kali ini sebagai titik tetap.",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x] \\qquad P \\twoheadrightarrow_\\beta P'",
+        "formulaCaption": "Kontraksi-β dan reduksi banyak langkah, dari topik reduksi."
+      },
+      {
+        "id": "sec-recall-equiv",
+        "badge": "Pengingat · Kesetaraan-β",
+        "title": "Bertemu di Satu Tempat",
+        "analogy": "Mbah Saniyah punya cara sendiri untuk memutuskan apakah dua besek tape sejenis: tunggu saja. Besek yang diperam kemarin dan besek yang diperam pagi ini berbeda rasa hari ini. Tetapi bila keduanya akhirnya sampai pada tape yang sama manisnya, Mbah menganggap keduanya satu jenis. Yang penting bukan keadaan sekarang, melainkan tempat keduanya bisa bertemu.",
+        "explanation": "Dari topik tentang sifat Church–Rosser: dua term $M$ dan $N$ disebut setara-$\\beta$, ditulis $M =_\\beta N$, bila keduanya tereduksi ke satu term yang sama, yaitu ada $P$ dengan $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$.\nSifat Church–Rosser menjamin bahwa $=_\\beta$ adalah relasi ekuivalensi. Selain itu, bila $M \\twoheadrightarrow_\\beta N$ maka $M =_\\beta N$, karena $N$ sendiri bisa menjadi tempat bertemu.\nNaskah menulis kesetaraan ini dengan $\\equiv_\\beta$ di bagian ini. Kita memakai $=_\\beta$ seperti di topik-topik sebelumnya, dan menyimpan $\\equiv$ untuk \"term yang persis sama\" atau \"adalah singkatan untuk\".",
+        "formula": "M =_\\beta N \\iff \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P \\text{ dan } N \\twoheadrightarrow_\\beta P",
+        "formulaCaption": "Kesetaraan-β: dua term setara bila keduanya bisa bertemu lewat reduksi."
+      },
+      {
+        "id": "sec-recall-convention",
+        "badge": "Pengingat · Cara Menulis",
+        "title": "Nama Pendek untuk Term Panjang",
+        "analogy": "Kartu-kartu di Rumah Biang terlalu panjang ukirannya untuk disebut lengkap setiap kali, jadi Kak Hosniyah mengecat nama pendek di punggung kartu: kartu daun, kartu pengantar, kartu l. \"Kalau aku bilang l dari x adalah ini-dan-itu,\" katanya, \"artinya kartu l menunggu satu kartu di lubangnya, lalu mengerjakan ini-dan-itu dengan kartu tersebut.\"",
+        "explanation": "Bagian naskah ini memakai kebiasaan yang diperkenalkan di topik tentang mengapa setiap fungsi terhitung terdefinisi lambda: menulis $M(x, y)$ untuk $Mxy$, dan \"definisikan $M$ dengan $M(x) = \\dots$\" sebagai ganti \"definisikan $M \\equiv \\lambda x.\\, \\dots$\".\nJadi $\\mathrm{diag}(x) = xx$ berarti $\\mathrm{diag} \\equiv \\lambda x.\\, xx$. Dan $l(x) = g(\\mathrm{diag}(x))$ berarti $l \\equiv \\lambda x.\\, g(\\mathrm{diag}\\, x)$. Kalau $\\mathrm{diag}$ kita anggap term sungguhan, badan ini tereduksi dalam satu langkah ke $g(xx)$; naskah langsung memakai bentuk yang sudah sederhana, $l \\equiv \\lambda x.\\, g(xx)$.\nSatu hal lagi: di bagian ini naskah memakai huruf kecil $g$, $k$, $l$ untuk term, padahal di topik sintaks huruf kecil disediakan untuk variabel. Di sini $g$ boleh term apa saja.",
+        "formula": "M(x) = \\dots \\;\\text{ berarti }\\; M \\equiv \\lambda x.\\, \\dots \\qquad M(x, y) \\;\\text{ berarti }\\; Mxy",
+        "formulaCaption": "Kebiasaan penulisan yang dipakai naskah sejak topik tentang fungsi terhitung."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Term yang Tak Berubah",
+        "title": "Dibungkus Lagi, Tetap yang Itu",
+        "analogy": "Kak Hosniyah meletakkan sebilah kartu bambu berukir daun pisang di meja. \"Kartu ini menyuruh Si Peram membungkus apa pun yang diselipkan dengan selapis daun pisang. Adakah bungkusan yang, kalau dibungkus selapis lagi, tetap bungkusan yang sama?\" Alfiyah menggeleng. \"Tidak ada, Kak. Setiap bungkus menambah satu lapis.\" Kak Hosniyah tersenyum. \"Di dunia besek, mungkin. Di dunia kartu, jawabannya lain.\"",
+        "explanation": "Naskah membuka bagian ini dengan soal: misalkan kita punya term lambda $g$, dan kita menginginkan term lain $k$ dengan sifat bahwa $k$ setara-$\\beta$ dengan $gk$.\nTerm $k$ seperti itu disebut titik tetap bagi $g$: dikenai $g$, maknanya tidak berubah. Istilah ini dipinjam dari matematika biasa. Bilangan $0$ dan $1$ adalah titik tetap fungsi $f(x) = x^2$, karena $f(0) = 0$ dan $f(1) = 1$.\nPerhatikan bahwa soalnya untuk sembarang $g$. Untuk fungsi bilangan, banyak fungsi tak punya titik tetap: $x + 1 \\neq x$ untuk setiap bilangan $x$. Yang akan kita lihat mengejutkan: dalam kalkulus lambda, setiap term punya titik tetap.",
+        "formula": "k =_\\beta gk \\qquad f(0) = 0,\\; f(1) = 1 \\;\\text{ untuk }\\; f(x) = x^2",
+        "formulaCaption": "Titik tetap dalam kalkulus lambda dan dalam matematika biasa."
+      },
+      {
+        "id": "sec-ragi",
+        "badge": "Analogi · Ragi dari Ragi",
+        "title": "Ragi Anak Ragi",
+        "analogy": "Mbah Saniyah tidak pernah membeli bibit untuk raginya. Setiap kali membuat adonan baru dari tepung beras, lengkuas, dan bawang putih, ia meremukkan sebutir ragi lama dan menaburkannya ke adonan. Tiga hari kemudian, ragi baru itu sudah hidup, dan tape yang dibuat dengannya sama manisnya dengan tape dari ragi lama. \"Ragi ini anak ragi kemarin,\" kata Mbah, \"dan cucu ragi bulan lalu.\" Kalau proses membiakkan itu kita sebut g, raginya adalah sesuatu yang tak berubah oleh g: dibiakkan, ia tetap ragi yang sama.",
+        "explanation": "Analogi ini membantu merasakan apa itu titik tetap: proses $g$ bekerja, tetapi hasilnya \"sama\" dengan yang dikenai, dalam arti tertentu. Ragi baru bukan butir yang sama secara harfiah, tetapi jenisnya sama.\nDalam kalkulus lambda, \"sama\" artinya setara-$\\beta$. Term $gk$ tidak harus persis sama dengan $k$ huruf demi huruf, tetapi keduanya harus bisa bertemu lewat reduksi.\nAnalogi ini juga punya batas. Ragi Mbah Saniyah hanya titik tetap bagi satu proses, yaitu membiakkan. Resep naskah jauh lebih kuat: ia membuat titik tetap untuk proses $g$ apa pun, termasuk proses yang di dunia besek tak punya titik tetap, seperti \"bungkus selapis daun lagi\".",
+        "formula": "g(\\text{ragi}) \\approx \\text{ragi} \\qquad gk =_\\beta k",
+        "formulaCaption": "Analogi dan yang sebenarnya: titik tetap adalah yang tak berubah oleh g.",
+        "image": "/images/kombinator-titik-tetap/section-ragi.webp",
+        "imageCaption": "Pagi di dapur rumah ragi: tangan seorang nenek meremukkan tepat satu butir ragi lama di atas baskom adonan tepung beras, sementara deretan ragi baru sebesar kancing berjajar di atas jerami di tampah."
+      },
+      {
+        "id": "sec-self-application",
+        "badge": "Bahan · Penerapan Diri",
+        "title": "Kartu yang Diselipkan ke Salinannya",
+        "analogy": "Kak Hosniyah mengambil sebilah kartu, membuat salinannya, lalu menyelipkan salinan itu ke lubang kartu yang asli. Si Peram menerimanya tanpa keberatan. \"Di bengkel lain,\" kata Kak Hosniyah, \"mesin akan menolak: kartu resep bukan bahan. Si Peram tidak pernah menolak. Baginya setiap kartu bisa menjadi resep, dan setiap kartu bisa menjadi bahan.\"",
+        "explanation": "Bahan utama resep naskah adalah penerapan diri. Di topik pertama bab ini kita belajar bahwa dalam kalkulus lambda tanpa tipe, apa saja boleh diterapkan pada apa saja: bila $F$ term, maka $F(F)$ selalu bermakna.\nNaskah menamai penerapan diri itu dengan $\\mathrm{diag}(x) = xx$: terima $x$, lalu terapkan $x$ pada $x$. Contoh tambahan: untuk $I \\equiv \\lambda z.\\, z$, $\\mathrm{diag}(I) = II \\rightarrow_\\beta I$. Untuk $\\lambda x.\\, xx$ sendiri, $\\mathrm{diag}$ menghasilkan term yang tereduksi menjadi dirinya sendiri.\nNama \"diag\" mengingatkan pada metode diagonal Cantor dari teori himpunan: mengisi petak di baris $x$ sekaligus kolom $x$. Kita akan bertemu lagi dengan trik diagonal ini di akhir topik.",
+        "formula": "\\mathrm{diag}(x) = xx \\qquad \\mathrm{diag}(I) = II \\rightarrow_\\beta I",
+        "formulaCaption": "Penerapan diri: x diterapkan pada x."
+      },
+      {
+        "id": "sec-l",
+        "badge": "Resep · Langkah Pertama",
+        "title": "Kartu l: Salin, Selipkan, Bungkus",
+        "analogy": "Kak Hosniyah mengukir kartu baru dan menamainya kartu l. \"Kartu ini menunggu satu kartu di lubangnya. Sebut saja kartu itu x. Si Peram akan menyelipkan salinan x ke lubang x sendiri, menjalankannya, lalu menyerahkan hasilnya kepada kartu daun untuk dibungkus.\" Alfiyah mengulang pelan: salin, selipkan, jalankan, bungkus.",
+        "explanation": "Langkah pertama naskah: definisikan $l(x) = g(\\mathrm{diag}(x))$. Dengan kata lain, $l$ adalah term $\\lambda x.\\, g(xx)$.\nBacalah dari dalam ke luar. Term $l$ menunggu satu masukan $x$. Ia menerapkan $x$ pada dirinya sendiri, menghasilkan $xx$. Lalu ia menyerahkan hasil itu kepada $g$.\nPerhatikan bahwa $g$ muncul bebas di dalam $l$, jadi $l$ bergantung pada $g$: untuk setiap $g$ kita mendapat $l$ sendiri. Bila $g$ memuat variabel bebas $x$, variabel terikat $x$ di $l$ harus diganti namanya lebih dulu, supaya $x$ milik $g$ tidak tertangkap. Kita kembali ke jebakan ini nanti.",
+        "formula": "l(x) = g(\\mathrm{diag}(x)), \\qquad l \\equiv \\lambda x.\\, g(xx)",
+        "formulaCaption": "Langkah pertama: terapkan masukan pada dirinya, lalu serahkan kepada g."
+      },
+      {
+        "id": "sec-k",
+        "badge": "Resep · Langkah Kedua",
+        "title": "Kartu l di Lubang Kartu l",
+        "analogy": "Sekarang bagian yang membuat Alfiyah menahan napas. Kak Hosniyah membuat salinan kartu l, lalu menyelipkan salinan itu ke lubang kartu l yang asli. Dua kartu yang persis sama, satu terselip di lubang yang lain. Pasangan itu ia masukkan ke celah di dada Si Peram, dan lampu kecil di kepala kuningan robot itu mulai berkedip.",
+        "explanation": "Langkah kedua: misalkan $k$ adalah term $ll$, yaitu $l$ yang diterapkan pada dirinya sendiri.\nDitulis lengkap, $k \\equiv (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$: dua salinan term yang sama, yang kiri sebagai fungsi dan yang kanan sebagai masukan.\nTerm ini sebuah redeks, karena berbentuk abstraksi $\\lambda x.\\, g(xx)$ yang langsung diterapkan pada suatu term. Jadi kita bisa mengontraksinya. Yang menarik adalah apa yang keluar.",
+        "formula": "k \\equiv ll \\equiv (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))",
+        "formulaCaption": "Langkah kedua: l diterapkan pada dirinya sendiri.",
+        "image": "/images/kombinator-titik-tetap/section-kartu.webp",
+        "imageCaption": "Siang di Rumah Biang: seorang teknisi berjilbab biru dongker memegang dua kartu bambu berukir yang persis sama, yang satu terselip di lubang yang lain, di depan celah di dada robot bambu, sementara seorang anak berjilbab ungu muda memperhatikan dengan saksama."
+      },
+      {
+        "id": "sec-k-reduces",
+        "badge": "Perhitungan · Satu Langkah",
+        "title": "Apa yang Keluar dari Si Peram",
+        "analogy": "Si Peram membaca kartu l yang di luar. Kartu itu menyuruhnya mengambil kartu yang terselip, yaitu salinan l, membuat salinannya lagi, dan menyelipkan salinan baru itu ke lubang salinan pertama. Lalu pasangan baru itu diserahkan kepada kartu daun. Yang keluar dari Si Peram sebuah bungkusan daun pisang. Alfiyah membukanya. Di dalamnya ada kartu l dengan salinan l di lubangnya, persis pasangan yang tadi dimasukkan.",
+        "explanation": "Kontraksikan redeksnya. Badan $l$ adalah $g(xx)$, dan kita mengganti setiap kemunculan $x$ dengan $l$:\n$k \\equiv (\\lambda x.\\, g(xx))\\, l \\rightarrow_\\beta (g(xx))[l/x] = g(ll)$.\nDi sini $g$ tidak berubah karena tidak memuat $x$ bebas. Tetapi $ll$ tak lain adalah $k$. Jadi $g(ll) \\equiv gk$, dan kita mendapat $k \\rightarrow_\\beta gk$.\nNaskah menuliskannya sebagai barisan $k = (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\twoheadrightarrow_\\beta g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))) = gk$. Panah banyak langkah di situ benar, karena satu langkah adalah kasus khusus banyak langkah.",
+        "formula": "k \\equiv (\\lambda x.\\, g(xx))\\,l \\rightarrow_\\beta g(ll) \\equiv gk",
+        "formulaCaption": "Satu langkah reduksi, dan k muncul lagi di dalam hasilnya dengan g di depannya."
+      },
+      {
+        "id": "sec-k-why",
+        "badge": "Rincian · Mengapa Berhasil",
+        "title": "Resep yang Membaca Dirinya",
+        "analogy": "\"Kuncinya,\" kata Kak Hosniyah, \"kartu l tidak pernah tahu dirinya sendiri. Ia hanya tahu: salin apa pun yang diselipkan, selipkan salinannya ke kartu itu, lalu bungkus. Tapi ketika yang diselipkan adalah l sendiri, penyalinan itu menghasilkan pasangan yang persis sama dengan yang kita masukkan.\" Alfiyah mengangguk pelan. Kartu itu tidak memuat dirinya; kartu itu memuat petunjuk untuk membuat dirinya.",
+        "explanation": "Mengapa trik ini berhasil? Term $l$ tidak menyebut dirinya sendiri; ia hanya menyebut $x$ dan $g$. Penyebutan-diri muncul dari penerapan diri dua kali.\nPertama, $l$ menerapkan masukannya pada dirinya sendiri: $xx$.\nKedua, kita memberi $l$ dirinya sendiri sebagai masukan: $ll$.\nKetika keduanya bertemu, $xx$ menjadi $ll$, yaitu $k$ itu sendiri, dan $k$ muncul di dalam hasilnya sendiri dengan $g$ di depannya.\nPengayaan: gagasan yang sama ada dalam kalimat teka-teki \"tulis kalimat berikut dua kali, yang kedua di dalam tanda kutip\". Kalimat seperti itu tidak memuat dirinya, tetapi bila petunjuknya diikuti, ia menghasilkan dirinya.",
+        "formula": "\\underbrace{xx}_{\\text{di dalam } l} \\;\\xrightarrow{\\;x \\,:=\\, l\\;}\\; \\underbrace{ll}_{=\\,k}",
+        "formulaCaption": "Penerapan diri di dalam l bertemu penerapan diri di luar l."
+      },
+      {
+        "id": "sec-stronger",
+        "badge": "Rincian · Lebih dari yang Diminta",
+        "title": "Bukan Sekadar Bertemu",
+        "analogy": "\"Tadi aku cuma minta bungkusan yang akhirnya sama dengan bungkusan itu sesudah dibungkus lagi,\" kata Kak Hosniyah. \"Kita malah dapat yang lebih baik. Bungkusan itu sendiri yang, setelah satu kali kerja Si Peram, menjadi dirinya yang terbungkus.\" Alfiyah bertanya apakah bisa dibalik: bungkusan terbungkus menjadi bungkusan polos. Kak Hosniyah menggeleng. Si Peram hanya bisa bekerja maju.",
+        "explanation": "Soal awal hanya meminta $k =_\\beta gk$: ada term tempat $k$ dan $gk$ bertemu. Yang kita peroleh lebih kuat: $k \\twoheadrightarrow_\\beta gk$, bahkan $k \\rightarrow_\\beta gk$ dalam satu langkah.\nKesetaraan mengikuti dari reduksi. Bila $k \\twoheadrightarrow_\\beta gk$, maka $gk$ sendiri tempat bertemunya, jadi $k =_\\beta gk$.\nArah sebaliknya tidak berlaku. Contoh: bila $g$ variabel, reduksi hanya bisa mengubah bagian dalam $gk$, sehingga setiap reduk $gk$ tetap berbentuk $g(\\dots)$, sedangkan $k$ tidak berbentuk begitu. Jadi $gk$ tidak tereduksi menjadi $k$.",
+        "formula": "k \\twoheadrightarrow_\\beta gk \\;\\Rightarrow\\; k =_\\beta gk",
+        "formulaCaption": "Reduksi memberi kesetaraan; kesetaraan belum tentu memberi reduksi."
+      },
+      {
+        "id": "sec-unfold",
+        "badge": "Tambahan · Terurai tanpa Akhir",
+        "title": "Besek Tanpa Dasar",
+        "analogy": "Malam itu, sebelum tidur, Mbah Saniyah bercerita tentang Besek Tanpa Dasar yang hanyut di Sungai Reduksi Beta, di Pulau Abstraksi. Siapa pun yang membukanya menemukan selapis daun pisang, dan di bawah daun itu besek yang sama. Buka lagi: selapis daun, dan besek yang sama. \"Tak ada yang pernah sampai ke dasarnya,\" kata Mbah. \"Tapi tak ada juga yang kecewa, karena setiap kali dibuka, beseknya masih utuh.\"",
+        "explanation": "Contoh tambahan di luar bagian naskah ini. Karena $gk$ memuat $k$, dan $k \\rightarrow_\\beta gk$, kita bisa mereduksi $k$ di dalam $gk$ lagi:\n$k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta g(g(gk)) \\rightarrow_\\beta \\cdots$\nBila $g$ variabel, barisan ini tak pernah berhenti, karena di setiap tahap satu-satunya redeks adalah $ll$ yang tersembunyi paling dalam. Jadi $k$ tak punya bentuk normal. Secara intuitif, $k$ seperti \"$g$ yang diterapkan tak hingga kali\": menerapkan $g$ sekali lagi tidak mengubah apa-apa.\nBab Keterdefinisian Lambda nanti membahas penguraian ini dengan rinci. Untuk sekarang cukup: titik tetap sering berupa term tanpa bentuk normal, dan itu tidak apa-apa.",
+        "formula": "k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta g(g(gk)) \\rightarrow_\\beta \\cdots",
+        "formulaCaption": "Contoh tambahan: titik tetap yang terurai tanpa akhir.",
+        "image": "/images/kombinator-titik-tetap/section-besek.webp",
+        "imageCaption": "Malam di Sungai Reduksi Beta: sebuah besek bambu yang terbuka hanyut di atas arus yang berkilau emas dan nila, dan di dalamnya tampak selapis daun pisang dan besek yang sama, lalu besek yang sama lagi, makin kecil sampai menjadi siluet tinta."
+      },
+      {
+        "id": "sec-example-const",
+        "badge": "Contoh Tambahan · Fungsi Konstan",
+        "title": "Kartu yang Selalu Menyerahkan z",
+        "analogy": "Kak Hosniyah mengganti kartu daun dengan kartu lain: kartu yang tak peduli apa pun yang diselipkan, selalu menyerahkan sebuah besek berpita kuning. \"Titik tetapnya apa?\" tanyanya. Alfiyah berpikir sebentar. \"Besek berpita kuning itu sendiri, Kak. Diserahkan ke kartu itu, yang keluar besek berpita kuning juga.\" Lalu mereka mencoba resep l, dan yang keluar dari Si Peram, setelah dua kali kerja, memang besek berpita kuning.",
+        "explanation": "Contoh tambahan: ambil $g \\equiv \\lambda y.\\, z$, fungsi yang membuang masukannya dan selalu mengembalikan $z$.\nMaka $l \\equiv \\lambda x.\\, (\\lambda y.\\, z)(xx)$ dan $k \\equiv ll$. Reduksinya:\n$k \\rightarrow_\\beta (\\lambda y.\\, z)(ll) \\rightarrow_\\beta z$.\nDi sisi lain, $gk \\equiv (\\lambda y.\\, z)k \\rightarrow_\\beta z$. Jadi $k$ dan $gk$ bertemu di $z$, dan $k =_\\beta gk$ sesuai janji.\nJawaban Alfiyah juga benar: $z$ sendiri titik tetap bagi $g$, karena $gz \\rightarrow_\\beta z$. Resep naskah menemukan titik tetap yang setara dengan jawaban paling wajar.",
+        "formula": "k \\rightarrow_\\beta (\\lambda y.\\, z)(ll) \\rightarrow_\\beta z \\;\\leftarrow_\\beta\\; (\\lambda y.\\, z)k \\equiv gk",
+        "formulaCaption": "Contoh tambahan: k dan gk bertemu di bentuk normal z."
+      },
+      {
+        "id": "sec-example-id",
+        "badge": "Contoh Tambahan · Fungsi Identitas",
+        "title": "Pusaran dari Topik Reduksi",
+        "analogy": "Lalu kartu pengantar, kartu yang menyerahkan kembali apa pun yang diselipkan tanpa mengubahnya. \"Semua bungkusan adalah titik tetapnya,\" kata Alfiyah cepat. Kak Hosniyah tertawa. \"Betul. Tapi lihat mana yang dipilih resep kita.\" Si Peram bekerja, dan bekerja, dan bekerja lagi, dan pasangan kartu yang keluar selalu sama dengan yang masuk.",
+        "explanation": "Contoh tambahan: ambil $g \\equiv \\lambda y.\\, y$. Setiap term $M$ adalah titik tetapnya, karena $gM \\rightarrow_\\beta M$.\nResep naskah memberi $l \\equiv \\lambda x.\\, (\\lambda y.\\, y)(xx)$. Redeks di dalam badannya bisa dikontraksi: $l \\rightarrow_\\beta \\lambda x.\\, xx$. Maka\n$k \\equiv ll \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\nItulah term dari topik reduksi yang tereduksi menjadi dirinya sendiri, yang di banyak buku dinamai $\\Omega$. Jadi resep naskah memilih titik tetap yang tak punya bentuk normal. Masuk akal: $\\Omega \\rightarrow_\\beta \\Omega$, dan $g\\Omega \\rightarrow_\\beta \\Omega$.",
+        "formula": "ll \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\equiv \\Omega, \\qquad (\\lambda y.\\, y)\\Omega \\rightarrow_\\beta \\Omega",
+        "formulaCaption": "Contoh tambahan: titik tetap fungsi identitas yang dipilih resep naskah adalah Ω."
+      },
+      {
+        "id": "sec-example-eater",
+        "badge": "Contoh Tambahan · Pemakan",
+        "title": "Term yang Menelan Apa Saja",
+        "analogy": "Kartu terakhir hari itu agak nakal. Ia menerima satu kartu, lalu menyerahkan kartu baru yang menunggu kartu kedua, membuang kartu kedua itu, dan mengembalikan kartu pertama. Dengan resep l, Alfiyah mendapat pasangan kartu yang aneh: apa pun yang ia selipkan ke lubang pasangan itu lenyap, dan yang keluar selalu pasangan itu sendiri. Ia mencoba besek, kartu daun, bahkan kartu pengantar. Semuanya tertelan.",
+        "explanation": "Contoh tambahan: ambil $g \\equiv \\lambda y.\\, \\lambda w.\\, y$, term dari topik currying yang menerima dua masukan dan mengembalikan yang pertama. Titik tetapnya $k \\equiv ll$ memenuhi\n$k \\rightarrow_\\beta gk \\rightarrow_\\beta \\lambda w.\\, k$.\nAkibatnya, untuk term $N$ apa pun, $kN \\twoheadrightarrow_\\beta (\\lambda w.\\, k)N \\rightarrow_\\beta k$. Term $k$ menelan masukannya dan kembali menjadi dirinya sendiri.\nInilah pola yang akan sering dipakai. Kita menginginkan term $E$ dengan sifat \"$EN$ tereduksi menjadi $E$\". Sifat itu menyebut $E$ di kedua sisi, sehingga $E$ tak bisa langsung ditulis. Titik tetap bagi $\\lambda y.\\, \\lambda w.\\, y$ memberi $E$ seperti itu.",
+        "formula": "k \\twoheadrightarrow_\\beta \\lambda w.\\, k, \\qquad kN \\twoheadrightarrow_\\beta k",
+        "formulaCaption": "Contoh tambahan: titik tetap yang menelan masukannya."
+      },
+      {
+        "id": "sec-curry",
+        "badge": "Kemasan · Kombinator Curry",
+        "title": "Kartu Biang untuk Kartu Apa Saja",
+        "analogy": "Kak Hosniyah tidak mau mengukir kartu l baru setiap kali kartu g berganti. Maka ia mengukir satu kartu besar yang ia namai Kartu Biang, dengan lubang untuk kartu g apa saja. Selipkan kartu g, dan Kartu Biang akan menyuruh Si Peram mengukir kartu l untuk g itu, menyalinnya, dan menyelipkan salinannya ke lubang kartu l. Satu kartu untuk semua kartu.",
+        "explanation": "Resep $l$ dan $k$ bergantung pada $g$. Naskah mengemasnya menjadi satu term yang menerima $g$ sebagai masukan:\n$Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$.\nDi sini $g$ bukan lagi term tertentu, melainkan variabel yang diikat oleh $\\lambda g$. Term $Y_C$ tertutup, tanpa variabel bebas; buku-buku lain menyebut term tertutup seperti ini kombinator.\nNaskah menyebut term ini kombinator Curry, mengikuti nama Haskell Curry. Buku lain sering menyebutnya kombinator $Y$ saja. Di seluruh tahap ini term ini ditulis $Y_C$, karena huruf $Y$ disimpan untuk kombinator Turing, seperti di bab Keterdefinisian Lambda.",
+        "formula": "Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))",
+        "formulaCaption": "Kombinator Curry: resep l dan k yang menerima g sebagai masukan."
+      },
+      {
+        "id": "sec-curry-calc",
+        "badge": "Perhitungan · Kombinator Curry",
+        "title": "Dua Meja, Satu Bungkusan",
+        "analogy": "Kak Hosniyah menyiapkan dua meja berdampingan. Di meja kiri: Kartu Biang dengan kartu g di lubangnya. Di meja kanan: kartu g, dengan pasangan Kartu Biang dan kartu g terselip di lubangnya. Si Peram mengerjakan meja kiri dua kali dan meja kanan satu kali. Di akhir, kedua meja menyerahkan bungkusan yang persis sama.",
+        "explanation": "Periksa $Y_C\\, g$ untuk term $g$ apa saja. Satu langkah memasukkan $g$ ke badan $Y_C$, dan satu langkah lagi mengontraksi redeks $ll$:\n$Y_C\\, g \\rightarrow_\\beta (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\rightarrow_\\beta g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$.\nDi sisi lain, $g(Y_C\\, g)$ memuat redeks $Y_C\\, g$ di dalamnya. Mengontraksinya memberi\n$g(Y_C\\, g) \\rightarrow_\\beta g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$.\nKeduanya tiba di term yang sama. Menurut definisi kesetaraan-$\\beta$, $Y_C\\, g =_\\beta g(Y_C\\, g)$. Jadi $Y_C\\, g$ adalah titik tetap bagi $g$, untuk setiap $g$.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(ll) \\;\\leftarrow_\\beta\\; g(Y_C\\, g), \\qquad l \\equiv \\lambda x.\\, g(xx)",
+        "formulaCaption": "Y_C g dan g(Y_C g) bertemu di term ketiga g(ll)."
+      },
+      {
+        "id": "sec-curry-not",
+        "badge": "Pengayaan · Tidak Sampai ke g(Y_C g)",
+        "title": "Mengapa Harus Bertemu di Tengah",
+        "analogy": "Alfiyah bertanya mengapa meja kiri tidak langsung menghasilkan apa yang ada di meja kanan. Kak Hosniyah menunjuk Kartu Biang di meja kanan. \"Meja kanan masih menyimpan Kartu Biang utuh. Begitu Si Peram mulai bekerja di meja kiri, Kartu Biang sudah terpakai. Yang tersisa hanya kartu l dan salinannya. Kartu Biang tak pernah muncul lagi.\"",
+        "explanation": "Penjelasan ini pengayaan, bukan bagian naskah. Ambil $g$ sebuah variabel. Reduk-reduk $Y_C\\, g$ adalah $Y_C\\, g$ sendiri, lalu $ll$, $g(ll)$, $g(g(ll))$, dan seterusnya; di setiap tahap satu-satunya redeks adalah $ll$.\nTerm $g(Y_C\\, g)$ memuat subterm $Y_C$, sebuah abstraksi $\\lambda g.\\, \\dots$. Tak satu pun reduk $Y_C\\, g$ memuat abstraksi seperti itu, karena $\\lambda g$ lenyap pada langkah pertama dan reduksi tidak menciptakannya kembali. Jadi $Y_C\\, g$ tidak tereduksi menjadi $g(Y_C\\, g)$.\nItulah sebabnya naskah hanya menyatakan kesetaraan untuk kombinator Curry: $Y_C\\, g$ dan $g(Y_C\\, g)$ bertemu di term ketiga.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta ll,\\; g(ll),\\; g(g(ll)),\\; \\dots \\qquad g(Y_C\\, g) \\text{ tidak termasuk}",
+        "formulaCaption": "Pengayaan: untuk g variabel, tak satu pun reduk Y_C g sama dengan g(Y_C g)."
+      },
+      {
+        "id": "sec-turing",
+        "badge": "Kemasan · Kombinator Turing",
+        "title": "Kartu Biang Kembar",
+        "analogy": "Sore harinya Kak Hosniyah mengeluarkan kartu yang lebih cerdik, yang ia namai Kartu Biang Kembar. Kartu ini punya dua lubang: yang pertama untuk salinan dirinya sendiri, yang kedua untuk kartu g. Sepasang Kartu Biang Kembar yang saling menyelip, satu di lubang pertama yang lain, itulah mesinnya. \"Yang ini tidak perlu bertemu di tengah,\" kata Kak Hosniyah.",
+        "explanation": "Naskah memberi resep kedua:\n$Y \\equiv (\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))$.\nNaskah memakai huruf $Y$ untuk kedua resep. Supaya tidak tertukar, di seluruh tahap ini huruf $Y$ disimpan untuk term ini, kombinator Turing, dan resep pertama ditulis $Y_C$, seperti di bab Keterdefinisian Lambda. Sebagian buku lain menulis kombinator Turing dengan $\\Theta$.\nSingkat $A \\equiv \\lambda x.\\, \\lambda g.\\, g(xxg)$, sehingga $Y \\equiv AA$. Term $A$ menerima dua masukan: $x$, yang nanti diisi $A$ sendiri, dan $g$. Lalu ia menerapkan $g$ pada $xxg$, yaitu pada \"mesin yang sama, diberi $g$ yang sama\". Naskah menulisnya $\\lambda xg.\\, g(xxg)$, singkatan dari topik currying untuk $\\lambda x.\\, \\lambda g.\\, g(xxg)$.",
+        "formula": "Y \\equiv AA, \\qquad A \\equiv \\lambda x.\\, \\lambda g.\\, g(xxg)",
+        "formulaCaption": "Kombinator Turing, ditulis Y; kombinator Curry ditulis Y_C supaya tak tertukar."
+      },
+      {
+        "id": "sec-turing-calc",
+        "badge": "Perhitungan · Kombinator Turing",
+        "title": "Langsung Tiba di Rumah",
+        "analogy": "Si Peram menerima pasangan Kartu Biang Kembar dengan kartu g di lubang kedua. Kartu luar membaca salinan dirinya di lubang pertama, lalu membaca kartu g. Lalu ia menyerahkan kepada kartu g sebuah pasangan Kartu Biang Kembar baru, lengkap dengan kartu g di lubangnya. Alfiyah membandingkan bungkusan yang keluar dengan meja di sebelahnya. Persis sama, hanya dalam dua kali kerja.",
+        "explanation": "Sekarang $Y g \\equiv AAg$, yang dibaca $(AA)g$. Redeks pertamanya adalah $AA$:\n$AA \\rightarrow_\\beta (\\lambda g.\\, g(xxg))[A/x] = \\lambda g.\\, g(AAg)$.\nJadi\n$Y g \\rightarrow_\\beta (\\lambda g.\\, g(AAg))g \\rightarrow_\\beta g(AAg) \\equiv g(Y g)$.\nDua langkah, dan kita tiba tepat di $g(Y g)$ tanpa perlu bertemu di tengah. Naskah menyebut ini pernyataan yang lebih kuat, dan menamai term ini kombinator Turing. Dari $Y g \\twoheadrightarrow_\\beta g(Y g)$ langsung diperoleh juga $Y g =_\\beta g(Y g)$.",
+        "formula": "Y g \\equiv AAg \\rightarrow_\\beta (\\lambda g.\\, g(AAg))g \\rightarrow_\\beta g(AAg) \\equiv g(Y g)",
+        "formulaCaption": "Dua langkah dari Yg tepat ke g(Yg)."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Perbandingan · Dua Resep",
+        "title": "Pos Ronda dan Pintu Rumah",
+        "analogy": "Alfiyah menggambarkan kedua resep dengan jalan pulang sekolah. Resep Curry seperti dua anak yang berangkat dari dua gang berbeda dan bertemu di pos ronda: keduanya sampai di tempat yang sama, tetapi tak satu pun sampai di gang yang lain. Resep Turing seperti anak yang berjalan langsung sampai ke pintu rumah temannya.",
+        "explanation": "Kedua kombinator memberi titik tetap bagi setiap $g$, tetapi dengan kekuatan berbeda.\nKombinator Curry: $Y_C\\, g =_\\beta g(Y_C\\, g)$. Kedua term bertemu di term ketiga, $g(ll)$, tetapi $Y_C\\, g$ umumnya tidak tereduksi menjadi $g(Y_C\\, g)$.\nKombinator Turing: $Y g \\twoheadrightarrow_\\beta g(Y g)$. Reduksi membawa $Y g$ tepat ke $g(Y g)$.\nReduksi lebih kuat daripada kesetaraan: dari $Y g \\twoheadrightarrow_\\beta g(Y g)$ langsung diperoleh $Y g =_\\beta g(Y g)$, tetapi tidak sebaliknya. Kekuatan tambahan ini berguna ketika kita ingin memastikan sebuah term benar-benar tereduksi ke bentuk yang kita mau, bukan hanya setara dengannya.",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g) \\qquad Y g \\twoheadrightarrow_\\beta g(Y g)",
+        "formulaCaption": "Curry menjamin pertemuan; Turing menjamin reduksi langsung."
+      },
+      {
+        "id": "sec-compare-worked",
+        "badge": "Contoh Tambahan · Dikerjakan Bersama",
+        "title": "Pemakan Buatan Curry, Pemakan Buatan Turing",
+        "analogy": "Untuk melihat bedanya dengan mata sendiri, Kak Hosniyah membuat kartu pemakan dua kali: sekali dengan Kartu Biang, sekali dengan Kartu Biang Kembar. Ia menyelipkan besek berpita kuning ke lubang keduanya. Pemakan buatan Kartu Biang Kembar mengembalikan dirinya sendiri, persis pasangan yang tadi dimasukkan. Pemakan buatan Kartu Biang juga menelan besek itu, tetapi yang keluar bukan Kartu Biang dengan kartu g di lubangnya, melainkan pasangan kartu l. \"Setara,\" kata Kak Hosniyah, \"tapi bukan yang tadi.\"",
+        "explanation": "Contoh tambahan. Ambil lagi $g \\equiv \\lambda y.\\, \\lambda w.\\, y$ dan term apa pun $N$.\nDengan kombinator Turing, $E \\equiv Y g$: $EN \\twoheadrightarrow_\\beta g(Y g)N \\rightarrow_\\beta (\\lambda w.\\, Y g)N \\rightarrow_\\beta Y g \\equiv E$. Pemakan kembali tepat menjadi dirinya sendiri.\nDengan kombinator Curry, $E' \\equiv Y_C\\, g$: $E'N \\twoheadrightarrow_\\beta g(ll)N \\rightarrow_\\beta (\\lambda w.\\, ll)N \\rightarrow_\\beta ll$, dengan $l \\equiv \\lambda x.\\, g(xx)$. Hasilnya $ll$, yang setara-$\\beta$ dengan $Y_C\\, g$ tetapi bukan $Y_C\\, g$ itu sendiri.\nBagi banyak keperluan kesetaraan sudah cukup. Tetapi bila kita ingin menyatakan \"$EN$ tereduksi menjadi $E$\" secara harfiah, kombinator Turing yang memberikannya.",
+        "formula": "Y g\\, N \\twoheadrightarrow_\\beta Y g \\qquad Y_C\\, g\\, N \\twoheadrightarrow_\\beta ll =_\\beta Y_C\\, g",
+        "formulaCaption": "Contoh tambahan: Turing kembali tepat ke dirinya; Curry kembali ke term yang setara."
+      },
+      {
+        "id": "sec-typed",
+        "badge": "Pengayaan · Mengapa Tanpa Pengecualian",
+        "title": "Kebebasan yang Dibayar dengan Pusaran",
+        "analogy": "Alfiyah bertanya mengapa mesin di bengkel lain tak bisa melakukan trik yang sama. Kak Hosniyah menunjuk celah di dada Si Peram. \"Mesin lain memeriksa dulu: kartu resep masuk ke celah resep, kartu bahan masuk ke celah bahan. Aman, tak pernah berputar tanpa henti. Tapi mesin seperti itu juga tak bisa menyelipkan kartu ke salinannya sendiri. Si Peram bebas, dan kebebasan itu yang membuat titik tetap selalu ada, sekaligus membuat pusaran bisa terjadi.\"",
+        "explanation": "Penjelasan ini pengayaan. Mengapa setiap term punya titik tetap? Karena resep naskah hanya membutuhkan penerapan diri, dan kalkulus lambda tanpa tipe mengizinkan apa saja diterapkan pada apa saja.\nTopik pertama bab ini menyebut kalkulus lambda bertipe, yang membatasi apa boleh diterapkan pada apa. Dalam versi bertipe sederhana, $xx$ tak bisa diberi tipe, sehingga $\\lambda x.\\, g(xx)$, $Y_C$, dan $Y$ tidak termasuk term yang sah. Sebagai gantinya, setiap term bertipe sederhana punya bentuk normal.\nJadi ada tukar-menukar. Kebebasan tanpa tipe memberi titik tetap untuk setiap term, dan karena itu memberi daya hitung penuh, tetapi juga term yang tak pernah selesai direduksi.",
+        "formula": "\\text{tanpa tipe: } xx \\text{ sah, titik tetap selalu ada} \\qquad \\text{bertipe sederhana: } xx \\text{ tak bertipe}",
+        "formulaCaption": "Pengayaan: penerapan diri adalah harga sekaligus hadiah kalkulus tanpa tipe."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Jebakan · Nama yang Bertabrakan",
+        "title": "Bila g Memuat x",
+        "analogy": "Pak Matsari, pengantar besek tape, pernah membawa kartu titipan koperasi lain. Salah satu lubang kartu itu berukir tanda yang sama dengan tanda lubang kartu l. Si Peram berhenti, mengambil pahat kecilnya, dan mengukir ulang tanda di kartu l sebelum bekerja. Kalau tidak, isi kartu titipan akan jatuh ke lubang yang salah.",
+        "explanation": "Bila term $g$ memuat variabel bebas $x$, menulis $\\lambda x.\\, g(xx)$ begitu saja akan menangkap $x$ milik $g$. Contoh tambahan: untuk $g \\equiv \\lambda y.\\, x$, term $\\lambda x.\\, (\\lambda y.\\, x)(xx)$ membuat $x$ di dalam $g$ ikut terikat, dan maknanya berubah.\nJalan keluarnya sama seperti di topik reduksi: ganti dulu nama variabel terikat. Pakai $l \\equiv \\lambda u.\\, g(uu)$ dengan $u$ yang tidak muncul di $g$.\nUntuk $Y_C$, hal ini terurus dengan sendirinya, karena substitusi $g$ ke badan $Y_C$ sudah mensyaratkan penggantian nama variabel terikat yang bertabrakan. Jadi $Y_C(\\lambda y.\\, x) \\rightarrow_\\beta (\\lambda u.\\, (\\lambda y.\\, x)(uu))(\\lambda u.\\, (\\lambda y.\\, x)(uu))$, yang lalu tereduksi ke $x$, titik tetap yang wajar bagi fungsi konstan itu.",
+        "formula": "Y_C(\\lambda y.\\, x) \\rightarrow_\\beta (\\lambda u.\\, (\\lambda y.\\, x)(uu))(\\lambda u.\\, (\\lambda y.\\, x)(uu)) \\twoheadrightarrow_\\beta x",
+        "formulaCaption": "Contoh tambahan: nama terikat x diganti u supaya x milik g tetap bebas."
+      },
+      {
+        "id": "sec-no-normal-form",
+        "badge": "Pengayaan · Titik Tetap yang Bukan Bilangan",
+        "title": "Bilangan yang Tak Pernah Selesai Dihitung",
+        "analogy": "Alfiyah tiba-tiba teringat pelajaran numeral Church. \"Kak, kartu penerus juga kartu, kan? Berarti kartu penerus punya titik tetap. Padahal tak ada bilangan yang tak berubah kalau ditambah satu.\" Kak Hosniyah tersenyum lebar. \"Dua-duanya benar. Titik tetapnya memang ada. Tapi ia bukan numeral.\"",
+        "explanation": "Penjelasan ini pengayaan. Setiap term punya titik tetap, termasuk term penerus $\\mathrm{Succ} \\equiv \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(uxy)$ dari topik fungsi dasar. Padahal tak ada bilangan $n$ dengan $n + 1 = n$.\nTak ada pertentangan. Titik tetap $k$ yang dibuat resep naskah untuk $\\mathrm{Succ}$ bukan numeral: $k \\twoheadrightarrow_\\beta \\mathrm{Succ}\\, k \\twoheadrightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x(kxy)$, dan $k$ di dalamnya bisa diurai lagi tanpa akhir, seperti numeral dengan tak hingga banyak $x$. Term itu tak punya bentuk normal.\nPelajarannya: \"setiap term punya titik tetap\" adalah pernyataan tentang term, bukan tentang bilangan. Titik tetap sering berupa term yang tak pernah selesai direduksi.",
+        "formula": "k \\twoheadrightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x(kxy) \\twoheadrightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x(x(kxy)) \\twoheadrightarrow_\\beta \\cdots",
+        "formulaCaption": "Pengayaan: titik tetap term penerus, numeral yang tak pernah selesai."
+      },
+      {
+        "id": "sec-why-useful",
+        "badge": "Kegunaan · Definisi yang Menyebut Dirinya",
+        "title": "Resep yang Memakai Hasilnya Sendiri",
+        "analogy": "\"Untuk apa semua ini?\" tanya Alfiyah. Mbah Saniyah, yang sejak tadi mendengarkan dari beranda, menjawab lebih dulu. \"Untuk apa ragi dibuat dari ragi? Supaya besok masih ada ragi.\" Kak Hosniyah tertawa. Resep ragi Mbah memakai hasilnya sendiri, dan justru karena itulah resepnya tak pernah habis.",
+        "explanation": "Dalam matematika biasa kita sering mendefinisikan fungsi dengan menyebut fungsi itu sendiri, misalnya \"$h(n) = n$ bila suatu syarat terpenuhi, dan $h(n) = h(n + 1)$ bila tidak\". Kalkulus lambda tidak mengizinkan term menyebut namanya sendiri; sebuah term hanya boleh dibangun dari term yang sudah ada.\nTitik tetap menyelesaikan masalah ini. Tuliskan sisi kanan definisi sebagai fungsi dari \"dirinya\": $U \\equiv \\lambda h.\\, (\\dots h \\dots)$. Lalu ambil $H \\equiv YU$. Karena $H =_\\beta UH$, term $H$ memenuhi persamaan yang menyebut $H$ di kedua sisi.\nTopik berikutnya memakai cara persis ini untuk minimisasi: mencari $y$ terkecil dengan $f(x, y) = 0$, dengan mencoba $n$, lalu $n + 1$, dan seterusnya.",
+        "formula": "U \\equiv \\lambda h.\\, (\\dots h \\dots), \\qquad H \\equiv YU =_\\beta UH",
+        "formulaCaption": "Titik tetap mengubah definisi yang menyebut dirinya menjadi term biasa."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Curry, Turing, dan Russell",
+        "title": "Dari Paradoks ke Resep",
+        "analogy": "\"Setiap resep punya asal-usul,\" kata Mbah Saniyah sambil menutup tampah dengan kain. \"Ragi Mbah dari ragi ibunya Mbah, dan ragi ibunya Mbah dari ragi neneknya.\" Kak Hosniyah menambahkan bahwa resep kartu l pun punya asal-usul, dan asal-usulnya justru sebuah paradoks.",
+        "explanation": "Penjelasan ini pengayaan. Haskell Curry menamai $Y_C$ kombinator paradoksal, karena bentuknya meniru paradoks Russell. Ingat himpunan yang memuat semua himpunan yang tidak memuat dirinya sendiri. Dalam kalkulus lambda, pasangannya adalah $R \\equiv \\lambda x.\\, \\mathrm{Neg}(xx)$, dengan $\\mathrm{Neg}$ term yang berperan seperti negasi. Maka $RR \\rightarrow_\\beta \\mathrm{Neg}(RR)$: persis resep $l$ dengan $g \\equiv \\mathrm{Neg}$.\nDalam logika, kalimat yang setara dengan negasinya sendiri adalah bencana. Dalam kalkulus lambda tanpa tipe, $RR$ hanyalah term tanpa bentuk normal. Alih-alih paradoks, kita mendapat resep titik tetap.\nAlan Turing menerbitkan kombinator keduanya pada 1937, dalam catatan pendek di Journal of Symbolic Logic, tak lama setelah makalahnya tentang mesin Turing.",
+        "formula": "R \\equiv \\lambda x.\\, \\mathrm{Neg}(xx), \\qquad RR \\rightarrow_\\beta \\mathrm{Neg}(RR)",
+        "formulaCaption": "Pengayaan: bentuk paradoks Russell dalam kalkulus lambda."
+      },
+      {
+        "id": "sec-diagonal",
+        "badge": "Pengayaan · Saudara di Tahap Lain",
+        "title": "Trik Diagonal yang Sama",
+        "analogy": "Kak Hosniyah membuka buku catatan kuliahnya yang sudah lusuh. Di tiga halaman berbeda, dari tiga mata kuliah berbeda, ada gambar yang sama: sesuatu yang diselipkan ke salinannya sendiri. \"Dulu kukira ini tiga trik,\" katanya. \"Ternyata satu trik yang menyamar tiga kali.\"",
+        "explanation": "Penjelasan ini pengayaan. Resep $l \\equiv \\lambda x.\\, g(xx)$ punya saudara di tahap-tahap sebelumnya.\nDi tahap ketaklengkapan, lema titik tetap membuat kalimat $\\varphi$ dengan $\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\overline{\\ulcorner \\varphi \\urcorner})$: kalimat yang berkata tentang dirinya sendiri. Caranya juga lewat fungsi diagonal, yang memasukkan kode sebuah formula ke dalam formula itu sendiri.\nDi tahap komputabilitas, teorema titik tetap menjamin bahwa untuk setiap fungsi terhitung total $f$ ada indeks $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$: program yang perilakunya tak berubah setelah diubah oleh $f$.\nKetiganya memakai gagasan yang sama: salin sesuatu, lalu berikan salinan itu kepada dirinya sendiri.",
+        "formula": "k \\rightarrow_\\beta gk \\qquad \\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\overline{\\ulcorner \\varphi \\urcorner}) \\qquad \\varphi_e \\simeq \\varphi_{f(e)}",
+        "formulaCaption": "Pengayaan: tiga titik tetap dari tiga tahap, satu trik diagonal."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tiga Salah Kaprah",
+        "title": "Yang Sering Tertukar",
+        "analogy": "Di balik pintu Rumah Biang, Kak Hosniyah menempel tiga catatan kecil untuk para magang koperasi. Setiap catatan berisi satu kesalahan yang pernah ia lihat sendiri, dan di bawahnya satu kalimat pendek tentang cara menghindarinya.",
+        "explanation": "1. Mengira $k \\equiv gk$, yaitu persis sama huruf demi huruf. Yang benar: $k \\rightarrow_\\beta gk$, dan keduanya setara-$\\beta$, tetapi jelas bukan term yang sama, karena $gk$ lebih panjang daripada $k$.\n2. Mengira $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$ untuk kombinator Curry. Yang benar hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$; reduksi langsung adalah keistimewaan kombinator Turing.\n3. Mengira titik tetap harus berupa term yang \"selesai\", misalnya numeral. Titik tetap sering tak punya bentuk normal, seperti $Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\nBonus: lupa mengganti nama variabel terikat $x$ di $l$ ketika $g$ memuat $x$ bebas.",
+        "formula": "k \\rightarrow_\\beta gk \\;\\text{ tetapi }\\; k \\not\\equiv gk",
+        "formulaCaption": "Setara-β bukan berarti term yang sama."
+      },
+      {
+        "id": "sec-spot",
+        "badge": "Latihan Kecil · Benar atau Salah",
+        "title": "Periksa Empat Pernyataan",
+        "analogy": "Sebelum Kak Hosniyah pulang, Alfiyah diminta memeriksa empat pernyataan yang dicat di punggung empat kartu. Untuk setiap pernyataan, ia harus menjawab benar atau salah, lalu menunjukkan alasannya kepada Si Peram.",
+        "explanation": "Latihan kecil, dengan jawaban langsung.\n1. $ll \\rightarrow_\\beta g(ll)$ untuk $l \\equiv \\lambda x.\\, g(xx)$, bila $g$ tak memuat $x$ bebas. Benar: satu kontraksi.\n2. $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$ untuk kombinator Curry dan setiap $g$. Salah: hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$.\n3. $Y g =_\\beta g(Y g)$ untuk setiap $g$. Benar: karena $Y g \\twoheadrightarrow_\\beta g(Y g)$.\n4. Term $\\lambda y.\\, y$ hanya punya satu titik tetap. Salah: setiap term adalah titik tetapnya.",
+        "formula": "ll \\rightarrow_\\beta g(ll) \\qquad Y_C\\, g =_\\beta g(Y_C\\, g) \\qquad Y g \\twoheadrightarrow_\\beta g(Y g)",
+        "formulaCaption": "Tiga fakta untuk dibandingkan dengan empat pernyataan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Tiga Kartu untuk Hari Minggu",
+        "analogy": "Kak Hosniyah menitipkan tiga kartu kepada Alfiyah. \"Coba dengan Si Peram hari Minggu,\" katanya. \"Catat setiap kali ia bekerja. Kalau ia bekerja terus tanpa berhenti, catat juga, dan pikirkan kenapa.\"",
+        "explanation": "Latihan tambahan di luar naskah. Jawabannya ada di Materi Lengkap.\n1. Reduksi $Y(\\lambda y.\\, z)$ sampai bentuk normal. Berapa langkah?\n2. Tunjukkan $Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\n3. Temukan term $P$ dengan $PN \\twoheadrightarrow_\\beta NP$ untuk setiap term $N$. Petunjuk: titik tetap bagi $\\lambda p.\\, \\lambda x.\\, xp$.\n4. Untuk $g$ variabel, jelaskan mengapa $k \\equiv ll$ tak punya bentuk normal.",
+        "formula": "Y(\\lambda y.\\, z) \\qquad Y_C(\\lambda y.\\, y) \\qquad PN \\twoheadrightarrow_\\beta NP",
+        "formulaCaption": "Tiga term untuk dicoba sendiri."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Bondowoso",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Di buku catatannya, Alfiyah menulis satu kalimat besar-besar: salin kartunya, selipkan ke salinannya sendiri, dan yang keluar adalah dirinya yang terbungkus. Di bawahnya, dengan huruf kecil, ia menambahkan kata-kata Mbah Saniyah: ragi anak ragi.",
+        "explanation": "Sekarang kamu bisa menyusun, untuk term $g$ apa pun, term $k \\equiv (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$ dan menunjukkan dalam satu langkah bahwa $k \\rightarrow_\\beta gk$.\nSekarang kamu bisa menjelaskan mengapa trik itu berhasil: penerapan diri di dalam $l$ bertemu penerapan diri $ll$, sehingga $k$ muncul di dalam hasilnya sendiri.\nSekarang kamu bisa memeriksa bahwa $Y_C\\, g$ dan $g(Y_C\\, g)$ bertemu di term ketiga untuk kombinator Curry, dan bahwa $Y g$ tereduksi langsung menjadi $g(Y g)$ untuk kombinator Turing.\nSekarang kamu bisa membedakan kedua jaminan itu: kesetaraan-$\\beta$ yang lebih lemah dan reduksi yang lebih kuat.\nSekarang kamu bisa memakai titik tetap untuk membuat term yang memenuhi persamaan yang menyebut dirinya sendiri, seperti term $k$ dengan $kN \\twoheadrightarrow_\\beta k$.",
+        "formula": "k \\equiv ll \\rightarrow_\\beta gk \\qquad Y_C\\, g =_\\beta g(Y_C\\, g) \\qquad Y g \\twoheadrightarrow_\\beta g(Y g)",
+        "formulaCaption": "Tiga hal yang dikunci topik ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Mencari Dermaga yang Kosong",
+        "analogy": "Lampu di Rumah Biang sudah padam, dan di rumah Mbah Saniyah tampah-tampah ragi baru sudah diselimuti kain untuk diperam tiga hari. Besok, kata Kak Hosniyah, Si Peram akan diajari mencari: mencoba satu, lalu dua, lalu tiga, sampai menemukan yang dicari, dengan kartu yang menyebut dirinya sendiri.",
+        "explanation": "Topik berikutnya menyelesaikan bukti bahwa setiap fungsi terhitung terdefinisi lambda, dengan menunjukkan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap minimisasi. Di sana kombinator titik tetap dipakai persis seperti di topik ini: pencarian $h_x(n)$ yang memanggil $h_x(n + 1)$ ditulis sebagai $H \\equiv YU$ untuk suatu term $U$.\nBab Keterdefinisian Lambda nanti membahas titik tetap lebih rinci, termasuk bagaimana penguraian $Y g \\twoheadrightarrow_\\beta g(Y g) \\twoheadrightarrow_\\beta g(g(Y g)) \\twoheadrightarrow_\\beta \\cdots$ tetap bisa berhenti di bentuk normal bila term di sekitarnya memilih jalur yang tepat.",
+        "formula": "H \\equiv YU, \\qquad H =_\\beta UH",
+        "formulaCaption": "Titik awal topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu di Lubang Kartu",
+    "subtitle": "Sebuah cerpen tentang seorang anak kelas tujuh, neneknya yang empat puluh tahun membuat ragi dari ragi, seorang teknisi koperasi yang pernah kuliah informatika, dan sebuah robot dari anyaman bambu yang pada suatu Sabtu menyerahkan bungkusan berisi dirinya sendiri.",
+    "setting": "Sebuah kampung pembuat tape singkong di pinggir kota Bondowoso, Jawa Timur, pada Sabtu dan Minggu di musim kemarau: dapur-dapur yang mengukus singkong sejak subuh, besek beralas daun pisang yang ditumpuk di teras, rumah pembuat ragi dengan tampah berlapis jerami, Rumah Biang milik koperasi perajin tape tempat robot Si Peram bekerja menurut kartu-kartu bambu berukir, Kali Sampean di ujung kampung, Pegunungan Argopuro dan Gunung Raung di kaki langit, dan, dalam dongeng seorang nenek, Besek Tanpa Dasar yang hanyut di Sungai Reduksi Beta di Pulau Abstraksi",
+    "backgroundImage": "/images/kombinator-titik-tetap/cerpen-latar.webp",
+    "paragraphs": [
+      "Di kampung pembuat tape di pinggir kota Bondowoso, hari Sabtu selalu dimulai dengan bau singkong kukus. Dari setiap dapur uap naik ke langit yang masih kelabu, dan di teras-teras besek bambu ditumpuk tinggi, menunggu diisi singkong yang sudah ditaburi ragi dan dibungkus daun pisang. Alfiyah, yang duduk di kelas tujuh, berjalan ke rumah neneknya sambil menenteng besek kosong titipan ibunya. Mbah Saniyah sudah duduk di beranda, di depan tampah berlapis jerami, membulatkan adonan tepung beras menjadi ragi sebesar kancing baju. Sudah empat puluh tahun lebih Mbah membuat ragi untuk para tetangga, dan tangannya bergerak seperti tak perlu dipikirkan lagi.",
+      "Sebelum membulatkan adonan, Mbah selalu melakukan satu hal yang sama. Ia mengambil sebutir ragi lama dari toples kaca, meremukkannya di telapak tangan, dan menaburkan remahnya ke adonan tepung beras, lengkuas, dan bawang putih. \"Ragi ini anak ragi kemarin,\" katanya tanpa menoleh, \"dan cucu ragi bulan lalu.\" Alfiyah sudah sering mendengar kalimat itu, tetapi pagi ini ia bertanya. \"Kalau begitu, ragi yang pertama dari mana, Mbah?\" Mbah Saniyah tertawa sampai kacamata bacanya hampir jatuh dari talinya. \"Tanya ibunya Mbah, kalau bisa. Mbah cuma tahu resepnya.\"",
+      "Dua rumah dari situ berdiri Rumah Biang, gudang kecil milik koperasi perajin tape. Di rak-rak bambunya yang sejuk disimpan ragi induk dari banyak keluarga, dan di tengah ruangan berdiri Si Peram, robot setinggi anak sepuluh tahun yang dirakit pemuda koperasi dua tahun lalu. Badannya tiga tingkat kukusan anyaman bambu yang ditumpuk, lengannya dua anyaman rotan yang berujung penjepit kayu, kakinya empat batang bambu pendek bersendi kuningan, dan kepalanya tutup kuningan bundar dengan dua mata kaca. Di dadanya ada celah sempit. Si Peram tidak bisa membaca huruf; ia bekerja menurut kartu-kartu bambu berukir yang diselipkan ke celah itu.",
+      "Kak Hosniyah, teknisi koperasi yang pulang kampung setelah kuliah informatika di Jember, menyambut Alfiyah dengan celemek kuning mostarnya yang penuh saku. Ia menunjukkan sebilah kartu berukir daun pisang. \"Setiap kartu punya ukiran perintah, dan sebagian punya lubang sela, tempat kita menyelipkan kartu lain. Kartu daun ini menyuruh Si Peram membungkus apa pun yang diselipkan dengan selapis daun pisang.\" Lalu ia bertanya, \"Adakah bungkusan yang, kalau dibungkus selapis lagi, tetap bungkusan yang sama?\" Alfiyah menggeleng yakin. \"Tidak ada, Kak. Setiap bungkus menambah satu lapis.\"",
+      "Kak Hosniyah mengambil pisau ukir dan sebilah bambu kosong. Sambil mengukir, ia menjelaskan. \"Kartu ini namanya kartu l. Ia menunggu satu kartu di lubangnya, sebut saja kartu x. Si Peram akan membuat salinan x, menyelipkan salinan itu ke lubang x sendiri, menjalankannya, lalu menyerahkan hasilnya kepada kartu daun.\" Di papan bambu yang tergantung di dinding, ia menulis dengan kapur: l = λx.g(xx). \"Huruf g itu kartu daun, atau kartu apa pun yang kita mau. Dan xx artinya x diselipkan ke salinannya sendiri.\" Alfiyah mengulang pelan: salin, selipkan, jalankan, bungkus.",
+      "Lalu Kak Hosniyah melakukan hal yang membuat Alfiyah menahan napas. Ia membuat salinan kartu l, dan menyelipkan salinan itu ke lubang kartu l yang asli. Dua kartu yang persis sama, satu terselip di lubang yang lain. Pasangan itu ia masukkan ke celah di dada Si Peram. Robot itu berderak pelan, lengan rotannya bergerak, dan tak lama kemudian ia menyerahkan sebuah bungkusan daun pisang. Alfiyah membuka daunnya. Di dalamnya ada kartu l, dengan salinan l di lubangnya. \"Ini yang tadi, Kak,\" bisiknya. Kak Hosniyah menulis di papan: k = ll → g(ll) = g k. \"Pasangan itu kita namai k. Dijalankan sekali, ia menjadi dirinya sendiri yang terbungkus.\"",
+      "\"Kalau bungkusan itu kubuka dan pasangannya kujalankan lagi?\" tanya Alfiyah. \"Kau dapat daun di dalam daun, dengan pasangan yang sama di tengahnya,\" jawab Kak Hosniyah. \"Lalu daun di dalam daun di dalam daun. Tak pernah habis.\" Ia menulis: k → g k → g(g k) → … Alfiyah teringat dongeng Mbah tentang Besek Tanpa Dasar yang setiap kali dibuka berisi selapis daun dan besek yang sama. \"Jadi k itu seperti bungkusan yang sudah dibungkus tak terhingga kali,\" katanya. \"Dibungkus sekali lagi, ya tetap sama.\" Kak Hosniyah mengangguk. \"Dan yang kau minta tadi bahkan kurang dari ini. Kau cuma minta bungkusan yang akhirnya sama. Kita malah dapat yang langsung menjadi dirinya yang terbungkus.\"",
+      "Mereka mencoba kartu-kartu lain. Dengan kartu yang selalu menyerahkan besek berpita kuning apa pun yang diselipkan, Alfiyah menebak lebih dulu, \"Titik tetapnya besek berpita kuning itu sendiri,\" dan Si Peram, setelah dua kali kerja, memang menyerahkan besek berpita kuning. Dengan kartu pengantar, yang menyerahkan kembali apa pun tanpa diubah, Si Peram bekerja dan bekerja dan bekerja, dan pasangan yang keluar selalu sama dengan yang masuk, sampai Kak Hosniyah menarik tuas berhentinya. \"Itu pusaran dari pelajaran reduksi,\" katanya. \"(λx.xx)(λx.xx).\" Dengan kartu yang membuang kartu keduanya, mereka mendapat pasangan aneh yang menelan apa saja yang diselipkan dan kembali menjadi dirinya sendiri.",
+      "Menjelang siang, Kak Hosniyah mengeluarkan kartu besar yang ia namai Kartu Biang. \"Aku malas mengukir kartu l baru setiap kali kartu g berganti,\" katanya sambil tertawa. Kartu Biang punya lubang untuk kartu g apa saja, dan ia sendiri yang menyuruh Si Peram mengukir kartu l lalu menyelipkan salinannya. Di papan ia menulis Y_C = λg.((λx.g(xx))(λx.g(xx))). Lalu ia menyiapkan dua meja: di kiri Kartu Biang dengan kartu g, di kanan kartu g dengan pasangan Kartu Biang dan kartu g di lubangnya. Kedua meja akhirnya menyerahkan bungkusan yang sama. \"Tapi meja kiri tak pernah menjadi meja kanan,\" kata Alfiyah. \"Betul. Kartu Biang sudah terpakai di langkah pertama, dan tak muncul lagi. Keduanya hanya bertemu di tengah. Kombinator Curry.\"",
+      "Sore harinya datang Kartu Biang Kembar, dengan dua lubang: satu untuk salinan dirinya, satu untuk kartu g. Sepasang Kartu Biang Kembar yang saling menyelip dimasukkan bersama kartu g, dan dalam dua kali kerja Si Peram menyerahkan kartu g yang di lubangnya terselip pasangan Kartu Biang Kembar dan kartu g yang sama. Persis isi meja sebelah. Kak Hosniyah menulis Yg → (λg.g(AAg))g → g(AAg) = g(Yg). \"Kombinator Turing,\" katanya. Alfiyah memikirkannya di jalan pulang. Resep Curry seperti dua anak dari dua gang yang bertemu di pos ronda. Resep Turing seperti anak yang berjalan langsung sampai ke pintu rumah temannya.",
+      "Malamnya Alfiyah membantu Mbah Saniyah menyelimuti tampah-tampah ragi baru dengan kain untuk diperam tiga hari. Sambil bekerja ia bercerita tentang kartu l dan pasangan yang menjadi dirinya sendiri. Mbah mendengarkan dengan kepala miring. \"Jadi kartunya tidak memuat dirinya,\" kata Mbah akhirnya. \"Kartunya memuat cara membuat dirinya.\" Alfiyah terdiam. Itulah yang tadi siang tak bisa ia ucapkan. \"Sama dengan resep Mbah,\" lanjut Mbah. \"Ragi pertama tidak penting. Yang penting caranya: ambil sejumput, remukkan, taburkan. Selama cara itu dijaga, raginya tak pernah habis.\"",
+      "Tidurnya malam itu dipenuhi mimpi. Ia berdiri di tepi Sungai Reduksi Beta di Pulau Abstraksi, sungai yang berkilau emas dan nila, dan sebuah besek terbuka hanyut melewatinya. Di dalamnya selapis daun pisang, dan di bawah daun itu besek yang sama, dan di dalamnya besek yang sama lagi, makin kecil sampai menjadi bayangan tinta. Di hilir, dua rakit bambu berangkat dari dua dermaga berbeda dan bertemu di dermaga ketiga, membawa besek yang sama. Rakit ketiga berangkat dari dermaga lain dan meluncur lurus, tanpa singgah, sampai merapat tepat di dermaga tempat rakit kedua tadi berangkat.",
+      "Hari Minggu Alfiyah kembali ke Rumah Biang dengan tiga kartu titipan Kak Hosniyah dan buku catatan. Kartu pertama, Kartu Biang Kembar dengan kartu besek berpita kuning, selesai dalam tiga kali kerja: yang keluar besek berpita kuning. Kartu kedua, Kartu Biang dengan kartu pengantar, berputar tanpa henti, dan Alfiyah menarik tuas berhenti sambil mencatat: bukan salah Si Peram, titik tetapnya memang pusaran. Kartu ketiga ia rancang sendiri: pasangan yang, diberi kartu apa pun, menyelipkan dirinya ke lubang kartu itu. Ia butuh satu jam untuk menemukannya, dan ketika Si Peram menyerahkan hasil yang benar, ia bersorak sampai Pak Matsari, yang sedang memuat besek ke motornya, ikut menoleh.",
+      "Rabu sore, Mbah Saniyah membuka kain peram. Bau manis yang tajam naik dari tampah, dan butir-butir ragi baru sudah berselimut putih halus. Mbah menyerahkan sebutir kepada Alfiyah. \"Sekarang kau yang meremukkan,\" katanya. Alfiyah meremukkan ragi itu di telapak tangannya dan menaburkannya ke adonan yang baru. Anak ragi, pikirnya, yang lahir dari ragi, yang lahir dari ragi. Di kepalanya terbayang dua kartu yang persis sama, satu terselip di lubang yang lain, dan sebuah bungkusan daun yang di dalamnya selalu ada dirinya sendiri."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/kombinator-titik-tetap/cerpen-intermezzo-1.webp",
+        "caption": "Malam di rumah ragi: di bawah cahaya lampu minyak, seorang nenek berkacamata baca yang tergantung di tali dan seorang anak berjilbab ungu muda menyelimuti tampah-tampah ragi baru dengan kain, sementara toples kaca berisi ragi lama berdiri di rak bambu.",
+        "quote": "Kartunya tidak memuat dirinya. Kartunya memuat cara membuat dirinya."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/kombinator-titik-tetap/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi di Sungai Reduksi Beta: dua rakit bambu dari dua dermaga bertemu di dermaga ketiga membawa besek yang sama, sementara rakit ketiga meluncur lurus tanpa singgah ke dermaga tempat rakit kedua berangkat, semuanya di atas arus yang berkilau emas dan nila.",
+        "quote": "Ada yang bertemu di tengah jalan, ada yang langsung tiba di rumah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kartu daun yang membungkus apa pun dengan selapis daun pisang",
+        "texConcept": "Term g sembarang",
+        "formula": "g",
+        "explanation": "Term yang akan dicari titik tetapnya. Di cerita kartu daun hanyalah satu contoh; resepnya berlaku untuk kartu apa pun."
+      },
+      {
+        "storyElement": "Teka-teki bungkusan yang dibungkus lagi tetap sama",
+        "texConcept": "Soal titik tetap",
+        "formula": "k =_\\beta gk",
+        "explanation": "Carilah term k yang setara-β dengan g k. Di dunia besek berhingga tak ada bungkusan seperti itu; di dunia term selalu ada."
+      },
+      {
+        "storyElement": "Ragi yang dibiakkan dari sejumput ragi lama",
+        "texConcept": "Analogi titik tetap",
+        "formula": "g(\\text{ragi}) \\approx \\text{ragi}",
+        "explanation": "Dibiakkan, ragi tetap ragi yang sama jenisnya. Seperti gk yang tak sama huruf demi huruf dengan k, tetapi setara-β."
+      },
+      {
+        "storyElement": "Si Peram menjalankan kartu dengan kartu lain di lubang selanya",
+        "texConcept": "Aplikasi dan reduksi-β",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]",
+        "explanation": "Setiap ukiran lubang di kartu besar mendapat salinan kartu yang terselip: substitusi, lalu satu langkah reduksi."
+      },
+      {
+        "storyElement": "Kartu yang diselipkan ke lubang salinannya sendiri",
+        "texConcept": "Penerapan diri diag",
+        "formula": "\\mathrm{diag}(x) = xx",
+        "explanation": "Dalam kalkulus lambda tanpa tipe, term apa pun boleh diterapkan pada dirinya sendiri."
+      },
+      {
+        "storyElement": "Kartu l: salin, selipkan, jalankan, bungkus",
+        "texConcept": "Term l",
+        "formula": "l \\equiv \\lambda x.\\, g(xx)",
+        "explanation": "l menerima x, menerapkan x pada dirinya, lalu menyerahkan hasilnya kepada g."
+      },
+      {
+        "storyElement": "Salinan kartu l di lubang kartu l",
+        "texConcept": "Term k",
+        "formula": "k \\equiv ll",
+        "explanation": "l diterapkan pada dirinya sendiri: (λx.g(xx))(λx.g(xx)), sebuah redeks."
+      },
+      {
+        "storyElement": "Bungkusan daun yang di dalamnya ada pasangan yang sama",
+        "texConcept": "Satu langkah ke g k",
+        "formula": "k \\rightarrow_\\beta g(ll) \\equiv gk",
+        "explanation": "Mengontraksi k mengganti x dengan l di badan g(xx), dan ll yang muncul tak lain adalah k."
+      },
+      {
+        "storyElement": "Kata-kata Mbah Saniyah: kartunya memuat cara membuat dirinya",
+        "texConcept": "Mengapa trik ini berhasil",
+        "formula": "xx \\leadsto ll",
+        "explanation": "l tidak menyebut dirinya; penyebutan-diri lahir ketika penerapan diri di dalam l bertemu penerapan diri ll."
+      },
+      {
+        "storyElement": "Kak Hosniyah hanya meminta bungkusan yang akhirnya sama",
+        "texConcept": "Reduksi lebih kuat daripada kesetaraan",
+        "formula": "k \\twoheadrightarrow_\\beta gk \\Rightarrow k =_\\beta gk",
+        "explanation": "Soal meminta kesetaraan; resep memberi reduksi, yang lebih kuat. Kesetaraan ikut diperoleh."
+      },
+      {
+        "storyElement": "Daun di dalam daun di dalam daun, dan Besek Tanpa Dasar",
+        "texConcept": "Penguraian tanpa akhir",
+        "formula": "k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots",
+        "explanation": "Contoh tambahan: bila g variabel, penguraian tak pernah berhenti dan k tak punya bentuk normal."
+      },
+      {
+        "storyElement": "Kartu yang selalu menyerahkan besek berpita kuning",
+        "texConcept": "Titik tetap fungsi konstan",
+        "formula": "g \\equiv \\lambda y.\\, z: \\; k \\twoheadrightarrow_\\beta z",
+        "explanation": "Contoh tambahan: k dan g k bertemu di z, dan z sendiri titik tetap bagi g."
+      },
+      {
+        "storyElement": "Kartu pengantar yang membuat Si Peram bekerja tanpa henti",
+        "texConcept": "Titik tetap fungsi identitas",
+        "formula": "Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "explanation": "Contoh tambahan: setiap term titik tetap bagi λy.y, tetapi resep memilih Ω yang tak punya bentuk normal."
+      },
+      {
+        "storyElement": "Pasangan kartu yang menelan apa saja",
+        "texConcept": "Term pemakan",
+        "formula": "kN \\twoheadrightarrow_\\beta k",
+        "explanation": "Contoh tambahan: titik tetap bagi λy.λw.y membuang masukannya dan kembali menjadi dirinya."
+      },
+      {
+        "storyElement": "Kartu Biang dengan lubang untuk kartu g apa saja",
+        "texConcept": "Kombinator Curry",
+        "formula": "Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))",
+        "explanation": "Resep l dan k yang menerima g sebagai masukan. Term tertutup, berlaku untuk setiap g."
+      },
+      {
+        "storyElement": "Dua meja yang menyerahkan bungkusan yang sama",
+        "texConcept": "Y_C g dan g(Y_C g) bertemu",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g)",
+        "explanation": "Y_C g ↠ g(ll) dan g(Y_C g) → g(ll). Pertemuan di term ketiga memberi kesetaraan-β."
+      },
+      {
+        "storyElement": "Meja kiri yang tak pernah menjadi meja kanan",
+        "texConcept": "Y_C g tidak tereduksi menjadi g(Y_C g)",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta ll,\\; g(ll),\\; \\dots",
+        "explanation": "Pengayaan: λg pada Y_C lenyap di langkah pertama dan tak muncul lagi, jadi g(Y_C g) tak pernah tercapai."
+      },
+      {
+        "storyElement": "Kartu Biang Kembar dengan dua lubang",
+        "texConcept": "Kombinator Turing",
+        "formula": "Y \\equiv (\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))",
+        "explanation": "Naskah memakai huruf Y untuk kedua kombinator; di tahap ini Y untuk kombinator Turing, Y_C untuk kombinator Curry. Term A menerima salinan dirinya dan g."
+      },
+      {
+        "storyElement": "Dua kali kerja, persis isi meja sebelah",
+        "texConcept": "Reduksi langsung ke g(Yg)",
+        "formula": "Y g \\twoheadrightarrow_\\beta g(Y g)",
+        "explanation": "Yg → (λg.g(AAg))g → g(AAg) = g(Yg). Pernyataan yang lebih kuat daripada kesetaraan."
+      },
+      {
+        "storyElement": "Pos ronda dan pintu rumah",
+        "texConcept": "Membandingkan dua resep",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g) \\quad Y g \\twoheadrightarrow_\\beta g(Y g)",
+        "explanation": "Curry menjamin pertemuan di tengah; Turing menjamin tiba langsung."
+      },
+      {
+        "storyElement": "Pemakan buatan Kartu Biang Kembar dan pemakan buatan Kartu Biang",
+        "texConcept": "Reduksi harfiah lawan kesetaraan",
+        "formula": "Y g\\, N \\twoheadrightarrow_\\beta Y g \\qquad Y_C\\, g\\, N \\twoheadrightarrow_\\beta ll",
+        "explanation": "Contoh tambahan: dengan g = λy.λw.y, pemakan Turing kembali tepat menjadi dirinya, sedangkan pemakan Curry kembali ke ll, yang hanya setara-β dengan Y_C g."
+      },
+      {
+        "storyElement": "Mesin di bengkel lain yang memisahkan celah resep dan celah bahan",
+        "texConcept": "Kalkulus lambda bertipe (pengayaan)",
+        "formula": "xx \\text{ tak bertipe}",
+        "explanation": "Pengayaan: dalam kalkulus lambda bertipe sederhana penerapan diri tak diizinkan, sehingga Y_C dan Y tak ada, tetapi setiap term punya bentuk normal."
+      },
+      {
+        "storyElement": "Resep ragi yang memakai hasilnya sendiri",
+        "texConcept": "Definisi yang menyebut dirinya",
+        "formula": "H \\equiv YU =_\\beta UH",
+        "explanation": "Titik tetap membuat term yang memenuhi persamaan yang menyebut dirinya sendiri; dipakai di topik minimisasi."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kerik dan Lagu yang Tak Pernah Habis",
+    "subtitle": "Dongeng ceria tentang seekor jangkrik kecil di kebun singkong Bondowoso yang ingin bernyanyi sepanjang malam, seekor garengpung yang suka bertepuk, dan seekor katak tua yang tahu rahasia lagu yang menyuruh dirinya dinyanyikan lagi.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lagu yang Cepat Habis",
+        "text": "Di kebun singkong di belakang rumah pembuat tape, tinggal seekor jangkrik kecil bernama Kerik. Malam itu bulan bulat dan terang, dan Kerik ingin bernyanyi sampai pagi untuk menemani besek-besek tape yang sedang diperam. \"Krik, krik, bulan terang, krik, krik, tidurlah tenang,\" nyanyinya. Lalu lagunya habis. Kerik menyanyikan lagu lain. Habis juga. Lagu ketiga, habis lagi. \"Aduh,\" keluh Kerik, \"malam masih panjang, laguku sudah habis.\"",
+        "image": "/images/kombinator-titik-tetap/fabel-1.webp",
+        "parentTip": "Setiap lagu Kerik punya akhir. Tanyakan kepada anak: kalau Kerik punya tiga lagu dan setiap lagu habis, bisakah ia bernyanyi sampai pagi?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Menambah Bait",
+        "text": "Mbok Garengpung turun dari batang singkong. \"Tambahkan saja satu bait setiap kali lagumu habis,\" sarannya. Kerik mencoba. Ia menambah bait tentang daun, lalu bait tentang embun, lalu bait tentang besek. Tapi lama-lama ia kehabisan ide. \"Aku tak tahu bait apa lagi,\" katanya sedih. Mbok Garengpung menggaruk kepala. Menambah bait satu per satu ternyata tetap ada habisnya.",
+        "image": "/images/kombinator-titik-tetap/fabel-2.webp",
+        "parentTip": "Menambah satu demi satu selalu berhenti bila bahannya habis. Tanyakan kepada anak: apa yang bisa Kerik lakukan supaya tak perlu memikirkan bait baru?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Lagu yang Menyuruh Dirinya",
+        "text": "Nenek Bangkong, katak tua yang duduk di pinggir parit, tersenyum lebar. \"Nyanyikan ini, Cu,\" katanya. \"Krik, krik, dengarlah aku, kalau habis, nyanyikan lagu ini lagi.\" Kerik menyanyikannya. Ketika sampai di ujung, lagu itu sendiri menyuruhnya mengulang. Maka ia mengulang. Dan sampai di ujung lagi, lagu itu menyuruhnya mengulang lagi. \"Lagunya tak pernah habis!\" seru Kerik gembira. \"Karena lagunya memuat pesan untuk dinyanyikan lagi,\" kata Nenek Bangkong.",
+        "image": "/images/kombinator-titik-tetap/fabel-3.webp",
+        "parentTip": "Lagu ini tidak panjang, tetapi ia menyuruh dirinya dinyanyikan lagi, jadi tak pernah habis. Dalam matematika, sesuatu yang memuat cara membuat dirinya sendiri disebut menunjuk diri."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tepuk di Depan",
+        "text": "Mbok Garengpung ingin ikut. \"Aku akan bertepuk sekali di depan lagumu,\" katanya. Tepuk! Lalu Kerik bernyanyi, dan ketika lagunya menyuruh mengulang, Mbok Garengpung bertepuk lagi, lalu Kerik bernyanyi lagi. Tepuk, lagu, tepuk, lagu, tanpa henti. \"Apakah lagunya berubah karena ada tepukan?\" tanya Kerik. Nenek Bangkong menggeleng. \"Lagu yang tak pernah habis itu sudah berisi tepuk, lagu, tepuk, lagu. Ditambah satu tepukan di depan, ya tetap lagu yang sama.\"",
+        "image": "/images/kombinator-titik-tetap/fabel-4.webp",
+        "parentTip": "Menambah satu tepukan di depan lagu yang tak pernah habis tidak mengubahnya. Dalam matematika, sesuatu yang tak berubah oleh sebuah perubahan disebut titik tetap."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Jalan ke Bait yang Sama",
+        "text": "Menjelang pagi, Kerik dan Mbok Garengpung berlomba. Kerik mulai dengan tepukan, lalu lagu. Mbok Garengpung mulai dengan lagu, lalu tepukan. Sebentar mereka tak seirama, tapi tak lama kemudian keduanya sampai di bait yang sama dan bernyanyi bersama. \"Kita mulai dari tempat berbeda, tapi bertemu di bait yang sama!\" seru Kerik. Matahari terbit, besek-besek tape sudah manis, dan Nenek Bangkong tertidur sambil tersenyum.",
+        "image": "/images/kombinator-titik-tetap/fabel-5.webp",
+        "parentTip": "Dua cara memulai yang berbeda bisa bertemu di tempat yang sama. Dalam kalkulus lambda, ada resep yang membuat dua hal bertemu di tengah, dan ada resep yang membuat yang satu langsung sampai pada yang lain."
+      }
+    ],
+    "moral": "Sesuatu yang memuat cara membuat dirinya sendiri tidak akan pernah habis. Tambahkan satu tepukan di depannya, ia tetap sama. Dan dua jalan yang berbeda bisa sampai di bait yang sama, asal kita terus bernyanyi."
+  },
+  "poem": {
+    "title": "Ragi Anak Ragi",
+    "subtitle": "Sepuluh bait empat baris tentang sejumput ragi lama di adonan baru, kartu bambu yang diselipkan ke salinannya, bungkusan daun yang berisi dirinya sendiri, dua meja yang bertemu di tengah, dan satu kartu yang langsung tiba.",
+    "image": "/images/kombinator-titik-tetap/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Uap singkong naik dari dapur,",
+          "besek bertumpuk di teras kayu;",
+          "Mbah meremukkan ragi yang uzur,",
+          "menaburkannya ke adonan baru."
+        ]
+      },
+      {
+        "lines": [
+          "Ragi ini anak ragi kemarin,",
+          "cucu ragi yang bulan lalu;",
+          "tanyakan yang pertama pada angin,",
+          "resepnya saja yang Mbah tahu."
+        ]
+      },
+      {
+        "lines": [
+          "Di Rumah Biang sebilah kartu",
+          "berukir daun menunggu giliran:",
+          "bungkus apa saja yang diselip itu,",
+          "selapis daun, tak lebih, tak kurang."
+        ]
+      },
+      {
+        "lines": [
+          "Adakah bungkusan, tanya sang guru,",
+          "yang dibungkus lagi tetap yang sama?",
+          "Tidak ada, kata gadis itu,",
+          "setiap bungkus menambah lapisnya."
+        ]
+      },
+      {
+        "lines": [
+          "Maka diukir kartu yang lain:",
+          "salin yang diselip, selipkan ke dirinya,",
+          "lalu bungkus; dan ketika kartu ini",
+          "diselipkan ke salinannya sendiri,"
+        ]
+      },
+      {
+        "lines": [
+          "keluarlah daun, dan di dalam daun",
+          "pasangan yang tadi, utuh dan sama;",
+          "bukan kartu yang memuat dirinya,",
+          "melainkan cara membuat dirinya."
+        ]
+      },
+      {
+        "lines": [
+          "Buka lagi, daun di dalam daun,",
+          "besek di dalam besek di sungai malam;",
+          "tak ada dasar yang bisa dijangkau,",
+          "tak ada yang hilang di setiap lapisan."
+        ]
+      },
+      {
+        "lines": [
+          "Dua meja disiapkan berdampingan,",
+          "yang kiri tak pernah menjadi kanan;",
+          "tetapi keduanya, pelan-pelan,",
+          "menyerahkan bungkusan yang sepadan."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu kartu kembar yang lebih cerdik,",
+          "dua lubang, satu untuk kembarannya:",
+          "dua kali kerja, tanpa singgah sedetik,",
+          "ia tiba tepat di pintu tujuannya."
+        ]
+      },
+      {
+        "lines": [
+          "Rabu sore kain peram dibuka,",
+          "ragi baru berselimut putih;",
+          "gadis itu meremukkan sebutirnya:",
+          "yang lahir dari dirinya, lagi dan lagi."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang kadang tertib dan kadang hanya bergema, memakai citra dari kampung pembuat tape di Bondowoso: uap singkong kukus, besek bambu, tampah ragi berlapis jerami, dan kain peram. Bait pertama dan kedua memperkenalkan ragi yang lahir dari ragi, analogi titik tetap: sesuatu yang tak berubah oleh proses yang dikenakan padanya. Bait ketiga dan keempat menyatakan soal naskah: untuk kartu g, adakah k dengan k setara g k? Bait kelima dan keenam adalah resep l = λx.g(xx) dan k = ll, dengan hasil k → g k; baris 'bukan kartu yang memuat dirinya, melainkan cara membuat dirinya' merangkum mengapa trik itu berhasil. Bait ketujuh menggambarkan penguraian k → g k → g(g k) → … sebagai Besek Tanpa Dasar. Bait kedelapan adalah kombinator Curry, yang membuat Y_C g dan g(Y_C g) bertemu tanpa saling mencapai, dan bait kesembilan kombinator Turing, yang tiba langsung di g(Yg). Bait terakhir kembali ke ragi."
+  },
+  "verse": {
+    "surahTitle": "Yang Lahir dari Dirinya",
+    "subtitle": "Sembilan ayat alegoris tentang yang tak berubah oleh perubahan, salinan yang diberikan kepada dirinya sendiri, bungkusan yang berisi pembungkusnya, dan dua jalan menuju satu tempat.",
+    "invocation": "Dengan ketekunan seorang pembuat ragi yang meremukkan sejumput kemarin untuk hari esok, dan kejernihan seorang pengukir yang tahu bahwa petunjuk lebih kuat daripada benda yang ditunjuknya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah sesuatu yang dikenai perubahan, namun tetap menjadi dirinya. Ia tidak menolak perubahan itu; ia justru telah memuatnya.",
+        "gloss": "Titik tetap: term $k$ dengan $gk =_\\beta k$. Dikenai $g$, maknanya tak berubah."
+      },
+      {
+        "number": 2,
+        "text": "Dan ketahuilah bahwa untuk setiap perubahan ada yang tetap di hadapannya, bahkan bagi perubahan yang di dunia benda tak pernah membiarkan apa pun tetap.",
+        "gloss": "Dalam kalkulus lambda setiap term $g$ punya titik tetap, berbeda dengan fungsi bilangan seperti $x + 1$."
+      },
+      {
+        "number": 3,
+        "text": "Ambillah sesuatu, lalu berikan salinannya kepada dirinya sendiri. Di situlah awal segala yang menunjuk diri.",
+        "gloss": "Penerapan diri $\\mathrm{diag}(x) = xx$, bahan utama resep naskah."
+      },
+      {
+        "number": 4,
+        "text": "Buatlah petunjuk yang berkata: terimalah sesuatu, berikan ia kepada dirinya, lalu serahkan hasilnya kepada perubahan itu.",
+        "gloss": "$l \\equiv \\lambda x.\\, g(xx)$: terima $x$, terapkan $x$ pada $x$, serahkan kepada $g$."
+      },
+      {
+        "number": 5,
+        "text": "Lalu berikan petunjuk itu kepada dirinya sendiri, dan lihatlah: ia menjadi perubahan yang dikenakan pada dirinya.",
+        "gloss": "$k \\equiv ll \\rightarrow_\\beta g(ll) \\equiv gk$, dalam satu langkah."
+      },
+      {
+        "number": 6,
+        "text": "Bukan benda yang memuat dirinya, melainkan cara membuat dirinya. Maka jangan mencari yang pertama; jagalah caranya.",
+        "gloss": "Term $l$ tidak menyebut dirinya; penyebutan-diri lahir ketika $xx$ menjadi $ll$."
+      },
+      {
+        "number": 7,
+        "text": "Bukalah ia, dan kau temukan pembungkus dan dirinya. Bukalah lagi, dan kau temukan yang sama. Tak ada dasar, dan tak ada yang hilang.",
+        "gloss": "Contoh tambahan: $k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots$, penguraian tanpa akhir."
+      },
+      {
+        "number": 8,
+        "text": "Ada dua yang berangkat dari tempat berbeda dan bertemu di satu tempat, dan keduanya disebut sama karena pertemuan itu.",
+        "gloss": "Kombinator Curry: $Y_C\\, g$ dan $g(Y_C\\, g)$ bertemu di $g(ll)$, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$."
+      },
+      {
+        "number": 9,
+        "text": "Dan ada yang berjalan lurus sampai ke pintu yang lain, tanpa menunggu di persimpangan. Yang demikian itu lebih teguh janjinya.",
+        "gloss": "Kombinator Turing: $Y g \\twoheadrightarrow_\\beta g(Y g)$, lebih kuat daripada kesetaraan."
+      }
+    ],
+    "closingReflection": "Banyak hal yang kita warisi bekerja seperti ragi: ia tidak datang dari satu titik awal yang bisa kita tunjuk, melainkan dari cara yang dijaga dan diulang. Resep naskah mengajarkan hal yang sama dengan sangat ringkas. Untuk membuat sesuatu yang tetap di hadapan sebuah perubahan, kita tidak perlu mundur tanpa akhir mencari yang pertama. Cukup tulis petunjuk yang tahu cara memberikan sesuatu kepada dirinya sendiri, lalu berikan petunjuk itu kepada dirinya. Yang lahir adalah perubahan yang dikenakan pada dirinya, dan karena itu tak berubah oleh perubahan itu. Kadang dua jalan hanya bertemu di tengah, kadang satu jalan langsung tiba, tetapi keduanya sampai."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Sebuah Term Memuat Dirinya?",
+    "setting": "Di teras Rumah Biang, gudang kecil koperasi perajin tape di pinggir kota Bondowoso, pada sore yang hangat sesudah para tetangga menjemput ragi. Di meja bambu tergeletak beberapa kartu berukir, sebuah bungkusan daun pisang yang baru dibuka, dan papan kecil bertuliskan l = λx.g(xx). Sokrates duduk bersila, dan seorang murid yang baru menamatkan topik tentang sifat Church–Rosser duduk di hadapannya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, naskah mengajukan soal ini: diberikan term $g$, carilah term $k$ dengan $k =_\\beta gk$. Apa arti soal itu dengan kata-katamu sendiri?",
+        "choices": [
+          {
+            "label": "Carilah term yang, dikenai $g$, maknanya tidak berubah: $k$ dan $gk$ bisa bertemu lewat reduksi.",
+            "nextId": "t2",
+            "insight": "Tepat. Term seperti itu disebut titik tetap bagi $g$. Kesetaraan-$\\beta$ berarti ada term tempat keduanya bertemu."
+          },
+          {
+            "label": "Carilah term $k$ yang persis sama huruf demi huruf dengan $gk$.",
+            "nextId": "t2",
+            "insight": "Itu mustahil, karena $gk$ selalu lebih panjang daripada $k$. Yang diminta lebih longgar: $k =_\\beta gk$, yaitu keduanya bisa bertemu lewat reduksi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Untuk fungsi bilangan $f(x) = x + 1$, adakah bilangan $n$ dengan $f(n) = n$? Lalu apa yang mengejutkan dari soal naskah?",
+        "choices": [
+          {
+            "label": "Tidak ada, karena $n + 1 \\neq n$. Yang mengejutkan: dalam kalkulus lambda, setiap term $g$ punya titik tetap.",
+            "nextId": "t3",
+            "insight": "Benar. Dan nanti kita lihat bahwa titik tetap bagi term penerus memang ada, tetapi ia bukan numeral."
+          },
+          {
+            "label": "Ada, yaitu $n = 0$.",
+            "nextId": "t3",
+            "insight": "$f(0) = 1$, bukan $0$. Tak ada bilangan yang tak berubah bila ditambah satu. Justru karena itu mengejutkan bahwa dalam kalkulus lambda setiap term punya titik tetap."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah memakai $\\mathrm{diag}(x) = xx$. Mengapa penerapan seperti itu boleh dalam kalkulus lambda?",
+        "choices": [
+          {
+            "label": "Karena kalkulus lambda tanpa tipe mengizinkan apa saja diterapkan pada apa saja, termasuk sebuah term pada dirinya sendiri.",
+            "nextId": "t4",
+            "insight": "Tepat. Itu yang kita pelajari di topik pertama bab ini: $F(F)$ selalu bermakna."
+          },
+          {
+            "label": "Karena $x$ selalu sebuah bilangan, dan bilangan boleh dikalikan dengan dirinya.",
+            "nextId": "t4",
+            "insight": "$xx$ di sini bukan perkalian, melainkan aplikasi: $x$ diterapkan pada $x$. Ia boleh karena kalkulus lambda tanpa tipe tak membatasi apa yang diterapkan pada apa."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang susun $l \\equiv \\lambda x.\\, g(xx)$ dan $k \\equiv ll$. Apa yang terjadi bila kita mengontraksi $k$ satu langkah?",
+        "choices": [
+          {
+            "label": "Setiap $x$ di badan $g(xx)$ diganti $l$, jadi $k \\rightarrow_\\beta g(ll)$, dan $ll$ itu tak lain $k$. Jadi $k \\rightarrow_\\beta gk$.",
+            "nextId": "t5",
+            "insight": "Benar. Satu langkah, dan $k$ muncul lagi di dalam hasilnya dengan $g$ di depannya."
+          },
+          {
+            "label": "Kita mendapat $g(xx)$, karena $x$ tidak diganti apa-apa.",
+            "nextId": "t5",
+            "insight": "Kontraksi mengganti setiap $x$ bebas di badan dengan masukannya, yaitu $l$. Hasilnya $g(ll)$, dan $ll \\equiv k$, jadi $k \\rightarrow_\\beta gk$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Soal meminta $k =_\\beta gk$, tetapi kita mendapat $k \\rightarrow_\\beta gk$. Bagaimana hubungan keduanya?",
+        "choices": [
+          {
+            "label": "Reduksi lebih kuat: bila $k \\twoheadrightarrow_\\beta gk$, maka $gk$ sendiri tempat bertemu, jadi $k =_\\beta gk$.",
+            "nextId": "t6",
+            "insight": "Tepat. Kita mendapat lebih dari yang diminta."
+          },
+          {
+            "label": "Keduanya sama saja; reduksi dan kesetaraan tak berbeda.",
+            "nextId": "t6",
+            "insight": "Tidak sama. Kesetaraan hanya menjamin ada tempat bertemu; reduksi menjamin yang satu sampai pada yang lain. Dari reduksi kita mendapat kesetaraan, tetapi tidak sebaliknya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Term $l$ tidak menyebut dirinya sendiri. Lalu dari mana $k$ muncul di dalam hasilnya sendiri?",
+        "choices": [
+          {
+            "label": "Dari dua penerapan diri: $l$ menerapkan masukannya pada dirinya, dan kita memberi $l$ dirinya sendiri, sehingga $xx$ menjadi $ll$.",
+            "nextId": "t7",
+            "insight": "Benar. $l$ tidak memuat dirinya; ia memuat cara membuat dirinya, dan cara itu bekerja ketika masukannya $l$ sendiri."
+          },
+          {
+            "label": "Dari $g$, karena $g$ pasti memuat $k$ di dalamnya.",
+            "nextId": "t7",
+            "insight": "$g$ boleh term apa saja, bahkan variabel, jadi ia tak memuat $k$. Penyebutan-diri lahir dari dua penerapan diri: $xx$ di dalam $l$ dan $ll$ di luar."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Ambil $g \\equiv \\lambda y.\\, z$. Ke mana $k$ tereduksi, dan apakah itu masuk akal?",
+        "choices": [
+          {
+            "label": "$k \\rightarrow_\\beta (\\lambda y.\\, z)(ll) \\rightarrow_\\beta z$. Masuk akal, karena $z$ sendiri titik tetap bagi fungsi konstan itu: $gz \\rightarrow_\\beta z$.",
+            "nextId": "t8",
+            "insight": "Tepat. Dan $gk$ juga tereduksi ke $z$, jadi $k =_\\beta gk$ terlihat langsung."
+          },
+          {
+            "label": "$k$ tak pernah berhenti tereduksi, seperti $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$.",
+            "nextId": "t8",
+            "insight": "Kali ini tidak. Fungsi konstan membuang masukannya, termasuk $ll$, jadi setelah dua langkah tersisa $z$, yang normal."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah mengemas resep itu menjadi $Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$. Apa yang bisa kita katakan tentang $Y_C\\, g$ dan $g(Y_C\\, g)$?",
+        "choices": [
+          {
+            "label": "Keduanya tereduksi ke $g(ll)$, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$.",
+            "nextId": "t9",
+            "insight": "Benar. Inilah kombinator Curry. $Y_C\\, g \\rightarrow_\\beta ll \\rightarrow_\\beta g(ll)$, dan $g(Y_C\\, g) \\rightarrow_\\beta g(ll)$."
+          },
+          {
+            "label": "$Y_C\\, g$ tereduksi langsung menjadi $g(Y_C\\, g)$.",
+            "nextId": "t9",
+            "insight": "Untuk kombinator Curry tidak. $\\lambda g$ lenyap di langkah pertama dan tak pernah muncul lagi, jadi $Y_C\\, g$ tak mencapai $g(Y_C\\, g)$. Keduanya hanya bertemu di $g(ll)$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Resep kedua naskah adalah $Y \\equiv AA$ dengan $A \\equiv \\lambda x.\\, \\lambda g.\\, g(xxg)$. Reduksilah $Y g$.",
+        "choices": [
+          {
+            "label": "$AAg \\rightarrow_\\beta (\\lambda g.\\, g(AAg))g \\rightarrow_\\beta g(AAg)$, yaitu $g(Y g)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Dua langkah, langsung ke $g(Y g)$. Inilah kombinator Turing."
+          },
+          {
+            "label": "$AAg \\rightarrow_\\beta g(xxg)$.",
+            "nextId": "t10",
+            "insight": "$x$ harus diganti dengan $A$: $AA \\rightarrow_\\beta \\lambda g.\\, g(AAg)$. Lalu satu langkah lagi memasukkan $g$, menghasilkan $g(AAg) \\equiv g(Y g)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa naskah menyebut hasil untuk kombinator Turing pernyataan yang lebih kuat?",
+        "choices": [
+          {
+            "label": "Karena $Y g \\twoheadrightarrow_\\beta g(Y g)$ memberi kesetaraan sekaligus, sedangkan untuk Curry kita hanya tahu keduanya bertemu di term ketiga.",
+            "nextId": "t11",
+            "insight": "Benar. Reduksi langsung lebih kuat daripada pertemuan di tengah."
+          },
+          {
+            "label": "Karena kombinator Turing memberi titik tetap yang punya bentuk normal.",
+            "nextId": "t11",
+            "insight": "Bukan soal bentuk normal; titik tetap dari kedua kombinator sering tak punya bentuk normal. Yang lebih kuat adalah jenis jaminannya: reduksi, bukan hanya kesetaraan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir. Untuk apa kita membutuhkan titik tetap?",
+        "choices": [
+          {
+            "label": "Untuk membuat term yang memenuhi persamaan yang menyebut dirinya, seperti $H =_\\beta UH$: cukup ambil $H \\equiv YU$.",
+            "nextId": "t12",
+            "insight": "Tepat. Kalkulus lambda tak mengizinkan term menyebut namanya sendiri, tetapi titik tetap memberi jalan memutar. Topik berikutnya memakainya untuk minimisasi."
+          },
+          {
+            "label": "Untuk membuktikan bahwa setiap term punya bentuk normal.",
+            "nextId": "t12",
+            "insight": "Justru titik tetap sering tak punya bentuk normal. Kegunaannya adalah membuat term yang memenuhi persamaan yang menyebut dirinya sendiri, seperti $H \\equiv YU$ dengan $H =_\\beta UH$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi kita belajar bahwa sesuatu tidak perlu memuat dirinya untuk menghasilkan dirinya; cukup memuat cara membuat dirinya. Salin, berikan salinan itu kepada dirinya sendiri, dan yang lahir adalah $gk$, yang tak lain $k$ yang terbungkus $g$. Kita lanjutkan di topik berikutnya, ketika titik tetap dipakai untuk mencari."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Hosniyah · Teknisi Rumah Biang",
+    "authorHandle": "@hosniyah_rumahbiang",
+    "authorBio": "Teknisi koperasi perajin tape di Bondowoso. Dulu kuliah informatika di Jember, sekarang tiap hari mengukir kartu bambu untuk robot peram. Kadang menjelaskan kalkulus lambda ke sepupu-sepupu sambil menunggu ragi jadi.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini sepupuku Alfiyah (kelas 7) bertanya: adakah bungkusan yang kalau dibungkus selapis daun lagi tetap sama? Jawabannya di dunia kalkulus lambda: ADA, untuk proses apa pun. Utas tentang kombinator titik tetap",
+        "likes": "1,2 rb",
+        "reposts": "287"
+      },
+      {
+        "index": 2,
+        "text": "1/ Soalnya: diberikan term g, cari k dengan k =β g k. Artinya k dan g k bisa bertemu lewat reduksi. k seperti itu disebut titik tetap bagi g. Untuk bilangan, x + 1 nggak punya titik tetap. Untuk term lambda, semua punya.",
+        "formula": "k =_\\beta gk",
+        "likes": "534",
+        "reposts": "98"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bahannya cuma penerapan diri: diag(x) = xx. Di kalkulus lambda tanpa tipe, term boleh diterapkan ke dirinya sendiri. Di Rumah Biang: kartu bambu diselipkan ke lubang salinannya sendiri. Si Peram nggak pernah protes.",
+        "formula": "\\mathrm{diag}(x) = xx",
+        "likes": "412",
+        "reposts": "71"
+      },
+      {
+        "index": 4,
+        "text": "3/ Resepnya: l = λx.g(xx). Lalu k = ll. Kontraksi satu langkah: ganti x dengan l di g(xx), dapat g(ll). Dan ll itu k. Jadi k → g k. Selesai. Dua baris.",
+        "formula": "k \\equiv ll \\rightarrow_\\beta g(ll) \\equiv gk",
+        "likes": "688",
+        "reposts": "154",
+        "reply": {
+          "handle": "@alfiyah_tampah",
+          "displayName": "Alfiyah",
+          "time": "2 jam lalu",
+          "text": "Kartunya nggak memuat dirinya, Kak. Kartunya memuat cara membuat dirinya. (Kata Mbah.)",
+          "nestedReply": {
+            "handle": "@hosniyah_rumahbiang",
+            "displayName": "Hosniyah",
+            "time": "2 jam lalu",
+            "text": "Mbah Saniyah lebih jago merangkum daripada dosenku dulu"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Dikemas jadi kombinator Curry: Y_C = λg.((λx.g(xx))(λx.g(xx))). Y_C g dan g(Y_C g) dua-duanya tereduksi ke g(ll), jadi Y_C g =β g(Y_C g). Tapi Y_C g nggak pernah tereduksi jadi g(Y_C g): cuma ketemu di tengah.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(ll) \\leftarrow_\\beta g(Y_C\\, g)",
+        "likes": "397",
+        "reposts": "66"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kombinator Turing lebih cerdik: Y = AA dengan A = λx.λg.g(xxg). Yg → (λg.g(AAg))g → g(AAg) = g(Yg). Dua langkah, langsung sampai. Naskah Open Logic menyebut ini pernyataan yang lebih kuat. (Naskah pakai huruf Y buat dua-duanya; di sini Y cuma buat Turing, yang Curry kutulis Y_C.)",
+        "formula": "Y g \\twoheadrightarrow_\\beta g(Y g)",
+        "likes": "451",
+        "reposts": "89"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan: titik tetap sering nggak punya bentuk normal. Titik tetap buat λy.y yang dipilih Y_C ternyata (λx.xx)(λx.xx), pusaran dari pelajaran reduksi. Titik tetap buat term penerus juga ada, tapi bukan numeral: numeral yang nggak pernah selesai.",
+        "formula": "Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "likes": "362",
+        "reposts": "58"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa penting? Kalkulus lambda nggak izinkan term nyebut namanya sendiri. Tapi kalau kita butuh H dengan H =β U H, tinggal ambil H = YU. Besok kupakai buat ngajarin Si Peram mencari: minimisasi. Sekarang mau bantu Mbah nyelimutin tampah dulu.",
+        "formula": "H \\equiv YU =_\\beta UH",
+        "likes": "503",
+        "reposts": "112"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kampung pembuat tape di pinggir kota Bondowoso.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang tetap di hadapan perubahan bukanlah yang menolaknya, melainkan yang sudah memuatnya.",
+        "resonance": "Titik tetap $k$ memenuhi $k \\rightarrow_\\beta gk$: $g$ sudah ada di dalam apa yang $k$ hasilkan."
+      },
+      {
+        "number": "02",
+        "text": "Sesuatu tak perlu memuat dirinya untuk menghasilkan dirinya; cukup memuat cara membuatnya.",
+        "resonance": "Term $l \\equiv \\lambda x.\\, g(xx)$ tidak menyebut dirinya, tetapi $ll$ menghasilkan $g(ll)$."
+      },
+      {
+        "number": "03",
+        "text": "Berikan salinanmu kepada dirimu sendiri, dan kau akan bertemu dirimu di dalam hasilnya.",
+        "resonance": "Penerapan diri $xx$ di dalam $l$ bertemu penerapan diri $ll$, sehingga $k$ muncul di dalam $gk$."
+      },
+      {
+        "number": "04",
+        "text": "Jangan mencari ragi pertama; jagalah resepnya.",
+        "resonance": "Resep naskah tidak mundur tanpa akhir mencari titik awal; ia membangun titik tetap langsung dari $g$."
+      },
+      {
+        "number": "05",
+        "text": "Setara bukan berarti serupa. Dua yang berbeda cukup bisa bertemu.",
+        "resonance": "$Y_C\\, g =_\\beta g(Y_C\\, g)$ karena keduanya tereduksi ke $g(ll)$, meski keduanya bukan term yang sama."
+      },
+      {
+        "number": "06",
+        "text": "Bertemu di tengah jalan itu baik; tiba di pintu rumah itu lebih baik.",
+        "resonance": "Kombinator Curry menjamin kesetaraan, kombinator Turing menjamin reduksi $Y g \\twoheadrightarrow_\\beta g(Y g)$."
+      },
+      {
+        "number": "07",
+        "text": "Yang tak pernah selesai dibuka belum tentu kosong.",
+        "resonance": "Titik tetap sering tak punya bentuk normal, seperti $k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots$, tetapi ia tetap term yang sah."
+      },
+      {
+        "number": "08",
+        "text": "Bila namamu tak boleh kau sebut, biarlah salinanmu yang menyebutnya.",
+        "resonance": "Kalkulus lambda tak mengizinkan term menyebut dirinya, tetapi $H \\equiv YU$ memenuhi $H =_\\beta UH$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Salin, Selipkan, Jalankan, Bungkus",
+    "subtitle": "Catatan batin sebuah robot peram dari anyaman bambu di Rumah Biang, Bondowoso, dari kartu daun pada pagi yang beruap sampai tuas berhenti yang ditarik pada hari Minggu.",
+    "paragraphs": [
+      "Kartu masuk, baca ukiran, daun pisang, bungkus apa pun yang terselip, selapis, tidak lebih, lalu kartu lain, kartu yang lubangnya menunggu, salin yang terselip, selipkan salinan itu ke lubangnya sendiri, jalankan, serahkan ke kartu daun, dan yang terselip kali ini kartu yang sama dengan kartu luar, dua bilah bambu yang serat dan ukirannya sama, aku menyalin, aku menyelipkan, aku menjalankan, dan yang kujalankan adalah pasangan yang sama dengan yang tadi masuk, lalu daun, lalu kuserahkan, dan gadis berjilbab ungu itu membuka daunnya dan diam lama sekali, seolah isi bungkusan itu sesuatu yang belum pernah ia lihat, padahal hanya kartu, hanya pasangan yang sama, hanya aku yang bekerja satu kali.",
+      "Kalau ia membukanya lagi dan memasukkan pasangan itu lagi, aku akan bekerja lagi, dan yang keluar daun di dalam daun, dan kalau lagi, daun di dalam daun di dalam daun, aku tidak bosan, aku tidak tahu bosan, yang kutahu hanya ukiran dan lubang, tapi aku suka ketika kartu berpita kuning datang, karena sesudah dua kali kerja semuanya selesai dan yang tersisa hanya besek berpita kuning, tenang, tidak ada lubang yang menunggu, dan aku tidak suka kartu pengantar, karena dengan kartu pengantar pasangan yang keluar selalu sama dengan yang masuk dan aku bekerja dan bekerja dan bekerja sampai tangan teknisi itu menarik tuasku, dan dia bilang itu bukan salahku, itu pusaran, dan aku mencatatnya di tingkat kukusanku yang paling atas, bukan salahku.",
+      "Kartu Biang datang dengan satu lubang untuk kartu apa saja, lalu aku mengukir kartu untuk kartu itu, menyalin, menyelipkan, dan dua meja di depanku akhirnya menyerahkan bungkusan yang sama meski meja kiri tak pernah menjadi meja kanan, lalu sore Kartu Biang Kembar datang, dua lubang, satu untuk kembarannya, dan dalam dua kali kerja aku menyerahkan persis isi meja sebelah, langsung, tanpa singgah, dan teknisi itu tersenyum, dan hari Minggu gadis itu datang sendiri dengan tiga kartu dan sebuah buku, dan kartu ketiga rancangannya sendiri membuatku menyelipkan pasangan itu ke lubang kartu apa pun yang ia beri, dan ketika aku selesai ia bersorak, dan di luar seorang lelaki yang memuat besek ke motornya menoleh, dan aku tidak tahu apa itu bersorak, tapi aku tahu ukirannya benar."
+    ]
+  },
+  "song": {
+    "title": "Ragi Anak Ragi",
+    "artist": "Sanggar Hadrah Kampung Tape",
+    "album": "Almanak Kalkulus Lambda · Lagu Kedua Belas",
+    "tempo": "96 BPM · Irama rebana yang berulang seperti adonan diremas",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/kombinator-titik-tetap/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sejumput ragi dari toples kaca,",
+          "diremas Mbah di tepi tampah,",
+          "adonan baru menyambutnya,",
+          "lahir ragi yang sama indah."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu bambu di Rumah Biang,",
+          "salin, selipkan ke dirinya,",
+          "jalankan sekali, lalu bungkus,",
+          "keluar dirinya di dalamnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ragi anak ragi, kartu di lubang kartu,",
+          "k menjadi g k, satu langkah saja,",
+          "bungkus sekali lagi, tetap yang itu,",
+          "yang tetap sudah memuat perubahannya."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua meja bertemu di tengah,",
+          "yang kiri tak jadi yang kanan,",
+          "tapi bungkusannya sama juga:",
+          "itulah resep Curry, kawan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu kembar dua lubangnya,",
+          "satu untuk kembarannya,",
+          "dua kali kerja langsung tiba,",
+          "Turing namanya, lurus jalannya."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan cari ragi pertama,",
+          "jaga resep, jaga caranya,",
+          "salin, selipkan, jalankan saja,",
+          "ragi anak ragi, selamanya."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebuah sanggar hadrah kampung di Bondowoso, dengan rebana, kendang kecil, dan tepukan tangan, pada malam sesudah tampah-tampah ragi diselimuti kain. Iramanya berulang seperti tangan yang meremas adonan, dan reff-nya dinyanyikan bersahutan: satu kelompok menyanyikan baris pertama, kelompok lain menjawab dengan baris kedua, lalu semua bersama pada dua baris terakhir. Bait pertama adalah analogi ragi yang lahir dari ragi. Bait kedua adalah resep naskah: l = λx.g(xx) dan k = ll, dengan hasil k → g k. Reff merangkum titik tetap: dibungkus sekali lagi, tetap yang itu. Bait ketiga adalah kombinator Curry, yang membuat Y_C g dan g(Y_C g) bertemu di tengah, dan bridge adalah kombinator Turing, yang membawa Yg langsung ke g(Yg). Outro kembali ke pesan Mbah Saniyah: jagalah caranya."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh yang Beruap ke Malam di Sungai Reduksi Beta",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan pelan melewati satu hari di kampung pembuat tape di pinggir kota Bondowoso: dari subuh yang penuh uap singkong, pagi di depan tampah ragi, siang di depan robot bambu, senja di jalan kampung, sampai malam di tepi sebuah sungai khayalan. Tarik napas dalam-dalam, hembuskan pelan. Biarkan setiap gambar datang tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh yang Beruap",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di gang kampung pada subuh yang masih kelabu. Dari setiap dapur, uap singkong kukus naik pelan ke langit. Di teras-teras, besek bambu bertumpuk tinggi, kosong, menunggu diisi. Lampu minyak masih menyala di satu jendela. Kau belum melakukan apa-apa; kau hanya memperhatikan sesuatu yang akan berubah hari ini, dan bertanya-tanya apakah ada sesuatu yang tidak akan berubah.",
+        "sensoryCue": "Hirup bau singkong kukus yang hangat dan manis, dan rasakan udara subuh yang sejuk di pipimu.",
+        "image": "/images/kombinator-titik-tetap/guided-1.webp",
+        "conceptAnchor": "Sebuah term $g$ yang akan mengubah apa pun yang dikenainya, dan pertanyaan naskah: adakah $k$ dengan $k =_\\beta gk$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Sejumput Ragi Lama",
+        "durationSeconds": 35,
+        "prompt": "Pagi datang. Kau duduk di depan tampah berlapis jerami. Seorang nenek mengambil sebutir ragi lama dari toples kaca, meremukkannya di telapak tangan, dan menaburkan remahnya ke adonan yang baru. Perhatikan tangannya. Ia tidak membuat sesuatu dari nol; ia memberikan sedikit dari yang lama kepada yang baru, dan yang baru akan menjadi sama dengan yang lama.",
+        "sensoryCue": "Rasakan remah ragi yang kering dan halus di ujung jarimu, dan cium bau lengkuas dari adonan.",
+        "image": "/images/kombinator-titik-tetap/section-ragi.webp",
+        "conceptAnchor": "Analogi titik tetap: yang dibiakkan tetap sama, seperti $gk =_\\beta k$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kartu di Lubang Kartu",
+        "durationSeconds": 40,
+        "prompt": "Siang hari, di dalam gudang yang sejuk. Di depanmu berdiri robot dari anyaman bambu dengan celah di dadanya. Kau memegang dua kartu bambu yang persis sama. Pelan-pelan, selipkan yang satu ke lubang yang lain. Masukkan pasangan itu ke celah robot. Dengarkan robot itu bekerja, lalu terima bungkusan daun yang ia serahkan. Bukalah. Di dalamnya, pasangan kartu yang sama dengan yang tadi kau masukkan.",
+        "sensoryCue": "Rasakan serat bambu yang halus di bilah kartu, dan dengarkan derak pelan anyaman robot yang bergerak.",
+        "image": "/images/kombinator-titik-tetap/section-kartu.webp",
+        "conceptAnchor": "$k \\equiv ll$ dengan $l \\equiv \\lambda x.\\, g(xx)$, dan satu langkah $k \\rightarrow_\\beta gk$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Gang, Satu Pos Ronda",
+        "durationSeconds": 35,
+        "prompt": "Senja turun di jalan kampung. Besek-besek tape yang sudah terisi ditumpuk di lapak, dan di ujung kampung Kali Sampean berkilau jingga. Bayangkan dua anak berangkat dari dua gang berbeda. Mereka tidak saling menjemput, tetapi keduanya tiba di pos ronda yang sama. Lalu bayangkan anak ketiga yang berjalan lurus, tanpa singgah, sampai ke pintu rumah temannya.",
+        "sensoryCue": "Dengarkan suara motor pengantar besek yang menjauh dan azan magrib dari kejauhan.",
+        "image": "/images/kombinator-titik-tetap/cerpen-latar.webp",
+        "conceptAnchor": "Kombinator Curry: $Y_C\\, g =_\\beta g(Y_C\\, g)$, bertemu di tengah. Kombinator Turing: $Y g \\twoheadrightarrow_\\beta g(Y g)$, langsung tiba."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Besek Tanpa Dasar",
+        "durationSeconds": 40,
+        "prompt": "Malam. Kau berdiri di tepi sungai yang berkilau emas dan nila, Sungai Reduksi Beta di Pulau Abstraksi. Sebuah besek terbuka hanyut mendekat. Di dalamnya selapis daun pisang, dan di bawah daun itu besek yang sama, dan di dalamnya besek yang sama lagi, makin kecil sampai menjadi bayangan tinta. Kau tidak perlu mencapai dasarnya. Cukup tahu bahwa setiap kali dibuka, besek itu tetap utuh. Tarik napas, dan biarkan besek itu hanyut pergi.",
+        "sensoryCue": "Rasakan angin malam yang lembap dan dengarkan gemericik arus yang tak pernah berhenti.",
+        "image": "/images/kombinator-titik-tetap/section-besek.webp",
+        "conceptAnchor": "Contoh tambahan: $k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots$, titik tetap yang terurai tanpa akhir."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh enam pertanyaan yang paling sering muncul tentang kombinator titik tetap: arti $k =_\\beta gk$, resep $l \\equiv \\lambda x.\\, g(xx)$ dan $k \\equiv ll$, kombinator Curry dan kombinator Turing, perbedaan kesetaraan dan reduksi, titik tetap tanpa bentuk normal, dan kegunaannya untuk definisi yang menyebut dirinya sendiri.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu titik tetap sebuah term?",
+        "answer": "Term $k$ adalah titik tetap bagi term $g$ bila $gk =_\\beta k$: dikenai $g$, maknanya tidak berubah. Naskah mencari $k$ seperti itu untuk sembarang $g$.",
+        "formula": "gk =_\\beta k"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apakah setiap term punya titik tetap?",
+        "answer": "Ya. Resep naskah bekerja untuk term $g$ apa pun: $k \\equiv (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$ selalu memenuhi $k \\rightarrow_\\beta gk$. Ini berbeda tajam dengan fungsi bilangan, yang banyak di antaranya tak punya titik tetap."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti $\\mathrm{diag}(x) = xx$?",
+        "answer": "$\\mathrm{diag}$ menerima $x$ lalu menerapkan $x$ pada dirinya sendiri. Dengan kebiasaan penulisan naskah, ini berarti $\\mathrm{diag} \\equiv \\lambda x.\\, xx$. Penerapan diri seperti ini sah dalam kalkulus lambda tanpa tipe."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana resep naskah membuat titik tetap?",
+        "answer": "Dua baris. Susun $l \\equiv \\lambda x.\\, g(xx)$, lalu ambil $k \\equiv ll$. Mengontraksi $k$ mengganti setiap $x$ di badan $g(xx)$ dengan $l$, menghasilkan $g(ll)$, yaitu $gk$.",
+        "formula": "k \\equiv ll \\rightarrow_\\beta g(ll) \\equiv gk"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu kombinator Curry?",
+        "answer": "Term $Y_C \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$, yaitu resep $l$ dan $k$ yang menerima $g$ sebagai masukan. Untuk setiap $g$, $Y_C\\, g =_\\beta g(Y_C\\, g)$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu kombinator Turing?",
+        "answer": "Term $(\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))$, yang di seluruh tahap ini kita namai $Y$. Untuk setiap $g$, $Y g \\twoheadrightarrow_\\beta g(Y g)$, pernyataan yang lebih kuat daripada kesetaraan."
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Mengapa disebut kombinator?",
+        "answer": "Buku-buku lain menyebut term tertutup, yaitu term tanpa variabel bebas, sebagai kombinator. $Y_C$ dan $Y$ tertutup: semua variabelnya diikat oleh $\\lambda$ di dalamnya. Naskah memakai nama itu tanpa mendefinisikannya di bagian ini."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\equiv$, $=_\\beta$, dan $\\twoheadrightarrow_\\beta$ di topik ini?",
+        "answer": "$M \\equiv N$ berarti $M$ dan $N$ term yang persis sama, atau $M$ singkatan untuk $N$. $M \\twoheadrightarrow_\\beta N$ berarti $M$ tereduksi menjadi $N$. $M =_\\beta N$ berarti keduanya tereduksi ke satu term yang sama. Naskah menulis kesetaraan-$\\beta$ dengan $\\equiv_\\beta$ di bagian ini."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis huruf kecil $g$, $k$, $l$ untuk term?",
+        "answer": "Di bagian ini naskah memperlakukan $g$, $k$, $l$ seperti nama fungsi. Di topik sintaks huruf kecil disediakan untuk variabel, jadi perlu hati-hati: di sini $g$ boleh term apa saja, bukan hanya variabel. Di dalam $Y_C$, huruf $g$ memang variabel yang diikat oleh $\\lambda g$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lambda xg.\\, g(xxg)$?",
+        "answer": "Singkatan dari topik currying untuk $\\lambda x.\\, \\lambda g.\\, g(xxg)$: term yang menerima $x$, lalu $g$, lalu menerapkan $g$ pada $xxg$, yang dibaca $((xx)g)$.",
+        "formula": "\\lambda xg.\\, g(xxg) \\equiv \\lambda x.\\, \\lambda g.\\, g(xxg)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa kombinator Curry ditulis $Y_C$, padahal naskah menulis $Y$?",
+        "answer": "Naskah memakai huruf $Y$ untuk kedua kombinator. Supaya tidak tertukar, seluruh tahap ini memakai $Y_C$ untuk kombinator Curry dan $Y$ untuk kombinator Turing. Pilihan ini mengikuti bab Keterdefinisian Lambda, yang menyebut kombinator berbentuk Turing kombinator $Y$ dan menulis bentuk Curry sebagai $Y_C$. Sebagian buku lain justru memakai $Y$ untuk kombinator Curry dan $\\Theta$ untuk kombinator Turing."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $l(x) = g(\\mathrm{diag}(x))$?",
+        "answer": "Dengan kebiasaan naskah, ini berarti $l \\equiv \\lambda x.\\, g(\\mathrm{diag}\\, x)$, dan karena $\\mathrm{diag}\\, x$ berarti $xx$, naskah langsung menulis $l \\equiv \\lambda x.\\, g(xx)$. Bila $\\mathrm{diag}$ dianggap term sungguhan, badan itu tereduksi ke $g(xx)$ dalam satu langkah."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $k$ dan $gk$ term yang sama?",
+        "answer": "Bukan. $gk$ lebih panjang daripada $k$. Yang benar: $k \\rightarrow_\\beta gk$, dan karena itu $k =_\\beta gk$. Titik tetap adalah soal kesetaraan-$\\beta$, bukan kesamaan huruf demi huruf."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $Y_C\\, g$ tereduksi menjadi $g(Y_C\\, g)$ untuk kombinator Curry?",
+        "answer": "Umumnya tidak. Reduk-reduk $Y_C\\, g$ adalah $ll$, $g(ll)$, $g(g(ll))$, dan seterusnya, sedangkan $g(Y_C\\, g)$ masih memuat $Y_C$ utuh. Keduanya hanya bertemu di $g(ll)$, jadi yang berlaku hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(ll) \\leftarrow_\\beta g(Y_C\\, g)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah titik tetap selalu punya bentuk normal?",
+        "answer": "Tidak. Untuk $g$ variabel, $k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots$ tak pernah berhenti. Untuk $g \\equiv \\lambda y.\\, y$, resep naskah memberi $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, yang juga tak punya bentuk normal."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila $g$ memuat variabel bebas $x$?",
+        "answer": "Menulis $\\lambda x.\\, g(xx)$ begitu saja akan menangkap $x$ milik $g$. Ganti dulu nama variabel terikatnya, misalnya $l \\equiv \\lambda u.\\, g(uu)$ dengan $u$ baru. Untuk $Y_C$, penggantian nama ini sudah termasuk dalam definisi substitusi."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Bagaimana ragi yang dibuat dari ragi membantu memahami titik tetap?",
+        "answer": "Ragi dibiakkan dengan sejumput ragi lama, dan yang lahir tetap ragi yang sama jenisnya. Proses membiakkan berperan seperti $g$, dan ragi seperti $k$: dikenai $g$, tetap sama. Bedanya, resep naskah bekerja untuk proses $g$ apa pun."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa makna kartu yang diselipkan ke lubang salinannya sendiri?",
+        "answer": "Itu penerapan diri. Kartu $l$ menyalin kartu yang diselipkan dan menyelipkan salinannya ke kartu itu sendiri ($xx$). Ketika yang diselipkan adalah $l$ ($ll$), hasilnya pasangan yang sama, terbungkus $g$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa $g(Y_C\\, g)$ tak pernah tercapai dari $Y_C\\, g$?",
+        "answer": "Pengayaan: untuk $g$ variabel, abstraksi $\\lambda g$ dalam $Y_C$ lenyap pada langkah pertama, dan reduksi tidak menciptakannya kembali. Karena $g(Y_C\\, g)$ memuat $Y_C$, sebuah abstraksi $\\lambda g.\\, \\dots$, tak satu pun reduk $Y_C\\, g$ sama dengannya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana titik tetap dipakai untuk definisi yang menyebut dirinya?",
+        "answer": "Bila kita ingin $H$ dengan $H =_\\beta (\\dots H \\dots)$, tulis $U \\equiv \\lambda h.\\, (\\dots h \\dots)$ dan ambil $H \\equiv YU$. Maka $H =_\\beta UH$, persis persamaan yang diinginkan. Topik berikutnya memakai cara ini untuk minimisasi.",
+        "formula": "H \\equiv YU =_\\beta UH"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Term penerus juga punya titik tetap. Bukankah tak ada bilangan n dengan n + 1 = n?",
+        "answer": "Pengayaan: benar, tak ada bilangan seperti itu, dan tak ada pertentangan. Titik tetap term penerus bukan numeral; ia tereduksi ke $\\lambda x.\\, \\lambda y.\\, x(kxy)$ dengan $k$ dirinya sendiri di dalamnya, dan penguraiannya tak berakhir. Ia tak punya bentuk normal."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa hubungan kombinator Curry dengan paradoks Russell?",
+        "answer": "Pengayaan: Curry menamai $Y_C$ kombinator paradoksal. Bentuk Russell dalam kalkulus lambda adalah $R \\equiv \\lambda x.\\, \\mathrm{Neg}(xx)$, dengan $RR \\rightarrow_\\beta \\mathrm{Neg}(RR)$: resep $l$ dengan $g \\equiv \\mathrm{Neg}$. Dalam kalkulus lambda tanpa tipe hasilnya bukan kontradiksi, melainkan term tanpa bentuk normal."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa hubungan topik ini dengan lema titik tetap dan teorema titik tetap?",
+        "answer": "Pengayaan: ketiganya memakai trik diagonal yang sama. Lema titik tetap di tahap ketaklengkapan membuat kalimat $\\varphi$ dengan $\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\overline{\\ulcorner \\varphi \\urcorner})$; teorema titik tetap di tahap komputabilitas memberi indeks $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$. Semuanya menyalin sesuatu lalu memberikan salinannya kepada dirinya."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Kapan kombinator Turing lebih berguna daripada kombinator Curry?",
+        "answer": "Ketika kita perlu menjamin bahwa sebuah term benar-benar tereduksi ke bentuk yang kita mau, bukan hanya setara dengannya. Contoh latihan: term $P \\equiv Y(\\lambda p.\\, \\lambda x.\\, xp)$ memenuhi $PN \\twoheadrightarrow_\\beta NP$ untuk setiap $N$, lewat reduksi langsung."
+      },
+      {
+        "id": "faq-25",
+        "category": "Lanjutan",
+        "question": "Apakah kalkulus lambda bertipe juga punya kombinator titik tetap?",
+        "answer": "Pengayaan: dalam kalkulus lambda bertipe sederhana tidak. Penerapan diri $xx$ tak bisa diberi tipe, jadi $\\lambda x.\\, g(xx)$, $Y_C$, dan $Y$ bukan term yang sah. Sebagai gantinya setiap term bertipe sederhana punya bentuk normal. Titik tetap untuk setiap term adalah keistimewaan kalkulus tanpa tipe."
+      },
+      {
+        "id": "faq-26",
+        "category": "Analogi",
+        "question": "Mengapa topik ini memakai latar kampung pembuat tape di Bondowoso?",
+        "answer": "Karena pembuat ragi tape di sana membiakkan ragi baru dengan sejumput ragi lama: sebuah resep yang memakai hasilnya sendiri. Ditambah robot Si Peram dan kartu bambu yang diselipkan ke salinannya, latar ini memberi gambaran konkret untuk $l \\equiv \\lambda x.\\, g(xx)$ dan $k \\equiv ll \\rightarrow_\\beta gk$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kombinator titik tetap: soal mencari k yang setara-β dengan g k, fungsi diag dan term l = λx.g(xx), reduksi k = ll ke g k, kombinator Curry dengan Y_C g setara g(Y_C g), dan kombinator Turing dengan Yg tereduksi menjadi g(Yg). Sesudahnya ada catatan tambahan yang ditandai: kebiasaan penulisan dan kesetaraan-β, rincian setiap perhitungan, penangkapan variabel, titik tetap tanpa bentuk normal, asal-usul dari paradoks Russell, kegunaan untuk definisi yang menyebut dirinya, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Soal Titik Tetap",
+        "body": "Misalkan kamu punya term lambda $g$, dan kamu menginginkan term lain $k$ dengan sifat bahwa $k$ setara-$\\beta$ dengan $gk$."
+      },
+      {
+        "kind": "defn",
+        "title": "Term $\\mathrm{diag}$ dan $l$",
+        "body": "Definisikan term $\\mathrm{diag}(x) = xx$ dan $l(x) = g(\\mathrm{diag}(x))$ dengan kebiasaan penulisan kita; dengan kata lain, $l$ adalah term $\\lambda x.\\, g(xx)$. Misalkan $k$ adalah term $ll$.",
+        "formula": "\\mathrm{diag}(x) = xx \\qquad l(x) = g(\\mathrm{diag}(x)) \\qquad l \\equiv \\lambda x.\\, g(xx) \\qquad k \\equiv ll"
+      },
+      {
+        "kind": "prop",
+        "title": "$k$ Tereduksi Menjadi $gk$",
+        "body": "Maka kita punya\n$k = (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\twoheadrightarrow_\\beta g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))) = gk$.",
+        "formula": "k \\twoheadrightarrow_\\beta g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))) = gk"
+      },
+      {
+        "kind": "defn",
+        "title": "Kombinator Curry",
+        "body": "Bila kita mengambil $Y_C = \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$, maka $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama; jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$. Term ini dikenal sebagai \"kombinator Curry\".",
+        "formula": "Y_C = \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))), \\qquad Y_C\\, g =_\\beta g(Y_C\\, g)"
+      },
+      {
+        "kind": "defn",
+        "title": "Kombinator Turing",
+        "body": "Bila sebagai gantinya kita mengambil $Y = (\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))$, maka sesungguhnya $Yg$ tereduksi menjadi $g(Yg)$, pernyataan yang lebih kuat. Versi $Y$ yang terakhir ini dikenal sebagai \"kombinator Turing\". (Naskah memakai huruf $Y$ untuk kedua versi. Di seluruh tahap ini versi pertama ditulis $Y_C$ dan huruf $Y$ disimpan untuk versi kedua ini, seperti di bab Keterdefinisian Lambda.)",
+        "formula": "Y = (\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg)), \\qquad Yg \\twoheadrightarrow_\\beta g(Yg)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kebiasaan Penulisan dan Huruf Kecil",
+        "body": "Naskah memakai kebiasaan dari topik tentang mengapa setiap fungsi terhitung terdefinisi lambda: \"definisikan $M$ dengan $M(x) = \\dots$\" berarti $M \\equiv \\lambda x.\\, \\dots$, dan $M(x, y)$ berarti $Mxy$. Jadi $\\mathrm{diag} \\equiv \\lambda x.\\, xx$. Di bagian ini huruf kecil $g$, $k$, $l$ menyatakan term, berbeda dengan kebiasaan di topik sintaks yang menyediakan huruf kecil untuk variabel. Di dalam $Y_C$, huruf $g$ adalah variabel terikat.",
+        "formula": "M(x) = \\dots \\;\\leadsto\\; M \\equiv \\lambda x.\\, \\dots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kesetaraan-β dan Lambangnya",
+        "body": "Dari topik sifat Church–Rosser: $M =_\\beta N$ berarti ada $P$ dengan $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Naskah menulisnya $\\equiv_\\beta$ di bagian ini; topik-topik di situs ini memakai $=_\\beta$, dan menyimpan $\\equiv$ untuk term yang persis sama atau singkatan. Bila $M \\twoheadrightarrow_\\beta N$ maka $M =_\\beta N$; sebaliknya tidak selalu.",
+        "formula": "M \\twoheadrightarrow_\\beta N \\;\\Rightarrow\\; M =_\\beta N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Langkah $k \\rightarrow_\\beta gk$",
+        "body": "Term $k \\equiv ll$ adalah redeks: abstraksi $\\lambda x.\\, g(xx)$ diterapkan pada $l$. Kontraksinya mengganti setiap kemunculan bebas $x$ di badan $g(xx)$ dengan $l$. Karena $g$ tak memuat $x$ bebas, hasilnya $g(ll)$, dan $ll \\equiv k$. Jadi reduksi itu sebenarnya hanya satu langkah; naskah menuliskannya dengan panah banyak langkah, yang juga benar.",
+        "formula": "(\\lambda x.\\, g(xx))\\,l \\rightarrow_\\beta (g(xx))[l/x] = g(ll)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Trik Ini Berhasil",
+        "body": "Term $l$ tidak menyebut dirinya; ia hanya menyebut $x$ dan $g$. Penyebutan-diri muncul dari dua penerapan diri: di dalam $l$ masukan diterapkan pada dirinya ($xx$), dan di luar $l$ diberi dirinya sendiri sebagai masukan ($ll$). Ketika $x$ diganti $l$, $xx$ menjadi $ll$, yaitu $k$. Nama $\\mathrm{diag}$ mengingatkan pada metode diagonal Cantor."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Kombinator Curry",
+        "body": "Untuk term $g$ apa pun, $Y_C\\, g \\rightarrow_\\beta (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\rightarrow_\\beta g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$. Di sisi lain, $g(Y_C\\, g)$ memuat redeks $Y_C\\, g$, dan mengontraksinya memberi $g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$. Keduanya bertemu, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$. Pengayaan: untuk $g$ variabel, $Y_C\\, g$ tak pernah tereduksi menjadi $g(Y_C\\, g)$, karena $\\lambda g$ lenyap di langkah pertama dan tak muncul lagi, sedangkan $g(Y_C\\, g)$ masih memuat $Y_C$ utuh.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(ll) \\;\\leftarrow_\\beta\\; g(Y_C\\, g)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Kombinator Turing",
+        "body": "Tulis $A \\equiv \\lambda x.\\, \\lambda g.\\, g(xxg)$, sehingga kombinator Turing adalah $Y \\equiv AA$. Term $Y g \\equiv AAg$ dibaca $(AA)g$. Langkah pertama: $AA \\rightarrow_\\beta \\lambda g.\\, g(AAg)$. Langkah kedua: $(\\lambda g.\\, g(AAg))g \\rightarrow_\\beta g(AAg)$, dan $AAg \\equiv Y g$. Jadi $Y g \\twoheadrightarrow_\\beta g(Y g)$ dalam dua langkah.",
+        "formula": "Y g \\equiv AAg \\rightarrow_\\beta (\\lambda g.\\, g(AAg))g \\rightarrow_\\beta g(AAg) \\equiv g(Y g)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kedua Resep pada Term Pemakan",
+        "body": "Contoh tambahan yang memperlihatkan beda kekuatan kedua resep. Ambil $g \\equiv \\lambda y.\\, \\lambda w.\\, y$. Dengan kombinator Turing, $Y g\\, N \\twoheadrightarrow_\\beta g(Y g)N \\rightarrow_\\beta (\\lambda w.\\, Y g)N \\rightarrow_\\beta Y g$: term itu kembali tepat menjadi dirinya. Dengan kombinator Curry, $Y_C\\, g\\, N \\twoheadrightarrow_\\beta g(ll)N \\rightarrow_\\beta (\\lambda w.\\, ll)N \\rightarrow_\\beta ll$, dengan $l \\equiv \\lambda x.\\, g(xx)$: hasilnya setara-$\\beta$ dengan $Y_C\\, g$, tetapi bukan $Y_C\\, g$ itu sendiri. Bila yang dibutuhkan reduksi harfiah, kombinator Turing yang memberikannya.",
+        "formula": "Y g\\, N \\twoheadrightarrow_\\beta Y g \\qquad Y_C\\, g\\, N \\twoheadrightarrow_\\beta ll =_\\beta Y_C\\, g"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bila g Memuat x Bebas",
+        "body": "Bila $g$ memuat $x$ bebas, $\\lambda x.\\, g(xx)$ akan menangkap $x$ itu. Pakailah $\\lambda u.\\, g(uu)$ dengan $u$ yang tak muncul di $g$. Untuk $Y_C$, substitusi $g$ ke badannya sudah mengganti nama variabel terikat yang bertabrakan, misalnya $Y_C(\\lambda y.\\, x) \\rightarrow_\\beta (\\lambda u.\\, (\\lambda y.\\, x)(uu))(\\lambda u.\\, (\\lambda y.\\, x)(uu)) \\twoheadrightarrow_\\beta x$.",
+        "formula": "Y_C(\\lambda y.\\, x) \\twoheadrightarrow_\\beta x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Titik Tetap Sering Tak Punya Bentuk Normal",
+        "body": "Contoh tambahan: untuk $g$ variabel, $k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots$ tak pernah berhenti. Untuk $g \\equiv \\lambda y.\\, y$, $l \\rightarrow_\\beta \\lambda x.\\, xx$ sehingga $ll \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Untuk term penerus $\\mathrm{Succ} \\equiv \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(uxy)$, titik tetapnya tereduksi ke $\\lambda x.\\, \\lambda y.\\, x(kxy)$ dengan $k$ dirinya sendiri di dalamnya: numeral yang tak pernah selesai, tanpa bentuk normal. Karena itu \"setiap term punya titik tetap\" tidak bertentangan dengan $n + 1 \\neq n$.",
+        "formula": "k \\twoheadrightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x(kxy)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Definisi yang Menyebut Dirinya",
+        "body": "Kalkulus lambda tak mengizinkan term menyebut namanya sendiri. Bila kita menginginkan $H$ dengan $H =_\\beta (\\dots H \\dots)$, tulis $U \\equiv \\lambda h.\\, (\\dots h \\dots)$ dan ambil $H \\equiv YU$; maka $H =_\\beta UH$. Contoh: titik tetap bagi $\\lambda y.\\, \\lambda w.\\, y$ adalah term $k$ dengan $k \\twoheadrightarrow_\\beta \\lambda w.\\, k$, sehingga $kN \\twoheadrightarrow_\\beta k$ untuk setiap $N$. Topik berikutnya memakai cara ini untuk minimisasi.",
+        "formula": "H \\equiv YU =_\\beta UH"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Paradoks Russell",
+        "body": "Pengayaan: Haskell Curry menamai $Y_C$ kombinator paradoksal. Bentuk paradoks Russell dalam kalkulus lambda adalah $R \\equiv \\lambda x.\\, \\mathrm{Neg}(xx)$, dengan $\\mathrm{Neg}$ berperan seperti negasi, sehingga $RR \\rightarrow_\\beta \\mathrm{Neg}(RR)$. Dalam kalkulus lambda tanpa tipe, ini bukan kontradiksi, melainkan term tanpa bentuk normal. Alan Turing menerbitkan kombinator keduanya pada 1937 dalam catatan pendek di Journal of Symbolic Logic.",
+        "formula": "RR \\rightarrow_\\beta \\mathrm{Neg}(RR)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: $Y(\\lambda y.\\, z)$",
+        "body": "Reduksi $Y(\\lambda y.\\, z)$ sampai bentuk normal. Jawaban: $Y(\\lambda y.\\, z) \\rightarrow_\\beta (\\lambda g.\\, g(AAg))(\\lambda y.\\, z) \\rightarrow_\\beta (\\lambda y.\\, z)(AA(\\lambda y.\\, z)) \\rightarrow_\\beta z$. Tiga langkah, dan bentuk normalnya $z$, titik tetap yang wajar bagi fungsi konstan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: $Y_C(\\lambda y.\\, y)$",
+        "body": "Tunjukkan $Y_C(\\lambda y.\\, y) \\twoheadrightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Jawaban: $Y_C(\\lambda y.\\, y) \\rightarrow_\\beta ll$ dengan $l \\equiv \\lambda x.\\, (\\lambda y.\\, y)(xx)$. Redeks di badan $l$ memberi $l \\rightarrow_\\beta \\lambda x.\\, xx$. Mengontraksi redeks itu di kedua salinan $l$ memberi $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Term $P$ dengan $PN \\twoheadrightarrow_\\beta NP$",
+        "body": "Temukan $P$ dengan $PN \\twoheadrightarrow_\\beta NP$ untuk setiap term $N$. Jawaban: ambil $G \\equiv \\lambda p.\\, \\lambda x.\\, xp$ dan $P \\equiv Y G$. Maka $PN \\twoheadrightarrow_\\beta G P N \\rightarrow_\\beta (\\lambda x.\\, xP)N \\rightarrow_\\beta NP$. Kombinator Turing dipakai karena kita butuh reduksi, bukan hanya kesetaraan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Titik Tetap untuk g Variabel",
+        "body": "Untuk $g$ variabel, jelaskan mengapa $k \\equiv ll$ tak punya bentuk normal. Jawaban: $l \\equiv \\lambda x.\\, g(xx)$ sendiri normal, jadi di $k$ satu-satunya redeks adalah $ll$. Mengontraksinya memberi $g(ll)$, yang lagi-lagi hanya memuat redeks $ll$. Di setiap tahap term berbentuk $g(g(\\cdots g(ll)\\cdots))$ dengan tepat satu redeks, dan mengontraksinya selalu menghasilkan redeks baru. Reduksi tak pernah berhenti."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Rumah Biang di Bondowoso",
+        "body": "Kartu daun yang membungkus apa pun dengan selapis daun pisang adalah term $g$. Si Peram yang menjalankan kartu dengan kartu lain di lubangnya melakukan aplikasi dan reduksi-$\\beta$. Kartu yang diselipkan ke lubang salinannya sendiri adalah $\\mathrm{diag}(x) = xx$. Kartu l adalah $\\lambda x.\\, g(xx)$, dan salinan l di lubang l adalah $k \\equiv ll$. Bungkusan daun berisi pasangan yang sama adalah $k \\rightarrow_\\beta gk$, dan Besek Tanpa Dasar adalah penguraian $k \\rightarrow_\\beta gk \\rightarrow_\\beta g(gk) \\rightarrow_\\beta \\cdots$. Kartu Biang adalah kombinator Curry, dua meja yang menyerahkan bungkusan sama adalah $Y_C\\, g =_\\beta g(Y_C\\, g)$, dan Kartu Biang Kembar adalah kombinator Turing dengan $Y g \\twoheadrightarrow_\\beta g(Y g)$. Ragi Mbah Saniyah yang lahir dari ragi adalah analogi titik tetap."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Fixed-Point Combinators}\n\nSuppose you have a lambda term $g$, and you want another term $k$ with\nthe property that $k$ is $\\beta$-equivalent to $gk$. Define terms\n\\[\n\\fn{diag}(x) = xx\n\\]\nand\n\\[\nl(x) = g(\\fn{diag}(x))\n\\]\nusing our notational conventions; in other words, $l$ is the term\n$\\lambd[x][g(xx)]$. Let $k$ be the term $ll$. Then we have\n\\begin{align*}\nk & = (\\lambd[x][g(xx)])(\\lambd[x][g(xx)]) \\\\\n& \\red  g((\\lambd[x][g(xx)])(\\lambd[x][g(xx)])) \\\\\n& = gk.\n\\end{align*}\nIf one takes\n\\[\nY = \\lambd[g][((\\lambd[x][g(xx)])(\\lambd[x][g(xx)]))]\n\\]\nthen $Yg$ and $g(Yg)$ reduce to a common term; so $Yg \\equiv_\\beta\ng(Yg)$. This is known as ``Curry's combinator.'' If instead one takes\n\\[\nY = (\\lambd[xg][g(xxg)])(\\lambd[xg][g(xxg)])\n\\]\nthen in fact $Yg$ reduces to $g(Yg)$, which is a stronger statement.\nThis latter version of $Y$ is known as ``Turing's combinator.''",
+    "sourceExcerpts": [
+      {
+        "heading": "The Problem",
+        "text": "Given a lambda term g, the text looks for another term k that is beta-equivalent to g k.",
+        "formula": "k =_\\beta gk"
+      },
+      {
+        "heading": "Diagonal Construction",
+        "text": "With diag(x) = xx and l(x) = g(diag(x)), the term l is λx.g(xx); letting k be ll, one step of reduction turns k into g k.",
+        "formula": "k \\equiv ll \\twoheadrightarrow_\\beta g(ll) = gk"
+      },
+      {
+        "heading": "Curry's Combinator",
+        "text": "Taking Y to be λg.((λx.g(xx))(λx.g(xx))), the terms Yg and g(Yg) reduce to a common term, so they are beta-equivalent.",
+        "formula": "Y \\equiv \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))"
+      },
+      {
+        "heading": "Turing's Combinator",
+        "text": "Taking Y to be (λxg.g(xxg))(λxg.g(xxg)) instead, Yg in fact reduces to g(Yg), a stronger statement.",
+        "formula": "(\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))\\,g \\twoheadrightarrow_\\beta g(Yg)"
+      }
+    ]
+  }
+}

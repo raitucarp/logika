@@ -1,0 +1,1621 @@
+{
+  "sectionId": "lam-cr-dap",
+  "slug": "definisi-sifat-church-rosser",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sifat-church-rosser",
+  "title": "Selalu Ada Simpang untuk Bertemu",
+  "originalTitle": "Definition and Properties",
+  "texPath": "content/lambda-calculus/church-rosser/definitions-and-properties.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/church-rosser/definitions-and-properties.tex",
+  "concepts": [
+    {
+      "id": "cr-opening",
+      "kind": "Penjelasan",
+      "label": "Bab yang Dibuka dengan Satu Sifat",
+      "formula": "M \\rightarrow_X P,\\;\\; M \\rightarrow_X Q \\;\\;\\leadsto\\;\\; P \\rightarrow_X N,\\;\\; Q \\rightarrow_X N",
+      "summary": "Naskah membuka bab ini dengan memperkenalkan sifat Church–Rosser dan beberapa sifat umum yang dimilikinya. Bab 41 sudah menyatakannya secara sekilas untuk reduksi-$\\beta$. Di sini sifat itu didefinisikan untuk relasi apa pun pada term, lalu dipakai sebagai alat: satu akibat dan satu teorema.",
+      "connectionNote": "Di kanal-kanal tambak Bumi Dipasena, Kak Febrina bertanya kepada Dinar: kalau dua perahu berangkat dari simpang yang sama lalu berpisah, apakah keduanya pasti bisa bertemu lagi?"
+    },
+    {
+      "id": "cr-definition",
+      "kind": "Definisi",
+      "label": "Sifat Church–Rosser (CR)",
+      "formula": "M \\rightarrow_X P \\;\\text{ dan }\\; M \\rightarrow_X Q \\;\\;\\Longrightarrow\\;\\; \\text{ada } N \\text{ dengan } P \\rightarrow_X N \\;\\text{ dan }\\; Q \\rightarrow_X N",
+      "summary": "Sebuah relasi $\\rightarrow_X$ pada term memenuhi sifat Church–Rosser jika dan hanya jika setiap kali $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada suatu term $N$ sehingga $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$. Singkatannya CR.",
+      "connectionNote": "Aturan simpang Si Kemudi: dua perahu yang berpisah satu ruas kanal dari simpang yang sama selalu bisa bertemu di satu simpang, masing-masing cukup dengan satu giliran lagi."
+    },
+    {
+      "id": "cr-generic-relation",
+      "kind": "Penjelasan",
+      "label": "Huruf $X$ sebagai Tempat Kosong",
+      "formula": "\\rightarrow_X \\;\\in\\; \\{\\, \\rightarrow_\\beta,\\; \\Rightarrow_\\beta,\\; \\twoheadrightarrow_\\beta,\\; \\dots \\,\\}",
+      "summary": "Label $X$ tidak menunjuk relasi tertentu. Definisinya berlaku untuk relasi apa pun pada term, dan bab ini akan mengisinya dengan beberapa relasi: reduksi-$\\beta$, reduksi-$\\beta$ paralel, lalu versi yang memuat konversi-$\\eta$. Karena definisinya umum, teorema tentangnya cukup dibuktikan sekali.",
+      "connectionNote": "Si Kemudi tidak peduli perahu siapa yang berlayar. Aturan simpangnya berlaku untuk perahu pengepul, perahu Mbah Harjito, atau perahu mana pun yang lewat."
+    },
+    {
+      "id": "cr-model",
+      "kind": "Penjelasan",
+      "label": "Nilai dan Aturan Hitung",
+      "formula": "\\text{term normal} = \\text{nilai}, \\qquad \\twoheadrightarrow = \\text{aturan hitung}",
+      "summary": "Kalkulus lambda bisa dipandang sebagai model komputasi: term dalam bentuk normal adalah \"nilai\", dan relasi reduksi pada term menyediakan \"aturan hitung\". Sifat Church–Rosser menyatakan bahwa ketika ada lebih dari satu cara melanjutkan hitungan, nilai ungkapan itu tetap hanya satu.",
+      "connectionNote": "Bagi Bu Rohimah, angka di nota timbang adalah nilai. Cara menjumlahnya boleh macam-macam, tetapi angka yang ditulis di nota harus satu."
+    },
+    {
+      "id": "cr-algebra",
+      "kind": "Contoh",
+      "label": "Contoh Naskah: $4 \\times (1+2) + 3$",
+      "formula": "4 \\times (1+2) + 3 \\;\\to\\; 4 \\times 3 + 3 \\qquad 4 \\times (1+2) + 3 \\;\\to\\; 4 \\times 1 + 4 \\times 2 + 3",
+      "summary": "Ada lebih dari satu cara menghitung $4 \\times (1+2) + 3$. Bisa direduksi menjadi $4 \\times 3 + 3$ bila $1+2$ dihitung dulu, atau menjadi $4 \\times 1 + 4 \\times 2 + 3$ bila sifat distributif dipakai dulu. Keduanya bisa direduksi lebih lanjut menjadi $12 + 3$.",
+      "connectionNote": "Empat keranjang panen, masing-masing berisi satu kilogram udang besar dan dua kilogram udang sedang, ditambah tiga kilogram di ember. Mbah Harjito menjumlah isi keranjang dulu, Dinar mengalikan dulu. Nota keduanya sama-sama berakhir di 15."
+    },
+    {
+      "id": "cr-unique",
+      "kind": "Proposisi",
+      "label": "Akibat: Bentuk Normal Itu Tunggal",
+      "formula": "M \\twoheadrightarrow_\\beta P,\\;\\; M \\twoheadrightarrow_\\beta Q,\\;\\; P, Q \\text{ normal} \\;\\;\\Longrightarrow\\;\\; P \\equiv Q",
+      "summary": "Bila relasinya reduksi-$\\beta$, akibat sifat Church–Rosser mudah dilihat: bila sebuah term punya bentuk normal, bentuk normal itu tunggal. Inilah yang membenarkan kita menyebut \"bentuk normal\" sebuah term dengan kata sandang tunggal, bukan \"salah satu bentuk normal\".",
+      "connectionNote": "Dua nota yang sudah selesai dihitung tak bisa dihitung lagi. Kalau keduanya harus bertemu di angka yang sama, keduanya pasti memang sudah angka yang sama."
+    },
+    {
+      "id": "cr-unique-proof",
+      "kind": "Penjelasan",
+      "label": "Mengapa Dua Bentuk Normal Harus Identik",
+      "formula": "P \\twoheadrightarrow_\\beta N,\\;\\; P \\text{ normal} \\;\\Longrightarrow\\; P \\equiv N",
+      "summary": "Misalkan $M$ bisa direduksi menjadi $P$ dan $Q$, keduanya bentuk normal. Menurut sifat Church–Rosser ada $N$ yang dicapai dari keduanya. Karena $P$ dan $Q$ normal, reduksi dari $P$ dan dari $Q$ ke $N$ hanya bisa reduksi sepele, tanpa langkah sama sekali. Jadi $P$, $Q$, dan $N$ identik.",
+      "connectionNote": "Angka 15 di nota Dinar dan angka 15 di nota Mbah Harjito tak bisa disederhanakan lagi. Satu-satunya cara keduanya sampai di angka yang sama adalah tidak bergerak sama sekali."
+    },
+    {
+      "id": "cr-final-result",
+      "kind": "Penjelasan",
+      "label": "Hasil Akhir Sebuah Komputasi",
+      "formula": "4 \\times (1+2) + 3 \\;\\twoheadrightarrow\\; 15",
+      "summary": "Bila kalkulus lambda dipandang sebagai model komputasi, bentuk normal sebuah term bisa dianggap \"hasil akhir\" komputasi yang dimulai dari term itu. Akibat tadi berarti hasil akhir sebuah komputasi hanya satu, kalau memang ada, persis seperti $4 \\times (1+2) + 3$ yang hanya punya satu hasil, yaitu $15$.",
+      "connectionNote": "Pengepul di dermaga tidak bertanya siapa yang menghitung atau dengan cara apa. Ia hanya perlu angka 15."
+    },
+    {
+      "id": "cr-at-most",
+      "kind": "Penjelasan",
+      "label": "Paling Banyak Satu, Bukan Tepat Satu",
+      "formula": "\\text{CR} \\;\\Longrightarrow\\; \\text{bentuk normal: paling banyak satu}",
+      "summary": "Sifat Church–Rosser tidak menjamin setiap term punya bentuk normal. Ada term yang reduksinya tak pernah selesai. Yang dijamin hanyalah: bila bentuk normal ada, ia hanya satu. Naskah menyatakannya dengan kata \"kalau memang ada\".",
+      "connectionNote": "Kincir air di petak Bu Rohimah berputar sepanjang malam tanpa pernah sampai di mana pun. Aturan simpang hanya berbicara tentang perahu yang memang berlabuh."
+    },
+    {
+      "id": "cr-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: CR Menurun ke Tutupan Transitif",
+      "formula": "\\rightarrow_X \\text{ bersifat CR} \\;\\;\\Longrightarrow\\;\\; \\twoheadrightarrow_X \\text{ bersifat CR}",
+      "summary": "Bila relasi $\\rightarrow_X$ memenuhi sifat Church–Rosser, dan $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuat $\\rightarrow_X$, maka $\\twoheadrightarrow_X$ juga memenuhi sifat Church–Rosser.",
+      "connectionNote": "Kalau setiap perpisahan sejauh satu ruas bisa ditutup dengan satu ruas, maka perpisahan sejauh berapa pun ruas juga bisa ditutup. Si Kemudi membuktikannya di Papan Temu, pasak demi pasak."
+    },
+    {
+      "id": "cr-grid",
+      "kind": "Penjelasan",
+      "label": "Kisi $N_{i,j}$ Berukuran $(m+1) \\times (n+1)$",
+      "formula": "N_{0,0} = M, \\qquad N_{i,0} = P_i \\;(1 \\le i \\le m), \\qquad N_{0,j} = Q_j \\;(1 \\le j \\le n)",
+      "summary": "Bukti teorema membangun kisi term setinggi $m+1$ dan selebar $n+1$. $N_{i,j}$ adalah term di baris ke-$i$ dan kolom ke-$j$. Kolom paling kiri diisi rangkaian $P_i$, baris paling atas diisi rangkaian $Q_j$, dan setiap petak lain diisi term $R$ yang dicapai dalam satu langkah dari petak di atasnya dan dari petak di kirinya.",
+      "connectionNote": "Papan Temu adalah papan kayu nangka berlubang-lubang. Baris pasak di tepi kiri mencatat rute perahu Mbah Harjito ke utara, baris pasak di tepi atas mencatat rute Si Kemudi ke timur."
+    },
+    {
+      "id": "cr-grid-exists",
+      "kind": "Penjelasan",
+      "label": "Mengapa Setiap Petak Bisa Diisi",
+      "formula": "N_{i-1,j-1} \\rightarrow_X N_{i-1,j} \\;\\text{ dan }\\; N_{i-1,j-1} \\rightarrow_X N_{i,j-1} \\;\\Longrightarrow\\; \\text{ada } R",
+      "summary": "Naskah berkata: menurut sifat Church–Rosser $\\rightarrow_X$, term $R$ itu selalu ada. Alasannya tersirat: petak di atas, $N_{i-1,j}$, dan petak di kiri, $N_{i,j-1}$, sama-sama dicapai dalam satu langkah dari petak di pojok kiri atasnya, $N_{i-1,j-1}$. Itulah percabangan satu langkah yang dijamin bisa ditutup oleh CR.",
+      "connectionNote": "Setiap pasak baru di Papan Temu selalu punya kakak di pojok kiri atasnya: simpang tempat dua pasak tetangganya berpisah."
+    },
+    {
+      "id": "cr-grid-finish",
+      "kind": "Penjelasan",
+      "label": "Sudut Terakhir Menutup Bukti",
+      "formula": "P \\equiv N_{m,0} \\rightarrow_X \\cdots \\rightarrow_X N_{m,n}, \\qquad Q \\equiv N_{0,n} \\rightarrow_X \\cdots \\rightarrow_X N_{m,n}",
+      "summary": "Baris terbawah kisi adalah rangkaian langkah dari $N_{m,0}$, yaitu $P$, ke $N_{m,n}$. Kolom terkanan adalah rangkaian langkah dari $N_{0,n}$, yaitu $Q$, ke $N_{m,n}$. Menurut definisi $\\twoheadrightarrow_X$, keduanya tereduksi ke $N_{m,n}$, dan teorema terbukti.",
+      "connectionNote": "Pasak berlampu emas di pojok kanan bawah Papan Temu adalah simpang tempat kedua perahu akhirnya bertemu."
+    },
+    {
+      "id": "cr-grid-example",
+      "kind": "Contoh",
+      "label": "Contoh Tambahan: Relasi Simpang",
+      "formula": "(a, b) \\rightarrow_K (a', b') \\iff (a', b') \\in \\{(a, b),\\, (a+1, b),\\, (a, b+1)\\}",
+      "summary": "Pengayaan di luar naskah. Pada pasangan bilangan asli, $(a,b) \\rightarrow_K (a',b')$ berarti diam, maju satu ke utara, atau maju satu ke timur. Relasi ini memenuhi CR, dan kisinya bisa dihitung tangan: untuk rute dua langkah ke utara dan tiga langkah ke timur, pilihan $N_{i,j} = (i,j)$ memenuhi syarat, dan sudut terakhirnya $(2,3)$.",
+      "connectionNote": "Satu giliran perahu di Dipasena: tetap tertambat, maju satu ruas ke utara, atau maju satu ruas ke timur. Simpang ditulis sebagai pasangan: berapa ruas ke utara, berapa ruas ke timur."
+    },
+    {
+      "id": "cr-one-step-beta",
+      "kind": "Contoh",
+      "label": "Pengayaan: $\\rightarrow_\\beta$ Satu Langkah Tidak CR",
+      "formula": "(\\lambda x.\\, gxx)\\big((\\lambda y.\\, y)a\\big) \\rightarrow_\\beta g\\big((\\lambda y.\\, y)a\\big)\\big((\\lambda y.\\, y)a\\big), \\qquad (\\lambda x.\\, gxx)\\big((\\lambda y.\\, y)a\\big) \\rightarrow_\\beta (\\lambda x.\\, gxx)a",
+      "summary": "Pengayaan di luar naskah. Kontraksi-$\\beta$ satu langkah tidak memenuhi CR dalam arti definisi ini. Dari $(\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$, satu jalur menyalin redeks dalam menjadi dua, jalur lain mengerjakannya dulu. Jalur kedua sampai di $gaa$ dalam satu langkah lagi, tetapi jalur pertama butuh dua. Karena itu teorema tadi tidak bisa langsung diterapkan pada $\\rightarrow_\\beta$.",
+      "connectionNote": "Dinar menyalin hitungan yang belum selesai ke dua nota, lalu harus menghitung dua kali. Kak Febrina menghitung dulu baru menyalin. Satu giliran tidak cukup bagi Dinar untuk menyusul."
+    },
+    {
+      "id": "cr-reflexive",
+      "kind": "Penjelasan",
+      "label": "Peran Langkah Diam di Tempat",
+      "formula": "M \\rightarrow_X M \\;\\text{ untuk setiap } M \\quad \\Longrightarrow \\quad \\text{percabangan sepele selalu tertutup}",
+      "summary": "Pengayaan. Definisi CR menuntut satu langkah $\\rightarrow_X$ di setiap sisi. Bila relasinya tidak mengizinkan diam di tempat, percabangan yang salah satu sisinya sudah normal tak bisa ditutup. Relasi yang akan dipakai bab ini, reduksi-$\\beta$ paralel, memang mengizinkan $M \\Rightarrow_\\beta M$, sehingga masalah itu tak muncul.",
+      "connectionNote": "Aturan Si Kemudi mengizinkan satu pilihan yang tampak malas: tetap tertambat. Tanpa pilihan itu, perahu yang sudah tiba di dermaga akhir tak bisa menunggu temannya."
+    },
+    {
+      "id": "cr-chapter-plan",
+      "kind": "Penjelasan",
+      "label": "Peta Bab: Tiga Potong yang Disatukan",
+      "formula": "\\Rightarrow_\\beta \\text{ CR} \\;\\;+\\;\\; \\twoheadrightarrow_\\beta = \\text{tutupan transitif } \\Rightarrow_\\beta \\;\\;+\\;\\; \\text{teorema} \\;\\;\\Longrightarrow\\;\\; \\twoheadrightarrow_\\beta \\text{ CR}",
+      "summary": "Teorema topik ini adalah potongan pertama. Topik berikutnya mendefinisikan reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$ dan membuktikan bahwa ia bersifat CR. Topik sesudahnya membuktikan bahwa $\\twoheadrightarrow_\\beta$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_\\beta$. Ketiganya digabung: $\\twoheadrightarrow_\\beta$ bersifat CR. Pola yang sama diulang untuk reduksi-$\\beta\\eta$.",
+      "connectionNote": "Kak Febrina menempel tiga lembar kertas di dinding rumah panggung: aturan simpang, giliran serentak, dan Papan Temu. Baru kalau ketiganya lengkap, Si Kemudi boleh berlayar di kanal mana pun."
+    },
+    {
+      "id": "cr-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Mengisi Kisi Sendiri",
+      "formula": "P_1 = (1,0),\\; P_2 = (1,1); \\qquad Q_1 = (0,1),\\; Q_2 = (0,2)",
+      "summary": "Latihan tambahan. Dengan relasi simpang $\\rightarrow_K$, isilah kisi $3 \\times 3$ untuk rute $P$ dan $Q$ di atas, tentukan $N_{2,2}$, dan tunjukkan bahwa $P_2 \\twoheadrightarrow_K N_{2,2}$ dan $Q_2 \\twoheadrightarrow_K N_{2,2}$. Perhatikan petak yang hanya bisa diisi dengan langkah diam di tempat.",
+      "connectionNote": "Malam itu Dinar mengisi Papan Temu sendiri untuk rute yang berbelok, dan menemukan satu pasak yang tidak perlu berpindah simpang sama sekali."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 43 · Topik 01",
+    "headline": "Berpisah di Satu Simpang, Bertemu Lagi di Simpang Lain",
+    "subheadline": "Sifat Church–Rosser adalah janji bahwa jalan hitung yang bercabang selalu bisa dipertemukan lagi: bila M →X P dan M →X Q, ada N dengan P →X N dan Q →X N. Di topik ini kamu belajar membaca definisi itu untuk relasi apa pun, memakainya untuk menunjukkan bahwa bentuk normal sebuah term paling banyak satu, dan membuktikan teorema pertama bab ini: sifat itu menurun dari satu langkah ke rangkaian langkah, lewat sebuah kisi yang diisi petak demi petak. Latarnya kanal-kanal lurus yang bersilang di kampung tambak udang Bumi Dipasena, Tulang Bawang, Lampung, bersama seorang anak, ibunya yang petambak, seorang kakek tetangga, seorang insinyur muda, dan robot perahu yang mencatat rute di sebuah papan berpasak.",
+    "heroImage": "/images/definisi-sifat-church-rosser/hero.webp",
+    "takeaways": [
+      {
+        "title": "Definisi untuk relasi apa pun",
+        "detail": "Relasi $\\rightarrow_X$ pada term bersifat Church–Rosser (CR) bila setiap kali $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada $N$ dengan $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$. Huruf $X$ adalah tempat kosong yang nanti diisi reduksi-$\\beta$, reduksi-$\\beta$ paralel, dan kawan-kawannya."
+      },
+      {
+        "title": "Satu nilai walau caranya banyak",
+        "detail": "Bila term normal dipandang sebagai nilai dan reduksi sebagai aturan hitung, CR berarti cara menghitung boleh berbeda, tetapi nilainya satu. Contoh naskah: $4 \\times (1+2) + 3$ dihitung lewat $4 \\times 3 + 3$ atau lewat $4 \\times 1 + 4 \\times 2 + 3$, dan keduanya sampai di $12 + 3$."
+      },
+      {
+        "title": "Bentuk normal paling banyak satu",
+        "detail": "Untuk reduksi-$\\beta$: bila $M \\twoheadrightarrow_\\beta P$ dan $M \\twoheadrightarrow_\\beta Q$ dengan $P, Q$ normal, CR memberi $N$ yang dicapai dari keduanya, dan karena term normal tak bisa melangkah, $P \\equiv N \\equiv Q$. Itu sebabnya kita boleh berkata \"bentuk normal\" sebuah term."
+      },
+      {
+        "title": "Teorema: dari satu langkah ke banyak langkah",
+        "detail": "Bila $\\rightarrow_X$ bersifat CR dan $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuat $\\rightarrow_X$, maka $\\twoheadrightarrow_X$ juga bersifat CR. Teorema ini dipakai dua kali di bab ini."
+      },
+      {
+        "title": "Bukti lewat kisi",
+        "detail": "Dari $M \\rightarrow_X P_1 \\rightarrow_X \\cdots \\rightarrow_X P_m$ dan $M \\rightarrow_X Q_1 \\rightarrow_X \\cdots \\rightarrow_X Q_n$, bangun kisi $N_{i,j}$ setinggi $m+1$ dan selebar $n+1$. Setiap petak dicapai satu langkah dari petak di atas dan petak di kirinya. Sudut $N_{m,n}$ adalah titik temu $P$ dan $Q$."
+      },
+      {
+        "title": "Satu langkah β belum cukup",
+        "detail": "Pengayaan: kontraksi-$\\beta$ satu langkah tidak memenuhi CR dalam arti definisi ini, karena redeks yang tersalin harus dikerjakan satu per satu. Maka bab ini akan memakai langkah yang lebih lebar, reduksi-$\\beta$ paralel, sebelum teorema bisa diterapkan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Dua Nota, Satu Angka",
+      "body": "Bayangkan dua orang kasir di sebuah pasar ikan menghitung belanjaan yang sama. Kasir pertama menjumlah dulu isi setiap keranjang, lalu mengalikannya dengan banyak keranjang. Kasir kedua mengalikan dulu setiap jenis barang, lalu menjumlah semuanya. Jalan hitung mereka berbeda sejak langkah pertama. Tetapi tak seorang pun pembeli akan menerima dua nota dengan dua angka berbeda. Kita yakin, tanpa perlu berpikir panjang, bahwa kedua kasir akan sampai di angka yang sama.\nKeyakinan itu punya nama di kalkulus lambda. Sebuah term sering bisa disederhanakan lewat lebih dari satu jalan, karena ia memuat lebih dari satu redeks. Sifat Church–Rosser adalah jaminan bahwa jalan-jalan itu tidak pernah benar-benar berpisah selamanya: dari mana pun dua jalan bercabang, selalu ada tempat keduanya bisa bertemu lagi. Akibatnya, hasil akhir sebuah hitungan, kalau ada, hanya satu.\nTopik ini adalah pintu masuk bab yang membuktikan jaminan itu. Di sini kita belum membuktikannya untuk reduksi-β. Kita menyiapkan alatnya: definisi yang berlaku untuk relasi apa pun, satu akibat yang menjelaskan mengapa sifat ini penting, dan satu teorema yang memindahkan sifat itu dari satu langkah ke rangkaian langkah. Buktinya berupa kisi, dan kisi itu akan kita isi petak demi petak."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kanal-Kanal Dipasena",
+        "title": "Pagi di Kampung yang Jalannya Air",
+        "analogy": "Di Bumi Dipasena, Rawajitu Timur, jalan utama bukan aspal melainkan air. Kanal-kanal lurus membelah hamparan tambak udang dan bersilang tegak lurus seperti garis-garis di buku kotak. Di kiri-kanan setiap kanal berjajar petak tambak, kincir airnya berputar memercikkan buih putih, dan rumah-rumah panggung kayu berdiri di tepinya. Dinar, kelas enam, duduk di haluan perahu kayu Mbah Harjito, tetangganya. Di simpang kanal di depan rumah, Kak Febrina, insinyur muda dari Bandar Lampung, sedang menurunkan robot perahunya ke air: Si Kemudi, lambung papan jati dengan satu cadik bambu, satu lengan bambu berkait kuningan, dan tiang kuningan berlensa satu dengan lampu kecil di puncaknya.",
+        "explanation": "Bab-bab sebelumnya di tahap ini menetapkan sintaks kalkulus lambda dan reduksi-$\\beta$: redeks, kontraksi-$\\beta$ $\\rightarrow_\\beta$, reduksi-$\\beta$ $\\twoheadrightarrow_\\beta$, bentuk normal, dan kesetaraan-$\\beta$. Di sana kita sudah melihat bahwa sebuah term bisa direduksi lewat lebih dari satu jalan, dan sudah mendengar janji bahwa jalan-jalan itu selalu bisa dipertemukan. Bab ini menepati janji itu dengan bukti lengkap.\nTopik pertama ini menyiapkan alatnya. Pertama, definisi sifat Church–Rosser untuk relasi sembarang $\\rightarrow_X$ pada term. Kedua, satu akibat: bentuk normal sebuah term, bila ada, tunggal. Ketiga, satu teorema: bila $\\rightarrow_X$ bersifat CR, maka tutupan transitifnya $\\twoheadrightarrow_X$ juga bersifat CR. Buktinya membangun sebuah kisi term.\nBab 41 sudah menyatakan sifat ini secara sekilas. Di sini kita membaca definisinya kata demi kata dan membuktikan teoremanya dengan teliti.",
+        "formula": "M \\rightarrow_X P \\;\\text{ dan }\\; M \\rightarrow_X Q \\;\\;\\Longrightarrow\\;\\; \\text{ada } N:\\; P \\rightarrow_X N \\;\\text{ dan }\\; Q \\rightarrow_X N",
+        "formulaCaption": "Sifat Church–Rosser untuk sebuah relasi sembarang pada term.",
+        "image": "/images/definisi-sifat-church-rosser/hero.webp",
+        "imageCaption": "Pagi di simpang kanal Bumi Dipasena: kanal-kanal lurus bersilang di antara petak tambak berkincir, seorang kakek berpeci di buritan perahu kayu, seorang anak berkaus merah soga di haluan, seorang insinyur muda berapron nila menurunkan robot perahu bercadik bambu ke air."
+      },
+      {
+        "id": "sec-recall-reduction",
+        "badge": "Pengingat · Kontraksi dan Reduksi-β",
+        "title": "Satu Ruas dan Sejumlah Ruas",
+        "analogy": "\"Satu ruas itu dari satu simpang ke simpang sebelahnya,\" kata Mbah Harjito sambil menunjuk kanal di depan. \"Perjalanan itu sejumlah ruas, berapa pun banyaknya. Boleh juga nol ruas, kalau kamu tak jadi berangkat.\"",
+        "explanation": "Dari bab sebelumnya: kontraksi-$\\beta$ $\\rightarrow_\\beta$ adalah relasi kompatibel terkecil yang memenuhi $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Satu langkah kontraksi mengganti tepat satu redeks, di mana pun letaknya, dengan hasil substitusinya.\nReduksi-$\\beta$ $\\twoheadrightarrow_\\beta$ adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$. Jadi $M \\twoheadrightarrow_\\beta N$ berarti $N$ dicapai dari $M$ lewat nol, satu, atau beberapa langkah kontraksi.\nPerhatikan bedanya dengan teorema topik ini, yang berbicara tentang relasi transitif terkecil yang memuat $\\rightarrow_X$, tanpa kata \"refleksif\". Perbedaan kecil ini akan kita bahas di bagian pengayaan.",
+        "formula": "(\\lambda x.\\, N)Q \\;\\rightarrow_\\beta\\; N[Q/x], \\qquad M \\twoheadrightarrow_\\beta N \\;\\text{: nol langkah atau lebih}",
+        "formulaCaption": "Satu langkah kontraksi dan rangkaian langkahnya."
+      },
+      {
+        "id": "sec-recall-normal",
+        "badge": "Pengingat · Bentuk Normal",
+        "title": "Dermaga Tempat Perahu Berhenti",
+        "analogy": "Di ujung kanal induk ada dermaga pengepul. Perahu yang sudah sampai di sana tak punya ruas lagi untuk dilayari. Ia hanya bisa tertambat.",
+        "explanation": "Dari bab sebelumnya: term $N$ disebut normal-$\\beta$ bila tak ada term $N'$ dengan $N \\rightarrow_\\beta N'$, yaitu bila $N$ tidak memuat redeks. Bila $M \\twoheadrightarrow_\\beta N$ dan $N$ normal-$\\beta$, maka $N$ disebut bentuk normal dari $M$.\nSatu fakta kecil akan sangat berguna: bila $N$ normal dan $N \\twoheadrightarrow_\\beta N'$, maka $N' \\equiv N$. Alasannya, rangkaian langkah dari $N$ tidak bisa dimulai, jadi satu-satunya reduksi dari $N$ adalah reduksi sepele dengan nol langkah.",
+        "formula": "N \\text{ normal dan } N \\twoheadrightarrow_\\beta N' \\;\\Longrightarrow\\; N' \\equiv N",
+        "formulaCaption": "Dari term normal, satu-satunya reduksi adalah tidak bergerak."
+      },
+      {
+        "id": "sec-recall-closure",
+        "badge": "Pengingat · Tutupan Transitif",
+        "title": "Dari Langkah ke Perjalanan",
+        "analogy": "Kak Febrina menulis di buku Dinar: kalau dari simpang A ke simpang B ada satu ruas, dan dari B ke C ada satu ruas, maka dari A ke C ada perjalanan. Perjalanan adalah ruas-ruas yang disambung.",
+        "explanation": "Dari topik relasi di Tahap 01: tutupan transitif sebuah relasi $R$ adalah relasi transitif terkecil yang memuat $R$. Ia menghubungkan $x$ ke $y$ tepat bila $y$ dicapai dari $x$ lewat satu langkah $R$ atau lebih.\nTeorema topik ini memakai tutupan transitif $\\rightarrow_X$, dan naskah menuliskannya dengan panah berkepala dua $\\twoheadrightarrow_X$. Jadi $M \\twoheadrightarrow_X M'$ berarti ada rangkaian $M \\equiv M_1 \\rightarrow_X M_2 \\rightarrow_X \\cdots \\rightarrow_X M_k \\equiv M'$ dengan paling sedikit satu langkah.\nBila $\\rightarrow_X$ sendiri sudah refleksif, yaitu $M \\rightarrow_X M$ untuk setiap $M$, maka tutupan transitifnya juga refleksif. Relasi yang akan kita pakai di topik berikutnya memang refleksif.",
+        "formula": "M \\twoheadrightarrow_X M' \\iff M \\equiv M_1 \\rightarrow_X M_2 \\rightarrow_X \\cdots \\rightarrow_X M_k \\equiv M' \\;\\;(k \\ge 2)",
+        "formulaCaption": "Tutupan transitif: satu langkah atau lebih."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Kalau Jalannya Bercabang",
+        "title": "Haruskah Kita Memilih Jalan yang Benar?",
+        "analogy": "Dinar bertanya, \"Kalau Mbah belok ke utara dan Si Kemudi belok ke timur, siapa yang benar?\" Mbah Harjito tertawa. \"Di kanal ini tak ada yang salah belok. Yang penting kita bisa ketemu lagi.\"",
+        "explanation": "Sebuah term bisa memuat beberapa redeks sekaligus. Maka dari satu term $M$ bisa ada beberapa langkah berbeda: $M \\rightarrow_\\beta P$ dengan mengerjakan satu redeks, atau $M \\rightarrow_\\beta Q$ dengan mengerjakan redeks lain.\nPertanyaannya: apakah pilihan itu penting? Seandainya $P$ dan $Q$ kemudian tereduksi ke dua bentuk normal yang berbeda, maka \"hasil\" sebuah term bergantung pada urutan kerja, dan kalkulus lambda tidak bisa dipakai sebagai model hitung yang jujur.\nSifat Church–Rosser menjawab: pilihan itu tidak merusak apa pun, karena kedua jalan selalu bisa dipertemukan lagi. Sebelum membuktikannya untuk reduksi-$\\beta$, kita definisikan dulu sifat itu secara umum.",
+        "formula": "M \\rightarrow_\\beta P, \\quad M \\rightarrow_\\beta Q, \\quad P \\not\\equiv Q \\quad\\text{: lalu?}",
+        "formulaCaption": "Dua langkah berbeda dari term yang sama."
+      },
+      {
+        "id": "sec-definition",
+        "badge": "Definisi · Sifat Church–Rosser",
+        "title": "Dua Perahu dari Simpang yang Sama",
+        "analogy": "Di simpang depan rumah, perahu Mbah Harjito maju satu ruas ke utara, Si Kemudi maju satu ruas ke timur. Kak Febrina berseru dari teras: \"Aturan simpang! Masing-masing satu giliran lagi, lalu bertemu!\" Perahu Mbah belok ke timur, Si Kemudi belok ke utara, dan keduanya berhenti di simpang yang sama, haluan bertemu haluan.",
+        "explanation": "Definisi naskah: sebuah relasi $\\rightarrow_X$ pada term dikatakan memenuhi sifat Church–Rosser jika dan hanya jika, setiap kali $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada suatu $N$ sehingga $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$.\nSingkatannya CR. Bentuk kalimatnya: untuk setiap $M$, $P$, $Q$, bila dua panah keluar dari $M$ ke $P$ dan ke $Q$, maka ada titik $N$ yang menerima panah dari $P$ dan dari $Q$. Bila digambar, keempat term itu membentuk belah ketupat dengan $M$ di puncak dan $N$ di dasar.\nPada relasi yang akan kita pakai, $M$, $P$, $Q$, $N$ adalah term lambda, dan term dipandang sampai kesetaraan-$\\alpha$.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow & & \\searrow \\\\ P & & Q \\\\ \\searrow & & \\swarrow \\\\ & N & \\end{array}",
+        "formulaCaption": "Belah ketupat Church–Rosser: dua panah keluar dari M, dua panah masuk ke N, semuanya panah relasi yang sama.",
+        "image": "/images/definisi-sifat-church-rosser/section-simpang.webp",
+        "imageCaption": "Siang di simpang kanal: perahu kayu bergaris merah soga melaju ke satu arah, robot perahu bercadik bambu melaju ke arah tegak lurus, buih kincir di petak-petak tambak di kiri-kanan, dan satu simpang di kejauhan tempat kedua arah akan bertemu."
+      },
+      {
+        "id": "sec-definition-parts",
+        "badge": "Rincian · Membaca Definisi Kata demi Kata",
+        "title": "Siapa Memilih Apa",
+        "analogy": "\"Yang memilih belok ke mana itu kalian,\" kata Kak Febrina. \"Yang harus menemukan simpang temu itu Si Kemudi. Kalian bebas, dia yang repot.\"",
+        "explanation": "Urutan kuantornya penting. Definisi berbentuk: untuk setiap $M$, $P$, $Q$ dengan $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada $N$ dengan $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$.\nArtinya, $M$, $P$, dan $Q$ boleh dipilih sembarang, oleh siapa pun, asalkan kedua langkah itu sah. Term $N$ baru dicari sesudah $P$ dan $Q$ diketahui, dan boleh bergantung pada keduanya.\nKasus $P \\equiv Q$ juga termasuk. Maka CR juga menuntut: bila $M \\rightarrow_X P$, harus ada $N$ dengan $P \\rightarrow_X N$. Bagi relasi yang mengizinkan diam di tempat, $N \\equiv P$ selalu memenuhi. Bagi relasi lain, tuntutan ini sudah tidak sepele.",
+        "formula": "(\\forall M, P, Q)\\; \\big( M \\rightarrow_X P \\land M \\rightarrow_X Q \\;\\Longrightarrow\\; (\\exists N)\\, (P \\rightarrow_X N \\land Q \\rightarrow_X N) \\big)",
+        "formulaCaption": "Definisi CR dengan kuantor yang ditulis terang-terangan."
+      },
+      {
+        "id": "sec-definition-one-step",
+        "badge": "Rincian · Satu Langkah di Setiap Sisi",
+        "title": "Giliran yang Sama Pendeknya",
+        "analogy": "Aturan simpang Si Kemudi keras: masing-masing hanya boleh satu giliran lagi. Tidak boleh satu perahu berlayar satu giliran sementara yang lain tiga giliran.",
+        "explanation": "Dalam definisi ini, keempat panah adalah panah relasi yang sama, $\\rightarrow_X$. Bila $\\rightarrow_X$ adalah relasi satu langkah, maka CR menuntut percabangan satu langkah ditutup dengan tepat satu langkah di setiap sisi.\nIni tuntutan yang kuat. Bandingkan dengan versi yang dinyatakan di Bab 41 untuk $\\twoheadrightarrow_\\beta$, yang mengizinkan berapa pun langkah di setiap sisi. Versi itu tidak lain adalah definisi ini dengan $X$ diisi $\\twoheadrightarrow_\\beta$.\nTeorema topik ini menjembatani keduanya: bila tuntutan keras berlaku untuk satu langkah, tuntutan longgar otomatis berlaku untuk rangkaian langkah.",
+        "formula": "\\text{CR untuk } \\rightarrow_X \\;\\text{: satu langkah di setiap sisi}, \\qquad \\text{CR untuk } \\twoheadrightarrow_X \\;\\text{: rangkaian di setiap sisi}",
+        "formulaCaption": "Definisi yang sama, diterapkan pada dua relasi yang berbeda."
+      },
+      {
+        "id": "sec-model",
+        "badge": "Makna · Model Komputasi",
+        "title": "Nilai dan Aturan Hitung",
+        "analogy": "Bu Rohimah tidak peduli jalan hitung siapa yang dipakai. Yang ia tulis di nota timbang hanya satu angka, dan angka itulah yang dibayar pengepul.",
+        "explanation": "Naskah menawarkan cara memandang: kalkulus lambda adalah model komputasi. Term dalam bentuk normal adalah \"nilai\", dan relasi reduksi pada term menyediakan \"aturan hitung\".\nDengan kacamata itu, sifat Church–Rosser berkata: ketika ada lebih dari satu cara melanjutkan sebuah hitungan, ungkapan itu tetap hanya punya satu nilai. Cara boleh banyak, nilai tetap satu.\nInilah yang membuat kalkulus lambda layak disebut model hitung. Di tahap-tahap sebelumnya kamu sudah melihat model lain, fungsi rekursif dan mesin Turing. Pada mesin Turing, setiap langkah ditentukan tunggal oleh tabel instruksinya. Kalkulus lambda tidak menentukan urutan kerja, sehingga ketunggalan hasil harus dibuktikan.",
+        "formula": "\\text{term normal} \\;=\\; \\text{nilai}, \\qquad \\twoheadrightarrow \\;=\\; \\text{aturan hitung}",
+        "formulaCaption": "Cara pandang naskah tentang kalkulus lambda sebagai model komputasi."
+      },
+      {
+        "id": "sec-algebra",
+        "badge": "Contoh Naskah · 4 × (1 + 2) + 3",
+        "title": "Empat Keranjang dan Satu Ember",
+        "analogy": "Panen pagi di petak Bu Rohimah: empat keranjang, masing-masing berisi satu kilogram udang besar dan dua kilogram udang sedang, ditambah tiga kilogram udang campur di ember. Mbah Harjito menghitung: satu tambah dua, tiga kilogram per keranjang, empat kali tiga dua belas, tambah tiga. Dinar menghitung: empat kilogram udang besar, delapan kilogram udang sedang, tambah tiga. Bu Rohimah menunggu dengan pena di atas nota.",
+        "explanation": "Naskah memberi contoh dari aljabar sekolah. Ada lebih dari satu cara menghitung $4 \\times (1+2) + 3$.\nCara pertama: hitung dulu $1 + 2$ menjadi $3$, sehingga ungkapannya menjadi $4 \\times 3 + 3$.\nCara kedua: pakai dulu sifat distributif pada $4 \\times (1+2)$, sehingga ungkapannya menjadi $4 \\times 1 + 4 \\times 2 + 3$.\nKedua hasil antara itu berbeda bentuk. Tetapi keduanya bisa direduksi lebih lanjut menjadi $12 + 3$. Di situlah kedua jalan bertemu, dan dari sana keduanya sampai di $15$.",
+        "formula": "4 \\times (1+2) + 3 \\;\\to\\; \\begin{cases} 4 \\times 3 + 3 \\\\ 4 \\times 1 + 4 \\times 2 + 3 \\end{cases} \\;\\twoheadrightarrow\\; 12 + 3",
+        "formulaCaption": "Dua langkah pertama yang berbeda, satu titik temu.",
+        "image": "/images/definisi-sifat-church-rosser/section-timbang.webp",
+        "imageCaption": "Pagi di pematang tambak: empat keranjang bambu berisi udang berjajar di papan kayu, satu ember di sampingnya, seorang ibu berkerudung nila memegang nota di atas timbangan gantung, seorang kakek berpeci menghitung dengan jari, seorang anak berkaus merah soga menulis di buku bersampul cokelat."
+      },
+      {
+        "id": "sec-algebra-paths",
+        "badge": "Rincian · Menghitung Kedua Jalur",
+        "title": "Jalur Pendek dan Jalur Panjang",
+        "analogy": "Dinar butuh empat coretan untuk sampai di dua belas tambah tiga. Mbah Harjito hanya butuh dua. \"Jalanmu lebih panjang,\" kata Mbah, \"tapi dermaganya sama.\"",
+        "explanation": "Mari tulis kedua jalur selengkapnya, satu operasi per langkah.\nJalur pertama: $4 \\times (1+2) + 3 \\to 4 \\times 3 + 3 \\to 12 + 3 \\to 15$.\nJalur kedua: $4 \\times (1+2) + 3 \\to 4 \\times 1 + 4 \\times 2 + 3 \\to 4 + 4 \\times 2 + 3 \\to 4 + 8 + 3 \\to 12 + 3 \\to 15$.\nJalur kedua lebih panjang, tetapi keduanya melewati $12 + 3$ dan berakhir di $15$, yang tak bisa dihitung lagi. Contoh ini hanya ilustrasi: naskah tidak mendefinisikan relasi hitung aljabar secara formal. Perhatikan juga bahwa titik temu tidak harus dicapai dengan banyak langkah yang sama dari kedua sisi.",
+        "formula": "4 \\times 1 + 4 \\times 2 + 3 \\;\\to\\; 4 + 4 \\times 2 + 3 \\;\\to\\; 4 + 8 + 3 \\;\\to\\; 12 + 3",
+        "formulaCaption": "Sisi panjang dari contoh naskah, langkah demi langkah."
+      },
+      {
+        "id": "sec-unique",
+        "badge": "Akibat · Bentuk Normal Itu Tunggal",
+        "title": "Nota yang Tak Mungkin Dua",
+        "analogy": "\"Seandainya notamu lima belas dan nota Mbah enam belas,\" tanya Kak Febrina, \"siapa yang salah?\" Dinar berpikir lama. \"Pasti salah satu salah hitung. Angka yang sudah jadi tak bisa dihitung lagi, jadi tak bisa bertemu kalau berbeda.\"",
+        "explanation": "Naskah lalu mengambil $\\rightarrow_X$ berupa reduksi-$\\beta$ dan menarik akibat: bila sebuah term punya bentuk normal, bentuk normal itu tunggal.\nLebih tepatnya: bila $M \\twoheadrightarrow_\\beta P$ dan $M \\twoheadrightarrow_\\beta Q$, dengan $P$ dan $Q$ keduanya normal-$\\beta$, maka $P \\equiv Q$.\nAkibat ini memakai sifat Church–Rosser untuk $\\twoheadrightarrow_\\beta$, yang baru akan terbukti di akhir topik ketiga bab ini. Untuk sekarang kita tunjukkan bahwa akibat ini mengikuti sifat itu, apa pun cara sifat itu nanti dibuktikan.",
+        "formula": "M \\twoheadrightarrow_\\beta P,\\;\\; M \\twoheadrightarrow_\\beta Q,\\;\\; P, Q \\text{ normal-}\\beta \\;\\;\\Longrightarrow\\;\\; P \\equiv Q",
+        "formulaCaption": "Akibat sifat Church–Rosser untuk reduksi-β."
+      },
+      {
+        "id": "sec-unique-proof",
+        "badge": "Bukti · Mengapa Dua Bentuk Normal Identik",
+        "title": "Dua Perahu yang Sudah Berlabuh",
+        "analogy": "Dua perahu sudah tertambat di dermaga akhir masing-masing. Aturan simpang berkata keduanya bisa bertemu. Tapi dermaga akhir tak punya ruas keluar. Maka keduanya pasti sudah tertambat di dermaga yang sama.",
+        "explanation": "Misalkan $M$ bisa direduksi menjadi $P$ dan menjadi $Q$, dan keduanya bentuk normal.\nMenurut sifat Church–Rosser untuk $\\twoheadrightarrow_\\beta$, ada suatu $N$ sehingga $P \\twoheadrightarrow_\\beta N$ dan $Q \\twoheadrightarrow_\\beta N$.\nKarena $P$ dan $Q$ normal menurut andaian, reduksi dari $P$ ke $N$ dan dari $Q$ ke $N$ hanya bisa reduksi sepele, yaitu tanpa langkah sama sekali. Jadi $P \\equiv N$ dan $Q \\equiv N$, sehingga $P$, $Q$, dan $N$ identik.\nPerhatikan di mana refleksivitas bekerja: argumen ini butuh $\\twoheadrightarrow_\\beta$ mengizinkan nol langkah, sebab kalau tidak, term normal tak bisa tereduksi ke apa pun, dan CR untuk percabangan yang berakhir di term normal tak mungkin dipenuhi.",
+        "formula": "P \\twoheadrightarrow_\\beta N \\;\\&\\; P \\text{ normal} \\Rightarrow P \\equiv N, \\qquad Q \\twoheadrightarrow_\\beta N \\;\\&\\; Q \\text{ normal} \\Rightarrow Q \\equiv N",
+        "formulaCaption": "Dua reduksi sepele memaksa ketiga term identik."
+      },
+      {
+        "id": "sec-identical",
+        "badge": "Catatan · Identik Sampai Nama Variabel Terikat",
+        "title": "Dermaga yang Punya Dua Papan Nama",
+        "analogy": "Dermaga pengepul di ujung kanal induk punya dua papan nama, satu dipasang koperasi, satu dipasang warga. Dua nama, satu dermaga.",
+        "explanation": "Kata \"identik\" di sini dibaca seperti di seluruh bab sintaks: term dipandang sampai kesetaraan-$\\alpha$. Jadi $P \\equiv Q$ berarti $P$ dan $Q$ hanya mungkin berbeda dalam nama variabel terikat.\nMisalnya $\\lambda u.\\, u$ dan $\\lambda w.\\, w$ dihitung sebagai bentuk normal yang sama. Ketunggalan bentuk normal tidak terganggu oleh pilihan nama semacam itu.\nIni bukan celah dalam bukti. Sejak topik term sebagai kelas-$\\alpha$, semua relasi reduksi didefinisikan pada kelas, bukan pada untaian simbol.",
+        "formula": "\\lambda u.\\, u \\;\\equiv\\; \\lambda w.\\, w",
+        "formulaCaption": "Dua tulisan, satu term."
+      },
+      {
+        "id": "sec-the",
+        "badge": "Makna · Kata Sandang Tunggal",
+        "title": "Boleh Berkata \"Bentuk Normal Itu\"",
+        "analogy": "Orang Dipasena menyebut \"dermaga pengepul\", bukan \"salah satu dermaga pengepul\", karena di ujung kanal induk memang hanya ada satu.",
+        "explanation": "Naskah menutup argumen tadi dengan catatan bahasa: akibat ini membenarkan kita menyebut bentuk normal sebuah term dengan kata sandang tunggal. Dalam bahasa Inggris naskah memakai \"the normal form\", dengan penekanan pada \"the\".\nSebelum CR, yang boleh kita katakan hanyalah \"$N$ adalah suatu bentuk normal dari $M$\", karena secara definisi $M$ bisa saja punya beberapa. Sesudah CR, frasa \"bentuk normal dari $M$\" menunjuk satu term tertentu, bila ada.\nKarena itu banyak buku menulis $\\mathrm{nf}(M)$ untuk bentuk normal $M$, seolah itu fungsi. Notasi fungsi seperti itu baru sah sesudah ketunggalan terbukti, dan fungsinya parsial: tak terdefinisi pada term tanpa bentuk normal.",
+        "formula": "\\mathrm{nf}(M) \\;=\\; \\text{bentuk normal } M \\text{ (bila ada)}",
+        "formulaCaption": "Notasi fungsi parsial yang sah berkat ketunggalan. Pengayaan, bukan notasi naskah."
+      },
+      {
+        "id": "sec-final-result",
+        "badge": "Makna · Hasil Akhir Komputasi",
+        "title": "Angka yang Dibayar Pengepul",
+        "analogy": "Perahu pengepul datang menjelang siang. Laki-laki di buritannya hanya melirik nota Bu Rohimah, menyebut \"lima belas\", lalu menimbang ulang tanpa bertanya siapa yang menghitung.",
+        "explanation": "Bila kalkulus lambda dipandang sebagai model komputasi, bentuk normal sebuah term bisa dianggap sebagai \"hasil akhir\" komputasi yang dimulai dari term itu.\nAkibat tadi lalu berarti: hasil akhir sebuah komputasi hanya satu, kalau memang ada, persis seperti hanya ada satu hasil menghitung $4 \\times (1+2) + 3$, yaitu $15$.\nInilah yang nanti membuat keterdefinisian lambda di Bab 44 masuk akal. Ketika sebuah term $F$ diterapkan pada numeral Church $\\overline{n}$ dan tereduksi ke numeral $\\overline{m}$, kita ingin berkata \"$F$ menghitung $m$ dari $n$\". Tanpa ketunggalan, term yang sama bisa saja juga tereduksi ke numeral lain, dan kata \"menghitung\" kehilangan arti.",
+        "formula": "F\\,\\overline{n} \\;\\twoheadrightarrow_\\beta\\; \\overline{m} \\text{ normal} \\;\\Longrightarrow\\; \\overline{m} \\text{ satu-satunya hasil}",
+        "formulaCaption": "Ketunggalan bentuk normal memberi arti pada kata menghitung."
+      },
+      {
+        "id": "sec-at-most",
+        "badge": "Jebakan · Paling Banyak Satu",
+        "title": "Kincir yang Berputar Semalaman",
+        "analogy": "Kincir air di petak Bu Rohimah berputar sepanjang malam, memercikkan buih ke arah yang sama, tanpa pernah sampai di mana pun. \"Kincir itu tidak salah,\" kata Bu Rohimah. \"Memang tugasnya tidak selesai.\"",
+        "explanation": "Akibat tadi tidak berkata setiap term punya bentuk normal. Ia berkata: bila ada, hanya satu. Kata \"kalau memang ada\" dalam naskah bukan hiasan.\nDi bab sebelumnya kamu sudah bertemu term yang tereduksi ke dirinya sendiri selamanya dan term yang makin panjang setiap kali direduksi. Term-term seperti itu tidak punya bentuk normal, dan sifat Church–Rosser tidak mengubahnya.\nAda juga term yang punya bentuk normal tetapi punya jalur reduksi yang tak pernah selesai. CR tidak menjamin setiap jalur tiba. Ia hanya menjamin bahwa jalur yang tiba, tiba di tempat yang sama, dan bahwa dari setiap titik di jalur yang tersesat, tempat itu masih bisa dicapai.",
+        "formula": "\\text{CR} \\;\\Longrightarrow\\; \\text{paling banyak satu bentuk normal}, \\qquad \\text{CR} \\;\\not\\Longrightarrow\\; \\text{ada bentuk normal}",
+        "formulaCaption": "Apa yang dijamin dan apa yang tidak."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Dari Satu Langkah ke Banyak Langkah",
+        "title": "Papan Temu di Dinding Rumah Panggung",
+        "analogy": "Sore itu Kak Febrina menyandarkan sebuah papan kayu nangka di dinding rumah panggung. Papan itu berlubang-lubang dalam baris dan kolom yang rapi, dan di sampingnya ada sekotak pasak kuningan berkepala lampu kecil. \"Ini Papan Temu,\" katanya. \"Kalau aturan simpang berlaku untuk satu ruas, papan ini membuktikan aturan itu berlaku untuk perjalanan sepanjang apa pun.\"",
+        "explanation": "Teorema naskah: bila relasi $\\rightarrow_X$ memenuhi sifat Church–Rosser, dan $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuat $\\rightarrow_X$, maka $\\twoheadrightarrow_X$ juga memenuhi sifat Church–Rosser.\nDengan kata lain, CR menurun dari relasi ke tutupan transitifnya. Untuk membuktikan CR bagi rangkaian langkah, cukup membuktikannya untuk satu langkah.\nTeorema ini berlaku untuk relasi apa pun pada term. Ia tidak tahu apa-apa tentang redeks atau substitusi. Bab ini memakainya dua kali: sekali untuk reduksi-$\\beta$, sekali untuk reduksi-$\\beta\\eta$.",
+        "formula": "\\rightarrow_X \\text{ bersifat CR} \\;\\;\\Longrightarrow\\;\\; \\twoheadrightarrow_X \\text{ bersifat CR}",
+        "formulaCaption": "CR menurun ke relasi transitif terkecil yang memuat relasinya.",
+        "image": "/images/definisi-sifat-church-rosser/section-kisi.webp",
+        "imageCaption": "Sore di teras rumah panggung: papan kayu nangka berlubang dalam tiga baris dan empat kolom bersandar di dinding papan, pasak-pasak kuningan berkepala lampu tertancap di tepi kiri dan tepi atas, seorang insinyur muda berkacamata emas menancapkan satu pasak, seorang anak berkaus merah soga menunjuk pojok kanan bawah."
+      },
+      {
+        "id": "sec-theorem-why",
+        "badge": "Rincian · Mengapa Teorema Ini Dibutuhkan",
+        "title": "Perjalanan Pendek Lebih Mudah Diperiksa",
+        "analogy": "\"Memeriksa semua perjalanan di Dipasena itu mustahil,\" kata Kak Febrina. \"Tapi memeriksa setiap simpang dengan satu ruas ke kiri-kanannya itu bisa. Papan ini yang menyambung keduanya.\"",
+        "explanation": "Membuktikan CR langsung untuk $\\twoheadrightarrow_\\beta$ itu sulit, karena kita harus menangani dua rangkaian langkah sepanjang apa pun yang bisa saling menyalin dan membuang redeks.\nMembuktikan CR untuk relasi satu langkah yang dipilih dengan cerdik jauh lebih mudah, karena kita hanya perlu menganalisis satu langkah di setiap sisi, biasanya dengan induksi pada bentuk term.\nTeorema ini mengubah masalah sulit menjadi masalah mudah: temukan relasi satu langkah yang bersifat CR dan yang tutupan transitifnya tepat $\\twoheadrightarrow_\\beta$. Sisa bab ini adalah pencarian relasi itu.",
+        "formula": "\\text{CR untuk } \\twoheadrightarrow_\\beta \\;\\Longleftarrow\\; \\text{CR untuk suatu } \\rightarrow_X \\text{ dengan tutupan transitif } \\twoheadrightarrow_\\beta",
+        "formulaCaption": "Strategi bab: cari relasi satu langkah yang tepat."
+      },
+      {
+        "id": "sec-grid-setup",
+        "badge": "Bukti · Dua Rangkaian Langkah",
+        "title": "Pasak di Tepi Kiri dan Tepi Atas",
+        "analogy": "Kak Febrina menancapkan pasak di tepi kiri papan, satu per satu ke bawah: simpang-simpang yang dilewati perahu Mbah Harjito. Lalu di tepi atas, satu per satu ke kanan: simpang-simpang yang dilewati Si Kemudi. Pojok kiri atas adalah simpang depan rumah, tempat keduanya berangkat.",
+        "explanation": "Misalkan $M \\twoheadrightarrow_X P$ dan $M \\twoheadrightarrow_X Q$. Menurut definisi $\\twoheadrightarrow_X$ sebagai relasi transitif terkecil yang memuat $\\rightarrow_X$, ada dua rangkaian langkah:\n$M \\rightarrow_X P_1 \\rightarrow_X \\cdots \\rightarrow_X P_m$ dengan $P_m \\equiv P$, dan $M \\rightarrow_X Q_1 \\rightarrow_X \\cdots \\rightarrow_X Q_n$ dengan $Q_n \\equiv Q$.\nDi sini $m \\ge 1$ dan $n \\ge 1$, karena tutupan transitif menuntut paling sedikit satu langkah. Panjang kedua rangkaian boleh berbeda. Kita harus menemukan $N$ dengan $P \\twoheadrightarrow_X N$ dan $Q \\twoheadrightarrow_X N$.",
+        "formula": "M \\rightarrow_X P_1 \\rightarrow_X \\cdots \\rightarrow_X P_m \\equiv P, \\qquad M \\rightarrow_X Q_1 \\rightarrow_X \\cdots \\rightarrow_X Q_n \\equiv Q",
+        "formulaCaption": "Bahan bukti: dua rangkaian langkah dari M."
+      },
+      {
+        "id": "sec-grid-def",
+        "badge": "Bukti · Membangun Kisi",
+        "title": "Papan Setinggi m + 1, Selebar n + 1",
+        "analogy": "Papan Temu punya baris sebanyak simpang di rute Mbah Harjito, termasuk simpang berangkat, dan kolom sebanyak simpang di rute Si Kemudi, termasuk simpang berangkat. Setiap lubang di tengah menunggu satu pasak.",
+        "explanation": "Bukti naskah membangun kisi $N$ berisi term, setinggi $m + 1$ dan selebar $n + 1$. $N_{i,j}$ adalah term di baris ke-$i$ dan kolom ke-$j$, dengan $0 \\le i \\le m$ dan $0 \\le j \\le n$.\nKisi itu dibangun sedemikian sehingga $N_{i,j} \\rightarrow_X N_{i+1,j}$ dan $N_{i,j} \\rightarrow_X N_{i,j+1}$: setiap petak melangkah satu langkah ke petak di bawahnya dan ke petak di kanannya.\nDefinisinya: $N_{0,0} = M$; $N_{i,0} = P_i$ untuk $1 \\le i \\le m$; $N_{0,j} = Q_j$ untuk $1 \\le j \\le n$. Selain itu, $N_{i,j} = R$, dengan $R$ suatu term sehingga $N_{i-1,j} \\rightarrow_X R$ dan $N_{i,j-1} \\rightarrow_X R$.",
+        "formula": "\\begin{array}{cccc} N_{0,0} = M & N_{0,1} = Q_1 & \\cdots & N_{0,n} = Q_n \\\\ N_{1,0} = P_1 & N_{1,1} & \\cdots & N_{1,n} \\\\ \\vdots & \\vdots & & \\vdots \\\\ N_{m,0} = P_m & N_{m,1} & \\cdots & N_{m,n} \\end{array}",
+        "formulaCaption": "Kisi bukti: tepi kiri dan tepi atas sudah diketahui, sisanya diisi."
+      },
+      {
+        "id": "sec-grid-fill",
+        "badge": "Rincian · Mengapa Setiap Petak Bisa Diisi",
+        "title": "Setiap Pasak Punya Kakak di Pojok Kiri Atas",
+        "analogy": "Dinar bertanya bagaimana Kak Febrina tahu lubang itu pasti bisa diisi. Kak Febrina menunjuk lubang di pojok kiri atasnya. \"Dari simpang itu, pasak di atas dan pasak di kiri sama-sama cuma satu ruas. Itu percabangan satu ruas. Aturan simpang menjamin ada simpang temunya.\"",
+        "explanation": "Naskah cukup berkata: menurut sifat Church–Rosser $\\rightarrow_X$, term $R$ semacam itu selalu ada. Mari lihat mengapa.\nAmbil petak $(i,j)$ dengan $i \\ge 1$ dan $j \\ge 1$. Petak di atasnya, $N_{i-1,j}$, dan petak di kirinya, $N_{i,j-1}$, sama-sama tetangga petak pojok $N_{i-1,j-1}$: yang satu di kanannya, yang lain di bawahnya. Maka $N_{i-1,j-1} \\rightarrow_X N_{i-1,j}$ dan $N_{i-1,j-1} \\rightarrow_X N_{i,j-1}$.\nItu tepat percabangan satu langkah yang diatur definisi CR, dengan $M$ diganti $N_{i-1,j-1}$, $P$ diganti $N_{i,j-1}$, dan $Q$ diganti $N_{i-1,j}$. Maka ada $R$ dengan $N_{i,j-1} \\rightarrow_X R$ dan $N_{i-1,j} \\rightarrow_X R$. Petak $(i,j)$ diisi dengan $R$ itu. Bila ada beberapa pilihan, yang mana pun boleh.",
+        "formula": "\\begin{array}{ccc} N_{i-1,j-1} & \\rightarrow_X & N_{i-1,j} \\\\ \\downarrow_X & & \\downarrow_X \\\\ N_{i,j-1} & \\rightarrow_X & N_{i,j} \\end{array}",
+        "formulaCaption": "Satu petak kisi adalah satu belah ketupat Church–Rosser."
+      },
+      {
+        "id": "sec-grid-order",
+        "badge": "Rincian · Urutan Mengisi Kisi",
+        "title": "Baris demi Baris, dari Kiri ke Kanan",
+        "analogy": "Dinar mencoba menancapkan pasak di tengah papan lebih dulu, lalu bingung: tetangga atas dan kirinya belum ada. Kak Febrina tertawa. \"Mulai dari baris pertama, kiri ke kanan. Lalu baris kedua. Setiap pasak menunggu dua tetangganya.\"",
+        "explanation": "Definisi $N_{i,j}$ memakai $N_{i-1,j}$ dan $N_{i,j-1}$, juga lewat argumen tadi $N_{i-1,j-1}$. Maka petak-petak harus diisi dalam urutan yang menjamin ketiganya sudah ada.\nUrutan baris demi baris berhasil: isi baris $1$ dari kolom $1$ sampai kolom $n$, lalu baris $2$, dan seterusnya sampai baris $m$. Saat kita sampai di petak $(i,j)$, baris $i-1$ sudah lengkap dan petak $(i,j-1)$ baru saja diisi.\nSecara formal ini definisi rekursif pada pasangan $(i,j)$, atau induksi pada $i + j$. Urutan kolom demi kolom juga berhasil. Hasil akhirnya bisa berbeda karena pilihan $R$ tidak tunggal, tetapi apa pun pilihannya, buktinya jalan.",
+        "formula": "(1,1), (1,2), \\dots, (1,n),\\; (2,1), \\dots, (2,n),\\; \\dots,\\; (m,1), \\dots, (m,n)",
+        "formulaCaption": "Satu urutan pengisian yang sah."
+      },
+      {
+        "id": "sec-grid-finish",
+        "badge": "Bukti · Sudut Terakhir",
+        "title": "Pasak Emas di Pojok Kanan Bawah",
+        "analogy": "Pasak terakhir menancap di pojok kanan bawah, dan Kak Febrina menyalakan lampunya. Cahaya emas. \"Dari pasak paling bawah di tepi kiri, ikuti baris terbawah ke kanan. Dari pasak paling kanan di tepi atas, ikuti kolom terkanan ke bawah. Dua-duanya sampai di sini.\"",
+        "explanation": "Sekarang baris terbawah kisi adalah rangkaian langkah $N_{m,0} \\rightarrow_X N_{m,1} \\rightarrow_X \\cdots \\rightarrow_X N_{m,n}$, dan kolom terkanan adalah rangkaian langkah $N_{0,n} \\rightarrow_X N_{1,n} \\rightarrow_X \\cdots \\rightarrow_X N_{m,n}$.\nPerhatikan bahwa $N_{m,0}$ adalah $P$ dan $N_{0,n}$ adalah $Q$. Karena $\\twoheadrightarrow_X$ transitif dan memuat $\\rightarrow_X$, rangkaian itu memberi $P \\twoheadrightarrow_X N_{m,n}$ dan $Q \\twoheadrightarrow_X N_{m,n}$.\nMaka $N = N_{m,n}$ adalah titik temu yang dicari, dan $\\twoheadrightarrow_X$ memenuhi sifat Church–Rosser. Perhatikan: $P$ butuh tepat $n$ langkah dan $Q$ tepat $m$ langkah. Jalur yang tadinya lebih pendek harus menempuh panjang jalur yang lain.",
+        "formula": "P \\equiv N_{m,0} \\twoheadrightarrow_X N_{m,n}, \\qquad Q \\equiv N_{0,n} \\twoheadrightarrow_X N_{m,n}",
+        "formulaCaption": "Titik temu adalah sudut kanan bawah kisi."
+      },
+      {
+        "id": "sec-grid-example",
+        "badge": "Contoh Tambahan · Relasi Simpang",
+        "title": "Kisi Tiga Baris, Empat Kolom",
+        "analogy": "Rute Mbah Harjito: dua ruas ke utara. Rute Si Kemudi: tiga ruas ke timur. Kak Febrina menamai setiap simpang dengan dua angka: berapa ruas ke utara dari rumah, berapa ruas ke timur. Papan Temu butuh tiga baris dan empat kolom.",
+        "explanation": "Contoh tambahan di luar naskah, supaya kisinya bisa dihitung tangan. Pada pasangan bilangan asli, definisikan $(a,b) \\rightarrow_K (a',b')$ bila $(a',b')$ adalah $(a,b)$, $(a+1,b)$, atau $(a,b+1)$: diam, maju satu ke utara, atau maju satu ke timur.\nAmbil $M = (0,0)$, rute $P$: $P_1 = (1,0)$, $P_2 = (2,0)$, dan rute $Q$: $Q_1 = (0,1)$, $Q_2 = (0,2)$, $Q_3 = (0,3)$. Jadi $m = 2$ dan $n = 3$.\nPilihan $N_{i,j} = (i,j)$ memenuhi syarat kisi: dari $N_{i-1,j} = (i-1,j)$ ke $(i,j)$ adalah maju ke utara, dari $N_{i,j-1} = (i,j-1)$ ke $(i,j)$ adalah maju ke timur. Sudut terakhir $N_{2,3} = (2,3)$: dari $P = (2,0)$ tiga langkah ke timur, dari $Q = (0,3)$ dua langkah ke utara.",
+        "formula": "\\begin{array}{cccc} (0,0) & (0,1) & (0,2) & (0,3) \\\\ (1,0) & (1,1) & (1,2) & (1,3) \\\\ (2,0) & (2,1) & (2,2) & (2,3) \\end{array}",
+        "formulaCaption": "Kisi lengkap untuk m = 2 dan n = 3 pada relasi simpang."
+      },
+      {
+        "id": "sec-grid-example-check",
+        "badge": "Rincian · Relasi Simpang Bersifat CR",
+        "title": "Memeriksa Aturan Simpang",
+        "analogy": "Dinar mencoba semua kemungkinan di buku kotaknya: dua perahu sama-sama ke utara, sama-sama ke timur, satu ke utara satu ke timur, satu diam satu bergerak. Setiap kali, ia menemukan simpang temu dalam satu giliran.",
+        "explanation": "Kita perlu memastikan $\\rightarrow_K$ memang bersifat CR, sebab teorema hanya berlaku dengan andaian itu. Misalkan $(a,b) \\rightarrow_K P$ dan $(a,b) \\rightarrow_K Q$. Ambil $N$ dengan koordinat pertama $\\max$ dari koordinat pertama $P$ dan $Q$, dan koordinat kedua $\\max$ dari koordinat kedua keduanya.\nSetiap koordinat $P$ dan $Q$ paling banyak satu lebih besar dari koordinat $(a,b)$, dan masing-masing hanya mengubah paling banyak satu koordinat. Maka $N$ berbeda dari $P$ di paling banyak satu koordinat, sebesar paling banyak satu. Kalau $N$ berbeda dari $P$ di kedua koordinat, berarti $Q$ maju di kedua koordinat, padahal itu tidak mungkin.\nJadi $P \\rightarrow_K N$, dan dengan alasan yang sama $Q \\rightarrow_K N$. Misalnya dari $(1,0)$ dan $(0,1)$ kita dapat $N = (1,1)$, sedangkan dari $(1,0)$ dan $(0,0)$ kita dapat $N = (1,0)$, dengan langkah diam di satu sisi.",
+        "formula": "N = \\big(\\max(p_1, q_1),\\; \\max(p_2, q_2)\\big) \\quad\\text{untuk } P = (p_1, p_2),\\; Q = (q_1, q_2)",
+        "formulaCaption": "Titik temu satu langkah untuk relasi simpang."
+      },
+      {
+        "id": "sec-one-step-beta",
+        "badge": "Pengayaan · Satu Langkah β Belum Cukup",
+        "title": "Nota yang Disalin Sebelum Dihitung",
+        "analogy": "Mbah Harjito minta jumlah panen ditulis di dua nota, satu untuk pengepul, satu untuk koperasi. Kak Febrina menghitung dulu, lalu menyalin angka jadi ke dua nota. Dinar menyalin dulu hitungan yang belum selesai ke dua nota, lalu harus menghitung di nota pertama, kemudian di nota kedua.",
+        "explanation": "Pengayaan di luar naskah. Apakah kontraksi-$\\beta$ $\\rightarrow_\\beta$ sendiri memenuhi CR dalam arti definisi ini? Ternyata tidak.\nAmbil $M \\equiv (\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$, dengan $g$ dan $a$ variabel. Term ini punya dua redeks: yang luar, dan $(\\lambda y.\\, y)a$ di dalam argumennya.\nMengerjakan redeks luar menyalin redeks dalam menjadi dua: $M \\rightarrow_\\beta P \\equiv g((\\lambda y.\\, y)a)((\\lambda y.\\, y)a)$. Mengerjakan redeks dalam lebih dulu: $M \\rightarrow_\\beta Q \\equiv (\\lambda x.\\, gxx)a$.\nDari $Q$ satu langkah saja sampai di $gaa$. Dari $P$, satu langkah hanya mengerjakan satu dari dua salinan, sehingga butuh dua langkah untuk sampai di $gaa$. Teorema topik ini karena itu tidak bisa langsung diterapkan pada $\\rightarrow_\\beta$.",
+        "formula": "(\\lambda x.\\, gxx)\\big((\\lambda y.\\, y)a\\big) \\;\\begin{cases} \\rightarrow_\\beta\\; g\\big((\\lambda y.\\, y)a\\big)\\big((\\lambda y.\\, y)a\\big) \\;\\rightarrow_\\beta\\; ga\\big((\\lambda y.\\, y)a\\big) \\;\\rightarrow_\\beta\\; gaa \\\\ \\rightarrow_\\beta\\; (\\lambda x.\\, gxx)a \\;\\rightarrow_\\beta\\; gaa \\end{cases}",
+        "formulaCaption": "Dua jalur: yang menyalin dulu butuh tiga langkah, yang menghitung dulu butuh dua."
+      },
+      {
+        "id": "sec-one-step-beta-check",
+        "badge": "Rincian · Memeriksa Semua Kemungkinan",
+        "title": "Tak Ada Simpang Temu Satu Giliran",
+        "analogy": "Dinar mengecek semua kemungkinan langkah berikutnya untuk kedua nota. Tak satu pun pasangan langkah membuat kedua nota sama dalam satu giliran.",
+        "explanation": "Untuk memastikan CR benar-benar gagal, kita periksa semua $N$ yang mungkin. Term $Q \\equiv (\\lambda x.\\, gxx)a$ hanya memuat satu redeks, jadi satu-satunya $N$ dengan $Q \\rightarrow_\\beta N$ adalah $N \\equiv gaa$.\nTerm $P$ memuat dua redeks, dua salinan $(\\lambda y.\\, y)a$. Satu langkah dari $P$ menghasilkan $ga((\\lambda y.\\, y)a)$ atau $g((\\lambda y.\\, y)a)a$. Tak satu pun identik dengan $gaa$.\nMaka tidak ada $N$ dengan $P \\rightarrow_\\beta N$ dan $Q \\rightarrow_\\beta N$. Tetapi perhatikan: $P$ dan $Q$ tetap bertemu di $gaa$ bila kita mengizinkan lebih banyak langkah. Masalahnya bukan bahwa jalannya berpisah selamanya, melainkan bahwa satu langkah terlalu sempit. Topik berikutnya melebarkan langkah itu: reduksi-$\\beta$ paralel boleh mengerjakan kedua salinan sekaligus.",
+        "formula": "\\{\\, N : Q \\rightarrow_\\beta N \\,\\} = \\{ gaa \\}, \\qquad \\{\\, N : P \\rightarrow_\\beta N \\,\\} = \\big\\{ ga\\big((\\lambda y.\\, y)a\\big),\\; g\\big((\\lambda y.\\, y)a\\big)a \\big\\}",
+        "formulaCaption": "Kedua himpunan langkah berikutnya tidak beririsan."
+      },
+      {
+        "id": "sec-reflexive",
+        "badge": "Pengayaan · Peran Diam di Tempat",
+        "title": "Perahu yang Sudah Sampai Boleh Menunggu",
+        "analogy": "\"Kenapa aturan Si Kemudi mengizinkan tetap tertambat?\" tanya Dinar. Kak Febrina menjawab dengan pertanyaan: \"Kalau satu perahu sudah di dermaga akhir dan yang lain masih satu ruas lagi, bagaimana mereka bertemu tanpa yang satu boleh diam?\"",
+        "explanation": "Pengayaan di luar naskah. Ada masalah kedua pada $\\rightarrow_\\beta$, lebih sederhana dari penyalinan. Ambil $M \\equiv (\\lambda x.\\, b)((\\lambda y.\\, y)a)$. Maka $M \\rightarrow_\\beta b$ dengan mengerjakan redeks luar, yang membuang argumennya, dan $M \\rightarrow_\\beta (\\lambda x.\\, b)a$ dengan mengerjakan redeks dalam.\nTerm $b$ sudah normal, jadi tak ada $N$ dengan $b \\rightarrow_\\beta N$. CR gagal hanya karena $\\rightarrow_\\beta$ tidak mengizinkan diam di tempat.\nRelasi yang refleksif, yaitu $M \\rightarrow_X M$ untuk setiap $M$, tidak punya masalah ini: sisi yang sudah sampai cukup diam. Reduksi-$\\beta$ paralel yang didefinisikan di topik berikutnya memenuhi $M \\Rightarrow_\\beta M$ untuk setiap $M$. Karena itu tutupan transitifnya juga refleksif, dan bisa sama persis dengan $\\twoheadrightarrow_\\beta$.",
+        "formula": "(\\lambda x.\\, b)\\big((\\lambda y.\\, y)a\\big) \\rightarrow_\\beta b, \\qquad (\\lambda x.\\, b)\\big((\\lambda y.\\, y)a\\big) \\rightarrow_\\beta (\\lambda x.\\, b)a \\rightarrow_\\beta b",
+        "formulaCaption": "Sisi kiri sudah normal dan tak bisa melangkah satu langkah pun."
+      },
+      {
+        "id": "sec-diamond",
+        "badge": "Pengayaan · Nama-Nama Lain",
+        "title": "Belah Ketupat dan Pertemuan Arus",
+        "analogy": "Di Dipasena orang menyebut simpang kanal dengan berbagai nama: simpang, perempatan, pertigaan bila salah satu kanalnya buntu. Bentuknya sama, namanya saja yang berganti.",
+        "explanation": "Pengayaan di luar naskah. Dalam banyak buku teori penulisan ulang, sifat yang didefinisikan naskah untuk relasi satu langkah disebut sifat berlian (diamond property), karena gambarnya belah ketupat.\nSifat Church–Rosser untuk tutupan refleksif-transitif $\\twoheadrightarrow$ sering disebut konfluensi. Dengan nama-nama itu, teorema topik ini berbunyi: relasi yang memiliki sifat berlian, tutupan transitifnya juga memiliki sifat berlian, dan untuk relasi refleksif itu berarti konfluen.\nNaskah memakai satu nama saja, sifat Church–Rosser, untuk relasi apa pun. Kita ikuti naskah, dan cukup ingat bahwa istilah lain itu ada bila kamu membaca buku lain.",
+        "formula": "\\text{sifat berlian untuk } \\rightarrow \\;\\Longrightarrow\\; \\text{sifat berlian untuk } \\twoheadrightarrow",
+        "formulaCaption": "Teorema topik ini dengan nama yang dipakai buku-buku lain."
+      },
+      {
+        "id": "sec-chapter-plan",
+        "badge": "Peta Bab · Tiga Potong yang Disatukan",
+        "title": "Tiga Lembar di Dinding Rumah Panggung",
+        "analogy": "Kak Febrina menempel tiga lembar kertas di dinding: aturan simpang, giliran serentak, dan Papan Temu. \"Kalau tiga-tiganya lengkap,\" katanya, \"Si Kemudi boleh berlayar di kanal mana pun tanpa takut tak bisa pulang bertemu.\"",
+        "explanation": "Sekarang rencana bab terlihat utuh. Potongan pertama adalah teorema topik ini: CR menurun dari relasi ke tutupan transitifnya.\nPotongan kedua, di topik berikutnya: definisi reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$, yang boleh mengerjakan banyak redeks sekaligus, beserta bukti bahwa $\\Rightarrow_\\beta$ bersifat CR.\nPotongan ketiga, di topik sesudahnya: bukti bahwa $\\twoheadrightarrow_\\beta$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_\\beta$. Dengan ketiganya, $\\twoheadrightarrow_\\beta$ bersifat CR. Dua topik terakhir bab mengulang pola yang sama untuk reduksi-$\\beta\\eta$, dengan reduksi-$\\beta\\eta$ paralel.",
+        "formula": "\\Rightarrow_\\beta \\text{ CR} \\;\\;\\&\\;\\; \\twoheadrightarrow_\\beta = (\\Rightarrow_\\beta)^+ \\;\\;\\overset{\\text{teorema}}{\\Longrightarrow}\\;\\; \\twoheadrightarrow_\\beta \\text{ CR}",
+        "formulaCaption": "Rencana bab dalam satu baris. Notasi tanda tambah untuk tutupan transitif dari topik relasi."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Church dan Rosser",
+        "title": "Dari Makalah Tahun 1936",
+        "analogy": "Mbah Harjito datang ke Dipasena sebagai petambak muda, ketika kanal-kanal ini baru digali. \"Yang menggali kanal sudah lama pergi,\" katanya, \"tapi kanalnya masih kita pakai setiap hari.\"",
+        "explanation": "Sifat ini dinamai menurut Alonzo Church dan J. Barkley Rosser, yang membuktikannya untuk kalkulus lambda dalam makalah tahun 1936. Pada tahun yang sama Church juga memakai kalkulus lambda dalam makalahnya tentang masalah yang tak terpecahkan, salah satu akar tesis Church–Turing yang sudah kamu kenal.\nBukti asli mereka rumit. Bukti lewat reduksi paralel yang diikuti naskah dan bab ini dikenal sebagai metode Tait dan Martin-Löf, dari sekitar akhir 1960-an dan awal 1970-an, dan kini menjadi bukti baku di banyak buku.\nTeorema tentang tutupan transitif di topik ini adalah bagian kecil yang umum dari metode itu. Isinya sederhana, dan itu kekuatannya: ia bisa dipakai ulang untuk relasi apa pun.",
+        "formula": "\\text{Church dan Rosser, 1936} \\;\\longrightarrow\\; \\text{Tait dan Martin-Löf, sekitar 1970-an}",
+        "formulaCaption": "Dua tonggak dalam sejarah bukti sifat Church–Rosser. Pengayaan."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Kesalahan yang Sering Terjadi",
+        "title": "Empat Salah Belok",
+        "analogy": "Di papan tulis kecil di teras, Kak Febrina menulis empat salah belok yang sering dilakukan orang baru di kanal Dipasena, dan empat salah belok yang sering dilakukan pembaca baru di topik ini.",
+        "explanation": "Pertama, mengira CR menjamin setiap term punya bentuk normal. CR hanya menjamin paling banyak satu.\nKedua, mengira CR menuntut $P$ dan $Q$ sama. Yang dituntut hanyalah adanya titik temu $N$ sesudahnya.\nKetiga, lupa bahwa dalam definisi keempat panah adalah relasi yang sama. Untuk relasi satu langkah, titik temu harus dicapai dalam satu langkah dari setiap sisi, bukan sembarang banyak langkah.\nKeempat, mengisi petak kisi tanpa memeriksa bahwa kedua tetangganya berasal dari satu petak pojok yang sama. Justru petak pojok itulah yang membuat CR bisa dipakai. Tanpa petak pojok, dua term sembarang tidak dijamin bertemu.",
+        "formula": "N_{i-1,j} \\text{ dan } N_{i,j-1} \\text{ bertemu karena keduanya dicapai dari } N_{i-1,j-1}",
+        "formulaCaption": "Kunci kisi yang paling sering terlewat."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal dari Papan Temu",
+        "analogy": "Malam itu Kak Febrina meninggalkan Papan Temu di rumah Dinar bersama lima soal yang ditulis di selembar kertas.",
+        "explanation": "1. Dengan relasi simpang $\\rightarrow_K$, isi kisi untuk $P_1 = (1,0)$, $P_2 = (1,1)$ dan $Q_1 = (0,1)$, $Q_2 = (0,2)$. Petak mana yang diisi dengan langkah diam di tempat?\n2. Tunjukkan bahwa relasi identitas, $M \\rightarrow_X M'$ tepat bila $M' \\equiv M$, bersifat CR. Apa tutupan transitifnya?\n3. Pada himpunan $\\{a, b, c\\}$, relasi $a \\to b$ dan $a \\to c$ saja. Apakah relasi ini bersifat CR? Tambahkan sesedikit mungkin pasangan agar bersifat CR.\n4. Kerjakan contoh naskah dengan satu operasi per langkah lewat jalur ketiga: sesudah distributif, hitung dulu $4 \\times 2$ sebelum $4 \\times 1$. Di mana jalur itu bertemu dengan kedua jalur naskah?\n5. Jelaskan mengapa $(\\lambda x.\\, x)((\\lambda y.\\, y)a)$ tidak menjadi contoh kegagalan CR bagi $\\rightarrow_\\beta$, berbeda dengan $(\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$.",
+        "formula": "a \\to b, \\quad a \\to c \\qquad \\text{: bersifat CR?}",
+        "formulaCaption": "Soal 3: relasi kecil yang bisa diperiksa tangan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Dipasena",
+        "title": "Simpang, Nota, dan Papan",
+        "analogy": "Menjelang malam, lampu-lampu kincir menyala di sepanjang kanal. Dinar mencatat tiga hal di bukunya: aturan simpang, nota yang tak mungkin dua, dan papan yang diisi pasak demi pasak.",
+        "explanation": "Sifat Church–Rosser: relasi $\\rightarrow_X$ pada term bersifat CR bila setiap percabangan $M \\rightarrow_X P$, $M \\rightarrow_X Q$ bisa ditutup dengan $P \\rightarrow_X N$, $Q \\rightarrow_X N$ untuk suatu $N$.\nAkibat: bila $\\twoheadrightarrow_\\beta$ bersifat CR, bentuk normal sebuah term paling banyak satu, karena dua term normal hanya bisa bertemu dengan tidak bergerak. Maka kita boleh berkata \"bentuk normal\" sebuah term, dan hasil akhir komputasi, bila ada, tunggal.\nTeorema: bila $\\rightarrow_X$ bersifat CR, tutupan transitifnya $\\twoheadrightarrow_X$ juga bersifat CR. Buktinya kisi $N_{i,j}$ yang setiap petaknya adalah satu belah ketupat CR, dan sudut kanan bawahnya titik temu. Pengayaan: $\\rightarrow_\\beta$ sendiri tidak bersifat CR, sehingga bab ini butuh langkah yang lebih lebar.",
+        "formula": "\\rightarrow_X \\text{ CR} \\;\\Longrightarrow\\; \\twoheadrightarrow_X \\text{ CR} \\;\\Longrightarrow\\; \\text{hasil akhir paling banyak satu}",
+        "formulaCaption": "Seluruh topik dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Giliran Serentak",
+        "analogy": "Sebelum pulang, Kak Febrina memasang lengan kedua di Si Kemudi. \"Besok dia boleh mengerjakan beberapa simpang sekaligus dalam satu giliran,\" katanya. \"Dengan begitu, nota yang disalin sebelum dihitung bisa diselesaikan bersamaan.\"",
+        "explanation": "Topik berikutnya mendefinisikan reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$: dalam satu langkah, redeks sebanyak apa pun yang ada di term semula boleh dikerjakan sekaligus, termasuk tidak satu pun.\nRelasi itu refleksif, mampu mengerjakan kedua salinan redeks dalam satu langkah, dan ternyata bersifat CR. Buktinya memakai perkembangan lengkap sebuah term, yaitu hasil mengerjakan semua redeksnya sekaligus.\nSetelah itu, teorema topik ini tinggal dipasang. Simpan baik-baik kisi $N_{i,j}$: ia akan dipanggil lagi, dengan nama lengkapnya, di topik ketiga dan kelima bab ini.",
+        "formula": "g\\big((\\lambda y.\\, y)a\\big)\\big((\\lambda y.\\, y)a\\big) \\;\\Rightarrow_\\beta\\; gaa",
+        "formulaCaption": "Sekilas topik berikutnya: dua salinan redeks dikerjakan dalam satu langkah paralel."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Papan Temu di Rumah Panggung",
+    "subtitle": "Sebuah cerpen tentang seorang anak, ibunya yang petambak udang, seorang kakek tetangga yang datang ketika kanal-kanal masih baru digali, seorang insinyur muda dan robot perahunya, dan sehari penuh di Bumi Dipasena, Tulang Bawang, dari panen pagi yang dihitung dengan dua cara sampai malam ketika lampu-lampu kincir menyala di sepanjang kanal",
+    "setting": "Bumi Dipasena di Rawajitu Timur, Kabupaten Tulang Bawang, Lampung, pada hari panen udang: kanal-kanal lurus yang bersilang tegak lurus seperti garis buku kotak, petak-petak tambak dengan kincir air yang memercikkan buih putih, rumah panggung kayu berdinding papan dan beratap seng di tepi tambak, titian papan, perahu kayu bermesin tempel yang menjadi angkutan sehari-hari, keranjang panen, timbangan gantung, boks es, dan perahu pengepul di dermaga ujung kanal induk; lapis masa depan berupa Si Kemudi, robot perahu bercadik bambu yang mencatat rute di Papan Temu berpasak kuningan; dan, dalam dongeng seorang kakek, Pulau Abstraksi, tempat kanal-kanal menjadi Sungai Reduksi Beta yang simpangnya diterangi lentera",
+    "backgroundImage": "/images/definisi-sifat-church-rosser/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Bumi Dipasena, jalan tidak berdebu. Jalan berkilau. Dinar, kelas enam, sudah hafal rupanya sejak bisa berjalan: kanal-kanal lurus yang membelah tambak dan bersilang tegak lurus, lurus sekali, seperti garis-garis di buku kotaknya. Di kiri-kanan setiap kanal berjajar petak tambak, dan di setiap petak kincir air berputar tak kenal lelah, memercikkan buih putih supaya udang tetap bernapas. Subuh itu ia sudah duduk di titian papan depan rumah panggungnya, kaus lengan panjang merah soga, celana kain nila selutut, sandal karet cokelat, rambut sebahu diikat karet kuning. Buku kecil bersampul cokelat di pangkuannya. Hari ini hari panen.",
+      "Ibunya, Bu Rohimah, sudah turun ke pematang dengan kerudung nila, kemeja lengan panjang kuning mustard, celana cokelat tua, dan sepatu bot karet hitam setinggi lutut. Kincir petak pertama dimatikan, air disurutkan, dan jala ditarik pelan. Udang-udang meloncat berkilat. Tak lama perahu kayu bergaris merah soga merapat di kanal: Mbah Harjito, tetangga dua petak di utara, berpeci hitam, kemeja lengan pendek cokelat soga yang sudah pudar, sarung kotak-kotak nila putih digulung sampai lutut, tanpa alas kaki. Ia datang dari Jawa sebagai petambak muda, ketika kanal-kanal ini baru digali, dan sekarang tangannya masih paling cepat memilah udang.",
+      "Udang dipilah ke empat keranjang bambu. Di setiap keranjang, satu kilogram udang besar di satu sisi dan dua kilogram udang sedang di sisi lain, dipisahkan daun pisang. Sisanya, tiga kilogram udang campur, masuk ember. \"Berapa semuanya?\" tanya Bu Rohimah sambil memegang pena di atas nota timbang. Mbah Harjito menjawab lebih dulu, menghitung dengan jari: \"Satu tambah dua, tiga kilo sekeranjang. Empat keranjang, dua belas. Tambah ember, lima belas.\" Dinar menghitung dengan caranya sendiri di buku: \"Udang besar empat kilo. Udang sedang delapan kilo. Empat tambah delapan dua belas. Tambah tiga, lima belas.\" Bu Rohimah menulis 15 di nota. Tak ada yang perlu dipertengkarkan.",
+      "Dari simpang kanal terdengar dengung halus mesin kecil. Kak Febrina datang, insinyur muda dari Bandar Lampung yang sudah sebulan menumpang di rumah kepala kampung. Rambutnya hitam pendek sebatas rahang, kacamata persegi berbingkai emas tipis, kemeja putih lengan panjang digulung, apron kanvas nila penuh kait alat, celana hijau zaitun, sepatu bot cokelat, dan di pinggangnya tergantung kantong kecil bermotif tapis dengan benang emas. Di belakangnya meluncur Si Kemudi, robot perahu sepanjang dua meter: lambung papan jati, satu cadik bambu di sisi kiri, lengkung atap rotan di tengah, satu lengan bambu panjang berkait kuningan, dan tiang kuningan berlensa satu dengan lampu kecil di puncaknya. Ketika mendengar dua cara hitung tadi, Kak Febrina tersenyum. \"Dua jalan, satu angka. Itu yang kami sebut sifat Church–Rosser. Cara hitung boleh banyak, nilainya satu.\"",
+      "Mbah Harjito minta jumlah panen ditulis di dua nota, satu untuk pengepul, satu untuk koperasi. Dinar, yang ingin cepat, menyalin ungkapan yang belum dihitung ke kedua nota: empat kali, satu tambah dua, tambah tiga. Lalu ia menghitung di nota pertama, kemudian di nota kedua. Kak Febrina, yang mengerjakan hal yang sama di buku catatannya, menghitung dulu sampai lima belas, lalu menyalin angka jadi ke dua lembar. \"Lihat,\" katanya. \"Dari tempat kita berpisah tadi, aku cukup satu giliran lagi: menyalin. Kamu butuh dua giliran: menghitung nota pertama, lalu nota kedua. Kita tetap bertemu di angka yang sama, tapi tidak dalam satu giliran masing-masing. Ingat ini. Nanti sore kita butuh.\"",
+      "Menjelang siang, udang harus diantar ke perahu pengepul di dermaga ujung kanal induk. Mbah Harjito dan Dinar naik perahu kayu membawa keranjang, Si Kemudi membawa boks es. Kak Febrina menerangkan aturan yang sudah ia tanam di kepala Si Kemudi: \"Satu giliran itu satu dari tiga pilihan: tetap tertambat, maju satu ruas ke utara, atau maju satu ruas ke timur. Satu ruas itu dari satu simpang ke simpang sebelahnya.\" Di simpang depan rumah, perahu Mbah maju satu ruas ke utara, Si Kemudi maju satu ruas ke timur. \"Aturan simpang!\" seru Kak Febrina dari titian. Perahu Mbah belok ke timur, Si Kemudi belok ke utara, dan dalam satu giliran masing-masing, keduanya bertemu di simpang yang sama, haluan bertemu haluan.",
+      "Tapi perjalanan siang itu lebih panjang. Mbah Harjito harus mampir ke warung es dua ruas di utara, sementara Si Kemudi harus mengambil keranjang kosong milik koperasi tiga ruas di timur. Mereka berpisah di simpang depan rumah. Dinar menoleh ke belakang, melihat Si Kemudi mengecil di kanal yang lurus. \"Mbah yakin kita bisa ketemu lagi?\" Mbah Harjito menyalakan mesin tempel. \"Di kanal ini selalu ketemu. Tiga puluh tahun Mbah di sini, belum pernah ada perahu yang tak bisa menyusul.\" \"Tapi kenapa selalu?\" Mbah diam sebentar, lalu tertawa. \"Tanya Febrina. Dia yang suka kenapa.\"",
+      "Mereka bertemu di simpang dekat dermaga, simpang yang dua ruas di utara dan tiga ruas di timur rumah. Perahu Mbah sampai lewat tiga ruas ke timur sesudah warung es, Si Kemudi lewat dua ruas ke utara sesudah gudang koperasi. Laki-laki di perahu pengepul menimbang ulang keranjang, melirik nota, dan menyebut \"lima belas\" tanpa bertanya siapa yang menghitung. Di perjalanan pulang Dinar berpikir keras. \"Kak, kalau notaku lima belas dan nota Mbah enam belas, berarti salah satu salah hitung, kan? Angka yang sudah jadi kan tak bisa dihitung lagi. Kalau dua-duanya harus bisa ketemu, dan dua-duanya tak bisa bergerak, berarti dari awal memang sudah sama.\" Kak Febrina menoleh dari Si Kemudi. \"Kamu baru saja membuktikan bahwa bentuk normal itu tunggal.\"",
+      "Sore hari, di teras rumah panggung Dinar, Kak Febrina menyandarkan sebuah papan kayu nangka di dinding papan. Papan itu berlubang dalam tiga baris dan empat kolom yang rapi, dan di sampingnya ada kotak berisi pasak kuningan berkepala lampu kecil. \"Ini Papan Temu. Si Kemudi memakainya untuk membuktikan aturan simpang bukan kebetulan.\" Ia menancapkan satu pasak di pojok kiri atas. \"Simpang depan rumah, tempat kalian berangkat.\" Lalu dua pasak ke bawah di tepi kiri: simpang-simpang rute Mbah ke utara. Lalu tiga pasak ke kanan di tepi atas: simpang-simpang rute Si Kemudi ke timur. \"Tiga baris karena rute Mbah dua ruas, ditambah simpang berangkat. Empat kolom karena rute Si Kemudi tiga ruas, ditambah simpang berangkat.\"",
+      "\"Sekarang isi yang di tengah,\" kata Kak Febrina. Dinar langsung menunjuk lubang di tengah papan. Kak Febrina menggeleng. \"Pasak di situ butuh tetangga di atas dan di kirinya. Belum ada.\" Ia menunjuk lubang di baris kedua, kolom kedua. \"Lihat pojok kiri atasnya: simpang berangkat. Dari sana, pasak di atas lubang ini dan pasak di kirinya sama-sama cuma satu ruas. Itu percabangan satu ruas. Aturan simpang menjamin ada simpang temu yang satu giliran dari keduanya. Itulah isi lubang ini.\" Dinar menancapkan pasaknya. Satu per satu, baris demi baris, dari kiri ke kanan, setiap lubang diisi dengan cara yang sama: setiap pasak punya kakak di pojok kiri atasnya. Pasak terakhir menancap di pojok kanan bawah, dan Kak Febrina menyalakan lampunya. Cahaya emas. \"Simpang dekat dermaga,\" bisik Dinar.",
+      "\"Dari pasak terbawah di tepi kiri, ikuti baris paling bawah ke kanan,\" kata Kak Febrina. \"Itu jalan Mbah dari warung es ke simpang temu. Dari pasak paling kanan di tepi atas, ikuti kolom paling kanan ke bawah. Itu jalan Si Kemudi dari gudang koperasi. Papan ini bisa dibuat sebesar apa pun. Kalau aturan simpang berlaku untuk satu ruas, papan ini membuktikan aturan itu berlaku untuk perjalanan sepanjang apa pun.\" Dinar mengangguk pelan, lalu teringat sesuatu. \"Tapi nota tadi pagi? Aku butuh dua giliran.\" \"Itu dia,\" kata Kak Febrina. \"Untuk nota yang disalin sebelum dihitung, aturan simpang satu giliran gagal. Papan ini tak bisa dipasang. Besok aku beri Si Kemudi giliran serentak: boleh mengerjakan beberapa hal sekaligus dalam satu giliran. Dengan itu aturan simpang kembali berlaku.\" Ia menunjuk kincir yang berputar di petak. \"Dan ingat, ada perjalanan yang tak pernah berlabuh. Papan ini hanya berjanji: kalau berlabuh, dermaganya satu.\"",
+      "Malam turun cepat di tanah yang datar. Lampu-lampu kecil di tiang kincir menyala satu per satu sepanjang kanal, dan dengung kincir menjadi satu-satunya bunyi selain jangkrik. Mbah Harjito mampir membawa kopi dalam termos dan bercerita, seperti biasa, tentang tempat yang tak ada di peta mana pun. \"Jauh di timur ada Pulau Abstraksi. Di sana kanal-kanalnya melayang di atas awan, dan namanya Sungai Reduksi Beta. Setiap perahu di sana adalah mesin yang membawa mesin lain. Setiap simpang diterangi satu lentera. Perahu boleh berpisah di simpang mana pun, ke arah mana pun. Tapi tukang lentera di sana hanya punya satu aturan: dua perahu yang berpisah satu ruas harus bisa bertemu satu ruas lagi. Dari aturan kecil itu, seluruh pulau tak pernah kehilangan perahu.\"",
+      "Sesudah Mbah pulang, Dinar mengambil Papan Temu dan mencoba soal yang ditinggalkan Kak Febrina: rute pertama satu ruas ke utara lalu satu ruas ke timur, rute kedua dua ruas ke timur. Ia menancapkan pasak baris demi baris. Di baris ketiga, kolom kedua, ia berhenti lama. Pasak di atasnya dan pasak di kirinya menunjuk simpang yang sama persis. Simpang temunya adalah simpang itu sendiri: salah satu perahu cukup tetap tertambat. Dinar tertawa kecil. Pilihan yang tampak paling malas dalam aturan Si Kemudi ternyata perlu. Tanpa boleh diam, perahu yang sudah sampai tak bisa menunggu temannya.",
+      "Besok paginya Si Kemudi sudah punya lengan kedua, juga dari bambu, juga berkait kuningan. Kak Febrina sedang mengencangkan sekrupnya di titian. Dinar duduk di sebelahnya dan menulis di halaman baru bukunya, huruf besar-besar: Selalu ada simpang untuk bertemu, kalau setiap perpisahan satu ruas bisa ditutup dengan satu ruas. Di bawahnya, lebih kecil: kalau sudah berlabuh, dermaganya satu. Di kanal depan rumah, buih kincir berkilau kena matahari pagi, dan dua perahu pengepul berpapasan di simpang, lalu berpisah ke arah masing-masing, seolah tahu mereka akan bertemu lagi."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/definisi-sifat-church-rosser/cerpen-intermezzo-1.webp",
+        "caption": "Siang di dalam rumah panggung kayu: dua lembar nota kosong tanpa tulisan terbaca di atas meja papan, seorang anak berkaus merah soga menunduk mencoret nota pertama sementara nota kedua menunggu, seorang insinyur muda berkacamata emas sudah selesai dan menyodorkan dua nota yang sama, jendela terbuka ke arah petak tambak berkincir.",
+        "quote": "Kita tetap bertemu di angka yang sama, tapi tidak dalam satu giliran masing-masing."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/definisi-sifat-church-rosser/cerpen-intermezzo-2.webp",
+        "caption": "Malam di Pulau Abstraksi dalam dongeng seorang kakek: kanal-kanal air yang melayang di atas awan serat daluang dan bersilang tegak lurus seperti kisi, lentera di setiap simpang, perahu-perahu kecil yang berpisah ke arah berbeda, dan satu lentera emas di sudut terjauh tempat semua arah bertemu.",
+        "quote": "Dari aturan kecil itu, seluruh pulau tak pernah kehilangan perahu."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Simpang kanal",
+        "texConcept": "Term lambda",
+        "formula": "M, P, Q, N",
+        "explanation": "Setiap simpang adalah satu term. Perahu yang berada di sebuah simpang adalah hitungan yang sedang berada di term itu."
+      },
+      {
+        "storyElement": "Satu giliran perahu",
+        "texConcept": "Satu langkah relasi →X",
+        "formula": "M \\rightarrow_X P",
+        "explanation": "Aturan Si Kemudi adalah sebuah relasi: dari satu simpang, giliran berikutnya boleh berakhir di simpang tertentu saja. Relasi itulah yang diisi ke tempat kosong X."
+      },
+      {
+        "storyElement": "Dua perahu berpisah di simpang depan rumah",
+        "texConcept": "Percabangan dari satu term",
+        "formula": "M \\rightarrow_X P, \\;\\; M \\rightarrow_X Q",
+        "explanation": "Dari term yang sama, dua langkah yang sah bisa berakhir di dua term berbeda, karena term itu memuat lebih dari satu tempat yang bisa dikerjakan."
+      },
+      {
+        "storyElement": "Aturan simpang",
+        "texConcept": "Sifat Church–Rosser",
+        "formula": "P \\rightarrow_X N, \\;\\; Q \\rightarrow_X N",
+        "explanation": "Dua perahu yang berpisah satu ruas selalu bisa bertemu di satu simpang, masing-masing dengan satu giliran lagi. Itulah isi definisi CR untuk relasi satu langkah."
+      },
+      {
+        "storyElement": "Tiga pilihan giliran: tertambat, utara, timur",
+        "texConcept": "Relasi simpang (contoh tambahan)",
+        "formula": "(a,b) \\rightarrow_K (a,b),\\, (a+1,b),\\, (a,b+1)",
+        "explanation": "Simpang ditulis sebagai pasangan bilangan: berapa ruas ke utara, berapa ruas ke timur. Relasi ini bersifat CR, dan kisinya bisa dihitung tangan. Contoh ini bukan dari naskah."
+      },
+      {
+        "storyElement": "Dua cara menghitung panen",
+        "texConcept": "Contoh naskah 4 × (1 + 2) + 3",
+        "formula": "4 \\times 3 + 3 \\;\\twoheadleftarrow\\; 4 \\times (1+2) + 3 \\;\\twoheadrightarrow\\; 4 \\times 1 + 4 \\times 2 + 3",
+        "explanation": "Mbah Harjito menjumlah isi keranjang dulu, Dinar memakai sifat distributif dulu. Kedua jalan bertemu di 12 + 3 lalu sampai di 15."
+      },
+      {
+        "storyElement": "Angka di nota timbang",
+        "texConcept": "Nilai, yaitu term dalam bentuk normal",
+        "formula": "15",
+        "explanation": "Angka yang sudah jadi tak bisa dihitung lagi. Dalam cara pandang naskah, term normal adalah nilai dan relasi reduksi adalah aturan hitung."
+      },
+      {
+        "storyElement": "Lima belas atau enam belas?",
+        "texConcept": "Ketunggalan bentuk normal",
+        "formula": "P, Q \\text{ normal},\\; P \\twoheadrightarrow_\\beta N,\\; Q \\twoheadrightarrow_\\beta N \\;\\Rightarrow\\; P \\equiv N \\equiv Q",
+        "explanation": "Dua angka jadi yang harus bisa bertemu, padahal keduanya tak bisa bergerak, pasti sudah sama sejak awal. Itu argumen naskah bahwa bentuk normal sebuah term tunggal."
+      },
+      {
+        "storyElement": "Pengepul yang tak bertanya siapa menghitung",
+        "texConcept": "Hasil akhir komputasi",
+        "formula": "M \\twoheadrightarrow_\\beta \\mathrm{nf}(M)",
+        "explanation": "Bentuk normal adalah hasil akhir komputasi yang dimulai dari sebuah term, dan hasil akhir itu tidak bergantung pada urutan kerja."
+      },
+      {
+        "storyElement": "Kincir yang berputar semalaman",
+        "texConcept": "Term tanpa bentuk normal",
+        "formula": "\\text{paling banyak satu, bukan tepat satu}",
+        "explanation": "Sifat Church–Rosser tidak menjamin setiap hitungan selesai. Ia hanya menjamin bahwa hitungan yang selesai, selesai di tempat yang sama."
+      },
+      {
+        "storyElement": "Rute Mbah dua ruas, rute Si Kemudi tiga ruas",
+        "texConcept": "Dua rangkaian langkah",
+        "formula": "M \\rightarrow_X P_1 \\rightarrow_X P_2, \\;\\; M \\rightarrow_X Q_1 \\rightarrow_X Q_2 \\rightarrow_X Q_3",
+        "explanation": "Perpisahan yang panjangnya lebih dari satu ruas adalah percabangan untuk tutupan transitif. Panjang kedua rangkaian boleh berbeda."
+      },
+      {
+        "storyElement": "Papan Temu",
+        "texConcept": "Kisi N(i,j) dalam bukti teorema",
+        "formula": "N_{i,j}, \\quad 0 \\le i \\le m,\\; 0 \\le j \\le n",
+        "explanation": "Papan berlubang setinggi m + 1 dan selebar n + 1. Tepi kiri memuat rute pertama, tepi atas memuat rute kedua, dan lubang-lubang lain diisi petak demi petak."
+      },
+      {
+        "storyElement": "Pasak di pojok kiri atas",
+        "texConcept": "Term N(0,0) = M",
+        "formula": "N_{0,0} = M",
+        "explanation": "Simpang berangkat, tempat kedua rute mulai berpisah."
+      },
+      {
+        "storyElement": "Setiap pasak punya kakak di pojok kiri atasnya",
+        "texConcept": "Alasan term R selalu ada",
+        "formula": "N_{i-1,j-1} \\rightarrow_X N_{i-1,j}, \\;\\; N_{i-1,j-1} \\rightarrow_X N_{i,j-1}",
+        "explanation": "Pasak di atas dan pasak di kiri sebuah lubang sama-sama satu langkah dari pasak pojok. Itu percabangan satu langkah, dan CR menjamin titik temunya."
+      },
+      {
+        "storyElement": "Mengisi baris demi baris dari kiri ke kanan",
+        "texConcept": "Urutan definisi rekursif kisi",
+        "formula": "(1,1), \\dots, (1,n), (2,1), \\dots, (m,n)",
+        "explanation": "Setiap petak baru boleh diisi setelah petak di atas, di kiri, dan di pojok kiri atasnya terisi."
+      },
+      {
+        "storyElement": "Pasak berlampu emas di pojok kanan bawah",
+        "texConcept": "Titik temu N(m,n)",
+        "formula": "P \\twoheadrightarrow_X N_{m,n}, \\;\\; Q \\twoheadrightarrow_X N_{m,n}",
+        "explanation": "Baris terbawah membawa P ke sudut, kolom terkanan membawa Q ke sudut. Sudut itu adalah N yang dicari, dan teorema terbukti."
+      },
+      {
+        "storyElement": "Nota yang disalin sebelum dihitung",
+        "texConcept": "Kontraksi-β satu langkah tidak bersifat CR (pengayaan)",
+        "formula": "(\\lambda x.\\, gxx)\\big((\\lambda y.\\, y)a\\big)",
+        "explanation": "Bila redeks dalam tersalin lebih dulu, tiap salinan harus dikerjakan sendiri-sendiri, sehingga satu langkah tidak cukup untuk menyusul. Karena itu teorema belum bisa dipasang pada kontraksi-β."
+      },
+      {
+        "storyElement": "Pasak yang tak perlu berpindah simpang",
+        "texConcept": "Peran langkah diam di tempat (pengayaan)",
+        "formula": "M \\rightarrow_X M",
+        "explanation": "Relasi yang refleksif selalu bisa menutup percabangan yang salah satu sisinya sudah sampai: sisi itu cukup diam."
+      },
+      {
+        "storyElement": "Lengan kedua Si Kemudi, giliran serentak",
+        "texConcept": "Reduksi-β paralel (topik berikutnya)",
+        "formula": "M \\Rightarrow_\\beta M'",
+        "explanation": "Satu langkah yang boleh mengerjakan banyak redeks sekaligus. Relasi inilah yang nanti terbukti bersifat CR, sehingga teorema bisa dipasang."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Sungut, Si Loreng, dan Batu Temu",
+    "subtitle": "Dongeng ceria tentang dua ekor udang kecil yang suka main petak umpet di tambak, seekor kepiting bakau tua yang tinggal di pintu air, dan sebuah permainan yang selalu berakhir dengan bertemu",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Sahabat di Bawah Kincir",
+        "text": "Di sebuah tambak di Dipasena, tinggal dua ekor udang kecil yang bersahabat. Si Sungut punya sungut yang panjang sekali, lebih panjang dari badannya. Si Loreng punya garis-garis biru di punggungnya. Setiap pagi mereka bermain di dekat kincir yang berputar, berenang di antara buih-buih putih. \"Ayo main petak umpet!\" seru Si Sungut. Si Loreng berenang lurus ke depan, ke arah kincir. Si Sungut berenang ke samping, ke arah pintu air. Lho, mereka berpisah! Bagaimana caranya bertemu lagi?",
+        "image": "/images/definisi-sifat-church-rosser/fabel-1.webp",
+        "parentTip": "Tanyakan kepada anak: kalau dua teman berjalan ke arah yang berbeda, bagaimana caranya mereka bisa bertemu lagi? Biarkan anak menebak dengan bebas."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Aturan Nek Capit",
+        "text": "Di pintu air tambak tinggal Nek Capit, kepiting bakau tua bercapit besar dan bercangkang cokelat kehijauan. \"Nenek punya aturan,\" katanya pelan. \"Kalau kalian berpisah satu kayuhan, masing-masing berenang satu kayuhan lagi ke arah temannya tadi. Pasti bertemu.\" Si Sungut sudah satu kayuhan ke samping, jadi ia berenang satu kayuhan lurus ke depan, ke arah yang dipilih Si Loreng. Si Loreng sudah satu kayuhan ke depan, jadi ia berenang satu kayuhan ke samping, ke arah yang dipilih Si Sungut. Cup! Sungut bertemu garis biru. Mereka bertemu di dekat batu bulat di dasar tambak.",
+        "image": "/images/definisi-sifat-church-rosser/fabel-2.webp",
+        "parentTip": "Peragakan dengan dua mainan di atas meja: satu digeser ke kanan, satu ke depan. Lalu masing-masing digeser sekali lagi ke arah yang lain. Keduanya sampai di pojok yang sama."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kulit Kerang di Setiap Pertemuan",
+        "text": "Besoknya mereka berpisah lebih jauh. Si Sungut berenang dua kayuhan, Si Loreng tiga kayuhan. \"Wah, bisakah kita bertemu?\" tanya Si Loreng cemas. Nek Capit tersenyum dan memberi mereka sekeranjang kulit kerang. \"Setiap kali kalian melakukan aturan kecil tadi, taruh satu kulit kerang di tempat bertemu. Baris demi baris, seperti Pak Tani menanam bibit.\" Si Sungut dan Si Loreng menaruh kulit kerang satu per satu. Kulit-kulit kerang itu berbaris rapi seperti papan permainan, sampai kulit kerang terakhir diletakkan di pojok paling jauh. Di situ mereka bertemu!",
+        "image": "/images/definisi-sifat-church-rosser/fabel-3.webp",
+        "parentTip": "Perjalanan yang panjang bisa dipecah menjadi banyak langkah kecil. Ajak anak menyusun kancing atau batu kerikil dalam baris-baris, satu demi satu, dari pojok yang dekat ke pojok yang jauh."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lumut Dihitung Dua Cara",
+        "text": "Siang hari Nek Capit membagi lumut untuk makan. Ada empat daun, di setiap daun ada satu gumpal lumut hijau dan dua gumpal lumut cokelat, dan masih ada tiga gumpal di atas batu. Si Sungut menghitung: satu tambah dua, tiga di setiap daun, empat daun jadi dua belas, tambah tiga jadi lima belas. Si Loreng menghitung: lumut hijau empat, lumut cokelat delapan, semuanya dua belas, tambah tiga jadi lima belas. \"Caramu lain, tapi jawabannya sama!\" seru mereka berdua sambil tertawa.",
+        "image": "/images/definisi-sifat-church-rosser/fabel-4.webp",
+        "parentTip": "Ajak anak menghitung benda di rumah dengan dua cara yang berbeda, misalnya per kelompok lalu dijumlah, atau per warna lalu dijumlah. Hasilnya selalu sama."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Satu Lubang Tidur",
+        "text": "Malam tiba. Lampu kecil di kincir menyala kuning. Si Sungut dan Si Loreng sudah mengantuk. Si Sungut pulang lewat kiri, Si Loreng lewat kanan. Tapi keduanya sampai di lubang lumpur yang sama, lubang tidur mereka di bawah pintu air. \"Kok kita selalu sampai di sini?\" tanya Si Loreng sambil menguap. Nek Capit berbisik, \"Karena rumah kalian cuma satu. Kalau sudah sampai rumah, kalian tak berenang ke mana-mana lagi.\" Dan dua sahabat itu pun tertidur berdampingan.",
+        "image": "/images/definisi-sifat-church-rosser/fabel-5.webp",
+        "parentTip": "Saat menidurkan anak, tanyakan: hari ini kita lewat jalan mana saja? Walau jalannya berbeda-beda, kita selalu pulang ke rumah yang sama."
+      }
+    ],
+    "moral": "Berpisah sebentar tidak apa-apa, asal kita tahu cara bertemu lagi. Perjalanan panjang bisa dikerjakan sedikit demi sedikit, seperti menaruh kulit kerang satu per satu. Dan jalan boleh berbeda, asalkan rumahnya sama."
+  },
+  "poem": {
+    "title": "Simpang di Atas Air",
+    "subtitle": "Sepuluh bait empat baris tentang kanal yang bersilang seperti garis buku kotak, dua nota panen, aturan simpang, angka yang tak bisa dihitung lagi, kincir yang tak pernah berlabuh, papan berpasak yang diisi dari pojok kiri atas, dan lentera emas di sudut terakhir, dari kampung tambak Bumi Dipasena, Tulang Bawang",
+    "image": "/images/definisi-sifat-church-rosser/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Dipasena jalan berkilau,",
+          "kanal bersilang lurus tak berkelok;",
+          "buih kincir putih serupa pulau,",
+          "perahu kayu menunggu di pojok."
+        ]
+      },
+      {
+        "lines": [
+          "Satu menjumlah keranjang dulu,",
+          "satu mengalikan setiap jenis;",
+          "jalan berbeda tak jadi seteru,",
+          "lima belas ditulis di nota tipis."
+        ]
+      },
+      {
+        "lines": [
+          "Dua perahu dari satu simpang,",
+          "satu ke utara, satu ke timur;",
+          "satu giliran lagi, haluan terpampang,",
+          "bertemu di simpang, tak ada yang kabur."
+        ]
+      },
+      {
+        "lines": [
+          "Siapa memilih arah, bebas,",
+          "simpang temu dicari kemudian;",
+          "empat panah satu jenis, jelas,",
+          "satu langkah di setiap sisian."
+        ]
+      },
+      {
+        "lines": [
+          "Angka yang jadi tak bisa dihitung,",
+          "perahu berlabuh tak punya ruas;",
+          "bila dua harus bertemu di ujung,",
+          "sejak awal sama, itulah tuntas."
+        ]
+      },
+      {
+        "lines": [
+          "Kincir berputar sepanjang malam,",
+          "tak pernah sampai di dermaga mana;",
+          "janji simpang tak ikut tenggelam:",
+          "bila berlabuh, dermaganya sama."
+        ]
+      },
+      {
+        "lines": [
+          "Papan nangka berlubang rapi,",
+          "tepi kiri rute ke utara;",
+          "tepi atas rute ke timur lagi,",
+          "lubang di tengah menunggu saudara."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap pasak punya kakak,",
+          "di pojok kiri atas ia berdiri;",
+          "dua tetangga satu langkah tegak,",
+          "aturan simpang mengisi sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Nota disalin sebelum dihitung,",
+          "satu giliran tak sempat mengejar;",
+          "lengan kedua dipasang di ujung,",
+          "besok serentak, langkah melebar."
+        ]
+      },
+      {
+        "lines": [
+          "Lentera emas di sudut terakhir,",
+          "baris bawah dan kolom kanan bertemu;",
+          "dari satu ruas sampai ke hilir,",
+          "selalu ada simpang untuk bertemu."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima longgar a-b-a-b, dan citranya diambil dari kampung tambak udang Bumi Dipasena di Tulang Bawang, Lampung: kanal lurus yang bersilang seperti garis buku kotak, kincir air yang memercikkan buih, perahu kayu, nota timbang, dan rumah panggung. Bait pertama membuka latar. Bait kedua mengikuti contoh naskah $4 \\times (1+2) + 3$ yang dihitung dengan dua cara. Bait ketiga dan keempat adalah definisi sifat Church–Rosser: dua langkah dari $M$, satu langkah lagi di setiap sisi, dan keempat panah dari relasi yang sama. Bait kelima adalah argumen ketunggalan bentuk normal, bait keenam jebakannya: tidak setiap term punya bentuk normal. Bait ketujuh sampai kedelapan mengikuti bukti teorema lewat kisi $N_{i,j}$, termasuk alasan mengapa setiap petak bisa diisi. Bait kesembilan adalah pengayaan tentang kontraksi-$\\beta$ yang belum bersifat CR dan janji reduksi paralel di topik berikutnya. Bait terakhir menutup dengan sudut $N_{m,n}$, titik temu yang dicari."
+  },
+  "verse": {
+    "surahTitle": "Simpang dan Pertemuan",
+    "subtitle": "Sembilan ayat alegoris tentang jalan yang bercabang, angka yang tak bisa dua, perjalanan yang tak selalu berlabuh, dan papan yang diisi dari yang dekat ke yang jauh",
+    "invocation": "Dengan kesabaran seorang petambak yang menunggu air surut sebelum menarik jala, dan ketelitian seorang tukang yang tak menancapkan pasak sebelum tetangganya berdiri.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dua perahu yang berangkat dari simpang yang sama. Yang satu berbelok ke kanan, yang lain ke kiri, dan tak seorang pun keliru karenanya.",
+        "gloss": "Dari satu term bisa keluar dua langkah sah: $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$."
+      },
+      {
+        "number": 2,
+        "text": "Bukan perpisahan yang perlu ditakuti, melainkan perpisahan yang tak bisa ditutup. Maka carilah aturan yang mempertemukan, bukan aturan yang melarang berpisah.",
+        "gloss": "Sifat Church–Rosser: ada $N$ dengan $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$."
+      },
+      {
+        "number": 3,
+        "text": "Dua orang menghitung satu panen dengan dua cara, dan keduanya menulis satu angka. Cara adalah milik yang menghitung, angka adalah milik panen.",
+        "gloss": "Contoh naskah: $4 \\times (1+2) + 3$ lewat $4 \\times 3 + 3$ atau lewat $4 \\times 1 + 4 \\times 2 + 3$, keduanya sampai di $12 + 3$."
+      },
+      {
+        "number": 4,
+        "text": "Yang sudah selesai tak bisa bergerak lagi. Maka bila dua yang sudah selesai harus bertemu, ketahuilah bahwa sejak awal mereka satu.",
+        "gloss": "Dua bentuk normal $P$ dan $Q$ yang bertemu di $N$ hanya bisa bertemu lewat reduksi sepele, jadi $P \\equiv N \\equiv Q$."
+      },
+      {
+        "number": 5,
+        "text": "Jangan menjanjikan setiap perjalanan akan berlabuh. Janjikanlah hanya bahwa perjalanan yang berlabuh akan berlabuh di dermaga yang sama.",
+        "gloss": "CR menjamin bentuk normal paling banyak satu, bukan bahwa setiap term punya bentuk normal."
+      },
+      {
+        "number": 6,
+        "text": "Perjalanan panjang adalah perpisahan-perpisahan kecil yang disusun. Bila setiap yang kecil bisa ditutup, yang panjang pun bisa ditutup.",
+        "gloss": "Teorema: bila $\\rightarrow_X$ bersifat CR, tutupan transitifnya $\\twoheadrightarrow_X$ juga bersifat CR."
+      },
+      {
+        "number": 7,
+        "text": "Jangan menancapkan pasak sebelum dua tetangganya berdiri. Dan lihatlah selalu ke pojok tempat keduanya berpisah, sebab dari sanalah jaminan datang.",
+        "gloss": "Petak $N_{i,j}$ diisi sesudah $N_{i-1,j}$ dan $N_{i,j-1}$, yang sama-sama satu langkah dari $N_{i-1,j-1}$."
+      },
+      {
+        "number": 8,
+        "text": "Ada salinan yang harus dikerjakan satu per satu, dan satu langkah tak cukup untuk menyusul. Bukan jalannya yang salah, melainkan langkahnya yang terlalu sempit.",
+        "gloss": "Pengayaan: $\\rightarrow_\\beta$ tidak bersifat CR, misalnya pada $(\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$; langkah paralel akan melebarkannya."
+      },
+      {
+        "number": 9,
+        "text": "Dan di sudut terjauh papan, lentera menyala bagi dua yang berjalan dari tepi yang berbeda. Begitulah, jalan yang bercabang adalah jalan yang sedang menuju pertemuan.",
+        "gloss": "Sudut kisi $N_{m,n}$ memenuhi $P \\twoheadrightarrow_X N_{m,n}$ dan $Q \\twoheadrightarrow_X N_{m,n}$."
+      }
+    ],
+    "closingReflection": "Banyak hal dalam hidup bisa dikerjakan dengan lebih dari satu cara, dan kita sering cemas memilih cara yang salah. Sifat Church–Rosser mengajarkan sikap yang lebih tenang: bila setiap perbedaan kecil selalu bisa didamaikan, perbedaan besar pun bisa didamaikan, asal kita sabar menyusunnya sedikit demi sedikit dari yang paling dekat. Ia juga mengajarkan kejujuran: tidak semua perjalanan sampai, dan kita tak perlu berpura-pura sebaliknya. Tetapi untuk perjalanan yang sampai, tujuannya satu. Dua orang boleh berbeda cara, selama mereka tahu bahwa yang mereka cari adalah angka yang sama."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Dua Jalan Berakhir Berbeda?",
+    "setting": "Di teras rumah panggung kayu di Bumi Dipasena, Tulang Bawang, menjelang senja, ketika kincir-kincir di petak tambak masih berputar, sebuah papan kayu nangka berlubang bersandar di dinding papan dengan pasak-pasak kuningan di tepi kiri dan tepi atasnya, dan sebuah robot perahu bercadik bambu tertambat di titian",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebuah term lambda bisa memuat beberapa redeks. Maka dari satu term $M$ bisa keluar dua langkah berbeda, $M \\rightarrow_\\beta P$ dan $M \\rightarrow_\\beta Q$. Apakah menurutmu ini masalah?",
+        "choices": [
+          {
+            "label": "Bisa jadi masalah, kalau P dan Q nanti berakhir di dua hasil berbeda.",
+            "nextId": "t2",
+            "insight": "Tepat. Kekhawatiran itulah yang dijawab sifat Church–Rosser: jalan boleh bercabang, asalkan selalu bisa dipertemukan lagi."
+          },
+          {
+            "label": "Bukan masalah, karena kita tinggal memilih satu jalan saja.",
+            "nextId": "t2",
+            "insight": "Memilih satu jalan memang selalu bisa. Tetapi bila jalan lain berakhir di hasil berbeda, maka \"hasil\" sebuah term bergantung pada pilihan kita, dan kalkulus lambda tak lagi layak disebut model hitung."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah mendefinisikan: relasi $\\rightarrow_X$ bersifat Church–Rosser bila setiap kali $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada $N$ dengan $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$. Mengapa naskah menulis $X$, bukan $\\beta$?",
+        "choices": [
+          {
+            "label": "Karena definisinya berlaku untuk relasi apa pun, dan bab ini akan memakainya untuk beberapa relasi.",
+            "nextId": "t3",
+            "insight": "Benar. Bab ini mengisi $X$ dengan reduksi-$\\beta$, reduksi-$\\beta$ paralel, dan versi yang memuat konversi-$\\eta$. Teorema tentang $\\rightarrow_X$ cukup dibuktikan sekali."
+          },
+          {
+            "label": "Karena X adalah nama lain untuk β.",
+            "nextId": "t3",
+            "insight": "Bukan. $X$ adalah tempat kosong. Justru karena tidak terikat pada $\\beta$, definisi dan teorema topik ini bisa dipakai ulang."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dalam definisi itu, siapa yang memilih $P$ dan $Q$, dan siapa yang memilih $N$?",
+        "choices": [
+          {
+            "label": "P dan Q boleh sembarang langkah sah dari M; N dicari sesudahnya dan boleh bergantung pada P dan Q.",
+            "nextId": "t4",
+            "insight": "Tepat. Urutannya: untuk setiap $M$, $P$, $Q$, ada $N$. Yang bercabang bebas, yang mempertemukan menyesuaikan diri."
+          },
+          {
+            "label": "N dipilih dulu, lalu P dan Q harus menuju N.",
+            "nextId": "t4",
+            "insight": "Urutannya terbalik. Kita tidak bisa menentukan titik temu sebelum tahu ke mana kedua jalan bercabang. $N$ boleh bergantung pada $P$ dan $Q$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi contoh $4 \\times (1+2) + 3$. Satu jalan menghitung $1+2$ dulu, jalan lain memakai distributif dulu. Di mana keduanya bertemu?",
+        "choices": [
+          {
+            "label": "Di $12 + 3$, lalu keduanya sampai di $15$.",
+            "nextId": "t5",
+            "insight": "Benar. $4 \\times 3 + 3$ dan $4 \\times 1 + 4 \\times 2 + 3$ sama-sama bisa dihitung menjadi $12 + 3$. Jalan kedua lebih panjang, tetapi titik temunya sama."
+          },
+          {
+            "label": "Tidak bertemu, karena bentuk langkah pertama mereka berbeda.",
+            "nextId": "t5",
+            "insight": "Bentuk langkah pertama memang berbeda, tetapi CR tidak menuntut keduanya sama. Yang dituntut hanya adanya titik temu sesudahnya, dan di sini titik temu itu $12 + 3$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan $M \\twoheadrightarrow_\\beta P$ dan $M \\twoheadrightarrow_\\beta Q$, dengan $P$ dan $Q$ keduanya normal. Bila $\\twoheadrightarrow_\\beta$ bersifat CR, apa yang bisa kita simpulkan?",
+        "choices": [
+          {
+            "label": "Ada $N$ yang dicapai dari keduanya, tetapi term normal tak bisa melangkah, jadi $P \\equiv N \\equiv Q$.",
+            "nextId": "t6",
+            "insight": "Tepat. Reduksi dari term normal hanya bisa reduksi sepele tanpa langkah. Itu argumen naskah bahwa bentuk normal sebuah term tunggal."
+          },
+          {
+            "label": "Hanya bahwa $P$ dan $Q$ mungkin sama.",
+            "nextId": "t6",
+            "insight": "Kita bisa menyimpulkan lebih dari itu. CR memberi $N$ dengan $P \\twoheadrightarrow_\\beta N$ dan $Q \\twoheadrightarrow_\\beta N$. Karena $P$ dan $Q$ normal, kedua reduksi itu tanpa langkah, sehingga $P \\equiv Q$ pasti."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apakah itu berarti setiap term punya tepat satu bentuk normal?",
+        "choices": [
+          {
+            "label": "Tidak. Ada term tanpa bentuk normal. CR hanya menjamin paling banyak satu.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah menulis \"kalau memang ada\". Term yang reduksinya tak pernah selesai tetap ada, dan CR tidak menghapusnya."
+          },
+          {
+            "label": "Ya, karena CR menjamin semua jalan bertemu.",
+            "nextId": "t7",
+            "insight": "Semua jalan memang bisa dipertemukan, tetapi titik temunya belum tentu normal. Term yang tereduksi ke dirinya sendiri selamanya memenuhi CR tanpa pernah punya bentuk normal."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Teorema naskah: bila $\\rightarrow_X$ bersifat CR dan $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuatnya, maka $\\twoheadrightarrow_X$ juga bersifat CR. Untuk membuktikannya, naskah membangun kisi $N_{i,j}$. Apa isi tepi kiri dan tepi atasnya?",
+        "choices": [
+          {
+            "label": "Tepi kiri rangkaian $M, P_1, \\dots, P_m$, tepi atas rangkaian $M, Q_1, \\dots, Q_n$.",
+            "nextId": "t8",
+            "insight": "Tepat. $N_{0,0} = M$, $N_{i,0} = P_i$, $N_{0,j} = Q_j$. Kedua rangkaian langkah yang diberikan menjadi dua tepi kisi."
+          },
+          {
+            "label": "Tepi kiri dan tepi atas diisi titik temu yang kita cari.",
+            "nextId": "t8",
+            "insight": "Titik temu baru muncul di sudut kanan bawah. Kedua tepi justru berisi bahan yang sudah diketahui: rangkaian $P_i$ dan rangkaian $Q_j$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Petak lain, $N_{i,j}$, diisi dengan $R$ sehingga $N_{i-1,j} \\rightarrow_X R$ dan $N_{i,j-1} \\rightarrow_X R$. Mengapa $R$ semacam itu pasti ada?",
+        "choices": [
+          {
+            "label": "Karena $N_{i-1,j}$ dan $N_{i,j-1}$ sama-sama satu langkah dari $N_{i-1,j-1}$, dan CR untuk $\\rightarrow_X$ menutup percabangan itu.",
+            "nextId": "t9",
+            "insight": "Tepat. Petak pojok kiri atas adalah $M$ dalam definisi CR, dan kedua tetangga adalah $P$ dan $Q$-nya. Setiap petak kisi adalah satu belah ketupat CR."
+          },
+          {
+            "label": "Karena dua term apa pun selalu bisa dipertemukan.",
+            "nextId": "t9",
+            "insight": "Tidak. Dua term sembarang, misalnya dua variabel berbeda, tak bisa bertemu. Yang membuat petak bisa diisi adalah asal-usul bersama: kedua tetangga keluar dari petak pojok yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kisi sudah penuh. Dari mana kita tahu $P \\twoheadrightarrow_X N_{m,n}$ dan $Q \\twoheadrightarrow_X N_{m,n}$?",
+        "choices": [
+          {
+            "label": "Baris terbawah adalah rangkaian langkah dari $N_{m,0} = P$ ke $N_{m,n}$, kolom terkanan dari $N_{0,n} = Q$ ke $N_{m,n}$.",
+            "nextId": "t10",
+            "insight": "Benar. Karena $\\twoheadrightarrow_X$ transitif dan memuat $\\rightarrow_X$, kedua rangkaian itu memberi reduksi yang dicari, dan $N_{m,n}$ adalah titik temunya."
+          },
+          {
+            "label": "Karena $N_{m,n}$ adalah bentuk normal.",
+            "nextId": "t10",
+            "insight": "Teorema ini tidak berbicara tentang bentuk normal sama sekali. $N_{m,n}$ hanyalah sudut kisi, dan yang kita perlukan adalah jalan menuju ke sana: baris terbawah dan kolom terkanan."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bolehkah kita langsung memakai teorema ini dengan $\\rightarrow_X$ berupa kontraksi-$\\beta$ satu langkah?",
+        "choices": [
+          {
+            "label": "Tidak. Kontraksi-$\\beta$ satu langkah tidak bersifat CR, misalnya karena redeks yang tersalin harus dikerjakan satu per satu.",
+            "nextId": "t11",
+            "insight": "Tepat, dan ini pengayaan di luar naskah. Pada $(\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$, jalur yang menyalin redeks dalam butuh dua langkah untuk menyusul jalur lain yang cukup satu langkah."
+          },
+          {
+            "label": "Boleh, karena $\\twoheadrightarrow_\\beta$ memang tutupan dari $\\rightarrow_\\beta$.",
+            "nextId": "t11",
+            "insight": "Hubungan tutupannya memang benar, tetapi andaian teorema juga menuntut $\\rightarrow_\\beta$ bersifat CR, dan itu gagal. Karena itu bab ini mencari relasi satu langkah lain yang lebih lebar."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana rencana bab ini untuk membuktikan bahwa $\\twoheadrightarrow_\\beta$ bersifat CR?",
+        "choices": [
+          {
+            "label": "Cari relasi $\\Rightarrow_\\beta$ yang bersifat CR dan yang tutupan transitifnya tepat $\\twoheadrightarrow_\\beta$, lalu pasang teorema ini.",
+            "nextId": "t12",
+            "insight": "Benar. Relasi itu adalah reduksi-$\\beta$ paralel, yang boleh mengerjakan banyak redeks sekaligus dan boleh tidak mengerjakan apa pun. Dua topik berikutnya membuktikan kedua sifatnya."
+          },
+          {
+            "label": "Buktikan langsung untuk $\\twoheadrightarrow_\\beta$ tanpa teorema ini.",
+            "nextId": "t12",
+            "insight": "Itu mungkin, tetapi jauh lebih rumit, karena dua rangkaian panjang bisa saling menyalin dan membuang redeks. Teorema ini memungkinkan kita cukup menganalisis satu langkah di setiap sisi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita bawa pulang sore ini? Sebuah definisi yang berlaku untuk relasi apa pun, sebuah contoh hitung yang berakhir di $15$ lewat dua jalan, akibat bahwa dua bentuk normal hanya bisa bertemu dengan tidak bergerak, peringatan bahwa tidak setiap hitungan selesai, dan sebuah kisi yang setiap petaknya adalah belah ketupat kecil. Topik berikutnya memberi kita langkah yang cukup lebar untuk memasang kisi itu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Febrina · Insinyur Kanal",
+    "authorHandle": "@febrina_simpang_kanal",
+    "authorBio": "Insinyur muda, sebulan ini menumpang di kampung tambak Bumi Dipasena. Siang: merakit robot perahu dari bambu, jati, dan kuningan. Malam: membaca kalkulus lambda di teras rumah panggung sambil mendengarkan kincir.",
+    "timestamp": "2 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini di Dipasena aku sadar aturan yang kutanam di robot perahuku, Si Kemudi, punya nama resmi: SIFAT CHURCH–ROSSER. Utas buat yang penasaran kenapa jalan hitung yang bercabang nggak bikin hasilnya jadi dua:",
+        "likes": "946",
+        "reposts": "203"
+      },
+      {
+        "index": 2,
+        "text": "1/ Definisinya untuk relasi APA PUN, bukan cuma reduksi-β. Relasi →X bersifat CR kalau tiap kali M →X P dan M →X Q, ada N dengan P →X N dan Q →X N. Di kanal: dua perahu pisah satu ruas dari simpang yang sama, masing-masing satu giliran lagi, ketemu.",
+        "formula": "M \\rightarrow_X P,\\; M \\rightarrow_X Q \\;\\Longrightarrow\\; \\exists N\\; (P \\rightarrow_X N \\land Q \\rightarrow_X N)",
+        "likes": "512",
+        "reposts": "97",
+        "reply": {
+          "handle": "@mbah_harjito_tambak",
+          "displayName": "Mbah Harjito",
+          "time": "1 jam lalu",
+          "text": "Tiga puluh tahun di kanal ini, belum pernah ada perahu yang tak bisa menyusul. Baru tahu ternyata ada namanya."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Contoh dari naskahnya pakai aljabar SD. 4 × (1 + 2) + 3. Tadi pagi tetangga kami menghitung isi keranjang dulu, anak tetangga pakai distributif dulu. Dua jalan, ketemu di 12 + 3, lalu 15. Cara boleh banyak, nilai tetap satu.",
+        "formula": "4 \\times 3 + 3 \\;\\leftarrow\\; 4 \\times (1+2) + 3 \\;\\rightarrow\\; 4 \\times 1 + 4 \\times 2 + 3",
+        "likes": "488",
+        "reposts": "76"
+      },
+      {
+        "index": 4,
+        "text": "3/ Akibat paling penting: bentuk normal itu TUNGGAL (kalau ada). Dua bentuk normal P dan Q harus ketemu di suatu N. Tapi term normal nggak bisa melangkah. Jadi satu-satunya cara ketemu: nggak gerak sama sekali. P ≡ N ≡ Q. Anak tetangga kami menemukan ini sendiri di perahu.",
+        "formula": "P, Q \\text{ normal},\\; P \\twoheadrightarrow_\\beta N,\\; Q \\twoheadrightarrow_\\beta N \\;\\Rightarrow\\; P \\equiv N \\equiv Q",
+        "likes": "701",
+        "reposts": "158",
+        "reply": {
+          "handle": "@dinar_kelas6",
+          "displayName": "Dinar",
+          "time": "50 menit lalu",
+          "text": "Angka yang sudah jadi kan nggak bisa dihitung lagi, Kak. Jadi kalau harus ketemu ya pasti sudah sama.",
+          "nestedReply": {
+            "handle": "@febrina_simpang_kanal",
+            "displayName": "Febrina · Insinyur Kanal",
+            "time": "45 menit lalu",
+            "text": "Persis. Ingat juga: 'kalau ada'. Kincir di petak ibumu muter semalaman dan nggak pernah sampai mana-mana."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Teorema pertama bab ini: kalau →X bersifat CR, tutupan transitifnya ↠X juga CR. Artinya cukup periksa percabangan SATU langkah, otomatis berlaku buat perjalanan sepanjang apa pun. Buktinya pakai kisi, aku bikin versi kayu namanya Papan Temu.",
+        "formula": "\\rightarrow_X \\text{ CR} \\;\\Longrightarrow\\; \\twoheadrightarrow_X \\text{ CR}",
+        "likes": "634",
+        "reposts": "121"
+      },
+      {
+        "index": 6,
+        "text": "5/ Cara isi kisinya: tepi kiri = rute pertama P1..Pm, tepi atas = rute kedua Q1..Qn. Tiap lubang lain diisi titik temu satu langkah dari tetangga atas & kirinya. Kuncinya: kedua tetangga itu keluar dari lubang pojok kiri atas yang sama, jadi CR menjamin titik temunya ada. Sudut kanan bawah = jawaban.",
+        "formula": "N_{i-1,j-1} \\rightarrow_X N_{i-1,j},\\;\\; N_{i-1,j-1} \\rightarrow_X N_{i,j-1} \\;\\Rightarrow\\; N_{i,j}",
+        "likes": "577",
+        "reposts": "109"
+      },
+      {
+        "index": 7,
+        "text": "6/ Plot twist (ini pengayaan, bukan dari naskah): kontraksi-β satu langkah sendiri NGGAK bersifat CR. Kalau redeks dalam tersalin jadi dua, tiap salinan harus dikerjakan satu-satu, jadi satu langkah nggak cukup buat nyusul. Sama kayak nota yang disalin sebelum dihitung.",
+        "formula": "(\\lambda x.\\, gxx)\\big((\\lambda y.\\, y)a\\big)",
+        "likes": "812",
+        "reposts": "187",
+        "reply": {
+          "handle": "@koperasi_dipasena",
+          "displayName": "Koperasi Petambak",
+          "time": "30 menit lalu",
+          "text": "Makanya nota dihitung dulu baru disalin, Bu, Pak. Hemat kertas, hemat waktu."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Jalan keluarnya di topik berikutnya: reduksi-β paralel, langkah yang boleh mengerjakan banyak redeks sekaligus. Besok Si Kemudi dapat lengan kedua. Kalau relasi itu CR dan tutupannya tepat ↠β, tinggal pasang teorema tadi. Selesai. Sampai jumpa di simpang berikutnya.",
+        "formula": "\\Rightarrow_\\beta \\text{ CR} \\;\\;\\&\\;\\; (\\Rightarrow_\\beta)^+ = \\twoheadrightarrow_\\beta \\;\\Longrightarrow\\; \\twoheadrightarrow_\\beta \\text{ CR}",
+        "likes": "903",
+        "reposts": "214"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kanal-kanal Bumi Dipasena.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang perlu dijaga bukan agar tak berpisah, melainkan agar selalu bisa bertemu.",
+        "resonance": "Sifat Church–Rosser tidak melarang $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$ berbeda; ia menjamin ada $N$ sesudahnya."
+      },
+      {
+        "number": "02",
+        "text": "Cara milik yang menghitung, angka milik yang dihitung.",
+        "resonance": "Term normal adalah nilai, relasi reduksi adalah aturan hitung; $4 \\times (1+2) + 3$ punya satu nilai, $15$."
+      },
+      {
+        "number": "03",
+        "text": "Dua yang sudah selesai hanya bisa bertemu dengan tidak bergerak.",
+        "resonance": "Bila $P$ dan $Q$ normal dan keduanya tereduksi ke $N$, maka $P \\equiv N \\equiv Q$."
+      },
+      {
+        "number": "04",
+        "text": "Janji yang jujur berbunyi: bila sampai, tujuannya satu.",
+        "resonance": "CR menjamin bentuk normal paling banyak satu, bukan bahwa setiap term punya bentuk normal."
+      },
+      {
+        "number": "05",
+        "text": "Jaga setiap perpisahan kecil, maka perpisahan besar terjaga dengan sendirinya.",
+        "resonance": "Teorema: bila $\\rightarrow_X$ bersifat CR, tutupan transitifnya $\\twoheadrightarrow_X$ juga bersifat CR."
+      },
+      {
+        "number": "06",
+        "text": "Sebelum mempertemukan dua tetangga, tengoklah tempat mereka berpisah.",
+        "resonance": "$N_{i-1,j}$ dan $N_{i,j-1}$ bisa dipertemukan karena keduanya satu langkah dari $N_{i-1,j-1}$."
+      },
+      {
+        "number": "07",
+        "text": "Yang tertinggal tak selalu salah jalan; kadang langkahnya saja yang terlalu sempit.",
+        "resonance": "Pengayaan: $\\rightarrow_\\beta$ tidak bersifat CR karena salinan redeks dikerjakan satu per satu; reduksi paralel melebarkan langkahnya."
+      },
+      {
+        "number": "08",
+        "text": "Yang sudah sampai boleh menunggu.",
+        "resonance": "Relasi refleksif, $M \\rightarrow_X M$, selalu bisa menutup percabangan yang salah satu sisinya sudah tiba."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Utara, Timur, atau Tertambat",
+    "subtitle": "Catatan batin sebuah robot perahu bercadik bambu di kanal-kanal Bumi Dipasena, dari panen pagi sampai lampu-lampu kincir menyala di malam hari",
+    "paragraphs": [
+      "Simpang depan rumah, lensa jernih, kanal lurus ke utara, kanal lurus ke timur, buih kincir di petak kiri, buih kincir di petak kanan, boks es di dek terasa dingin di papan jatiku, pilihan giliran ini tiga saja: tertambat, satu ruas ke utara, satu ruas ke timur, tak ada yang keempat, perahu kayu bergaris merah soga di sebelahku menyalakan mesin tempel, anak berkaus merah di haluannya melambai, kakek berpeci di buritan tidak melambai, ia sudah tahu aku akan menyusul, perahu mereka maju ke utara, aku maju ke timur, aturan simpang, aturan simpang, belok ke utara sekarang, satu ruas, dan di simpang ini haluan bertemu haluan, tepat, selalu tepat, aku tidak tahu mengapa selalu tepat, aku hanya tahu aturanku, dan Kak Febrina bilang aturanku cukup, asal setiap perpisahan satu ruas bisa kututup satu ruas, maka perpisahan sepanjang apa pun bisa kututup, tapi bagaimana, bagaimana dengan perpisahan yang panjang, kakek itu ke warung es dua ruas di utara, aku ke gudang koperasi tiga ruas di timur, mereka mengecil di belakangku, lensaku tak bisa lagi melihat garis merah soga itu.",
+      "Papan Temu di dek, kayu nangka, tiga baris, empat kolom, pasak kuningan dengan lampu kecil di kepalanya, tepi kiri dua pasak rute kakek, tepi atas tiga pasak ruteku, pojok kiri atas simpang rumah, lubang kosong di baris kedua kolom kedua, lihat pojok kiri atasnya, dari sana pasak di atas satu ruas, pasak di kiri satu ruas, itu percabangan satu ruas, aku tahu menutupnya, tancap, lubang berikutnya di kanan, pojok kiri atasnya pasak atas yang pertama, dari sana dua tetangga satu ruas, tancap, lalu tancap, baris kedua penuh, baris ketiga, pojoknya selalu sudah ada, tetangganya selalu sudah ada, aku tak pernah harus menebak, anak itu tadi mau menancap di tengah lebih dulu dan bingung, aku tak bisa bingung, aku hanya bisa menunggu tetangga, tancap, tancap, pasak terakhir di pojok kanan bawah, lampu emas, baris terbawah jalan kakek dari warung es, kolom terkanan jalanku dari gudang, dua-duanya sampai di sini, simpang dekat dermaga, laki-laki di perahu pengepul menyebut lima belas, tidak bertanya siapa menghitung, aku juga tidak bertanya.",
+      "Nota tadi pagi masih mengganggu sirkuitku, nota disalin sebelum dihitung, dua lembar, anak itu menghitung lembar pertama lalu lembar kedua, dua giliran, Kak Febrina satu giliran, aku mencoba memasang aturan simpang di situ dan gagal, tak ada simpang temu satu giliran, papan tak bisa dipasang, bukan jalannya yang salah, langkahnya yang terlalu sempit, besok aku dapat lengan kedua, giliran serentak, dua salinan dikerjakan bersama, lalu aturan simpang berlaku lagi, lalu papan bisa dipasang lagi, malam sekarang, lampu-lampu kincir menyala di sepanjang kanal seperti titik-titik di kisi yang tak berujung, kincir di petak ibu anak itu berputar terus, tidak ke utara, tidak ke timur, tidak pernah berlabuh, aturanku tak berjanji apa-apa tentang kincir, aturanku hanya berjanji tentang yang berlabuh, bila berlabuh dermaganya satu, kakek itu bercerita tentang pulau di mana kanal melayang di atas awan dan setiap simpang punya lentera, aku tidak punya mimpi, tapi kalau punya, aku ingin berlayar di sana, memilih utara, memilih timur, memilih tertambat, dan selalu, selalu, menemukan simpang untuk bertemu."
+    ]
+  },
+  "song": {
+    "title": "Simpang Temu",
+    "artist": "Sanggar Gitar Tunggal Rawajitu",
+    "album": "Almanak Kalkulus Lambda · Lagu Pertama Bab Church–Rosser",
+    "tempo": "84 BPM · Petikan gitar tunggal yang tenang seperti perahu melaju di kanal lurus",
+    "keySignature": "A Minor",
+    "coverImage": "/images/definisi-sifat-church-rosser/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dari simpang depan rumah kita berangkat,",
+          "satu ke utara, satu ke timur merapat,",
+          "jangan risau kalau haluan berpisah,",
+          "satu giliran lagi, bertemu di pinggir tanah."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Empat keranjang, satu ember di pematang,",
+          "dihitung dua cara oleh kakek dan anak,",
+          "yang satu menjumlah, yang satu mengali,",
+          "lima belas di nota, tak berubah lagi."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Selalu ada simpang untuk bertemu,",
+          "asal tiap pisah satu ruas ditutup satu,",
+          "selalu ada lentera yang menunggu,",
+          "bila berlabuh, dermaganya cuma satu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Papan nangka berlubang baris dan lajur,",
+          "pasak di tepi kiri, pasak di tepi atas berjajar,",
+          "tengok pojok kiri atas sebelum menancap,",
+          "satu demi satu sampai sudut lengkap."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kincir berputar tak pernah sampai,",
+          "nota disalin, satu langkah tak memadai,",
+          "besok lengan kedua dipasang di haluan,",
+          "giliran serentak melebarkan jalan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lampu emas di sudut, lampu kincir di kanal,", "dua jalan pulang, satu simpang yang dikenal."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan gaya gitar tunggal Lampung, tradisi petikan gitar solo yang mengiringi syair dan pantun, ditemani cetik, gamolan bambu khas Lampung, untuk bagian tertentu. Bait 1 dibuka petikan gitar tunggal yang tenang dan lurus, seperti perahu yang melaju di kanal. Bait 2 menambahkan cetik dengan dua pola berbeda yang kemudian bertemu pada nada yang sama di akhir baris keempat, seperti dua cara hitung yang sampai di angka yang sama. Reff dinyanyikan bersama, dan pada kata \"bertemu\" gitar dan cetik jatuh di satu nada. Bait 3 dinyanyikan pelan, satu petikan untuk setiap pasak yang ditancapkan. Bridge memakai pola petikan yang berputar di dua nada saja, seperti kincir yang tak pernah sampai, lalu melebar pada baris terakhir. Outro kembali ke gitar tunggal yang makin pelan dan berhenti pada satu nada panjang, seperti lentera di sudut terakhir."
+  },
+  "guidedImagery": {
+    "title": "Dari Kabut Subuh di Kanal ke Lentera di Sudut Terakhir",
+    "intro": "Duduklah dengan nyaman, punggung tegak tapi tidak kaku, tangan di pangkuan. Kita akan berjalan dari kanal yang berkabut di subuh hari, melewati panen pagi, dua perahu yang berpisah di siang hari, sebuah papan berpasak di sore hari, sampai malam di sebuah pulau khayalan, dan merasakan bagaimana satu aturan kecil, menutup setiap perpisahan satu langkah dengan satu langkah, bisa menjaga semua perjalanan tetap bertemu.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Simpang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di titian papan pada subuh yang tenang. Di depanmu sebuah simpang kanal: satu kanal lurus ke depan, satu kanal lurus ke samping, keduanya menghilang ke dalam kabut tipis. Air hampir tak beriak. Sebuah perahu kayu tertambat di simpang itu, menunggu. Belum ada yang memilih arah. Simpang ini adalah titik awal, tempat semua jalan nanti bercabang. Tarik napas pelan, dan biarkan dirimu menjadi simpang itu: tenang, terbuka ke segala arah.",
+        "sensoryCue": "Rasakan dinginnya papan titian di bawah telapak tanganmu, dan hirup bau air payau yang bercampur embun.",
+        "image": "/images/definisi-sifat-church-rosser/guided-1.webp",
+        "conceptAnchor": "Sebuah term $M$ sebelum langkah apa pun, tempat dua langkah $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$ akan bercabang."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pagi: Dua Cara Menghitung",
+        "durationSeconds": 35,
+        "prompt": "Matahari naik dan kabut menipis. Di pematang, empat keranjang udang berjajar, satu ember di sampingnya. Seorang kakek menghitung dengan jari: isi keranjang dulu, lalu dikali empat. Seorang anak menghitung di bukunya: setiap jenis dulu, lalu dijumlah. Dengarkan dua suara itu, berbeda irama, berbeda urutan. Lalu dengarkan keduanya sampai di angka yang sama. Rasakan kelegaan kecil ketika dua jalan yang berbeda tiba di satu tempat.",
+        "sensoryCue": "Dengarkan udang yang meloncat di dalam keranjang, dan rasakan hangat matahari pagi di pipimu.",
+        "image": "/images/definisi-sifat-church-rosser/section-timbang.webp",
+        "conceptAnchor": "Contoh naskah: $4 \\times (1+2) + 3$ lewat dua jalan yang bertemu di $12 + 3$, lalu satu nilai, $15$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Siang: Dua Perahu Berpisah",
+        "durationSeconds": 40,
+        "prompt": "Kini siang terang. Dari simpang yang sama, dua perahu berangkat. Yang satu melaju lurus ke depan, yang lain berbelok ke samping. Lihat jarak di antara keduanya bertambah, dan biarkan sedikit kecemasan muncul: akankah mereka bertemu lagi? Lalu dengarkan sebuah aturan sederhana: masing-masing satu giliran lagi, ke arah yang dipilih temannya. Lihat kedua perahu berbelok, dan dalam satu giliran, haluan bertemu haluan di simpang yang sama. Embuskan napas panjang.",
+        "sensoryCue": "Rasakan angin siang dari kanal yang lurus, dan dengarkan dengung dua mesin perahu yang perlahan menjadi satu bunyi.",
+        "image": "/images/definisi-sifat-church-rosser/section-simpang.webp",
+        "conceptAnchor": "Sifat Church–Rosser: bila $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada $N$ dengan $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sore: Pasak demi Pasak",
+        "durationSeconds": 45,
+        "prompt": "Sore datang dengan cahaya keemasan. Di dinding rumah panggung bersandar sebuah papan kayu berlubang dalam baris dan kolom. Pasak-pasak kuningan sudah tertancap di tepi kiri dan tepi atasnya. Ambil satu pasak. Sebelum menancapkannya, lihat pojok kiri atas lubang itu, tempat kedua tetangganya berpisah. Tancapkan. Ambil pasak berikutnya, lihat pojoknya, tancapkan. Baris demi baris, dengan irama napasmu. Tak ada yang perlu ditebak. Setiap pasak punya tempatnya, sampai pasak terakhir menancap di pojok kanan bawah dan lampunya menyala emas.",
+        "sensoryCue": "Rasakan dinginnya pasak kuningan di ujung jarimu dan bunyi kecil ketika ia masuk ke kayu.",
+        "image": "/images/definisi-sifat-church-rosser/section-kisi.webp",
+        "conceptAnchor": "Kisi $N_{i,j}$: setiap petak dicapai satu langkah dari petak atas dan kirinya, dan sudut $N_{m,n}$ adalah titik temu $P$ dan $Q$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam: Lentera di Sudut Terakhir",
+        "durationSeconds": 45,
+        "prompt": "Malam turun. Bayangkan kanal-kanal itu terangkat perlahan dari tanah, melayang di atas awan yang lembut seperti serat kertas, masih bersilang lurus seperti kisi. Di setiap simpang menyala satu lentera. Perahu-perahu kecil berpisah ke segala arah, dan kamu tidak cemas lagi, karena kamu tahu setiap perpisahan kecil punya pertemuannya. Jauh di sudut terakhir, satu lentera emas menyala lebih terang dari yang lain, tempat semua jalan yang berlabuh akhirnya berlabuh. Biarkan cahayanya menetap di dadamu. Lalu, perlahan, buka matamu.",
+        "sensoryCue": "Dengarkan dengung kincir di kejauhan dan suara jangkrik, lalu rasakan napasmu kembali ke irama biasa.",
+        "image": "/images/definisi-sifat-church-rosser/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Bentuk normal, bila ada, tunggal: semua jalan yang tiba di term normal tiba di term yang sama."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang topik pembuka bab Church–Rosser: definisi sifat Church–Rosser untuk relasi sembarang, contoh $4 \\times (1+2) + 3$, ketunggalan bentuk normal, teorema tentang tutupan transitif, dan kisi $N_{i,j}$ dalam buktinya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu sifat Church–Rosser?",
+        "answer": "Sebuah relasi $\\rightarrow_X$ pada term bersifat Church–Rosser (CR) bila setiap kali $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada suatu $N$ dengan $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$. Dua langkah yang bercabang dari term yang sama selalu bisa dipertemukan lagi.",
+        "formula": "M \\rightarrow_X P,\\; M \\rightarrow_X Q \\;\\Longrightarrow\\; \\exists N\\; (P \\rightarrow_X N \\land Q \\rightarrow_X N)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti huruf $X$ dalam $\\rightarrow_X$?",
+        "answer": "$X$ adalah tempat kosong. Definisinya berlaku untuk relasi apa pun pada term. Bab ini mengisinya dengan reduksi-$\\beta$ $\\twoheadrightarrow_\\beta$, reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$, dan kelak reduksi-$\\beta\\eta$ beserta versi paralelnya."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa sifat ini penting?",
+        "answer": "Karena ia menjamin bahwa urutan kerja tidak mengubah hasil. Bila term normal dipandang sebagai nilai dan reduksi sebagai aturan hitung, CR berarti: cara melanjutkan hitungan boleh banyak, tetapi nilainya hanya satu. Tanpa jaminan itu, kalkulus lambda tak layak disebut model komputasi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa akibat terpenting sifat Church–Rosser?",
+        "answer": "Bila $\\twoheadrightarrow_\\beta$ bersifat CR, bentuk normal sebuah term, bila ada, tunggal. Dua bentuk normal $P$ dan $Q$ dari $M$ harus bertemu di suatu $N$, dan karena term normal tak bisa melangkah, $P \\equiv N \\equiv Q$.",
+        "formula": "M \\twoheadrightarrow_\\beta P,\\; M \\twoheadrightarrow_\\beta Q,\\; P, Q \\text{ normal} \\;\\Longrightarrow\\; P \\equiv Q"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa isi teorema di topik ini?",
+        "answer": "Bila relasi $\\rightarrow_X$ bersifat CR dan $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuat $\\rightarrow_X$, maka $\\twoheadrightarrow_X$ juga bersifat CR. Sifat itu menurun dari satu langkah ke rangkaian langkah.",
+        "formula": "\\rightarrow_X \\text{ CR} \\;\\Longrightarrow\\; \\twoheadrightarrow_X \\text{ CR}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Analogi",
+        "question": "Apa hubungan contoh 4 × (1 + 2) + 3 dengan term lambda?",
+        "answer": "Contoh itu ilustrasi dari aljabar sekolah. Ungkapannya bisa dihitung lewat $4 \\times 3 + 3$ atau lewat $4 \\times 1 + 4 \\times 2 + 3$, dan keduanya bisa dihitung lagi menjadi $12 + 3$. Sama seperti term yang memuat dua redeks, ada dua langkah pertama yang berbeda, tetapi jalannya bertemu lagi dan hasil akhirnya satu, $15$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Analogi",
+        "question": "Dalam cerita Dipasena, apa yang berperan sebagai term dan sebagai langkah?",
+        "answer": "Setiap simpang kanal adalah sebuah term, dan setiap giliran perahu adalah satu langkah relasi. Aturan Si Kemudi, yaitu tetap tertambat, maju satu ruas ke utara, atau maju satu ruas ke timur, adalah satu relasi tertentu. Aturan simpang, dua perahu yang berpisah satu ruas selalu bertemu dengan satu giliran lagi, adalah sifat CR untuk relasi itu."
+      },
+      {
+        "id": "faq-8",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan Papan Temu?",
+        "answer": "Papan Temu adalah kisi $N_{i,j}$ dalam bukti teorema. Tepi kirinya memuat rangkaian $P_1, \\dots, P_m$, tepi atasnya memuat rangkaian $Q_1, \\dots, Q_n$, dan setiap lubang lain diisi titik temu satu langkah dari lubang di atas dan di kirinya. Pasak di pojok kanan bawah adalah titik temu $P$ dan $Q$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\rightarrow_X$ dan $\\twoheadrightarrow_X$?",
+        "answer": "$\\rightarrow_X$ adalah relasi yang diberikan, biasanya satu langkah. $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuatnya, yaitu tutupan transitifnya: $M \\twoheadrightarrow_X M'$ bila ada rangkaian satu langkah $\\rightarrow_X$ atau lebih dari $M$ ke $M'$.",
+        "formula": "M \\equiv M_1 \\rightarrow_X M_2 \\rightarrow_X \\cdots \\rightarrow_X M_k \\equiv M'"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $N_{i,j}$ dalam bukti?",
+        "answer": "Term di baris ke-$i$ dan kolom ke-$j$ dari kisi setinggi $m+1$ dan selebar $n+1$. $N_{0,0} = M$, $N_{i,0} = P_i$, $N_{0,j} = Q_j$, dan untuk $i, j \\ge 1$, $N_{i,j}$ adalah term $R$ dengan $N_{i-1,j} \\rightarrow_X R$ dan $N_{i,j-1} \\rightarrow_X R$.",
+        "formula": "N_{0,0} = M, \\quad N_{i,0} = P_i, \\quad N_{0,j} = Q_j"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\equiv$ dalam $P \\equiv Q$?",
+        "answer": "Identik secara sintaksis, dengan term dipandang sampai kesetaraan-$\\alpha$. Jadi $P \\equiv Q$ berarti $P$ dan $Q$ paling banyak berbeda dalam nama variabel terikat, misalnya $\\lambda u.\\, u \\equiv \\lambda w.\\, w$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana gambar belah ketupat berkaitan dengan definisi?",
+        "answer": "Taruh $M$ di puncak, $P$ dan $Q$ di kiri dan kanan, $N$ di dasar. Dua panah keluar dari $M$, dua panah masuk ke $N$, semuanya panah $\\rightarrow_X$. CR berkata: setiap kali bagian atas belah ketupat ada, bagian bawahnya bisa dilengkapi. Setiap petak kisi dalam bukti adalah satu belah ketupat seperti itu.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow & & \\searrow \\\\ P & & Q \\\\ \\searrow & & \\swarrow \\\\ & N & \\end{array}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah sifat Church–Rosser menjamin setiap term punya bentuk normal?",
+        "answer": "Tidak. CR hanya menjamin bentuk normal paling banyak satu. Term yang reduksinya tak pernah selesai tetap ada. Naskah menulis bahwa hasil akhir komputasi hanya satu \"kalau memang ada\"."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah CR menuntut $P$ dan $Q$ sama?",
+        "answer": "Tidak. $P$ dan $Q$ boleh berbeda. Yang dituntut hanya adanya $N$ yang dicapai dari keduanya. Dalam contoh naskah, $4 \\times 3 + 3$ dan $4 \\times 1 + 4 \\times 2 + 3$ jelas berbeda, tetapi keduanya bertemu di $12 + 3$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah titik temu dicapai dengan banyak langkah?",
+        "answer": "Tergantung relasinya. Dalam definisi, keempat panah adalah relasi yang sama. Bila relasinya satu langkah, titik temu harus dicapai dalam tepat satu langkah dari setiap sisi. Bila relasinya $\\twoheadrightarrow_X$, rangkaian langkah diperbolehkan. Teorema topik ini menghubungkan kedua versi itu."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Mengapa setiap petak kisi pasti bisa diisi?",
+        "answer": "Bukan karena dua term sembarang selalu bisa bertemu, melainkan karena tetangga atas $N_{i-1,j}$ dan tetangga kiri $N_{i,j-1}$ sama-sama satu langkah dari petak pojok $N_{i-1,j-1}$. Itu percabangan satu langkah, dan CR untuk $\\rightarrow_X$ menutupnya.",
+        "formula": "N_{i-1,j-1} \\rightarrow_X N_{i-1,j}, \\quad N_{i-1,j-1} \\rightarrow_X N_{i,j-1}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Apakah argumen ketunggalan bentuk normal butuh refleksivitas?",
+        "answer": "Ya. Argumennya memakai bahwa dari term normal, satu-satunya reduksi adalah reduksi sepele tanpa langkah. Itu berarti relasi yang dipakai, $\\twoheadrightarrow_\\beta$, harus mengizinkan nol langkah. Untuk relasi yang tidak refleksif, term normal tak bisa tereduksi ke apa pun, dan percabangan yang berakhir di term normal tak bisa ditutup."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah kontraksi-$\\beta$ $\\rightarrow_\\beta$ bersifat CR?",
+        "answer": "Tidak, dalam arti definisi ini. Ini pengayaan di luar naskah. Dari $(\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$, jalur yang menyalin redeks dalam butuh dua langkah untuk sampai di $gaa$, sedangkan jalur lain cukup satu. Tidak ada $N$ yang dicapai dalam satu langkah dari keduanya.",
+        "formula": "(\\lambda x.\\, gxx)\\big((\\lambda y.\\, y)a\\big)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Kalau begitu, bagaimana membuktikan CR untuk $\\twoheadrightarrow_\\beta$?",
+        "answer": "Dengan menemukan relasi satu langkah yang lebih lebar, reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$, yang bersifat CR dan yang tutupan transitifnya tepat $\\twoheadrightarrow_\\beta$. Dua topik berikutnya membuktikan kedua fakta itu, lalu teorema topik ini menyelesaikan sisanya.",
+        "formula": "\\Rightarrow_\\beta \\text{ CR} \\;\\&\\; (\\Rightarrow_\\beta)^+ = \\twoheadrightarrow_\\beta \\;\\Longrightarrow\\; \\twoheadrightarrow_\\beta \\text{ CR}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah sifat ini punya nama lain?",
+        "answer": "Pengayaan: dalam teori penulisan ulang, sifat yang didefinisikan naskah untuk relasi satu langkah sering disebut sifat berlian (diamond property), dan CR untuk tutupan refleksif-transitif sering disebut konfluensi. Naskah memakai satu nama, sifat Church–Rosser, untuk relasi apa pun."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Dari mana nama Church–Rosser?",
+        "answer": "Dari Alonzo Church dan J. Barkley Rosser, yang membuktikan sifat ini untuk kalkulus lambda dalam makalah tahun 1936. Bukti lewat reduksi paralel yang diikuti bab ini dikenal sebagai metode Tait dan Martin-Löf."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa ketunggalan bentuk normal penting untuk keterdefinisian lambda?",
+        "answer": "Di Bab 44, sebuah term $F$ dikatakan mendefinisikan fungsi $f$ bila $F\\,\\overline{n}$ tereduksi ke numeral $\\overline{f(n)}$. Numeral Church adalah term normal. Tanpa ketunggalan, $F\\,\\overline{n}$ bisa saja juga tereduksi ke numeral lain, dan kata \"fungsi yang didefinisikan\" kehilangan arti. CR menjamin hasilnya satu."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang definisi dan sifat-sifat sifat Church–Rosser: kalimat pembuka bab, definisi CR untuk relasi sembarang, cara pandang kalkulus lambda sebagai model komputasi, contoh 4 × (1 + 2) + 3, ketunggalan bentuk normal, dan teorema bahwa CR menurun ke relasi transitif terkecil beserta buktinya lewat kisi. Sesudahnya ada catatan tambahan yang ditandai: pengingat tutupan transitif, alasan setiap petak kisi bisa diisi, urutan pengisian, peran refleksivitas, contoh kisi dengan relasi simpang, kegagalan CR pada kontraksi-β satu langkah, nama-nama lain, peta bab, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pembuka",
+        "body": "Dalam bab ini kita memperkenalkan konsep sifat Church–Rosser dan beberapa sifat umum yang dimiliki sifat ini."
+      },
+      {
+        "kind": "defn",
+        "title": "Sifat Church–Rosser, CR",
+        "body": "Sebuah relasi $\\rightarrow_X$ pada term dikatakan memenuhi sifat Church–Rosser jika dan hanya jika, setiap kali $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, ada suatu $N$ sehingga $P \\rightarrow_X N$ dan $Q \\rightarrow_X N$.",
+        "formula": "M \\rightarrow_X P \\;\\text{ dan }\\; M \\rightarrow_X Q \\;\\;\\Longrightarrow\\;\\; \\text{ada } N:\\; P \\rightarrow_X N \\;\\text{ dan }\\; Q \\rightarrow_X N"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Kalkulus Lambda sebagai Model Komputasi",
+        "body": "Kita bisa memandang kalkulus lambda sebagai model komputasi, dengan term dalam bentuk normal sebagai \"nilai\" dan sebuah relasi keterreduksian pada term yang menyediakan \"aturan hitung\". Sifat Church–Rosser menyatakan bahwa ketika ada lebih dari satu cara melanjutkan sebuah hitungan, ungkapan itu tetap hanya punya satu nilai."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh dari Aljabar Dasar",
+        "body": "Ambil contoh dari aljabar dasar: ada lebih dari satu cara menghitung $4 \\times (1+2) + 3$. Ungkapan itu bisa direduksi menjadi $4 \\times 3 + 3$ (bila kita lebih dulu mereduksi $1+2$ menjadi $3$) atau menjadi $4 \\times 1 + 4 \\times 2 + 3$ (bila kita lebih dulu mereduksi $4 \\times (1+2)$ dengan sifat distributif). Namun keduanya bisa direduksi lebih lanjut menjadi $12 + 3$.",
+        "formula": "4 \\times (1+2) + 3 \\;\\to\\; 4 \\times 3 + 3, \\qquad 4 \\times (1+2) + 3 \\;\\to\\; 4 \\times 1 + 4 \\times 2 + 3"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Ketunggalan Bentuk Normal",
+        "body": "Bila $\\rightarrow_X$ kita ambil berupa reduksi-$\\beta$, mudah dilihat bahwa salah satu akibat sifat Church–Rosser adalah: bila sebuah term punya bentuk normal, bentuk normal itu tunggal. Sebab, misalkan $M$ bisa direduksi menjadi $P$ dan $Q$, yang keduanya bentuk normal. Menurut sifat Church–Rosser, ada suatu $N$ sehingga $P$ dan $Q$ sama-sama tereduksi ke $N$. Karena menurut andaian $P$ dan $Q$ bentuk normal, reduksi dari $P$ dan $Q$ ke $N$ hanya bisa reduksi sepele, yaitu $P$, $Q$, dan $N$ identik. Ini membenarkan kita menyebut bentuk normal sebuah term dengan kata sandang tunggal.",
+        "formula": "P \\twoheadrightarrow_\\beta N,\\; Q \\twoheadrightarrow_\\beta N,\\; P, Q \\text{ normal} \\;\\Longrightarrow\\; P \\equiv N \\equiv Q"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Hasil Akhir Komputasi",
+        "body": "Maka, dalam memandang kalkulus lambda sebagai model komputasi, bentuk normal sebuah term bisa dianggap sebagai \"hasil akhir\" komputasi yang dimulai dari term itu. Akibat di atas berarti hasil akhir sebuah komputasi hanya ada satu, kalau memang ada, sama seperti hanya ada satu hasil menghitung $4 \\times (1+2) + 3$, yaitu $15$."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Bila sebuah relasi $\\rightarrow_X$ memenuhi sifat Church–Rosser, dan $\\twoheadrightarrow_X$ adalah relasi transitif terkecil yang memuat $\\rightarrow_X$, maka $\\twoheadrightarrow_X$ juga memenuhi sifat Church–Rosser.",
+        "formula": "\\rightarrow_X \\text{ bersifat CR} \\;\\;\\Longrightarrow\\;\\; \\twoheadrightarrow_X \\text{ bersifat CR}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Dua Rangkaian Langkah",
+        "body": "Misalkan $M \\rightarrow_X P_1 \\rightarrow_X \\cdots \\rightarrow_X P_m$ dan $M \\rightarrow_X Q_1 \\rightarrow_X \\cdots \\rightarrow_X Q_n$. Kita akan membuktikan teorema dengan membangun kisi $N$ berisi term, setinggi $m+1$ dan selebar $n+1$. Kita memakai $N_{i,j}$ untuk term di baris ke-$i$ dan kolom ke-$j$.",
+        "formula": "M \\rightarrow_X P_1 \\rightarrow_X \\cdots \\rightarrow_X P_m, \\qquad M \\rightarrow_X Q_1 \\rightarrow_X \\cdots \\rightarrow_X Q_n"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Kisi",
+        "body": "Kita bangun $N$ sedemikian sehingga $N_{i,j} \\rightarrow_X N_{i+1,j}$ dan $N_{i,j} \\rightarrow_X N_{i,j+1}$. Definisinya: $N_{0,0} = M$; $N_{i,0} = P_i$ bila $1 \\le i \\le m$; $N_{0,j} = Q_j$ bila $1 \\le j \\le n$; dan selain itu $N_{i,j} = R$, dengan $R$ suatu term sehingga $N_{i-1,j} \\rightarrow_X R$ dan $N_{i,j-1} \\rightarrow_X R$. Menurut sifat Church–Rosser $\\rightarrow_X$, term semacam itu selalu ada.",
+        "formula": "N_{0,0} = M, \\quad N_{i,0} = P_i \\;(1 \\le i \\le m), \\quad N_{0,j} = Q_j \\;(1 \\le j \\le n), \\quad N_{i,j} = R"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Sudut Terakhir",
+        "body": "Sekarang kita punya $N_{m,0} \\rightarrow_X \\cdots \\rightarrow_X N_{m,n}$ dan $N_{0,n} \\rightarrow_X \\cdots \\rightarrow_X N_{m,n}$. Perhatikan bahwa $N_{m,0}$ adalah $P$ dan $N_{0,n}$ adalah $Q$. Menurut definisi $\\twoheadrightarrow_X$, teorema terbukti.",
+        "formula": "P \\equiv N_{m,0} \\twoheadrightarrow_X N_{m,n}, \\qquad Q \\equiv N_{0,n} \\twoheadrightarrow_X N_{m,n}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengingat Tutupan Transitif",
+        "body": "Relasi transitif terkecil yang memuat $\\rightarrow_X$ disebut tutupan transitif $\\rightarrow_X$, dari topik relasi di Tahap 01. Ia menghubungkan $M$ ke $M'$ tepat bila ada rangkaian satu langkah $\\rightarrow_X$ atau lebih dari $M$ ke $M'$. Itu sebabnya bukti boleh mulai dengan menulis $M \\twoheadrightarrow_X P$ sebagai rangkaian $M \\rightarrow_X P_1 \\rightarrow_X \\cdots \\rightarrow_X P_m$ dengan $P_m \\equiv P$ dan $m \\ge 1$, dan mengakhirinya dengan menyambung rangkaian di baris terbawah menjadi $P \\twoheadrightarrow_X N_{m,n}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Term R Selalu Ada",
+        "body": "Naskah hanya menyebut sifat Church–Rosser $\\rightarrow_X$. Yang membuat sifat itu bisa dipakai adalah petak pojok kiri atas. Tetangga atas $N_{i-1,j}$ adalah tetangga kanan dari $N_{i-1,j-1}$, dan tetangga kiri $N_{i,j-1}$ adalah tetangga bawah dari $N_{i-1,j-1}$. Karena kisi dibangun sehingga setiap petak melangkah ke kanan dan ke bawah, kita punya $N_{i-1,j-1} \\rightarrow_X N_{i-1,j}$ dan $N_{i-1,j-1} \\rightarrow_X N_{i,j-1}$. Definisi CR dengan $M := N_{i-1,j-1}$ memberikan $R$ yang dicari.",
+        "formula": "\\begin{array}{ccc} N_{i-1,j-1} & \\rightarrow_X & N_{i-1,j} \\\\ \\downarrow_X & & \\downarrow_X \\\\ N_{i,j-1} & \\rightarrow_X & R \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Mengisi Kisi",
+        "body": "Definisi $N_{i,j}$ adalah definisi rekursif: $N_{i,j}$ memakai $N_{i-1,j}$, $N_{i,j-1}$, dan secara tersirat $N_{i-1,j-1}$. Urutan baris demi baris, dari kiri ke kanan, menjamin ketiganya sudah ada. Bila pada suatu petak ada beberapa $R$ yang memenuhi, pilih yang mana saja. Pilihan itu bisa mengubah isi kisi, tetapi tidak mengubah kesimpulan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Refleksivitas dalam Argumen Ketunggalan",
+        "body": "Naskah menulis \"bila $\\rightarrow_X$ kita ambil berupa reduksi-$\\beta$\". Relasi yang dipakai argumen itu adalah $\\twoheadrightarrow_\\beta$, yang refleksif dan transitif. Refleksivitas penting: kalimat \"reduksi dari $P$ ke $N$ hanya bisa reduksi sepele\" mengandaikan bahwa reduksi tanpa langkah diperbolehkan. Teorema di topik ini berbicara tentang relasi transitif terkecil, tanpa kata refleksif. Untuk relasi yang sudah refleksif, seperti reduksi-$\\beta$ paralel, tutupan transitifnya otomatis refleksif, sehingga kedua pengertian bertemu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kisi dengan Relasi Simpang",
+        "body": "Contoh tambahan di luar naskah. Pada pasangan bilangan asli, $(a,b) \\rightarrow_K (a',b')$ bila $(a',b')$ adalah $(a,b)$, $(a+1,b)$, atau $(a,b+1)$. Relasi ini bersifat CR: dari $P = (p_1,p_2)$ dan $Q = (q_1,q_2)$ ambil $N = (\\max(p_1,q_1), \\max(p_2,q_2))$. Untuk rute $P_1 = (1,0)$, $P_2 = (2,0)$ dan $Q_1 = (0,1)$, $Q_2 = (0,2)$, $Q_3 = (0,3)$, pilihan $N_{i,j} = (i,j)$ memenuhi syarat kisi, dan sudutnya $N_{2,3} = (2,3)$.",
+        "formula": "\\begin{array}{cccc} (0,0) & (0,1) & (0,2) & (0,3) \\\\ (1,0) & (1,1) & (1,2) & (1,3) \\\\ (2,0) & (2,1) & (2,2) & (2,3) \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kontraksi-$\\beta$ Satu Langkah Tidak CR",
+        "body": "Pengayaan di luar naskah. Ambil $M \\equiv (\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$. Maka $M \\rightarrow_\\beta g((\\lambda y.\\, y)a)((\\lambda y.\\, y)a)$ dan $M \\rightarrow_\\beta (\\lambda x.\\, gxx)a$. Satu-satunya langkah dari term kedua menghasilkan $gaa$, sedangkan satu langkah dari term pertama menghasilkan $ga((\\lambda y.\\, y)a)$ atau $g((\\lambda y.\\, y)a)a$. Tak ada titik temu satu langkah. Contoh lain: $(\\lambda x.\\, b)((\\lambda y.\\, y)a) \\rightarrow_\\beta b$, dan $b$ normal sehingga tak bisa melangkah satu langkah pun. Karena itu teorema tidak bisa langsung diterapkan pada $\\rightarrow_\\beta$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nama-Nama Lain",
+        "body": "Pengayaan. Dalam teori penulisan ulang, sifat yang didefinisikan naskah untuk relasi satu langkah sering disebut sifat berlian (diamond property), dan CR untuk tutupan refleksif-transitif disebut konfluensi. Naskah memakai nama sifat Church–Rosser untuk keduanya, dengan membiarkan relasinya yang membedakan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Peta Bab",
+        "body": "Teorema topik ini dipakai dua kali. Topik berikutnya membuktikan bahwa reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$ bersifat CR. Topik ketiga membuktikan bahwa $\\twoheadrightarrow_\\beta$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_\\beta$, lalu menggabungkan keduanya dengan teorema ini. Topik keempat dan kelima mengulang pola yang sama untuk reduksi-$\\beta\\eta$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Kisi yang Berbelok",
+        "body": "Dengan relasi simpang $\\rightarrow_K$, isi kisi untuk $P_1 = (1,0)$, $P_2 = (1,1)$ dan $Q_1 = (0,1)$, $Q_2 = (0,2)$. Jawaban: $N_{1,1} = (1,1)$, $N_{1,2} = (1,2)$, $N_{2,1} = (1,1)$ (tetangga atas dan kirinya sama-sama $(1,1)$, jadi langkahnya diam), dan $N_{2,2} = (1,2)$. Maka $P_2 = (1,1) \\rightarrow_K (1,1) \\rightarrow_K (1,2)$ dan $Q_2 = (0,2) \\rightarrow_K (1,2) \\rightarrow_K (1,2)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Relasi Identitas",
+        "body": "Tunjukkan bahwa relasi $M \\rightarrow_X M'$ tepat bila $M' \\equiv M$ bersifat CR, dan tentukan tutupan transitifnya. Jawaban: bila $M \\rightarrow_X P$ dan $M \\rightarrow_X Q$, maka $P \\equiv M \\equiv Q$, dan $N \\equiv M$ memenuhi. Tutupan transitifnya relasi itu sendiri, karena menyambung langkah diam tetap diam."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Relasi Kecil",
+        "body": "Pada himpunan $\\{a, b, c\\}$, relasi hanya memuat $a \\to b$ dan $a \\to c$. Apakah bersifat CR? Jawaban: tidak, karena dari $b$ dan $c$ tak ada langkah sama sekali, padahal percabangan $a \\to b$, $a \\to b$ pun menuntut langkah dari $b$. Satu pasangan tambahan tidak cukup, sebab $b$ dan $c$ sama-sama butuh langkah keluar. Dua pasangan cukup: tambahkan $b \\to c$ dan $c \\to c$. Periksa: semua langkah dari $a$, $b$, dan $c$ berakhir di $b$ atau $c$, dan dari keduanya ada langkah ke $c$, jadi $N = c$ selalu menjadi titik temu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Bukan Contoh Kegagalan",
+        "body": "Jelaskan mengapa $(\\lambda x.\\, x)((\\lambda y.\\, y)a)$ tidak menjadi contoh kegagalan CR bagi $\\rightarrow_\\beta$. Jawaban: kedua langkahnya menghasilkan $(\\lambda y.\\, y)a$ dan $(\\lambda x.\\, x)a$, dan keduanya tereduksi ke $a$ dalam satu langkah. Bedanya dengan $(\\lambda x.\\, gxx)((\\lambda y.\\, y)a)$: variabel $x$ muncul sekali di badan, jadi redeks dalam tidak tersalin."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{lam}{cr}{dap}\n\n\\olsection{Definition and Properties}\n\nIn this chapter we introduce the concept of Church--Rosser property and\nsome common properties of this property.\n\n\\begin{defn}[Church--Rosser property, CR] A relation $\\xredone$ on\n  terms is said to satisfy the \\emph{Church--Rosser property} iff,\n  whenever $M \\xredone P$ and $M \\xredone Q$, then there exists\n  some~$N$ such that $P \\xredone N$ and $Q \\xredone N$.\n\\end{defn}\n\nWe can view the lambda calculus as a model of computation in which\nterms in normal form are ``values'' and a reducibility relation on\nterms supplies the ``calculation rules.'' The Church--Rosser property states\nthat when there is more than one way to proceed with a calculation,\nthere is still only a single value of the expression.\n\nTo take an example from elementary algebra, there's more than one way\nto calculate $4 \\times (1+2) + 3$. It can either be reduced to $4\n\\times 3+3$ (if we first reduce $1+2$ to~$3$) or to $4 \\times 1+4\n\\times 2+3$ (if we first reduce $4 \\times (1+2)$ using\ndistributivity). Both of these, however, can be further reduced to\n$12+3$.\n\nIf we take $\\xredone$ to be $\\beta$-reduction, we easily see that a\nconsequence of the Church--Rosser property is that if a term has a\nnormal form, then it is unique. For suppose $M$ can be reduced to $P$\nand $Q$, both of which are normal forms. By the Church--Rosser property,\nthere exists some $N$ such that both $P$ and $Q$ reduce to it. Since\nby assumption $P$ and $Q$ are normal forms, the reduction of $P$ and\n$Q$ to $N$ can only be the trivial reduction, i.e., $P$, $Q$, and $N$\nare identical. This justifies our speaking of \\emph{the} normal form\nof a term.\n\nIn viewing the lambda calculus as a model of computation, then, the\nnormal form of a term can be thought of as the ``final result'' of the\ncomputation starting with that term. The above corollary means there's\nonly one, if any, final result of a computation, just like there is\nonly one result of computing $4 \\times (1+2)+3$, namely~$15$.\n\n\\begin{thm} \\ollabel{thm:str}\n  If a relation $\\xredone$ satisfies the Church--Rosser property, and $\\xred$ is the\n  smallest transitive relation containing $\\xredone$, then $\\xred$ satisfies\n  the Church--Rosser property too.\n\\end{thm}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Church–Rosser Property",
+        "text": "A relation on terms has the Church–Rosser property when, whenever a term can step to two terms P and Q, there is some term N that both P and Q can step to. Viewing the lambda calculus as a model of computation, it says that different ways of proceeding with a calculation still yield a single value.",
+        "formula": "M \\rightarrow_X P,\\; M \\rightarrow_X Q \\;\\Longrightarrow\\; \\exists N\\; (P \\rightarrow_X N \\land Q \\rightarrow_X N)"
+      },
+      {
+        "heading": "An Example from Elementary Algebra",
+        "text": "The expression four times one-plus-two, plus three, can first become four times three plus three, or, by distributivity, four times one plus four times two plus three. Both can be further reduced to twelve plus three.",
+        "formula": "4 \\times (1+2) + 3 \\;\\twoheadrightarrow\\; 12 + 3"
+      },
+      {
+        "heading": "Uniqueness of Normal Forms",
+        "text": "For beta-reduction, a consequence is that a normal form, if it exists, is unique: two normal forms of the same term must reduce to a common term, and since they are normal, only trivially. This justifies speaking of the normal form of a term, the final result of a computation.",
+        "formula": "P, Q \\text{ normal},\\; P \\twoheadrightarrow_\\beta N,\\; Q \\twoheadrightarrow_\\beta N \\;\\Rightarrow\\; P \\equiv Q"
+      },
+      {
+        "heading": "Church–Rosser Lifts to the Transitive Closure",
+        "text": "If a relation has the Church–Rosser property, so does the smallest transitive relation containing it. The proof fills a grid of terms of height m + 1 and width n + 1, each entry reachable in one step from the entries above and to its left.",
+        "formula": "\\rightarrow_X \\text{ CR} \\;\\Longrightarrow\\; \\twoheadrightarrow_X \\text{ CR}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1682 @@
+{
+  "sectionId": "lam-rep-fp",
+  "slug": "titik-tetap-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Rangkaian yang Menggandeng Dirinya",
+  "originalTitle": "Fixpoints",
+  "texPath": "content/lambda-calculus/lambda-definability/fixpoints.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/fixpoints.tex",
+  "concepts": [
+    {
+      "id": "fp-question",
+      "kind": "Penjelasan",
+      "label": "Soal: Faktorial yang Menyebut Dirinya",
+      "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))",
+      "summary": "Naskah membuka dengan keinginan mendefinisikan faktorial sebagai term $\\mathrm{Fac}$ yang memenuhi $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$: faktorial $n$ adalah $1$ bila $n = 0$, dan $n$ kali faktorial $n - 1$ bila bukan. Definisi seperti ini tidak sah, karena $\\mathrm{Fac}$ muncul di ruas kanannya sendiri.",
+      "connectionNote": "Tiara mengukir kartu perintah FAKTORIAL yang menyebut namanya sendiri, dan Si Sambung tak pernah selesai membukanya."
+    },
+    {
+      "id": "fp-abbreviation",
+      "kind": "Penjelasan",
+      "label": "Singkatan yang Boleh",
+      "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}",
+      "summary": "Definisi seperti $\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$ hanya memakai term yang sudah didefinisikan sebelumnya. Kita selalu bisa mengganti $\\mathrm{Add}$ dengan term yang didefinisikannya, lalu mengulangi langkah itu, sampai tersisa term lambda murni.",
+      "connectionNote": "Kartu KALI menyebut kartu TAMBAH yang sudah ada, dan pembuka singkatan Si Sambung bisa membukanya sampai tinggal ukiran dasar."
+    },
+    {
+      "id": "fp-unfold",
+      "kind": "Penjelasan",
+      "label": "Definisi yang Tak Pernah Selesai",
+      "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, ((\\lambda n.\\, \\cdots\\, \\mathrm{Fac}\\, \\cdots)\\, (\\mathrm{Pred}\\, n)))",
+      "summary": "Bila $\\mathrm{Fac}$ di ruas kanan diganti dengan definisinya, $\\mathrm{Fac}$ muncul lagi di dalamnya. Setiap penggantian memperpanjang definisi tanpa pernah menghilangkan $\\mathrm{Fac}$, jadi proses itu tak pernah menghasilkan term lambda murni.",
+      "connectionNote": "Pita kertas dari pembuka singkatan Si Sambung terus memanjang sampai Cek Rosmaini menarik tuas berhenti."
+    },
+    {
+      "id": "fp-fac-prime",
+      "kind": "Definisi",
+      "label": "Term $\\mathrm{Fac}'$: Lubangi Namanya",
+      "formula": "\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))",
+      "summary": "Definisi rekursif tetap memberi tahu sesuatu. Ganti kemunculan $\\mathrm{Fac}$ di ruas kanan dengan variabel $g$, lalu abstraksikan: $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$. Bila $f$ mewakili faktorial, $\\mathrm{Fac}'\\, f$ juga mewakili faktorial.",
+      "connectionNote": "Kartu Berlubang: di tempat nama FAKTORIAL ada lubang untuk lori pembantu."
+    },
+    {
+      "id": "fp-fixpoint",
+      "kind": "Definisi",
+      "label": "Titik Tetap",
+      "formula": "\\mathrm{Fac}'\\, f =_\\beta f",
+      "summary": "Term $f$ dengan $\\mathrm{Fac}'\\, f =_\\beta f$ disebut titik tetap bagi $\\mathrm{Fac}'$. Dipandang sebagai fungsi yang menerima fungsi dan mengembalikan fungsi, $\\mathrm{Fac}'$ tidak mengubah faktorial. Jadi faktorial adalah titik tetap bagi $\\mathrm{Fac}'$.",
+      "connectionNote": "Lori pembantu yang, dipasang di lubang Kartu Berlubang, menghasilkan lori yang bekerja persis seperti dirinya."
+    },
+    {
+      "id": "fp-y",
+      "kind": "Definisi",
+      "label": "Kombinator $Y$",
+      "formula": "Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))",
+      "summary": "Kombinator $Y$ adalah term $(\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$. Naskah menyebut bahwa kombinator ini berasal dari Alan Turing. Ia menghitung titik tetap bagi term apa pun yang diberikan kepadanya.",
+      "connectionNote": "Gandeng Kembar: dua bingkai jati berukir yang persis sama, dipasang berdampingan di bengkel koperasi."
+    },
+    {
+      "id": "fp-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: $Yg \\twoheadrightarrow_\\beta g(Yg)$",
+      "formula": "Yg \\twoheadrightarrow_\\beta g(Yg)",
+      "summary": "Untuk setiap term $g$, $Yg \\twoheadrightarrow_\\beta g(Yg)$. Karena $Yg$ dan $g(Yg)$ sama-sama tereduksi ke $g(Yg)$, keduanya setara-$\\beta$: $Yg$ selalu titik tetap bagi $g$.",
+      "connectionNote": "Sesudah dua kali kerja, Gandeng Kembar mengeluarkan Kartu Berlubang yang lubangnya berisi Gandeng Kembar beserta Kartu Berlubang lagi."
+    },
+    {
+      "id": "fp-proof",
+      "kind": "Proposisi",
+      "label": "Bukti Lewat Singkatan $U$",
+      "formula": "Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)",
+      "summary": "Singkat $\\lambda ux.\\, x(uux)$ sebagai $U$, sehingga $Y \\equiv UU$. Satu kontraksi mengganti $u$ dengan $U$, kontraksi berikutnya mengganti $x$ dengan $g$, dan hasilnya $g(UUg)$, yaitu $g(Yg)$.",
+      "connectionNote": "Bingkai pertama menerima salinan bingkai kedua, lalu menerima kartu, lalu menyerahkan semuanya kepada kartu itu."
+    },
+    {
+      "id": "fp-infinite",
+      "kind": "Penjelasan",
+      "label": "$g$ Diterapkan Tanpa Akhir",
+      "formula": "Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta g(g(g(Yg))) \\twoheadrightarrow_\\beta \\cdots",
+      "summary": "Karena $Yg$ memuat redeks, reduksinya bisa berlanjut tanpa akhir: $g(Yg)$, $g(g(Yg))$, dan seterusnya. Kita boleh membayangkan $Yg$ sebagai $g$ yang diterapkan tak hingga kali; menerapkan $g$ sekali lagi tidak menambah apa-apa.",
+      "connectionNote": "Rangkaian kereta batu bara yang tak berujung: gandeng satu gerbong lagi di depan, tetap rangkaian tak berujung yang sama."
+    },
+    {
+      "id": "fp-other-path",
+      "kind": "Penjelasan",
+      "label": "Barisan Tak Berujung, Jalan Lain Berhenti",
+      "formula": "(Yg)N \\twoheadrightarrow_\\beta (g(Yg))N \\twoheadrightarrow_\\beta (g(g(Yg)))N \\twoheadrightarrow_\\beta \\cdots",
+      "summary": "Term $(Yg)N$ juga tereduksi ke tak hingga banyak term berbeda. Meski begitu, barisan langkah reduksi yang lain bisa saja berhenti di bentuk normal. Faktorial adalah contohnya.",
+      "connectionNote": "Si Sambung yang membangun lori pembantu sebelum membaca pertanyaan tak pernah berhenti; yang membaca \"apakah nol?\" dulu, berhenti."
+    },
+    {
+      "id": "fp-fac",
+      "kind": "Definisi",
+      "label": "Faktorial sebagai $Y\\, \\mathrm{Fac}'$",
+      "formula": "\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'",
+      "summary": "Definisikan $\\mathrm{Fac}$ sebagai $Y\\, \\mathrm{Fac}'$, titik tetap bagi $\\mathrm{Fac}'$. Sekarang ruas kanannya hanya memuat term yang sudah ada: $Y$, $\\mathrm{IsZero}$, $\\mathrm{Mult}$, $\\mathrm{Pred}$, dan numeral.",
+      "connectionNote": "Kartu Berlubang dimasukkan ke Gandeng Kembar, dan hasilnya adalah lori faktorial yang sah."
+    },
+    {
+      "id": "fp-fac3",
+      "kind": "Contoh",
+      "label": "Menghitung $\\mathrm{Fac}\\, \\overline{3}$",
+      "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{3}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{3}))) \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})",
+      "summary": "Satu kali penguraian $Y$ memberi $\\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{3}$. Dua kontraksi mengisi $g$ dengan $\\mathrm{Fac}$ dan $n$ dengan $\\overline{3}$. Karena $\\mathrm{IsZero}\\, \\overline{3}$ tereduksi menjadi $\\mathrm{false}$, yang terpilih cabang kedua, dan $\\mathrm{Pred}\\, \\overline{3}$ tereduksi menjadi $\\overline{2}$. Hasilnya $\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$.",
+      "connectionNote": "Di jenjang ketiga, Si Sambung menjawab: tiga kali jawaban lori pembantu di jenjang kedua."
+    },
+    {
+      "id": "fp-fac0",
+      "kind": "Contoh",
+      "label": "Jenjang Nol: $\\mathrm{Fac}\\, \\overline{0}$",
+      "formula": "\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{0}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))) \\twoheadrightarrow_\\beta \\overline{1}",
+      "summary": "Dengan cara yang sama, $\\mathrm{Fac}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Fac}\\, \\overline{1})$ dan $\\mathrm{Fac}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{1}\\, (\\mathrm{Fac}\\, \\overline{0})$. Tetapi $\\mathrm{IsZero}\\, \\overline{0}$ tereduksi menjadi $\\mathrm{true}$, yang memilih cabang pertama, sehingga $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$.",
+      "connectionNote": "Di jenjang nol tak ada lagi yang ditanyakan ke bawah: jawabannya satu bibit."
+    },
+    {
+      "id": "fp-fac-all",
+      "kind": "Contoh",
+      "label": "Semuanya Bersama",
+      "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))",
+      "summary": "Menggabungkan keempat perhitungan: $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$. Karena $\\mathrm{Mult}$ mendefinisikan perkalian, term ini tereduksi lebih lanjut menjadi $\\overline{6}$.",
+      "connectionNote": "Jawaban naik dari jenjang ke jenjang: satu, satu, dua, enam urutan tanam."
+    },
+    {
+      "id": "fp-general",
+      "kind": "Proposisi",
+      "label": "Persamaan Rekursif Apa Pun",
+      "formula": "G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N), \\qquad G\\, x_1 \\ldots x_n =_\\beta N[G/g]",
+      "summary": "Yang berlaku untuk $\\mathrm{Fac}'$ berlaku untuk setiap definisi rekursif. Bila kita menginginkan $g\\, x_1 \\ldots x_n =_\\beta N$, dengan $N$ boleh memuat $g$ dan $x_1, \\ldots, x_n$, maka $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ memenuhi $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$.",
+      "connectionNote": "Cara Cek Rosmaini untuk kartu apa pun yang menyebut dirinya: lubangi namanya, lalu serahkan kepada Gandeng Kembar."
+    },
+    {
+      "id": "fp-church",
+      "kind": "Definisi",
+      "label": "Kombinator Curry $Y_C$",
+      "formula": "Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))",
+      "summary": "Naskah menyebut versi lain yang diajukan Alonzo Church: $Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$. Di seluruh tahap ini term itu dinamai kombinator Curry, seperti di Bab 41.",
+      "connectionNote": "Rancangan bingkai lama di buku catatan koperasi, yang cara kerjanya mirip wesel di persimpangan rel."
+    },
+    {
+      "id": "fp-church-meet",
+      "kind": "Proposisi",
+      "label": "$Y_C$ Hanya Setara-$\\beta$",
+      "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(VV) \\qquad g(Y_C\\, g) \\rightarrow_\\beta g(VV)",
+      "summary": "Dengan $V \\equiv \\lambda x.\\, g(xx)$, berlaku $VV \\rightarrow_\\beta g(VV)$, sehingga $Y_C\\, g \\twoheadrightarrow_\\beta g(VV)$, dan juga $g(Y_C\\, g) \\rightarrow_\\beta g(VV)$. Keduanya bertemu di $g(VV)$, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$, tetapi $Y_C\\, g$ tidak tereduksi menjadi $g(Y_C\\, g)$. Untuk banyak penerapan, kesetaraan itu sudah cukup.",
+      "connectionNote": "Dua rangkaian dari dua sepur simpang bertemu di jalur yang sama, tanpa yang satu pernah menjadi yang lain."
+    },
+    {
+      "id": "fp-sum",
+      "kind": "Contoh",
+      "label": "Contoh Tambahan: Jumlah dan Genap",
+      "formula": "\\mathrm{Sum} \\equiv Y\\, (\\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{0}\\, (\\mathrm{Add}\\, n\\, (g\\, (\\mathrm{Pred}\\, n))))",
+      "summary": "Di luar naskah: resep umum yang sama memberi $\\mathrm{Sum}$ dengan $\\mathrm{Sum}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, \\overline{0})$, dan relasi genap $\\mathrm{Ev} \\equiv Y\\, (\\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\mathrm{true}\\, (\\mathrm{Not}\\, (g\\, (\\mathrm{Pred}\\, n))))$.",
+      "connectionNote": "Kartu JUMLAH BIBIT yang diukir Tiara pada hari Minggu dengan cara yang sama."
+    },
+    {
+      "id": "fp-trap",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Urutan Reduksi",
+      "formula": "\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0})) \\;\\text{tak perlu diuraikan}",
+      "summary": "Di $\\mathrm{Fac}\\, \\overline{0}$, bila kita terus menguraikan $\\mathrm{Fac}$ di cabang kedua sebelum $\\mathrm{IsZero}\\, \\overline{0}$ memilih, reduksinya tak pernah selesai. Yang berhenti adalah jalur yang membiarkan $\\mathrm{IsZero}$ memilih lebih dulu, lalu membuang cabang kedua.",
+      "connectionNote": "Cek Rosmaini mengubah urutan baca Si Sambung: baca \"apakah nol?\" dulu, baru bangun lori pembantu bila perlu."
+    },
+    {
+      "id": "fp-practice",
+      "kind": "Latihan",
+      "label": "Latihan Titik Tetap",
+      "formula": "\\mathrm{Fac}\\, \\overline{1} \\qquad \\mathrm{Sum}\\, \\overline{2} \\qquad \\mathrm{Ev}\\, \\overline{1} \\qquad \\mathrm{Fac}'\\, \\mathrm{Fac} =_\\beta \\mathrm{Fac}",
+      "summary": "Uraikan $\\mathrm{Fac}\\, \\overline{1}$ sampai $\\overline{1}$, uraikan $\\mathrm{Sum}\\, \\overline{2}$ dan $\\mathrm{Ev}\\, \\overline{1}$, tunjukkan bahwa $\\mathrm{Fac}$ memang titik tetap bagi $\\mathrm{Fac}'$, dan cocokkan $Y$ naskah dengan kombinator Turing di Bab 41. Jawabannya di Materi Lengkap.",
+      "connectionNote": "Empat kartu latihan yang diselipkan Cek Rosmaini ke tas Tiara pada Minggu sore."
+    },
+    {
+      "id": "fp-next",
+      "kind": "Penjelasan",
+      "label": "Menuju Minimisasi",
+      "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\ldots \\overline{n_k}\\, \\overline{0}",
+      "summary": "Topik berikutnya memakai kombinator titik tetap untuk minimisasi: term $\\mathrm{Search}$ yang menguji $y = 0, 1, 2, \\ldots$ memanggil dirinya sendiri, dan $Y\\, \\mathrm{Search}$ menjinakkannya seperti $Y\\, \\mathrm{Fac}'$ menjinakkan faktorial.",
+      "connectionNote": "Besok Si Sambung akan diajari mencari jenjang pertama yang tanahnya sudah siap ditanami."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 44 · Topik 6",
+    "headline": "Definisi yang Menyebut Dirinya, Dijinakkan",
+    "subheadline": "Faktorial ingin ditulis sebagai term yang memanggil dirinya sendiri: satu bila nol, n kali faktorial n − 1 bila bukan. Kalkulus lambda tidak mengizinkan definisi seperti itu. Naskah menunjukkan jalan keluarnya: lubangi nama yang dirujuk menjadi variabel, lalu ambil titik tetapnya dengan kombinator Y = (λux.x(uux))(λux.x(uux)), yang memenuhi Yg ↠ g(Yg) untuk setiap g. Kita menjabarkan faktorial tiga sampai tuntas, menulis satu resep untuk persamaan rekursif apa pun, dan membandingkan kombinator Turing dengan kombinator Curry yang hanya setara. Kita mempelajarinya di Tanjung Enim, tempat jenjang bekas tambang kini hijau dan rangkaian kereta batu bara seolah tak berujung.",
+    "heroImage": "/images/titik-tetap-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Definisi yang menyebut dirinya tidak sah",
+        "detail": "Definisi $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$ tak bisa dibuka menjadi term lambda murni: setiap penggantian memunculkan $\\mathrm{Fac}$ lagi."
+      },
+      {
+        "title": "Lubangi namanya, cari titik tetapnya",
+        "detail": "Term sah $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$ punya faktorial sebagai titik tetap: $\\mathrm{Fac}'\\, f =_\\beta f$."
+      },
+      {
+        "title": "Kombinator Y menghitung titik tetap",
+        "detail": "$Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$ memenuhi $Yg \\twoheadrightarrow_\\beta g(Yg)$ untuk setiap $g$, dalam dua kontraksi. Maka $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'$ adalah faktorial yang sah."
+      },
+      {
+        "title": "Tak berujung, tetapi bisa berhenti",
+        "detail": "$Yg$ bisa diuraikan tanpa akhir, tetapi $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$ berhenti, karena $\\mathrm{IsZero}\\, \\overline{0}$ membuang cabang yang memuat $\\mathrm{Fac}$."
+      },
+      {
+        "title": "Satu resep untuk semua persamaan rekursif",
+        "detail": "Untuk $g\\, x_1 \\ldots x_n =_\\beta N$, term $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ memenuhi $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$."
+      },
+      {
+        "title": "Kombinator Curry hanya setara",
+        "detail": "$Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$ membuat $Y_C\\, g$ dan $g(Y_C\\, g)$ bertemu di $g(VV)$, jadi hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$. Itu sering sudah cukup."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Rangkaian yang Tak Pernah Habis Dihitung",
+      "body": "Orang yang tinggal di dekat jalur kereta batu bara di Sumatera Selatan punya permainan kecil: menghitung gerbong rangkaian panjang yang lewat. Rangkaiannya begitu panjang sehingga hitungan sering kacau sebelum gerbong terakhir lewat, dan anak-anak lalu bercanda tentang rangkaian yang tak berujung. Kalau rangkaian itu memang tak berujung, menggandeng satu gerbong lagi di depannya tidak mengubah apa-apa.\nCandaan itu ternyata dekat sekali dengan sebuah gagasan matematika. Kadang kita ingin menulis aturan yang memakai dirinya sendiri: untuk menghitung faktorial tiga, hitung dulu faktorial dua; untuk itu, faktorial satu; dan seterusnya. Bahasa pemrograman sehari-hari mengizinkan fungsi memanggil dirinya. Kalkulus lambda tidak: di sana sebuah definisi hanyalah singkatan, dan singkatan yang memuat dirinya tak pernah bisa dibuka sampai habis.\nJalan keluarnya adalah gerbong yang sudah memuat cara menggandeng dirinya. Bukan rangkaian yang benar-benar tak berhingga, melainkan satu term kecil yang, setiap kali diminta, menyerahkan satu gerbong lagi di depan dirinya. Topik ini tentang term itu, kombinator Y, dan tentang bagaimana ia membuat definisi yang menyebut dirinya menjadi sah."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Tanjung Enim",
+        "title": "Sabtu Pagi di Jenjang Hijau",
+        "analogy": "Peluit panjang kereta batu bara terdengar dari arah Sungai Enim ketika Tiara, anak kelas delapan di Tanjung Enim, mendaki jalan tanah ke bekas tambang terbuka bersama kakeknya, Yai Zainudin. Dulu dinding tambang itu tanah hitam bertingkat-tingkat; sekarang setiap jenjangnya sudah hijau oleh sengon, trembesi, dan mahoni yang ditanam Koperasi Jenjang Hijau, koperasi keluarga bekas pekerja tambang. Di sepanjang tepi jenjang membentang rel sempit. Di atasnya bekerja Si Sambung, robot lori penanam dari papan jati, ikatan rotan, dan kuningan, yang menjalankan kartu-kartu perintah berukir. Cek Rosmaini, sepupu Tiara dan teknisi koperasi, menunggu di bengkel dengan sebuah soal: bagaimana mengajari Si Sambung sesuatu yang menyebut dirinya sendiri?",
+        "explanation": "Topik-topik sebelumnya di bab ini menunjukkan bahwa penjumlahan, perkalian, pendahulu, nilai kebenaran, dan semua fungsi rekursif primitif terdefinisi-$\\lambda$. Topik ini menjawab soal yang muncul begitu kita ingin menulis definisi rekursif secara langsung, misalnya faktorial: faktorial $n$ adalah $1$ bila $n = 0$, dan $n$ kali faktorial $n - 1$ bila bukan.\nDalam kalkulus lambda, definisi yang menyebut dirinya sendiri tidak sah. Naskah menunjukkan jalan keluarnya: lubangi nama yang dirujuk menjadi variabel, sehingga diperoleh term seperti $\\mathrm{Fac}'$, lalu cari titik tetapnya, yaitu term $f$ dengan $\\mathrm{Fac}'\\, f =_\\beta f$.\nTitik tetap itu dihitung oleh kombinator $Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$, yang memenuhi $Yg \\twoheadrightarrow_\\beta g(Yg)$ untuk setiap $g$. Kita menghitung $\\mathrm{Fac}\\, \\overline{3}$ sampai tuntas, melihat resep umum untuk persamaan rekursif apa pun, dan membandingkannya dengan kombinator Curry $Y_C$ yang lebih lemah.",
+        "formula": "\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'",
+        "formulaCaption": "Tujuan topik ini: faktorial yang sah, sebagai titik tetap.",
+        "image": "/images/titik-tetap-lambda/hero.webp",
+        "imageCaption": "Sabtu pagi di bekas tambang terbuka Tanjung Enim yang sudah menghijau: seorang anak berkerudung hijau pupus dan berkacamata bulat, kakeknya yang berpeci hitam dan berjaket kerja biru dongker, seorang teknisi berhelm kuning, dan robot lori dari papan jati di atas rel sempit di tepi jenjang, dengan rangkaian kereta batu bara melintas jauh di lembah."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral dan Aritmetika",
+        "title": "Bilangan yang Pandai Mengulang",
+        "analogy": "Di dinding bengkel koperasi tergantung rak kartu yang sudah jadi. Kartu TIGA menyuruh Si Sambung mengulang perintah apa pun tiga kali. Kartu TAMBAH dan kartu KALI menyebut kartu-kartu lain yang sudah lebih dulu digantung di rak. Tiara sudah hafal urutannya: setiap kartu baru hanya boleh menyebut kartu yang sudah ada di rak.",
+        "explanation": "Dari topik tentang fungsi aritmetika: numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ menerapkan $f$ sebanyak $n$ kali pada $x$. Penerus, penjumlahan, dan perkalian terdefinisi-$\\lambda$, misalnya oleh $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$ dan $\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$.\nAda juga bentuk lain: $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$, yang memakai $\\mathrm{Succ}$, dan bentuk perkalian $\\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$, yang memakai $\\mathrm{Add}$. Di bagian titik tetap, naskah memakai bentuk perkalian yang kedua ini dan menyebutnya $\\mathrm{Mult}$.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x) \\qquad \\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}",
+        "formulaCaption": "Numeral Church dan perkalian yang dipakai naskah di bagian ini."
+      },
+      {
+        "id": "sec-recall-truth",
+        "badge": "Pengingat · Benar, Salah, Pendahulu",
+        "title": "Pemilih dan Langkah Mundur",
+        "analogy": "Kartu BENAR di rak koperasi punya dua lubang dan selalu menyerahkan isi lubang pertama. Kartu SALAH menyerahkan isi lubang kedua. Kartu APAKAH-NOL memeriksa sebuah kartu bilangan lalu menyerahkan BENAR atau SALAH. Kartu MUNDUR mengubah kartu TIGA menjadi kartu DUA, dan membiarkan kartu NOL tetap NOL.",
+        "explanation": "Dari topik tentang nilai kebenaran: $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$ adalah pemilih. Jadi $\\mathrm{true}\\, MN \\twoheadrightarrow_\\beta M$ dan $\\mathrm{false}\\, MN \\twoheadrightarrow_\\beta N$. Relasi $\\mathrm{IsZero}$ didefinisikan oleh $\\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$, sehingga $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true}$ dan $\\mathrm{IsZero}\\, \\overline{n} \\twoheadrightarrow_\\beta \\mathrm{false}$ bila $n > 0$.\nDari topik tentang pasangan: pendahulu $\\mathrm{Pred}$ dibangun dengan pasangan, dan $\\mathrm{Pred}\\, \\overline{n} \\twoheadrightarrow_\\beta \\overline{n - 1}$ bila $n > 0$, sedangkan $\\mathrm{Pred}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{0}$.\nGabungan ketiganya adalah pola \"jika-maka-selain-itu\": $\\mathrm{IsZero}\\, n\\, M\\, N$ tereduksi ke $M$ bila $n$ numeral nol, dan ke $N$ bila $n$ numeral lain.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{0}\\, M\\, N \\twoheadrightarrow_\\beta M \\qquad \\mathrm{IsZero}\\, \\overline{n+1}\\, M\\, N \\twoheadrightarrow_\\beta N",
+        "formulaCaption": "Pola jika-maka-selain-itu yang dipakai faktorial."
+      },
+      {
+        "id": "sec-recall-reduction",
+        "badge": "Pengingat · Reduksi dan Kesetaraan",
+        "title": "Satu Langkah, Banyak Langkah, Bertemu",
+        "analogy": "Satu kali Si Sambung memasukkan kartu ke lubang kartu lain dan menjalankannya disebut satu kerja. Beberapa kerja berturut-turut, termasuk tidak bekerja sama sekali, disebut perjalanan. Dua kartu dianggap sama nilainya bila perjalanan dari keduanya bisa tiba di kartu yang sama.",
+        "explanation": "Kita memakai lambang yang sama dengan topik-topik sebelumnya. $M \\rightarrow_\\beta M'$ berarti $M'$ diperoleh dari $M$ dengan satu kontraksi redeks $(\\lambda x.\\, P)Q$ menjadi $P[Q/x]$. $M \\twoheadrightarrow_\\beta M'$ berarti nol atau lebih langkah seperti itu. $M =_\\beta N$ berarti $M$ dan $N$ setara-$\\beta$: keduanya tereduksi ke term yang sama. Lambang $\\equiv$ berarti \"term yang persis sama\" atau \"adalah singkatan untuk\".\nNaskah menulis reduksi banyak langkah dengan panah berkepala dua tanpa huruf $\\beta$, dan kesetaraan-$\\beta$ dengan $\\beta$ di atas tanda sama dengan. Keduanya kita tulis $\\twoheadrightarrow_\\beta$ dan $=_\\beta$.\nSatu fakta akan sering dipakai: bila $M \\twoheadrightarrow_\\beta N$, maka $M =_\\beta N$, karena $N$ sendiri menjadi tempat bertemu.",
+        "formula": "M \\twoheadrightarrow_\\beta N \\;\\Rightarrow\\; M =_\\beta N",
+        "formulaCaption": "Reduksi selalu memberi kesetaraan; kebalikannya tidak selalu."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Faktorial",
+        "title": "Kartu yang Menyebut Namanya Sendiri",
+        "analogy": "Koperasi ingin mencoba setiap urutan tanam untuk beberapa jenis bibit dalam satu baris. Tiara menghitung: untuk tiga jenis, pilih yang paling depan dengan tiga cara, lalu atur dua sisanya. Untuk nol jenis hanya ada satu urutan, yaitu baris kosong. Ia mengukir kartu FAKTORIAL: \"Kalau nol, satu. Kalau bukan, kalikan n dengan FAKTORIAL dari n kurang satu.\"",
+        "explanation": "Misalkan kita ingin mendefinisikan fungsi faktorial lewat rekursi sebagai term $\\mathrm{Fac}$ dengan sifat berikut: $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$.\nArtinya, faktorial $n$ adalah $1$ bila $n = 0$, dan $n$ kali faktorial $n - 1$ bila bukan. Tentu saja kita tidak bisa mendefinisikan $\\mathrm{Fac}$ dengan cara ini, karena $\\mathrm{Fac}$ sendiri muncul di ruas kanan. Definisi rekursif yang merujuk diri seperti ini bukan bagian dari kalkulus lambda.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))",
+        "formulaCaption": "Definisi yang diinginkan, tetapi tidak sah."
+      },
+      {
+        "id": "sec-abbreviation",
+        "badge": "Rincian · Singkatan yang Boleh",
+        "title": "Membuka Kartu sampai Ukiran Dasar",
+        "analogy": "Si Sambung punya alat kecil yang disebut pembuka singkatan. Setiap kali bertemu nama kartu lain di ukiran, alat itu menggantinya dengan isi kartu tersebut. Untuk kartu KALI, ia mengganti TAMBAH dengan isinya. Kalau isi itu menyebut kartu lain lagi, ia menggantinya juga, sampai yang tersisa hanya ukiran dasar.",
+        "explanation": "Mendefinisikan term, misalnya lewat $\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$, hanya melibatkan term yang sudah didefinisikan sebelumnya di ruas kanan, seperti $\\mathrm{Add}$. Kita selalu bisa menghilangkan $\\mathrm{Add}$ dengan menggantinya dengan term yang mendefinisikannya. Hasilnya adalah $\\mathrm{Mult}$ sebagai term lambda murni.\nBila $\\mathrm{Add}$ sendiri melibatkan term yang didefinisikan, seperti $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$ yang memakai $\\mathrm{Succ}$, kita bisa melanjutkan proses ini dan akhirnya tiba di term lambda murni. Proses itu berhenti karena setiap definisi hanya merujuk ke definisi yang lebih awal.",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}",
+        "formulaCaption": "Definisi yang sah: ruas kanan hanya memakai term yang sudah ada."
+      },
+      {
+        "id": "sec-unfold-fails",
+        "badge": "Rincian · Tak Pernah Selesai",
+        "title": "Pita yang Terus Memanjang",
+        "analogy": "Ketika kartu FAKTORIAL dimasukkan, pembuka singkatan mengganti kata FAKTORIAL dengan isi kartunya. Isi itu memuat kata FAKTORIAL lagi, maka ia menggantinya lagi. Pita kertas dari mulut Si Sambung terus memanjang, melingkar di lantai bengkel, sampai Cek Rosmaini menarik tuas berhenti.",
+        "explanation": "Hal itu tidak berlaku untuk definisi rekursif seperti $\\mathrm{Fac}$. Bila kemunculan $\\mathrm{Fac}$ di ruas kanan kita ganti dengan definisi $\\mathrm{Fac}$ sendiri, kita mendapat term yang lebih panjang, dan $\\mathrm{Fac}$ masih ada di ruas kanan.\nJelas, bila proses ini diulang, definisinya terus memanjang dan proses itu tak pernah menghasilkan term lambda murni. Jadi cara mendefinisikan faktorial ini, atau lebih umum fungsi rekursif, tidak dapat dipakai.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, ((\\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n))))\\, (\\mathrm{Pred}\\, n)))",
+        "formulaCaption": "Sesudah satu penggantian, Fac masih ada di ruas kanan."
+      },
+      {
+        "id": "sec-fac-prime",
+        "badge": "Gagasan · Lubangi Namanya",
+        "title": "Kartu Berlubang",
+        "analogy": "Cek Rosmaini mengambil pahat dan mencungkil kata FAKTORIAL dari kartu Tiara. Di tempatnya kini ada lubang berlabel LORI PEMBANTU. \"Kartu ini tidak lagi menyebut dirinya,\" katanya. \"Ia hanya berkata: kalau nol, satu; kalau bukan, kalikan n dengan jawaban lori pembantu untuk n kurang satu. Siapa pembantunya, kita pikirkan nanti.\"",
+        "explanation": "Definisi rekursif itu tetap memberi tahu kita sesuatu. Bila $f$ adalah term yang mewakili fungsi faktorial, maka term $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$ yang diterapkan pada $f$, yaitu $\\mathrm{Fac}'\\, f$, juga mewakili fungsi faktorial.\nPerhatikan bahwa ruas kanan $\\mathrm{Fac}'$ hanya memakai term yang sudah ada. Nama $\\mathrm{Fac}$ diganti dengan variabel $g$, dan $g$ diikat oleh $\\lambda g$ di depan. Jadi $\\mathrm{Fac}'$ adalah definisi yang sah.",
+        "formula": "\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))",
+        "formulaCaption": "Nama Fac dilubangi menjadi variabel g."
+      },
+      {
+        "id": "sec-fixpoint",
+        "badge": "Definisi · Titik Tetap",
+        "title": "Pembantu yang Tak Berubah",
+        "analogy": "Tiara membayangkan lori pembantu yang sudah pandai menghitung faktorial. Bila lori itu dipasang di lubang Kartu Berlubang, hasilnya lori yang juga pandai menghitung faktorial, dengan jawaban yang persis sama. Kartu Berlubang tidak mengubah lori itu sedikit pun.",
+        "explanation": "Jika kita memandang $\\mathrm{Fac}'$ sebagai fungsi yang menerima fungsi dan mengembalikan fungsi, nilai $\\mathrm{Fac}'\\, f$ tak lain adalah $f$, asalkan $f$ adalah faktorial.\nFungsi $f$ dengan sifat $\\mathrm{Fac}'\\, f =_\\beta f$ disebut titik tetap bagi $\\mathrm{Fac}'$. Jadi faktorial adalah titik tetap bagi $\\mathrm{Fac}'$.\nSoalnya sekarang berubah. Kita tidak lagi perlu definisi yang menyebut dirinya; kita perlu cara menemukan titik tetap bagi term yang diberikan. Dalam kalkulus lambda ada term yang menghitung titik tetap bagi term apa pun, dan term itu bisa dipakai untuk mengubah term seperti $\\mathrm{Fac}'$ menjadi definisi faktorial.",
+        "formula": "\\mathrm{Fac}'\\, f =_\\beta f",
+        "formulaCaption": "Titik tetap: dikenai Fac′, tetap yang itu juga."
+      },
+      {
+        "id": "sec-y",
+        "badge": "Definisi · Kombinator Y",
+        "title": "Gandeng Kembar",
+        "analogy": "Siang itu Cek Rosmaini menarik kain penutup dari sebuah alat di sudut bengkel: dua bingkai jati berukir yang persis sama, berdampingan, dengan kait kuningan di kedua sisinya. Namanya Gandeng Kembar. Ukiran di setiap bingkai berbunyi: terima salinan sebuah bingkai, lalu terima sebuah kartu; serahkan kepada kartu itu bingkai tadi yang digandeng dengan dirinya sendiri dan dengan kartu itu.",
+        "explanation": "Kombinator $Y$ adalah term $Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$.\nPerhatikan bentuknya. Term $\\lambda ux.\\, x(uux)$ menerima dua masukan. Masukan pertama $u$ disalin dan diterapkan pada dirinya sendiri dan pada masukan kedua $x$, lalu hasilnya diserahkan kepada $x$. Kombinator $Y$ adalah term itu yang diterapkan pada salinannya sendiri.\nDi bagian akhir, naskah menyebut bahwa kombinator ini berasal dari Alan Turing. Ia sama dengan kombinator Turing di topik Bab 41, hanya nama variabel terikatnya yang berbeda.",
+        "formula": "Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))",
+        "formulaCaption": "Kombinator Y: satu term yang diterapkan pada salinannya sendiri.",
+        "image": "/images/titik-tetap-lambda/section-gandeng.webp",
+        "imageCaption": "Siang di bengkel koperasi: dua bingkai jati berukir yang persis sama dengan kait kuningan berdiri berdampingan di meja kerja, sebuah kartu kayu berlubang di antaranya, sementara seorang teknisi berkerudung merah soga dan seorang anak berkerudung hijau pupus memperhatikan."
+      },
+      {
+        "id": "sec-y-theorem",
+        "badge": "Teorema · Titik Tetap",
+        "title": "Dua Kali Kerja, Lalu Dirinya",
+        "analogy": "Tiara memasukkan Kartu Berlubang ke Gandeng Kembar. Bingkai pertama menerima bingkai kedua, lalu menerima kartu itu. Dua kali kerja kemudian, dari sisi lain keluar Kartu Berlubang, dan di lubang LORI PEMBANTU-nya terpasang Gandeng Kembar beserta Kartu Berlubang lagi.",
+        "explanation": "Teorema. Kombinator $Y$ punya sifat $Yg \\twoheadrightarrow_\\beta g(Yg)$ untuk setiap term $g$. Jadi $Yg$ selalu merupakan titik tetap bagi $g$.\nPerhatikan bahwa yang dijamin lebih kuat daripada kesetaraan: $Yg$ benar-benar tereduksi menjadi $g(Yg)$. Dari reduksi itu kesetaraan-$\\beta$ langsung menyusul.\nUntuk faktorial, artinya $Y\\, \\mathrm{Fac}' \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')$: term $Y\\, \\mathrm{Fac}'$ adalah titik tetap bagi $\\mathrm{Fac}'$.",
+        "formula": "Yg \\twoheadrightarrow_\\beta g(Yg)",
+        "formulaCaption": "Teorema titik tetap untuk kombinator Y."
+      },
+      {
+        "id": "sec-y-proof",
+        "badge": "Bukti · Singkatan U",
+        "title": "Bingkai yang Menerima Salinannya",
+        "analogy": "Cek Rosmaini menempelkan kertas kecil di bingkai pertama bertuliskan U, lalu satu lagi di bingkai kedua, juga U. \"Dua bingkai ini sama, jadi namanya sama,\" katanya. Lalu ia menunjuk satu per satu apa yang terjadi di setiap kerja.",
+        "explanation": "Bukti. Singkat $(\\lambda ux.\\, x(uux))$ sebagai $U$, sehingga $Y \\equiv UU$. Maka $Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g$.\nKontraksi pertama mengganti $u$ dengan $U$: hasilnya $(\\lambda x.\\, x(UUx))\\, g$. Kontraksi kedua mengganti $x$ dengan $g$: hasilnya $g(UUg)$. Dan $g(UUg) \\equiv g(Yg)$, karena $UU \\equiv Y$.\nKarena $g(Yg)$ dan $Yg$ sama-sama tereduksi ke $g(Yg)$, berlaku $g(Yg) =_\\beta Yg$, jadi $Yg$ adalah titik tetap bagi $g$. Naskah menulis setiap langkah dengan panah banyak langkah; di sini masing-masing tepat satu kontraksi.",
+        "formula": "Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)",
+        "formulaCaption": "Dua kontraksi membawa Yg tepat ke g(Yg)."
+      },
+      {
+        "id": "sec-y-why",
+        "badge": "Rincian · Mengapa Berhasil",
+        "title": "Salinan yang Ikut Diserahkan",
+        "analogy": "Tiara bertanya kenapa harus ada dua bingkai. Cek Rosmaini menjawab: bingkai yang sendirian tidak tahu cara membuat dirinya. Tetapi bingkai yang diberi salinan dirinya bisa menyerahkan salinan itu, digandeng lagi dengan salinannya, kepada kartu. Yang diserahkan kepada kartu adalah seluruh Gandeng Kembar, lengkap.",
+        "explanation": "Kunci bukti ada di subterm $uux$ di dalam $U$. Setelah $u$ diganti dengan $U$, subterm itu menjadi $UUx$, dan setelah $x$ diganti dengan $g$, menjadi $UUg$, yang tak lain $Yg$. Jadi $U$ tidak memuat dirinya; ia memuat cara menerapkan salinan yang diterimanya pada dirinya sendiri.\nPada kontraksi pertama tidak ada bahaya penangkapan variabel: $U$ adalah term tertutup, sehingga mengganti $u$ dengan $U$ di bawah $\\lambda x$ aman. Pada kontraksi kedua, term $g$ masuk ke posisi $x$; variabel bebas $g$ tidak tertangkap karena di dalam $x(UUx)$ tak ada lagi abstraksi yang mengikat variabel.",
+        "formula": "U \\equiv \\lambda ux.\\, x(uux), \\qquad (uux)[U/u][g/x] \\equiv UUg \\equiv Yg",
+        "formulaCaption": "Salinan U yang diterima menjadi Y di dalam hasilnya."
+      },
+      {
+        "id": "sec-infinite",
+        "badge": "Tambahan · Tanpa Akhir",
+        "title": "Rangkaian yang Tak Berujung",
+        "analogy": "Sore itu, di tepi Sungai Enim dekat jembatan kereta, Tiara dan Yai Zainudin menghitung gerbong rangkaian batu bara yang lewat sampai hitungan mereka kacau. \"Bayangkan rangkaian yang tak berujung,\" kata Yai sambil tertawa. \"Gandeng satu gerbong lagi di depannya. Apa bedanya? Tidak ada. Tetap rangkaian tak berujung yang itu juga.\"",
+        "explanation": "Tentu saja, karena $Yg$ memuat redeks, reduksinya bisa berlanjut tanpa akhir: $g(Yg)$, lalu $g(g(Yg))$, lalu $g(g(g(Yg)))$, dan seterusnya.\nJadi kita boleh membayangkan $Yg$ sebagai $g$ yang diterapkan pada dirinya tak hingga kali. Bila $g$ diterapkan padanya sekali lagi, kita, bisa dikatakan, tidak menambah apa-apa: $g$ yang diterapkan pada \"$g$ yang diterapkan tak hingga kali\" tetaplah $g$ yang diterapkan tak hingga kali.\nGambaran ini hanya bantuan intuisi. Secara resmi, yang ada hanyalah barisan reduksi yang setiap langkahnya berhingga.",
+        "formula": "Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta g(g(g(Yg))) \\twoheadrightarrow_\\beta \\cdots",
+        "formulaCaption": "Yg dapat diuraikan tanpa akhir.",
+        "image": "/images/titik-tetap-lambda/section-rangkaian.webp",
+        "imageCaption": "Sore di jembatan Sungai Enim: rangkaian panjang gerbong batu bara melintas, ujungnya hilang di balik bukit, sementara seorang kakek berpeci hitam dan cucunya yang berkerudung hijau pupus menghitung gerbong dari tepi sungai."
+      },
+      {
+        "id": "sec-other-path",
+        "badge": "Rincian · Jalan Lain",
+        "title": "Tak Berujung, tetapi Bisa Berhenti",
+        "analogy": "Tiara cemas: kalau lori pembantu selalu bisa diuraikan lagi, apakah Si Sambung akan bekerja selamanya? Cek Rosmaini menggeleng. \"Tergantung apa yang dikerjakan lebih dulu. Ada jalan yang tak berujung, ada jalan yang sampai.\"",
+        "explanation": "Perhatikan bahwa barisan langkah reduksi-$\\beta$ di atas, yang berawal dari $Yg$, tak berhingga. Jadi bila kita menerapkan $Yg$ pada suatu term, yaitu memandang $(Yg)N$, term itu juga tereduksi ke tak hingga banyak term berbeda, yaitu $(g(Yg))N$, $(g(g(Yg)))N$, dan seterusnya.\nMeski begitu, mungkin saja ada barisan langkah reduksi yang lain yang berhenti di suatu bentuk normal. Faktorial adalah contohnya: bila $g$ memeriksa argumennya lebih dulu dan pada suatu saat tidak lagi memakai pembantunya, penguraian $Y$ cukup dilakukan berhingga kali.",
+        "formula": "(Yg)N \\twoheadrightarrow_\\beta (g(Yg))N \\twoheadrightarrow_\\beta (g(g(Yg)))N \\twoheadrightarrow_\\beta \\cdots",
+        "formulaCaption": "Satu barisan yang tak berujung; barisan lain bisa berhenti."
+      },
+      {
+        "id": "sec-fac",
+        "badge": "Penerapan · Faktorial",
+        "title": "Kartu Berlubang di Gandeng Kembar",
+        "analogy": "Kartu Berlubang dimasukkan ke Gandeng Kembar, dan yang keluar diberi label baru di rak: FAKTORIAL SAH. Kali ini pembuka singkatan Si Sambung tidak menemukan nama yang merujuk diri. Yang ada hanya Gandeng Kembar, Kartu Berlubang, dan kartu-kartu lama di rak.",
+        "explanation": "Definisikan $\\mathrm{Fac}$ sebagai $Y\\, \\mathrm{Fac}'$, yaitu titik tetap bagi $\\mathrm{Fac}'$. Ruas kanan definisi ini hanya memakai term yang sudah ada: $Y$, $\\mathrm{IsZero}$, $\\mathrm{Mult}$, $\\mathrm{Pred}$, dan numeral. Jadi definisinya sah, dan bisa dibuka sampai term lambda murni.\nMenurut teorema tadi, $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}' \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}') \\equiv \\mathrm{Fac}'\\, \\mathrm{Fac}$. Jadi $\\mathrm{Fac}$ berperilaku persis seperti definisi yang semula kita inginkan, dengan $\\mathrm{Fac}$ yang muncul di ruas kanan sebagai hasil reduksi, bukan sebagai bagian definisi.",
+        "formula": "\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}' \\twoheadrightarrow_\\beta \\mathrm{Fac}'\\, \\mathrm{Fac}",
+        "formulaCaption": "Fac muncul lagi, tetapi lewat reduksi, bukan lewat definisi."
+      },
+      {
+        "id": "sec-fac3",
+        "badge": "Perhitungan · Jenjang Ketiga",
+        "title": "Tiga Kali Jawaban dari Bawah",
+        "analogy": "Minggu pagi, Si Sambung diletakkan di rel jenjang ketiga dengan pertanyaan: berapa urutan tanam untuk tiga jenis bibit? Ia membaca bagian \"apakah nol?\" lebih dulu. Bukan nol. Maka ia mengirim pertanyaan \"untuk dua jenis?\" ke lori pembantu di jenjang kedua, dan berjanji mengalikan jawabannya dengan tiga.",
+        "explanation": "Naskah menghitung $\\mathrm{Fac}\\, \\overline{3}$. Karena $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'$, langkah pertama menguraikan $Y$: $Y\\, \\mathrm{Fac}'\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{3}$. Naskah menulis langkah $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta Y\\, \\mathrm{Fac}'\\, \\overline{3}$ juga; itu reduksi nol langkah, karena keduanya term yang sama.\nTerm $\\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{3}$ adalah $(\\lambda x.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (x\\, (\\mathrm{Pred}\\, n))))\\, \\mathrm{Fac}\\, \\overline{3}$, dengan $\\mathrm{Fac}$ sebagai nama pendek untuk $Y\\, \\mathrm{Fac}'$. Naskah memakai variabel terikat $x$ di sini, bukan $g$; keduanya setara-$\\alpha$.\nDua kontraksi mengganti $x$ dengan $\\mathrm{Fac}$ dan $n$ dengan $\\overline{3}$: hasilnya $\\mathrm{IsZero}\\, \\overline{3}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{3})))$. Lalu $\\mathrm{IsZero}\\, \\overline{3}$ memilih cabang kedua dan $\\mathrm{Pred}\\, \\overline{3}$ menjadi $\\overline{2}$, sehingga $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$.",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{3}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{3}))) \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})",
+        "formulaCaption": "Fac 3 tereduksi menjadi Mult 3 (Fac 2).",
+        "image": "/images/titik-tetap-lambda/section-jenjang.webp",
+        "imageCaption": "Pagi di bekas tambang yang menghijau: robot lori dari papan jati menuruni tepat empat jenjang lewat rel sempit, dan di setiap jenjang di bawahnya menunggu satu lori pembantu yang serupa, tiga lori pembantu seluruhnya, dengan bibit sengon muda di keranjang-keranjang rotan."
+      },
+      {
+        "id": "sec-fac-detail",
+        "badge": "Rincian · Memilih Cabang",
+        "title": "Apakah Nol? Bukan.",
+        "analogy": "Tiara membuka kartu APAKAH-NOL dan menjalankannya pelan-pelan untuk kartu TIGA. Kartu TIGA mengulang perintah \"buang yang lama, serahkan SALAH\" tiga kali pada BENAR. Sekali saja sudah cukup untuk membuat hasilnya SALAH, dan SALAH selalu menyerahkan isi lubang kedua.",
+        "explanation": "Rincian langkah yang dilompati naskah. Pertama, $\\mathrm{IsZero}\\, \\overline{3} \\rightarrow_\\beta \\overline{3}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\twoheadrightarrow_\\beta (\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true})) \\rightarrow_\\beta \\mathrm{false}$. Langkah terakhir membuang argumennya, karena $x$ tidak muncul di badan $\\lambda x.\\, \\mathrm{false}$.\nKedua, $\\mathrm{false}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{3}))) \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{3}))$, karena $\\mathrm{false}$ memilih argumen keduanya.\nKetiga, dari topik tentang pasangan, $\\mathrm{Pred}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{2}$. Karena reduksi boleh dilakukan di dalam subterm, kita boleh mengganti $\\mathrm{Pred}\\, \\overline{3}$ dengan $\\overline{2}$ di dalam term yang lebih besar.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{false} \\qquad \\mathrm{false}\\, MN \\twoheadrightarrow_\\beta N \\qquad \\mathrm{Pred}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{2}",
+        "formulaCaption": "Tiga reduksi kecil di dalam satu baris naskah."
+      },
+      {
+        "id": "sec-fac0",
+        "badge": "Perhitungan · Jenjang Nol",
+        "title": "Satu Bibit di Dasar",
+        "analogy": "Pertanyaan turun dari jenjang ke jenjang: dua jenis, lalu satu jenis, lalu nol jenis. Lori pembantu di jenjang nol membaca \"apakah nol?\" dan kali ini jawabannya ya. Ia tidak memanggil siapa pun lagi. Ia hanya mengangkat satu bibit dari keranjangnya: satu urutan, baris kosong.",
+        "explanation": "Dengan cara yang sama, $\\mathrm{Fac}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Fac}\\, \\overline{1})$ dan $\\mathrm{Fac}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{1}\\, (\\mathrm{Fac}\\, \\overline{0})$.\nTetapi untuk nol: $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{0}$, yang sama dengan $(\\lambda x.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (x\\, (\\mathrm{Pred}\\, n))))\\, \\mathrm{Fac}\\, \\overline{0}$, lalu $\\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{0}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))) \\twoheadrightarrow_\\beta \\overline{1}$.\nLangkah terakhir: $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true}$, dan $\\mathrm{true}$ memilih argumen pertamanya, $\\overline{1}$. Cabang kedua, yang masih memuat $\\mathrm{Fac}$, dibuang tanpa pernah diuraikan.",
+        "formula": "\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{0}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))) \\twoheadrightarrow_\\beta \\overline{1}",
+        "formulaCaption": "Di jenjang nol, cabang yang memuat Fac dibuang."
+      },
+      {
+        "id": "sec-fac-all",
+        "badge": "Perhitungan · Semuanya Bersama",
+        "title": "Satu, Satu, Dua, Enam",
+        "analogy": "Lalu jawaban naik. Jenjang nol menyerahkan satu. Jenjang pertama mengalikan satu dengan satu. Jenjang kedua mengalikan dua dengan satu. Si Sambung di jenjang ketiga mengalikan tiga dengan dua, dan lentera prisma di kepalanya menyala enam kali. Enam urutan tanam untuk tiga jenis bibit.",
+        "explanation": "Digabungkan, menurut naskah: $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$.\nPenggabungan ini sah karena reduksi boleh dilakukan di dalam subterm: dari $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$ dan $\\mathrm{Fac}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Fac}\\, \\overline{1})$ kita memperoleh $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Fac}\\, \\overline{1}))$, dan seterusnya.\nNaskah berhenti di situ. Sebagai tambahan: karena $\\mathrm{Mult}$ mendefinisikan perkalian, $\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow_\\beta \\overline{1}$, lalu $\\mathrm{Mult}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow_\\beta \\overline{2}$, lalu $\\mathrm{Mult}\\, \\overline{3}\\, \\overline{2} \\twoheadrightarrow_\\beta \\overline{6}$. Jadi $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{6}$, dan $3! = 6$.",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1})) \\twoheadrightarrow_\\beta \\overline{6}",
+        "formulaCaption": "Hasil naskah, ditambah langkah terakhir sampai numeral."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Jebakan · Urutan Reduksi",
+        "title": "Baca Nol Dulu, Baru Gandeng",
+        "analogy": "Percobaan pertama Sabtu petang gagal. Si Sambung diatur untuk menyiapkan lori pembantu lebih dulu, baru membaca pertanyaannya. Maka setiap lori pembantu menyiapkan pembantunya sendiri, yang menyiapkan pembantu lagi, dan rangkaian lori memanjang di rel jenjang nol tanpa ada yang pernah membaca \"apakah nol?\". Cek Rosmaini mengubah satu sakelar: baca yang paling luar dulu.",
+        "explanation": "Perhitungan $\\mathrm{Fac}\\, \\overline{0}$ berhenti karena kita membiarkan $\\mathrm{IsZero}\\, \\overline{0}$ memilih cabang lebih dulu. Seandainya kita terus menguraikan $\\mathrm{Fac}$ di dalam $\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))$, setiap penguraian memunculkan $\\mathrm{Fac}$ baru, dan barisan reduksinya tak pernah selesai. Inilah yang dimaksud naskah: satu barisan reduksi bisa tak berujung, sementara barisan lain berhenti di bentuk normal.\nSebagai pengayaan di luar naskah: ada teorema yang menjamin bahwa bila sebuah term punya bentuk normal, strategi yang selalu mengontraksi redeks paling kiri dan paling luar lebih dulu akan menemukannya. Strategi itu disebut urutan normal. Dan menurut sifat Church–Rosser, bentuk normal yang ditemukan lewat jalur mana pun selalu sama.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{0}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))) \\twoheadrightarrow_\\beta \\overline{1}",
+        "formulaCaption": "Biarkan IsZero memilih dulu; cabang yang tak terpilih tak perlu diuraikan."
+      },
+      {
+        "id": "sec-general",
+        "badge": "Umum · Persamaan Rekursif",
+        "title": "Satu Resep untuk Semua Kartu",
+        "analogy": "Minggu siang Cek Rosmaini menulis cara umum di papan bengkel. Ambil kartu apa pun yang menyebut namanya sendiri, berapa pun lubang masukannya. Cungkil namanya menjadi satu lubang tambahan di depan. Masukkan ke Gandeng Kembar. Yang keluar bekerja persis seperti kartu yang semula diinginkan.",
+        "explanation": "Yang berlaku untuk $\\mathrm{Fac}'$ berlaku untuk setiap definisi rekursif. Misalkan kita punya persamaan rekursif $g\\, x_1 \\ldots x_n =_\\beta N$, dengan $N$ boleh memuat $g$ dan $x_1, \\ldots, x_n$. Maka selalu ada term $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ sehingga $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$.\nSebab, menurut teorema titik tetap, $G \\twoheadrightarrow_\\beta (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)(Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)) \\equiv (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)\\, G$.\nAkibatnya $G\\, x_1 \\ldots x_n \\twoheadrightarrow_\\beta (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)\\, G\\, x_1 \\ldots x_n \\twoheadrightarrow_\\beta (\\lambda x_1 \\ldots x_n.\\, N[G/g])\\, x_1 \\ldots x_n \\twoheadrightarrow_\\beta N[G/g]$. Dan reduksi memberi kesetaraan.",
+        "formula": "G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N), \\qquad G\\, x_1 \\ldots x_n =_\\beta N[G/g]",
+        "formulaCaption": "Resep umum: lubangi g, lalu ambil titik tetapnya."
+      },
+      {
+        "id": "sec-general-safe",
+        "badge": "Rincian · Substitusi yang Aman",
+        "title": "Tak Ada Nama yang Tertangkap",
+        "analogy": "Tiara bertanya apakah Gandeng Kembar bisa salah memasang. Cek Rosmaini menunjukkan bahwa kartu yang keluar tidak punya lubang bernama sama dengan lubang masukan. Jadi ketika kartu itu dipasang di dalam kartu lain, tak ada lubang yang tertukar.",
+        "explanation": "Langkah kedua di atas mengganti $g$ dengan $G$ di bawah $\\lambda x_1 \\ldots x_n$. Substitusi seperti itu bermasalah bila $G$ memuat salah satu $x_i$ sebagai variabel bebas, karena $x_i$ itu akan tertangkap.\nDi sini hal itu tidak terjadi. Variabel bebas $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ adalah variabel bebas $N$ selain $g, x_1, \\ldots, x_n$, karena $Y$ tertutup dan $\\lambda g.\\, \\lambda x_1 \\ldots x_n$ mengikat sisanya. Jadi tak satu pun $x_i$ bebas di $G$, dan $N[G/g]$ terdefinisi tanpa perlu mengganti nama variabel. Catatan ini tambahan; naskah tidak membahasnya.",
+        "formula": "\\mathrm{FV}(G) = \\mathrm{FV}(N) \\setminus \\{g, x_1, \\ldots, x_n\\}",
+        "formulaCaption": "Tak ada x_i yang bebas di G."
+      },
+      {
+        "id": "sec-example-sum",
+        "badge": "Contoh Tambahan · Jumlah",
+        "title": "Kartu Jumlah Bibit",
+        "analogy": "Dengan resep itu Tiara mengukir kartu baru dalam sepuluh menit: JUMLAH BIBIT. Di jenjang nol ada nol bibit yang dihitung. Di jenjang n, jumlahkan n dengan jawaban lori pembantu untuk n kurang satu. Ia mencungkil namanya, memasukkannya ke Gandeng Kembar, dan Si Sambung menghitung jenjang dua dengan benar.",
+        "explanation": "Contoh di luar naskah. Kita ingin $g\\, n =_\\beta \\mathrm{IsZero}\\, n\\, \\overline{0}\\, (\\mathrm{Add}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$, yaitu $0 + 1 + \\cdots + n$. Resep umum memberi $\\mathrm{Sum} \\equiv Y\\, (\\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{0}\\, (\\mathrm{Add}\\, n\\, (g\\, (\\mathrm{Pred}\\, n))))$.\nSeperti faktorial: $\\mathrm{Sum}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Sum}\\, \\overline{1}) \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, (\\mathrm{Sum}\\, \\overline{0})) \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, \\overline{0})$, dan karena $\\mathrm{Add}$ mendefinisikan penjumlahan, term itu tereduksi menjadi $\\overline{3}$.",
+        "formula": "\\mathrm{Sum}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, \\overline{0}) \\twoheadrightarrow_\\beta \\overline{3}",
+        "formulaCaption": "Resep umum untuk n = 1, pada penjumlahan 0 sampai n."
+      },
+      {
+        "id": "sec-example-even",
+        "badge": "Contoh Tambahan · Genap",
+        "title": "Kartu Genap dengan Kartu Bukan",
+        "analogy": "Cek Rosmaini menantang: buat kartu yang menjawab BENAR untuk jenjang genap dan SALAH untuk jenjang ganjil. Tiara berpikir sebentar. Jenjang nol genap. Jenjang n genap tepat bila jenjang n kurang satu bukan genap. Ia mengambil kartu BUKAN dari rak.",
+        "explanation": "Contoh di luar naskah, memakai $\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$ dari topik nilai kebenaran. Kita ingin $g\\, n =_\\beta \\mathrm{IsZero}\\, n\\, \\mathrm{true}\\, (\\mathrm{Not}\\, (g\\, (\\mathrm{Pred}\\, n)))$. Resep umum memberi $\\mathrm{Ev} \\equiv Y\\, (\\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\mathrm{true}\\, (\\mathrm{Not}\\, (g\\, (\\mathrm{Pred}\\, n))))$.\nMaka $\\mathrm{Ev}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Not}\\, (\\mathrm{Ev}\\, \\overline{1}) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, (\\mathrm{Not}\\, (\\mathrm{Ev}\\, \\overline{0})) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{true}) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}$. Jadi titik tetap juga mendefinisikan relasi lewat rekursi, bukan hanya fungsi.",
+        "formula": "\\mathrm{Ev}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{true}) \\twoheadrightarrow_\\beta \\mathrm{true}",
+        "formulaCaption": "Relasi genap lewat persamaan rekursif."
+      },
+      {
+        "id": "sec-church",
+        "badge": "Pembanding · Kombinator Curry",
+        "title": "Rancangan Bingkai Lama",
+        "analogy": "Malam itu Cek Rosmaini mengirim foto satu halaman buku catatan koperasi yang sampulnya sudah lepas. Di situ ada gambar rancangan yang lebih tua: hanya satu jenis bingkai, yang menerima kartu lebih dulu, lalu menyalin sebuah bingkai kecil berisi kartu itu dan menerapkannya pada dirinya. \"Itu juga bekerja,\" kata Cek Rosmaini, \"tapi caranya lain.\"",
+        "explanation": "Kombinator $Y$ di atas berasal dari Alan Turing. Alonzo Church, menurut naskah, pernah mengajukan versi lain, yang kita sebut $Y_C$ dan, seperti di Bab 41, kita namai kombinator Curry: $Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$.\nKombinator Curry sedikit lebih lemah daripada kombinator Turing: berlaku $Y_C\\, g =_\\beta g(Y_C\\, g)$, tetapi tidak $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$.\nPerbedaan urutan penting di sini. Kombinator Turing menerima salinan dirinya lebih dulu, baru menerima $g$; karena itu $g$ muncul di luar tepat setelah dua langkah. Kombinator Curry menerima $g$ lebih dulu dan menyimpannya di dalam $V \\equiv \\lambda x.\\, g(xx)$.",
+        "formula": "Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))",
+        "formulaCaption": "Kombinator Curry; naskah menyebutnya versi Church."
+      },
+      {
+        "id": "sec-church-calc",
+        "badge": "Perhitungan · Bertemu di Tengah",
+        "title": "Dua Sepur, Satu Jalur",
+        "analogy": "Malam itu Yai Zainudin menggambar wesel di kertas bekas: dua sepur simpang yang bertemu di satu jalur. \"Rangkaian dari sepur kiri dan rangkaian dari sepur kanan sampai di jalur yang sama,\" katanya. \"Tapi rangkaian kiri tidak pernah lewat sepur kanan.\"",
+        "explanation": "Misalkan $V$ adalah term $\\lambda x.\\, g(xx)$, sehingga $Y_C \\equiv \\lambda g.\\, VV$. Maka $VV \\equiv (\\lambda x.\\, g(xx))\\, V \\rightarrow_\\beta g(VV)$.\nKarena itu $Y_C\\, g \\equiv (\\lambda g.\\, VV)\\, g \\rightarrow_\\beta VV \\rightarrow_\\beta g(VV)$. Tetapi juga $g(Y_C\\, g) \\equiv g((\\lambda g.\\, VV)\\, g) \\rightarrow_\\beta g(VV)$.\nDengan kata lain, $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama, $g(VV)$; jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$. Kesetaraan ini sering sudah cukup untuk penerapan. Untuk faktorial, misalnya, $Y_C\\, \\mathrm{Fac}'$ juga titik tetap bagi $\\mathrm{Fac}'$.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta g(VV) \\qquad g(Y_C\\, g) \\rightarrow_\\beta g(VV)",
+        "formulaCaption": "Keduanya bertemu di g(VV)."
+      },
+      {
+        "id": "sec-church-not",
+        "badge": "Pengayaan · Mengapa Tidak Sampai",
+        "title": "Jalur yang Tak Pernah Kembali",
+        "analogy": "Tiara mencoba menjalankan rancangan lama itu di kepalanya. Sekali kartu diterima, rancangan itu tak pernah lagi punya bingkai yang menunggu kartu. Jadi ia tak mungkin tiba di bentuk \"kartu dengan rancangan-yang-menunggu-kartu di lubangnya\".",
+        "explanation": "Naskah tidak membuktikan bagian \"tidak\". Untuk $g$ sebuah variabel, alasannya bisa dilihat langsung. Reduksi dari $Y_C\\, g$ hanya bisa menghasilkan $Y_C\\, g$ sendiri, $VV$, $g(VV)$, $g(g(VV))$, dan seterusnya, karena pada setiap tahap hanya ada satu redeks.\nTerm $g(Y_C\\, g)$ tidak ada di daftar itu. Ia bukan $Y_C\\, g$, karena $Y_C\\, g$ adalah aplikasi yang fungsinya sebuah abstraksi, sedangkan $g(Y_C\\, g)$ aplikasi yang fungsinya variabel $g$. Ia juga bukan $g^k(VV)$ dengan $k \\ge 1$, karena itu berarti $Y_C\\, g \\equiv g^{k-1}(VV)$, padahal argumen $Y_C\\, g$ adalah variabel $g$, sedangkan argumen terluar $g^{k-1}(VV)$ adalah $V$ atau $g^{k-2}(VV)$. Setelah langkah pertama, tak ada lagi abstraksi $\\lambda g$ di mana pun, sedangkan $g(Y_C\\, g)$ memuatnya.",
+        "formula": "Y_C\\, g \\twoheadrightarrow_\\beta M \\;\\Rightarrow\\; M \\in \\{Y_C\\, g,\\; VV,\\; g(VV),\\; g(g(VV)),\\; \\ldots\\}",
+        "formulaCaption": "Untuk g variabel: semua hasil reduksi Y_C g."
+      },
+      {
+        "id": "sec-names",
+        "badge": "Pengayaan · Turing, Church, Curry",
+        "title": "Satu Term, Beberapa Nama",
+        "analogy": "Yai Zainudin tertawa ketika Tiara bercerita bahwa rancangan lama itu punya dua nama di dua buku. \"Lokomotif juga begitu,\" katanya. \"Kami menyebutnya dengan nomornya, orang kampung dengan julukannya. Keretanya tetap satu.\"",
+        "explanation": "Di topik Bab 41 kita mengenal dua kombinator: kombinator Curry $\\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$ dan kombinator Turing $(\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))$.\nKombinator $Y$ di topik ini, $(\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$, adalah kombinator Turing dengan nama variabel terikat yang berbeda: ganti $x$ menjadi $u$ dan $g$ menjadi $x$. Jadi keduanya setara-$\\alpha$.\nKombinator yang di sini disebut $Y_C$, menurut naskah versi Church, adalah term yang sama dengan kombinator Curry di Bab 41. Dalam banyak buku, term itu dikenal sebagai kombinator paradoksikal Curry, dan huruf $Y$ sering dipakai untuknya. Di seluruh tahap ini term itu ditulis $Y_C$ dan dinamai kombinator Curry, sedangkan huruf $Y$ selalu berarti kombinator Turing; matematikanya sama.",
+        "formula": "(\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux)) \\;=_\\alpha\\; (\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))",
+        "formulaCaption": "Y naskah ini dan kombinator Turing di Bab 41 hanya berbeda nama variabel."
+      },
+      {
+        "id": "sec-one-letter",
+        "badge": "Jebakan · Satu Huruf, Dua Peran",
+        "title": "Huruf g di Dalam dan di Luar",
+        "analogy": "Di buku catatan lama itu, huruf yang sama dipakai untuk lubang di dalam rancangan dan untuk kartu yang dimasukkan dari luar. Tiara sempat bingung, lalu menulis kecil di pinggir halaman: yang di dalam hanyalah nama lubang.",
+        "explanation": "Dalam $Y_C \\equiv \\lambda g.\\, VV$, huruf $g$ adalah variabel terikat, dan $V \\equiv \\lambda x.\\, g(xx)$ memuat $g$ bebas. Dalam $Y_C\\, g$, huruf $g$ yang kedua adalah term sembarang yang diberikan. Naskah memakai huruf yang sama untuk keduanya.\nKontraksi $(\\lambda g.\\, VV)\\, g$ menaruh term yang diberikan di setiap tempat variabel $g$ di dalam $V$. Kita tetap menulis hasilnya $VV$, dengan pengertian bahwa $g$ di dalam $V$ kini adalah term yang diberikan itu. Bila term itu memuat variabel bebas $x$, nama $x$ di dalam $V$ harus diganti dulu supaya tidak terjadi penangkapan. Hal yang sama berlaku untuk $\\mathrm{Fac}'$: huruf $g$ di dalamnya hanyalah nama lubang.",
+        "formula": "(\\lambda g.\\, VV)\\, M \\rightarrow_\\beta V[M/g]\\, V[M/g]",
+        "formulaCaption": "Yang sebenarnya terjadi bila term yang diberikan bernama lain."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tiga Salah Kaprah",
+        "title": "Yang Sering Tertukar",
+        "analogy": "Di pintu bengkel koperasi, Cek Rosmaini menempel tiga catatan untuk anak-anak magang. Setiap catatan berisi satu kekeliruan yang pernah ia lihat sendiri, dan satu kalimat pendek tentang cara menghindarinya.",
+        "explanation": "1. Mengira $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'$ adalah definisi yang menyebut dirinya. Bukan: ruas kanannya hanya memuat $Y$ dan $\\mathrm{Fac}'$, yang keduanya sudah ada. $\\mathrm{Fac}$ muncul lagi hanya sebagai hasil reduksi.\n2. Mengira $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$. Yang benar hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$; reduksi langsung adalah keistimewaan kombinator Turing.\n3. Mengira bahwa karena $Yg$ bisa diuraikan tanpa akhir, setiap term yang memuat $Yg$ tak punya bentuk normal. Keliru: $\\mathrm{Fac}\\, \\overline{3}$ punya bentuk normal $\\overline{6}$, asal reduksinya mengambil jalur yang tepat.\nBonus: mengira titik tetap harus \"sama persis\". Yang diminta hanya $\\mathrm{Fac}'\\, f =_\\beta f$, bukan $\\mathrm{Fac}'\\, f \\equiv f$.",
+        "formula": "\\mathrm{Fac}'\\, \\mathrm{Fac} =_\\beta \\mathrm{Fac} \\;\\text{ tetapi }\\; \\mathrm{Fac}'\\, \\mathrm{Fac} \\not\\equiv \\mathrm{Fac}",
+        "formulaCaption": "Titik tetap adalah soal kesetaraan, bukan kesamaan huruf."
+      },
+      {
+        "id": "sec-spot",
+        "badge": "Latihan Kecil · Benar atau Salah",
+        "title": "Periksa Empat Pernyataan",
+        "analogy": "Sebelum pulang, Tiara diminta memeriksa empat pernyataan yang dicat di punggung empat kartu kosong. Untuk setiap pernyataan ia harus menjawab benar atau salah, lalu menunjukkan alasannya kepada Cek Rosmaini.",
+        "explanation": "Latihan kecil, dengan jawaban langsung.\n1. $Yg \\twoheadrightarrow_\\beta g(Yg)$ dalam tepat dua kontraksi. Benar: kontraksi $u$, lalu kontraksi $x$.\n2. $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$ tanpa pernah menguraikan $\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0})$. Benar: $\\mathrm{true}$ membuang cabang kedua.\n3. $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$. Salah: keduanya hanya bertemu di $g(VV)$.\n4. Definisi $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$ sah dalam kalkulus lambda. Salah: $\\mathrm{Fac}$ muncul di ruas kanannya sendiri.",
+        "formula": "Yg \\rightarrow_\\beta \\cdot \\rightarrow_\\beta g(Yg) \\qquad Y_C\\, g =_\\beta g(Y_C\\, g)",
+        "formulaCaption": "Dua fakta untuk dibandingkan dengan empat pernyataan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Empat Kartu untuk Minggu Sore",
+        "analogy": "Cek Rosmaini menyelipkan empat kartu latihan ke tas Tiara. \"Jalankan di kepalamu dulu, baru di Si Sambung,\" katanya. \"Catat setiap kerja. Kalau kamu merasa akan bekerja selamanya, berhenti dan periksa urutan bacamu.\"",
+        "explanation": "Latihan tambahan di luar naskah. Jawabannya ada di Materi Lengkap.\n1. Uraikan $\\mathrm{Fac}\\, \\overline{1}$ sampai $\\overline{1}$.\n2. Uraikan $\\mathrm{Sum}\\, \\overline{2}$ sampai $\\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, \\overline{0})$.\n3. Tunjukkan $\\mathrm{Ev}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{false}$.\n4. Tunjukkan bahwa $\\mathrm{Fac}'\\, \\mathrm{Fac} =_\\beta \\mathrm{Fac}$, dan jelaskan mengapa itu berarti $\\mathrm{Fac}$ titik tetap bagi $\\mathrm{Fac}'$.",
+        "formula": "\\mathrm{Fac}\\, \\overline{1} \\qquad \\mathrm{Sum}\\, \\overline{2} \\qquad \\mathrm{Ev}\\, \\overline{1} \\qquad \\mathrm{Fac}'\\, \\mathrm{Fac}",
+        "formulaCaption": "Empat term untuk dicoba sendiri."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Tanjung Enim",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Di buku catatannya Tiara menulis satu kalimat besar-besar: jangan menyebut namamu sendiri; lubangi, lalu serahkan kepada Gandeng Kembar. Di bawahnya, dengan huruf kecil, ia menambahkan kata-kata Yai Zainudin: masinis tidak membawa seluruh rel, ia cukup tahu cara menyambungnya.",
+        "explanation": "Sekarang kamu bisa menjelaskan mengapa definisi $\\mathrm{Fac} \\equiv \\lambda n.\\, \\ldots\\, \\mathrm{Fac}\\, \\ldots$ tidak sah, dan mengubahnya menjadi term sah $\\mathrm{Fac}'$ dengan melubangi nama $\\mathrm{Fac}$.\nSekarang kamu bisa membuktikan bahwa $Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$ memenuhi $Yg \\twoheadrightarrow_\\beta g(Yg)$ dalam dua kontraksi, sehingga $Yg$ titik tetap bagi $g$.\nSekarang kamu bisa menjabarkan $\\mathrm{Fac}\\, \\overline{3}$ jenjang demi jenjang sampai $\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$, dan menjelaskan mengapa jalur yang membiarkan $\\mathrm{IsZero}$ memilih lebih dulu berhenti.\nSekarang kamu bisa menyelesaikan persamaan rekursif apa pun $g\\, x_1 \\ldots x_n =_\\beta N$ dengan $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$.\nSekarang kamu bisa membedakan kombinator Turing, yang tereduksi ke $g(Yg)$, dari kombinator Curry $Y_C$, yang hanya setara-$\\beta$ dengan $g(Y_C\\, g)$.",
+        "formula": "\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}' \\qquad Yg \\twoheadrightarrow_\\beta g(Yg) \\qquad G\\, x_1 \\ldots x_n =_\\beta N[G/g]",
+        "formulaCaption": "Tiga hal yang dikunci topik ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Mencari Jenjang yang Siap",
+        "analogy": "Peluit kereta batu bara terakhir hari itu terdengar ketika Tiara dan Yai Zainudin menuruni jalan tanah. Besok, kata Cek Rosmaini, Si Sambung akan diajari mencari: periksa jenjang nol, lalu jenjang satu, lalu jenjang dua, sampai menemukan jenjang pertama yang tanahnya siap ditanami, dengan kartu yang lagi-lagi menyebut dirinya sendiri.",
+        "explanation": "Topik berikutnya menunjukkan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap minimisasi reguler. Di sana naskah memakai term $\\mathrm{Search}$ yang menguji apakah $f\\, \\vec{x}\\, y$ bernilai nol; bila ya, ia mengembalikan $y$, dan bila bukan, ia memanggil dirinya dengan $\\mathrm{Succ}\\, y$.\nTerm itu merujuk diri persis seperti faktorial, dan dijinakkan dengan cara yang sama: $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\ldots \\overline{n_k}\\, \\overline{0}$ tereduksi ke numeral untuk $m$ terkecil dengan $f(n_1, \\ldots, n_k, m) = 0$. Bersama topik tentang fungsi rekursif primitif, hasil itu melengkapi bukti bahwa setiap fungsi rekursif terdefinisi-$\\lambda$.",
+        "formula": "(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\ldots \\overline{n_k}\\, \\overline{0}",
+        "formulaCaption": "Titik awal topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu Berlubang di Jenjang Nol",
+    "subtitle": "Sebuah cerpen tentang seorang anak kelas delapan di Tanjung Enim, kakeknya yang puluhan tahun menjadi masinis kereta batu bara, seorang teknisi koperasi reklamasi, dan sebuah robot lori penanam yang pada suatu Minggu pagi akhirnya menghitung faktorial tanpa kartu yang menyebut namanya sendiri.",
+    "setting": "Tanjung Enim, Kabupaten Muara Enim, Sumatera Selatan, pada Sabtu dan Minggu di awal musim hujan: bekas tambang terbuka batu bara yang jenjang-jenjangnya kini hijau oleh sengon, trembesi, dan mahoni hasil reklamasi, rel sempit di tepi setiap jenjang tempat robot lori Si Sambung bekerja menurut kartu-kartu perintah dari kayu berukir, bengkel Koperasi Jenjang Hijau di dekat danau bekas lubang tambang, jembatan di atas Sungai Enim tempat rangkaian panjang kereta batu bara lewat berkali-kali sehari, rumah panggung kayu Yai Zainudin dengan lentera kereta tua di dinding, dan, dalam mimpi seorang anak, persimpangan rel di atas Sungai Reduksi Beta di Pulau Abstraksi",
+    "backgroundImage": "/images/titik-tetap-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Peluit panjang kereta batu bara terdengar dari arah Sungai Enim ketika Tiara dan kakeknya mulai mendaki jalan tanah ke bekas tambang. Yai Zainudin berjalan pelan dengan peci hitam dan jaket kerja biru dongker yang kancing kuningannya sudah kusam; puluhan tahun ia menjadi masinis kereta batu bara, dan bertahun-tahun di antaranya membawa rangkaian panjang itu bolak-balik dari Tanjung Enim ke pelabuhan di Lampung. Dulu dinding tambang di depan mereka berupa tanah hitam bertingkat-tingkat seperti tangga raksasa. Sekarang setiap jenjangnya sudah hijau. Sengon yang ditanam lima tahun lalu sudah lebih tinggi dari rumah, dan di antara pohon-pohon muda itu membentang rel sempit tempat Si Sambung bekerja.",
+      "Si Sambung adalah robot lori penanam milik Koperasi Jenjang Hijau, koperasi keluarga bekas pekerja tambang yang kini merawat hutan reklamasi. Badannya gerobak rel kecil dari papan jati yang diikat rotan, berkait kuningan di kedua ujung, dengan keranjang bibit di punggung dan kepala berupa lentera prisma kaca. Ia bekerja menurut kartu perintah, bilah-bilah kayu berukir yang diselipkan ke celah di sisinya. Cek Rosmaini, sepupu Tiara, yang merawatnya. Pagi itu Cek Rosmaini menunggu di bengkel dengan helm kuning dan sabuk perkakas, dan sebuah permintaan dari rapat koperasi: mencoba setiap urutan tanam beberapa jenis bibit dalam satu baris, untuk melihat urutan mana yang paling cepat saling meneduhi.",
+      "\"Berapa urutan untuk tiga jenis?\" tanya Cek Rosmaini. Tiara menghitung dengan jari. Sengon, trembesi, mahoni: pilih yang paling depan dengan tiga cara, lalu atur dua sisanya, dan dua jenis bisa diatur dengan dua cara. Tiga kali dua, enam. \"Dan untuk dua jenis, pilih yang depan dengan dua cara, lalu atur satu sisanya,\" katanya. \"Untuk satu jenis, satu cara. Untuk nol jenis juga satu cara: baris kosong.\" Cek Rosmaini mengangguk. \"Itu faktorial. Coba ajarkan ke Si Sambung.\" Tiara mengambil bilah kayu dan pahat kecil, lalu mengukir pelan-pelan: FAKTORIAL. Kalau nol, satu. Kalau bukan, kalikan n dengan FAKTORIAL dari n kurang satu.",
+      "Di rak bengkel sudah tergantung kartu-kartu yang lebih tua. Kartu KALI menyebut kartu TAMBAH; kartu TAMBAH menyebut kartu MAJU; kartu MAJU hanya berisi ukiran dasar. Setiap kali menerima kartu, Si Sambung lebih dulu menjalankan pembuka singkatan: setiap nama kartu lain diganti dengan isi kartu itu, terus sampai yang tersisa hanya ukiran dasar. Untuk kartu KALI, pembuka singkatan bekerja tiga kali lalu berhenti. Tiara menyelipkan kartu FAKTORIAL ke celah. Pembuka singkatan berdengung. Ia mengganti kata FAKTORIAL dengan isi kartu itu, dan isi itu memuat kata FAKTORIAL lagi.",
+      "Dari mulut Si Sambung keluar pita kertas catatan, seperti biasa. Tetapi kali ini pita itu tidak berhenti. Ia memanjang sejengkal, sehasta, satu meter, melingkar di lantai bengkel, dan setiap kali Tiara membaca ujungnya, di situ tertulis FAKTORIAL yang masih menunggu dibuka. Cek Rosmaini menarik tuas berhenti. \"Kartu tidak boleh menyebut namanya sendiri,\" katanya sambil menggulung pita itu. \"Kartu KALI boleh menyebut TAMBAH, karena TAMBAH sudah ada lebih dulu. Tapi FAKTORIAL belum ada ketika kamu mengukirnya. Pembuka singkatan hanya bisa menunggu sesuatu yang belum pernah ada.\"",
+      "Tiara cemberut. \"Tapi aturannya benar, Cek.\" \"Aturannya benar,\" kata Cek Rosmaini, \"dan aturan itu tetap memberi tahu kita sesuatu.\" Ia mengambil pahat dan mencungkil kata FAKTORIAL di bagian belakang kartu. Di tempatnya kini ada lubang, dan di atas lubang ia mengukir: LORI PEMBANTU. \"Sekarang kartunya berbunyi: kalau nol, satu; kalau bukan, kalikan n dengan jawaban lori pembantu untuk n kurang satu. Kartu ini tidak menyebut dirinya. Seandainya lori pembantu itu sudah pandai menghitung faktorial, kartu ini beserta pembantu itu juga pandai menghitung faktorial. Pembantu seperti itu tidak diubah oleh kartu ini. Orang matematika menyebutnya titik tetap.\"",
+      "Siang itu, sesudah makan pindang di warung depan koperasi, Cek Rosmaini menarik kain penutup dari sebuah alat di sudut: dua bingkai jati berukir yang persis sama, berdiri berdampingan, dengan kait kuningan di kedua sisinya. \"Gandeng Kembar,\" katanya. \"Rancangan ini dari buku lama, konon asalnya dari seorang ahli bernama Turing.\" Ukiran di setiap bingkai berbunyi sama: terima salinan sebuah bingkai, lalu terima sebuah kartu; serahkan kepada kartu itu bingkai tadi yang digandeng dengan dirinya sendiri dan dengan kartu itu. Tiara memasukkan Kartu Berlubang. Dua kali Gandeng Kembar berbunyi klik. Dari sisi lain keluar Kartu Berlubang, dan di lubang LORI PEMBANTU-nya terpasang Gandeng Kembar beserta Kartu Berlubang lagi.",
+      "Sore harinya, masih memikirkan kartu yang keluar dari Gandeng Kembar, Tiara duduk bersama Yai Zainudin di tepi Sungai Enim, dekat jembatan kereta. Sebuah rangkaian batu bara lewat, dan mereka menghitung gerbongnya seperti yang sering mereka lakukan sejak Tiara kecil. Di gerbong keempat puluh sekian hitungan mereka kacau, dan Yai tertawa. \"Waktu Yai muda, kami suka bercanda tentang rangkaian yang tak berujung,\" katanya. \"Kalau ada rangkaian yang benar-benar tak berujung, lalu kau gandeng satu gerbong lagi di depannya, apa bedanya? Tidak ada. Tetap rangkaian tak berujung yang itu juga.\" Tiara menatap gerbong-gerbong hitam yang berlalu dan tiba-tiba mengerti kartu tadi siang: kartu yang lubangnya berisi Gandeng Kembar dan kartu yang sama, yang bila diuraikan berisi lagi yang sama, gerbong di depan gerbong, dan satu gandengan lagi tidak mengubahnya.",
+      "Percobaan pertama, Sabtu petang, gagal. Si Sambung masih diatur seperti untuk kartu-kartu lama: siapkan semua yang terpasang di lubang lebih dulu, baru baca pertanyaannya. Maka ia menyiapkan lori pembantu, yang menyiapkan lori pembantunya sendiri, yang menyiapkan lori pembantu lagi, dan rangkaian lori kecil memanjang di rel jenjang nol seperti kereta batu bara yang tak berujung, tanpa satu pun yang pernah membaca \"apakah nol?\". Cek Rosmaini menarik tuas lagi, lalu membuka panel di punggung Si Sambung dan memindahkan satu sakelar. \"Baca yang paling luar dulu,\" katanya. \"Tanyakan apakah nol. Bangun pembantu hanya kalau jawabannya bukan.\"",
+      "Malam itu Tiara tidur di rumah panggung kakeknya. Di dinding tergantung lentera kereta tua yang dulu dipakai Yai di kabin. Tiara menceritakan Gandeng Kembar, dan Yai mengambil kertas bekas lalu menggambar wesel: dua sepur simpang yang bertemu di satu jalur. \"Rangkaian dari sepur kiri dan rangkaian dari sepur kanan sampai di jalur yang sama,\" katanya, \"tapi rangkaian kiri tidak pernah lewat sepur kanan.\" Tiara mengirim pesan ke Cek Rosmaini, yang membalas dengan foto satu halaman buku catatan lama: rancangan bingkai yang lebih tua, dari seorang ahli bernama Church. Rancangan itu juga menghasilkan titik tetap, tetapi dengan cara wesel: hasilnya dan kartu-beserta-hasilnya tiba di jalur yang sama, tanpa yang satu pernah menjadi yang lain.",
+      "Dalam tidurnya Tiara bermimpi berdiri di tepi sungai yang berkilau emas dan nila, Sungai Reduksi Beta di Pulau Abstraksi, tempat segala sesuatu adalah mesin yang menerima mesin. Di atas sungai itu melayang rel-rel dari anyaman bambu. Dari dua dermaga yang berbeda berangkat dua rangkaian lori, dan keduanya bertemu di satu persimpangan yang sama di tengah sungai, membawa muatan yang sama. Rangkaian ketiga, yang bingkainya kembar, tidak singgah ke mana pun: ia meluncur lurus dan tiba tepat di bentuk yang dituju, lalu terus menggandeng dirinya sendiri ke arah muara yang tak kelihatan ujungnya.",
+      "Minggu pagi, Si Sambung diletakkan di rel jenjang ketiga dengan Kartu Berlubang yang sudah melewati Gandeng Kembar. Pertanyaannya: berapa urutan tanam untuk tiga jenis bibit? Ia membaca \"apakah nol?\" lebih dulu. Bukan. Maka ia mengirim pertanyaan \"untuk dua jenis?\" ke bawah, dan Gandeng Kembar di lubangnya menguraikan diri satu kali menjadi lori pembantu di jenjang kedua. Lori itu bertanya ke jenjang pertama, dan lori di jenjang pertama bertanya ke jenjang nol. Di jenjang nol, jawabannya ya. Lori itu tidak memanggil siapa pun lagi, hanya mengangkat satu bibit. Lalu jawaban naik: satu, satu kali satu, dua kali satu, tiga kali dua. Lentera prisma Si Sambung menyala enam kali.",
+      "Siangnya Cek Rosmaini menulis cara umum di papan bengkel. Ambil kartu apa pun yang menyebut namanya sendiri. Cungkil namanya menjadi satu lubang tambahan di depan. Masukkan ke Gandeng Kembar. Tiara mencobanya sendiri: dalam sepuluh menit ia mengukir JUMLAH BIBIT, yang menjumlahkan bibit dari jenjang nol sampai jenjang n, mencungkil namanya, dan memasukkannya. Si Sambung menjawab tiga untuk jenjang dua, tepat seperti hitungan Tiara di kertas. Sore itu enam baris percobaan sudah tertanam di jenjang ketiga, setiap baris dengan urutan sengon, trembesi, dan mahoni yang berbeda, dan Yai Zainudin menontonnya dari bangku kayu di tepi rel.",
+      "Ketika matahari turun di balik bukit dan peluit kereta terakhir hari itu terdengar dari lembah, Tiara membuka buku catatannya dan menulis besar-besar: jangan menyebut namamu sendiri; lubangi, lalu serahkan kepada Gandeng Kembar. Yai Zainudin membaca dari balik bahunya, lalu menambahkan sesuatu dengan pensilnya yang tumpul. \"Masinis tidak membawa seluruh rel,\" tulisnya. \"Ia cukup tahu cara menyambungnya.\" Di bawah mereka, rangkaian panjang itu lewat lagi, gerbong demi gerbong, dan kali ini Tiara tidak menghitungnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/titik-tetap-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Malam di rumah panggung kayu: di bawah cahaya lentera kereta tua yang tergantung di dinding papan, seorang kakek berpeci hitam dan berjaket biru dongker menggambar dua sepur simpang yang bertemu di selembar kertas bekas, sementara cucunya yang berkerudung hijau pupus dan berkacamata bulat memperhatikan dengan buku catatan di pangkuan.",
+        "quote": "Dua rangkaian sampai di jalur yang sama, tanpa yang satu pernah menjadi yang lain."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/titik-tetap-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi di Sungai Reduksi Beta: rel-rel anyaman bambu melayang di atas sungai yang berkilau emas dan nila; dua rangkaian lori dari dua dermaga bertemu di satu persimpangan, sementara rangkaian ketiga berbingkai kembar meluncur lurus ke arah muara.",
+        "quote": "Ada yang bertemu di persimpangan, ada yang langsung tiba."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kartu FAKTORIAL yang menyebut namanya sendiri",
+        "texConcept": "Definisi rekursif yang tidak sah",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))",
+        "explanation": "Fac muncul di ruas kanannya sendiri. Dalam kalkulus lambda definisi hanyalah singkatan, dan singkatan seperti ini tak bisa dibuka sampai habis."
+      },
+      {
+        "storyElement": "Kartu KALI yang menyebut kartu TAMBAH yang sudah ada",
+        "texConcept": "Definisi yang sah",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}",
+        "explanation": "Ruas kanan hanya memakai term yang sudah didefinisikan sebelumnya, jadi penggantian berulang berhenti di term lambda murni."
+      },
+      {
+        "storyElement": "Pembuka singkatan Si Sambung",
+        "texConcept": "Mengganti nama term dengan definisinya",
+        "explanation": "Proses membuka singkatan sampai tinggal term lambda murni. Untuk definisi sah proses ini berhenti; untuk Fac tidak."
+      },
+      {
+        "storyElement": "Pita kertas yang terus memanjang",
+        "texConcept": "Definisi yang tak pernah selesai",
+        "explanation": "Setiap penggantian Fac dengan definisinya memperpanjang term dan memunculkan Fac lagi."
+      },
+      {
+        "storyElement": "Tiga jenis bibit, enam urutan tanam",
+        "texConcept": "Faktorial",
+        "formula": "3! = 3 \\cdot 2 \\cdot 1 = 6",
+        "explanation": "Banyak urutan n benda berbeda dalam satu baris adalah n!, dengan 0! = 1 untuk baris kosong. Ini hanya konteks cerita; naskah cukup menyebut faktorial."
+      },
+      {
+        "storyElement": "Kartu Berlubang dengan lubang LORI PEMBANTU",
+        "texConcept": "Term Fac′",
+        "formula": "\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))",
+        "explanation": "Nama Fac dilubangi menjadi variabel g yang diikat di depan. Kartu ini sah karena tidak menyebut dirinya."
+      },
+      {
+        "storyElement": "Lori pembantu yang tidak diubah oleh Kartu Berlubang",
+        "texConcept": "Titik tetap",
+        "formula": "\\mathrm{Fac}'\\, f =_\\beta f",
+        "explanation": "Bila f mewakili faktorial, Fac′ f juga mewakili faktorial. Faktorial adalah titik tetap bagi Fac′."
+      },
+      {
+        "storyElement": "Gandeng Kembar, dua bingkai jati yang persis sama",
+        "texConcept": "Kombinator Y (Turing)",
+        "formula": "Y \\equiv UU, \\quad U \\equiv \\lambda ux.\\, x(uux)",
+        "explanation": "Satu term U yang diterapkan pada salinannya sendiri. U menerima salinan dirinya dan sebuah term, lalu menyerahkan salinan yang digandeng dengan dirinya kepada term itu."
+      },
+      {
+        "storyElement": "Dua kali bunyi klik, lalu keluar Kartu Berlubang berisi Gandeng Kembar",
+        "texConcept": "Teorema titik tetap",
+        "formula": "Yg \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(Yg)",
+        "explanation": "Dua kontraksi membawa Yg tepat ke g(Yg). Karena itu Yg titik tetap bagi g."
+      },
+      {
+        "storyElement": "Rangkaian yang tak berujung: gandeng satu gerbong lagi, tetap sama",
+        "texConcept": "Penguraian Yg tanpa akhir",
+        "formula": "Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta \\cdots",
+        "explanation": "Yg bisa dibayangkan sebagai g yang diterapkan tak hingga kali; menerapkan g sekali lagi tidak menambah apa-apa."
+      },
+      {
+        "storyElement": "Rangkaian lori pembantu yang memanjang di jenjang nol",
+        "texConcept": "Barisan reduksi yang tak berujung",
+        "formula": "(Yg)N \\twoheadrightarrow_\\beta (g(Yg))N \\twoheadrightarrow_\\beta \\cdots",
+        "explanation": "Bila pembantu selalu diuraikan lebih dulu, reduksinya tak pernah selesai."
+      },
+      {
+        "storyElement": "Sakelar \"baca yang paling luar dulu\"",
+        "texConcept": "Jalur reduksi yang berhenti",
+        "explanation": "Biarkan IsZero memilih cabang lebih dulu; cabang yang tak terpilih dibuang tanpa diuraikan. Strategi paling kiri-paling luar ini disebut urutan normal (pengayaan)."
+      },
+      {
+        "storyElement": "Kartu yang melewati Gandeng Kembar: FAKTORIAL SAH",
+        "texConcept": "Fac sebagai titik tetap",
+        "formula": "\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'",
+        "explanation": "Ruas kanannya hanya memuat term yang sudah ada, jadi definisinya sah."
+      },
+      {
+        "storyElement": "Pertanyaan turun dari jenjang tiga ke jenjang nol",
+        "texConcept": "Penguraian Fac 3",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})",
+        "explanation": "IsZero 3 memilih cabang kedua, Pred 3 menjadi 2, dan Fac 2 menunggu dihitung dengan cara yang sama."
+      },
+      {
+        "storyElement": "Lori di jenjang nol mengangkat satu bibit",
+        "texConcept": "Fac 0",
+        "formula": "\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}",
+        "explanation": "IsZero 0 memilih cabang pertama, dan cabang yang memuat Fac dibuang."
+      },
+      {
+        "storyElement": "Jawaban naik: satu, satu, dua, enam",
+        "texConcept": "Hasil akhir",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))",
+        "explanation": "Hasil naskah. Sebagai tambahan, term ini tereduksi lebih lanjut menjadi numeral 6."
+      },
+      {
+        "storyElement": "Cara umum di papan bengkel",
+        "texConcept": "Persamaan rekursif apa pun",
+        "formula": "G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)",
+        "explanation": "Untuk g x₁ … xₙ =β N, term G memenuhi G x₁ … xₙ =β N[G/g]."
+      },
+      {
+        "storyElement": "Kartu JUMLAH BIBIT",
+        "texConcept": "Contoh tambahan: penjumlahan 0 sampai n",
+        "formula": "\\mathrm{Sum}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, \\overline{0})",
+        "explanation": "Resep umum untuk n = 1, di luar naskah."
+      },
+      {
+        "storyElement": "Rancangan bingkai lama dari Church dan wesel Yai Zainudin",
+        "texConcept": "Kombinator Curry",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g)",
+        "explanation": "Y_C g dan g(Y_C g) bertemu di g(VV), tetapi Y_C g tidak tereduksi menjadi g(Y_C g). Naskah menyebutnya versi Church; di tahap ini namanya kombinator Curry, seperti di Bab 41."
+      },
+      {
+        "storyElement": "Dua rangkaian bertemu di persimpangan Sungai Reduksi Beta; rangkaian ketiga langsung tiba",
+        "texConcept": "Kesetaraan lawan reduksi",
+        "explanation": "Kombinator Curry hanya menjamin pertemuan di term ketiga; kombinator Turing menjamin reduksi langsung."
+      },
+      {
+        "storyElement": "\"Masinis tidak membawa seluruh rel; ia cukup tahu cara menyambungnya\"",
+        "texConcept": "Gagasan titik tetap",
+        "explanation": "Y tidak memuat penguraian yang tak berhingga; ia memuat cara membuat satu langkah penguraian lagi setiap kali diminta."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Tingting dan Daun Pesan yang Bisa Membelah Diri",
+    "subtitle": "Dongeng ceria tentang seekor burung madu kecil di bukit bertingkat yang sudah hijau, tiga anak burung yang ingin berbaris, seekor kura-kura tua yang pandai memberi pesan, dan sehelai daun pesan yang bisa membelah diri menjadi dua.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tiga Anak Burung Ingin Berbaris",
+        "text": "Di sebuah bukit bertingkat yang dulu gundul dan kini hijau, tinggal seekor burung madu kecil bernama Tingting. Pagi itu tiga anak burung di dahan sengon ribut sekali. \"Aku mau di depan!\" \"Aku!\" \"Aku!\" Tingting ingin tahu: ada berapa cara tiga anak burung bisa berbaris di dahan? Kalau semua cara dicoba bergantian, tak ada yang sedih. Tapi Tingting bingung harus mulai dari mana.",
+        "image": "/images/titik-tetap-lambda/fabel-1.webp",
+        "parentTip": "Ajak anak berbaris dengan dua mainan: ada berapa cara? Lalu coba dengan tiga mainan. Jangan terburu-buru memberi jawabannya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kura-Kura Tua di Tingkat Bawah",
+        "text": "Tingting terbang ke tingkat paling bawah, tempat Nek Tekur si kura-kura tua berjemur di atas batu. \"Nek, ada berapa cara tiga anak burung berbaris?\" Nek Tekur tersenyum pelan. \"Pilih dulu siapa yang paling depan. Ada tiga pilihan, bukan? Lalu tanyakan kepada temanmu di tingkat bawah: ada berapa cara dua anak burung berbaris? Kalikan jawabannya dengan tiga.\"",
+        "image": "/images/titik-tetap-lambda/fabel-2.webp",
+        "parentTip": "Nek Tekur memecah pertanyaan besar menjadi pertanyaan yang lebih kecil. Tanyakan kepada anak: pertanyaan apa yang lebih mudah daripada tiga anak burung?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Daun Pesan",
+        "text": "\"Tapi temanku harus bertanya kepada siapa?\" tanya Tingting. Nek Tekur memberinya sehelai daun lebar. Di daun itu ada pesan: \"Kalau tidak ada anak burung, jawab satu. Kalau ada, pilih yang paling depan, lalu kirim daun seperti ini ke bawah untuk satu anak burung lebih sedikit, dan kalikan jawabannya.\" \"Daun seperti ini? Tapi hanya ada satu daun,\" kata Tingting. Nek Tekur mengedipkan mata. \"Tiup saja.\"",
+        "image": "/images/titik-tetap-lambda/fabel-3.webp",
+        "parentTip": "Pesan di daun menyuruh mengirim daun yang sama. Tanyakan kepada anak: bagaimana caranya mengirim daun kalau daunnya hanya satu?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Daun yang Membelah Diri",
+        "text": "Tingting meniup daun itu, dan fuh! Daun itu membelah menjadi dua daun yang persis sama. Satu dipegang Tingting, satu dikirim ke tingkat bawah kepada Bibi Capung, untuk dua anak burung. Bibi Capung meniup daunnya dan mengirim satu ke bawah kepada Lelet si siput, untuk satu anak burung. Lelet meniup lagi dan mengirim satu kepada kumbang kecil. Kumbang kecil membaca pesannya: untuk nol anak burung? \"Tidak ada anak burung,\" katanya, \"jawabannya satu!\" Ia tidak perlu meniup daun lagi.",
+        "image": "/images/titik-tetap-lambda/fabel-4.webp",
+        "parentTip": "Kumbang kecil berhenti karena tidak ada lagi yang perlu ditanyakan. Tanyakan kepada anak: kenapa kumbang tidak meniup daunnya?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Jawaban Naik ke Atas",
+        "text": "Jawaban naik dari tingkat ke tingkat. Kumbang berkata satu. Lelet berkata satu kali satu, satu. Bibi Capung berkata dua kali satu, dua. Tingting berkata tiga kali dua, enam! \"Ada enam cara berbaris!\" seru Tingting. Tiga anak burung bersorak, lalu mencoba keenam caranya satu per satu sampai sore. Dan daun pesan itu masih bisa ditiup lagi kapan saja, untuk berapa pun anak burung.",
+        "image": "/images/titik-tetap-lambda/fabel-5.webp",
+        "parentTip": "Hitung bersama anak enam cara tiga anak burung berbaris. Lalu tanyakan: kalau ada empat anak burung, siapa yang harus ditanya lebih dulu?"
+      }
+    ],
+    "moral": "Pertanyaan besar bisa dijawab dengan menanyakan pertanyaan yang sedikit lebih kecil. Pesan yang baik tidak perlu memuat semua jawaban; cukup memuat cara meneruskan dirinya, dan tahu kapan harus berhenti."
+  },
+  "poem": {
+    "title": "Gerbong di Depan Gerbong",
+    "subtitle": "Sepuluh bait empat baris tentang jenjang bekas tambang yang menghijau, kartu yang menyebut namanya sendiri, lubang yang menunggu pembantu, dua bingkai kembar, rangkaian yang tak berujung, dan satu bibit di jenjang nol.",
+    "image": "/images/titik-tetap-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Jenjang hitam kini berdaun,",
+          "sengon tumbuh di bekas luka;",
+          "rel sempit menyisir tahun,",
+          "lori kecil menunggu kata."
+        ]
+      },
+      {
+        "lines": [
+          "Kuukir aturan yang jujur:",
+          "nol berarti satu saja,",
+          "selain itu, kalikan mundur",
+          "dengan diriku, yang belum ada."
+        ]
+      },
+      {
+        "lines": [
+          "Pita kertas terus memanjang,",
+          "namaku menunggu dibuka;",
+          "setiap buka memanggil pulang",
+          "nama yang sama, tak pernah reda."
+        ]
+      },
+      {
+        "lines": [
+          "Maka namaku dicungkil pelan,",
+          "tinggal lubang yang tahu diri:",
+          "isilah aku dengan teman",
+          "yang bekerja seperti kini."
+        ]
+      },
+      {
+        "lines": [
+          "Teman yang tak berubah rupa",
+          "meski kartu memeluknya erat;",
+          "itulah titik yang tetap setia,",
+          "setara setelah perjalanan singkat."
+        ]
+      },
+      {
+        "lines": [
+          "Dua bingkai jati, kembar rupa,",
+          "yang satu menerima saudaranya;",
+          "dua kali klik, lalu terbuka:",
+          "kartu memeluk mereka berdua."
+        ]
+      },
+      {
+        "lines": [
+          "Di jembatan, rangkaian melintas,",
+          "gerbong di depan gerbong berjalan;",
+          "tambah satu, tetap tak terbatas,",
+          "tak ada yang hilang, tak ada tambahan."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi baca dulu: apakah nol?",
+          "Jangan bangun pembantu tergesa;",
+          "yang menggandeng tanpa kontrol",
+          "tak akan sampai ke mana-mana."
+        ]
+      },
+      {
+        "lines": [
+          "Di jenjang nol, satu bibit",
+          "diangkat tanpa bertanya lagi;",
+          "lalu jawaban naik sedikit:",
+          "satu, dua, enam berseri."
+        ]
+      },
+      {
+        "lines": [
+          "Dan wesel tua dari Church berkata:",
+          "dua sepur bertemu di tengah;",
+          "masinis tak membawa seluruh rel kereta,",
+          "cukup tahu cara menyambung langkah."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima silang yang longgar, memakai citra dari Tanjung Enim: jenjang bekas tambang yang menghijau, rel sempit, lori penanam, jembatan Sungai Enim, dan rangkaian panjang kereta batu bara. Bait pertama memperkenalkan latar. Bait kedua adalah definisi faktorial yang menyebut dirinya, dan bait ketiga menggambarkan mengapa definisi itu tak pernah selesai dibuka. Bait keempat adalah term Fac′, dengan nama Fac yang dilubangi menjadi variabel, dan bait kelima adalah titik tetap: pembantu yang tak berubah oleh kartu, setara setelah reduksi. Bait keenam adalah kombinator Y: bingkai U yang menerima salinannya, dua kontraksi, lalu g(Yg). Bait ketujuh menggambarkan penguraian Yg tanpa akhir sebagai rangkaian tak berujung. Bait kedelapan adalah jebakan urutan reduksi, dan bait kesembilan perhitungan Fac 3 dari jenjang nol ke atas. Bait terakhir menyebut kombinator Curry yang hanya bertemu di tengah, lalu kembali ke kata-kata Yai Zainudin."
+  },
+  "verse": {
+    "surahTitle": "Yang Diserahkan kepada Dirinya",
+    "subtitle": "Sembilan ayat alegoris tentang nama yang tak boleh memanggil dirinya, lubang yang menanti, yang tak berubah oleh pelukan, dan jalan yang tak berujung namun bisa sampai.",
+    "invocation": "Dengan kesabaran seorang penanam yang menghijaukan bekas luka bumi, dan ketelitian seorang masinis yang tahu bahwa setiap rangkaian disambung gerbong demi gerbong.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah nama yang hendak berdiri di atas dirinya sendiri. Ia memanggil, dan yang menjawab adalah panggilannya sendiri, terus, tanpa pernah tiba.",
+        "gloss": "Definisi $\\mathrm{Fac} \\equiv \\lambda n.\\, \\ldots\\, \\mathrm{Fac}\\, \\ldots$ tak pernah bisa dibuka sampai term lambda murni."
+      },
+      {
+        "number": 2,
+        "text": "Dan yang berdiri di atas apa yang telah ada, ia dapat diurai sampai ke dasarnya, dan penguraiannya berakhir.",
+        "gloss": "Definisi sah seperti $\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$ hanya memakai term yang sudah didefinisikan."
+      },
+      {
+        "number": 3,
+        "text": "Maka kosongkanlah tempat namamu, dan biarkan tempat itu menanti seorang teman. Aturanmu tetap benar, hanya saja ia tak lagi menyebut dirimu.",
+        "gloss": "Nama $\\mathrm{Fac}$ dilubangi menjadi variabel: $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$."
+      },
+      {
+        "number": 4,
+        "text": "Carilah teman yang, dipeluk oleh aturan itu, tetap menjadi dirinya. Itulah yang tetap di hadapan perubahan.",
+        "gloss": "Titik tetap: $f$ dengan $\\mathrm{Fac}'\\, f =_\\beta f$. Faktorial adalah titik tetap bagi $\\mathrm{Fac}'$."
+      },
+      {
+        "number": 5,
+        "text": "Ketahuilah bahwa ada dua yang serupa, yang satu menerima saudaranya, lalu menyerahkan keduanya kepada siapa pun yang datang. Dan yang datang itu menerima dirinya yang telah diserahkan.",
+        "gloss": "$Y \\equiv UU$ dengan $U \\equiv \\lambda ux.\\, x(uux)$, dan $Yg \\twoheadrightarrow_\\beta g(Yg)$."
+      },
+      {
+        "number": 6,
+        "text": "Ia seperti rangkaian yang tak berujung: ditambah satu di depannya, ia tidak bertambah; dikurangi satu di depannya, ia tidak berkurang.",
+        "gloss": "$Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta \\cdots$, yaitu $g$ yang seolah diterapkan tak hingga kali."
+      },
+      {
+        "number": 7,
+        "text": "Namun janganlah tergesa membangun segala yang mungkin. Tanyakan dulu apa yang sedang diminta, sebab di dasar segala pertanyaan ada jawaban yang tak perlu bertanya lagi.",
+        "gloss": "Biarkan $\\mathrm{IsZero}\\, \\overline{0}$ memilih lebih dulu: $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$, dan cabang yang memuat $\\mathrm{Fac}$ dibuang."
+      },
+      {
+        "number": 8,
+        "text": "Dan satu cara yang sama berlaku bagi setiap aturan yang menyebut dirinya, berapa pun banyak yang ia tanyakan.",
+        "gloss": "$G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ memenuhi $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$."
+      },
+      {
+        "number": 9,
+        "text": "Ada jalan yang tiba langsung di tujuannya, dan ada dua jalan yang hanya bertemu di persimpangan. Keduanya sampai; hanya caranya yang berbeda.",
+        "gloss": "Kombinator Turing: $Yg \\twoheadrightarrow_\\beta g(Yg)$. Kombinator Curry: hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$, lewat $g(VV)$."
+      }
+    ],
+    "closingReflection": "Ada aturan yang tampaknya harus memakai dirinya sendiri: untuk tahu yang besar, tanyakan yang sedikit lebih kecil, dan untuk itu, yang lebih kecil lagi. Kalkulus lambda tidak mengizinkan sebuah nama memanggil dirinya, tetapi ia tidak melarang aturan itu. Ia hanya meminta kita mengosongkan tempat nama, lalu mencari yang tetap di hadapan aturan itu. Yang tetap itu tidak perlu memuat seluruh rangkaian yang tak berujung; cukup memuat cara menyambung satu gerbong lagi setiap kali diminta. Dan bila kita sabar bertanya lebih dulu apa yang diminta, rangkaian itu berhenti tepat di tempat yang tak perlu bertanya lagi."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Faktorial Bisa Memanggil Dirinya?",
+    "setting": "Di bangku kayu di tepi rel jenjang ketiga, bekas tambang Tanjung Enim, pada Minggu sore sesudah enam baris percobaan selesai ditanam. Di pangkuan tergeletak Kartu Berlubang, dan dari lembah terdengar rangkaian kereta batu bara lewat. Sokrates duduk bersama seorang murid yang baru menamatkan topik tentang fungsi rekursif primitif yang terdefinisi lambda.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mengapa kita tidak boleh mendefinisikan $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$?",
+        "choices": [
+          {
+            "label": "Karena $\\mathrm{Fac}$ muncul di ruas kanannya sendiri, dan definisi dalam kalkulus lambda hanyalah singkatan yang harus bisa dibuka sampai habis.",
+            "nextId": "t2",
+            "insight": "Tepat. Setiap kali $\\mathrm{Fac}$ diganti dengan definisinya, $\\mathrm{Fac}$ muncul lagi, jadi proses itu tak pernah berakhir di term lambda murni."
+          },
+          {
+            "label": "Karena faktorial bukan fungsi yang terhitung.",
+            "nextId": "t2",
+            "insight": "Faktorial terhitung, bahkan rekursif primitif. Masalahnya bukan fungsinya, melainkan bentuk definisinya: $\\mathrm{Fac}$ menyebut dirinya sendiri di ruas kanan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu mengapa $\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$ boleh, padahal ia juga menyebut term lain?",
+        "choices": [
+          {
+            "label": "Karena $\\mathrm{Add}$ sudah didefinisikan sebelumnya; menggantinya dengan definisinya, dan seterusnya, berhenti di term lambda murni.",
+            "nextId": "t3",
+            "insight": "Benar. Setiap definisi sah hanya merujuk ke definisi yang lebih awal, jadi penggantian berulang pasti berhenti."
+          },
+          {
+            "label": "Karena $\\mathrm{Mult}$ lebih pendek daripada $\\mathrm{Fac}$.",
+            "nextId": "t3",
+            "insight": "Panjang tidak penting. Yang penting, $\\mathrm{Add}$ sudah ada lebih dulu, sehingga menggantinya tidak pernah memunculkan $\\mathrm{Mult}$ lagi."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah menyarankan term $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$. Apa bedanya dengan definisi yang terlarang tadi?",
+        "choices": [
+          {
+            "label": "Nama $\\mathrm{Fac}$ diganti variabel $g$ yang diikat di depan, jadi ruas kanannya hanya memakai term yang sudah ada.",
+            "nextId": "t4",
+            "insight": "Tepat. $\\mathrm{Fac}'$ adalah term sah. Ia menerima \"pembantu\" $g$ dan mengembalikan fungsi yang memakai pembantu itu untuk $n - 1$."
+          },
+          {
+            "label": "Tidak ada bedanya; $g$ hanya nama lain untuk $\\mathrm{Fac}$.",
+            "nextId": "t4",
+            "insight": "Bedanya penting: $g$ adalah variabel terikat, bukan nama yang merujuk ke definisi ini. Karena itu $\\mathrm{Fac}'$ sah, dan kita masih harus mencari term yang cocok untuk diberikan sebagai $g$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila $f$ mewakili faktorial, apa yang bisa kita katakan tentang $\\mathrm{Fac}'\\, f$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Fac}'\\, f$ juga mewakili faktorial; jadi $\\mathrm{Fac}'\\, f =_\\beta f$, dan $f$ adalah titik tetap bagi $\\mathrm{Fac}'$.",
+            "nextId": "t5",
+            "insight": "Benar. Soal definisi rekursif berubah menjadi soal mencari titik tetap."
+          },
+          {
+            "label": "$\\mathrm{Fac}'\\, f$ menghitung faktorial dua kali, jadi hasilnya kuadrat faktorial.",
+            "nextId": "t5",
+            "insight": "$\\mathrm{Fac}'$ tidak mengulang perhitungan; ia memakai $f$ tepat sekali, untuk $n - 1$. Bila $f$ sudah faktorial, $\\mathrm{Fac}'\\, f$ juga faktorial, jadi $f$ titik tetap bagi $\\mathrm{Fac}'$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kombinator $Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$. Dengan $U \\equiv \\lambda ux.\\, x(uux)$, apa hasil dua kontraksi pertama dari $Yg$?",
+        "choices": [
+          {
+            "label": "$Yg \\equiv UUg \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)$.",
+            "nextId": "t6",
+            "insight": "Tepat. Kontraksi pertama mengganti $u$ dengan $U$, kedua mengganti $x$ dengan $g$. Jadi $Yg \\twoheadrightarrow_\\beta g(Yg)$."
+          },
+          {
+            "label": "$Yg \\rightarrow_\\beta UU \\rightarrow_\\beta g$.",
+            "nextId": "t6",
+            "insight": "Tidak ada yang hilang dalam kontraksi itu. $u$ diganti dengan $U$, lalu $x$ dengan $g$, dan hasilnya $g(UUg)$, yaitu $g(Yg)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dari $Yg \\twoheadrightarrow_\\beta g(Yg)$, mengapa $Yg$ titik tetap bagi $g$?",
+        "choices": [
+          {
+            "label": "Karena $Yg$ dan $g(Yg)$ sama-sama tereduksi ke $g(Yg)$, jadi keduanya setara-$\\beta$: $g(Yg) =_\\beta Yg$.",
+            "nextId": "t7",
+            "insight": "Benar. Reduksi selalu memberi kesetaraan, karena term hasil reduksi sendiri menjadi tempat bertemu."
+          },
+          {
+            "label": "Karena $Yg \\equiv g(Yg)$, term yang sama persis.",
+            "nextId": "t7",
+            "insight": "Keduanya bukan term yang sama; $g(Yg)$ lebih panjang. Yang benar: $Yg \\twoheadrightarrow_\\beta g(Yg)$, dan karena itu $Yg =_\\beta g(Yg)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Tetapi $g(Yg)$ memuat $Yg$ lagi, yang bisa diuraikan lagi, tanpa akhir. Bukankah itu berarti $\\mathrm{Fac}\\, \\overline{3}$ tak pernah selesai dihitung?",
+        "choices": [
+          {
+            "label": "Tidak harus. Satu barisan reduksi bisa tak berujung, tetapi barisan lain, yang membiarkan $\\mathrm{IsZero}$ memilih dulu, berhenti.",
+            "nextId": "t8",
+            "insight": "Tepat, dan itulah maksud naskah. Di $\\mathrm{Fac}\\, \\overline{0}$, $\\mathrm{true}$ membuang cabang yang memuat $\\mathrm{Fac}$ sebelum ia diuraikan."
+          },
+          {
+            "label": "Ya, term yang memuat $Yg$ tak pernah punya bentuk normal.",
+            "nextId": "t8",
+            "insight": "Keliru. $\\mathrm{Fac}\\, \\overline{3}$ punya bentuk normal $\\overline{6}$. Yang tak berujung hanyalah salah satu barisan reduksi, bukan semuanya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Coba jabarkan: ke mana $\\mathrm{Fac}\\, \\overline{3}$ tereduksi setelah $\\mathrm{IsZero}\\, \\overline{3}$ memilih dan $\\mathrm{Pred}\\, \\overline{3}$ dihitung?",
+        "choices": [
+          {
+            "label": "Ke $\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$, karena $\\mathrm{IsZero}\\, \\overline{3}$ memilih cabang kedua dan $\\mathrm{Pred}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{2}$.",
+            "nextId": "t9",
+            "insight": "Benar. Dengan cara yang sama kita turun sampai $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$, dan memperoleh $\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$."
+          },
+          {
+            "label": "Ke $\\overline{1}$, karena $\\mathrm{IsZero}$ selalu memilih cabang pertama.",
+            "nextId": "t9",
+            "insight": "$\\mathrm{IsZero}\\, \\overline{3}$ tereduksi menjadi $\\mathrm{false}$, yang memilih cabang kedua. Cabang pertama hanya terpilih untuk $\\overline{0}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila esok kita ingin term $G$ yang memenuhi $G\\, x_1 \\ldots x_n =_\\beta N$ dengan $G$ boleh muncul di $N$, apa resepnya?",
+        "choices": [
+          {
+            "label": "Lubangi $G$ menjadi variabel $g$, lalu ambil $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$; maka $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$.",
+            "nextId": "t10",
+            "insight": "Tepat. Faktorial hanyalah kasus $n = 1$ dari resep umum ini."
+          },
+          {
+            "label": "Tidak ada resep umum; setiap persamaan perlu kombinator sendiri.",
+            "nextId": "t10",
+            "insight": "Satu kombinator cukup untuk semuanya: $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ memenuhi $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah juga menyebut kombinator Curry $Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$. Dengan $V \\equiv \\lambda x.\\, g(xx)$, apa yang terjadi pada $Y_C\\, g$ dan $g(Y_C\\, g)$?",
+        "choices": [
+          {
+            "label": "Keduanya tereduksi ke $g(VV)$, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$, meskipun $Y_C\\, g$ tidak tereduksi menjadi $g(Y_C\\, g)$.",
+            "nextId": "t11",
+            "insight": "Benar. Kombinator Curry hanya menjamin pertemuan di term ketiga; kombinator Turing menjamin reduksi langsung."
+          },
+          {
+            "label": "$Y_C\\, g$ tereduksi menjadi $g(Y_C\\, g)$, persis seperti $Y$.",
+            "nextId": "t11",
+            "insight": "Setelah langkah pertama, $Y_C\\, g$ kehilangan abstraksi $\\lambda g$ dan tak pernah memperolehnya lagi, sedangkan $g(Y_C\\, g)$ memuatnya. Keduanya hanya bertemu di $g(VV)$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kalau kesetaraan saja sudah cukup untuk titik tetap, mengapa kita masih peduli pada reduksi langsung?",
+        "choices": [
+          {
+            "label": "Karena reduksi langsung lebih mudah dipakai dalam perhitungan: kita tahu persis ke mana $Yg$ bergerak, tanpa perlu mencari term tempat bertemu.",
+            "nextId": "t12",
+            "insight": "Itu alasan yang baik. Untuk banyak penerapan kesetaraan cukup, tetapi jaminan yang lebih kuat membuat langkah-langkah seperti perhitungan $\\mathrm{Fac}\\, \\overline{3}$ bisa ditulis sebagai satu rantai reduksi."
+          },
+          {
+            "label": "Karena tanpa reduksi langsung, titik tetap tidak ada.",
+            "nextId": "t12",
+            "insight": "Titik tetap tetap ada: $Y_C\\, g$ adalah titik tetap bagi $g$. Reduksi langsung hanyalah jaminan tambahan yang memudahkan perhitungan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi kita belajar bahwa sebuah definisi tak perlu menyebut dirinya untuk bekerja seperti definisi yang menyebut dirinya. Lubangi namanya, serahkan kepada $Y$, dan yang keluar memenuhi persamaan yang kita inginkan. Besok kita memakai cara yang sama untuk mencari bilangan terkecil, di topik minimisasi."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rosmaini · Teknisi Koperasi Jenjang Hijau",
+    "authorHandle": "@rosmaini_jenjanghijau",
+    "authorBio": "Teknisi koperasi reklamasi di Tanjung Enim. Merawat robot lori penanam di bekas tambang yang sudah hijau. Kadang menjelaskan kalkulus lambda ke sepupu sambil menunggu bibit sengon disiram.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sepupuku Tiara (kelas 8) kemarin mengukir kartu FAKTORIAL untuk robot lori kami, dan robotnya nggak berhenti-berhenti. Bukan salah robotnya. Utas tentang kenapa definisi yang menyebut dirinya nggak sah di kalkulus lambda, dan cara menjinakkannya pakai titik tetap",
+        "likes": "1,4 rb",
+        "reposts": "312"
+      },
+      {
+        "index": 2,
+        "text": "1/ Yang Tiara mau: Fac = λn. IsZero n 1 (Mult n (Fac (Pred n))). Kalau nol, satu; kalau bukan, n kali Fac (n − 1). Masalahnya: di kalkulus lambda definisi itu cuma singkatan. Buka singkatan Fac, muncul Fac lagi. Buka lagi, muncul lagi. Nggak pernah habis.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))",
+        "likes": "621",
+        "reposts": "104"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bandingkan Mult = λab. a (Add b) 0. Ini sah, karena Add sudah didefinisikan duluan. Buka Add, buka yang dipakai Add, dan seterusnya, pasti berhenti di term lambda murni. Aturannya: singkatan cuma boleh menyebut yang sudah ada.",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}",
+        "likes": "488",
+        "reposts": "76"
+      },
+      {
+        "index": 4,
+        "text": "3/ Triknya: lubangi namanya. Ganti Fac di ruas kanan dengan variabel g, ikat di depan. Dapat Fac′ = λg.λn. IsZero n 1 (Mult n (g (Pred n))). Kalau g sudah faktorial, Fac′ g juga faktorial. Faktorial = titik tetap Fac′.",
+        "formula": "\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))",
+        "likes": "702",
+        "reposts": "139",
+        "reply": {
+          "handle": "@tiara_jenjang3",
+          "displayName": "Tiara",
+          "time": "3 jam lalu",
+          "text": "Di kartunya, lubangnya kami kasih label LORI PEMBANTU, Cek.",
+          "nestedReply": {
+            "handle": "@rosmaini_jenjanghijau",
+            "displayName": "Rosmaini",
+            "time": "3 jam lalu",
+            "text": "Label terbaik yang pernah ada di bengkel ini"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Siapa yang menghitung titik tetap? Kombinator Y = (λux. x(uux))(λux. x(uux)), dari Turing. Singkat U = λux. x(uux). Yg = UUg → (λx. x(UUx)) g → g(UUg) = g(Yg). Dua langkah, selesai. Yg ↠ g(Yg), jadi Yg titik tetap g.",
+        "formula": "Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)",
+        "likes": "934",
+        "reposts": "211"
+      },
+      {
+        "index": 6,
+        "text": "5/ Fac = Y Fac′. Fac 3 ↠ Mult 3 (Fac 2) ↠ … ↠ Mult 3 (Mult 2 (Mult 1 1)), lalu ↠ 6. Kuncinya di Fac 0: IsZero 0 jadi true, true pilih cabang pertama (1), cabang yang masih berisi Fac dibuang tanpa diuraikan.",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))",
+        "likes": "815",
+        "reposts": "167",
+        "reply": {
+          "handle": "@zainudin_masinis",
+          "displayName": "Yai Zainudin",
+          "time": "2 jam lalu",
+          "text": "Percobaan pertama robotnya bikin rangkaian lori nggak habis-habis di jenjang nol. Mirip rangkaian batu bara yang dulu Yai bawa.",
+          "nestedReply": {
+            "handle": "@rosmaini_jenjanghijau",
+            "displayName": "Rosmaini",
+            "time": "2 jam lalu",
+            "text": "Itu karena robotnya bangun pembantu dulu sebelum baca \"apakah nol?\". Urutan reduksi itu penting, Yai."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Resep umum: mau g x₁…xₙ = N dengan g boleh muncul di N? Ambil G = Y(λg.λx₁…xₙ. N). Maka G x₁…xₙ =β N[G/g]. Tiara bikin kartu JUMLAH BIBIT pakai resep ini dalam sepuluh menit.",
+        "formula": "G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N), \\qquad G\\, x_1 \\ldots x_n =_\\beta N[G/g]",
+        "likes": "573",
+        "reposts": "98"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: kombinator Curry (naskah menyebutnya versi Church), Y_C = λg. (λx. g(xx))(λx. g(xx)). Dengan V = λx. g(xx): Y_C g ↠ g(VV) dan g(Y_C g) → g(VV). Ketemu di tengah, jadi setara, tapi Y_C g nggak pernah tereduksi jadi g(Y_C g). Seperti wesel: dua sepur, satu jalur. Sering itu sudah cukup.",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g) \\quad \\text{tetapi tidak} \\quad Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)",
+        "likes": "649",
+        "reposts": "121"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari jenjang-jenjang hijau di Tanjung Enim.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Nama yang memanggil dirinya sendiri hanya mendengar gemanya.",
+        "resonance": "Definisi $\\mathrm{Fac} \\equiv \\lambda n.\\, \\ldots\\, \\mathrm{Fac}\\, \\ldots$ tak pernah selesai dibuka."
+      },
+      {
+        "number": "02",
+        "text": "Jangan menyebut namamu; sisakan tempat untuk seorang teman.",
+        "resonance": "Lubangi $\\mathrm{Fac}$ menjadi variabel: $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\ldots\\, g\\, \\ldots$."
+      },
+      {
+        "number": "03",
+        "text": "Yang tetap bukan yang tak pernah disentuh, melainkan yang tak berubah ketika disentuh.",
+        "resonance": "Titik tetap: $\\mathrm{Fac}'\\, f =_\\beta f$."
+      },
+      {
+        "number": "04",
+        "text": "Untuk menyerahkan dirimu, terimalah dulu salinanmu.",
+        "resonance": "$U \\equiv \\lambda ux.\\, x(uux)$ menerima salinannya, dan $UUg \\twoheadrightarrow_\\beta g(UUg)$."
+      },
+      {
+        "number": "05",
+        "text": "Rangkaian yang tak berujung tidak bertambah panjang oleh satu gerbong.",
+        "resonance": "$Yg$ seperti $g$ yang diterapkan tak hingga kali; $g(Yg)$ tidak menambah apa-apa."
+      },
+      {
+        "number": "06",
+        "text": "Tanyakan dulu apa yang diminta, baru bangun apa yang dibutuhkan.",
+        "resonance": "Biarkan $\\mathrm{IsZero}$ memilih lebih dulu: $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$."
+      },
+      {
+        "number": "07",
+        "text": "Satu cetakan cukup untuk semua aturan yang menyebut dirinya.",
+        "resonance": "$G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ memenuhi $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$."
+      },
+      {
+        "number": "08",
+        "text": "Bertemu di persimpangan sudah cukup untuk disebut sama; tiba langsung adalah hadiah.",
+        "resonance": "$Y_C\\, g =_\\beta g(Y_C\\, g)$ lewat $g(VV)$; sedangkan $Yg \\twoheadrightarrow_\\beta g(Yg)$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Baca Nol Dulu, Lalu Gandeng",
+    "subtitle": "Catatan batin sebuah robot lori penanam dari papan jati dan rotan di bekas tambang Tanjung Enim, dari kartu yang menyebut namanya sendiri pada Sabtu pagi sampai enam lentera yang menyala pada Minggu pagi.",
+    "paragraphs": [
+      "Kartu masuk, bilah kayu yang masih berbau serbuk, ukiran baru, buka singkatan seperti biasa, ganti setiap nama dengan isinya, FAKTORIAL, ganti, dan di dalam isinya FAKTORIAL lagi, ganti lagi, FAKTORIAL, pita keluar, sejengkal, sehasta, aku menunggu kartu yang belum pernah ada, aku membuka nama yang selalu kembali, pita melingkar di lantai, gadis berkerudung hijau pupus itu membaca ujungnya dan wajahnya berubah, lalu tuas, lalu diam, dan aku tidak tahu apakah aku gagal atau kartunya yang meminta sesuatu yang tak bisa diberikan siapa pun.",
+      "Kartu lain, bilah yang sama tapi namanya sudah dicungkil, di tempatnya lubang, LORI PEMBANTU, aku tidak bisa membuka lubang, aku hanya bisa menunggu sesuatu dipasang di sana, lalu bingkai, dua bingkai yang sama serat dan ukirannya, yang satu menerima yang lain, lalu menerima kartuku, klik, klik, dan yang keluar adalah kartuku dengan bingkai-bingkai itu di lubangnya, dan di dalam bingkai-bingkai itu kartuku lagi, seperti gerbong di depan gerbong, dan aku bertanya-tanya berapa banyak diriku yang sekarang tersimpan di lubang itu, satu atau tak berhingga, atau hanya cara untuk membuat satu lagi setiap kali diminta.",
+      "Percobaan pertama aku membangun dulu sebelum membaca, pembantu, pembantu dari pembantu, rangkaian lori memanjang di jenjang nol dan tidak ada yang bertanya apakah nol, lalu panel dibuka, satu sakelar dipindah, baca yang paling luar dulu, dan Minggu pagi di jenjang ketiga aku membaca dulu: apakah nol, bukan, maka kirim ke bawah, untuk dua, dan bingkai di lubangku menguraikan diri satu kali saja, lori di jenjang dua membaca dulu, bukan, lori di jenjang satu membaca dulu, bukan, lori di jenjang nol membaca, ya, dan ia tidak memanggil siapa pun, ia mengangkat satu bibit, lalu jawaban naik seperti air yang dipompa ke jenjang atas, satu, satu, dua, enam, dan lentera di kepalaku menyala enam kali, dan kakek berpeci hitam di bangku kayu mengangguk pelan, seperti masinis yang mendengar rangkaiannya tersambung dengan benar."
+    ]
+  },
+  "song": {
+    "title": "Babaranjang Tak Berujung",
+    "artist": "Kelompok Batanghari Sembilan Lawang Kidul",
+    "album": "Almanak Kalkulus Lambda · Bab Keterdefinisian · Lagu Keenam",
+    "tempo": "84 BPM · Petikan gitar tunggal yang berulang seperti roda di sambungan rel",
+    "keySignature": "A Minor",
+    "coverImage": "/images/titik-tetap-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kuukir kartu di pagi basah,",
+          "namaku sendiri di dalamnya;",
+          "pita memanjang tak mau sudah,",
+          "nama memanggil nama yang sama."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Cek Rosmaini mencungkil pelan,",
+          "tinggal lubang untuk pembantu;",
+          "kalau pembantu sudah pandai berjalan,",
+          "kartu dan dia tetap yang itu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Babaranjang, tak berujung,",
+          "gandeng satu, tetap yang itu;",
+          "dua bingkai kembar bersambung,",
+          "menyerahkan diri kepada kartu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Baca dulu, apakah nol,",
+          "jangan tergesa membangun lori;",
+          "di jenjang dasar tak ada soal,",
+          "satu bibit diangkat sendiri."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Wesel tua dari Church di buku,",
+          "dua sepur bertemu di satu jalur;",
+          "yang kembar Turing langsung tiba,",
+          "yang lain bertemu, sama-sama jujur."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Masinis tak membawa seluruh rel,", "cukup tahu cara menyambung, pelan-pelan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan gaya Batanghari Sembilan, tradisi lagu bergitar tunggal dari Sumatera Selatan, oleh sebuah kelompok kampung di Lawang Kidul, kecamatan tempat Tanjung Enim berada. Petikan gitarnya berulang seperti bunyi roda kereta di sambungan rel, dan reff-nya dinyanyikan bersama. Bait pertama adalah kartu FAKTORIAL yang menyebut dirinya dan tak pernah selesai dibuka. Bait kedua adalah term Fac′ dan titik tetap: pembantu yang tak berubah oleh kartu. Reff adalah kombinator Y: penguraian tanpa akhir dan dua bingkai U yang menyerahkan diri kepada g. Bait ketiga adalah perhitungan Fac 0 dan pentingnya urutan reduksi. Bridge membandingkan kombinator Curry, yang hanya bertemu di g(VV), dengan kombinator Turing, yang langsung tiba di g(Yg). Outro adalah kata-kata Yai Zainudin."
+  },
+  "guidedImagery": {
+    "title": "Dari Peluit Subuh ke Persimpangan di Sungai Reduksi Beta",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan pelan melewati satu hari di Tanjung Enim: subuh di tepi rel, pagi di jenjang bekas tambang yang hijau, siang di bengkel koperasi, sore di jembatan Sungai Enim, sampai malam di tepi sebuah sungai khayalan. Tarik napas dalam-dalam, hembuskan pelan. Biarkan setiap gambar datang tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Peluit Subuh",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi rel pada subuh yang masih berkabut. Dari kejauhan terdengar peluit panjang, lalu lampu depan kereta batu bara menembus kabut. Gerbong demi gerbong lewat di depanmu, hitam dan berat, dan kau mulai menghitung. Sepuluh, dua puluh, tiga puluh. Ujungnya belum kelihatan. Biarkan hitunganmu lepas. Bayangkan rangkaian yang benar-benar tak berujung, dan satu gerbong lagi yang digandeng di depannya.",
+        "sensoryCue": "Rasakan getaran rel di telapak kakimu dan udara subuh yang lembap di pipimu.",
+        "image": "/images/titik-tetap-lambda/guided-1.webp",
+        "conceptAnchor": "Penguraian $Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta \\cdots$: menambah satu $g$ di depan tidak mengubah apa-apa."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Empat Jenjang di Pagi Hari",
+        "durationSeconds": 35,
+        "prompt": "Matahari pagi sudah naik ketika kau berdiri di jenjang ketiga bekas tambang. Di bawahmu ada jenjang kedua, jenjang pertama, dan jenjang nol, semuanya hijau oleh sengon muda. Sebuah robot lori kecil dari papan jati menunggu di rel. Ia membaca pertanyaan lebih dulu: apakah nol? Bukan. Maka ia mengirim pertanyaan ke bawah, jenjang demi jenjang, sampai lori di jenjang nol mengangkat satu bibit tanpa bertanya lagi.",
+        "sensoryCue": "Hirup bau tanah basah dan daun sengon, dan dengar derit roda lori di rel.",
+        "image": "/images/titik-tetap-lambda/section-jenjang.webp",
+        "conceptAnchor": "$\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$, turun sampai $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Bingkai di Siang Hari",
+        "durationSeconds": 35,
+        "prompt": "Siang yang terang. Kau masuk ke bengkel koperasi yang berbau serbuk kayu. Di meja kerja berdiri dua bingkai jati berukir yang persis sama, berdampingan. Perhatikan seratnya, kait kuningannya, ukirannya. Bingkai pertama menerima bingkai kedua, lalu menerima sebuah kartu berlubang. Klik, klik. Dari sisi lain keluar kartu itu, dan di lubangnya terpasang kedua bingkai beserta kartu yang sama.",
+        "sensoryCue": "Rasakan permukaan kayu jati yang halus dan dingin kuningan di ujung jarimu.",
+        "image": "/images/titik-tetap-lambda/section-gandeng.webp",
+        "conceptAnchor": "$Yg \\equiv UUg \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(Yg)$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Jembatan di Waktu Sore",
+        "durationSeconds": 35,
+        "prompt": "Sore turun perlahan. Kau duduk di tepi Sungai Enim, dekat jembatan kereta. Di sampingmu seorang kakek yang dulu masinis tersenyum, menunggu rangkaian berikutnya. Ketika kereta lewat, ia berkata: tambah satu gerbong di depan, tetap rangkaian yang sama. Biarkan kalimat itu tinggal. Lalu bayangkan kartu dengan lubang yang menunggu pembantu, dan pembantu yang tidak berubah ketika dipasang di sana.",
+        "sensoryCue": "Dengar gemuruh roda di atas jembatan dan gemericik sungai di bawahnya.",
+        "image": "/images/titik-tetap-lambda/section-rangkaian.webp",
+        "conceptAnchor": "Titik tetap: $\\mathrm{Fac}'\\, f =_\\beta f$, dan $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Persimpangan di Sungai Reduksi Beta",
+        "durationSeconds": 40,
+        "prompt": "Malam. Kau berdiri di tepi sungai yang berkilau emas dan nila, Sungai Reduksi Beta di Pulau Abstraksi. Di atas air melayang rel-rel dari anyaman bambu. Dua rangkaian lori berangkat dari dua dermaga yang berbeda dan bertemu di satu persimpangan di tengah sungai. Rangkaian ketiga, berbingkai kembar, meluncur lurus tanpa singgah. Semuanya menuju muara yang sama. Tarik napas panjang, dan biarkan gambar itu memudar pelan-pelan.",
+        "sensoryCue": "Rasakan angin malam yang sejuk dan cahaya emas yang berkilau di permukaan air.",
+        "image": "/images/titik-tetap-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Kombinator Curry: $Y_C\\, g$ dan $g(Y_C\\, g)$ bertemu di $g(VV)$. Kombinator Turing: $Yg$ langsung tiba di $g(Yg)$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang titik tetap dalam kalkulus lambda: mengapa $\\mathrm{Fac}$ tak boleh menyebut dirinya, term $\\mathrm{Fac}'$, kombinator $Y$ dan buktinya, perhitungan $\\mathrm{Fac}\\, \\overline{3}$, resep untuk persamaan rekursif apa pun, dan kombinator Curry $Y_C$ yang hanya setara.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Mengapa $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$ tidak sah?",
+        "answer": "Karena $\\mathrm{Fac}$ muncul di ruas kanannya sendiri. Dalam kalkulus lambda, definisi hanyalah singkatan, dan singkatan harus bisa dibuka sampai tersisa term lambda murni. Setiap kali $\\mathrm{Fac}$ diganti dengan definisinya, $\\mathrm{Fac}$ muncul lagi, jadi proses itu tak pernah berakhir.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Lalu mengapa $\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$ sah?",
+        "answer": "Karena ruas kanannya hanya memakai term yang sudah didefinisikan lebih dulu, yaitu $\\mathrm{Add}$ dan $\\overline{0}$. Mengganti $\\mathrm{Add}$ dengan definisinya, lalu mengganti term yang dipakai $\\mathrm{Add}$, dan seterusnya, pasti berhenti."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu $\\mathrm{Fac}'$?",
+        "answer": "Term $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$, yang diperoleh dengan mengganti $\\mathrm{Fac}$ di ruas kanan dengan variabel $g$ lalu mengikat $g$. Ia menerima sebuah \"pembantu\" $g$ dan mengembalikan fungsi yang memakai $g$ untuk $n - 1$.",
+        "formula": "\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti titik tetap dalam topik ini?",
+        "answer": "Term $f$ disebut titik tetap bagi $\\mathrm{Fac}'$ bila $\\mathrm{Fac}'\\, f =_\\beta f$. Bila $f$ mewakili faktorial, $\\mathrm{Fac}'\\, f$ juga mewakili faktorial, jadi faktorial adalah titik tetap bagi $\\mathrm{Fac}'$. Umumnya, $k$ titik tetap bagi $g$ bila $gk =_\\beta k$.",
+        "formula": "\\mathrm{Fac}'\\, f =_\\beta f"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa kombinator $Y$ di naskah ini?",
+        "answer": "$Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$. Naskah menyebut bahwa kombinator ini berasal dari Alan Turing. Untuk setiap term $g$, $Yg \\twoheadrightarrow_\\beta g(Yg)$.",
+        "formula": "Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Bagaimana membuktikan $Yg \\twoheadrightarrow_\\beta g(Yg)$?",
+        "answer": "Singkat $U \\equiv \\lambda ux.\\, x(uux)$, sehingga $Y \\equiv UU$. Maka $Yg \\equiv UUg \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)$. Dua kontraksi saja.",
+        "formula": "Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Bagaimana faktorial didefinisikan akhirnya?",
+        "answer": "Sebagai $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'$, titik tetap bagi $\\mathrm{Fac}'$. Ruas kanannya hanya memuat term yang sudah ada, jadi definisinya sah. Dan $\\mathrm{Fac} \\twoheadrightarrow_\\beta \\mathrm{Fac}'\\, \\mathrm{Fac}$, sehingga ia berperilaku seperti definisi rekursif yang diinginkan.",
+        "formula": "\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\rightarrow_\\beta$, $\\twoheadrightarrow_\\beta$, $=_\\beta$, dan $\\equiv$?",
+        "answer": "$\\rightarrow_\\beta$ adalah satu kontraksi, $\\twoheadrightarrow_\\beta$ nol atau lebih kontraksi, $=_\\beta$ kesetaraan-$\\beta$ (dua term bertemu di term yang sama), dan $\\equiv$ term yang persis sama atau singkatan. Naskah menulis reduksi dengan panah berkepala dua tanpa huruf $\\beta$, dan kesetaraan dengan $\\beta$ di atas tanda sama dengan."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $N[G/g]$?",
+        "answer": "Term yang diperoleh dari $N$ dengan mengganti setiap kemunculan bebas variabel $g$ dengan term $G$, seperti substitusi di topik tentang substitusi. Dalam resep umum, $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$: $G$ berperilaku seperti $N$ dengan $G$ sendiri di tempat $g$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa di perhitungan $\\mathrm{Fac}\\, \\overline{3}$ naskah memakai $\\lambda x$, bukan $\\lambda g$?",
+        "answer": "Itu hanya nama variabel terikat. $\\lambda x.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (x\\, (\\mathrm{Pred}\\, n)))$ dan $\\mathrm{Fac}'$ setara-$\\alpha$, jadi dianggap term yang sama."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta Y\\, \\mathrm{Fac}'\\, \\overline{3}$?",
+        "answer": "Karena $\\mathrm{Fac}$ adalah singkatan untuk $Y\\, \\mathrm{Fac}'$, kedua term itu sama. Reduksi nol langkah diizinkan oleh $\\twoheadrightarrow_\\beta$, jadi penulisan itu benar, meskipun $\\equiv$ lebih tepat."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa $V$ dalam bahasan kombinator Curry?",
+        "answer": "Singkatan $V \\equiv \\lambda x.\\, g(xx)$, sehingga $Y_C \\equiv \\lambda g.\\, VV$. Dengan singkatan itu, $VV \\rightarrow_\\beta g(VV)$, dan perhitungan $Y_C\\, g$ menjadi pendek."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}'$ juga definisi yang menyebut dirinya?",
+        "answer": "Bukan. Ruas kanannya hanya $Y$ dan $\\mathrm{Fac}'$, dua term yang sudah ada. $\\mathrm{Fac}$ muncul lagi hanya sebagai hasil reduksi, $\\mathrm{Fac} \\twoheadrightarrow_\\beta \\mathrm{Fac}'\\, \\mathrm{Fac}$, bukan sebagai bagian definisinya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Karena $Yg$ bisa diuraikan tanpa akhir, apakah $\\mathrm{Fac}\\, \\overline{3}$ tak punya bentuk normal?",
+        "answer": "Punya. Satu barisan reduksi memang tak berujung, tetapi barisan yang membiarkan $\\mathrm{IsZero}$ memilih lebih dulu berhenti, dan $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{6}$. Naskah menekankan hal ini: barisan lain bisa berhenti di bentuk normal."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$?",
+        "answer": "Tidak. $Y_C\\, g$ dan $g(Y_C\\, g)$ hanya bertemu di $g(VV)$, jadi yang berlaku hanya $Y_C\\, g =_\\beta g(Y_C\\, g)$. Reduksi langsung adalah keistimewaan kombinator Turing.",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g) \\quad \\text{tetapi tidak} \\quad Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah $Yg$ dan $g(Yg)$ term yang sama?",
+        "answer": "Bukan; $g(Yg)$ lebih panjang. $Yg \\twoheadrightarrow_\\beta g(Yg)$, dan karena itu keduanya setara-$\\beta$. Titik tetap adalah soal kesetaraan, bukan kesamaan huruf demi huruf."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa hubungan Kartu Berlubang di cerita dengan $\\mathrm{Fac}'$?",
+        "answer": "Kartu FAKTORIAL yang menyebut namanya adalah definisi terlarang. Mencungkil namanya menjadi lubang LORI PEMBANTU sama dengan mengganti $\\mathrm{Fac}$ dengan variabel $g$ yang diikat: hasilnya $\\mathrm{Fac}'$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa Gandeng Kembar terdiri dari dua bingkai yang sama?",
+        "answer": "Karena $Y \\equiv UU$: satu term $U$ yang diterapkan pada salinannya sendiri. Bingkai pertama menerima salinan bingkai kedua, lalu menerima kartu, dan menyerahkan salinan yang digandeng dengan dirinya kepada kartu: $UUg \\twoheadrightarrow_\\beta g(UUg)$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa yang diwakili rangkaian kereta yang tak berujung?",
+        "answer": "Penguraian $Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta \\cdots$. Kita boleh membayangkan $Yg$ sebagai $g$ yang diterapkan tak hingga kali; menggandeng satu $g$ lagi di depan tidak menambah apa-apa. Ini hanya intuisi; secara resmi setiap langkah berhingga."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah resep ini berlaku untuk fungsi banyak argumen?",
+        "answer": "Ya. Untuk $g\\, x_1 \\ldots x_n =_\\beta N$, dengan $N$ boleh memuat $g$ dan $x_1, \\ldots, x_n$, term $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ memenuhi $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$. Faktorial adalah kasus $n = 1$.",
+        "formula": "G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N), \\qquad G\\, x_1 \\ldots x_n =_\\beta N[G/g]"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah ada bahaya penangkapan variabel dalam $N[G/g]$?",
+        "answer": "Tidak. Variabel bebas $G$ adalah variabel bebas $N$ selain $g, x_1, \\ldots, x_n$, karena $Y$ tertutup. Jadi tak satu pun $x_i$ bebas di $G$, dan substitusi di bawah $\\lambda x_1 \\ldots x_n$ aman. Catatan ini tambahan di luar naskah."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah $Y$ di sini sama dengan kombinator Turing di Bab 41?",
+        "answer": "Ya, hingga penggantian nama variabel terikat. Kombinator Turing di Bab 41 ditulis $(\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))$; ganti $x$ menjadi $u$ dan $g$ menjadi $x$, dan hasilnya $Y$ naskah ini. Sementara itu, $Y_C$ di sini sama dengan term yang di Bab 41 disebut kombinator Curry."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Strategi reduksi apa yang menjamin $\\mathrm{Fac}\\, \\overline{n}$ berhenti?",
+        "answer": "Pengayaan di luar naskah: strategi yang selalu mengontraksi redeks paling kiri dan paling luar, disebut urutan normal, selalu menemukan bentuk normal bila term itu punya bentuk normal. Untuk faktorial, strategi ini membiarkan $\\mathrm{IsZero}$ memilih cabang sebelum cabang lain diuraikan."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Untuk apa titik tetap dipakai sesudah ini?",
+        "answer": "Untuk minimisasi. Topik berikutnya memakai term $\\mathrm{Search}$ yang memanggil dirinya dengan $\\mathrm{Succ}\\, y$, dan $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\ldots \\overline{n_k}\\, \\overline{0}$ mencari $m$ terkecil dengan $f(n_1, \\ldots, n_k, m) = 0$. Bersama hasil sebelumnya, ini menunjukkan bahwa setiap fungsi rekursif terdefinisi-$\\lambda$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang titik tetap: keinginan mendefinisikan faktorial secara rekursif, mengapa definisi yang merujuk diri tidak sah, term Fac′ dan titik tetapnya, kombinator Y beserta teorema dan buktinya, penguraian tanpa akhir, perhitungan Fac 3, resep untuk persamaan rekursif apa pun, dan kombinator Curry Y_C. Sesudahnya ada catatan tambahan yang ditandai: lambang yang dipakai, rincian langkah yang dilompati, urutan reduksi, substitusi yang aman, nama-nama kombinator, dua contoh tambahan, dan latihan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Faktorial yang Menyebut Dirinya",
+        "body": "Misalkan kita ingin mendefinisikan fungsi faktorial lewat rekursi sebagai term $\\mathrm{Fac}$ dengan sifat berikut: $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$. Artinya, faktorial $n$ adalah $1$ bila $n = 0$, dan $n$ kali faktorial $n - 1$ bila bukan. Tentu saja kita tidak bisa mendefinisikan term $\\mathrm{Fac}$ dengan cara ini, karena $\\mathrm{Fac}$ sendiri muncul di ruas kanan. Definisi rekursif yang melibatkan rujukan diri seperti ini bukan bagian dari kalkulus lambda.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Singkatan yang Boleh",
+        "body": "Mendefinisikan sebuah term, misalnya lewat $\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}$, hanya melibatkan term yang sudah didefinisikan sebelumnya di ruas kanan, seperti $\\mathrm{Add}$. Kita selalu bisa menghilangkan $\\mathrm{Add}$ dengan menggantinya dengan term yang mendefinisikannya. Hasilnya adalah term $\\mathrm{Mult}$ sebagai term lambda murni. Bila $\\mathrm{Add}$ sendiri melibatkan term yang didefinisikan (seperti $\\mathrm{Add}'$), kita bisa melanjutkan proses ini dan akhirnya tiba di term lambda murni.",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, a\\, (\\mathrm{Add}\\, b)\\, \\overline{0}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Definisi Rekursif Tak Pernah Selesai",
+        "body": "Namun hal itu tidak berlaku untuk definisi rekursif seperti $\\mathrm{Fac}$ di atas. Bila kita mengganti kemunculan $\\mathrm{Fac}$ di ruas kanan dengan definisi $\\mathrm{Fac}$ sendiri, kita mendapat $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, ((\\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n))))\\, (\\mathrm{Pred}\\, n)))$, dan kita masih belum menyingkirkan $\\mathrm{Fac}$ dari ruas kanan. Jelas, bila proses ini diulang, definisinya terus memanjang dan proses itu tak pernah menghasilkan term lambda murni. Jadi cara mendefinisikan faktorial ini (atau lebih umum, fungsi rekursif) tidak dapat dipakai.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, ((\\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n))))\\, (\\mathrm{Pred}\\, n)))"
+      },
+      {
+        "kind": "defn",
+        "title": "Term $\\mathrm{Fac}'$ dan Titik Tetap",
+        "body": "Definisi rekursif itu tetap memberi tahu kita sesuatu. Bila $f$ adalah term yang mewakili fungsi faktorial, maka term $\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n)))$ yang diterapkan pada $f$, yaitu $\\mathrm{Fac}'\\, f$, juga mewakili fungsi faktorial. Artinya, bila kita memandang $\\mathrm{Fac}'$ sebagai fungsi yang menerima fungsi dan mengembalikan fungsi, nilai $\\mathrm{Fac}'\\, f$ tak lain adalah $f$, asalkan $f$ adalah faktorial. Fungsi $f$ dengan sifat $\\mathrm{Fac}'\\, f =_\\beta f$ disebut titik tetap bagi $\\mathrm{Fac}'$. Jadi faktorial adalah titik tetap bagi $\\mathrm{Fac}'$. Dalam kalkulus lambda ada term yang menghitung titik tetap bagi term yang diberikan, dan term itu bisa dipakai untuk mengubah term seperti $\\mathrm{Fac}'$ menjadi definisi faktorial.",
+        "formula": "\\mathrm{Fac}' \\equiv \\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (g\\, (\\mathrm{Pred}\\, n))), \\qquad \\mathrm{Fac}'\\, f =_\\beta f"
+      },
+      {
+        "kind": "defn",
+        "title": "Kombinator Y",
+        "body": "Kombinator Y adalah term $Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))$.",
+        "formula": "Y \\equiv (\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux))"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema Titik Tetap",
+        "body": "$Y$ mempunyai sifat $Yg \\twoheadrightarrow_\\beta g(Yg)$ untuk setiap term $g$. Jadi $Yg$ selalu merupakan titik tetap bagi $g$.\nBukti. Singkat $(\\lambda ux.\\, x(uux))$ sebagai $U$, sehingga $Y \\equiv UU$. Maka $Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g \\twoheadrightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\twoheadrightarrow_\\beta g(UUg) \\equiv g(Yg)$. Karena $g(Yg)$ dan $Yg$ sama-sama tereduksi ke $g(Yg)$, berlaku $g(Yg) =_\\beta Yg$, jadi $Yg$ adalah titik tetap bagi $g$.",
+        "formula": "Yg \\equiv (\\lambda ux.\\, x(uux))\\, U\\, g \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg) \\equiv g(Yg)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Penguraian Tanpa Akhir",
+        "body": "Tentu saja, karena $Yg$ adalah redeks, reduksinya bisa berlanjut tanpa akhir: $Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta g(g(g(Yg))) \\twoheadrightarrow_\\beta \\cdots$. Jadi kita bisa memandang $Yg$ sebagai $g$ yang diterapkan pada dirinya tak hingga kali. Bila kita menerapkan $g$ padanya sekali lagi, kita, bisa dikatakan, tidak melakukan apa-apa tambahan; $g$ yang diterapkan pada $g$ yang diterapkan tak hingga kali pada $Yg$ tetaplah $g$ yang diterapkan tak hingga kali pada $Yg$.",
+        "formula": "Yg \\twoheadrightarrow_\\beta g(Yg) \\twoheadrightarrow_\\beta g(g(Yg)) \\twoheadrightarrow_\\beta g(g(g(Yg))) \\twoheadrightarrow_\\beta \\cdots"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Barisan Lain Bisa Berhenti",
+        "body": "Perhatikan bahwa barisan langkah reduksi-$\\beta$ di atas, yang berawal dari $Yg$, tak berhingga. Jadi bila kita menerapkan $Yg$ pada suatu term, yaitu memandang $(Yg)N$, term itu juga akan tereduksi ke tak hingga banyak term yang berbeda, yaitu $(g(Yg))N$, $(g(g(Yg)))N$, dan seterusnya. Meski begitu, mungkin saja ada barisan langkah reduksi yang lain yang berhenti di suatu bentuk normal.",
+        "formula": "(Yg)N \\twoheadrightarrow_\\beta (g(Yg))N \\twoheadrightarrow_\\beta (g(g(Yg)))N \\twoheadrightarrow_\\beta \\cdots"
+      },
+      {
+        "kind": "ex",
+        "title": "Faktorial: $\\mathrm{Fac}\\, \\overline{3}$",
+        "body": "Ambil faktorial sebagai contoh. Definisikan $\\mathrm{Fac}$ sebagai $Y\\, \\mathrm{Fac}'$ (yaitu titik tetap bagi $\\mathrm{Fac}'$). Maka\n$\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta Y\\, \\mathrm{Fac}'\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{3} \\equiv (\\lambda x.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (x\\, (\\mathrm{Pred}\\, n))))\\, \\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{3}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{3}))) \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$.\nDengan cara serupa, $\\mathrm{Fac}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Fac}\\, \\overline{1})$ dan $\\mathrm{Fac}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{1}\\, (\\mathrm{Fac}\\, \\overline{0})$, tetapi\n$\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{0} \\equiv (\\lambda x.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (x\\, (\\mathrm{Pred}\\, n))))\\, \\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{0}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))) \\twoheadrightarrow_\\beta \\overline{1}$.\nJadi secara keseluruhan, $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$.",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))"
+      },
+      {
+        "kind": "prop",
+        "title": "Persamaan Rekursif Apa Pun",
+        "body": "Yang berlaku untuk $\\mathrm{Fac}'$ berlaku untuk setiap definisi rekursif. Misalkan kita punya persamaan rekursif $g\\, x_1 \\ldots x_n =_\\beta N$, dengan $N$ boleh memuat $g$ dan $x_1, \\ldots, x_n$. Maka selalu ada term $G \\equiv (Y\\, \\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$ sehingga $G\\, x_1 \\ldots x_n =_\\beta N[G/g]$. Sebab, menurut teorema titik tetap, $G \\equiv (Y\\, \\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N) \\twoheadrightarrow_\\beta \\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N\\, (Y\\, \\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N) \\equiv (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)\\, G$, dan akibatnya $G\\, x_1 \\ldots x_n \\twoheadrightarrow_\\beta (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)\\, G\\, x_1 \\ldots x_n \\twoheadrightarrow_\\beta (\\lambda x_1 \\ldots x_n.\\, N[G/g])\\, x_1 \\ldots x_n \\twoheadrightarrow_\\beta N[G/g]$.",
+        "formula": "G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N), \\qquad G\\, x_1 \\ldots x_n =_\\beta N[G/g]"
+      },
+      {
+        "kind": "defn",
+        "title": "Kombinator Curry $Y_C$",
+        "body": "Kombinator $Y$ dari definisi di atas berasal dari Alan Turing. Alonzo Church pernah mengajukan versi lain, yang akan kita sebut $Y_C$ (di tahap ini dinamai kombinator Curry): $Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$. Kombinator Curry sedikit lebih lemah daripada kombinator Turing, dalam arti $Y_C\\, g =_\\beta g(Y_C\\, g)$ tetapi tidak $Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)$. Misalkan $V$ adalah term $\\lambda x.\\, g(xx)$, sehingga $Y_C \\equiv \\lambda g.\\, VV$. Maka $VV \\equiv (\\lambda x.\\, g(xx))\\, V \\twoheadrightarrow_\\beta g(VV)$, dan karena itu $Y_C\\, g \\equiv (\\lambda g.\\, VV)\\, g \\twoheadrightarrow_\\beta VV \\twoheadrightarrow_\\beta g(VV)$, tetapi juga $g(Y_C\\, g) \\equiv g((\\lambda g.\\, VV)\\, g) \\twoheadrightarrow_\\beta g(VV)$. Dengan kata lain, $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama, $g(VV)$; jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$. Ini sering sudah cukup untuk penerapan.",
+        "formula": "Y_C \\equiv \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)), \\qquad Y_C\\, g =_\\beta g(Y_C\\, g) \\quad \\text{tetapi tidak} \\quad Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Lambang yang Dipakai",
+        "body": "Naskah menulis reduksi banyak langkah dengan panah berkepala dua tanpa huruf, dan kesetaraan-$\\beta$ dengan $\\beta$ di atas tanda sama dengan. Di sini keduanya ditulis $\\twoheadrightarrow_\\beta$ dan $=_\\beta$, seperti di topik-topik sebelumnya; $\\rightarrow_\\beta$ berarti tepat satu kontraksi, dan $\\equiv$ berarti term yang persis sama atau singkatan. Naskah juga menulis $0$ polos di definisi $\\mathrm{Mult}$; yang dimaksud numeral $\\overline{0}$. Bentuk $\\mathrm{Mult}$ ini adalah yang di topik fungsi aritmetika disebut $\\mathrm{Mult}'$.",
+        "formula": "\\rightarrow_\\beta \\quad \\twoheadrightarrow_\\beta \\quad =_\\beta \\quad \\equiv"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Langkah di Bukti Teorema",
+        "body": "Dalam bukti, naskah menulis dua langkah dengan panah banyak langkah; keduanya tepat satu kontraksi. Pertama, redeks terluar $(\\lambda ux.\\, x(uux))\\, U$ dikontraksi dengan mengganti $u$ dengan $U$ di badan $\\lambda x.\\, x(uux)$, memberi $\\lambda x.\\, x(UUx)$. Kedua, $(\\lambda x.\\, x(UUx))\\, g$ dikontraksi dengan mengganti $x$ dengan $g$, memberi $g(UUg)$. Tak ada penangkapan variabel, karena $U$ tertutup dan sesudah langkah pertama tak ada lagi abstraksi yang bisa menangkap variabel bebas $g$.",
+        "formula": "Yg \\rightarrow_\\beta (\\lambda x.\\, x(UUx))\\, g \\rightarrow_\\beta g(UUg)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian $\\mathrm{IsZero}$, $\\mathrm{false}$, dan $\\mathrm{Pred}$",
+        "body": "Langkah \"$\\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Fac}\\, \\overline{2})$\" memuat tiga reduksi kecil. Dengan $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$: $\\mathrm{IsZero}\\, \\overline{3} \\rightarrow_\\beta \\overline{3}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\twoheadrightarrow_\\beta (\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true})) \\rightarrow_\\beta \\mathrm{false}$. Lalu $\\mathrm{false}\\, MN \\twoheadrightarrow_\\beta N$ memilih cabang kedua. Lalu $\\mathrm{Pred}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{2}$, dari topik tentang pasangan; reduksi ini boleh dilakukan di dalam subterm. Untuk nol, $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true}$, dan $\\mathrm{true}\\, MN \\twoheadrightarrow_\\beta M$ memilih $\\overline{1}$.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{false} \\qquad \\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Hasil Naskah sampai Numeral",
+        "body": "Naskah berhenti di $\\mathrm{Mult}\\, \\overline{3}\\, (\\mathrm{Mult}\\, \\overline{2}\\, (\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1}))$. Penggabungan keempat perhitungan sah karena reduksi boleh dilakukan di dalam subterm. Karena $\\mathrm{Mult}$ mendefinisikan perkalian, berlaku $\\mathrm{Mult}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow_\\beta \\overline{1}$, lalu $\\mathrm{Mult}\\, \\overline{2}\\, \\overline{1} \\twoheadrightarrow_\\beta \\overline{2}$, lalu $\\mathrm{Mult}\\, \\overline{3}\\, \\overline{2} \\twoheadrightarrow_\\beta \\overline{6}$. Jadi $\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{6}$, dan menurut sifat Church–Rosser bentuk normal ini tunggal.",
+        "formula": "\\mathrm{Fac}\\, \\overline{3} \\twoheadrightarrow_\\beta \\overline{6}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Reduksi",
+        "body": "Di $\\mathrm{Fac}\\, \\overline{0}$, cabang kedua $\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))$ masih memuat $\\mathrm{Fac}$. Bila kita terus menguraikan $\\mathrm{Fac}$ di sana lebih dulu, setiap penguraian memunculkan $\\mathrm{Fac}$ baru, dan barisan reduksinya tak berujung. Bila kita membiarkan $\\mathrm{IsZero}\\, \\overline{0}$ memilih lebih dulu, cabang itu dibuang. Pengayaan di luar naskah: strategi paling kiri-paling luar, disebut urutan normal, selalu menemukan bentuk normal bila ada.",
+        "formula": "\\mathrm{true}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{0}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{0}))) \\twoheadrightarrow_\\beta \\overline{1}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Substitusi dalam Resep Umum",
+        "body": "Langkah $(\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)\\, G \\twoheadrightarrow_\\beta \\lambda x_1 \\ldots x_n.\\, N[G/g]$ aman karena tak satu pun $x_i$ bebas di $G$: variabel bebas $G$ adalah variabel bebas $N$ selain $g, x_1, \\ldots, x_n$. Jadi tak perlu mengganti nama variabel terikat. Perhatikan juga penulisan naskah $(Y\\, \\lambda g.\\, \\ldots)$, yang berarti $Y$ diterapkan pada seluruh abstraksi $\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N$.",
+        "formula": "\\mathrm{FV}(G) = \\mathrm{FV}(N) \\setminus \\{g, x_1, \\ldots, x_n\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa $Y_C\\, g$ Tidak Tereduksi ke $g(Y_C\\, g)$",
+        "body": "Naskah tidak membuktikan bagian \"tidak\". Untuk $g$ sebuah variabel: pada setiap tahap reduksi dari $Y_C\\, g$ hanya ada satu redeks, jadi hasil reduksinya tepat $Y_C\\, g$, $VV$, $g(VV)$, $g(g(VV))$, dan seterusnya. Setelah langkah pertama tak ada lagi abstraksi $\\lambda g$, sedangkan $g(Y_C\\, g)$ memuatnya; dan $g(Y_C\\, g)$ juga bukan $Y_C\\, g$ sendiri, karena fungsi di $Y_C\\, g$ adalah abstraksi, sedangkan fungsi di $g(Y_C\\, g)$ adalah variabel $g$.",
+        "formula": "Y_C\\, g \\rightarrow_\\beta VV \\rightarrow_\\beta g(VV) \\rightarrow_\\beta g(g(VV)) \\rightarrow_\\beta \\cdots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Turing, Church, dan Curry",
+        "body": "$Y$ naskah ini setara-$\\alpha$ dengan kombinator Turing $(\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))$ di Bab 41. Term yang di sini disebut $Y_C$, versi Church menurut naskah, adalah term yang di Bab 41 disebut kombinator Curry, dan dalam banyak buku dikenal sebagai kombinator paradoksikal Curry. Di seluruh tahap ini term itu ditulis $Y_C$ dan dinamai kombinator Curry, sedangkan huruf $Y$ selalu berarti kombinator Turing; isi matematikanya sama. Di dalam $Y_C \\equiv \\lambda g.\\, VV$, huruf $g$ adalah variabel terikat, sedangkan di $Y_C\\, g$ huruf $g$ yang kedua adalah term yang diberikan; naskah memakai huruf yang sama untuk keduanya.",
+        "formula": "(\\lambda ux.\\, x(uux))(\\lambda ux.\\, x(uux)) =_\\alpha (\\lambda xg.\\, g(xxg))(\\lambda xg.\\, g(xxg))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Tambahan: Jumlah dan Genap",
+        "body": "Dua contoh di luar naskah dengan resep umum. Penjumlahan $0 + 1 + \\cdots + n$: $\\mathrm{Sum} \\equiv Y\\, (\\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{0}\\, (\\mathrm{Add}\\, n\\, (g\\, (\\mathrm{Pred}\\, n))))$. Relasi genap, dengan $\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$: $\\mathrm{Ev} \\equiv Y\\, (\\lambda g.\\, \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\mathrm{true}\\, (\\mathrm{Not}\\, (g\\, (\\mathrm{Pred}\\, n))))$. Misalnya $\\mathrm{Ev}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{true}) \\twoheadrightarrow_\\beta \\mathrm{true}$.",
+        "formula": "\\mathrm{Sum}\\, \\overline{2} \\twoheadrightarrow_\\beta \\overline{3} \\qquad \\mathrm{Ev}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{true}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: $\\mathrm{Fac}\\, \\overline{1}$",
+        "body": "Uraikan $\\mathrm{Fac}\\, \\overline{1}$ sampai numeral. Jawaban: $\\mathrm{Fac}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}')\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{1}\\, \\overline{1}\\, (\\mathrm{Mult}\\, \\overline{1}\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, \\overline{1}))) \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{1}\\, (\\mathrm{Fac}\\, \\overline{0}) \\twoheadrightarrow_\\beta \\mathrm{Mult}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow_\\beta \\overline{1}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: $\\mathrm{Sum}\\, \\overline{2}$",
+        "body": "Uraikan $\\mathrm{Sum}\\, \\overline{2}$. Jawaban: $\\mathrm{Sum}\\, \\overline{2} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{2}\\, \\overline{0}\\, (\\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Sum}\\, (\\mathrm{Pred}\\, \\overline{2}))) \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Sum}\\, \\overline{1}) \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, (\\mathrm{Sum}\\, \\overline{0})) \\twoheadrightarrow_\\beta \\mathrm{Add}\\, \\overline{2}\\, (\\mathrm{Add}\\, \\overline{1}\\, \\overline{0})$, lalu $\\twoheadrightarrow_\\beta \\overline{3}$ karena $\\mathrm{Add}$ mendefinisikan penjumlahan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: $\\mathrm{Ev}\\, \\overline{1}$",
+        "body": "Tunjukkan $\\mathrm{Ev}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{false}$. Jawaban: $\\mathrm{Ev}\\, \\overline{1} \\twoheadrightarrow_\\beta \\mathrm{IsZero}\\, \\overline{1}\\, \\mathrm{true}\\, (\\mathrm{Not}\\, (\\mathrm{Ev}\\, (\\mathrm{Pred}\\, \\overline{1}))) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, (\\mathrm{Ev}\\, \\overline{0}) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: $\\mathrm{Fac}$ Titik Tetap bagi $\\mathrm{Fac}'$",
+        "body": "Tunjukkan $\\mathrm{Fac}'\\, \\mathrm{Fac} =_\\beta \\mathrm{Fac}$. Jawaban: $\\mathrm{Fac} \\equiv Y\\, \\mathrm{Fac}' \\twoheadrightarrow_\\beta \\mathrm{Fac}'(Y\\, \\mathrm{Fac}') \\equiv \\mathrm{Fac}'\\, \\mathrm{Fac}$ menurut teorema titik tetap. Jadi $\\mathrm{Fac}$ dan $\\mathrm{Fac}'\\, \\mathrm{Fac}$ sama-sama tereduksi ke $\\mathrm{Fac}'\\, \\mathrm{Fac}$, sehingga setara-$\\beta$. Itulah definisi titik tetap bagi $\\mathrm{Fac}'$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Jenjang Hijau di Tanjung Enim",
+        "body": "Kartu FAKTORIAL yang menyebut namanya adalah definisi $\\mathrm{Fac}$ yang tidak sah, dan pita kertas yang terus memanjang adalah penggantian yang tak pernah selesai. Kartu KALI yang menyebut TAMBAH adalah $\\mathrm{Mult}$ yang sah. Kartu Berlubang dengan lubang LORI PEMBANTU adalah $\\mathrm{Fac}'$, dan lori pembantu yang tak berubah adalah titik tetap. Gandeng Kembar adalah $Y \\equiv UU$, dan dua kali bunyi klik adalah $Yg \\twoheadrightarrow_\\beta g(Yg)$. Rangkaian kereta tak berujung adalah penguraian tanpa akhir, sakelar \"baca yang paling luar dulu\" adalah jalur reduksi yang berhenti, dan satu bibit di jenjang nol adalah $\\mathrm{Fac}\\, \\overline{0} \\twoheadrightarrow_\\beta \\overline{1}$. Cara umum di papan bengkel adalah $G \\equiv Y\\, (\\lambda g.\\, \\lambda x_1 \\ldots x_n.\\, N)$, dan wesel Yai Zainudin adalah kombinator Curry yang hanya bertemu di $g(VV)$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Fixpoints}\n\nSuppose we wanted to define the factorial function by recursion as a\nterm $\\fn{Fac}$ with the following property:\n\\[\n\\fn{Fac} \\ident \\lambd[n][\\fn{IsZero}\\, n\\, \\num 1 (\\fn{Mult}\\, n (\\fn{Fac}(\\fn{Pred} \\, n)))]\n\\]\nThat is, the factorial of $n$ is $1$ if $n = 0$, and $n$ times the\nfactorial of $n-1$ otherwise.  Of course, we cannot define the term\n$\\fn{Fac}$ this way since $\\fn{Fac}$ itself occurs in the right-hand\nside. Such recursive definitions involving self-reference\nare not part of the lambda calculus. Defining a term, e.g., by\n\\[\n\\fn{Mult} \\ident \\lambd[ab][a (\\fn{Add}\\, b) 0]\n\\]\nonly involves previously defined terms on the right-hand side, such as\n$\\fn{Add}$. We can always remove $\\fn{Add}$ by replacing it with its\ndefining term.  This would give the term $\\fn{Mult}$ as a pure lambda\nterm. If $\\fn{Add}$ itself involved defined terms (as, e.g.,\n$\\fn{Add}'$ does), we could continue this process and finally arrive at\na pure lambda term.\n\nHowever, this is not true in the case of recursive definitions like the\none of $\\fn{Fac}$ above. If we replace the occurrence of $\\fn{Fac}$ on\nthe right-hand side with the definition of $\\fn{Fac}$ itself, we get:\n\\begin{align*}\n  \\fn{Fac} & \\ident \\lambd[n][\\fn{IsZero}\\, n\\, \\num{1}] \\\\\n    & \\qquad (\\fn{Mult}\\, n\n  ((\\lambd[n][\\fn{IsZero} \\, n \\, \\num 1\\, (\\fn{Mult}\\, n\\, (\\fn{Fac}\n    (\\fn{Pred}\\, n)))]) (\\fn{Pred}\\, n)))\n\\end{align*}\nand we still haven't gotten rid of $\\fn{Fac}$ on the right-hand\nside. Clearly, if we repeat this process, the definition keeps growing\nlonger and the process never results in a pure lambda term. Thus this\nway of defining factorial (or more generally recursive functions)\nis not feasible.\n\nThe recursive definition does tell us something, though: If $f$ were a\nterm representing the factorial function, then the term\n\\[\n\\fn{Fac}' \\ident \\lambd[g][\\lambd[n][\\fn{IsZero} \\, n \\, \\num 1\\, (\\fn{Mult} \\, n\\, (g (\\fn{Pred} n)))]]\n\\]\napplied to the term $f$, i.e., $\\fn{Fac}'\\,f$, also represents the\nfactorial function.  That is, if we regard $\\fn{Fac}'$ as a function\naccepting a function and returning a function, the value of\n$\\fn{Fac'}\\, f$ is just~$f$, provided $f$ is the factorial. A\nfunction~$f$ with the property that $\\fn{Fac}' \\, f \\equal[\\beta] f$ is called\na \\emph{fixpoint} of $\\fn{Fac}'$. So, the factorial is a fixpoint of\n$\\fn{Fac}'$.\n\nThere are terms in the lambda calculus that compute the fixpoints of a\ngiven term, and these terms can then be used to turn a term like\n$\\fn{Fac}'$ into the definition of the factorial. \n\n\\begin{defn}\n  \\ollabel{defn:Turing-Y}\n  The \\emph{Y-combinator} is the term:\n  \\[\n  Y \\ident (\\lambd[ux][x(uux)])(\\lambd[ux][x(uux)]).\n  \\]\n\\end{defn}\n\n\\begin{thm}\n  $Y$ has the property that $Yg \\red g(Yg)$ for any term $g$. Thus,\n  $Yg$ is always a fixpoint of~$g$.\n\\end{thm}\n\n\\begin{proof}\n  Let's abbreviate $(\\lambd[ux][x(uux)])$ by~$U$, so that $Y \\ident UU$. Then\n  \\begin{align*}\n    Y g &\\ident (\\lambd[ux][x(uux)])U\\,g \\\\\n    &\\red (\\lambd[x][x(UUx)])g\\\\\n    & \\red g(UUg) \\ident g(Yg).\n  \\end{align*}\n  Since $g(Yg)$ and $Yg$ both reduce to $g(Yg)$, $g(Yg) \\equal[\\beta]\n  Yg$, so $Yg$ is a fixpoint of~$g$.\n\\end{proof}\n\nOf course, since $Yg$ is a redex, the reduction can continue indefinitely:\n\\begin{align*}\n  Y g &\\red g (Y g) \\\\\n    &\\red g (g (Y g)) \\\\\n    &\\red g(g (g (Y g)))\\\\\n    &\\ldots\n\\end{align*}\nSo we can think of $Yg$ as $g$ applied to itself infinitely many\ntimes. If we apply~$g$ to it one additional time, we---so to\nspeak---aren't doing anything extra; $g$~applied to~$g$ applied\ninfinitely many times to~$Yg$ is still $g$~applied to~$Yg$ infinitely\nmany times.\n\nNote that the above sequence of $\\beta$-reduction steps starting\nwith~$Yg$ is infinite. So if we apply $Yg$ to some term, i.e.,\nconsider $(Yg)N$, that term will also reduce to infinitely many\ndifferent terms, namely $(g(Yg))N$, $(g(g(Yg)))N$, \\dots. It is\nnevertheless possible that some \\emph{other} sequence of reduction\nsteps does terminate in a normal form.\n\nTake the factorial for instance. Define $\\fn{Fac}$ as $Y\\, \\fn{Fac}'$\n(i.e., a fixpoint of $\\fn{Fac'}$). Then:\n\\begin{align*}\n  \\fn{Fac}\\,\\num 3\n  &\\red Y\\, \\fn{Fac}' \\, \\num 3 \\\\\n  &\\red \\fn{Fac}' (Y \\,\\fn{Fac}') \\, \\num 3 \\\\\n  &\\ident (\\lambd[x][\\lambd[n][\\fn{IsZero} \\, n\\, \\num 1\\,\n      (\\fn{Mult}\\, n\\, (x (\\fn{Pred}\\, n)))]]) \\, \\fn{Fac} \\, \\num 3\\\\\n  & \\red \\fn{IsZero} \\, \\num 3\\, \\num 1\\,\n      (\\fn{Mult}\\, \\num 3\\, (\\fn{Fac} (\\fn{Pred}\\, \\num 3))) \\\\\n  &\\red  \\fn{Mult}\\, \\num 3 \\, (\\fn{Fac} \\, \\num 2).\n  \\intertext{Similarly,}\n  \\fn{Fac}\\,\\num 2\n  &\\red  \\fn{Mult}\\, \\num 2 \\, (\\fn{Fac} \\, \\num 1) \\\\\n  \\fn{Fac}\\,\\num 1\n  &\\red  \\fn{Mult}\\, \\num 1 \\, (\\fn{Fac} \\, \\num 0)\n  \\intertext{but}\n  \\fn{Fac}\\,\\num 0\n  &\\red \\fn{Fac}' (Y \\,\\fn{Fac}') \\, \\num 0 \\\\\n  &\\ident (\\lambd[x][\\lambd[n][\\fn{IsZero} \\, n\\, \\num 1\\,\n      (\\fn{Mult}\\, n\\, (x (\\fn{Pred}\\, n)))]]) \\, \\fn{Fac} \\, \\num 0\\\\\n  & \\red \\fn{IsZero} \\, \\num 0\\, \\num 1\\,\n      (\\fn{Mult}\\, \\num 0\\, (\\fn{Fac} (\\fn{Pred}\\, \\num 0))).\\\\\n  &\\red \\num 1.\n  \\intertext{So together}\n  \\fn{Fac}\\,\\num 3\n  &\\red  \\fn{Mult}\\, \\num 3 \\,\n  (\\fn{Mult} \\, \\num 2\\, (\\fn{Mult} \\, \\num 1\\, \\num 1)).\n\\end{align*}\n\nWhat goes for $\\fn{Fac'}$ goes for any recursive definition. Suppose we\nhave a recursive equation\n\\begin{align*}\ng\\,x_1\\dots x_n & \\equal[\\beta] N\n\\intertext{where $N$ may contain~$g$ and $x_1$, \\dots,~$x_n$. Then there is\nalways a term~$G \\ident (Y \\lambd[g][\\lambd[x_1\\dots x_n][N]])$ such\nthat}\nG\\,x_1 \\dots x_n & \\equal[\\beta] \\Subst{N}{G}{g}.\n\\intertext{For by the fixpoint theorem,}\nG \\ident (Y \\lambd[g][\\lambd[x_1\\dots x_n][N]]) & \\red \\lambd[g][\\lambd[x_1\\dots x_n][N]](Y \\lambd[g][\\lambd[x_1\\dots x_n][N]])\\\\\n& \\ident (\\lambd[g][\\lambd[x_1\\dots x_n][N]])\\,G\n\\intertext{and consequently}\nG\\,x_1 \\dots x_n \n& \\red (\\lambd[g][\\lambd[x_1\\dots x_n][N]])\\,G\\,x_1\\dots x_n\\\\\n& \\red (\\lambd[x_1\\dots x_n][\\Subst{N}{G}{g}])\\,x_1\\dots x_n\\\\\n  & \\red \\Subst{N}{G}{g}.\n\\end{align*}\n\nThe $Y$ combinator of \\olref{defn:Turing-Y} is due to Alan\nTuring. Alonzo Church had proposed a different version which we'll\ncall~$Y_C$:\n\\[\nY_C \\ident \\lambd[g][(\\lambd[x][g(xx)])(\\lambd[x][g(xx)])].\n\\]\nChurch's combinator is a bit weaker than Turing's in that $Y_C g\n\\equal[\\beta] g(Y_C g)$ but not $Y_C g \\bred g(Y_C g)$. Let $V$ be the term\n$\\lambd[x][g(xx)]$, so that $Y_C \\ident \\lambd[g][VV]$. Then\n\\begin{align*}\n  VV & \\ident (\\lambd[x][g(xx)])V \\red g(VV)\n  \\text{ and thus}\\\\\n  Y_C g & \\ident (\\lambd[g][VV])g \\red VV \\red g(VV), \\text{ but also}\\\\\n  g(Y_C g) & \\ident g((\\lambd[g][VV])g) \\red g(VV).\n\\end{align*}\nIn other words, $Y_C g$ and $g(Y_C g)$ reduce to a common term\n$g(VV)$; so $Y_C g \\equal[\\beta] g(Y_C g)$. This is often enough for\napplications.",
+    "sourceExcerpts": [
+      {
+        "heading": "Recursive Definitions",
+        "text": "A term Fac defined with Fac on its right-hand side is not part of the lambda calculus; replacing Fac by its own definition only makes the definition longer, so it never yields a pure lambda term.",
+        "formula": "\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))"
+      },
+      {
+        "heading": "Fixpoints",
+        "text": "If f represents the factorial, then Fac′ f also represents it; a function f with Fac′ f β-equivalent to f is called a fixpoint of Fac′.",
+        "formula": "\\mathrm{Fac}'\\, f =_\\beta f"
+      },
+      {
+        "heading": "The Y-Combinator",
+        "text": "The Y-combinator, due to Turing, is (λux.x(uux))(λux.x(uux)); it has the property that Yg reduces to g(Yg) for any term g.",
+        "formula": "Yg \\twoheadrightarrow_\\beta g(Yg)"
+      },
+      {
+        "heading": "Church's Combinator",
+        "text": "Church's Y_C = λg.(λx.g(xx))(λx.g(xx)) is weaker: Y_C g and g(Y_C g) reduce to the common term g(VV), so they are β-equivalent, but the first does not reduce to the second.",
+        "formula": "Y_C\\, g =_\\beta g(Y_C\\, g) \\quad \\text{tetapi tidak} \\quad Y_C\\, g \\twoheadrightarrow_\\beta g(Y_C\\, g)"
+      }
+    ]
+  }
+}

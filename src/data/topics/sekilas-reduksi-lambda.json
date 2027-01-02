@@ -1,0 +1,1651 @@
+{
+  "sectionId": "lam-int-red",
+  "slug": "sekilas-reduksi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Satu Jeram demi Satu Jeram",
+  "originalTitle": "Reduction of Lambda Terms",
+  "texPath": "content/lambda-calculus/introduction/reduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/reduction.tex",
+  "concepts": [
+    {
+      "id": "red-question",
+      "kind": "Penjelasan",
+      "label": "Apa yang Bisa Dilakukan dengan Term Lambda?",
+      "formula": "(\\lambda x.\\, M)N",
+      "summary": "Naskah menjawab dengan satu kata: menyederhanakannya. Setiap kali sebuah abstraksi $\\lambda x.\\, M$ diterapkan pada term $N$, kita boleh memasukkan $N$ ke tempat $x$ di dalam $M$. Langkah kecil inilah satu-satunya alat hitung kalkulus lambda.",
+      "connectionNote": "Di Dermaga Rakit Sungai Alas, rakit yang membawa muatan terikat di belakangnya belum selesai: muatannya harus dipindahkan dulu ke ruang-ruang di atas rakit sebelum rakit dilepas ke jeram."
+    },
+    {
+      "id": "red-subst",
+      "kind": "Definisi",
+      "label": "Substitusi $M[N/x]$",
+      "formula": "M[N/x]",
+      "summary": "$M[N/x]$ adalah hasil mengganti $x$ dengan $N$ di dalam $M$, sesudah lebih dulu mengganti nama setiap variabel terikat di $M$ yang akan bertabrakan dengan variabel bebas $N$ setelah substitusi.",
+      "connectionNote": "Si Galah membaca tanda di haluan rakit, lalu menaruh salinan muatan di setiap ruang yang berukir tanda itu, tidak di ruang lain."
+    },
+    {
+      "id": "red-subst-example",
+      "kind": "Contoh",
+      "label": "Contoh Substitusi dari Naskah",
+      "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w",
+      "summary": "Kedua kemunculan $x$ diganti dengan $yyz$, dan $w$ tetap. Tak ada yang perlu diganti namanya, karena variabel terikat $w$ tidak muncul di $yyz$.",
+      "connectionNote": "Rakit berruang x, x, w dimuati bungkusan yyz: dua ruang x terisi, ruang w dibiarkan untuk rakit yang memilikinya."
+    },
+    {
+      "id": "red-capture",
+      "kind": "Penjelasan",
+      "label": "Mengganti Nama Variabel Terikat Lebih Dulu",
+      "formula": "(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv",
+      "summary": "Contoh tambahan di luar naskah: bila yang dimasukkan adalah variabel bebas $w$, penggantian langsung akan menghasilkan $\\lambda w.\\, www$, dan $w$ yang tadinya bebas tertangkap oleh $\\lambda w$. Maka nama terikat diganti dulu, $\\lambda w.\\, xxw$ menjadi $\\lambda v.\\, xxv$, baru $x$ diganti.",
+      "connectionNote": "Sebelum memuat bungkusan yang punya ruang terbuka bertanda sama dengan tanda rakit kecil di atas dek, Si Galah memahat ulang tanda rakit kecil itu dengan bentuk baru."
+    },
+    {
+      "id": "red-notation",
+      "kind": "Penjelasan",
+      "label": "Awas: Banyak Cara Menulis Substitusi",
+      "formula": "M[N/x] \\qquad [N/x]M \\qquad [x/N]M \\qquad M[x/N]",
+      "summary": "Naskah memakai $M[N/x]$, tetapi buku lain menulis $[N/x]M$, $[x/N]M$, atau $M[x/N]$ untuk hal yang sama. Karena urutan $N$ dan $x$ bisa terbalik, selalu periksa mana yang dimasukkan dan mana yang diganti.",
+      "connectionNote": "Pak Ramlan dan Kak Nurlela mencatat muatan dengan urutan berbeda di papan koperasi, jadi Salwa selalu bertanya: yang mana bungkusan, yang mana tanda?"
+    },
+    {
+      "id": "red-contraction",
+      "kind": "Definisi",
+      "label": "Kontraksi-$\\beta$, Redeks, dan Kontraktum",
+      "formula": "(\\lambda x.\\, M)N \\quad \\leadsto \\quad M[N/x]",
+      "summary": "Secara intuitif $(\\lambda x.\\, M)N$ dan $M[N/x]$ bermakna sama. Mengganti yang pertama dengan yang kedua disebut kontraksi-$\\beta$. Term berbentuk $(\\lambda x.\\, M)N$ disebut redeks, dan $M[N/x]$ kontraktumnya.",
+      "connectionNote": "Rakit bertanda yang terikat pada bungkusannya adalah redeks; rakit yang sudah dimuati dan tanda haluannya dilepas adalah kontraktum."
+    },
+    {
+      "id": "red-one-step",
+      "kind": "Definisi",
+      "label": "Tereduksi-$\\beta$ dalam Satu Langkah",
+      "formula": "P \\rightarrow_\\beta P'",
+      "summary": "Bila $P$ bisa diubah menjadi $P'$ dengan kontraksi-$\\beta$ pada salah satu subterm-nya, $P$ tereduksi-$\\beta$ menjadi $P'$ dalam satu langkah. Naskah menulis panah tanpa label; di sini panahnya diberi $\\beta$ kecil supaya tak tertukar dengan penghubung jika-maka.",
+      "connectionNote": "Satu jeram, satu pemuatan: di setiap jeram Si Galah memuat tepat satu rakit dalam rombongan, tak peduli rakit itu di depan atau terselip di tengah."
+    },
+    {
+      "id": "red-many-step",
+      "kind": "Definisi",
+      "label": "Tereduksi-$\\beta$ dalam Nol Langkah atau Lebih",
+      "formula": "P \\twoheadrightarrow_\\beta P'",
+      "summary": "Bila dari $P$ kita bisa memperoleh $P'$ dengan sejumlah reduksi satu langkah, termasuk nol langkah, maka $P$ tereduksi-$\\beta$ menjadi $P'$. Karena nol langkah diizinkan, selalu berlaku $P \\twoheadrightarrow_\\beta P$.",
+      "connectionNote": "Rombongan rakit yang belum melewati jeram mana pun tetap dianggap sudah sampai di tempatnya sendiri."
+    },
+    {
+      "id": "red-normal",
+      "kind": "Definisi",
+      "label": "Bentuk Normal-$\\beta$",
+      "formula": "\\text{tak ada } Q \\text{ dengan } P \\rightarrow_\\beta Q",
+      "summary": "Term yang tak bisa direduksi-$\\beta$ lagi disebut tak tereduksi-$\\beta$, atau normal-$\\beta$. Artinya, tak ada satu pun subterm-nya yang berbentuk redeks. Bila konteksnya jelas, kata $\\beta$ boleh dihilangkan: kita cukup berkata tereduksi, normal, dan seterusnya.",
+      "connectionNote": "Lubuk tenang di ujung jeram: tak ada lagi rakit yang terikat pada bungkusan, jadi tak ada lagi yang bisa dimuat."
+    },
+    {
+      "id": "red-inside",
+      "kind": "Penjelasan",
+      "label": "Redeks di Dalam Badan Abstraksi",
+      "formula": "\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z",
+      "summary": "Karena satu langkah boleh dilakukan pada subterm mana pun, redeks di dalam badan abstraksi boleh dikontraksi walaupun abstraksi itu belum diterapkan pada apa pun. Contoh ini tambahan di luar naskah.",
+      "connectionNote": "Si Galah memuat rakit kecil yang terselip di tengah dek walaupun rakit besar belum punya bungkusan."
+    },
+    {
+      "id": "red-example-1",
+      "kind": "Contoh",
+      "label": "Contoh 1: Tiga Langkah sampai $y$",
+      "formula": "(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\rightarrow_\\beta (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow_\\beta (\\lambda z.\\, z)y \\rightarrow_\\beta y",
+      "summary": "Kedua $x$ diganti $\\lambda z.\\, z$, lalu $(\\lambda z.\\, z)(\\lambda z.\\, z)$ menyusut menjadi $\\lambda z.\\, z$, lalu $(\\lambda z.\\, z)y$ menyusut menjadi $y$. Term $y$ tak punya redeks, jadi ia normal.",
+      "connectionNote": "Rakit pengantar λz.z mengembalikan apa saja yang dimuatkan kepadanya; tiga jeram kemudian, yang tersisa hanya bungkusan y di lubuk tenang."
+    },
+    {
+      "id": "red-identity",
+      "kind": "Contoh",
+      "label": "Fungsi Identitas $\\lambda z.\\, z$",
+      "formula": "(\\lambda z.\\, z)N \\rightarrow_\\beta N",
+      "summary": "Untuk term $N$ apa pun, $(\\lambda z.\\, z)N$ tereduksi dalam satu langkah menjadi $N$. Karena apa saja boleh diterapkan pada apa saja, $(\\lambda z.\\, z)(\\lambda z.\\, z) \\rightarrow_\\beta \\lambda z.\\, z$, langkah kedua contoh pertama naskah.",
+      "connectionNote": "Rakit pengantar Pak Ramlan: satu pasak, satu ruang bertanda sama, dan apa pun yang dimuat dikembalikan apa adanya."
+    },
+    {
+      "id": "red-example-2",
+      "kind": "Contoh",
+      "label": "Contoh 2: Disederhanakan, Malah Makin Panjang",
+      "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\rightarrow_\\beta \\cdots",
+      "summary": "Setiap langkah menghasilkan lagi redeks yang sama, ditambah satu $y$ di belakang. \"Menyederhanakan\" sebuah term bisa membuatnya lebih rumit.",
+      "connectionNote": "Rakit berekor di dongeng Pak Ramlan: setiap kali dimuat, ekornya bertambah satu bungkusan y, dan ia tak pernah sampai ke lubuk tenang."
+    },
+    {
+      "id": "red-example-3",
+      "kind": "Contoh",
+      "label": "Contoh 3: Term yang Tak Berubah",
+      "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+      "summary": "Reduksi bisa membiarkan sebuah term tak berubah sama sekali. Term ini, yang di banyak buku dinamai $\\Omega$, tereduksi dalam satu langkah menjadi dirinya sendiri, selamanya.",
+      "connectionNote": "Rakit kembar di Lubuk Pusar: dimuati salinan dirinya, ia kembali persis seperti semula dan berputar tanpa akhir."
+    },
+    {
+      "id": "red-example-4",
+      "kind": "Contoh",
+      "label": "Contoh 4: Dua Redeks, Dua Jalur, Satu Ujung",
+      "formula": "(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow_\\beta (\\lambda y.\\, yv)z \\qquad (\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow_\\beta (\\lambda x.\\, zx)v",
+      "summary": "Term ini punya dua redeks. Mengontraksi aplikasi terluar menghasilkan $(\\lambda y.\\, yv)z$; mengontraksi yang terdalam menghasilkan $(\\lambda x.\\, zx)v$. Keduanya lalu tereduksi ke term yang sama, $zv$.",
+      "connectionNote": "Di Batu Belah, Sungai Alas terbelah dua. Salwa mengambil alur kiri, Kak Nurlela alur kanan, dan keduanya tiba di lubuk yang sama membawa muatan yang sama."
+    },
+    {
+      "id": "red-cr-teaser",
+      "kind": "Penjelasan",
+      "label": "Bukan Kebetulan: Sifat Church–Rosser",
+      "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P",
+      "summary": "Pertemuan di $zv$ pada contoh terakhir memperlihatkan sifat yang dalam dan penting dari kalkulus lambda, yaitu sifat Church–Rosser. Topik berikutnya menyatakannya; bab Sifat Church–Rosser membuktikannya.",
+      "connectionNote": "Kata Pak Ramlan, semua alur di bawah Batu Belah bertemu lagi. Kak Nurlela menjawab bahwa itu butuh bukti, bukan cuma pengalaman."
+    },
+    {
+      "id": "red-conventions",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Membaca Term Tanpa Kurung",
+      "formula": "\\lambda x.\\, xxy \\equiv (\\lambda x.\\, ((xx)y))",
+      "summary": "Dari topik tentang sintaks: aplikasi berjalan dari kiri ke kanan, jadi $xxy$ berarti $((xx)y)$, dan abstraksi menjangkau sejauh mungkin ke kanan. Tanpa dua kebiasaan ini, kita tak bisa melihat di mana redeks berada.",
+      "connectionNote": "Si Galah selalu membaca deretan ruang dari haluan ke buritan, seperti antrean yang dilayani dari kiri."
+    },
+    {
+      "id": "red-not-redex",
+      "kind": "Penjelasan",
+      "label": "Yang Bukan Redeks",
+      "formula": "(\\lambda z.\\, z)(\\lambda z.\\, z)y \\equiv ((\\lambda z.\\, z)(\\lambda z.\\, z))y",
+      "summary": "Redeks harus berupa abstraksi yang diterapkan pada sesuatu. Seluruh term di atas bukan redeks, karena bagian kirinya, $(\\lambda z.\\, z)(\\lambda z.\\, z)$, adalah aplikasi, bukan abstraksi. Redeksnya ada di dalam, yaitu bagian kiri itu sendiri. Begitu pula $x(\\lambda y.\\, y)$ bukan redeks, karena $x$ bukan abstraksi.",
+      "connectionNote": "Bungkusan yang diikatkan ke bungkusan lain, bukan ke rakit bertanda, tak bisa dimuat: tak ada ruang bertanda yang menunggu."
+    },
+    {
+      "id": "red-spot",
+      "kind": "Latihan",
+      "label": "Menemukan Semua Redeks",
+      "formula": "(\\lambda x.\\, xx)((\\lambda y.\\, y)z)",
+      "summary": "Term ini punya dua redeks: seluruh term, dan $(\\lambda y.\\, y)z$ di dalam argumennya. Sebaliknya $x(\\lambda y.\\, y)z$, dibaca $(x(\\lambda y.\\, y))z$, tak punya redeks sama sekali dan karena itu normal. Latihan ini tambahan di luar naskah.",
+      "connectionNote": "Salwa memeriksa setiap buritan dan setiap pasak di empat rombongan rakit sebelum menunjuk mana yang siap dimuat."
+    },
+    {
+      "id": "red-vanish",
+      "kind": "Penjelasan",
+      "label": "Salinan yang Lenyap",
+      "formula": "(\\lambda x.\\, z)N \\rightarrow_\\beta z",
+      "summary": "Bila $x$ tak muncul bebas di $M$, maka $M[N/x] = M$: kontraksi $(\\lambda x.\\, M)N$ membuang $N$ seluruhnya. Contoh tambahan: $(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta z$, walaupun $\\Omega$ sendiri tak punya bentuk normal.",
+      "connectionNote": "Bungkusan untuk rakit yang tak punya satu ruang pun bertanda sama langsung masuk keranjang, termasuk rakit kembar dari Lubuk Pusar."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 03",
+    "headline": "Isi Setiap Ruang, Lewati Satu Jeram, Ulangi sampai Air Tenang",
+    "subheadline": "Sebuah term lambda bisa disederhanakan: setiap kali abstraksi λx.M diterapkan pada N, masukkan N ke setiap tempat x di dalam M. Langkah itu disebut kontraksi-β, dan kalau diulang sampai tak ada lagi yang bisa dikerjakan, kita tiba di bentuk normal. Di Dermaga Rakit di tepi Sungai Alas, Aceh Tenggara, seorang anak, kakeknya yang perakit rakit bambu, seorang pemandu arung jeram, dan sebuah robot pemuat dari bambu belajar bahwa penyederhanaan bisa selesai dalam tiga jeram, bisa membuat rakit makin panjang, bisa berputar selamanya di pusaran, dan bisa menempuh dua alur yang bertemu lagi di satu lubuk.",
+    "heroImage": "/images/sekilas-reduksi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Substitusi: isi setiap tempat yang sama",
+        "detail": "$M[N/x]$ adalah hasil mengganti $x$ dengan $N$ di dalam $M$, sesudah mengganti nama variabel terikat $M$ yang akan bertabrakan dengan variabel bebas $N$. Contoh naskah: $(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w$."
+      },
+      {
+        "title": "Kontraksi-β: redeks menjadi kontraktum",
+        "detail": "Term berbentuk $(\\lambda x.\\, M)N$ disebut redeks. Menggantinya dengan kontraktum $M[N/x]$ disebut kontraksi-$\\beta$. Secara intuitif keduanya bermakna sama."
+      },
+      {
+        "title": "Satu langkah dan banyak langkah",
+        "detail": "$P \\rightarrow_\\beta P'$ berarti $P'$ diperoleh dari $P$ dengan mengontraksi satu redeks di salah satu subterm-nya. $P \\twoheadrightarrow_\\beta P'$ berarti $P'$ diperoleh dengan sejumlah langkah seperti itu, boleh juga nol langkah."
+      },
+      {
+        "title": "Bentuk normal: tak ada lagi yang bisa dikerjakan",
+        "detail": "Term yang tak bisa direduksi lagi disebut normal-$\\beta$ atau tak tereduksi-$\\beta$. Contohnya, $(\\lambda x.\\, xxy)(\\lambda z.\\, z)$ tiba di bentuk normal $y$ dalam tiga langkah."
+      },
+      {
+        "title": "Menyederhanakan tak selalu menyederhanakan",
+        "detail": "$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ makin panjang di setiap langkah, dan $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi menjadi dirinya sendiri. Keduanya tak pernah tiba di bentuk normal."
+      },
+      {
+        "title": "Dua jalur, satu ujung",
+        "detail": "$(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ bisa direduksi dari luar atau dari dalam, dan kedua jalur tiba di $zv$. Ini bukan kebetulan: inilah contoh pertama sifat Church–Rosser."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Formulir Undangan yang Belum Diisi",
+      "body": "Bayangkan selembar undangan yang sudah dicetak rapi: \"Kepada ____, kami mengundang ____ hadir di acara syukuran. Mohon ____ membawa payung bila hujan.\" Setiap garis kosong diberi tanda kecil yang sama. Undangan itu belum berarti apa-apa sampai seseorang memberikan satu nama. Begitu nama itu datang, kita menuliskannya di setiap garis yang bertanda, tidak kurang satu pun, dan undangan itu menjadi utuh.\nKalkulus lambda bekerja persis seperti itu, tetapi dengan satu kejutan. Yang dituliskan ke garis kosong bukan hanya nama. Bisa juga undangan lain yang masih punya garis kosong sendiri. Maka setelah kita menulis, mungkin ada garis kosong baru yang siap diisi, dan kita menulis lagi, dan lagi.\nKadang pekerjaan itu selesai: tak ada lagi yang menunggu diisi. Kadang pekerjaan itu malah memanjang. Dan kadang, anehnya, setelah kita menulis, kita mendapati diri kita memegang undangan yang persis sama dengan yang tadi. Topik ini tentang pekerjaan menulis itu: namanya reduksi."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Dermaga di Tikungan Sungai",
+        "title": "Pagi di Dermaga Rakit",
+        "analogy": "Kabut masih menempel di dinding hutan Leuser ketika Salwa Keruas tiba di Dermaga Rakit, di sebuah tikungan Sungai Alas tak jauh dari Kutacane, Aceh Tenggara. Air sungai berwarna teh susu sehabis hujan semalam, dan bunyi jeram di hilir sudah terdengar dari dermaga. Kakeknya, Pak Ramlan Desky, duduk membelah bambu untuk lantai rakit. Di sampingnya berdiri Si Galah, robot pemuat setinggi orang dewasa yang badannya sebatang bambu betung, lengannya dua anyaman rotan, dan kepalanya kotak kuningan kecil bermata satu. Pekerjaan Si Galah sederhana: memindahkan muatan ke ruang-ruang di atas rakit, lalu melepas rakit ke jeram berikutnya. Dari arah gudang perahu karet, Kak Nurlela Selian, pemandu arung jeram yang dulu kuliah informatika di Banda Aceh, melambai sambil membawa dayung.",
+        "explanation": "Topik pertama bab ini memperkenalkan kalkulus lambda sebagai cara menyebut fungsi tanpa memberinya nama, dan topik kedua menetapkan sintaksnya: variabel, aplikasi $(MN)$, dan abstraksi $(\\lambda x.\\, M)$. Sekarang pertanyaannya: apa yang bisa kita lakukan dengan term-term itu?\nJawaban naskah singkat: menyederhanakannya. Kita akan mengenal substitusi $M[N/x]$, lalu langkah dasar kalkulus lambda, yaitu kontraksi-$\\beta$ yang mengubah redeks $(\\lambda x.\\, M)N$ menjadi kontraktumnya $M[N/x]$. Dari langkah itu kita membangun reduksi satu langkah $\\rightarrow_\\beta$, reduksi banyak langkah $\\twoheadrightarrow_\\beta$, dan bentuk normal.\nLalu empat contoh dari naskah memperlihatkan bahwa reduksi bisa selesai, bisa memanjang, bisa berputar di tempat, dan bisa menempuh dua jalan berbeda yang bertemu lagi. Yang terakhir membawa kita ke sifat Church–Rosser, pokok topik berikutnya.",
+        "formula": "(\\lambda x.\\, M)N \\;\\rightarrow_\\beta\\; M[N/x]",
+        "formulaCaption": "Langkah dasar kalkulus lambda: redeks di kiri, kontraktum di kanan.",
+        "image": "/images/sekilas-reduksi-lambda/hero.webp",
+        "imageCaption": "Pagi di Dermaga Rakit: sungai berwarna teh susu di bawah dinding hutan berkabut, seorang kakek membelah bambu, seorang anak berjilbab kuning sawi menunjuk rakit, seorang pemandu berhelm merah membawa dayung, dan robot bambu jangkung mengangkat bungkusan ke atas rakit."
+      },
+      {
+        "id": "sec-recall-terms",
+        "badge": "Pengingat · Term Lambda",
+        "title": "Tiga Cara Membentuk Term",
+        "analogy": "Di papan tulis koperasi, Kak Nurlela menggambar tiga hal yang bisa dibuat Pak Ramlan dari bambu. Sebatang bambu tunggal. Dua bagian yang diikat, yang satu di depan yang lain. Dan sebuah rakit utuh yang di haluannya terpasang pasak berukir, tanda bahwa rakit itu menunggu muatan untuk ruang-ruang berukir sama. \"Semua yang ada di dermaga ini,\" katanya, \"dibuat dari tiga cara itu saja.\"",
+        "explanation": "Dari topik tentang sintaks: term kalkulus lambda murni dibentuk secara induktif.\nSetiap variabel $x, y, z, \\dots$ adalah term.\nBila $M$ dan $N$ term, maka $(MN)$ term; bentuk ini disebut aplikasi.\nBila $M$ term dan $x$ variabel, maka $(\\lambda x.\\, M)$ term; bentuk ini disebut abstraksi.\nHuruf kecil menyatakan variabel, huruf besar $M, N, P, Q$ menyatakan term sembarang. Di topik ini kita tidak memakai konstanta: semua huruf kecil adalah variabel.",
+        "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+        "formulaCaption": "Variabel, aplikasi, dan abstraksi: tiga bentuk term lambda."
+      },
+      {
+        "id": "sec-recall-conventions",
+        "badge": "Pengingat · Kurung yang Disembunyikan",
+        "title": "Membaca dari Haluan ke Buritan",
+        "analogy": "Si Galah tidak pernah bingung membaca deretan ruang di atas rakit. Ia mulai dari haluan dan bergerak ke buritan, satu ruang demi satu ruang, seperti antrean yang dilayani dari kiri. Dan tanda di haluan sebuah rakit berlaku untuk seluruh dek di belakangnya, sampai ujung, kecuali ada pembatas yang jelas.",
+        "explanation": "Agar tak tenggelam dalam kurung, kita memakai dua kebiasaan dari topik sintaks.\nAplikasi berjalan dari kiri ke kanan: $MNPQ$ berarti $(((MN)P)Q)$.\nAbstraksi menjangkau sejauh mungkin ke kanan: $\\lambda x.\\, MNP$ berarti $(\\lambda x.\\, ((MN)P))$.\nJadi $\\lambda x.\\, xxy$ berarti $(\\lambda x.\\, ((xx)y))$, dan $(\\lambda x.\\, xxy)(\\lambda z.\\, z)$ adalah aplikasi yang bagian kirinya abstraksi $\\lambda x.\\, xxy$ dan bagian kanannya $\\lambda z.\\, z$. Tanpa membaca kurung tersembunyi ini, kita tidak bisa menemukan redeks, karena redeks adalah soal bentuk.",
+        "formula": "\\lambda x.\\, xxy \\equiv (\\lambda x.\\, ((xx)y)) \\qquad MNPQ \\equiv (((MN)P)Q)",
+        "formulaCaption": "Dua kebiasaan penulisan: aplikasi berasosiasi ke kiri, abstraksi menjangkau ke kanan."
+      },
+      {
+        "id": "sec-recall-free",
+        "badge": "Pengingat · Bebas dan Terikat",
+        "title": "Ruang yang Punya Tuan",
+        "analogy": "Setiap ruang di dek rakit berukir sebuah tanda. Ruang yang tandanya sama dengan pasak di haluan sebuah rakit adalah milik rakit itu: ruang itu menunggu muatan rakit tersebut. Ruang yang tandanya tidak cocok dengan pasak mana pun di atasnya masih terbuka, menunggu muatan dari dermaga lain di hilir.",
+        "explanation": "Variabel yang berada dalam jangkauan sebuah $\\lambda$ yang menyebut namanya disebut terikat; variabel yang lain disebut bebas. Dalam $(\\lambda z.\\, yz)x$, variabel $z$ terikat, sedangkan $y$ dan $x$ bebas.\nDua term yang hanya berbeda pada nama variabel terikatnya disebut setara-$\\alpha$, misalnya $\\lambda x.\\, x$ dan $\\lambda y.\\, y$. Naskah menganggap keduanya term yang \"sama\": bila kita berkata $M$ dan $N$ sama, artinya sama sampai penggantian nama variabel terikat. Kebebasan mengganti nama inilah yang nanti menyelamatkan substitusi.",
+        "formula": "(\\lambda z.\\, yz)x \\qquad \\lambda x.\\, x \\;\\text{ dan }\\; \\lambda y.\\, y \\text{ dianggap sama}",
+        "formulaCaption": "Di term pertama, z terikat, sedangkan y dan x bebas. Dua term kedua setara-α."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Untuk Apa Term Ini?",
+        "title": "Menyederhanakan",
+        "analogy": "Salwa memandangi rakit-rakit yang tertambat. Sebagian sudah siap, dek penuh, tak ada apa-apa lagi yang terikat di belakangnya. Sebagian lain masih menyeret bungkusan rotan di buritan, tanda bahwa muatannya belum dipindahkan. \"Yang menyeret bungkusan itu belum selesai,\" kata Pak Ramlan. \"Kerja kita hari ini cuma satu: membuat semua rakit selesai.\"",
+        "explanation": "Naskah membuka bagian ini dengan pertanyaan: apa yang bisa dilakukan dengan term lambda? Jawabannya: menyederhanakannya.\nIngat contoh dari topik pertama: $(\\lambda x.\\, (x + 3))(2)$ bisa disederhanakan menjadi $2 + 3$, dengan \"memasukkan\" $2$ ke tempat $x$. Dalam kalkulus lambda murni tak ada $+$ dan tak ada $3$, tetapi gagasannya sama: setiap kali sebuah abstraksi $\\lambda x.\\, M$ diterapkan pada term $N$, kita memasukkan $N$ ke tempat-tempat $x$ di $M$.\nUntuk menuliskan gagasan itu dengan tepat, kita perlu dua hal: operasi substitusi, dan aturan kapan substitusi boleh dilakukan.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\leadsto\\; 2 + 3",
+        "formulaCaption": "Contoh dari topik pertama: memasukkan 2 ke tempat x."
+      },
+      {
+        "id": "sec-subst",
+        "badge": "Definisi · Substitusi",
+        "title": "Salinan Muatan di Setiap Ruang Bertanda",
+        "analogy": "Si Galah membaca pasak di haluan rakit: ukiran daun pakis. Lalu ia menyusuri dek dan menaruh salinan bungkusan di setiap ruang yang berukir daun pakis. Satu ruang, satu salinan. Ruang berukir bentuk lain ia biarkan, karena itu bukan urusan rakit ini. Kalau ada tiga ruang berukir daun pakis, ia membuat tiga salinan; kalau tak ada sama sekali, bungkusan itu tak dipakai dan dibuang ke keranjang.",
+        "explanation": "Bila $M$ dan $N$ term lambda dan $x$ variabel, kita menulis $M[N/x]$ untuk hasil mensubstitusikan $N$ ke $x$ di dalam $M$: setiap kemunculan bebas $x$ di $M$ diganti dengan $N$.\nNaskah menambahkan satu syarat penting: substitusi dilakukan sesudah mengganti nama setiap variabel terikat di $M$ yang akan bertabrakan dengan variabel bebas $N$. Syarat ini dibahas dua bagian lagi. Bab Sintaks nanti memisahkan dua pekerjaan ini: di sana substitusi dinyatakan tak terdefinisi bila akan menangkap variabel, dan ganti nama dikerjakan tersendiri oleh konversi-$\\alpha$. Setelah term dipandang sebagai kelas setara-$\\alpha$, substitusi kembali selalu punya hasil, sama seperti di sini.\nPerhatikan bahwa $N$ bisa muncul berkali-kali di hasil, sekali untuk setiap kemunculan $x$, dan bisa juga hilang sama sekali bila $x$ tak muncul di $M$.",
+        "formula": "M[N/x]",
+        "formulaCaption": "Dibaca: M dengan N menggantikan x.",
+        "image": "/images/sekilas-reduksi-lambda/section-muatan.webp",
+        "imageCaption": "Siang di dermaga: robot bambu jangkung menaruh tiga salinan bungkusan rotan yang sama ke tiga ruang berukir daun pakis di atas rakit bambu, sementara dua ruang berukir bentuk lain dibiarkan kosong dan seorang anak berjilbab kuning sawi menghitung dengan jarinya."
+      },
+      {
+        "id": "sec-subst-example",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Dua Salinan yyz",
+        "analogy": "Salwa mencoba sendiri. Rakit di depannya berpasak daun pakis, dan di deknya ada tiga ruang: dua berukir daun pakis, lalu satu berukir gelombang air yang cocok dengan rakit kecil di atas dek itu sendiri. Bungkusannya berisi tiga barang yang diikat jadi satu. Salwa menaruh salinan bungkusan utuh di ruang pakis pertama, lalu di ruang pakis kedua, dan tidak menyentuh ruang gelombang.",
+        "explanation": "Contoh dari naskah: $(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w$.\nTerm $\\lambda w.\\, xxw$ memuat dua kemunculan $x$, keduanya bebas. Masing-masing diganti dengan term $yyz$, dan kurung di sekitar $yyz$ perlu ditulis supaya term itu tetap utuh sebagai satu bagian. Variabel $w$ terikat oleh $\\lambda w$ dan tidak disentuh.\nTak ada nama yang perlu diganti di sini, karena variabel terikat $w$ tidak muncul sebagai variabel bebas di $yyz$. Variabel bebas $yyz$, yaitu $y$ dan $z$, tetap bebas di hasilnya.",
+        "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w",
+        "formulaCaption": "Dua kemunculan x diganti yyz; w dibiarkan."
+      },
+      {
+        "id": "sec-subst-more",
+        "badge": "Rincian · Salin, Biarkan, Lenyap",
+        "title": "Tiga Nasib Sebuah Bungkusan",
+        "analogy": "Dalam sehari Salwa melihat tiga nasib bungkusan. Ada bungkusan yang disalin dua kali karena rakitnya punya dua ruang bertanda. Ada bungkusan yang dipakai sekali saja. Dan ada bungkusan yang langsung masuk keranjang, karena di dek rakitnya tak ada satu ruang pun yang bertanda sama dengan pasaknya. \"Bungkusan itu tidak salah apa-apa,\" kata Pak Ramlan. \"Rakitnya saja yang tidak memintanya.\"",
+        "explanation": "Contoh tambahan di luar naskah, untuk melatih substitusi.\nSalin: $(xx)[N/x] = NN$. Setiap kemunculan bebas $x$ mendapat salinan $N$ sendiri.\nSekali: $(\\lambda y.\\, yx)[z/x] = \\lambda y.\\, yz$. Hanya satu kemunculan bebas $x$.\nLenyap: $(\\lambda y.\\, y)[N/x] = \\lambda y.\\, y$ dan $z[N/x] = z$. Bila $x$ tak muncul bebas di $M$, maka $M[N/x] = M$, dan $N$ tak meninggalkan jejak.\nNasib ketiga ini penting nanti: kontraksi $(\\lambda x.\\, M)N$ dengan $x$ tak muncul di $M$ membuang $N$ seluruhnya, betapapun rumit $N$, bahkan bila $N$ sendiri tak punya bentuk normal.",
+        "formula": "(xx)[N/x] = NN \\qquad (\\lambda y.\\, yx)[z/x] = \\lambda y.\\, yz \\qquad (\\lambda y.\\, y)[N/x] = \\lambda y.\\, y",
+        "formulaCaption": "Contoh tambahan: N disalin, dipakai sekali, atau lenyap, bergantung pada banyaknya kemunculan bebas x."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Jebakan · Tabrakan Nama",
+        "title": "Memahat Ulang Sebelum Memuat",
+        "analogy": "Menjelang siang datang bungkusan dari warung di hilir. Di bungkusan itu ada satu ruang terbuka berukir gelombang air, ruang yang menunggu muatan dari dermaga warung itu. Masalahnya, rakit yang akan dimuati membawa rakit kecil di deknya yang pasak haluannya juga berukir gelombang. Kalau bungkusan itu dimuat begitu saja, ruang gelombang milik warung akan dikira milik rakit kecil. Si Galah berhenti, mengambil pahat, dan mengukir ulang pasak rakit kecil beserta ruang-ruangnya menjadi bunga kopi. Baru sesudah itu ia memuat.",
+        "explanation": "Inilah alasan syarat penggantian nama dalam definisi substitusi. Contoh tambahan di luar naskah: hitung $(\\lambda w.\\, xxw)[w/x]$.\nBila kita langsung mengganti kedua $x$ dengan $w$, hasilnya $\\lambda w.\\, www$. Ini salah: $w$ yang kita masukkan tadinya bebas, tetapi di hasil itu ia tertangkap oleh $\\lambda w$. Maknanya berubah.\nCara yang benar: ganti dulu nama variabel terikat $w$ dengan nama baru yang tak muncul di mana pun, misalnya $v$. Karena $\\lambda w.\\, xxw$ dan $\\lambda v.\\, xxv$ setara-$\\alpha$, term itu tetap sama. Sekarang substitusi aman: $(\\lambda v.\\, xxv)[w/x] = \\lambda v.\\, wwv$, dan $w$ tetap bebas.",
+        "formula": "(\\lambda w.\\, xxw)[w/x] = (\\lambda v.\\, xxv)[w/x] = \\lambda v.\\, wwv \\qquad \\text{bukan } \\lambda w.\\, www",
+        "formulaCaption": "Contoh tambahan: nama terikat w diganti v dulu supaya w yang dimasukkan tetap bebas."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Notasi · Awas!",
+        "title": "Empat Cara Menulis Hal yang Sama",
+        "analogy": "Di buku catatan koperasi, Pak Ramlan menulis tanda dulu baru isi bungkusan. Kak Nurlela menulis isi bungkusan dulu baru tanda. Buku panduan pemandu dari Medan menulis dengan cara ketiga. Salwa pernah salah memuat gara-gara membaca catatan kakeknya dengan kebiasaan Kak Nurlela. Sejak itu ia selalu bertanya lebih dulu: yang mana bungkusan, yang mana tanda?",
+        "explanation": "Naskah memberi peringatan singkat: notasi lain untuk substitusi adalah $[N/x]M$, $[x/N]M$, dan juga $M[x/N]$. Awas!\nYang berbahaya adalah urutan. Di $M[N/x]$ dan $[N/x]M$, term yang dimasukkan ditulis di kiri garis miring. Di $[x/N]M$ dan $M[x/N]$, variabel yang diganti ditulis di kiri. Keempatnya menyatakan operasi yang sama, tetapi bila dibaca dengan kebiasaan yang salah, kita akan mengganti $N$ dengan $x$, bukan $x$ dengan $N$.\nDi seluruh topik ini kita memakai notasi naskah, $M[N/x]$.",
+        "formula": "M[N/x] \\qquad [N/x]M \\qquad [x/N]M \\qquad M[x/N]",
+        "formulaCaption": "Empat notasi untuk substitusi yang sama. Di topik ini: M[N/x]."
+      },
+      {
+        "id": "sec-contraction",
+        "badge": "Definisi · Kontraksi-β",
+        "title": "Redeks dan Kontraktum",
+        "analogy": "\"Rakit yang masih menyeret bungkusan di buritannya,\" kata Kak Nurlela sambil menunjuk, \"di kalkulus lambda namanya redeks. Rakit yang sama sesudah Si Galah memuatnya dan mencabut pasak haluannya, namanya kontraktum. Dan kerja Si Galah memindahkan muatan itu namanya kontraksi-β.\" Salwa mengulang tiga kata itu pelan-pelan, seperti menghafal nama jeram.",
+        "explanation": "Secara intuitif, $(\\lambda x.\\, M)N$ dan $M[N/x]$ bermakna sama: yang pertama berkata \"terapkan fungsi $\\lambda x.\\, M$ pada $N$\", yang kedua adalah hasil penerapan itu.\nTindakan mengganti term pertama dengan term kedua disebut kontraksi-$\\beta$. Term $(\\lambda x.\\, M)N$ disebut redeks, dan $M[N/x]$ disebut kontraktumnya.\nPerhatikan bentuk redeks: harus ada abstraksi $\\lambda x.\\, M$ yang langsung diterapkan pada suatu term $N$. Aplikasi $MN$ yang bagian kirinya bukan abstraksi bukan redeks.",
+        "formula": "\\underbrace{(\\lambda x.\\, M)N}_{\\text{redeks}} \\;\\leadsto\\; \\underbrace{M[N/x]}_{\\text{kontraktum}}",
+        "formulaCaption": "Kontraksi-β mengganti redeks dengan kontraktumnya."
+      },
+      {
+        "id": "sec-one-step",
+        "badge": "Definisi · Satu Langkah",
+        "title": "Satu Jeram, Satu Pemuatan",
+        "analogy": "Rakit-rakit di Dermaga Rakit jarang berlayar sendirian. Sering sebuah rakit besar membawa rakit-rakit kecil di deknya, dan rakit kecil itu membawa bungkusan sendiri. Aturan Pak Ramlan: di setiap jeram, Si Galah memuat tepat satu rakit, boleh rakit besar di depan, boleh juga rakit kecil yang terselip di tengah dek. Sesudah itu rombongan melewati jeram, dan di jeram berikutnya Si Galah memilih lagi.",
+        "explanation": "Kontraksi-$\\beta$ tidak harus dilakukan pada seluruh term. Bila kita bisa mengubah term $P$ menjadi $P'$ dengan kontraksi-$\\beta$ pada salah satu subterm-nya, kita berkata $P$ tereduksi-$\\beta$ menjadi $P'$ dalam satu langkah, dan menulis $P \\rightarrow_\\beta P'$.\nJadi satu langkah berarti: cari satu redeks di mana pun di dalam $P$, termasuk di dalam badan sebuah abstraksi, ganti redeks itu dengan kontraktumnya, dan biarkan sisanya.\nNaskah menulis panah tanpa label. Di sini panah diberi $\\beta$ kecil supaya tak tertukar dengan penghubung jika-maka dari logika proposisional.",
+        "formula": "P \\rightarrow_\\beta P'",
+        "formulaCaption": "P tereduksi-β menjadi P' dalam satu langkah: satu redeks di dalam P diganti kontraktumnya."
+      },
+      {
+        "id": "sec-many-step",
+        "badge": "Definisi · Banyak Langkah",
+        "title": "Dari Dermaga sampai Jeram Mana Pun",
+        "analogy": "Pak Ramlan mencatat perjalanan rombongan rakit bukan per jeram, tetapi dari dermaga sampai tempat mereka singgah. Kadang singgahnya sesudah tiga jeram, kadang sesudah satu. Dan kadang rombongan itu belum berangkat sama sekali: mereka masih di dermaga, dan menurut catatan Pak Ramlan, mereka sudah \"sampai\" di dermaga itu sendiri.",
+        "explanation": "Bila dari $P$ kita bisa memperoleh $P'$ dengan sejumlah reduksi satu langkah, termasuk kemungkinan tanpa langkah sama sekali, maka kita berkata $P$ tereduksi-$\\beta$ menjadi $P'$, dan menulis $P \\twoheadrightarrow_\\beta P'$.\nDengan kata lain, $P \\twoheadrightarrow_\\beta P'$ bila ada barisan $P \\equiv P_0 \\rightarrow_\\beta P_1 \\rightarrow_\\beta \\cdots \\rightarrow_\\beta P_n \\equiv P'$ dengan $n \\ge 0$.\nKarena $n = 0$ diizinkan, setiap term tereduksi menjadi dirinya sendiri: $P \\twoheadrightarrow_\\beta P$. Dan setiap reduksi satu langkah juga reduksi banyak langkah. Bila konteksnya jelas, kita cukup berkata \"tereduksi\" tanpa $\\beta$.",
+        "formula": "P \\equiv P_0 \\rightarrow_\\beta P_1 \\rightarrow_\\beta \\cdots \\rightarrow_\\beta P_n \\equiv P' \\quad (n \\ge 0)",
+        "formulaCaption": "P tereduksi-β menjadi P' bila ada barisan langkah seperti ini, boleh juga nol langkah."
+      },
+      {
+        "id": "sec-normal",
+        "badge": "Definisi · Bentuk Normal",
+        "title": "Lubuk Tenang",
+        "analogy": "Di bawah jeram terakhir sebelum Kutacane ada lubuk yang airnya tenang dan dalam. Rombongan rakit yang tiba di sana tanpa satu bungkusan pun yang masih terseret, tanpa satu pasak haluan pun yang masih menunggu muatan, tak punya pekerjaan lagi. Si Galah memeriksanya dari haluan ke buritan, lalu mengangguk dan menggantungkan lenteranya.",
+        "explanation": "Term yang tak bisa direduksi-$\\beta$ lebih jauh disebut tak tereduksi-$\\beta$, atau normal-$\\beta$. Kita juga berkata term itu berada dalam bentuk normal.\nKarena satu langkah boleh dilakukan pada subterm mana pun, sebuah term normal tepat bila tak satu pun subterm-nya berbentuk redeks $(\\lambda x.\\, M)N$.\nContoh: $y$, $xy$, $\\lambda x.\\, x$, dan $\\lambda x.\\, xxy$ semuanya normal. Sebaliknya $(\\lambda x.\\, x)y$ tidak normal, begitu pula $\\lambda z.\\, (\\lambda x.\\, x)z$, karena di dalam badannya ada redeks.",
+        "formula": "y, \\quad xy, \\quad \\lambda x.\\, xxy \\;\\; \\text{normal} \\qquad \\lambda z.\\, (\\lambda x.\\, x)z \\;\\; \\text{tidak normal}",
+        "formulaCaption": "Term normal tak memuat redeks di mana pun, termasuk di dalam badan abstraksi."
+      },
+      {
+        "id": "sec-inside",
+        "badge": "Rincian · Redeks yang Terselip",
+        "title": "Memuat Rakit Kecil di Tengah Dek",
+        "analogy": "Suatu pagi Si Galah menerima rakit besar yang tidak menyeret apa pun di buritannya. Pasaknya masih menunggu, tetapi belum ada bungkusan untuknya. Di deknya, rakit kecil berpasak gelombang justru sudah terikat pada bungkusannya. Si Galah tidak menunggu bungkusan untuk rakit besar. Ia memuat rakit kecil itu dulu, lalu melepas rombongan ke jeram.",
+        "explanation": "Reduksi satu langkah boleh mengontraksi redeks di subterm mana pun, termasuk di dalam badan abstraksi yang belum diterapkan pada apa pun.\nContoh tambahan: $\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z$. Seluruh term adalah abstraksi, bukan redeks, tetapi badannya $(\\lambda x.\\, x)z$ adalah redeks.\nContoh dari naskah juga begitu: pada contoh keempat, redeks terdalam $(\\lambda y.\\, yx)z$ terletak di dalam badan $\\lambda x$, dan naskah mengizinkan kita mengontraksinya lebih dulu.\nAkibatnya, untuk memastikan sebuah term normal, kita harus memeriksa seluruh bagiannya, bukan hanya bagian paling luar.",
+        "formula": "\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z",
+        "formulaCaption": "Contoh tambahan: redeks di dalam badan sebuah abstraksi."
+      },
+      {
+        "id": "sec-example-1",
+        "badge": "Contoh 1 · Tiga Langkah",
+        "title": "Rakit Pengantar dan Tiga Jeram",
+        "analogy": "Rakit pertama hari itu berpasak daun pakis, dan deknya berbunyi \"pakis, pakis, gelombang\". Bungkusannya aneh: sebuah rakit kecil yang oleh Pak Ramlan disebut rakit pengantar, karena apa pun yang dimuatkan kepadanya akan ia kembalikan persis seperti semula. Di jeram pertama Si Galah menaruh dua rakit pengantar di dua ruang pakis. Di jeram kedua, rakit pengantar yang di depan memuat rakit pengantar yang di belakang dan mengembalikannya. Di jeram ketiga, rakit pengantar itu memuat bungkusan gelombang dan mengembalikannya. Di lubuk tenang, yang tersisa hanya satu bungkusan.",
+        "explanation": "Contoh pertama naskah:\n$(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\rightarrow_\\beta (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow_\\beta (\\lambda z.\\, z)y \\rightarrow_\\beta y$.\nLangkah pertama mengontraksi seluruh term: badan $xxy$ dengan $\\lambda z.\\, z$ menggantikan $x$ menjadi $(\\lambda z.\\, z)(\\lambda z.\\, z)y$.\nLangkah kedua mengontraksi redeks $(\\lambda z.\\, z)(\\lambda z.\\, z)$, yang kontraktumnya $z[\\lambda z.\\, z/z] = \\lambda z.\\, z$.\nLangkah ketiga mengontraksi $(\\lambda z.\\, z)y$ menjadi $y$.\nTerm $y$ tak punya redeks, jadi ia normal. Kita berkata $(\\lambda x.\\, xxy)(\\lambda z.\\, z)$ punya bentuk normal $y$.",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\rightarrow_\\beta (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow_\\beta (\\lambda z.\\, z)y \\rightarrow_\\beta y",
+        "formulaCaption": "Contoh 1 dari naskah: tiga langkah, lalu bentuk normal y.",
+        "image": "/images/sekilas-reduksi-lambda/section-jeram.webp",
+        "imageCaption": "Siang di Sungai Alas: rakit bambu kecil yang sama tampak empat kali di sepanjang arus seperti rekaman berurutan, penuh muatan sebelum jeram pertama, makin ringan sesudah jeram pertama dan kedua, dan di lubuk hijau yang tenang di bawah jeram ketiga hanya membawa satu bungkusan rotan."
+      },
+      {
+        "id": "sec-example-1-check",
+        "badge": "Rincian · Di Mana Redeksnya?",
+        "title": "Memeriksa Setiap Langkah",
+        "analogy": "Salwa bertanya mengapa di jeram kedua Si Galah tidak memuat seluruh rombongan sekaligus. Kak Nurlela menjawab: \"Lihat buritannya. Bungkusan gelombang itu terikat pada dua rakit pengantar yang sudah saling terikat, bukan pada satu rakit berpasak. Tak ada pasak yang menunggu bungkusan gelombang. Yang menunggu adalah rakit pengantar paling depan: ia menunggu rakit pengantar di belakangnya.\"",
+        "explanation": "Pada langkah kedua, term $(\\lambda z.\\, z)(\\lambda z.\\, z)y$ dibaca $((\\lambda z.\\, z)(\\lambda z.\\, z))y$.\nSeluruh term ini bukan redeks: ia aplikasi yang bagian kirinya $(\\lambda z.\\, z)(\\lambda z.\\, z)$, dan bagian kiri itu sendiri aplikasi, bukan abstraksi.\nRedeks satu-satunya adalah bagian kiri itu, $(\\lambda z.\\, z)(\\lambda z.\\, z)$. Variabel $y$ dan term $\\lambda z.\\, z$ tak memuat redeks. Jadi langkah kedua tidak punya pilihan lain.\nPada langkah ketiga, term $(\\lambda z.\\, z)y$ sendiri redeks, dan itu satu-satunya. Pelajaran kecilnya: sebelum mengontraksi, baca kurung tersembunyi dan temukan abstraksi yang benar-benar sedang diterapkan.",
+        "formula": "((\\lambda z.\\, z)(\\lambda z.\\, z))y \\qquad \\text{redeks: } (\\lambda z.\\, z)(\\lambda z.\\, z)",
+        "formulaCaption": "Seluruh term bukan redeks; redeksnya ada di bagian kiri."
+      },
+      {
+        "id": "sec-identity",
+        "badge": "Rincian · Rakit Pengantar",
+        "title": "Fungsi yang Mengembalikan Apa Saja",
+        "analogy": "Pak Ramlan menyimpan rakit pengantar di bengkelnya, rakit paling sederhana yang pernah ia buat: pasak bertanda daun pakis di haluan, dan satu-satunya ruang di dek juga berukir daun pakis. Apa pun yang diikatkan di buritannya, sesudah dimuat, yang tersisa hanya barang itu sendiri. Anak-anak kampung suka mengujinya dengan bungkusan apa saja, termasuk rakit pengantar lain.",
+        "explanation": "Term $\\lambda z.\\, z$ muncul tiga kali di contoh pertama, dan perilakunya sederhana: untuk term $N$ apa pun, $(\\lambda z.\\, z)N \\rightarrow_\\beta z[N/z] = N$. Ia mengembalikan masukannya tanpa perubahan, jadi ia adalah fungsi identitas.\nKarena dalam kalkulus lambda apa saja boleh diterapkan pada apa saja, $\\lambda z.\\, z$ boleh diterapkan pada dirinya sendiri: $(\\lambda z.\\, z)(\\lambda z.\\, z) \\rightarrow_\\beta \\lambda z.\\, z$. Itulah langkah kedua contoh pertama.\nPerhatikan juga bahwa $\\lambda z.\\, z$ dan $\\lambda x.\\, x$ setara-$\\alpha$, jadi keduanya dianggap term yang sama.",
+        "formula": "(\\lambda z.\\, z)N \\rightarrow_\\beta N \\qquad (\\lambda z.\\, z)(\\lambda z.\\, z) \\rightarrow_\\beta \\lambda z.\\, z",
+        "formulaCaption": "Fungsi identitas mengembalikan masukannya, termasuk dirinya sendiri."
+      },
+      {
+        "id": "sec-example-2",
+        "badge": "Contoh 2 · Makin Panjang",
+        "title": "Rakit Berekor",
+        "analogy": "Siang itu Pak Ramlan bercerita tentang rakit berekor dari dongeng kakeknya sendiri. Rakit itu berpasak daun pakis, deknya \"pakis, pakis, gelombang\", dan bungkusannya adalah salinan rakit itu sendiri. Setiap kali dimuat, ia menghasilkan rakit yang sama, terikat pada salinannya, dan di buritannya bertambah satu bungkusan gelombang. Di jeram berikutnya bertambah satu lagi. \"Rakit itu tak pernah sampai ke Kutacane,\" kata Pak Ramlan. \"Ekornya saja yang sampai.\"",
+        "explanation": "Contoh kedua naskah menunjukkan bahwa \"menyederhanakan\" sebuah term bisa membuatnya lebih rumit:\n$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\rightarrow_\\beta \\cdots$\nTulis $A$ untuk $\\lambda x.\\, xxy$. Kontraktum redeks $AA$ adalah $(xxy)[A/x] = AAy$. Jadi setiap langkah mengganti $AA$ dengan $AAy$: redeks yang sama muncul lagi, dan satu $y$ bertambah di belakang.\nTanda titik-titik di naskah berarti proses itu tak pernah berhenti.",
+        "formula": "AA \\rightarrow_\\beta AAy \\rightarrow_\\beta AAyy \\rightarrow_\\beta AAyyy \\rightarrow_\\beta \\cdots \\qquad A \\equiv \\lambda x.\\, xxy",
+        "formulaCaption": "Contoh 2 dari naskah, disingkat dengan A: setiap langkah menambah satu y."
+      },
+      {
+        "id": "sec-example-2-why",
+        "badge": "Pengayaan · Mengapa Tak Pernah Berhenti",
+        "title": "Satu-satunya Pilihan Selalu Kembali",
+        "analogy": "Salwa bertanya apakah rakit berekor bisa berhenti kalau Si Galah memilih rakit lain untuk dimuat. Pak Ramlan tertawa. \"Tak ada rakit lain. Bungkusan gelombang di ekor itu tak punya pasak. Rakit-rakit kecil di dek tak menyeret apa pun. Yang bisa dimuat cuma satu, dan setiap kali dimuat, ia muncul lagi.\"",
+        "explanation": "Penjelasan ini pengayaan, bukan bagian naskah. Pada setiap tahap, term itu berbentuk $AAy\\cdots y$, dibaca $((\\cdots((AA)y)\\cdots)y)$.\nDi mana redeksnya? $A \\equiv \\lambda x.\\, xxy$ sendiri normal, karena badannya $xxy$ tak memuat abstraksi. Variabel $y$ normal. Aplikasi yang bagian kirinya $AAy\\cdots$ bukan redeks, karena bagian kiri itu bukan abstraksi. Jadi satu-satunya redeks adalah $AA$.\nAkibatnya, setiap barisan reduksi dari $AA$ terpaksa mengikuti jalan yang sama, dan jalan itu tak berujung. Term ini tak punya bentuk normal sama sekali, bukan hanya karena kita memilih jalan yang buruk.",
+        "formula": "AAy\\cdots y \\equiv ((\\cdots((AA)y)\\cdots)y) \\qquad \\text{satu-satunya redeks: } AA",
+        "formulaCaption": "Pengayaan: di setiap tahap hanya ada satu redeks, dan ia menghasilkan dirinya lagi."
+      },
+      {
+        "id": "sec-example-3",
+        "badge": "Contoh 3 · Tak Berubah",
+        "title": "Rakit Kembar di Lubuk Pusar",
+        "analogy": "Dongeng Pak Ramlan yang paling ditakuti anak-anak Kutacane adalah Lubuk Pusar. Di sana berputar sebuah rakit kembar: rakit berpasak daun pakis yang deknya cuma \"pakis, pakis\", terikat pada salinan dirinya. Setiap kali Si Galah, atau siapa pun, memuatnya, hasilnya adalah rakit yang sama, terikat pada salinan yang sama. Tak ada yang bertambah, tak ada yang berkurang. Rakit itu berputar dan berputar, dan para pemandu tahu: jangan ditunggu, tak akan pernah tenang.",
+        "explanation": "Contoh ketiga naskah: reduksi bisa membiarkan term tak berubah.\n$(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\nMemang, kontraktumnya adalah $(xx)[\\lambda x.\\, xx/x] = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$, persis term semula.\nSeperti pada contoh kedua, term ini hanya punya satu redeks, yaitu dirinya sendiri, jadi setiap barisan reduksi darinya berputar di tempat selamanya. Banyak buku menamai term ini $\\Omega$; naskah tidak memberinya nama. Ia contoh paling sederhana dari term yang tak punya bentuk normal.",
+        "formula": "\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\equiv \\Omega",
+        "formulaCaption": "Contoh 3 dari naskah: term ini tereduksi menjadi dirinya sendiri. Nama Ω tambahan dari buku lain.",
+        "image": "/images/sekilas-reduksi-lambda/section-pusar.webp",
+        "imageCaption": "Senja di Lubuk Pusar: di pusaran air yang berkilau emas dan nila, sebuah rakit bambu kecil yang terikat pada kembarannya berputar tanpa henti, sementara di tepi lubuk seorang kakek berpeci hitam bercerita kepada cucunya."
+      },
+      {
+        "id": "sec-example-4",
+        "badge": "Contoh 4 · Dua Redeks",
+        "title": "Batu Belah",
+        "analogy": "Sore hari Kak Nurlela mengajak Salwa ke Batu Belah, batu besar di tengah sungai yang membelah arus menjadi dua alur. Si Galah menyiapkan rombongan yang punya dua pekerjaan: rakit besar berpasak daun pakis menyeret bungkusan v, dan di deknya ada rakit kecil berpasak gelombang yang menyeret bungkusan z. \"Aku ambil alur kanan dan memuat rakit besar dulu,\" kata Kak Nurlela. \"Kamu ambil alur kiri dan memuat rakit kecil dulu.\"",
+        "explanation": "Contoh keempat naskah: beberapa term bisa direduksi dengan lebih dari satu cara. Term $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ punya dua redeks: seluruh term itu sendiri, dan subterm $(\\lambda y.\\, yx)z$ di dalam badannya.\nMengontraksi aplikasi terluar: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow_\\beta (\\lambda y.\\, yv)z$, karena $((\\lambda y.\\, yx)z)[v/x] = (\\lambda y.\\, yv)z$.\nMengontraksi yang terdalam: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow_\\beta (\\lambda x.\\, zx)v$, karena $(yx)[z/y] = zx$.\nDua langkah pertama yang berbeda menghasilkan dua term yang berbeda.",
+        "formula": "(\\lambda y.\\, yv)z \\;\\leftarrow_\\beta\\; (\\lambda x.\\, (\\lambda y.\\, yx)z)v \\;\\rightarrow_\\beta\\; (\\lambda x.\\, zx)v",
+        "formulaCaption": "Contoh 4 dari naskah: redeks terluar di kiri, redeks terdalam di kanan."
+      },
+      {
+        "id": "sec-example-4-meet",
+        "badge": "Contoh 4 · Bertemu Lagi",
+        "title": "Satu Lubuk di Bawah Batu Belah",
+        "analogy": "Alur kiri lebih sempit dan berbatu, alur kanan lebih lebar dan deras. Salwa tiba lebih dulu di lubuk di bawah Batu Belah, dan rakitnya membawa muatan zv. Beberapa saat kemudian Kak Nurlela muncul dari balik batu. Salwa mengintip deknya: muatan zv juga, tanpa pasak, tanpa bungkusan terseret. \"Sama!\" teriak Salwa. Dari tebing, Pak Ramlan hanya mengangguk, seolah sudah tahu sejak dulu.",
+        "explanation": "Naskah mencatat bahwa dalam contoh ini kedua term tersebut tereduksi lebih lanjut ke term yang sama, yaitu $zv$.\nDari kiri: $(\\lambda y.\\, yv)z \\rightarrow_\\beta (yv)[z/y] = zv$.\nDari kanan: $(\\lambda x.\\, zx)v \\rightarrow_\\beta (zx)[v/x] = zv$.\nTerm $zv$ adalah aplikasi variabel pada variabel; ia tak memuat redeks, jadi normal. Kedua jalur, masing-masing dua langkah, berakhir di bentuk normal yang sama.",
+        "formula": "(\\lambda y.\\, yv)z \\rightarrow_\\beta zv \\;\\leftarrow_\\beta\\; (\\lambda x.\\, zx)v",
+        "formulaCaption": "Kedua jalur dari contoh 4 bertemu di bentuk normal zv."
+      },
+      {
+        "id": "sec-choice",
+        "badge": "Pengayaan · Pilihan yang Penting",
+        "title": "Alur Mana yang Diambil?",
+        "analogy": "Tidak semua rombongan seberuntung rombongan di Batu Belah. Pak Ramlan pernah melihat rombongan yang membawa rakit kembar dari Lubuk Pusar di deknya, tetapi rakit besarnya berpasak bunga kopi dan deknya sama sekali tak punya ruang bunga kopi. Kalau Si Galah memuat rakit besar lebih dulu, rakit kembar itu langsung dibuang ke keranjang bersama bungkusannya, dan rombongan tiba di lubuk tenang. Kalau ia terus memuat rakit kembar, rombongan itu tak pernah sampai.",
+        "explanation": "Bagian ini pengayaan di luar naskah. Contoh: $(\\lambda x.\\, z)\\Omega$, dengan $\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Term ini punya dua redeks: seluruh term, dan $\\Omega$ di dalamnya.\nMengontraksi yang terluar: $(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta z[\\Omega/x] = z$, karena $x$ tak muncul di $z$. Bentuk normal tercapai dalam satu langkah.\nMengontraksi $\\Omega$: $(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta (\\lambda x.\\, z)\\Omega$, tak berubah. Bila pilihan ini diulang terus, reduksi tak pernah berakhir.\nJadi punya bentuk normal tidak sama dengan setiap jalur pasti berakhir. Sifat Church–Rosser menjamin bahwa jalur-jalur selalu bisa dipertemukan, tetapi soal jalur mana yang pasti berakhir adalah cerita lain yang dibahas di bab-bab lanjutan.",
+        "formula": "(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta z \\qquad (\\lambda x.\\, z)\\Omega \\rightarrow_\\beta (\\lambda x.\\, z)\\Omega",
+        "formulaCaption": "Pengayaan: satu jalur langsung normal, jalur lain bisa berputar selamanya."
+      },
+      {
+        "id": "sec-worked",
+        "badge": "Contoh Tambahan · Dikerjakan Bersama",
+        "title": "Dua Rakit Pengantar Bersusun",
+        "analogy": "Sebelum senja, Kak Nurlela menantang Salwa dengan rakit yang deknya berbunyi \"gelombang, lalu di dalam kurung gelombang dan bungkusan z\". Pasaknya gelombang, dan bungkusan di buritannya rakit pengantar. \"Berapa jeram sampai lubuk tenang?\" tanya Kak Nurlela. Salwa menghitung di buku catatannya, mencoret, menghitung lagi, lalu menjawab: tiga. Dan ia menemukan sesuatu yang membuatnya tersenyum: di jeram kedua ia boleh memilih dua rakit yang berbeda, tetapi keduanya memberi hasil yang persis sama.",
+        "explanation": "Contoh tambahan di luar naskah: reduksi $(\\lambda f.\\, f(fz))(\\lambda x.\\, x)$.\nLangkah pertama: seluruh term adalah redeks. Kontraktumnya $(f(fz))[\\lambda x.\\, x/f] = (\\lambda x.\\, x)((\\lambda x.\\, x)z)$. Argumen $\\lambda x.\\, x$ tersalin dua kali, karena $f$ muncul dua kali.\nLangkah kedua: sekarang ada dua redeks, yaitu seluruh term dan $(\\lambda x.\\, x)z$ di sebelah kanan. Mengontraksi yang luar mengembalikan argumennya, $(\\lambda x.\\, x)z$. Mengontraksi yang dalam menghasilkan $(\\lambda x.\\, x)z$ juga.\nLangkah ketiga: $(\\lambda x.\\, x)z \\rightarrow_\\beta z$, yang normal. Tiga langkah, lewat jalur mana pun.",
+        "formula": "(\\lambda f.\\, f(fz))(\\lambda x.\\, x) \\rightarrow_\\beta (\\lambda x.\\, x)((\\lambda x.\\, x)z) \\rightarrow_\\beta (\\lambda x.\\, x)z \\rightarrow_\\beta z",
+        "formulaCaption": "Contoh tambahan: argumen tersalin dua kali, lalu dua pilihan di langkah kedua memberi hasil yang sama."
+      },
+      {
+        "id": "sec-church-rosser",
+        "badge": "Sekilas · Sifat Church–Rosser",
+        "title": "Bukan Kebetulan",
+        "analogy": "Malam itu, di teras koperasi, Salwa bertanya apakah semua alur di Sungai Alas selalu bertemu lagi. Pak Ramlan berkata bahwa selama enam puluh tahun menghanyutkan rakit, ia belum pernah melihat dua alur yang tak bertemu. Kak Nurlela tersenyum. \"Di sungai, Kakek mengandalkan pengalaman. Di kalkulus lambda, orang membuktikannya.\"",
+        "explanation": "Naskah menutup bagian ini dengan kalimat: hasil akhir contoh terakhir bukan kebetulan, melainkan gambaran dari sifat yang dalam dan penting dari kalkulus lambda, yang dikenal sebagai sifat Church–Rosser.\nSecara kasar, sifat itu berkata: bila sebuah term bisa direduksi dengan dua cara, hasil kedua cara itu selalu bisa direduksi lagi ke satu term yang sama. Topik berikutnya menyatakannya dengan tepat dan menarik akibatnya tentang bentuk normal. Buktinya datang di bab Sifat Church–Rosser.\nPerhatikan apa yang belum dikatakan: sifat ini tidak menjamin setiap term punya bentuk normal. Contoh 2 dan 3 sudah menunjukkan sebaliknya.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Longrightarrow\\; \\text{ada } P:\\; N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P",
+        "formulaCaption": "Pratinjau sifat Church–Rosser; pernyataan tepatnya di topik berikutnya."
+      },
+      {
+        "id": "sec-meaning",
+        "badge": "Makna · Menghitung dengan Mengganti",
+        "title": "Satu-satunya Mesin Hitung",
+        "analogy": "Kak Nurlela bercerita bahwa dulu, waktu kuliah, ia belajar mesin Turing yang membaca dan menulis pita kotak demi kotak. \"Si Galah juga mesin,\" katanya, \"tapi ia tak punya pita dan tak punya tabel keadaan. Yang ia punya cuma satu gerakan: isi setiap ruang bertanda, lalu cabut pasaknya.\"",
+        "explanation": "Kontraksi-$\\beta$ adalah satu-satunya aturan hitung dalam kalkulus lambda murni yang dibahas di sini. Tak ada penjumlahan bawaan, tak ada bilangan bawaan. Semuanya adalah fungsi, dan menghitung berarti mereduksi.\nTopik-topik berikutnya dalam bab ini menunjukkan bahwa gerakan sesederhana itu cukup kuat untuk meniru bilangan, penjumlahan, rekursi primitif, bahkan minimisasi. Bentuk normal nanti berperan sebagai \"jawaban\" sebuah perhitungan, dan term tanpa bentuk normal, seperti $\\Omega$, berperan seperti perhitungan yang tak pernah berhenti, mirip mesin Turing yang berjalan selamanya.\nParagraf ini pengayaan yang menghubungkan naskah dengan bab-bab tentang komputabilitas.",
+        "formula": "\\text{menghitung} \\;=\\; \\text{mereduksi} \\qquad \\text{jawaban} \\;=\\; \\text{bentuk normal}",
+        "formulaCaption": "Pengayaan: cara kalkulus lambda dipakai sebagai model komputasi di topik-topik berikutnya."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tiga Kesalahan Umum",
+        "title": "Yang Sering Salah Dimuat",
+        "analogy": "Di papan koperasi, Salwa menulis tiga kesalahannya minggu itu. Pertama, memuat bungkusan ke ruang yang tandanya tidak cocok. Kedua, mengira bungkusan yang terikat pada bungkusan lain bisa dimuat. Ketiga, lupa memahat ulang pasak rakit kecil sebelum memuat bungkusan yang punya ruang terbuka bertanda sama.",
+        "explanation": "Pertama, substitusi hanya mengganti kemunculan bebas. Dalam $(x(\\lambda x.\\, x))[y/x]$, hanya $x$ pertama yang diganti: hasilnya $y(\\lambda x.\\, x)$, karena $x$ di dalam $\\lambda x.\\, x$ terikat.\nKedua, tidak setiap aplikasi adalah redeks. $xy$, $x(\\lambda y.\\, y)$, dan $((\\lambda z.\\, z)(\\lambda z.\\, z))y$ sebagai keseluruhan bukan redeks, karena bagian kirinya bukan abstraksi.\nKetiga, substitusi tak boleh menangkap variabel bebas. $(\\lambda y.\\, xy)[y/x]$ bukan $\\lambda y.\\, yy$, melainkan $\\lambda u.\\, yu$ sesudah nama $y$ yang terikat diganti $u$.",
+        "formula": "(x(\\lambda x.\\, x))[y/x] = y(\\lambda x.\\, x) \\qquad (\\lambda y.\\, xy)[y/x] = \\lambda u.\\, yu",
+        "formulaCaption": "Contoh tambahan: hanya kemunculan bebas yang diganti, dan nama terikat yang bentrok diganti lebih dulu."
+      },
+      {
+        "id": "sec-spot",
+        "badge": "Latihan Kecil · Temukan Redeksnya",
+        "title": "Rakit Mana yang Menyeret Bungkusan?",
+        "analogy": "Pagi berikutnya Pak Ramlan menjajarkan empat rombongan rakit di dermaga dan meminta Salwa menunjuk, tanpa menyentuh apa pun, rakit mana saja yang siap dimuat. Salwa berjalan pelan dari rombongan pertama sampai keempat, membungkuk di setiap buritan, memeriksa setiap pasak. Di rombongan kedua ia tak menemukan satu pun. Di rombongan keempat ia menemukan dua.",
+        "explanation": "Contoh tambahan di luar naskah. Untuk setiap term, cari semua subterm berbentuk $(\\lambda x.\\, M)N$.\n$(\\lambda x.\\, x)(\\lambda y.\\, y)$: satu redeks, yaitu seluruh term.\n$x(\\lambda y.\\, y)z$: tak ada redeks. Term ini dibaca $(x(\\lambda y.\\, y))z$, dan bagian kiri setiap aplikasinya bukan abstraksi. Term ini normal.\n$\\lambda x.\\, (\\lambda y.\\, y)x$: satu redeks, di dalam badan, yaitu $(\\lambda y.\\, y)x$.\n$(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$: dua redeks, yaitu seluruh term dan $(\\lambda y.\\, y)z$ di dalam argumennya.\nMenemukan semua redeks adalah langkah pertama setiap reduksi: dari situ kita tahu pilihan apa saja yang tersedia, dan apakah sebuah term sudah normal.",
+        "formula": "(\\lambda x.\\, x)(\\lambda y.\\, y) \\qquad x(\\lambda y.\\, y)z \\qquad \\lambda x.\\, (\\lambda y.\\, y)x \\qquad (\\lambda x.\\, xx)((\\lambda y.\\, y)z)",
+        "formulaCaption": "Empat term latihan: satu, nol, satu, dan dua redeks."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Rombonganmu Sendiri",
+        "analogy": "Sebelum pulang, Pak Ramlan memberi Salwa empat rakit untuk dilepas sendiri besok pagi. \"Catat setiap jeram,\" katanya, \"dan kalau kamu sampai di lubuk tenang, tulis apa yang tersisa. Kalau kamu merasa berputar-putar, tulis juga.\"",
+        "explanation": "Latihan tambahan di luar naskah. Jawabannya ada di Materi Lengkap.\n1. Hitung $(xyx)[\\lambda z.\\, z/x]$ dan $(\\lambda y.\\, xy)[z/x]$.\n2. Reduksi $(\\lambda x.\\, \\lambda y.\\, x)uv$ sampai bentuk normal. Berapa langkah?\n3. Tunjukkan semua redeks di $(\\lambda x.\\, x)((\\lambda y.\\, y)z)$, lalu reduksi lewat dua jalur berbeda.\n4. Apakah $(\\lambda x.\\, z)\\Omega$ punya bentuk normal? Bagaimana dengan jalur yang selalu mengontraksi $\\Omega$ lebih dulu?",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)uv \\qquad (\\lambda x.\\, x)((\\lambda y.\\, y)z) \\qquad (\\lambda x.\\, z)\\Omega",
+        "formulaCaption": "Tiga term untuk direduksi sendiri."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Dermaga",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Di buku catatannya, Salwa menulis satu kalimat dengan huruf besar: isi setiap ruang yang bertanda sama, lewati satu jeram, ulangi sampai air tenang; kalau airnya tak pernah tenang, jangan ditunggu.",
+        "explanation": "Sekarang kamu bisa menghitung substitusi $M[N/x]$, termasuk mengganti nama variabel terikat lebih dulu supaya tak ada variabel bebas yang tertangkap.\nSekarang kamu bisa menemukan redeks $(\\lambda x.\\, M)N$ di dalam sebuah term dan menggantinya dengan kontraktum $M[N/x]$.\nSekarang kamu bisa mereduksi sebuah term selangkah demi selangkah dengan $\\rightarrow_\\beta$ sampai bentuk normal, seperti $(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\twoheadrightarrow_\\beta y$.\nSekarang kamu bisa mengenali term yang makin panjang atau berputar di tempat, seperti $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, yang tak punya bentuk normal.\nSekarang kamu bisa menempuh dua jalur reduksi yang berbeda dan memeriksa bahwa keduanya bertemu, seperti pada $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$.",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x] \\qquad P \\twoheadrightarrow_\\beta P' \\qquad \\text{normal: tanpa redeks}",
+        "formulaCaption": "Tiga hal yang dikunci topik ini: kontraksi-β, reduksi, dan bentuk normal."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Ke Hilir, ke Church–Rosser",
+        "analogy": "Lentera Si Galah tergantung di ujung dermaga, dan sungai di bawahnya mengalir ke hilir dalam gelap. Besok, kata Kak Nurlela, mereka akan mencoba membuktikan mengapa alur-alur itu selalu bertemu.",
+        "explanation": "Topik berikutnya menyatakan sifat Church–Rosser dengan tepat: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Akibatnya, sebuah term punya paling banyak satu bentuk normal, dan kita bisa mendefinisikan kesetaraan-$\\beta$.\nSesudah itu bab ini beralih ke currying dan ke fungsi-fungsi aritmetika yang bisa diwakili dengan term lambda. Bab Sintaks Kalkulus Lambda nanti membahas ulang substitusi dan reduksi dengan definisi yang lengkap.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1, \\quad M \\twoheadrightarrow_\\beta N_2",
+        "formulaCaption": "Titik awal topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Rakit yang Memuat Rakit",
+    "subtitle": "Sebuah cerpen tentang seorang anak, kakeknya yang perakit rakit bambu, seorang pemandu arung jeram yang pernah kuliah informatika, dan sebuah robot pemuat dari bambu, di sebuah dermaga di tepi Sungai Alas, tempat setiap rakit harus dimuati sebelum melewati jeram, dan sebagian rakit tak pernah selesai dimuati",
+    "setting": "Dermaga Rakit, dermaga koperasi arung jeram di sebuah tikungan Sungai Alas tak jauh dari Kutacane, Kabupaten Aceh Tenggara, Aceh, pada musim kemarau sehabis hujan semalam: sungai berwarna teh susu di antara dinding hutan Taman Nasional Gunung Leuser, jeram-jeram berbatu dan lubuk-lubuk tenang, sawah lembah Alas, gudang perahu karet, bengkel rakit bambu, papan tulis koperasi, dan, dalam dongeng seorang kakek, Sungai Reduksi Beta di Pulau Abstraksi, tempat rakit memuat rakit dan Lubuk Pusar tak pernah tenang",
+    "backgroundImage": "/images/sekilas-reduksi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Sungai Alas, bunyi jeram datang lebih dulu daripada pemandangannya. Salwa Keruas, yang duduk di kelas tujuh, sudah mendengarnya dari jalan kampung sebelum melihat dermaga. Pagi itu sungai berwarna teh susu sehabis hujan semalam, dan kabut menempel di dinding hutan Leuser seperti kapas yang tersangkut. Di ujung dermaga, kakeknya, Pak Ramlan Desky, duduk bersila di atas tumpukan bambu, membelah batang demi batang untuk lantai rakit. Peci hitamnya miring sedikit, dan sarung kotak-kotaknya digulung sampai lutut. Di sampingnya berdiri Si Galah, robot pemuat yang badannya sebatang bambu betung setinggi orang dewasa, dengan dua lengan anyaman rotan, tiga kaki bambu bersendi kuningan, dan kepala kotak kuningan kecil bermata satu.",
+      "Si Galah dirakit pemuda koperasi dua tahun lalu, ketika Dermaga Rakit mulai menghanyutkan lagi rakit bambu untuk wisatawan yang bosan perahu karet. Pekerjaannya satu saja, dan Salwa menyukainya karena pekerjaan itu begitu jelas. Setiap rakit punya pasak berukir di haluannya: daun pakis, gelombang air, bunga kopi, atau bentuk lain yang dipahat Pak Ramlan. Di dek rakit ada ruang-ruang yang juga berukir. Di buritan, terikat dengan tali rotan, tergantung sebuah bungkusan. Si Galah membaca pasak haluan, menaruh salinan bungkusan di setiap ruang yang ukirannya sama, mencabut pasak itu, lalu mendorong rakit ke jeram. \"Isi dulu semua ruang yang bertanda sama,\" kata Pak Ramlan, \"baru lepas ke jeram. Satu jeram, satu pemuatan.\"",
+      "Menjelang pukul delapan, Kak Nurlela Selian datang dari gudang perahu karet, helm merah di tangan, dayung di bahu. Ia pemandu paling senior di koperasi, dan Salwa tahu ia pernah kuliah informatika di Banda Aceh sebelum pulang ke lembah. Kak Nurlela berhenti di depan Si Galah, memperhatikannya memuat satu rakit, lalu tertawa kecil. \"Pak Ramlan,\" katanya, \"robot Bapak ini sedang mengerjakan kalkulus lambda.\" Pak Ramlan mengangkat alis tanpa berhenti membelah bambu. \"Kalkulus apa?\" Kak Nurlela mengambil kapur dan berjalan ke papan tulis koperasi, papan yang biasanya berisi jadwal trip dan nama-nama tamu.",
+      "Di papan itu ia menulis: (λw.xxw)[yyz/x]. \"Huruf λ dengan x di depannya artinya pasak haluan,\" katanya kepada Salwa. \"Ini rakit berpasak w, deknya x, x, w. Lalu kurung siku ini artinya: masukkan bungkusan yyz ke setiap ruang x.\" Salwa mengernyit, lalu menghitung dengan jari. Ada dua ruang x. Ia menulis di bawahnya: λw.(yyz)(yyz)w. \"Ruang w tidak diisi?\" tanya Kak Nurlela. \"Bukan urusan bungkusan ini,\" jawab Salwa. \"Ruang w punya rakit w.\" Kak Nurlela mengangguk puas. \"Itu namanya substitusi. Dan kurung di sekitar yyz penting: bungkusan itu tetap satu bungkusan, jangan dibongkar.\"",
+      "Menjelang siang datang bungkusan dari warung Bu Mariam di hilir. Bungkusan itu punya satu ruang terbuka berukir gelombang air: ruang yang menunggu muatan dari dermaga warung. Rakit yang akan dimuatinya membawa rakit kecil di deknya, dan pasak rakit kecil itu juga berukir gelombang. Si Galah memegang bungkusan itu lama sekali, matanya yang satu berkedip. Lalu ia meletakkannya, mengambil pahat dari pinggangnya, dan mengukir ulang pasak rakit kecil beserta semua ruangnya menjadi bunga kopi. Baru sesudah itu ia memuat. \"Kenapa repot-repot?\" tanya Salwa.",
+      "\"Coba bayangkan kalau tidak dipahat ulang,\" kata Kak Nurlela. \"Ruang gelombang milik warung Bu Mariam akan terlihat seperti milik rakit kecil. Nanti, waktu rakit kecil itu dimuati, ruang warung ikut terisi. Barang Bu Mariam tertukar.\" Ia menulis di papan: (λw.xxw)[w/x]. \"Kalau langsung diganti, jadinya λw.www, dan w yang tadinya bebas tertangkap. Salah. Ganti dulu nama yang terikat: λv.xxv. Itu rakit yang sama, cuma tandanya lain. Baru isi: λv.wwv.\" Salwa memandang Si Galah, yang sudah kembali berdiri diam dengan pahat di pinggang. Robot itu tidak tahu kalkulus lambda, pikirnya, tapi ia tahu barang siapa yang harus dijaga.",
+      "Siang itu Kak Nurlela memberi nama kepada semua yang dilihat Salwa sejak pagi. \"Rakit yang masih menyeret bungkusan itu redeks. Sesudah dimuati dan pasaknya dicabut, kontraktum. Kerja Si Galah memuat satu rakit, kontraksi-β. Satu jeram, satu kontraksi: itu reduksi satu langkah, ditulis dengan panah kecil. Beberapa jeram berturut-turut, atau tak satu jeram pun, itu reduksi, ditulis dengan panah berkepala dua.\" Salwa menunjuk lubuk di bawah jeram terakhir. \"Kalau sudah tak ada yang menyeret bungkusan?\" \"Bentuk normal,\" jawab Kak Nurlela. \"Tak ada lagi yang bisa disederhanakan.\"",
+      "Rakit yang mereka ikuti sesudah makan siang berpasak daun pakis, dengan dek \"pakis, pakis, gelombang\". Bungkusannya sebuah rakit kecil yang oleh Pak Ramlan disebut rakit pengantar, karena apa pun yang dimuatkan kepadanya ia kembalikan persis seperti semula. Di papan tertulis: (λx.xxy)(λz.z). Di jeram pertama, Si Galah menaruh dua rakit pengantar di dua ruang pakis: (λz.z)(λz.z)y. Di jeram kedua, rakit pengantar depan memuat rakit pengantar belakang dan mengembalikannya: (λz.z)y. Di jeram ketiga, rakit pengantar memuat bungkusan gelombang dan mengembalikannya: y. Di lubuk tenang, Salwa melihat hanya satu bungkusan yang tersisa, terapung tenang di atas lantai bambu.",
+      "Sore hari, sambil menunggu tamu terakhir, Pak Ramlan bercerita tentang Lubuk Pusar, dongeng yang ia dengar dari kakeknya sendiri. Jauh di hulu, katanya, ada lubuk yang airnya berputar tanpa henti. Di tengahnya berputar rakit kembar: rakit berpasak daun pakis yang deknya cuma \"pakis, pakis\", terikat pada salinan dirinya. Setiap kali dimuat, hasilnya rakit yang sama, terikat pada salinan yang sama. \"Tidak bertambah, tidak berkurang,\" kata Pak Ramlan. \"Orang yang menunggunya tenang akan menunggu sampai tua.\" Kak Nurlela menulis di papan: (λx.xx)(λx.xx), lalu sebuah panah, lalu tulisan yang persis sama. Salwa merinding.",
+      "\"Ada yang lebih aneh lagi,\" kata Pak Ramlan. Rakit berekor, katanya, deknya \"pakis, pakis, gelombang\", dan bungkusannya salinan dirinya sendiri. Setiap kali dimuat, ia kembali terikat pada salinannya, dan di buritannya bertambah satu bungkusan gelombang. Lalu satu lagi. Lalu satu lagi. Kak Nurlela menulis (λx.xxy)(λx.xxy) dan sebuah panah, lalu (λx.xxy)(λx.xxy)y, lalu (λx.xxy)(λx.xxy)yy. Salwa tertawa keras. \"Disederhanakan kok malah makin panjang!\" \"Memang,\" kata Kak Nurlela. \"Menyederhanakan tak selalu menyederhanakan. Dan di rakit berekor, setiap kali cuma ada satu yang bisa dimuat, jadi tak ada jalan lain.\"",
+      "Menjelang senja mereka bertiga membawa satu rombongan ke Batu Belah, batu besar yang membelah arus menjadi dua alur. Rakit besar berpasak pakis menyeret bungkusan v, dan di deknya rakit kecil berpasak gelombang menyeret bungkusan z: (λx.(λy.yx)z)v. \"Dua rakit menyeret bungkusan,\" kata Kak Nurlela. \"Dua redeks.\" Ia mengambil alur kanan dan memuat rakit besar dulu: (λy.yv)z. Salwa mengambil alur kiri dan memuat rakit kecil dulu: (λx.zx)v. Alur kiri sempit dan berbatu, Salwa hampir tersangkut dua kali. Ketika ia keluar ke lubuk di bawah batu, rakitnya membawa zv. Tak lama Kak Nurlela muncul dari balik batu. Muatannya juga zv.",
+      "Malam turun cepat di lembah Alas. Dari teras koperasi, Salwa melihat sesuatu yang kemudian tak bisa ia jelaskan kepada teman-temannya. Sungai di bawah dermaga menyala samar, emas dan nila, dan di atasnya mengapung rakit-rakit yang memuat rakit, rakit yang di deknya ada rakit yang di deknya ada rakit lagi. Pak Ramlan menyebutnya Sungai Reduksi Beta, sungai di Pulau Abstraksi tempat segala sesuatu adalah rakit dan setiap muatan bisa menjadi pemuat. Di hulu, samar-samar, Salwa melihat pusaran yang berkilau: Lubuk Pusar. Dan di bawah Batu Belah, dua alur cahaya bertemu lagi menjadi satu.",
+      "\"Kak,\" tanya Salwa, \"apakah semua alur selalu bertemu lagi?\" Kak Nurlela lama tidak menjawab. \"Kakekmu akan bilang ya, karena enam puluh tahun ia belum pernah melihat yang tidak. Orang kalkulus lambda juga bilang ya, tapi mereka tidak puas dengan pengalaman. Namanya sifat Church–Rosser, dan buktinya tidak pendek.\" Ia menambahkan: \"Tapi ingat, bertemu lagi bukan berarti pasti sampai ke lubuk tenang. Rakit kembar di Lubuk Pusar tidak pernah tenang, lewat alur mana pun.\" Salwa mengangguk. Dua hal berbeda, pikirnya: semua jalan bertemu, dan tidak semua jalan berakhir.",
+      "Sebelum pulang, Si Galah memeriksa rakit terakhir hari itu dari haluan ke buritan. Tak ada pasak yang menunggu, tak ada bungkusan yang terseret. Robot itu mengangguk dan menggantungkan lenteranya di ujung dermaga. Pak Ramlan menggulung tali rotannya dan berkata, setengah kepada Salwa, setengah kepada sungai: \"Isi setiap ruang yang bertanda sama, lewati satu jeram, ulangi sampai air tenang. Kalau pusaran tak pernah tenang, jangan ditunggu.\" Salwa menuliskannya di buku catatan, di bawah semua rumus yang ia salin dari papan koperasi, dengan huruf besar."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/sekilas-reduksi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Siang di dalam pondok koperasi: seorang pemandu yang helm merahnya tergeletak di meja menunjuk papan kayu berukir berisi deretan ruang bertanda daun pakis dan gelombang air, seorang anak berjilbab kuning sawi menghitung dengan jari, dan seorang kakek berpeci hitam mengamati sambil memegang sebilah bambu.",
+        "quote": "Ruang w tidak diisi. Bukan urusan bungkusan ini; ruang w punya rakit w."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/sekilas-reduksi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Malam di Sungai Reduksi Beta: sungai yang menyala samar emas dan nila terbelah oleh sebuah batu besar menjadi dua alur, dua rakit kecil menempuh alur kiri dan kanan, dan di bawah batu kedua alur bertemu lagi di satu lubuk yang tenang.",
+        "quote": "Semua jalan bertemu, dan tidak semua jalan berakhir."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Pasak berukir di haluan rakit",
+        "texConcept": "Abstraksi λx.M",
+        "formula": "\\lambda x.\\, M",
+        "explanation": "Pasak menyebut tanda yang ditunggu, dek adalah badan M. Ruang yang tandanya sama dengan pasak adalah kemunculan x yang terikat oleh λx."
+      },
+      {
+        "storyElement": "Ruang berukir yang tandanya tak cocok dengan pasak mana pun di atasnya",
+        "texConcept": "Variabel bebas",
+        "formula": "(\\lambda z.\\, yz)x",
+        "explanation": "Di term ini y dan x bebas: tak ada λy atau λx yang mengikatnya. Ruang seperti ini menunggu muatan dari dermaga lain."
+      },
+      {
+        "storyElement": "Bungkusan yang terikat di buritan rakit berpasak",
+        "texConcept": "Redeks",
+        "formula": "(\\lambda x.\\, M)N",
+        "explanation": "Abstraksi yang langsung diterapkan pada sebuah term. Hanya bentuk inilah yang bisa dikontraksi."
+      },
+      {
+        "storyElement": "Si Galah menaruh salinan bungkusan di setiap ruang bertanda",
+        "texConcept": "Substitusi",
+        "formula": "M[N/x]",
+        "explanation": "Setiap kemunculan bebas x di M diganti dengan N; N bisa muncul berkali-kali atau tidak sama sekali."
+      },
+      {
+        "storyElement": "Rakit x, x, w dimuati bungkusan yyz",
+        "texConcept": "Contoh substitusi dari naskah",
+        "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w",
+        "explanation": "Dua kemunculan x diganti yyz yang tetap utuh dalam kurung; w yang terikat tak disentuh."
+      },
+      {
+        "storyElement": "Si Galah memahat ulang pasak rakit kecil menjadi bunga kopi sebelum memuat",
+        "texConcept": "Penggantian nama variabel terikat",
+        "formula": "(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv",
+        "explanation": "Nama terikat yang bertabrakan dengan variabel bebas N diganti dulu, supaya tak ada variabel bebas yang tertangkap."
+      },
+      {
+        "storyElement": "Barang Bu Mariam yang hampir tertukar",
+        "texConcept": "Penangkapan variabel",
+        "formula": "\\lambda w.\\, www",
+        "explanation": "Hasil penggantian langsung yang salah: w yang tadinya bebas tertangkap oleh λw, sehingga makna term berubah."
+      },
+      {
+        "storyElement": "Catatan Pak Ramlan dan Kak Nurlela yang urutannya berbeda",
+        "texConcept": "Notasi lain substitusi",
+        "formula": "[N/x]M, \\quad [x/N]M, \\quad M[x/N]",
+        "explanation": "Buku-buku lain menulis substitusi dengan urutan berbeda. Naskah memberi peringatan: awas."
+      },
+      {
+        "storyElement": "Memuat satu rakit dan mencabut pasaknya",
+        "texConcept": "Kontraksi-β dan kontraktum",
+        "formula": "(\\lambda x.\\, M)N \\leadsto M[N/x]",
+        "explanation": "Redeks diganti kontraktumnya. Secara intuitif keduanya bermakna sama."
+      },
+      {
+        "storyElement": "Satu jeram, satu pemuatan, boleh rakit kecil di tengah dek",
+        "texConcept": "Reduksi satu langkah",
+        "formula": "P \\rightarrow_\\beta P'",
+        "explanation": "Satu redeks di subterm mana pun di dalam P dikontraksi; bagian lain dibiarkan."
+      },
+      {
+        "storyElement": "Rakit yang menunggu muatan tetapi belum punya bungkusan, dengan rakit kecil terikat di deknya",
+        "texConcept": "Redeks di dalam badan abstraksi",
+        "formula": "\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z",
+        "explanation": "Reduksi satu langkah boleh mengontraksi redeks di subterm mana pun, termasuk di dalam badan abstraksi yang belum diterapkan."
+      },
+      {
+        "storyElement": "Catatan perjalanan dari dermaga sampai tempat singgah, termasuk yang belum berangkat",
+        "texConcept": "Reduksi banyak langkah",
+        "formula": "P \\twoheadrightarrow_\\beta P'",
+        "explanation": "Sejumlah langkah satu langkah, termasuk nol langkah; jadi selalu P ↠β P."
+      },
+      {
+        "storyElement": "Lubuk tenang tanpa bungkusan terseret",
+        "texConcept": "Bentuk normal-β",
+        "formula": "\\text{tanpa redeks}",
+        "explanation": "Term yang tak bisa direduksi lagi: tak satu pun subterm-nya berbentuk (λx.M)N."
+      },
+      {
+        "storyElement": "Bungkusan yang langsung masuk keranjang",
+        "texConcept": "Argumen yang lenyap",
+        "formula": "(\\lambda x.\\, z)N \\rightarrow_\\beta z",
+        "explanation": "Bila x tak muncul bebas di badan, kontraksi membuang argumennya seluruhnya."
+      },
+      {
+        "storyElement": "Rakit pengantar",
+        "texConcept": "Fungsi identitas λz.z",
+        "formula": "(\\lambda z.\\, z)N \\rightarrow_\\beta N",
+        "explanation": "Apa pun yang diterapkan padanya dikembalikan tanpa perubahan."
+      },
+      {
+        "storyElement": "Tiga jeram sampai tersisa satu bungkusan",
+        "texConcept": "Contoh 1 dari naskah",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\twoheadrightarrow_\\beta y",
+        "explanation": "Tiga langkah: (λz.z)(λz.z)y, lalu (λz.z)y, lalu y, yang normal."
+      },
+      {
+        "storyElement": "Rakit berekor",
+        "texConcept": "Contoh 2 dari naskah",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y",
+        "explanation": "Setiap langkah menambah satu y, dan redeks yang sama selalu muncul lagi: menyederhanakan membuat term makin rumit."
+      },
+      {
+        "storyElement": "Rakit kembar di Lubuk Pusar",
+        "texConcept": "Contoh 3 dari naskah",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "explanation": "Term yang tereduksi menjadi dirinya sendiri; di banyak buku dinamai Ω. Tak punya bentuk normal."
+      },
+      {
+        "storyElement": "Dua alur di Batu Belah",
+        "texConcept": "Contoh 4 dari naskah",
+        "formula": "(\\lambda x.\\, (\\lambda y.\\, yx)z)v",
+        "explanation": "Dua redeks: yang terluar menghasilkan (λy.yv)z, yang terdalam menghasilkan (λx.zx)v."
+      },
+      {
+        "storyElement": "Salwa dan Kak Nurlela tiba dengan muatan yang sama",
+        "texConcept": "Pertemuan di bentuk normal zv",
+        "formula": "zv",
+        "explanation": "Kedua jalur tereduksi lebih lanjut ke term yang sama, zv."
+      },
+      {
+        "storyElement": "Pertanyaan Salwa: apakah semua alur selalu bertemu lagi?",
+        "texConcept": "Sifat Church–Rosser (pratinjau)",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\Rightarrow \\exists P\\; (N_1 \\twoheadrightarrow_\\beta P \\land N_2 \\twoheadrightarrow_\\beta P)",
+        "explanation": "Pertemuan kedua jalur bukan kebetulan. Pernyataan tepatnya di topik berikutnya, buktinya di bab Sifat Church–Rosser."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Bedul dan Nampan Daun yang Tak Pernah Habis",
+    "subtitle": "Dongeng ceria tentang seekor berang-berang kecil yang suka mengisi nampan daun di tepi Sungai Alas, seekor burung raja udang yang suka berteka-teki, dan seekor kura-kura sungai tua yang tahu kapan harus berhenti",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Nampan dengan Tanda Batu",
+        "text": "Di tepi Sungai Alas, Bedul si berang-berang suka membuat nampan dari daun pisang. Di setiap nampan ada lekukan-lekukan kecil, dan di samping beberapa lekukan ia menaruh batu bulat sebagai tanda. \"Aturannya begini,\" kata Bedul. \"Kalau temanku memberiku buah, aku taruh satu buah di setiap lekukan yang ada batunya.\" Cemot si burung raja udang memberinya buah rambutan. Bedul menaruh rambutan di lekukan pertama, lalu di lekukan kedua. \"Selesai!\"",
+        "image": "/images/sekilas-reduksi-lambda/fabel-1.webp",
+        "parentTip": "Setiap lekukan bertanda batu mendapat buah yang sama. Tanyakan kepada anak: kalau ada tiga lekukan bertanda batu, berapa rambutan yang harus disiapkan Bedul?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nampan di Dalam Nampan",
+        "text": "Esoknya Cemot membawa nampan kecil sebagai hadiah. \"Taruh ini di lekukan bertanda,\" katanya. Bedul menaruhnya. Eh, nampan kecil itu juga punya lekukan bertanda, dan di sampingnya ada sebutir buah kedondong! Bedul mengisi lekukan nampan kecil dengan kedondong. Ia melihat lagi: tak ada lagi nampan yang menunggu diisi. \"Satu per satu,\" kata Bedul bangga, \"sampai tak ada lagi yang menunggu.\"",
+        "image": "/images/sekilas-reduksi-lambda/fabel-2.webp",
+        "parentTip": "Bedul mengerjakan satu nampan, lalu satu nampan lagi, sampai tak ada pekerjaan tersisa. Dalam matematika, langkah satu demi satu seperti ini disebut reduksi, dan keadaan 'tak ada lagi yang menunggu' disebut bentuk normal."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Teka-Teki Nampan Kembar",
+        "text": "Cemot tertawa dan membawa nampan aneh. \"Ini nampan kembar,\" katanya. \"Isi aku dengan nampan yang persis seperti aku.\" Bedul mengambil nampan kembar kedua dan mengisinya. Tapi begitu selesai, yang ada di depannya adalah nampan kembar yang minta diisi dengan nampan kembar lagi! Bedul mengisinya lagi. Dan lagi. Dan lagi. \"Kok tidak habis-habis?\" keluh Bedul sambil menggaruk kepalanya.",
+        "image": "/images/sekilas-reduksi-lambda/fabel-3.webp",
+        "parentTip": "Setiap kali diisi, nampan kembar kembali seperti semula. Tanyakan kepada anak: apakah Bedul akan pernah selesai kalau terus mengisi nampan ini?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Nasihat Nek Sarai",
+        "text": "Nek Sarai, kura-kura sungai yang sudah sangat tua, merangkak pelan ke atas batu. \"Bedul, cucuku,\" katanya, \"ada nampan yang selesai, dan ada nampan yang tidak pernah selesai. Kalau setiap kali kau isi yang muncul selalu nampan yang sama, itu tandanya kau boleh berhenti.\" Bedul menghela napas lega, lalu tertawa. \"Jadi bukan aku yang lambat, ya, Nek?\" \"Bukan,\" jawab Nek Sarai sambil tersenyum. \"Nampannya yang tak punya akhir.\"",
+        "image": "/images/sekilas-reduksi-lambda/fabel-4.webp",
+        "parentTip": "Tidak semua pekerjaan punya akhir, dan itu bukan kesalahan siapa pun. Dalam kalkulus lambda, ada term yang setiap kali disederhanakan kembali menjadi dirinya sendiri, jadi tak pernah tiba di bentuk normal."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Cara, Satu Hasil",
+        "text": "Sore itu Bedul dan Cemot mendapat nampan besar yang berisi nampan kecil, keduanya menunggu buah. Bedul mengisi nampan besar dulu. Cemot, di nampan yang sama persis, mengisi nampan kecil dulu. Ketika keduanya selesai, mereka membandingkan. \"Sama!\" seru mereka berbarengan. Nek Sarai mengangguk dari batunya. \"Jalan kalian berbeda,\" katanya, \"tapi kalian tiba di tempat yang sama.\"",
+        "image": "/images/sekilas-reduksi-lambda/fabel-5.webp",
+        "parentTip": "Bedul dan Cemot mengerjakan urutan yang berbeda tetapi mendapat hasil yang sama. Dalam kalkulus lambda, pertemuan seperti ini bukan kebetulan; sifat Church–Rosser menjaminnya."
+      }
+    ],
+    "moral": "Isilah setiap tempat yang bertanda sama dengan yang diberikan, satu pekerjaan demi satu pekerjaan, sampai tak ada lagi yang menunggu. Bila sebuah pekerjaan selalu kembali seperti semula, tak ada salahnya berhenti. Dan jalan yang berbeda sering membawa kita ke tempat yang sama."
+  },
+  "poem": {
+    "title": "Satu Jeram, Satu Muatan",
+    "subtitle": "Sepuluh bait empat baris tentang pasak di haluan rakit, salinan muatan di setiap ruang bertanda, pahat yang mencegah tabrakan nama, tiga jeram menuju lubuk tenang, rakit berekor, rakit kembar di Lubuk Pusar, dan dua alur yang bertemu di bawah Batu Belah, dari Sungai Alas di kaki Leuser",
+    "image": "/images/sekilas-reduksi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut menempel di dinding Leuser,",
+          "sungai berwarna teh susu pagi;",
+          "di haluan rakit sebuah pasak berukir,",
+          "menanti muatan yang belum diberi."
+        ]
+      },
+      {
+        "lines": [
+          "Dibaca tanda, disusuri dek,",
+          "setiap ruang sama tanda diisi;",
+          "salinan bungkusan tanpa sisa sedikit,",
+          "ruang lain dibiarkan menanti."
+        ]
+      },
+      {
+        "lines": [
+          "Dua ruang x, satu ruang w,",
+          "yyz masuk ke ruang yang sama;",
+          "w tak disentuh, ia punya tuannya,",
+          "begitulah substitusi bekerja."
+        ]
+      },
+      {
+        "lines": [
+          "Bila bungkusan membawa ruang terbuka",
+          "yang tandanya sama dengan rakit di dek,",
+          "pahat dulu pasak, ukir bunga kopi,",
+          "agar barang orang tak tertukar sedikit pun."
+        ]
+      },
+      {
+        "lines": [
+          "Rakit menyeret bungkusan: redeks namanya,",
+          "dimuat dan dicabut pasak: kontraktum;",
+          "satu jeram, satu muatan saja,",
+          "panah kecil mencatat langkah yang ditempuh."
+        ]
+      },
+      {
+        "lines": [
+          "Rakit pengantar mengembalikan apa saja,",
+          "tiga jeram dilewati berturut-turut;",
+          "di lubuk tenang tersisa y belaka,",
+          "tak ada lagi yang bisa disurut."
+        ]
+      },
+      {
+        "lines": [
+          "Rakit berekor dimuat salinannya,",
+          "ekornya bertambah satu demi satu;",
+          "disederhanakan malah makin panjang jadinya,",
+          "tak pernah sampai ke kampung yang dituju."
+        ]
+      },
+      {
+        "lines": [
+          "Di Lubuk Pusar berputar rakit kembar,",
+          "dimuati dirinya, kembali semula;",
+          "tak bertambah, tak berkurang, terus berputar,",
+          "jangan ditunggu tenangnya air di sana."
+        ]
+      },
+      {
+        "lines": [
+          "Di Batu Belah arus terbagi dua,",
+          "yang satu memuat luar, yang satu dalam;",
+          "di lubuk bawah keduanya berjumpa,",
+          "membawa zv yang sama menjelang malam."
+        ]
+      },
+      {
+        "lines": [
+          "Lentera digantung di ujung dermaga,",
+          "Si Galah memeriksa dari haluan ke buritan;",
+          "semua jalan bertemu, kata yang tua,",
+          "tapi tak semua jalan sampai ke tujuan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang tidak selalu tertib, dan citra dari Dermaga Rakit di tepi Sungai Alas, Aceh Tenggara: kabut di dinding hutan Leuser, air berwarna teh susu, pasak berukir di haluan rakit bambu, pahat di pinggang robot, dan lentera di ujung dermaga. Bait pertama memperkenalkan abstraksi sebagai rakit yang menunggu muatan. Bait kedua dan ketiga tentang substitusi, termasuk contoh naskah (λw.xxw)[yyz/x]. Bait keempat tentang penggantian nama variabel terikat. Bait kelima menamai redeks, kontraktum, dan reduksi satu langkah. Bait keenam sampai kedelapan mengikuti tiga contoh pertama naskah: reduksi yang berakhir di y, term yang makin panjang, dan term yang tereduksi menjadi dirinya sendiri. Bait kesembilan tentang dua jalur yang bertemu di zv. Bait terakhir mengisyaratkan sifat Church–Rosser sambil mengingatkan bahwa tak semua term punya bentuk normal."
+  },
+  "verse": {
+    "surahTitle": "Rakit dan Muatannya",
+    "subtitle": "Sembilan ayat alegoris tentang tanda yang menunggu, salinan yang diletakkan di setiap tempat, nama yang dijaga agar tak tertukar, dan perjalanan yang kadang tiba, kadang berputar, kadang bertemu di satu tempat",
+    "invocation": "Dengan ketelitian seorang pemuat yang membaca setiap tanda sebelum meletakkan muatan, dan kesabaran seorang kakek yang tahu kapan sebuah pusaran tak perlu ditunggu.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah rakit yang memasang tanda di haluannya. Ia belum berlayar, ia menunggu. Yang ia tunggu bukan sembarang muatan, melainkan muatan bagi setiap ruang yang bertanda sama.",
+        "gloss": "Abstraksi $\\lambda x.\\, M$: badan $M$ menunggu sesuatu untuk menggantikan setiap kemunculan bebas $x$."
+      },
+      {
+        "number": 2,
+        "text": "Dan bila muatan itu tiba, letakkanlah salinannya di setiap ruang yang ditandai, tidak kurang satu pun, dan jangan menyentuh ruang yang bukan miliknya.",
+        "gloss": "Substitusi $M[N/x]$: setiap kemunculan bebas $x$ diganti $N$, misalnya $(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w$."
+      },
+      {
+        "number": 3,
+        "text": "Bila muatan membawa ruang terbuka yang bernama sama dengan tanda di dalam rakit, ukirlah tanda itu dengan nama baru lebih dulu. Sebab muatan orang lain tak boleh tertukar karena kemiripan nama.",
+        "gloss": "Variabel terikat yang bertabrakan dengan variabel bebas $N$ diganti namanya dulu: $(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv$, bukan $\\lambda w.\\, www$."
+      },
+      {
+        "number": 4,
+        "text": "Rakit yang menyeret muatannya dan rakit yang telah dimuati adalah satu perkara dalam dua rupa. Yang pertama janji, yang kedua janji yang telah ditepati.",
+        "gloss": "Redeks $(\\lambda x.\\, M)N$ dan kontraktum $M[N/x]$ secara intuitif bermakna sama; menggantinya disebut kontraksi-$\\beta$."
+      },
+      {
+        "number": 5,
+        "text": "Satu jeram, satu pemuatan. Dan siapa yang belum melewati satu jeram pun, ia telah sampai di tempatnya sendiri.",
+        "gloss": "Reduksi satu langkah $P \\rightarrow_\\beta P'$ mengontraksi satu redeks; reduksi $P \\twoheadrightarrow_\\beta P'$ terdiri atas nol langkah atau lebih, jadi $P \\twoheadrightarrow_\\beta P$."
+      },
+      {
+        "number": 6,
+        "text": "Berbahagialah rakit yang tiba di lubuk tenang, yang tak lagi menyeret apa pun, yang tak lagi menunggu apa pun.",
+        "gloss": "Bentuk normal: term tanpa redeks, seperti $y$ dalam $(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\twoheadrightarrow_\\beta y$."
+      },
+      {
+        "number": 7,
+        "text": "Dan ada yang disederhanakan namun bertambah panjang, ekornya bertambah di setiap jeram, dan ia tak pernah tiba.",
+        "gloss": "$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\rightarrow_\\beta \\cdots$"
+      },
+      {
+        "number": 8,
+        "text": "Dan ada yang dimuati dirinya sendiri lalu kembali seperti semula, berputar di pusaran tanpa akhir. Janganlah kau menunggu tenangnya.",
+        "gloss": "$(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$: term yang tak punya bentuk normal."
+      },
+      {
+        "number": 9,
+        "text": "Dan perhatikanlah dua perjalanan yang berpisah di sebuah batu: yang satu mengerjakan yang luar lebih dulu, yang lain yang dalam. Keduanya tiba di lubuk yang sama, membawa muatan yang sama. Itu bukan kebetulan.",
+        "gloss": "$(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ tereduksi ke $(\\lambda y.\\, yv)z$ dan ke $(\\lambda x.\\, zx)v$, lalu keduanya ke $zv$: pratinjau sifat Church–Rosser."
+      }
+    ],
+    "closingReflection": "Banyak pekerjaan dalam hidup berbentuk seperti ini: ada tempat yang menunggu, ada sesuatu yang diberikan, dan kita meletakkan yang diberikan itu di setiap tempat yang memintanya. Kadang pekerjaan itu selesai dan meninggalkan ketenangan. Kadang pekerjaan itu malah menumbuhkan pekerjaan baru, dan kita perlu jujur mengakui bahwa ia tak akan habis. Yang menenangkan adalah ini: bila ada beberapa cara mengerjakannya, cara-cara itu sering bertemu di tempat yang sama, sehingga kita tak perlu terlalu cemas memilih jalan. Yang penting adalah ketelitian: membaca setiap tanda, dan menjaga agar milik orang lain tak tertukar."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Sebuah Term Selesai Disederhanakan?",
+    "setting": "Di teras pondok koperasi Dermaga Rakit di tepi Sungai Alas, pada sore menjelang senja, ketika bunyi jeram terdengar dari hilir, papan tulis koperasi penuh coretan kapur, sebilah pahat tergeletak di meja, dan robot bambu jangkung berdiri diam di ujung dermaga dengan lentera yang belum dinyalakan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, topik sebelumnya memberi kita term lambda: variabel, aplikasi $(MN)$, dan abstraksi $(\\lambda x.\\, M)$. Menurut naskah, apa yang bisa kita lakukan dengan term-term itu?",
+        "choices": [
+          {
+            "label": "Menyederhanakannya: memasukkan $N$ ke tempat $x$ setiap kali $\\lambda x.\\, M$ diterapkan pada $N$.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menjawab dengan satu kata: menyederhanakan. Alatnya adalah substitusi."
+          },
+          {
+            "label": "Menghitung nilai kebenarannya, seperti formula logika proposisional.",
+            "nextId": "t2",
+            "insight": "Term lambda tidak benar atau salah. Ia menyatakan fungsi, dan yang kita lakukan dengannya adalah menyederhanakan: menerapkan fungsi pada masukannya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah menulis $M[N/x]$ untuk hasil mensubstitusikan $N$ ke $x$ di dalam $M$. Berapakah $(\\lambda w.\\, xxw)[yyz/x]$?",
+        "choices": [
+          {
+            "label": "$\\lambda w.\\, (yyz)(yyz)w$",
+            "nextId": "t3",
+            "insight": "Benar. Kedua $x$ diganti $yyz$, yang ditulis berkurung supaya tetap utuh, dan $w$ tak disentuh."
+          },
+          {
+            "label": "$\\lambda w.\\, yyzyyzw$",
+            "nextId": "t3",
+            "insight": "Kurungnya hilang. Tanpa kurung, $yyzyyzw$ dibaca $((((((yy)z)y)y)z)w)$, term yang berbeda. Yang benar: $\\lambda w.\\, (yyz)(yyz)w$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang coba $(\\lambda w.\\, xxw)[w/x]$. Bolehkah kita langsung mengganti kedua $x$ dengan $w$?",
+        "choices": [
+          {
+            "label": "Tidak. Hasilnya $\\lambda w.\\, www$, dan $w$ yang tadinya bebas tertangkap. Ganti dulu $w$ yang terikat dengan nama baru: hasilnya $\\lambda v.\\, wwv$.",
+            "nextId": "t4",
+            "insight": "Tepat. Itulah syarat dalam definisi naskah: ganti nama variabel terikat $M$ yang akan bertabrakan dengan variabel bebas $N$."
+          },
+          {
+            "label": "Boleh. Hasilnya $\\lambda w.\\, www$.",
+            "nextId": "t4",
+            "insight": "Di $\\lambda w.\\, www$, semua $w$ terikat oleh $\\lambda w$, padahal $w$ yang kita masukkan seharusnya tetap bebas. Maknanya berubah. Naskah mensyaratkan penggantian nama lebih dulu: $\\lambda v.\\, xxv$, lalu $\\lambda v.\\, wwv$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah juga memperingatkan: ada yang menulis $[N/x]M$, $[x/N]M$, atau $M[x/N]$. Mengapa peringatan ini perlu?",
+        "choices": [
+          {
+            "label": "Karena urutan $N$ dan $x$ di sekitar garis miring berbeda-beda, jadi kita bisa tertukar antara yang dimasukkan dan yang diganti.",
+            "nextId": "t5",
+            "insight": "Benar. Keempat notasi itu menyatakan operasi yang sama; yang berbahaya adalah membacanya dengan kebiasaan buku lain."
+          },
+          {
+            "label": "Karena notasi-notasi itu menyatakan operasi yang berbeda.",
+            "nextId": "t5",
+            "insight": "Operasinya sama, yaitu mengganti $x$ dengan $N$. Bahayanya justru karena tampilannya mirip tetapi urutannya terbalik."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kita punya $(\\lambda x.\\, M)N$ dan $M[N/x]$. Apa nama keduanya, dan apa nama tindakan mengganti yang satu dengan yang lain?",
+        "choices": [
+          {
+            "label": "$(\\lambda x.\\, M)N$ redeks, $M[N/x]$ kontraktumnya, dan penggantiannya kontraksi-$\\beta$.",
+            "nextId": "t6",
+            "insight": "Tepat, dan secara intuitif keduanya bermakna sama."
+          },
+          {
+            "label": "$(\\lambda x.\\, M)N$ bentuk normal, dan $M[N/x]$ redeks.",
+            "nextId": "t6",
+            "insight": "Terbalik arahnya. $(\\lambda x.\\, M)N$ adalah redeks, yaitu yang bisa dikontraksi; $M[N/x]$ kontraktumnya. Bentuk normal justru term tanpa redeks."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apakah kontraksi hanya boleh dilakukan bila seluruh term berbentuk redeks?",
+        "choices": [
+          {
+            "label": "Tidak. $P \\rightarrow_\\beta P'$ bila $P'$ diperoleh dengan mengontraksi satu redeks di subterm mana pun dari $P$.",
+            "nextId": "t7",
+            "insight": "Benar. Redeks bisa terselip di dalam, termasuk di dalam badan sebuah abstraksi."
+          },
+          {
+            "label": "Ya, hanya bila seluruh term adalah $(\\lambda x.\\, M)N$.",
+            "nextId": "t7",
+            "insight": "Naskah berkata: bila $P$ bisa diubah menjadi $P'$ dengan kontraksi-$\\beta$ pada suatu subterm. Jadi $\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z$, walaupun seluruh term itu abstraksi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata $P \\twoheadrightarrow_\\beta P'$ bila $P'$ diperoleh dari $P$ dengan sejumlah reduksi satu langkah, \"mungkin tak satu pun\". Apakah $P \\twoheadrightarrow_\\beta P$ untuk setiap term $P$?",
+        "choices": [
+          {
+            "label": "Ya, dengan nol langkah.",
+            "nextId": "t8",
+            "insight": "Tepat. Frasa \"mungkin tak satu pun\" membuat reduksi bersifat refleksif."
+          },
+          {
+            "label": "Hanya bila $P$ sudah normal.",
+            "nextId": "t8",
+            "insight": "Nol langkah selalu diizinkan, untuk term apa pun. Jadi $P \\twoheadrightarrow_\\beta P$ berlaku juga untuk term yang punya redeks."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ikuti contoh pertama naskah: $(\\lambda x.\\, xxy)(\\lambda z.\\, z)$. Ke mana ia tiba?",
+        "choices": [
+          {
+            "label": "Ke $y$, lewat $(\\lambda z.\\, z)(\\lambda z.\\, z)y$ lalu $(\\lambda z.\\, z)y$, tiga langkah.",
+            "nextId": "t9",
+            "insight": "Benar. Dan $y$ tak punya redeks, jadi ia bentuk normal."
+          },
+          {
+            "label": "Ke $(\\lambda z.\\, z)(\\lambda z.\\, z)y$, karena seluruh term itu bukan redeks lagi.",
+            "nextId": "t9",
+            "insight": "Seluruh term memang bukan redeks, tetapi di dalamnya ada redeks $(\\lambda z.\\, z)(\\lambda z.\\, z)$. Lanjutkan: $(\\lambda z.\\, z)y$, lalu $y$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apakah \"menyederhanakan\" selalu membuat term lebih pendek?",
+        "choices": [
+          {
+            "label": "Tidak. $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ makin panjang: setiap langkah menambah satu $y$.",
+            "nextId": "t10",
+            "insight": "Tepat. Itulah contoh kedua naskah, dan ia tak pernah berhenti."
+          },
+          {
+            "label": "Ya, karena setiap kontraksi menghapus satu $\\lambda$.",
+            "nextId": "t10",
+            "insight": "Memang satu $\\lambda$ hilang, tetapi $N$ bisa disalin berkali-kali, dan salinan itu membawa $\\lambda$ sendiri. Pada $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$, hasilnya $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y$, lebih panjang."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$? Apa yang terjadi bila kita mereduksinya?",
+        "choices": [
+          {
+            "label": "Ia tereduksi dalam satu langkah menjadi dirinya sendiri, jadi tak pernah tiba di bentuk normal.",
+            "nextId": "t11",
+            "insight": "Benar. Kontraktumnya $(xx)[\\lambda x.\\, xx/x]$ persis term semula. Banyak buku menamainya $\\Omega$."
+          },
+          {
+            "label": "Ia menjadi $\\lambda x.\\, xx$, lalu berhenti.",
+            "nextId": "t11",
+            "insight": "Kontraktumnya adalah badan $xx$ dengan $\\lambda x.\\, xx$ menggantikan kedua $x$, yaitu $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ lagi. Ia berputar di tempat."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Term $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ punya dua redeks. Apa yang terjadi bila kita memilih yang berbeda?",
+        "choices": [
+          {
+            "label": "Dari luar kita dapat $(\\lambda y.\\, yv)z$, dari dalam $(\\lambda x.\\, zx)v$, dan keduanya tereduksi lagi ke $zv$.",
+            "nextId": "t12",
+            "insight": "Tepat. Kedua jalur bertemu lagi, dan naskah berkata ini bukan kebetulan."
+          },
+          {
+            "label": "Kita mendapat dua bentuk normal yang berbeda.",
+            "nextId": "t12",
+            "insight": "Dua langkah pertama memang menghasilkan dua term yang berbeda, tetapi keduanya belum normal. Satu langkah lagi membawa keduanya ke $zv$ yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Substitusi yang menjaga agar nama tak bertabrakan, kontraksi yang mengubah redeks menjadi kontraktum, reduksi satu langkah dan banyak langkah, dan bentuk normal tempat tak ada lagi yang bisa dikerjakan. Kita juga melihat bahwa penyederhanaan bisa memanjang dan bisa berputar selamanya. Dan kita melihat dua jalur yang bertemu lagi. Topik berikutnya menunjukkan bahwa pertemuan itu berlaku umum, dan karena itu sebuah term tak mungkin punya dua bentuk normal yang berbeda."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nurlela · Pemandu Lawe Alas",
+    "authorHandle": "@nurlela_lawealas",
+    "authorBio": "Pemandu arung jeram di Sungai Alas, Aceh Tenggara. Dulu kuliah informatika di Banda Aceh, sekarang tiap hari bertemu jeram. Kadang mengajar kalkulus lambda di papan tulis koperasi, pakai rakit bambu sebagai alat peraga.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini sadar: robot pemuat rakit di dermaga kami ternyata sedang mengerjakan KALKULUS LAMBDA. Tepatnya reduksi-β. Utas buat yang penasaran gimana fungsi tanpa nama itu \"dihitung\":",
+        "likes": "934",
+        "reposts": "201"
+      },
+      {
+        "index": 2,
+        "text": "1/ Term lambda cuma punya tiga bentuk: variabel x, aplikasi (MN), abstraksi (λx.M). Abstraksi itu kayak rakit dengan pasak bertanda x di haluan: ia menunggu muatan untuk setiap ruang bertanda x di deknya.",
+        "formula": "x \\qquad (MN) \\qquad (\\lambda x.\\, M)",
+        "likes": "402",
+        "reposts": "77"
+      },
+      {
+        "index": 3,
+        "text": "2/ Substitusi M[N/x]: ganti setiap x yang bebas di M dengan N. Contoh dari naskah Open Logic: (λw.xxw)[yyz/x] = λw.(yyz)(yyz)w. Dua x terisi, w nggak disentuh. Kurungnya jangan dibuang!",
+        "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w",
+        "likes": "388",
+        "reposts": "64",
+        "reply": {
+          "handle": "@salwa_lubuktenang",
+          "displayName": "Salwa",
+          "time": "4 jam lalu",
+          "text": "Ruang w punya rakit w, Kak. Aku ingat!"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Jebakannya: (λw.xxw)[w/x]. Kalau langsung diganti jadi λw.www, w yang tadinya bebas ketangkap. Salah! Ganti dulu nama yang terikat: λv.xxv, baru isi: λv.wwv. Robot kami malah memahat ulang pasaknya dulu sebelum memuat",
+        "formula": "(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv",
+        "likes": "512",
+        "reposts": "98"
+      },
+      {
+        "index": 5,
+        "text": "4/ Nama-nama resminya: (λx.M)N itu REDEKS, M[N/x] itu KONTRAKTUM, menggantinya itu KONTRAKSI-β. Satu kontraksi di subterm mana pun = satu langkah. Beberapa langkah (boleh nol!) = reduksi. Kalau udah nggak ada redeks sama sekali = BENTUK NORMAL.",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]",
+        "likes": "447",
+        "reposts": "85"
+      },
+      {
+        "index": 6,
+        "text": "5/ Contoh yang selesai: (λx.xxy)(λz.z) → (λz.z)(λz.z)y → (λz.z)y → y. Tiga jeram, lalu lubuk tenang. λz.z itu \"rakit pengantar\": apa pun yang dimuat, dikembalikan apa adanya.",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\twoheadrightarrow_\\beta y",
+        "likes": "365",
+        "reposts": "59"
+      },
+      {
+        "index": 7,
+        "text": "6/ Contoh yang TIDAK selesai: (λx.xx)(λx.xx) tereduksi jadi dirinya sendiri. Selamanya. Dan (λx.xxy)(λx.xxy) malah makin panjang, nambah satu y tiap langkah. Kakek Ramlan menyebutnya rakit kembar dan rakit berekor",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "likes": "621",
+        "reposts": "133",
+        "reply": {
+          "handle": "@bangjuki_kutacane",
+          "displayName": "Juki",
+          "time": "3 jam lalu",
+          "text": "Jadi ada hitungan yang nggak pernah kelar ya. Mirip mesin Turing yang jalan terus?",
+          "nestedReply": {
+            "handle": "@nurlela_lawealas",
+            "displayName": "Nurlela · Pemandu Lawe Alas",
+            "time": "3 jam lalu",
+            "text": "Persis, nanti di bab ini term tanpa bentuk normal memang berperan kayak perhitungan yang nggak berhenti."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir: (λx.(λy.yx)z)v punya dua redeks. Dari luar → (λy.yv)z. Dari dalam → (λx.zx)v. Dua-duanya lanjut ke zv. Kami coba di Batu Belah, dua alur, satu lubuk. Kata naskah: ini bukan kebetulan. Namanya sifat Church–Rosser. Besok lanjut",
+        "formula": "(\\lambda y.\\, yv)z \\rightarrow_\\beta zv \\leftarrow_\\beta (\\lambda x.\\, zx)v",
+        "likes": "578",
+        "reposts": "117"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Dermaga Rakit di tepi Sungai Alas.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang menunggu muatan belum selesai, betapapun rapinya.",
+        "resonance": "Sebuah redeks $(\\lambda x.\\, M)N$ masih bisa disederhanakan; term baru normal bila tak memuat redeks di mana pun."
+      },
+      {
+        "number": "02",
+        "text": "Letakkan salinan di setiap tempat yang meminta, dan jangan di tempat yang tidak meminta.",
+        "resonance": "Substitusi $M[N/x]$ mengganti setiap kemunculan bebas $x$, dan hanya itu."
+      },
+      {
+        "number": "03",
+        "text": "Sebelum memuat barang orang, pastikan namanya tak tertukar dengan nama di rumahmu.",
+        "resonance": "Variabel terikat yang bertabrakan dengan variabel bebas $N$ diganti dulu: $(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv$."
+      },
+      {
+        "number": "04",
+        "text": "Janji dan janji yang ditepati adalah satu makna dalam dua bentuk.",
+        "resonance": "Secara intuitif redeks $(\\lambda x.\\, M)N$ dan kontraktum $M[N/x]$ bermakna sama."
+      },
+      {
+        "number": "05",
+        "text": "Satu jeram, satu pekerjaan; yang belum berangkat pun sudah sampai di tempatnya.",
+        "resonance": "$\\rightarrow_\\beta$ mengontraksi satu redeks; $\\twoheadrightarrow_\\beta$ mengizinkan nol langkah, jadi $P \\twoheadrightarrow_\\beta P$."
+      },
+      {
+        "number": "06",
+        "text": "Tidak setiap penyederhanaan membuat segalanya lebih sederhana.",
+        "resonance": "$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ bertambah satu $y$ di setiap langkah."
+      },
+      {
+        "number": "07",
+        "text": "Pusaran yang selalu kembali ke bentuk semula tak perlu ditunggu tenangnya.",
+        "resonance": "$(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi menjadi dirinya sendiri dan tak punya bentuk normal."
+      },
+      {
+        "number": "08",
+        "text": "Dua alur yang berpisah di sebuah batu sering bertemu lagi di lubuk yang sama.",
+        "resonance": "$(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ direduksi dari luar atau dari dalam, dan keduanya tiba di $zv$: pratinjau sifat Church–Rosser."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Baca Pasak, Isi Ruang, Cabut, Dorong",
+    "subtitle": "Catatan batin sebuah robot pemuat dari bambu di Dermaga Rakit Sungai Alas, dari rakit pertama pada pagi berkabut sampai lentera yang digantung di ujung dermaga pada malam hari",
+    "paragraphs": [
+      "Baca pasak haluan, daun pakis, susuri dek dari haluan ke buritan, ruang pertama pakis, taruh salinan, ruang kedua pakis, taruh salinan, ruang ketiga gelombang, bukan milik pasak ini, biarkan, cabut pasak, dorong ke jeram, satu jeram satu pemuatan kata Pak Ramlan sambil membelah bambu dengan parang kecilnya, dan aku tidak tahu mengapa harus satu, aku hanya tahu bahwa kalau dua sekaligus tali rotanku kusut, dan anak berjilbab kuning sawi itu berdiri di ujung dermaga menghitung dengan jari, satu, dua, seolah aku bisa salah hitung, dan mungkin aku memang bisa, karena pagi ini kabut menempel di lensaku dan semua ukiran tampak sedikit mirip, pakis dan gelombang dan bunga kopi, tetapi aku membaca pelan, aku selalu membaca pelan, dan pemandu berhelm merah menulis di papan dengan huruf-huruf yang bengkok seperti pasak yang belum diampelas, dan ia menyebut pekerjaanku dengan kata yang panjang, kontraksi, dan aku menyimpannya di kotak kuninganku di samping kata dorong.",
+      "Bungkusan dari warung hilir, ruang terbuka bergelombang di dalamnya, dan rakit kecil di dek berpasak gelombang juga, berhenti, berhenti, kalau kumuat sekarang ruang warung akan dikira milik rakit kecil, dan nanti waktu rakit kecil dimuati barang warung ikut terisi barang lain, tertukar, dan aku tidak suka barang tertukar, maka ambil pahat, ukir ulang pasak rakit kecil menjadi bunga kopi, ukir ulang setiap ruangnya yang bergelombang menjadi bunga kopi, rakit yang sama dengan nama lain, tidak ada yang berubah kecuali nama, baru muat, dan anak itu bertanya kenapa repot-repot, dan pemandu itu menjawab dengan huruf lagi, dan aku tidak mengerti hurufnya tetapi aku mengerti bahwa pahatku benar, lalu rakit pengantar, rakit yang mengembalikan apa saja yang dimuatkan kepadanya, dua rakit pengantar di dua ruang pakis, jeram kedua, yang depan memuat yang belakang dan mengembalikannya, jeram ketiga, memuat bungkusan gelombang dan mengembalikannya, lubuk tenang, satu bungkusan saja, periksa dari haluan ke buritan, tidak ada pasak, tidak ada yang terseret, selesai, selesai adalah kata yang paling kusukai.",
+      "Sore, Pak Ramlan bercerita tentang rakit kembar di Lubuk Pusar, rakit yang dimuati dirinya sendiri dan kembali seperti semula, dan aku membayangkan diriku memuatnya, baca pasak, isi ruang, cabut, dorong, dan yang ada di depanku rakit yang sama, baca pasak, isi ruang, cabut, dorong, rakit yang sama, dan aku akan terus melakukannya sampai kuningan sendiku berkarat, dan Pak Ramlan berkata jangan ditunggu, dan aku menyimpan kalimat itu juga, jangan ditunggu, di samping selesai, lalu Batu Belah, dua rakit menyeret bungkusan dalam satu rombongan, pemandu memuat yang besar dulu, anak itu memuat yang kecil dulu, dua alur, satu sempit satu lebar, dan di lubuk bawah keduanya membawa zv, muatan yang sama, dan aku tidak tahu mengapa harus sama, pemandu bilang ada buktinya dan buktinya panjang, dan malam turun, dan sungai di bawah dermaga menyala samar emas dan nila seperti dalam dongeng, rakit memuat rakit memuat rakit, dan aku menggantung lentera di ujung dermaga, dan memeriksa rakit terakhir dari haluan ke buritan, tidak ada pasak yang menunggu, tidak ada bungkusan yang terseret, selesai."
+    ]
+  },
+  "song": {
+    "title": "Satu Jeram Satu Muatan",
+    "artist": "Sanggar Canang Lawe Alas",
+    "album": "Almanak Kalkulus Lambda · Lagu Ketiga",
+    "tempo": "104 BPM · Irama tepuk yang mengalir seperti jeram",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/sekilas-reduksi-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pasak di haluan menunggu muatan,",
+          "ruang bertanda berjajar di depan,",
+          "datang bungkusan, baca tandanya,",
+          "isi setiap ruang yang sama."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau namanya bertabrakan,",
+          "pahat pasaknya, ganti ukiran,",
+          "barang orang jangan tertukar,",
+          "baru dimuat, baru berlayar."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu jeram, satu muatan,",
+          "redeks dikerjakan, kontraktum di tangan,",
+          "ulang lagi sampai air tenang,",
+          "bentuk normal, pulanglah senang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Rakit berekor makin panjang,",
+          "tiap jeram satu bungkusan datang,",
+          "rakit kembar di Lubuk Pusar,",
+          "dimuat dirinya, terus berputar."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di Batu Belah alur terbagi,",
+          "luar lebih dulu, dalam lebih dulu lagi,",
+          "di lubuk bawah kita berjumpa,",
+          "zv di tangan, muatan yang sama."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lentera digantung di ujung dermaga,",
+          "semua jalan bertemu jua,",
+          "tapi pusaran tak pernah tenang,",
+          "jangan ditunggu, pulanglah, sayang."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebuah sanggar di lembah Alas dengan canang, gendang, dan suling bambu, diiringi tepuk tangan dan tepukan dada berirama yang mengingatkan pada tari Mesekat, tari duduk berbaris orang Alas. Bait 1 dibuka oleh satu canang dengan pukulan tunggal yang teratur, seperti robot yang membaca pasak lalu mengisi ruang demi ruang. Bait 2 melambat dan suling masuk pelan, seperti pahat yang mengukir ulang sebuah tanda. Reff dinyanyikan bersama dengan tepukan serempak di setiap awal baris, satu tepukan untuk satu jeram. Bait 3 menambah satu tepukan di akhir setiap baris, makin panjang seperti rakit berekor, lalu pada dua baris terakhir pola yang sama diulang persis, seperti rakit kembar yang berputar. Bridge dinyanyikan bersahutan oleh dua barisan penari yang mengambil alur berbeda dan bertemu pada baris terakhir dalam satu suara. Outro kembali ke satu canang yang makin pelan, seperti lentera yang digantung di ujung dermaga."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Dermaga ke Malam di Batu Belah",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari dermaga bambu yang berkabut di tepi Sungai Alas, melewati siang yang penuh muatan dan jeram, senja di sebuah pusaran, sampai malam ketika dua alur sungai bertemu lagi, dan merasakan bagaimana satu gerakan sederhana, mengisi setiap tempat yang bertanda sama, bisa menjadi sebuah perhitungan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Dermaga",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ujung dermaga bambu pada subuh yang dingin. Di depanmu Sungai Alas mengalir berwarna teh susu, dan kabut putih menempel di dinding hutan di seberang. Bunyi jeram terdengar dari hilir, bergemuruh pelan. Di tepi dermaga tertambat sebuah rakit bambu kosong. Di haluannya terpasang sebuah pasak berukir daun pakis, dan di lantainya ada ruang-ruang kecil yang juga berukir. Rakit itu belum ke mana-mana. Ia menunggu.",
+        "sensoryCue": "Rasakan bambu dermaga yang basah dan dingin di telapak kakimu, dan hirup bau sungai sehabis hujan.",
+        "image": "/images/sekilas-reduksi-lambda/guided-1.webp",
+        "conceptAnchor": "Sebuah abstraksi $\\lambda x.\\, M$: badan $M$ dengan tempat-tempat $x$ yang menunggu sesuatu untuk dimasukkan."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Salinan di Setiap Ruang",
+        "durationSeconds": 35,
+        "prompt": "Matahari sudah tinggi. Sebuah bungkusan rotan diikatkan di buritan rakit itu. Sebuah robot bambu yang jangkung membaca pasak di haluan, lalu berjalan pelan menyusuri lantai rakit. Di setiap ruang yang berukir daun pakis, ia meletakkan satu salinan bungkusan. Satu, dua, tiga. Di ruang yang berukir bentuk lain, ia tidak meletakkan apa-apa. Perhatikan ketelitiannya: tidak ada ruang bertanda yang terlewat, tidak ada ruang lain yang tersentuh.",
+        "sensoryCue": "Dengarkan bunyi lembut rotan yang diletakkan di atas bambu, satu demi satu, dengan irama yang sama.",
+        "image": "/images/sekilas-reduksi-lambda/section-muatan.webp",
+        "conceptAnchor": "Substitusi dan kontraksi-$\\beta$: redeks $(\\lambda x.\\, M)N$ diganti kontraktum $M[N/x]$, dengan $N$ di setiap tempat $x$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tiga Jeram",
+        "durationSeconds": 40,
+        "prompt": "Masih di siang yang sama, rakit itu didorong ke arus. Ia meluncur ke jeram pertama, terangkat dan terhempas, dan sesuatu di atasnya berubah: satu pekerjaan selesai. Jeram kedua, satu pekerjaan lagi. Jeram ketiga, satu lagi. Lalu air melambat, melebar, dan menjadi hijau tua. Lubuk yang tenang. Rakit itu berhenti berputar-putar dan terapung diam. Di atasnya tinggal satu bungkusan. Tak ada lagi yang menunggu.",
+        "sensoryCue": "Rasakan percikan air dingin di wajahmu di setiap jeram, lalu keheningan yang tiba-tiba ketika air menjadi tenang.",
+        "image": "/images/sekilas-reduksi-lambda/section-jeram.webp",
+        "conceptAnchor": "Reduksi langkah demi langkah sampai bentuk normal: $(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\rightarrow_\\beta (\\lambda z.\\, z)(\\lambda z.\\, z)y \\rightarrow_\\beta (\\lambda z.\\, z)y \\rightarrow_\\beta y$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Pusaran di Waktu Senja",
+        "durationSeconds": 40,
+        "prompt": "Senja tiba, dan langit di atas lembah berwarna emas kemerahan. Di sebuah lubuk di hulu, air berputar tanpa henti, berkilau emas dan nila. Di tengah pusaran itu berputar sebuah rakit kecil yang terikat pada kembarannya. Setiap kali ia dimuati, ia kembali persis seperti semula, dan terus berputar. Kamu memandangnya sebentar, lalu dengan tenang memutuskan untuk tidak menunggunya. Ada pekerjaan yang tak punya akhir, dan mengakuinya bukan kekalahan.",
+        "sensoryCue": "Dengarkan desis air yang berputar, tak pernah naik, tak pernah turun, dan biarkan napasmu tetap pelan.",
+        "image": "/images/sekilas-reduksi-lambda/section-pusar.webp",
+        "conceptAnchor": "Term tanpa bentuk normal: $(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dua Alur di Malam Hari",
+        "durationSeconds": 45,
+        "prompt": "Malam turun. Sungai di bawahmu menyala samar, emas dan nila, seperti dalam dongeng. Di depanmu sebuah batu besar membelah arus menjadi dua alur. Dua rakit kecil berpisah di batu itu: yang satu ke kiri, yang lain ke kanan. Alur kiri sempit dan berbatu, alur kanan lebar dan deras. Kamu mengikuti keduanya dengan mata. Di bawah batu, kedua alur bertemu lagi di satu lubuk, dan kedua rakit tiba membawa muatan yang sama. Tarik napas panjang. Jalan yang berbeda bisa membawa ke tempat yang sama.",
+        "sensoryCue": "Rasakan udara malam yang sejuk dan dengarkan dua bunyi arus yang perlahan menjadi satu bunyi.",
+        "image": "/images/sekilas-reduksi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Dua redeks, dua jalur, satu ujung: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ tereduksi lewat $(\\lambda y.\\, yv)z$ atau $(\\lambda x.\\, zx)v$ ke $zv$, pratinjau sifat Church–Rosser."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh lima pertanyaan yang paling sering muncul tentang reduksi term lambda: substitusi $M[N/x]$ dan penggantian nama variabel terikat, redeks dan kontraktum, reduksi satu langkah $\\rightarrow_\\beta$ dan banyak langkah $\\twoheadrightarrow_\\beta$, bentuk normal, term yang makin panjang atau tak berubah, dan dua jalur yang bertemu.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang bisa dilakukan dengan term lambda?",
+        "answer": "Menurut naskah: menyederhanakannya. Setiap kali abstraksi $\\lambda x.\\, M$ diterapkan pada term $N$, kita boleh mengganti seluruh aplikasi itu dengan $M$ yang $x$-nya diganti $N$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $M[N/x]$?",
+        "answer": "Hasil mensubstitusikan $N$ ke $x$ di dalam $M$: setiap kemunculan bebas $x$ di $M$ diganti dengan $N$, sesudah mengganti nama variabel terikat $M$ yang akan bertabrakan dengan variabel bebas $N$.",
+        "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu redeks?",
+        "answer": "Term berbentuk $(\\lambda x.\\, M)N$: sebuah abstraksi yang langsung diterapkan pada suatu term. Hanya term berbentuk inilah yang bisa dikontraksi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu kontraksi-$\\beta$ dan kontraktum?",
+        "answer": "Kontraksi-$\\beta$ adalah tindakan mengganti redeks $(\\lambda x.\\, M)N$ dengan $M[N/x]$. Term $M[N/x]$ itu disebut kontraktum dari redeks tersebut. Secara intuitif keduanya bermakna sama.",
+        "formula": "(\\lambda x.\\, M)N \\leadsto M[N/x]"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa beda $P \\rightarrow_\\beta P'$ dan $P \\twoheadrightarrow_\\beta P'$?",
+        "answer": "$P \\rightarrow_\\beta P'$ berarti $P'$ diperoleh dari $P$ dengan satu kontraksi-$\\beta$ pada salah satu subterm-nya. $P \\twoheadrightarrow_\\beta P'$ berarti $P'$ diperoleh dengan sejumlah langkah seperti itu, termasuk nol langkah."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Kapan sebuah term disebut normal?",
+        "answer": "Bila tak bisa direduksi-$\\beta$ lagi. Naskah menyebutnya tak tereduksi-$\\beta$ atau normal-$\\beta$. Itu terjadi tepat bila tak satu pun subterm-nya berbentuk redeks."
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Apakah mengganti nama variabel terikat mengubah term?",
+        "answer": "Tidak. Dua term yang hanya berbeda pada nama variabel terikat, misalnya $\\lambda w.\\, xxw$ dan $\\lambda v.\\, xxv$, setara-$\\alpha$, dan naskah menganggap keduanya term yang sama. Karena itu kita bebas mengganti nama terikat sebelum substitusi tanpa mengubah makna apa pun. Yang tidak boleh diganti sembarangan adalah nama variabel bebas.",
+        "formula": "\\lambda w.\\, xxw \\;\\text{ dan }\\; \\lambda v.\\, xxv \\text{ dianggap sama}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa ada banyak notasi untuk substitusi?",
+        "answer": "Kebiasaan penulis berbeda-beda. Selain $M[N/x]$, ada $[N/x]M$, $[x/N]M$, dan $M[x/N]$. Naskah berpesan: awas. Pada dua notasi terakhir, variabel yang diganti ditulis di kiri garis miring, kebalikan dari notasi naskah.",
+        "formula": "M[N/x] \\qquad [N/x]M \\qquad [x/N]M \\qquad M[x/N]"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa panah di sini diberi $\\beta$, padahal naskah tidak?",
+        "answer": "Naskah menulis panah polos untuk reduksi satu langkah dan panah berkepala dua untuk reduksi. Di situs ini panah diberi $\\beta$ kecil, $\\rightarrow_\\beta$ dan $\\twoheadrightarrow_\\beta$, supaya tak tertukar dengan penghubung jika-maka $\\to$ dari logika. Maknanya sama."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $(\\lambda z.\\, z)(\\lambda z.\\, z)y$?",
+        "answer": "Aplikasi berasosiasi ke kiri, jadi term itu berarti $((\\lambda z.\\, z)(\\lambda z.\\, z))y$. Seluruhnya bukan redeks, karena bagian kirinya aplikasi. Redeksnya adalah $(\\lambda z.\\, z)(\\lambda z.\\, z)$.",
+        "formula": "(\\lambda z.\\, z)(\\lambda z.\\, z)y \\equiv ((\\lambda z.\\, z)(\\lambda z.\\, z))y"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $yyz$ harus ditulis berkurung di $\\lambda w.\\, (yyz)(yyz)w$?",
+        "answer": "Karena yang dimasukkan adalah term $yyz$ sebagai satu kesatuan. Tanpa kurung, $yyzyyzw$ dibaca sebagai deretan aplikasi dari kiri, $((((((yy)z)y)y)z)w)$, yang merupakan term lain."
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\Omega$?",
+        "answer": "Nama yang lazim di banyak buku untuk term $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Naskah tidak memakai nama ini, tetapi memakai term itu sebagai contoh ketiga: ia tereduksi menjadi dirinya sendiri.",
+        "formula": "\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah kita langsung mengganti $x$ dengan $N$ tanpa memperhatikan variabel terikat?",
+        "answer": "Tidak. Bila $N$ memuat variabel bebas yang namanya sama dengan variabel terikat di $M$, variabel itu bisa tertangkap. Contoh: $(\\lambda w.\\, xxw)[w/x]$ bukan $\\lambda w.\\, www$, melainkan $\\lambda v.\\, wwv$ sesudah $w$ yang terikat diganti namanya.",
+        "formula": "(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah substitusi mengganti semua $x$, termasuk yang terikat?",
+        "answer": "Tidak, hanya kemunculan bebas. Dalam $x(\\lambda x.\\, x)$, hanya $x$ pertama yang bebas, jadi $(x(\\lambda x.\\, x))[y/x] = y(\\lambda x.\\, x)$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah reduksi selalu membuat term lebih pendek?",
+        "answer": "Tidak. Contoh kedua naskah, $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$, bertambah satu $y$ di setiap langkah. Kontraksi memang menghapus satu $\\lambda$, tetapi $N$ bisa tersalin berkali-kali."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap term punya bentuk normal?",
+        "answer": "Tidak. $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ hanya bisa tereduksi menjadi dirinya sendiri, dan $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ terus memanjang. Keduanya tak pernah tiba di term tanpa redeks."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa hubungan rakit di Sungai Alas dengan kalkulus lambda?",
+        "answer": "Rakit berpasak di haluan adalah abstraksi $\\lambda x.\\, M$; bungkusan yang terikat di buritan membuatnya menjadi redeks $(\\lambda x.\\, M)N$. Memuat salinan bungkusan ke setiap ruang bertanda adalah substitusi, dan satu pemuatan per jeram adalah reduksi satu langkah. Lubuk tenang adalah bentuk normal."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan Si Galah ketika memahat ulang pasak rakit kecil?",
+        "answer": "Penggantian nama variabel terikat sebelum substitusi. Rakit kecil dengan pasak baru adalah term yang setara-$\\alpha$ dengan yang lama, jadi tak ada yang berubah kecuali nama, tetapi sekarang tak ada ruang terbuka dari luar yang bisa tertukar."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa contoh kedua tak pernah berhenti, apa pun pilihan kita?",
+        "answer": "Tulis $A$ untuk $\\lambda x.\\, xxy$. Di setiap tahap, term berbentuk $AAy\\cdots y$, dan satu-satunya redeks adalah $AA$, yang kontraktumnya $AAy$. Jadi setiap barisan reduksi mengikuti jalan yang sama tanpa akhir. Penjelasan ini pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bila sebuah term punya bentuk normal, apakah setiap jalur reduksi pasti sampai ke sana?",
+        "answer": "Tidak selalu. Contoh tambahan: $(\\lambda x.\\, z)\\Omega$ tereduksi dalam satu langkah ke bentuk normal $z$ bila redeks terluar dikontraksi, tetapi jalur yang selalu mengontraksi $\\Omega$ di dalamnya berputar selamanya. Sifat Church–Rosser hanya menjamin jalur-jalur bisa dipertemukan, bukan bahwa setiap jalur berakhir.",
+        "formula": "(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta z"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah kebetulan bahwa kedua jalur di contoh keempat bertemu di $zv$?",
+        "answer": "Bukan. Naskah menyebutnya gambaran dari sifat yang dalam dan penting, sifat Church–Rosser: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, selalu ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Topik berikutnya menyatakannya."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bisakah redeks berada di dalam badan sebuah abstraksi?",
+        "answer": "Bisa. Reduksi satu langkah boleh mengontraksi redeks di subterm mana pun. Misalnya $\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z$, dan pada contoh keempat naskah, redeks terdalam $(\\lambda y.\\, yx)z$ berada di dalam badan $\\lambda x$.",
+        "formula": "\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa hubungan reduksi dengan komputasi?",
+        "answer": "Dalam kalkulus lambda murni, reduksi adalah satu-satunya cara menghitung. Topik-topik berikutnya di bab ini memakai term lambda untuk mewakili bilangan dan fungsi aritmetika, dan bentuk normal berperan sebagai hasil perhitungan. Term tanpa bentuk normal berperan mirip perhitungan yang tak berhenti. Penjelasan ini pengayaan yang menghubungkan naskah dengan bab-bab komputabilitas."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Bisakah kita selalu memutuskan apakah sebuah term punya bentuk normal?",
+        "answer": "Tidak ada cara mekanis yang selalu berhasil untuk itu. Pertanyaan ini setara dengan masalah penghentian mesin Turing, yang sudah kita kenal tak terputuskan. Untuk term tertentu, seperti $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, kita bisa melihatnya langsung, tetapi tak ada satu prosedur yang menjawab untuk semua term. Jawaban ini pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-25",
+        "category": "Analogi",
+        "question": "Mengapa rakit berekor dan rakit kembar digambarkan sebagai dongeng, bukan kejadian sehari-hari di dermaga?",
+        "answer": "Karena keduanya tak mungkin terjadi pada rakit sungguhan: rakit yang memuat salinan dirinya sendiri tanpa akhir hanya ada di Sungai Reduksi Beta, sungai khayalan di Pulau Abstraksi. Dalam kalkulus lambda, term seperti $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ justru sangat biasa, karena apa saja boleh diterapkan pada apa saja, termasuk pada dirinya sendiri."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang reduksi term lambda: substitusi M[N/x] dengan penggantian nama variabel terikat, catatan tentang notasi lain, kontraksi-β, redeks dan kontraktum, reduksi satu langkah dan reduksi, bentuk normal-β, empat contoh dari naskah, dan pengantar sifat Church–Rosser. Sesudahnya ada catatan tambahan yang ditandai: pengingat sintaks, rincian setiap contoh, penangkapan variabel, term yang tak punya bentuk normal, redeks di dalam abstraksi, hubungan dengan komputasi, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Menyederhanakan Term Lambda",
+        "body": "Apa yang bisa dilakukan dengan term lambda? Menyederhanakannya. Bila $M$ dan $N$ term lambda sembarang dan $x$ variabel sembarang, kita bisa memakai $M[N/x]$ untuk menyatakan hasil mensubstitusikan $N$ ke $x$ di dalam $M$, sesudah mengganti nama setiap variabel terikat $M$ yang akan mengganggu variabel bebas $N$ setelah substitusi."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Substitusi",
+        "body": "Sebagai contoh,",
+        "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Notasi",
+        "body": "Notasi lain untuk substitusi adalah $[N/x]M$, $[x/N]M$, dan juga $M[x/N]$. Awas!",
+        "formula": "[N/x]M \\qquad [x/N]M \\qquad M[x/N]"
+      },
+      {
+        "kind": "defn",
+        "title": "Kontraksi-$\\beta$, Redeks, Kontraktum",
+        "body": "Secara intuitif, $(\\lambda x.\\, M)N$ dan $M[N/x]$ bermakna sama; tindakan mengganti term pertama dengan term kedua disebut kontraksi-$\\beta$. Term $(\\lambda x.\\, M)N$ disebut redeks dan $M[N/x]$ kontraktumnya.",
+        "formula": "(\\lambda x.\\, M)N \\leadsto M[N/x]"
+      },
+      {
+        "kind": "defn",
+        "title": "Reduksi-$\\beta$ dan Bentuk Normal-$\\beta$",
+        "body": "Secara umum, bila term $P$ bisa diubah menjadi $P'$ dengan kontraksi-$\\beta$ pada suatu subterm, kita berkata $P$ tereduksi-$\\beta$ menjadi $P'$ dalam satu langkah, dan menulis $P \\rightarrow_\\beta P'$. Bila dari $P$ kita bisa memperoleh $P'$ dengan sejumlah reduksi satu langkah (mungkin tak satu pun), maka $P$ tereduksi-$\\beta$ menjadi $P'$; dalam lambang, $P \\twoheadrightarrow_\\beta P'$. Term yang tak bisa direduksi-$\\beta$ lebih jauh disebut tak tereduksi-$\\beta$, atau normal-$\\beta$. Kita akan berkata \"tereduksi\" sebagai ganti \"tereduksi-$\\beta$\", dan seterusnya, bila konteksnya jelas.",
+        "formula": "P \\rightarrow_\\beta P' \\qquad P \\twoheadrightarrow_\\beta P'"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1",
+        "body": "Mari kita lihat beberapa contoh. Pertama, kita punya",
+        "formula": "\\begin{aligned} (\\lambda x.\\, xxy)\\, \\lambda z.\\, z &\\rightarrow_\\beta (\\lambda z.\\, z)(\\lambda z.\\, z)y \\\\ &\\rightarrow_\\beta (\\lambda z.\\, z)y \\\\ &\\rightarrow_\\beta y. \\end{aligned}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2",
+        "body": "\"Menyederhanakan\" sebuah term bisa membuatnya lebih rumit:",
+        "formula": "\\begin{aligned} (\\lambda x.\\, xxy)(\\lambda x.\\, xxy) &\\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\\\ &\\rightarrow_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\\\ &\\rightarrow_\\beta \\cdots \\end{aligned}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3",
+        "body": "Reduksi juga bisa membiarkan sebuah term tak berubah:",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 4",
+        "body": "Selain itu, beberapa term bisa direduksi dengan lebih dari satu cara. Misalnya, $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow_\\beta (\\lambda y.\\, yv)z$ dengan mengontraksi aplikasi terluar; dan $(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\rightarrow_\\beta (\\lambda x.\\, zx)v$ dengan mengontraksi yang terdalam. Namun perhatikan bahwa dalam kasus ini kedua term tersebut tereduksi lebih lanjut ke term yang sama, $zv$.",
+        "formula": "(\\lambda y.\\, yv)z \\;\\leftarrow_\\beta\\; (\\lambda x.\\, (\\lambda y.\\, yx)z)v \\;\\rightarrow_\\beta\\; (\\lambda x.\\, zx)v"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Menuju Sifat Church–Rosser",
+        "body": "Hasil akhir pada contoh terakhir bukan kebetulan, melainkan gambaran dari sifat yang dalam dan penting dari kalkulus lambda, yang dikenal sebagai \"sifat Church–Rosser\"."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengingat Sintaks",
+        "body": "Term lambda murni dibentuk dari variabel, aplikasi $(MN)$, dan abstraksi $(\\lambda x.\\, M)$. Kurung boleh dihilangkan dengan dua kebiasaan: aplikasi berasosiasi ke kiri, jadi $MNP$ berarti $((MN)P)$; dan abstraksi menjangkau sejauh mungkin ke kanan, jadi $\\lambda x.\\, MN$ berarti $(\\lambda x.\\, (MN))$. Variabel dalam jangkauan $\\lambda$ yang menyebut namanya terikat, yang lain bebas. Term yang hanya berbeda pada nama variabel terikat, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$, dianggap sama.",
+        "formula": "\\lambda x.\\, xxy \\equiv (\\lambda x.\\, ((xx)y))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Nama Terikat Harus Diganti",
+        "body": "Naskah hanya menyebut syarat penggantian nama dalam definisi. Contohnya di luar naskah: $(\\lambda w.\\, xxw)[w/x]$. Bila kedua $x$ langsung diganti $w$, hasilnya $\\lambda w.\\, www$, dan $w$ yang dimasukkan, yang semula bebas, menjadi terikat. Maknanya berubah: fungsi yang tadinya menerapkan $ pada $ lalu pada masukannya kini menerapkan masukannya pada dirinya sendiri, dua kali. Yang benar: karena $\\lambda w.\\, xxw$ dianggap sama dengan $\\lambda v.\\, xxv$, kita mensubstitusi pada yang kedua dan mendapat $\\lambda v.\\, wwv$.",
+        "formula": "(\\lambda w.\\, xxw)[w/x] = \\lambda v.\\, wwv \\neq \\lambda w.\\, www"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Hanya Kemunculan Bebas yang Diganti",
+        "body": "Substitusi $M[N/x]$ mengganti kemunculan bebas $x$ saja. Kemunculan $x$ di dalam jangkauan $\\lambda x$ milik abstraksi itu dan tidak disentuh. Contoh tambahan: $(x(\\lambda x.\\, x))[y/x] = y(\\lambda x.\\, x)$. Akibatnya, bila $x$ tak muncul bebas di $M$, maka $M[N/x] = M$, dan $N$ lenyap.",
+        "formula": "(x(\\lambda x.\\, x))[y/x] = y(\\lambda x.\\, x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Contoh 1",
+        "body": "Langkah pertama mengontraksi seluruh term, karena seluruh term adalah redeks dengan badan $xxy$ dan argumen $\\lambda z.\\, z$: kontraktumnya $(xxy)[\\lambda z.\\, z/x] = (\\lambda z.\\, z)(\\lambda z.\\, z)y$. Term ini dibaca $((\\lambda z.\\, z)(\\lambda z.\\, z))y$, jadi seluruhnya bukan redeks; redeks satu-satunya adalah $(\\lambda z.\\, z)(\\lambda z.\\, z)$, yang kontraktumnya $z[\\lambda z.\\, z/z] = \\lambda z.\\, z$. Hasilnya $(\\lambda z.\\, z)y$, yang sendiri adalah redeks dengan kontraktum $y$. Karena $y$ tak memuat redeks, $y$ adalah bentuk normal dari term semula.",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda z.\\, z) \\twoheadrightarrow_\\beta y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh 2 dan 3 Tak Punya Bentuk Normal",
+        "body": "Tulis $A \\equiv \\lambda x.\\, xxy$. Kontraktum $AA$ adalah $(xxy)[A/x] = AAy$. Pada setiap tahap term berbentuk $AAy\\cdots y$; $A$ dan $y$ tak memuat redeks, dan aplikasi yang bagian kirinya $AAy\\cdots$ bukan redeks, jadi satu-satunya redeks adalah $AA$. Maka setiap barisan reduksi dari $AA$ tak berujung. Hal yang sama berlaku untuk $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, yang satu-satunya redeksnya adalah dirinya sendiri dan kontraktumnya sama dengan dirinya. Catatan ini pengayaan di luar naskah.",
+        "formula": "AA \\rightarrow_\\beta AAy \\rightarrow_\\beta AAyy \\rightarrow_\\beta \\cdots \\qquad \\Omega \\rightarrow_\\beta \\Omega"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Contoh 4",
+        "body": "Term $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ memuat dua redeks: seluruh term, dengan badan $(\\lambda y.\\, yx)z$ dan argumen $v$, serta subterm $(\\lambda y.\\, yx)z$ di dalam badan itu. Kontraksi terluar: $((\\lambda y.\\, yx)z)[v/x] = (\\lambda y.\\, yv)z$. Kontraksi terdalam: $(yx)[z/y] = zx$, sehingga term menjadi $(\\lambda x.\\, zx)v$. Lalu $(\\lambda y.\\, yv)z \\rightarrow_\\beta zv$ dan $(\\lambda x.\\, zx)v \\rightarrow_\\beta zv$. Term $zv$ tak memuat redeks, jadi kedua jalur berakhir di bentuk normal yang sama.",
+        "formula": "(\\lambda x.\\, (\\lambda y.\\, yx)z)v \\twoheadrightarrow_\\beta zv"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Reduksi Satu Langkah di Dalam Abstraksi",
+        "body": "Karena kontraksi boleh dilakukan pada subterm mana pun, redeks di dalam badan abstraksi juga bisa dikontraksi, misalnya $\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z$. Sebuah term normal tepat bila tak ada redeks di mana pun, termasuk di dalam badan abstraksi. Jadi $\\lambda x.\\, xxy$ normal, sedangkan $\\lambda z.\\, (\\lambda x.\\, x)z$ tidak.",
+        "formula": "\\lambda z.\\, (\\lambda x.\\, x)z \\rightarrow_\\beta \\lambda z.\\, z"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sifat Church–Rosser dan Batasnya",
+        "body": "Topik berikutnya menyatakan sifat Church–Rosser: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, ada term $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Sifat ini tidak berkata setiap term punya bentuk normal, dan tidak pula berkata setiap jalur berakhir. Contoh tambahan: $(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta z$ bila redeks terluar dikontraksi, tetapi jalur yang terus mengontraksi $\\Omega$ di dalamnya tak pernah berakhir.",
+        "formula": "(\\lambda x.\\, z)\\Omega \\rightarrow_\\beta z \\qquad (\\lambda x.\\, z)\\Omega \\rightarrow_\\beta (\\lambda x.\\, z)\\Omega"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Reduksi sebagai Komputasi",
+        "body": "Dalam kalkulus lambda murni tak ada bilangan atau operasi bawaan; satu-satunya aturan hitung adalah kontraksi-$\\beta$. Topik-topik selanjutnya di bab ini mewakili bilangan asli dan fungsi aritmetika dengan term lambda, dan \"menghitung\" berarti mereduksi sampai bentuk normal. Term tanpa bentuk normal berperan seperti perhitungan yang tak berhenti, sejajar dengan mesin Turing yang tak pernah berhenti atau fungsi rekursif parsial yang tak terdefinisi pada suatu masukan. Catatan ini pengayaan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh Tambahan Dikerjakan",
+        "body": "Reduksi $(\\lambda f.\\, f(fz))(\\lambda x.\\, x)$. Langkah pertama menyalin $\\lambda x.\\, x$ ke dua kemunculan $f$: hasilnya $(\\lambda x.\\, x)((\\lambda x.\\, x)z)$. Term ini punya dua redeks, seluruh term dan $(\\lambda x.\\, x)z$. Kontraksi yang luar mengembalikan argumennya, $(\\lambda x.\\, x)z$; kontraksi yang dalam mengganti $(\\lambda x.\\, x)z$ dengan $z$ sehingga term menjadi $(\\lambda x.\\, x)z$ juga. Langkah terakhir menghasilkan $z$. Contoh ini memperlihatkan dua hal sekaligus: argumen bisa tersalin berkali-kali, dan dua pilihan redeks yang berbeda bisa langsung memberi term yang sama.",
+        "formula": "(\\lambda f.\\, f(fz))(\\lambda x.\\, x) \\twoheadrightarrow_\\beta z"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Substitusi",
+        "body": "Hitung $(xyx)[\\lambda z.\\, z/x]$, $(\\lambda y.\\, xy)[z/x]$, dan $(\\lambda y.\\, xy)[y/x]$. Jawaban: $(\\lambda z.\\, z)y(\\lambda z.\\, z)$; $\\lambda y.\\, zy$; dan $\\lambda u.\\, yu$, sesudah $y$ yang terikat diganti dengan nama baru $u$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Reduksi sampai Normal",
+        "body": "Reduksi $(\\lambda x.\\, \\lambda y.\\, x)uv$ sampai bentuk normal. Jawaban: term ini dibaca $((\\lambda x.\\, \\lambda y.\\, x)u)v$; langkah pertama menghasilkan $(\\lambda y.\\, u)v$, langkah kedua menghasilkan $u$. Dua langkah, dan $v$ lenyap karena $y$ tak muncul di badan $u$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3 dan 4: Dua Jalur dan Jalur yang Tak Berakhir",
+        "body": "Latihan 3: tunjukkan kedua redeks di $(\\lambda x.\\, x)((\\lambda y.\\, y)z)$ dan reduksi lewat dua jalur. Jawaban: redeks terluar memberi $(\\lambda y.\\, y)z$, redeks terdalam memberi $(\\lambda x.\\, x)z$; keduanya tereduksi ke $z$. Latihan 4: apakah $(\\lambda x.\\, z)\\Omega$ punya bentuk normal? Jawaban: ya, $z$, lewat kontraksi redeks terluar; tetapi jalur yang selalu mengontraksi $\\Omega$ tak pernah berakhir."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Dermaga Rakit Sungai Alas",
+        "body": "Rakit berpasak di haluan adalah abstraksi $\\lambda x.\\, M$: pasak menyebut $x$, dek adalah badan $M$, dan ruang bertanda sama adalah kemunculan $x$. Bungkusan di buritan menjadikannya redeks $(\\lambda x.\\, M)N$. Si Galah yang menaruh salinan bungkusan di setiap ruang bertanda dan mencabut pasak melakukan kontraksi-$\\beta$. Pahat yang mengukir ulang pasak rakit kecil adalah penggantian nama variabel terikat. Satu jeram satu pemuatan adalah $\\rightarrow_\\beta$, perjalanan dari dermaga sampai tempat singgah adalah $\\twoheadrightarrow_\\beta$, dan lubuk tenang adalah bentuk normal. Rakit pengantar adalah $\\lambda z.\\, z$, rakit berekor adalah contoh 2, rakit kembar di Lubuk Pusar adalah contoh 3, dan Batu Belah adalah contoh 4."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Reduction of Lambda Terms}\n\nWhat can one do with lambda terms? Simplify them. If $M$ and $N$ are\nany lambda terms and $x$ is any variable, we can use $\\Subst{M}{N}{x}$ to\ndenote the result of substituting $N$ for~$x$ in~$M$, after renaming\nany bound variables of $M$ that would interfere with the free\nvariables of~$N$ after the substitution. For example,\n\\[\n\\Subst{(\\lambd[w][xxw])}{yyz}{x} = \\lambd[w][(yyz)(yyz)w].\n\\]\n\n[...]\n\nIntuitively, $(\\lambd[x][M])N$ and $\\Subst{M}{N}{x}$ have the same\nmeaning; the act of replacing the first term by the second is called\n\\emph{$\\beta$-contraction}. $(\\lambd[x][M])N$ is called a \\emph{redex}\nand $\\Subst{M}{N}{x}$ its \\emph{contractum}. [...]\nand write $P \\redone P'$. [...] in symbols, $P \\red P'$. A term that\ncannot be $\\beta$-reduced any further is called\n\\emph{$\\beta$-irreducible}, or \\emph{$\\beta$-normal}. [...]\n\n\\item It can also leave a term unchanged:\n\\[\n(\\lambd[x][xx])(\\lambd[x][xx]) \\redone (\\lambd[x][xx])(\\lambd[x][xx]).\n\\]\n[...]\n\nThe final outcome in the last example is not a coincidence, but rather\nillustrates a deep and important property of the lambda calculus, known as the\n``Church--Rosser property.''",
+    "sourceExcerpts": [
+      {
+        "heading": "Substitution",
+        "text": "The text writes M[N/x] for the result of substituting N for x in M, after renaming any bound variables of M that would clash with the free variables of N. It warns that other books write the same operation in other orders.",
+        "formula": "(\\lambda w.\\, xxw)[yyz/x] = \\lambda w.\\, (yyz)(yyz)w"
+      },
+      {
+        "heading": "Beta-contraction and Reduction",
+        "text": "Replacing a redex by its contractum is beta-contraction. Doing it to one subterm is one-step reduction; doing it any number of times, possibly none, is reduction. A term that cannot be reduced further is beta-normal.",
+        "formula": "(\\lambda x.\\, M)N \\rightarrow_\\beta M[N/x]"
+      },
+      {
+        "heading": "Terms That Grow or Stay the Same",
+        "text": "Simplifying can make a term more complex, and it can also leave a term unchanged, so reduction need not end in a normal form.",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow_\\beta (\\lambda x.\\, xx)(\\lambda x.\\, xx)"
+      },
+      {
+        "heading": "Two Ways, One Result",
+        "text": "Some terms can be reduced in more than one way, yet in the example both results reduce further to the same term. This illustrates the Church-Rosser property.",
+        "formula": "(\\lambda y.\\, yv)z \\rightarrow_\\beta zv \\leftarrow_\\beta (\\lambda x.\\, zx)v"
+      }
+    ]
+  }
+}

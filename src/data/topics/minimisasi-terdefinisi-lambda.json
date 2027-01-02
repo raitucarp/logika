@@ -1,0 +1,1662 @@
+{
+  "sectionId": "lam-int-min",
+  "slug": "minimisasi-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Malam demi Malam di Bawah Durian",
+  "originalTitle": "The λ-Definable Functions are Closed under Minimization",
+  "texPath": "content/lambda-calculus/introduction/minimization.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/minimization.tex",
+  "concepts": [
+    {
+      "id": "lmin-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))",
+      "summary": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term lambda $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$. Numeral adalah pengulang: diberi $f$, ia mengembalikan fungsi yang membawa $y$ ke $f^n(y)$. Setiap numeral sudah dalam bentuk normal.",
+      "connectionNote": "Simpul-simpul di tali hitung Si Ceblok: malam ketiga adalah tiga simpul, dan yang dipahami robot itu hanya ulangi mengikat tiga kali."
+    },
+    {
+      "id": "lmin-define",
+      "kind": "Definisi",
+      "label": "Term yang Mendefinisikan Fungsi secara Lambda",
+      "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilai itu terdefinisi, dan tak punya bentuk normal ketika nilai itu tak terdefinisi. Bagian ini sangat bergantung pada separuh kedua syarat itu.",
+      "connectionNote": "Si Ceblok lulus ujian jaga bila ia menyebut malam yang benar setiap kali ada durian jatuh, dan tidak pernah pura-pura selesai bila durian itu memang tak pernah jatuh."
+    },
+    {
+      "id": "lmin-mu",
+      "kind": "Definisi",
+      "label": "Minimisasi Tak Terbatas",
+      "formula": "g(x) \\simeq \\mu y\\; f(x, y)",
+      "summary": "Fungsi $g$ didefinisikan dari $f$ dengan minimisasi bila $g(x)$ adalah bilangan $y$ terkecil dengan $f(x, y) = 0$. Bila tidak ada $y$ seperti itu, $g(x)$ tak terdefinisi. Cara menghitungnya: periksa $f(x, 0)$, lalu $f(x, 1)$, lalu $f(x, 2)$, dan seterusnya, berhenti pada nol pertama. Karena pencarian ini tidak dibatasi, ia bisa tak pernah berhenti.",
+      "connectionNote": "Menunggu durian jatuh malam demi malam mulai malam ini, dan pulang pada malam pertama terdengar bunyi jatuhnya."
+    },
+    {
+      "id": "lmin-simeq",
+      "kind": "Penjelasan",
+      "label": "Tanda Sama Parsial $\\simeq$",
+      "formula": "g(x) \\simeq \\mu y\\; f(x, y)",
+      "summary": "Tanda $\\simeq$ dibaca sama secara parsial: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Tanda ini dipakai karena $\\mu y\\; f(x, y)$ boleh tak terdefinisi, sedangkan tanda $=$ biasa menganggap kedua ruas punya nilai.",
+      "connectionNote": "Kalimat Mbah Karsono malam pertama durian jatuh di pohon empat hanya bermakna bila malam itu memang ada."
+    },
+    {
+      "id": "lmin-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Tertutup terhadap Minimisasi",
+      "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; g(x) \\simeq \\mu y\\; f(x, y) \\text{ terdefinisi-}\\lambda",
+      "summary": "Naskah: misalkan $f(x, y)$ terdefinisi-$\\lambda$ dan $g$ didefinisikan dengan $g(x) \\simeq \\mu y\\; f(x, y)$. Maka $g$ terdefinisi-$\\lambda$. Ini mata rantai terakhir sebelum teorema bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$.",
+      "connectionNote": "Bila ada cara memeriksa setiap malam, ada juga cara menjaga sampai malam pertama itu, dan cara itu bisa ditulis di kartu jaga Si Ceblok."
+    },
+    {
+      "id": "lmin-search",
+      "kind": "Penjelasan",
+      "label": "Pencari $h_x$ yang Mulai dari $n$",
+      "formula": "g(x) \\simeq h_x(0)",
+      "summary": "Gagasan bukti: untuk $x$ yang tetap, buat fungsi $h_x(n)$ yang mencari $y$ mulai dari $n$. Maka $g(x)$ tak lain $h_x(0)$, yaitu pencarian yang mulai dari nol.",
+      "connectionNote": "Aturan jaga untuk satu pohon yang boleh dimulai dari malam ke berapa saja; Mbah Karsono selalu memulainya dari malam ini."
+    },
+    {
+      "id": "lmin-fixed-eq",
+      "kind": "Penjelasan",
+      "label": "Persamaan Titik Tetap untuk $h_x$",
+      "formula": "h_x(n) \\simeq \\begin{cases} n & \\text{jika } f(x, n) = 0 \\\\ h_x(n+1) & \\text{jika tidak} \\end{cases}",
+      "summary": "Fungsi $h_x$ dapat dinyatakan sebagai penyelesaian persamaan yang menyebut $h_x$ di kedua ruas: bila $f(x, n) = 0$, hasilnya $n$; bila tidak, hasilnya sama dengan $h_x(n+1)$. Persamaan yang menyebut dirinya sendiri seperti ini diselesaikan dengan kombinator titik tetap.",
+      "connectionNote": "Kartu jaga yang baris terakhirnya berbunyi: kalau malam ini sepi, jalankan kartu ini lagi untuk malam berikutnya."
+    },
+    {
+      "id": "lmin-y",
+      "kind": "Definisi",
+      "label": "Kombinator Titik Tetap $Y$",
+      "formula": "Y_C = \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)), \\qquad Y_C\\, g =_\\beta g(Y_C\\, g)",
+      "summary": "Dari bagian sebelumnya: untuk setiap term $g$, term $Yg$ setara-$\\beta$ dengan $g(Yg)$. Dengan kombinator Curry $Y_C$, term $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama. Dengan kombinator Turing $Y = (\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))$, bahkan $Yg \\twoheadrightarrow g(Yg)$.",
+      "connectionNote": "Cermin bambu Cak Hanif: dua kartu yang sama saling menyelipkan, sehingga kartu jaga bisa menunjuk dirinya sendiri tanpa diberi nama."
+    },
+    {
+      "id": "lmin-k",
+      "kind": "Definisi",
+      "label": "Term Konstan $K$",
+      "formula": "K = \\lambda y.\\, \\lambda x.\\, y",
+      "summary": "Dari bagian rekursi primitif: $K(M)$ adalah fungsi konstan yang mengembalikan $M$ apa pun masukannya, karena $K(M)N \\twoheadrightarrow M$.",
+      "connectionNote": "Papan kecil bertulisan lanjut yang tetap menunjuk lanjut, siapa pun yang membacanya."
+    },
+    {
+      "id": "lmin-d",
+      "kind": "Proposisi",
+      "label": "Term Pemilih $D$",
+      "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow M, \\qquad D(M, N, \\overline{1}) \\twoheadrightarrow N",
+      "summary": "Dari bagian rekursi primitif: dengan $D(x, y, z) = z(K(y))x$, berlaku $D(M, N, \\overline{0}) \\twoheadrightarrow \\overline{0}(K(N))M \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N$. Di sana $D$ dipakai sebagai pasangan; di sini sebagai pemilih dua arah.",
+      "connectionNote": "Tuas kayu dua arah di dada Si Ceblok: nol ke kiri, sebut nomor malam; selain nol ke kanan, lanjut ke malam berikutnya."
+    },
+    {
+      "id": "lmin-d-other",
+      "kind": "Penjelasan",
+      "label": "Pemilih untuk Numeral Lain",
+      "formula": "D(M, N, \\overline{k}) \\twoheadrightarrow K(N)(\\cdots(K(N)M)\\cdots) \\twoheadrightarrow N \\quad (k \\geq 1)",
+      "summary": "Naskah berkata hasilnya $H(S(\\overline{n}))$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke numeral apa pun selain $\\overline{0}$. Pemeriksaannya (pengayaan): $\\overline{k}(K(N))M$ menerapkan $K(N)$ sebanyak $k$ kali pada $M$, dan penerapan yang paling luar sudah menghasilkan $N$. Jadi untuk setiap $k \\geq 1$, $D(M, N, \\overline{k}) \\twoheadrightarrow N$.",
+      "connectionNote": "Angka berapa pun selain nol, tuasnya tetap jatuh ke kanan."
+    },
+    {
+      "id": "lmin-target",
+      "kind": "Penjelasan",
+      "label": "Term $H$ yang Dicari",
+      "formula": "H(\\overline{n}) =_\\beta D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))",
+      "summary": "Misalkan $F$ mendefinisikan-$\\lambda$ $f$ dan $S$ term penerus. Untuk $x$ yang tetap, kita mencari term $H$ (bergantung pada $x$) yang memenuhi persamaan di atas untuk setiap $n$. Naskah menulis $\\equiv$; maknanya di sini setara-$\\beta$, yang di topik ini ditulis $=_\\beta$.",
+      "connectionNote": "Kartu jaga untuk satu pohon: periksa malam ini, lalu pilih antara menyebut malam ini atau menjalankan kartu yang sama untuk malam berikutnya."
+    },
+    {
+      "id": "lmin-u",
+      "kind": "Definisi",
+      "label": "Term $U$",
+      "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))",
+      "summary": "$U$ menerima sebuah term $h$ yang berperan sebagai langkah berikutnya, lalu sebuah numeral $z$, dan memilih antara $z$ sendiri dan $h(Sz)$ menurut nilai $F(x, z)$. Di dalam $U$, variabel $x$ masih bebas.",
+      "connectionNote": "Kartu jaga bercelah: satu celah untuk kartu malam berikutnya, satu celah untuk simpul malam ini."
+    },
+    {
+      "id": "lmin-h",
+      "kind": "Definisi",
+      "label": "Term $H = YU$",
+      "formula": "H = YU =_\\beta U(YU) = U(H)",
+      "summary": "Naskah memilih $H$ sebagai $YU$. Variabel bebas satu-satunya di $H$ adalah $x$. Menurut sifat kombinator titik tetap, $H = YU =_\\beta U(YU) = U(H)$: $H$ adalah titik tetap $U$.",
+      "connectionNote": "Kartu jaga yang celahnya sudah terisi salinan dirinya sendiri."
+    },
+    {
+      "id": "lmin-unfold",
+      "kind": "Proposisi",
+      "label": "$H$ Memenuhi Persamaannya",
+      "formula": "H(\\overline{n}) =_\\beta U(H, \\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))",
+      "summary": "Untuk setiap bilangan asli $n$: dari $H =_\\beta U(H)$ didapat $H(\\overline{n}) =_\\beta U(H, \\overline{n})$, dan dua langkah reduksi-$\\beta$ mengganti $h$ dengan $H$ serta $z$ dengan $\\overline{n}$ di badan $U$. Hasilnya tepat persamaan yang dicari.",
+      "connectionNote": "Menjalankan kartu untuk satu malam berarti membaca satu baris: periksa, lalu sebut atau lanjut."
+    },
+    {
+      "id": "lmin-subst",
+      "kind": "Penjelasan",
+      "label": "Mengganti $x$ dengan Numeral",
+      "formula": "D(\\overline{n}, H'(S(\\overline{n})), F(\\overline{m}, \\overline{n})) \\twoheadrightarrow \\begin{cases} \\overline{n} & \\text{jika } F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{0} \\\\ H'(S(\\overline{n})) & \\text{jika } F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{k},\\ k \\geq 1 \\end{cases}",
+      "summary": "Bila numeral $\\overline{m}$ disubstitusikan untuk $x$ (di sini $H'$ menyingkat $H[\\overline{m}/x]$), baris terakhir tereduksi ke $\\overline{n}$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke $\\overline{0}$, dan ke $H'(S(\\overline{n}))$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke numeral lain.",
+      "connectionNote": "Begitu nomor pohon ditulis di kartu, Si Ceblok tahu pohon mana yang harus ia dengarkan."
+    },
+    {
+      "id": "lmin-g",
+      "kind": "Definisi",
+      "label": "Term $G = \\lambda x.\\, H(\\overline{0})$",
+      "formula": "G = \\lambda x.\\, H(\\overline{0}), \\qquad G\\, \\overline{m} \\to H[\\overline{m}/x](\\overline{0})",
+      "summary": "Penutup bukti: $G$ mengikat satu-satunya variabel bebas $x$ dan memulai pencarian dari $\\overline{0}$. Naskah menyimpulkan bahwa untuk setiap $m$, $G\\, \\overline{m}$ tereduksi ke $\\overline{g(m)}$ bila $g(m)$ terdefinisi, dan tak punya bentuk normal bila tidak.",
+      "connectionNote": "Mbah Karsono menyebut nomor pohon, dan Si Ceblok mulai berjaga dari malam ini, malam ke-nol."
+    },
+    {
+      "id": "lmin-undefined",
+      "kind": "Penjelasan",
+      "label": "Pencarian yang Tak Berujung",
+      "formula": "G\\, \\overline{m} \\to H'(\\overline{0}) \\twoheadrightarrow H'(S(\\overline{0})) \\twoheadrightarrow H'(S(S(\\overline{0}))) \\twoheadrightarrow \\cdots",
+      "summary": "Bila $f(m, y) \\neq 0$ untuk setiap $y$, setiap putaran hanya membawa ke putaran berikutnya dan reduksinya tidak pernah selesai. Inilah yang diminta definisi terdefinisi-$\\lambda$: nilai yang tak terdefinisi harus tampak sebagai term tanpa bentuk normal. Naskah menyatakan hal ini tanpa uraian lebih lanjut.",
+      "connectionNote": "Pohon nomor sembilan tidak berbunga tahun ini. Si Ceblok yang menjaganya akan menunggu selamanya."
+    },
+    {
+      "id": "lmin-order",
+      "kind": "Penjelasan",
+      "label": "Urutan Reduksi",
+      "formula": "D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n})) = F(x, \\overline{n})\\,(K(H(S(\\overline{n}))))\\,\\overline{n}",
+      "summary": "Pengayaan, bukan isi naskah: term $H(S(\\overline{n}))$ di dalam $D$ juga bisa direduksi, dan bila kita terus membukanya lebih dulu, reduksi itu tak pernah selesai walaupun jawabannya sudah ada. Yang menjamin sampai ke bentuk normal adalah mereduksi lebih dulu redeks yang paling kiri dan paling luar, yaitu memeriksa $F(x, \\overline{n})$ sebelum menyentuh langkah berikutnya. Sifat Church–Rosser menjamin bentuk normal itu tunggal bila ada.",
+      "connectionNote": "Versi pertama Si Ceblok menyalin kartu untuk malam besok sebelum mendengarkan malam ini, dan rak kartunya penuh sebelum tengah malam."
+    },
+    {
+      "id": "lmin-total",
+      "kind": "Penjelasan",
+      "label": "Mengapa Naskah Memakai $f$ Total",
+      "formula": "F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{f(m, n)} \\quad \\text{untuk setiap } m, n",
+      "summary": "Pernyataan lema hanya meminta $f$ terdefinisi-$\\lambda$, tetapi buktinya berkata karena $f$ rekursif primitif, ia terdefinisi-$\\lambda$ oleh suatu term $F$. Dengan $f$ total, setiap pemeriksaan $F(\\overline{m}, \\overline{n})$ berakhir di sebuah numeral, dan itu cukup untuk teorema besar karena bentuk normal Kleene hanya membutuhkan minimisasi atas fungsi rekursif primitif. Untuk $f$ yang parsial diperlukan pemeriksaan tambahan yang tidak dikerjakan naskah.",
+      "connectionNote": "Si Ceblok hanya dipercaya untuk pohon yang setiap malam pasti bisa ia dengarkan sampai selesai."
+    },
+    {
+      "id": "lmin-example-half",
+      "kind": "Contoh",
+      "label": "Contoh: Separuh yang Kadang Tak Ada",
+      "formula": "f(x, y) = (x \\mathbin{\\dot-} 2y) + (2y \\mathbin{\\dot-} x), \\qquad g(x) \\simeq \\mu y\\; f(x, y)",
+      "summary": "Pengayaan: $f(x, y) = 0$ tepat bila $2y = x$. Maka $g(x) = x/2$ untuk $x$ genap, dan $g(x)$ tak terdefinisi untuk $x$ ganjil. Karena $f$ rekursif primitif, lema memberi term $G$ dengan $G\\, \\overline{6} \\twoheadrightarrow \\overline{3}$, sedangkan $G\\, \\overline{5}$ tak punya bentuk normal.",
+      "connectionNote": "Membagi durian rata untuk dua keluarga: dengan enam buah selalu bisa, dengan lima buah tak akan pernah bisa tanpa membelah."
+    },
+    {
+      "id": "lmin-example-trace",
+      "kind": "Contoh",
+      "label": "Contoh: Menjalankan Pencarian Sampai Akhir",
+      "formula": "G\\, \\overline{2} \\twoheadrightarrow D(\\overline{0}, \\dots, \\overline{2}) \\twoheadrightarrow D(S\\overline{0}, \\dots, \\overline{1}) \\twoheadrightarrow D(S(S\\overline{0}), \\dots, \\overline{0}) \\twoheadrightarrow S(S\\overline{0}) \\twoheadrightarrow \\overline{2}",
+      "summary": "Pengayaan: dengan $f(x, y) = x \\mathbin{\\dot-} y$ (pengurangan terpotong), $g(x) = x$. Untuk $m = 2$, pemeriksaan di $\\overline{0}$ memberi $\\overline{2}$, di $S\\overline{0}$ memberi $\\overline{1}$, dan di $S(S\\overline{0})$ memberi $\\overline{0}$, sehingga hasilnya $S(S\\overline{0})$, yang tereduksi ke $\\overline{2}$. Titik-titik menyingkat argumen tengah $H'(S(\\cdot))$.",
+      "connectionNote": "Dua malam sepi, lalu pada malam ketiga, malam nomor dua bila dihitung dari nol, terdengar bunyi jatuh."
+    },
+    {
+      "id": "lmin-role",
+      "kind": "Penjelasan",
+      "label": "Mata Rantai Terakhir",
+      "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{terhitung parsial} \\subseteq \\text{terdefinisi-}\\lambda",
+      "summary": "Bersama fungsi dasar, komposisi, dan rekursi primitif dari bagian-bagian sebelumnya, lema ini melengkapi bukti naskah bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$. Arah sebaliknya dibahas di bagian tentang fungsi terdefinisi lambda yang terhitung.",
+      "connectionNote": "Kartu jaga adalah kartu terakhir yang dibutuhkan Si Ceblok: sesudahnya ia bisa meniru prosedur mekanis apa pun."
+    },
+    {
+      "id": "lmin-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Menulis dan Menjalankan Pencarian",
+      "formula": "G = \\lambda x.\\, (Y\\, (\\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))))\\, \\overline{0}",
+      "summary": "Tulis $G$ utuh dengan mengganti $H$ oleh $YU$; jalankan $G\\, \\overline{1}$ untuk $f(x, y) = x \\mathbin{\\dot-} y$; tunjukkan bahwa $G\\, \\overline{m}$ tak punya bentuk normal bila $f(x, y) = 1$ untuk semua $x, y$; dan periksa bahwa $D(M, N, \\overline{2}) \\twoheadrightarrow N$.",
+      "connectionNote": "Lima soal yang ditulis Cak Hanif di balik kartu jaga cadangan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Pengantar Kalkulus Lambda · Minimisasi",
+    "headline": "Malam demi Malam di Bawah Durian",
+    "subheadline": "Bila f terdefinisi lambda, fungsi g(x) ≃ μy f(x, y), yaitu y terkecil dengan f(x, y) = 0, juga terdefinisi lambda. Kuncinya kombinator titik tetap Y: term H = YU memeriksa malam ke-n, lalu menyebut n atau menjalankan dirinya sendiri untuk malam n + 1. Di kebun durian Mbah Karsono di Wonosalam, Si Ceblok, robot jaga dari bambu dan kuningan, menunggu durian jatuh sendiri malam demi malam. Sekarang kamu bisa menulis term lambda untuk pencarian tak terbatas, menjalankannya sampai ketemu, dan menjelaskan mengapa pencarian yang tak pernah ketemu menjadi term tanpa bentuk normal.",
+    "heroImage": "/images/minimisasi-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pencarian pun bisa ditulis sebagai term",
+        "detail": "Bila $F$ mendefinisikan-$\\lambda$ $f$, ada term $G$ yang mendefinisikan-$\\lambda$ $g(x) \\simeq \\mu y\\; f(x, y)$. Lema ini melengkapi ketertutupan fungsi terdefinisi-$\\lambda$ terhadap semua cara membangun fungsi rekursif parsial."
+      },
+      {
+        "title": "Pencari yang memanggil dirinya sendiri",
+        "detail": "Gagasannya fungsi $h_x(n)$ yang mencari mulai dari $n$: hasilnya $n$ bila $f(x, n) = 0$, dan $h_x(n+1)$ bila tidak. Maka $g(x) \\simeq h_x(0)$."
+      },
+      {
+        "title": "Titik tetap menggantikan nama",
+        "detail": "Term lambda tak bisa menyebut namanya sendiri. Naskah mengambil $U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))$ dan $H = YU$, sehingga $H =_\\beta U(H)$ dan $H(\\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$."
+      },
+      {
+        "title": "Pemilih dua arah",
+        "detail": "Term $D$ dari bagian rekursi primitif memilih: $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{k}) \\twoheadrightarrow N$ untuk $k \\geq 1$. Nol berarti berhenti dan sebut, selain nol berarti lanjut."
+      },
+      {
+        "title": "Tak ketemu berarti tak berujung",
+        "detail": "Dengan $G = \\lambda x.\\, H(\\overline{0})$, $G\\, \\overline{m} \\twoheadrightarrow \\overline{g(m)}$ bila $g(m)$ terdefinisi, dan $G\\, \\overline{m}$ tak punya bentuk normal bila tidak ada $y$ dengan $f(m, y) = 0$."
+      },
+      {
+        "title": "Periksa dulu, baru lanjut",
+        "detail": "Pengayaan: di dalam $D$ ada salinan $H(S(\\overline{n}))$ yang bisa dibuka tanpa akhir. Bentuk normal dicapai dengan mereduksi redeks paling kiri dan paling luar lebih dulu, yaitu memeriksa $F(x, \\overline{n})$ sebelum menyentuh langkah berikutnya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Duren Ceblok",
+      "body": "Di kebun-kebun durian rakyat di lereng Gunung Anjasmoro, Jombang, orang punya sebutan untuk durian yang paling dicari: duren ceblok, durian yang jatuh sendiri dari pohonnya karena sudah matang. Durian seperti itu tak dipetik. Ia ditunggu.\nMaka pada musim durian, banyak pemilik kebun tidur di gubuk jaga di bawah pohon. Mereka menyalakan lampu, menyeduh kopi, dan memasang telinga. Setiap malam pertanyaannya sama: malam ini jatuh atau tidak? Kalau tidak, besok malam dijaga lagi. Kalau jatuh, buahnya dipungut sebelum didahului landak atau musang.\nAda satu hal yang tidak selalu diketahui penjaga sejak awal: apakah pohon yang ia jaga tahun ini benar-benar berbuah. Kalau bunganya dulu rontok semua, penjaga yang setia bisa menunggu sampai musim habis tanpa pernah mendengar satu bunyi jatuh pun.\nTopik ini tentang penjagaan seperti itu di dalam kalkulus lambda: mencari malam pertama, satu per satu mulai dari nol, dan menulis pencarian itu hanya dengan fungsi."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Gubuk Jaga",
+        "title": "Malam Pertama di Kebun Mbah Karsono",
+        "analogy": "Angin dari Gunung Anjasmoro turun pelan ke kebun durian di Wonosalam. Di bawah pohon-pohon durian tua yang batangnya dicat nomor dengan kapur putih, berdiri sebuah gubuk jaga dari bambu beratap genteng. Mbah Karsono, pemilik kebun, duduk di balai-balainya dengan senter kepala dan segelas kopi tubruk. Lututnya sedang tidak bisa diajak berjaga semalaman. Cucunya, Nafisah, yang biasa dipanggil Nafis, murid kelas delapan, duduk di sebelahnya sambil memeluk sarung. Di tanah di depan gubuk, Cak Hanif, mahasiswa matematika yang pulang libur dari Surabaya, baru selesai memasang robot buatannya: Si Ceblok, penjaga malam dari bambu, rotan, dan sendi kuningan, bertelinga dua piring rotan anyam dan bermata satu lensa kaca. Robot itu bertugas menunggu durian jatuh dan menyebut malam keberapa bunyi itu terdengar.",
+        "explanation": "Bagian ini termasuk bab pengantar kalkulus lambda, yang memberi gambaran besar seluruh tahap. Bagian-bagian sebelumnya sudah menunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$, bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi dan rekursi primitif, dan bahwa ada kombinator titik tetap $Y$.\nSekarang mata rantai terakhir: minimisasi tak terbatas. Bila $f(x, y)$ terdefinisi-$\\lambda$ dan $g(x) \\simeq \\mu y\\; f(x, y)$, maka $g$ juga terdefinisi-$\\lambda$. Di sini untuk pertama kalinya kita harus menulis term yang pencariannya bisa tak pernah selesai, dan justru karena itu definisi terdefinisi-$\\lambda$ meminta term tanpa bentuk normal untuk nilai yang tak terdefinisi.\nKita akan membaca lema dan gagasan buktinya, membangun term pencari dengan kombinator titik tetap, memeriksa bahwa term itu bekerja, lalu melihat apa yang terjadi bila pencariannya tak pernah ketemu.",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y) \\quad\\leadsto\\quad G = \\lambda x.\\, H(\\overline{0}), \\quad H = YU",
+        "formulaCaption": "Dari minimisasi ke term lambda: G memulai pencarian dari nol, H adalah pencari yang memanggil dirinya sendiri.",
+        "image": "/images/minimisasi-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Malam di kebun durian Wonosalam: gubuk jaga bambu beratap genteng dengan lampu minyak kuning, seorang kakek berpeci hitam pudar dan bersenter kepala duduk di balai-balai, cucunya berkerudung hijau dan berjaket nila memeluk sarung, seorang pemuda berkacamata bulat berkaus kuning mustard berjongkok di depan robot jaga dari bambu dan rotan bertelinga dua piring anyaman, di bawah pohon durian tinggi yang batangnya bernomor kapur."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Lulus Ujian Jaga",
+        "analogy": "Sebelum Si Ceblok dipercaya menjaga, Mbah Karsono memberi dua syarat. \"Kalau durianmu jatuh, kamu harus menyebut malam yang benar,\" katanya. \"Dan kalau durian itu tidak pernah jatuh, kamu jangan pernah pura-pura sudah selesai.\" Cak Hanif tertawa. \"Itu persis definisi yang saya pelajari, Mbah.\"",
+        "explanation": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ dengan $k$ argumen bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$:\njika $f(n_0, \\dots, n_{k-1})$ terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$;\njika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal.\nDi bagian-bagian sebelumnya, fungsi yang dibahas semuanya total, sehingga syarat kedua jarang terasa. Di bagian ini syarat kedua menjadi inti: $g(x) \\simeq \\mu y\\; f(x, y)$ bisa tak terdefinisi, dan term untuk $g$ harus tak punya bentuk normal tepat pada masukan seperti itu. Lambang $\\twoheadrightarrow$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih; $\\overline{n}$ adalah numeral Church.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat untuk nilai yang terdefinisi; bila tak terdefinisi, term itu tak punya bentuk normal."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Simpul sebagai Angka",
+        "analogy": "Si Ceblok tidak mengenal angka. Yang ia punya hanya tali berpilin dan satu gerakan: mengikat satu simpul. \"Malam ketiga bagi dia,\" kata Cak Hanif, \"adalah ikat, ikat, ikat.\" Nafis memandangi tali itu. \"Jadi angka bagi dia itu cara mengulang gerakan.\" \"Persis. Itu numeral Church.\"",
+        "explanation": "Bilangan asli diwakili numeral Church: untuk setiap $n$, $\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$. Jadi $\\overline{0} = \\lambda x.\\, \\lambda y.\\, y$ dan $\\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y)$.\nNumeral adalah pengulang: diberi $f$, $\\overline{n}$ mengembalikan fungsi yang membawa $y$ ke $f^n(y)$. Setiap numeral sudah normal, jadi hasil akhir perhitungan dapat dikenali sebagai numeral.\nDua sifat numeral dipakai di bagian ini. Term penerus $S$ membawa $\\overline{n}$ ke $\\overline{n+1}$: satu simpul lagi. Dan $\\overline{0}$ mengabaikan argumen pertamanya, sedangkan $\\overline{k}$ dengan $k \\geq 1$ menerapkannya paling sedikit sekali; itulah yang membuat pemilih $D$ bisa membedakan nol dari bukan nol.",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots)), \\qquad S\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}",
+        "formulaCaption": "Numeral Church dan penerus: satu simpul lagi."
+      },
+      {
+        "id": "sec-recall-mu",
+        "badge": "Pengingat · Minimisasi",
+        "title": "Malam Pertama yang Jatuh",
+        "analogy": "Nafis menulis di buku tulisnya: malam ke-0 sepi, malam ke-1 sepi, malam ke-2 jatuh. \"Jadi jawabannya dua,\" katanya. \"Malam pertama ada yang jatuh, dihitung dari nol.\" Mbah Karsono mengangguk. \"Dan kalau pohonnya tidak berbuah?\" Nafis berhenti menulis. \"Bukunya tidak akan pernah selesai.\"",
+        "explanation": "Minimisasi tak terbatas sudah kita kenal dari tahap fungsi rekursif. Dari fungsi $f(x, y)$ dibentuk $g(x) \\simeq \\mu y\\; f(x, y)$: bilangan $y$ terkecil dengan $f(x, y) = 0$.\nCara menghitungnya adalah menyisir: periksa $f(x, 0)$; kalau nol, jawabannya $0$. Kalau bukan, periksa $f(x, 1)$, lalu $f(x, 2)$, dan seterusnya. Jawabannya adalah tempat nol pertama ditemukan.\nTidak ada batas atas bagi pencarian ini. Bila $f(x, y) \\neq 0$ untuk setiap $y$, penyisiran tak pernah berhenti dan $g(x)$ tak terdefinisi. Karena itulah fungsi yang dibangun dengan minimisasi disebut fungsi parsial, dan ditulis dengan $\\simeq$: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama.",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y)",
+        "formulaCaption": "y terkecil dengan f(x, y) = 0; tak terdefinisi bila tidak ada."
+      },
+      {
+        "id": "sec-recall-y",
+        "badge": "Pengingat · Titik Tetap",
+        "title": "Cermin Bambu",
+        "analogy": "Kemarin sore Cak Hanif menunjukkan mainan kecil kepada Nafis: dua bilah bambu yang masing-masing punya celah, dan setiap bilah diselipkan ke celah bilah yang lain. \"Kartu yang ingin menunjuk dirinya sendiri,\" katanya, \"tidak bisa menulis namanya sendiri. Tapi ia bisa dibuat dari dua salinan yang saling menyelipkan.\"",
+        "explanation": "Bagian tentang kombinator titik tetap menyusun, untuk setiap term $g$, sebuah term $k$ yang setara-$\\beta$ dengan $gk$. Caranya: $l = \\lambda x.\\, g(xx)$ dan $k = ll$, sehingga $k \\to g(ll) = gk$.\nDengan mengabstraksikan $g$ didapat kombinator Curry $Y_C = \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$: untuk setiap $g$, $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama, jadi $Y_C\\, g =_\\beta g(Y_C\\, g)$. Kombinator Turing $Y = (\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))$ bahkan memberi $Yg \\twoheadrightarrow g(Yg)$. Naskah memakai huruf $Y$ untuk kombinator titik tetap mana pun; di seluruh tahap ini $Y_C$ menandai kombinator Curry dan $Y$ kombinator Turing.\nInilah alat yang kita perlukan. Term lambda tak punya nama, jadi tak bisa menulis jalankan aku lagi. Kombinator titik tetap memberi jalan memutar: term yang memenuhi persamaan yang menyebut dirinya sendiri.",
+        "formula": "Y_C = \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)), \\qquad Y_C\\, g =_\\beta g(Y_C\\, g)",
+        "formulaCaption": "Kombinator Curry; tanda =_β berarti setara-β."
+      },
+      {
+        "id": "sec-recall-d",
+        "badge": "Pengingat · Pemilih",
+        "title": "Tuas Dua Arah",
+        "analogy": "Di dada Si Ceblok ada tuas kayu dengan dua arah. Ke kiri, robot itu mengangkat bendera kecil dan menyebut nomor malam. Ke kanan, ia menambah satu simpul di tali hitungnya dan bersiap untuk malam berikutnya. Yang menggerakkan tuas itu hanya satu hal: tanda dari telinga rotannya. Nol berarti ada bunyi jatuh. Selain nol berarti sepi.",
+        "explanation": "Bagian tentang rekursi primitif menyusun term $K = \\lambda y.\\, \\lambda x.\\, y$ dan $D(x, y, z) = z(K(y))x$. Untuk setiap term $M$ dan $N$:\n$D(M, N, \\overline{0}) \\twoheadrightarrow \\overline{0}(K(N))M \\twoheadrightarrow M$, karena $\\overline{0}$ mengabaikan argumen pertamanya;\n$D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N$.\nDi sana $D$ dipakai untuk pasangan. Di bagian ini $D$ dipakai sebagai pemilih dua arah. Naskah juga memakainya untuk numeral lain selain $\\overline{1}$. Pemeriksaannya (pengayaan): $\\overline{k}(K(N))M$ menerapkan $K(N)$ sebanyak $k$ kali pada $M$; untuk $k \\geq 1$, penerapan paling luar sudah memberi $N$. Jadi $D(M, N, \\overline{k}) \\twoheadrightarrow N$ untuk setiap $k \\geq 1$.",
+        "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow M, \\qquad D(M, N, \\overline{k}) \\twoheadrightarrow N \\;\\; (k \\geq 1)",
+        "formulaCaption": "Nol memilih yang kiri, numeral lain memilih yang kanan.",
+        "image": "/images/minimisasi-terdefinisi-lambda/section-tuas.webp",
+        "imageCaption": "Malam, dekat sekali: dada robot jaga dari bilah bambu dan rotan anyam dengan sebuah tuas kayu dua arah bersendi kuningan, di kirinya bendera kain kecil berwarna soga, di kanannya seutas tali berpilin dengan tiga simpul, diterangi lampu minyak dari balai-balai gubuk."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Masalah · Apa yang Dicari",
+        "title": "Kartu Jaga untuk Satu Pohon",
+        "analogy": "Cak Hanif membawa setumpuk bilah bambu tipis. \"Ini kartu jaga,\" katanya. \"Si Ceblok tidak bisa berpikir. Ia hanya membaca kartu. Tugasku menulis kartu yang membuatnya menunggu sampai malam pertama durian jatuh, untuk pohon nomor berapa pun yang Mbah sebut.\" Nafis mengangkat satu bilah. \"Tapi kartu itu harus bisa dipakai lagi besok malam, dan lusa, dan seterusnya.\"",
+        "explanation": "Yang diketahui: term $F$ yang mendefinisikan-$\\lambda$ $f$. Jadi untuk setiap $m$ dan $n$, $F(\\overline{m}, \\overline{n})$ tereduksi ke $\\overline{f(m, n)}$.\nYang dicari: term $G$ sehingga untuk setiap $m$, $G\\, \\overline{m} \\twoheadrightarrow \\overline{g(m)}$ bila $g(m)$ terdefinisi, dan $G\\, \\overline{m}$ tak punya bentuk normal bila $g(m)$ tak terdefinisi.\nKesulitannya jelas. Komposisi cukup ditulis apa adanya. Rekursi primitif tahu sejak awal berapa kali harus mengulang, karena numeral adalah pengulang. Minimisasi tidak tahu: jumlah putarannya baru diketahui ketika nol pertama ditemukan, dan mungkin tak pernah. Kita butuh term yang bisa mengulang tanpa tahu kapan berhenti.",
+        "formula": "G\\, \\overline{m} \\twoheadrightarrow \\overline{g(m)} \\text{ bila } g(m) \\text{ terdefinisi}, \\qquad G\\, \\overline{m} \\text{ tanpa bentuk normal bila tidak}",
+        "formulaCaption": "Dua kewajiban term G."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Tertutup terhadap Minimisasi",
+        "title": "Fungsi Terdefinisi Lambda Tertutup terhadap Minimisasi",
+        "analogy": "Nafis menyalin kalimat dari catatan Cak Hanif ke halaman baru dan menggarisbawahinya dua kali. Di bawahnya ia menulis dengan kata-katanya sendiri: kalau setiap malam bisa diperiksa, menunggu sampai malam pertama juga bisa ditulis sebagai kartu.",
+        "explanation": "Lema (naskah). Misalkan $f(x, y)$ terdefinisi-$\\lambda$. Misalkan $g$ didefinisikan dengan $g(x) \\simeq \\mu y\\; f(x, y)$. Maka $g$ terdefinisi-$\\lambda$.\nLema ini melengkapi daftar: fungsi dasar terdefinisi-$\\lambda$, dan kelas fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan kini minimisasi. Itu semua cara membangun fungsi rekursif parsial.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; g(x) \\simeq \\mu y\\; f(x, y) \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Lema bagian ini."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Bukti · Gagasan",
+        "title": "Pencari yang Boleh Mulai dari Malam Mana Saja",
+        "analogy": "\"Aku tidak akan menulis kartu yang selalu mulai dari malam ini,\" kata Cak Hanif. \"Aku menulis kartu yang mulai dari malam ke berapa saja. Nanti Mbah cukup bilang: mulai dari nol.\" Nafis mengerutkan dahi. \"Kenapa repot?\" \"Karena kartu untuk malam ke-n harus bisa menyerahkan tugasnya kepada kartu untuk malam ke-n tambah satu.\"",
+        "explanation": "Naskah memulai dengan gagasan kasar. Untuk $x$ yang tetap, kita memakai term titik tetap $Y$ untuk mendefinisikan fungsi $h_x(n)$ yang mencari $y$ mulai dari $n$. Maka $g(x)$ tak lain $h_x(0)$.\nFungsi $h_x$ dapat dinyatakan sebagai penyelesaian persamaan titik tetap: $h_x(n) \\simeq n$ bila $f(x, n) = 0$, dan $h_x(n) \\simeq h_x(n+1)$ bila tidak.\nPerhatikan bahwa $h_x$ muncul di kedua ruas. Persamaan ini tidak memberi resep langsung, melainkan syarat yang harus dipenuhi. Bila ada $n \\geq n_0$ dengan $f(x, n) = 0$, penyelesaian yang dimaksud memberi $h_x(n_0)$ sama dengan $n$ terkecil seperti itu; bila tidak ada, $h_x(n_0)$ tak terdefinisi.",
+        "formula": "h_x(n) \\simeq \\begin{cases} n & \\text{jika } f(x, n) = 0 \\\\ h_x(n+1) & \\text{jika tidak} \\end{cases}, \\qquad g(x) \\simeq h_x(0)",
+        "formulaCaption": "Pencari yang mulai dari n, dan g sebagai pencarian yang mulai dari nol."
+      },
+      {
+        "id": "sec-target",
+        "badge": "Bukti · Persamaan untuk Term",
+        "title": "Satu Baris di Kartu Jaga",
+        "analogy": "Cak Hanif menulis satu baris di bilah bambu pertama: malam ke-n, dengarkan pohon x; kalau nol, sebut n; kalau bukan, jalankan kartu ini untuk malam n tambah satu. \"Masalahnya,\" katanya, \"kata kartu ini. Kartu tidak punya nama.\"",
+        "explanation": "Sekarang rinciannya. Karena $f$ terdefinisi-$\\lambda$, ada term $F$ yang mendefinisikan-$\\lambda$ $f$. Kita juga punya term $D$ dengan $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow N$, serta term penerus $S$ dari bagian fungsi dasar (di sana ditulis $\\mathrm{Succ}$).\nDengan $x$ tetap untuk sementara, kita ingin term $H$ (yang bergantung pada $x$) dengan sifat: untuk setiap $n$, $H(\\overline{n})$ setara-$\\beta$ dengan $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$.\nBaca dari kanan: $F(x, \\overline{n})$ memeriksa malam ke-$n$; $D$ memilih; pilihan kiri $\\overline{n}$ berarti berhenti dan sebut $n$; pilihan kanan $H(S(\\overline{n}))$ berarti jalankan pencari yang sama mulai dari $n+1$. Naskah menulis persamaan ini dengan $\\equiv$; di topik ini kita menulis $=_\\beta$ supaya jelas bahwa yang dimaksud kesetaraan-$\\beta$, bukan dua term yang tulisannya persis sama.",
+        "formula": "H(\\overline{n}) =_\\beta D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))",
+        "formulaCaption": "Persamaan yang harus dipenuhi H; H muncul di kedua ruas."
+      },
+      {
+        "id": "sec-why-name",
+        "badge": "Jebakan · Nama yang Tak Pernah Selesai",
+        "title": "Mengapa Tidak Menulis Nama Saja",
+        "analogy": "Nafis mencoba cara pintas. Ia menulis di kartu: jalankan kartu-jaga-Nafis. Lalu ia sadar bahwa Si Ceblok hanya bisa menjalankan apa yang tertulis, bukan nama. Untuk menulis isi kartu-jaga-Nafis ia harus menulis ulang seluruh kartu di dalam dirinya, yang di dalamnya lagi ada seluruh kartu, dan seterusnya. Bilahnya tidak pernah cukup panjang.",
+        "explanation": "Dalam bab ini kita sering menulis definisikan $M$ dengan $M(x) = \\dots$. Itu hanya singkatan di luar kalkulus: $M$ adalah nama bagi sebuah term yang sudah selesai ditulis, dan di mana pun $M$ muncul, kita bisa menggantinya dengan term itu.\nSingkatan seperti itu tak boleh memuat dirinya sendiri. Seandainya kita menulis $H = \\lambda n.\\, D(n, H(Sn), F(x, n))$ sebagai definisi, mengganti $H$ di ruas kanan dengan ruas kanan itu sendiri memunculkan $H$ lagi, dan penggantian itu tak pernah selesai. Tidak ada term terhingga yang dihasilkan.\nKarena itu naskah tidak menulis definisi yang menyebut dirinya. Naskah menulis $U$, yang tidak memuat $H$, lalu mengambil $H = YU$. Persamaan yang menyebut $H$ di kedua ruas kini menjadi sifat yang dibuktikan, bukan definisi.",
+        "formula": "H \\overset{?}{=} \\lambda n.\\, D(n, H(Sn), F(x, n)) \\quad\\leadsto\\quad H = Y(\\lambda h.\\, \\lambda n.\\, D(n, h(Sn), F(x, n)))",
+        "formulaCaption": "Definisi yang menyebut dirinya tak pernah selesai ditulis; titik tetap menggantikannya."
+      },
+      {
+        "id": "sec-u",
+        "badge": "Bukti · Term U",
+        "title": "Kartu Bercelah",
+        "analogy": "Solusi Cak Hanif sederhana. Kartu jaga tidak menyebut dirinya. Kartu itu punya celah di ujungnya, dan di celah itu kelak diselipkan kartu untuk malam berikutnya. \"Kartu ini belum lengkap,\" katanya. \"Ia menunggu dua hal: kartu berikutnya di celah, dan simpul malam ini di tali.\"",
+        "explanation": "Naskah mengambil term $U = \\lambda h.\\, \\lambda z.\\, D(z, (h(Sz)), F(x, z))$.\nBacanya: $U$ menerima sesuatu $h$ yang berperan sebagai pencari untuk langkah berikutnya, lalu menerima numeral $z$. Ia memeriksa $F(x, z)$ dan memilih antara $z$ sendiri dan $h(Sz)$, yaitu $h$ yang dijalankan pada $z + 1$.\n$U$ tidak menyebut dirinya sendiri. Lubang $h$ di dalamnya akan diisi dengan pencari itu sendiri oleh kombinator titik tetap. Variabel $h$ dan $z$ terikat; variabel $x$ masih bebas, dan $F$, $D$, $S$ adalah term tertutup yang sudah kita punya.",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))",
+        "formulaCaption": "U menerima pencari berikutnya h dan numeral z.",
+        "image": "/images/minimisasi-terdefinisi-lambda/section-kartu.webp",
+        "imageCaption": "Siang di meja warung kopi tepi kebun: sebilah kartu jaga dari bambu dengan celah di ujungnya, sebilah kartu kedua yang sama persis sedang diselipkan ke celah itu oleh tangan seorang pemuda berjaket denim pudar, dan tangan seorang gadis berlengan nila menahan tali berpilin dengan satu simpul, di samping gelas kopi dan kulit durian yang sudah terbuka."
+      },
+      {
+        "id": "sec-h",
+        "badge": "Bukti · Titik Tetap",
+        "title": "Kartu yang Celahnya Berisi Dirinya Sendiri",
+        "analogy": "Cak Hanif mengambil kartu bercelah itu, membuat salinannya, dan menyelipkan salinan itu ke celahnya sendiri, persis seperti mainan cermin bambu kemarin. \"Sekarang,\" katanya, \"jalankan kartu berikutnya sama artinya dengan jalankan kartu ini lagi.\"",
+        "explanation": "Naskah mengambil $H = YU$. Satu-satunya variabel bebas di $H$ adalah $x$, karena $Y$ tertutup dan satu-satunya variabel bebas di $U$ adalah $x$.\nMenurut definisi $Y$: $H = YU =_\\beta U(YU) = U(H)$. Jadi $H$ adalah titik tetap dari $U$: mengisi lubang $h$ di $U$ dengan $H$ menghasilkan term yang setara dengan $H$ sendiri.\nDengan kombinator Turing, $YU \\twoheadrightarrow U(YU)$ sebagai reduksi biasa. Dengan kombinator Curry, $Y_C\\, U$ dan $U(Y_C\\, U)$ tereduksi ke term yang sama; untuk bukti ini keduanya cukup.",
+        "formula": "H = YU =_\\beta U(YU) = U(H)",
+        "formulaCaption": "H adalah titik tetap U."
+      },
+      {
+        "id": "sec-curry-turing",
+        "badge": "Pengayaan · Dua Kombinator",
+        "title": "Curry atau Turing",
+        "analogy": "Cak Hanif membuat dua versi cermin bambu. Versi pertama, bila dijalankan, berubah menjadi bentuk yang sedikit berbeda dari semula, tetapi sejak itu berulang dengan rapi. Versi kedua kembali persis ke bentuk semula setiap kali. \"Dua-duanya bisa dipakai Si Ceblok,\" katanya. \"Yang kedua hanya lebih enak diceritakan.\"",
+        "explanation": "Pengayaan. Dengan kombinator Turing, $YU \\twoheadrightarrow U(YU)$ sebagai reduksi biasa, jadi $H(\\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$ persis dengan $H$ di ruas kanan.\nDengan kombinator Curry, satu langkah memberi $Y_C\\, U \\to W$ dengan $W = (\\lambda y.\\, U(yy))(\\lambda y.\\, U(yy))$, dan sejak itu $W \\to U(W)$. Jadi $H(\\overline{n}) \\to W(\\overline{n}) \\twoheadrightarrow D(\\overline{n}, W(S(\\overline{n})), F(x, \\overline{n}))$: yang muncul di ruas kanan $W$, bukan $H$, tetapi $W$ berperilaku persis sama.\nUntuk bukti naskah yang hanya memakai $YU =_\\beta U(YU)$, keduanya cukup. Variabel ikatan di $Y_C$ dinamai ulang $y$ supaya tidak tertukar dengan $x$ yang bebas di $U$.",
+        "formula": "W = (\\lambda y.\\, U(yy))(\\lambda y.\\, U(yy)) \\to U(W)",
+        "formulaCaption": "Dengan kombinator Curry, W yang mengulang dirinya."
+      },
+      {
+        "id": "sec-verify",
+        "badge": "Bukti · Pemeriksaan",
+        "title": "H Memenuhi Persamaannya",
+        "analogy": "Nafis mencoba membacakan kartu itu dengan suara keras untuk malam ke-3. \"Jalankan kartu pada simpul tiga. Kartu berkata: dengarkan pohon x pada malam ketiga, lalu pilih antara menyebut tiga atau menjalankan kartu di celah pada simpul empat. Dan kartu di celah adalah kartu ini juga.\" Cak Hanif bertepuk tangan sekali. \"Itu buktinya.\"",
+        "explanation": "Kita tunjukkan bahwa $H$ memenuhi persamaan yang dicari. Untuk setiap bilangan asli $n$:\n$H(\\overline{n}) =_\\beta U(H, \\overline{n})$, karena $H =_\\beta U(H)$ dan kesetaraan-$\\beta$ bertahan bila kedua ruas diterapkan pada $\\overline{n}$;\n$U(H, \\overline{n}) \\to (\\lambda z.\\, D(z, H(Sz), F(x, z)))\\, \\overline{n} \\to D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$, dua langkah reduksi-$\\beta$ yang mengganti $h$ dengan $H$, lalu $z$ dengan $\\overline{n}$.\nJadi $H(\\overline{n}) =_\\beta D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$, sesuai yang diminta. Satu syarat kecil (pengayaan): substitusi $H$ untuk $h$ tidak boleh menangkap variabel; karena variabel bebas $H$ hanya $x$, yang tidak diikat di dalam $U$, substitusinya aman.",
+        "formula": "H(\\overline{n}) =_\\beta U(H, \\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))",
+        "formulaCaption": "Pemeriksaan naskah untuk setiap n."
+      },
+      {
+        "id": "sec-substitute",
+        "badge": "Bukti · Mengisi x",
+        "title": "Nomor Pohon Ditulis di Kartu",
+        "analogy": "\"Kartu ini masih untuk pohon x,\" kata Nafis. \"Pohon yang mana?\" Mbah Karsono menunjuk ke pohon besar di dekat sumur. \"Empat.\" Cak Hanif menuliskan angka empat di sudut kartu dengan kapur. Sekarang Si Ceblok tahu telinganya harus diarahkan ke mana.",
+        "explanation": "Naskah mencatat: bila numeral $\\overline{m}$ disubstitusikan untuk $x$ di baris terakhir, ungkapan itu tereduksi ke $\\overline{n}$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke $\\overline{0}$, dan tereduksi ke $H(S(\\overline{n}))$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke numeral lain.\nSupaya tepat, kita tulis $H' = H[\\overline{m}/x]$, yaitu $H$ dengan $x$ diganti $\\overline{m}$. Karena $\\overline{m}$ tertutup, penggantian ini tidak menangkap variabel apa pun, dan seluruh pemeriksaan di bagian sebelumnya tetap berlaku untuk $H'$ dengan $F(\\overline{m}, \\cdot)$ di tempat $F(x, \\cdot)$.\nKedua kasus itu adalah tuas $D$: $F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{0}$ memilih kiri, $F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{k}$ dengan $k \\geq 1$ memilih kanan.",
+        "formula": "D(\\overline{n}, H'(S(\\overline{n})), F(\\overline{m}, \\overline{n})) \\twoheadrightarrow \\begin{cases} \\overline{n} & \\text{jika } F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{0} \\\\ H'(S(\\overline{n})) & \\text{jika } F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{k},\\ k \\geq 1 \\end{cases}",
+        "formulaCaption": "Dua arah tuas setelah x diganti numeral m."
+      },
+      {
+        "id": "sec-g",
+        "badge": "Bukti · Penutup",
+        "title": "Mulai dari Malam Ini",
+        "analogy": "Kartu terakhir yang ditulis Cak Hanif paling pendek. Isinya: terima nomor pohon, lalu jalankan kartu jaga pada tali tanpa simpul. \"Tali tanpa simpul itu malam ini,\" katanya. \"Malam ke-nol.\"",
+        "explanation": "Untuk menutup bukti, naskah mengambil $G = \\lambda x.\\, H(\\overline{0})$. Abstraksi $\\lambda x$ mengikat satu-satunya variabel bebas, sehingga $G$ tertutup.\nUntuk setiap $m$: $G\\, \\overline{m} \\to H[\\overline{m}/x](\\overline{0})$, yaitu pencari untuk pohon $m$ yang mulai dari malam ke-nol.\nNaskah menyimpulkan: $G$ mendefinisikan-$\\lambda$ $g$. Dengan kata lain, untuk setiap $m$, $G\\, \\overline{m}$ tereduksi ke $\\overline{g(m)}$ bila $g(m)$ terdefinisi, dan tak punya bentuk normal bila tidak. Dua bagian berikut menguraikan kedua kasus itu.",
+        "formula": "G = \\lambda x.\\, H(\\overline{0}), \\qquad G\\, \\overline{m} \\to H[\\overline{m}/x](\\overline{0})",
+        "formulaCaption": "G mengikat x dan memulai pencarian dari nol."
+      },
+      {
+        "id": "sec-found",
+        "badge": "Makna · Bila Ketemu",
+        "title": "Tiga Simpul dan Satu Bendera",
+        "analogy": "Malam ke-0 sepi. Si Ceblok menarik tuas ke kanan dan menambah satu simpul. Malam ke-1 sepi, satu simpul lagi. Malam ke-2, menjelang subuh, terdengar bunyi berat di rerumputan. Tuas ke kiri. Bendera soga terangkat, dan Si Ceblok menunjukkan talinya: dua simpul. \"Malam nomor dua,\" kata Nafis, \"malam ketiga kita berjaga.\"",
+        "explanation": "Misalkan $g(m) = k$: jadi $f(m, 0), \\dots, f(m, k-1)$ semuanya bukan nol dan $f(m, k) = 0$. Tulis $H' = H[\\overline{m}/x]$.\nMulai dari $G\\, \\overline{m} \\to H'(\\overline{0})$. Pada putaran pertama pemeriksaan memberi numeral bukan nol, jadi reduksinya sampai ke $H'(S(\\overline{0}))$. Pada putaran berikutnya argumen yang diperiksa adalah $S(\\overline{0})$, yang tereduksi ke $\\overline{1}$, dan seterusnya. Setelah $k$ putaran kita sampai pada $H'(S(\\cdots S(\\overline{0})\\cdots))$ dengan $k$ buah $S$, pemeriksaannya memberi $\\overline{0}$, dan tuas memilih kiri.\nSatu catatan kecil (pengayaan): yang dikembalikan tuas adalah argumen apa adanya, yaitu $S(\\cdots S(\\overline{0})\\cdots)$, bukan langsung $\\overline{k}$. Karena $S$ mendefinisikan-$\\lambda$ fungsi penerus, term itu tereduksi ke $\\overline{k}$. Jadi $G\\, \\overline{m} \\twoheadrightarrow \\overline{k} = \\overline{g(m)}$.",
+        "formula": "G\\, \\overline{m} \\to H'(\\overline{0}) \\twoheadrightarrow H'(S\\overline{0}) \\twoheadrightarrow \\cdots \\twoheadrightarrow S(\\cdots S(\\overline{0})\\cdots) \\twoheadrightarrow \\overline{g(m)}",
+        "formulaCaption": "Bila g(m) terdefinisi: k putaran, lalu tuas memilih kiri."
+      },
+      {
+        "id": "sec-undefined",
+        "badge": "Makna · Bila Tak Pernah Ketemu",
+        "title": "Pohon Nomor Sembilan",
+        "analogy": "Pohon nomor sembilan adalah durian bido paling tua di kebun. Tahun ini bunganya rontok diguyur hujan deras sebelum sempat didatangi codot, jadi tak satu buah pun jadi. Cak Hanif belum tahu itu ketika ia iseng menyuruh Si Ceblok menjaga pohon sembilan. Malam demi malam, tuas ke kanan, simpul bertambah, dan bendera tak pernah terangkat. \"Dia tidak rusak,\" kata Mbah Karsono pelan. \"Dia menunggu sesuatu yang tidak akan datang.\"",
+        "explanation": "Misalkan $f(m, y) \\neq 0$ untuk setiap $y$, sehingga $g(m)$ tak terdefinisi. Maka setiap putaran pemeriksaan memberi numeral bukan nol, dan setiap putaran hanya membawa ke putaran berikutnya: $H'(\\overline{0})$ ke $H'(S\\overline{0})$, ke $H'(S(S\\overline{0}))$, dan seterusnya tanpa akhir.\nInilah yang diminta definisi terdefinisi-$\\lambda$: nilai yang tak terdefinisi harus tampak sebagai term yang tak punya bentuk normal. Pencarian yang tak pernah ketemu menjadi reduksi yang tak pernah selesai.\nNaskah menyatakan bahwa dalam kasus ini $G\\, \\overline{m}$ tak punya bentuk normal tanpa menguraikan alasannya lebih jauh. Menunjukkan bahwa tidak ada satu pun barisan reduksi lain yang tiba di bentuk normal membutuhkan alat yang lebih dalam dari bab-bab berikutnya; di sini cukup dipahami bahwa jalur reduksi yang wajar, yaitu memeriksa lalu lanjut, tak pernah berakhir.",
+        "formula": "G\\, \\overline{m} \\to H'(\\overline{0}) \\twoheadrightarrow H'(S\\overline{0}) \\twoheadrightarrow H'(S(S\\overline{0})) \\twoheadrightarrow \\cdots",
+        "formulaCaption": "Bila tak ada y dengan f(m, y) = 0: putaran tanpa akhir, tanpa bentuk normal.",
+        "image": "/images/minimisasi-terdefinisi-lambda/section-kosong.webp",
+        "imageCaption": "Menjelang subuh berkabut: sebatang pohon durian tua yang cabang-cabangnya kosong tanpa buah, di bawahnya robot jaga dari bambu dan rotan duduk sendirian dengan tali berpilin penuh simpul yang menjuntai sampai ke tanah, lampu minyak hampir padam, dan kabut bertekstur serat kertas menelan barisan pohon di belakang."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Pengayaan · Urutan Kerja",
+        "title": "Versi Pertama Si Ceblok",
+        "analogy": "Versi pertama Si Ceblok punya kebiasaan aneh. Sebelum mendengarkan malam ini, ia menyiapkan kartu untuk malam besok, lalu kartu untuk malam lusa, lalu kartu untuk malam sesudahnya. Sebelum tengah malam, rak kartunya penuh dan ia macet, padahal durian di pohon empat sudah jatuh sejak magrib. Cak Hanif membongkar urutannya: dengarkan dulu, baru siapkan kartu berikutnya bila memang perlu.",
+        "explanation": "Pengayaan, bukan isi naskah. Di dalam $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$ ada salinan $H(S(\\overline{n}))$, dan salinan itu sendiri bisa direduksi: $H(S(\\overline{n}))$ setara dengan $D(S(\\overline{n}), H(S(S(\\overline{n}))), \\dots)$, dan seterusnya. Bila kita selalu memilih membuka salinan itu lebih dulu, reduksinya tak pernah selesai, walaupun jawabannya sudah ada.\nJadi sebuah term bisa punya bentuk normal sekaligus barisan reduksi yang tak berujung. Sifat Church–Rosser tetap menjamin bahwa bentuk normal, bila ada, tunggal; tetapi ia tidak menjamin bahwa setiap jalan sampai ke sana.\nJalan yang pasti sampai adalah mereduksi redeks paling kiri dan paling luar lebih dulu. Dengan $D(x, y, z) = z(K(y))x$, term itu dimulai dengan $F(x, \\overline{n})$, jadi yang direduksi dulu adalah pemeriksaan, dan salinan $H(S(\\overline{n}))$ baru dibuka bila tuas memilihnya. Bahwa strategi ini selalu menemukan bentuk normal yang ada adalah teorema tersendiri yang tidak dibahas di bab pengantar.",
+        "formula": "D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n})) = F(x, \\overline{n})\\,(K(H(S(\\overline{n}))))\\,\\overline{n}",
+        "formulaCaption": "Membuka D memperlihatkan bahwa pemeriksaan berada di kepala term."
+      },
+      {
+        "id": "sec-decide",
+        "badge": "Pengayaan · Tahu Sebelumnya",
+        "title": "Mbah Melihat Bunga, Robot Tidak",
+        "analogy": "Nafis bertanya mengapa Si Ceblok tidak diberi tahu saja sejak awal bahwa pohon sembilan tak berbuah. Mbah Karsono tahu karena ia melihat bunganya rontok. Tetapi Mbah juga bercerita tentang tahun ketika bunga lebat justru tak menjadi buah, dan tahun ketika pohon yang tampak meranggas tiba-tiba menjatuhkan satu durian pada akhir musim.",
+        "explanation": "Pengayaan di luar naskah. Untuk masukan tertentu kita kadang bisa tahu bahwa pencarian tak akan ketemu, misalnya bila $f(x, y) = 1$ untuk semua $y$. Tetapi tidak ada prosedur umum yang, untuk setiap term, selalu bisa memutuskan apakah term itu punya bentuk normal.\nIni sejalan dengan ketakterputusan masalah henti yang dibahas di tahap komputabilitas: karena setiap fungsi terhitung parsial terdefinisi-$\\lambda$, prosedur seperti itu akan memutuskan pula apakah sebuah mesin Turing berhenti.\nKarena itu definisi terdefinisi-$\\lambda$ tidak meminta term mengumumkan bahwa ia tak akan selesai. Ia hanya meminta term itu tidak pernah selesai. Kejujuran penjaga adalah tidak berhenti; ia tidak diwajibkan tahu.",
+        "formula": "\\text{tidak ada prosedur umum untuk memutuskan: apakah } M \\text{ punya bentuk normal?}",
+        "formulaCaption": "Keberadaan bentuk normal tak dapat diputuskan secara umum."
+      },
+      {
+        "id": "sec-example-trace",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Pohon Empat, Dua Malam Sepi",
+        "analogy": "Nafis ingin melihat kartu bekerja di atas kertas sebelum percaya pada robot. Mbah Karsono bilang buah terbesar di pohon empat tinggal dua malam lagi matang. Cak Hanif membuat pemeriksa paling sederhana: masukannya bukan nomor pohon, melainkan sisa malam x, dan pada malam ke-y pemeriksa menghitung x dikurangi y. Pada malam ketika hasilnya nol, buah itu jatuh.",
+        "explanation": "Pengayaan: ambil $f(x, y) = x \\mathbin{\\dot-} y$, pengurangan terpotong ($x - y$ bila $x \\geq y$, dan $0$ bila tidak). Fungsi ini rekursif primitif, jadi terdefinisi-$\\lambda$ oleh suatu term $F$ menurut bagian-bagian sebelumnya. Nol pertamanya ada di $y = x$, jadi $g(x) = x$.\nJalankan $G\\, \\overline{2}$ dengan $H' = H[\\overline{2}/x]$:\n$H'(\\overline{0}) \\twoheadrightarrow D(\\overline{0}, H'(S\\overline{0}), F(\\overline{2}, \\overline{0}))$, dan $F(\\overline{2}, \\overline{0}) \\twoheadrightarrow \\overline{2}$, jadi tuas ke kanan: $H'(S\\overline{0})$.\n$H'(S\\overline{0}) \\twoheadrightarrow D(S\\overline{0}, H'(S(S\\overline{0})), F(\\overline{2}, S\\overline{0}))$, dan $F(\\overline{2}, S\\overline{0}) \\twoheadrightarrow \\overline{1}$, jadi ke kanan lagi.\n$H'(S(S\\overline{0})) \\twoheadrightarrow D(S(S\\overline{0}), \\dots, F(\\overline{2}, S(S\\overline{0})))$, dan $F(\\overline{2}, S(S\\overline{0})) \\twoheadrightarrow \\overline{0}$, jadi tuas ke kiri: hasilnya $S(S\\overline{0}) \\twoheadrightarrow \\overline{2}$.\nPerhatikan bahwa $F$ menerima $S\\overline{0}$, bukan $\\overline{1}$. Itu tidak masalah: $S\\overline{0} \\twoheadrightarrow \\overline{1}$, dan $F$ bekerja pada apa pun yang tereduksi ke numeral.",
+        "formula": "G\\, \\overline{2} \\twoheadrightarrow D(\\overline{0}, \\dots, \\overline{2}) \\twoheadrightarrow D(S\\overline{0}, \\dots, \\overline{1}) \\twoheadrightarrow D(S(S\\overline{0}), \\dots, \\overline{0}) \\twoheadrightarrow \\overline{2}",
+        "formulaCaption": "Dua kali ke kanan, sekali ke kiri."
+      },
+      {
+        "id": "sec-example-half",
+        "badge": "Contoh · Kadang Ada, Kadang Tidak",
+        "title": "Membagi Rata untuk Dua Keluarga",
+        "analogy": "Lik Sulastri, adik Mbah Karsono yang membuka warung kopi di tepi kebun, punya kebiasaan membagi durian jatuhan rata untuk dua keluarga tetangga. \"Enam buah, masing-masing tiga,\" katanya. \"Lima buah?\" tanya Nafis. Lik Sulastri tertawa. \"Kalau tidak dibelah, sampai kiamat pun tidak akan rata.\"",
+        "explanation": "Pengayaan: ambil $f(x, y) = (x \\mathbin{\\dot-} 2y) + (2y \\mathbin{\\dot-} x)$. Hasilnya nol tepat bila $2y = x$. Fungsi ini rekursif primitif, jadi total dan terdefinisi-$\\lambda$.\nMaka $g(x) \\simeq \\mu y\\; f(x, y)$ bernilai $x/2$ bila $x$ genap, dan tak terdefinisi bila $x$ ganjil: pencarian $y = 0, 1, 2, \\dots$ melewati $x/2$ tanpa pernah tepat mengenainya.\nLema memberi term $G$ untuk $g$. Untuk $x = 6$, pemeriksaan di $\\overline{0}, \\overline{1}, \\overline{2}$ bukan nol, di $\\overline{3}$ nol, jadi $G\\, \\overline{6} \\twoheadrightarrow \\overline{3}$. Untuk $x = 5$, setiap pemeriksaan bukan nol, jadi $G\\, \\overline{5}$ tak punya bentuk normal. Satu term yang sama menghasilkan kedua perilaku, tergantung masukannya.",
+        "formula": "f(x, y) = (x \\mathbin{\\dot-} 2y) + (2y \\mathbin{\\dot-} x), \\qquad G\\, \\overline{6} \\twoheadrightarrow \\overline{3}, \\quad G\\, \\overline{5} \\text{ tanpa bentuk normal}",
+        "formulaCaption": "Satu term, dua perilaku: genap ketemu, ganjil tak berujung."
+      },
+      {
+        "id": "sec-example-edges",
+        "badge": "Contoh · Dua Ujung",
+        "title": "Langsung Jatuh dan Tak Pernah Jatuh",
+        "analogy": "Pada malam pertama berjaga di pohon tiga, durian jatuh bahkan sebelum lampu minyak selesai dinyalakan. Si Ceblok langsung mengangkat bendera dengan tali tanpa simpul. \"Malam ke-nol,\" kata Nafis, tertawa. Di ujung yang lain ada pohon sembilan, yang sampai akhir musim tak menjatuhkan apa pun.",
+        "explanation": "Pengayaan: dua kasus paling ujung. Bila $f(x, y) = 0$ untuk semua $x, y$, maka $g(x) = 0$. Untuk setiap $m$, $G\\, \\overline{m} \\to H'(\\overline{0}) \\twoheadrightarrow D(\\overline{0}, H'(S\\overline{0}), F(\\overline{m}, \\overline{0}))$, pemeriksaan langsung memberi $\\overline{0}$, dan tuas memilih kiri: hasilnya $\\overline{0}$ tanpa satu putaran pun.\nBila $f(x, y) = 1$ untuk semua $x, y$, maka $g$ tak terdefinisi di mana pun, yaitu fungsi kosong. Setiap pemeriksaan memberi $\\overline{1}$, tuas selalu memilih kanan, dan $G\\, \\overline{m}$ tak punya bentuk normal untuk setiap $m$.\nJadi fungsi kosong pun terdefinisi-$\\lambda$, dan term yang mendefinisikannya dibangun dengan cara yang persis sama.",
+        "formula": "f(x, y) = 0:\\; G\\, \\overline{m} \\twoheadrightarrow \\overline{0}, \\qquad f(x, y) = 1:\\; G\\, \\overline{m} \\text{ tanpa bentuk normal}",
+        "formulaCaption": "Pencarian yang langsung ketemu dan yang tak pernah ketemu."
+      },
+      {
+        "id": "sec-free-var",
+        "badge": "Jebakan · Variabel",
+        "title": "Angka Kapur yang Tertimpa",
+        "analogy": "Suatu pagi Nafis mendapati angka di sudut kartu jaga terhapus embun. Si Ceblok tetap berjaga, tapi tak tahu pohon mana yang harus didengarkan. Sejak itu Cak Hanif tidak lagi menulis nomor pohon di kartu jaga. Nomor pohon hanya diberikan di kartu terakhir, yang membungkus semuanya.",
+        "explanation": "Tiga hal kecil yang sering terlewat.\nPertama, $H$ tidak tertutup: $x$ bebas di dalamnya. Karena itu $H$ sendiri tidak mendefinisikan-$\\lambda$ apa pun; yang mendefinisikan $g$ adalah $G = \\lambda x.\\, H(\\overline{0})$, yang mengikat $x$.\nKedua, nama $h$ dan $z$ di dalam $U$ harus berbeda dari $x$. Seandainya $U$ ditulis $\\lambda x.\\, \\lambda z.\\, D(z, x(Sz), F(x, z))$, variabel $x$ yang seharusnya nomor pohon akan tertangkap sebagai pencari berikutnya, dan term itu bermakna lain sama sekali.\nKetiga, $F$, $D$, $S$, dan $Y$ tertutup, jadi menyalinnya ke mana pun tidak menimbulkan tabrakan nama.",
+        "formula": "\\mathrm{FV}(U) = \\mathrm{FV}(H) = \\{x\\}, \\qquad \\mathrm{FV}(G) = \\varnothing",
+        "formulaCaption": "Hanya x yang bebas di U dan H; G tertutup."
+      },
+      {
+        "id": "sec-total",
+        "badge": "Jebakan · Pemeriksa yang Tak Selesai",
+        "title": "Telinga yang Macet",
+        "analogy": "Satu malam telinga rotan Si Ceblok tersangkut ranting dan robot itu berdiri kaku, tidak mendengar apa-apa, tidak juga memutuskan apa-apa. \"Kalau telinganya macet,\" tanya Nafis, \"itu dihitung sepi atau jatuh?\" Cak Hanif menggaruk kepala. \"Itu pertanyaan bagus. Buku saya diam-diam menghindarinya.\"",
+        "explanation": "Pernyataan lema hanya meminta $f$ terdefinisi-$\\lambda$, yang berarti $f$ boleh parsial. Tetapi bukti naskah berkata: karena $f$ rekursif primitif, ia terdefinisi-$\\lambda$ oleh suatu term $F$. Dengan $f$ total, setiap pemeriksaan $F(\\overline{m}, \\overline{n})$ pasti berakhir di sebuah numeral, dan uraian di atas berjalan mulus.\nBila $f$ parsial, pemeriksaan $F(\\overline{m}, \\overline{n})$ untuk suatu $n$ bisa tak punya bentuk normal. Menurut definisi minimisasi untuk fungsi parsial, $g(m)$ lalu tak terdefinisi, dan kita ingin $G\\, \\overline{m}$ tak punya bentuk normal juga. Bahwa term tanpa bentuk normal di kepala $D$ tetap menahan seluruh term membutuhkan pemeriksaan tambahan yang tidak dikerjakan naskah.\nUntuk tujuan naskah, versi total sudah cukup. Teorema bentuk normal Kleene menyatakan setiap fungsi terhitung parsial dapat ditulis sebagai $U(\\mu s\\; T(\\dots, s))$ dengan $T$ dan $U$ rekursif primitif, jadi minimisasi hanya perlu diterapkan pada fungsi total. (Huruf $U$ di situ nama fungsi dari teorema Kleene, bukan term $U$ di bukti ini.)",
+        "formula": "F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{f(m, n)} \\quad \\text{untuk setiap } m, n \\text{ bila } f \\text{ total}",
+        "formulaCaption": "Bukti naskah memakai f total; itu cukup untuk teorema besar."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Pengayaan · Dibandingkan",
+        "title": "Tiga Cara Menunggu",
+        "analogy": "Cak Hanif menghitung dengan jari. \"Di kuliah fungsi rekursif, minimisasi itu satu aturan pembentukan, tinggal dipakai. Di mesin Turing, ia satu putaran di tabel instruksi yang kembali ke keadaan yang sama. Di kalkulus lambda, tidak ada aturan khusus dan tidak ada keadaan. Yang ada hanya kartu yang berisi dirinya sendiri.\"",
+        "explanation": "Dalam tahap fungsi rekursif, $\\mu$ adalah salah satu cara dasar membangun fungsi rekursif parsial: dipakai, tidak dibuktikan. Dalam mesin Turing, pencarian tak terbatas adalah putaran dalam tabel instruksi yang kembali ke keadaan yang sama sampai syaratnya terpenuhi.\nDalam kalkulus lambda tidak ada keduanya: tidak ada aturan $\\mu$ bawaan dan tidak ada keadaan mesin. Pengulangan yang jumlahnya tak diketahui harus dibangun dari abstraksi dan aplikasi saja, dan kombinator titik tetap adalah cara membangunnya. Rekursi primitif cukup memakai numeral sebagai pengulang; minimisasi tidak bisa, karena jumlah putarannya tidak diketahui di awal.\nKesamaan ketiganya: pencarian yang tak pernah ketemu tampak sebagai sesuatu yang tak pernah berhenti, fungsi yang tak terdefinisi, mesin yang tak berhenti, atau term tanpa bentuk normal.",
+        "formula": "\\mu y\\; f(x, y) \\quad\\longleftrightarrow\\quad H = YU,\\;\\; U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))",
+        "formulaCaption": "Aturan μ di fungsi rekursif, titik tetap di kalkulus lambda."
+      },
+      {
+        "id": "sec-role",
+        "badge": "Makna · Mata Rantai Terakhir",
+        "title": "Kartu Terakhir di Rak",
+        "analogy": "Di rak bambu di gubuk, kartu-kartu Si Ceblok kini lengkap: kartu nol, kartu penerus, kartu proyeksi, kartu rangkai, kartu ulang berhitung, dan kartu jaga. \"Dengan enam jenis kartu ini,\" kata Cak Hanif, \"Si Ceblok bisa mengerjakan prosedur apa pun yang bisa dikerjakan mesin mana pun. Asal sabar.\"",
+        "explanation": "Naskah membuktikan bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$ dengan menunjukkan empat hal: fungsi dasar terdefinisi-$\\lambda$, dan fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Bagian ini adalah yang keempat.\nDengan teorema bentuk normal Kleene, keempatnya cukup. Bersama arah sebaliknya, bahwa setiap fungsi terdefinisi-$\\lambda$ terhitung, didapat teorema besar bab ini: fungsi parsial terhitung tepat bila terdefinisi-$\\lambda$. Kalkulus lambda, dengan hanya abstraksi dan aplikasi, sama kuatnya dengan mesin Turing dan fungsi rekursif parsial.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{terhitung parsial} \\subseteq \\text{terdefinisi-}\\lambda",
+        "formulaCaption": "Empat mata rantai untuk satu arah teorema besar."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Balik Kartu Cadangan",
+        "analogy": "Sebelum kembali ke Surabaya, Cak Hanif menulis lima soal di balik kartu jaga cadangan dan menyelipkannya di buku tulis Nafis. \"Jawabannya jangan dicari di internet,\" katanya. \"Cari di kebun.\"",
+        "explanation": "1. Tulis $G$ tanpa singkatan $H$ dan $U$: $G = \\lambda x.\\, (Y(\\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))))\\, \\overline{0}$. Tandai variabel yang terikat oleh setiap $\\lambda$.\n2. Dengan $f(x, y) = x \\mathbin{\\dot-} y$, jalankan $G\\, \\overline{1}$ seperti contoh pohon empat. Berapa putaran, dan term apa yang dikembalikan tuas sebelum direduksi ke $\\overline{1}$?\n3. Dengan $f(x, y) = 1$ untuk semua $x, y$, jelaskan mengapa $G\\, \\overline{m}$ tak punya bentuk normal untuk setiap $m$. Fungsi $g$ apa yang didefinisikan?\n4. Periksa bahwa $D(M, N, \\overline{2}) \\twoheadrightarrow N$ dengan membuka $D$ dan $\\overline{2}$.\n5. Dengan $f(x, y) = 0$ untuk semua $x, y$, berapa $g(x)$? Tunjukkan $G\\, \\overline{m} \\twoheadrightarrow \\overline{0}$ tanpa satu putaran pun ke kanan.",
+        "formula": "G = \\lambda x.\\, (Y(\\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))))\\, \\overline{0}",
+        "formulaCaption": "Term G ditulis utuh, bahan soal pertama."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dikunci",
+        "title": "Dengarkan, Pilih, Ulangi",
+        "analogy": "Di halaman terakhir buku tulisnya, Nafis menggambar tiga kotak berderet dan memberinya nama: dengarkan, pilih, ulangi. Di bawah kotak ketiga ia menambahkan satu baris kecil: kecuali kalau pohonnya tidak berbuah.",
+        "explanation": "Dengarkan: $F(x, \\overline{n})$ memeriksa apakah $f(x, n) = 0$.\nPilih: $D$ memilih $\\overline{n}$ bila hasilnya $\\overline{0}$, dan langkah berikutnya bila bukan.\nUlangi: langkah berikutnya adalah pencari yang sama pada $S(\\overline{n})$, dibuat tanpa nama lewat $H = YU$, sehingga $H(\\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$.\nMulai dari nol: $G = \\lambda x.\\, H(\\overline{0})$ mendefinisikan-$\\lambda$ $g(x) \\simeq \\mu y\\; f(x, y)$. Bila nol pertama ada, reduksinya tiba di $\\overline{g(m)}$; bila tidak, reduksinya tak pernah selesai.",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z)), \\qquad H = YU, \\qquad G = \\lambda x.\\, H(\\overline{0})",
+        "formulaCaption": "Tiga term yang membangun minimisasi di kalkulus lambda."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Sekilas ke Rinci",
+        "analogy": "Musim durian hampir habis. Si Ceblok dibungkus karung goni dan disimpan di atas para-para gubuk sampai tahun depan. Nafis menyimpan buku tulisnya di laci. Di halaman pertama ada satu pertanyaan dari Cak Hanif yang belum terjawab: bagaimana kita tahu sebuah term benar-benar tak punya bentuk normal, bukan sekadar belum?",
+        "explanation": "Dengan bagian ini, bab pengantar kalkulus lambda selesai memberi gambaran besar: term lambda, reduksi, sifat Church–Rosser, currying, numeral Church, dan bukti bahwa fungsi terhitung parsial terdefinisi-$\\lambda$.\nBab-bab berikutnya mengulang semuanya dengan rinci: sintaks kalkulus lambda dengan keterbacaan tunggal dan substitusi yang cermat, bukti lengkap sifat Church–Rosser lewat reduksi paralel, lalu keterdefinisian lambda dengan numeral, pasangan, pendahulu, dan kombinator titik tetap yang ditulis ulang dengan teliti.",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\exists P\\; (N_1 \\twoheadrightarrow P \\land N_2 \\twoheadrightarrow P)",
+        "formulaCaption": "Sifat Church–Rosser, yang dibuktikan lengkap di bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu yang Menunggu Dirinya",
+    "subtitle": "Sebuah cerpen tentang seorang murid kelas delapan, kakeknya yang pemilik kebun durian, bibinya yang membuka warung kopi, seorang mahasiswa matematika, dan sebuah robot jaga malam dari bambu, di Wonosalam, tempat sebuah pohon tua mengajarkan arti menunggu tanpa ujung",
+    "setting": "Wonosalam, Kabupaten Jombang, Jawa Timur, pada puncak musim durian: kebun durian rakyat di lereng Gunung Anjasmoro dengan batang-batang pohon yang dicat nomor kapur, gubuk jaga bambu beratap genteng dengan balai-balai dan lampu minyak, warung kopi Lik Sulastri di tepi jalan kebun, kebun kopi dan cengkeh di lereng, persiapan Kenduren Wonosalam di balai desa, dan, dalam mimpi seorang anak, Sungai Reduksi Beta di Pulau Abstraksi tempat malam-malam menjadi batu titian",
+    "backgroundImage": "/images/minimisasi-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Wonosalam, musim durian datang bersama hujan sore dan bau manis yang menempel di jaket. Nafisah, yang semua orang panggil Nafis, tiba di rumah kakeknya pada hari pertama libur semester. Ia murid kelas delapan, berkerudung hijau daun pisang, dan hampir selalu memakai jaket parka nila pemberian ibunya. Kakeknya, Mbah Karsono, punya sebelas pohon durian di lereng menghadap Gunung Anjasmoro, masing-masing bernomor kapur putih di batangnya. Tahun ini lutut kanan Mbah sedang bengkak. \"Gubuk jaga kosong,\" katanya sambil mengurut lutut, \"padahal duren ceblok tidak mau menunggu orang yang tidur di rumah.\"",
+      "Sore itu sebuah motor bebek tua menanjak jalan kebun membawa karung besar. Pengendaranya Cak Hanif, anak tetangga yang kuliah matematika di Surabaya, berkacamata bulat berbingkai kawat tipis, berkaus kuning mustard di balik jaket denim pudar. Dari karung ia mengeluarkan robot setinggi pinggang dari bilah bambu, rotan anyam, dan sendi kuningan. Telinganya dua piring rotan yang bisa diputar, matanya satu lensa kaca bundar, di dadanya ada tuas kayu dua arah, dan di pinggangnya tergulung seutas tali berpilin. \"Namanya Si Ceblok,\" kata Cak Hanif. \"Tugas kuliahku membuktikan satu lema tentang pencarian. Aku ingin melihat buktinya berjaga.\"",
+      "Mbah Karsono memandangi robot itu lama sekali, lalu memberi dua syarat. \"Kalau durianmu jatuh, kamu harus menyebut malam yang benar. Kalau durian itu tidak pernah jatuh, kamu jangan pernah pura-pura sudah selesai.\" Cak Hanif tertawa dan menoleh kepada Nafis. \"Catat itu. Itu definisi term yang mendefinisikan fungsi secara lambda. Numeral yang benar bila nilainya ada, dan tidak punya bentuk normal bila nilainya tidak ada.\" Nafis menulisnya di buku tulis bersampul cokelat, walaupun separuh kata-katanya belum ia mengerti.",
+      "Malam pertama mereka berjaga di pohon nomor empat, pohon besar di dekat sumur yang buahnya sudah menggantung berat. Lampu minyak berkelip di balai-balai, kopi tubruk mengepul, dan jangkrik tak berhenti. Si Ceblok duduk di dingklik bambu dengan telinga terarah ke tajuk pohon. Sampai subuh tak ada bunyi apa pun. Robot itu menarik tuasnya ke kanan dan mengikat satu simpul di talinya. \"Satu simpul artinya malam nol sudah lewat,\" kata Cak Hanif. \"Kenapa nol?\" tanya Nafis. \"Karena pencarian selalu mulai dari nol. Malam ini adalah malam ke-nol.\" Mbah Karsono, setengah tertidur, bergumam bahwa landak dan musang juga menghitung malam, hanya saja mereka tidak mencatatnya.",
+      "Siangnya mereka pindah ke warung kopi Lik Sulastri, adik Mbah Karsono, di tepi jalan kebun. Cak Hanif membentangkan setumpuk bilah bambu tipis di meja. \"Si Ceblok hanya bisa membaca kartu,\" katanya. \"Kartu jaga harus berbunyi: malam ke-n, dengarkan pohon x; kalau ada yang jatuh, sebut n; kalau sepi, jalankan kartu ini lagi untuk malam n tambah satu.\" Ia mengetuk bilah itu. \"Masalahnya di kata kartu ini. Dalam kalkulus lambda, kartu tidak punya nama. Ia tidak bisa menunjuk dirinya sendiri.\" Nafis menatap mainan yang kemarin ditunjukkan Cak Hanif: dua bilah bambu yang saling menyelipkan. \"Cermin bambu,\" katanya pelan.",
+      "Cak Hanif tersenyum. Ia menulis kartu baru dengan celah di ujungnya. \"Kartu ini tidak menyebut dirinya. Ia hanya punya celah. Di celah itu nanti diselipkan kartu untuk malam berikutnya.\" Itulah U = λh. λz. D(z, h(Sz), F(x, z)), katanya sambil menulis di balik nota warung. Lalu ia membuat salinan kartu itu dan menyelipkannya ke celahnya sendiri. \"Ini H = YU. Sekarang jalankan kartu di celah sama artinya dengan jalankan kartu ini lagi.\" Kartu terakhir paling pendek: terima nomor pohon, lalu jalankan kartu jaga pada tali tanpa simpul. \"G = λx. H(0). Tali tanpa simpul itu malam ini.\"",
+      "Malam kedua adalah bencana kecil. Versi pertama Si Ceblok punya kebiasaan yang tidak diduga siapa pun: sebelum mendengarkan malam ini, ia menyiapkan kartu untuk malam besok, lalu untuk malam lusa, lalu untuk malam sesudahnya. Rak bambu di sampingnya penuh salinan kartu sebelum tengah malam, dan robot itu macet dengan satu kartu terjepit di tangannya. Padahal, kata Mbah Karsono sambil terkekeh keesokan paginya, durian di pohon empat sudah jatuh sejak magrib. Cak Hanif membongkar urutan kerja Si Ceblok sampai siang. \"Dengarkan dulu,\" gumamnya, \"baru siapkan kartu berikutnya, dan itu pun hanya kalau tuasnya memilih kanan.\"",
+      "Mereka memulai lagi dari tali tanpa simpul. Malam ke-0 sepi, satu simpul. Malam ke-1 gerimis dan sepi, dua simpul. Malam ke-2, menjelang subuh, terdengar bunyi berat di rerumputan, bunyi yang oleh orang Wonosalam disebut ceblok. Telinga rotan berputar, tuas jatuh ke kiri, dan bendera kain soga terangkat. Si Ceblok mengulurkan talinya: dua simpul. \"Malam nomor dua,\" kata Nafis setengah berteriak. \"Malam ketiga kita berjaga!\" Mereka memungut buah itu sebelum didahului landak, membelahnya di balai-balai, dan memakannya dengan kopi sementara langit di atas Anjasmoro berubah dari nila ke emas.",
+      "Siangnya Lik Sulastri membagi durian jatuhan dari beberapa pohon untuk dua keluarga tetangga. \"Enam buah, masing-masing tiga,\" katanya. Besoknya hanya lima. Nafis mencoba membaginya di kepala: dua setengah, tidak mungkin tanpa dibelah. Cak Hanif menggambar di balik nota: f(x, y) nol tepat kalau dua kali y sama dengan x. \"Kalau x enam, pencariannya berhenti di tiga. Kalau x lima, pencariannya melewati dua dan tiga tanpa pernah tepat, dan tak pernah berhenti.\" Nafis mengangguk perlahan. Kartunya sama persis. Yang berbeda hanya nomor yang dimasukkan.",
+      "Pada malam kelima, karena penasaran, Cak Hanif menyuruh Si Ceblok menjaga pohon nomor sembilan, durian bido paling tua di kebun, yang tajuknya lebar seperti payung. Malam ke-0 sepi. Malam ke-1 sepi. Malam ke-4, ke-7, ke-10, semuanya sepi. Tuas selalu jatuh ke kanan, simpul terus bertambah, dan tali Si Ceblok mulai menjuntai sampai ke tanah. Nafis mulai gelisah. \"Cak, jangan-jangan telinganya rusak.\" Cak Hanif memeriksa piring rotan itu, memutar sendinya, mengetuknya dengan kuku. Semuanya bekerja. \"Dia mendengar dengan baik,\" katanya bingung. \"Pohonnya saja yang diam.\"",
+      "Mbah Karsono yang menjawab, dari balai-balai, tanpa membuka mata. \"Pohon sembilan tidak berbuah tahun ini. Waktu berbunga dulu hujan deras tiga malam berturut-turut. Bunganya rontok sebelum didatangi codot.\" Ia membuka mata dan memandang robot itu dengan kasihan. \"Robotmu tidak rusak, Le. Dia menunggu sesuatu yang tidak akan datang.\" Cak Hanif terdiam lama, lalu tertawa kecil. \"Mbah baru saja menjelaskan bagian yang paling susah di buku saya. Kalau tidak ada malam yang benar, kartunya berputar terus. Di buku itu disebut term yang tidak punya bentuk normal.\"",
+      "Malam itu Nafis tertidur di balai-balai dan bermimpi. Ia berdiri di tepi sungai yang airnya berkilau seperti tinta emas di kertas gelap, di sebuah pulau yang entah bagaimana ia tahu bernama Pulau Abstraksi. Di sungai itu berderet batu-batu titian, dan setiap batu adalah satu malam. Sebuah perahu kecil dari bilah bambu mengapung dari batu ke batu, dan di dalam perahu itu ada perahu yang sama, dan di dalamnya lagi perahu yang sama. Untuk pohon empat, sungai itu berbelok di batu ketiga ke sebuah muara tenang tempat sebutir durian menunggu. Untuk pohon sembilan, sungai itu terus mengalir ke dalam kabut, tanpa muara.",
+      "Paginya Nafis bertanya sesuatu yang membuat Cak Hanif meletakkan gelas kopinya. \"Kenapa Si Ceblok tidak diberi tahu saja dari awal bahwa pohon sembilan tidak berbuah?\" Cak Hanif berpikir. \"Untuk pohon sembilan, Mbah tahu karena Mbah melihat bunganya rontok. Tapi tidak ada satu cara yang selalu bisa memberi tahu, untuk setiap kartu dan setiap pohon, apakah pencariannya akan berhenti. Itu pelajaran dari tahap komputabilitas yang dulu bikin aku susah tidur.\" Mbah Karsono menambahkan, \"Makanya petani melihat bunga. Tapi bunga pun kadang menipu.\"",
+      "Pada malam kedelapan telinga rotan Si Ceblok tersangkut ranting yang jatuh tertiup angin. Robot itu berdiri kaku: tidak mendengar, tidak memutuskan, tuasnya diam di tengah. \"Itu dihitung sepi atau jatuh?\" tanya Nafis. Cak Hanif menggaruk kepala. \"Pertanyaan bagus. Buku saya diam-diam menghindarinya. Buktinya hanya memakai pemeriksa yang selalu selesai memberi jawaban. Untuk teorema besarnya itu cukup.\" Ia melepaskan ranting itu dengan hati-hati. \"Kalau pemeriksanya sendiri bisa macet, perlu pemeriksaan tambahan yang tidak ditulis di bab pengantar.\"",
+      "Musim durian ditutup dengan Kenduren Wonosalam. Balai desa penuh tumpeng durian, gamelan, dan orang dari kota yang datang dengan mobil. Si Ceblok dibungkus karung goni dan disimpan di atas para-para gubuk sampai tahun depan. Sebelum kembali ke Surabaya, Cak Hanif menyelipkan kartu jaga cadangan di buku tulis Nafis, berisi lima soal di baliknya. Di halaman terakhir buku itu Nafis menggambar tiga kotak berderet: dengarkan, pilih, ulangi. Di bawah kotak ketiga, dengan huruf kecil, ia menambahkan satu baris: kecuali kalau pohonnya tidak berbuah, dan tak seorang pun selalu bisa tahu sebelumnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/minimisasi-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Siang di warung kopi tepi kebun: seorang pemuda berkacamata bulat berkaus kuning mustard menata bilah-bilah bambu tipis di meja kayu, seorang gadis berkerudung hijau dan berjaket nila memegang dua bilah bambu yang saling menyelipkan, dan seorang perempuan paruh baya berkerudung marun dan bercelemek batik menuang kopi dari teko enamel, dengan kebun durian dan lereng gunung di luar jendela.",
+        "quote": "Dalam kalkulus lambda, kartu tidak punya nama. Ia tidak bisa menunjuk dirinya sendiri."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/minimisasi-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi Nafis: Sungai Reduksi Beta di Pulau Abstraksi, air yang berkilau seperti tinta emas di atas kertas gelap, batu-batu titian berderet melintasi sungai, sebuah perahu kecil dari bilah bambu yang memuat perahu yang sama di dalamnya, satu alur berbelok ke muara tenang dengan sebutir durian, dan alur lain mengalir terus ke dalam kabut bertekstur serat kertas.",
+        "quote": "Untuk pohon sembilan, sungai itu terus mengalir ke dalam kabut, tanpa muara."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Menunggu malam pertama durian jatuh, dihitung dari malam ini",
+        "texConcept": "Minimisasi tak terbatas",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y)",
+        "explanation": "g(x) adalah y terkecil dengan f(x, y) = 0; malam ke-y adalah malam pertama durian jatuh."
+      },
+      {
+        "storyElement": "Nomor kapur di batang pohon",
+        "texConcept": "Argumen x yang tetap selama pencarian",
+        "formula": "g(x) \\simeq h_x(0)",
+        "explanation": "Pencarian selalu untuk satu pohon; nomor pohon tidak berubah selama menunggu."
+      },
+      {
+        "storyElement": "Dua syarat Mbah Karsono untuk Si Ceblok",
+        "texConcept": "Definisi term yang mendefinisikan fungsi secara lambda",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "explanation": "Numeral yang benar bila nilainya ada; tanpa bentuk normal bila nilainya tidak ada."
+      },
+      {
+        "storyElement": "Simpul di tali Si Ceblok",
+        "texConcept": "Numeral yang dibangun dengan penerus",
+        "formula": "S(S(\\overline{0})) \\twoheadrightarrow \\overline{2}",
+        "explanation": "Setiap malam sepi menambah satu simpul, seperti S menambah satu."
+      },
+      {
+        "storyElement": "Telinga rotan yang mendengarkan pohon",
+        "texConcept": "Pemeriksaan oleh term F",
+        "formula": "F(x, \\overline{n})",
+        "explanation": "Memeriksa apakah f(x, n) bernilai nol pada malam ke-n."
+      },
+      {
+        "storyElement": "Tuas kayu dua arah",
+        "texConcept": "Term pemilih D",
+        "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow M, \\quad D(M, N, \\overline{k}) \\twoheadrightarrow N",
+        "explanation": "Nol memilih kiri (sebut malam ini), selain nol memilih kanan (lanjut)."
+      },
+      {
+        "storyElement": "Bendera soga yang terangkat",
+        "texConcept": "Pilihan kiri: mengembalikan numeral malam ini",
+        "formula": "D(\\overline{n}, \\dots, \\overline{0}) \\twoheadrightarrow \\overline{n}",
+        "explanation": "Pencarian berhenti dan menyebut n."
+      },
+      {
+        "storyElement": "Kartu jaga tak bisa menulis namanya sendiri",
+        "texConcept": "Term lambda tak punya nama; rekursi harus dibangun",
+        "formula": "H(\\overline{n}) =_\\beta D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))",
+        "explanation": "Persamaan yang menyebut H di kedua ruas tidak bisa langsung ditulis sebagai term."
+      },
+      {
+        "storyElement": "Cermin bambu: dua bilah yang saling menyelipkan",
+        "texConcept": "Kombinator titik tetap",
+        "formula": "Yg =_\\beta g(Yg)",
+        "explanation": "Dua salinan yang saling menerapkan menghasilkan term yang setara dengan dirinya sendiri setelah diberi g."
+      },
+      {
+        "storyElement": "Kartu bercelah",
+        "texConcept": "Term U",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))",
+        "explanation": "Celahnya h menunggu pencari untuk langkah berikutnya."
+      },
+      {
+        "storyElement": "Salinan kartu diselipkan ke celahnya sendiri",
+        "texConcept": "Term H sebagai titik tetap U",
+        "formula": "H = YU =_\\beta U(H)",
+        "explanation": "Mengisi celah dengan H menghasilkan H lagi."
+      },
+      {
+        "storyElement": "Kartu terakhir: mulai dari tali tanpa simpul",
+        "texConcept": "Term G",
+        "formula": "G = \\lambda x.\\, H(\\overline{0})",
+        "explanation": "G mengikat nomor pohon dan memulai pencarian dari malam ke-nol."
+      },
+      {
+        "storyElement": "Versi pertama yang menyiapkan kartu besok sebelum mendengarkan",
+        "texConcept": "Urutan reduksi (pengayaan)",
+        "formula": "F(x, \\overline{n})\\,(K(H(S(\\overline{n}))))\\,\\overline{n}",
+        "explanation": "Membuka salinan H lebih dulu bisa tak berujung; memeriksa lebih dulu sampai ke bentuk normal."
+      },
+      {
+        "storyElement": "Pohon empat: dua malam sepi, lalu jatuh",
+        "texConcept": "Kasus g(m) terdefinisi",
+        "formula": "G\\, \\overline{m} \\twoheadrightarrow \\overline{g(m)}",
+        "explanation": "Setelah k putaran tuas memilih kiri, dan hasilnya tereduksi ke numeral g(m)."
+      },
+      {
+        "storyElement": "Enam buah bisa dibagi rata, lima tidak",
+        "texConcept": "Contoh fungsi parsial dari minimisasi",
+        "formula": "f(x, y) = (x \\mathbin{\\dot-} 2y) + (2y \\mathbin{\\dot-} x)",
+        "explanation": "g(x) = x/2 untuk x genap, tak terdefinisi untuk x ganjil."
+      },
+      {
+        "storyElement": "Pohon sembilan yang tidak berbuah",
+        "texConcept": "Kasus g(m) tak terdefinisi: tanpa bentuk normal",
+        "formula": "H'(\\overline{0}) \\twoheadrightarrow H'(S\\overline{0}) \\twoheadrightarrow \\cdots",
+        "explanation": "Setiap putaran membawa ke putaran berikutnya, tanpa akhir."
+      },
+      {
+        "storyElement": "Sungai tanpa muara dalam mimpi Nafis",
+        "texConcept": "Reduksi yang tak berujung",
+        "explanation": "Bentuk normal adalah muara; term tanpa bentuk normal adalah sungai yang tak pernah tiba."
+      },
+      {
+        "storyElement": "Telinga yang tersangkut ranting",
+        "texConcept": "Pemeriksa parsial; bukti naskah memakai f total",
+        "formula": "F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{f(m, n)}",
+        "explanation": "Naskah memakai f rekursif primitif, yang pemeriksaannya selalu selesai."
+      },
+      {
+        "storyElement": "Rak kartu yang kini lengkap",
+        "texConcept": "Setiap fungsi terhitung parsial terdefinisi lambda",
+        "explanation": "Fungsi dasar, komposisi, rekursi primitif, dan minimisasi, lewat bentuk normal Kleene."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Landi Menunggu di Bawah Durian",
+    "subtitle": "Dongeng lembut tentang seekor landak kecil yang menunggu durian jatuh malam demi malam di kebun di lereng gunung, seekor luwak yang tak sabaran, dan seekor codot tua yang ingat bunga mana yang dulu ia kunjungi",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pohon di Pojok Kebun",
+        "text": "Di kebun durian di lereng gunung, tinggal seekor landak kecil bernama Landi. Durinya masih pendek dan lembut. Landi sangat suka durian yang jatuh sendiri dari pohon. Sore itu ia memilih pohon paling besar di pojok kebun. \"Aku akan menunggu di sini,\" katanya, \"sampai ada durian yang jatuh.\"",
+        "image": "/images/minimisasi-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Landi memilih satu pohon dan mulai menunggu. Tanyakan kepada anak: bagaimana cara Landi tahu sudah berapa malam ia menunggu?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Kerikil Setiap Malam",
+        "text": "Setiap pagi, kalau tidak ada durian yang jatuh, Landi menaruh satu kerikil di dekat akar pohon. Pagi pertama satu kerikil. Pagi kedua dua kerikil. Pagi ketiga tiga kerikil. \"Nanti kalau duriannya jatuh,\" pikir Landi, \"aku tinggal menghitung kerikilku.\"",
+        "image": "/images/minimisasi-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Kerikil adalah cara Landi menghitung. Ajak anak menaruh satu benda kecil untuk setiap hari menunggu sesuatu, misalnya sampai hari libur."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kang Luwak Tak Sabar",
+        "text": "Suatu malam Kang Luwak lewat sambil mengendus-endus. \"Kerikilmu sudah banyak sekali, Landi,\" katanya. \"Tunggu saja terus. Pasti nanti jatuh.\" Lalu Kang Luwak berlari ke pohon lain. Landi memandangi tumpukan kerikilnya. Tumpukan itu sudah lebih tinggi dari hidungnya.",
+        "image": "/images/minimisasi-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Kang Luwak yakin menunggu terus pasti berhasil. Tanyakan kepada anak: apakah menunggu selalu membuat yang ditunggu datang?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Cerita Mbok Codot",
+        "text": "Malam itu Mbok Codot, kelelawar tua yang suka minum madu bunga, bergantung di dahan di atas Landi. \"Dulu, waktu pohon-pohon ini berbunga, aku mengunjungi bunganya satu per satu,\" katanya lembut. \"Tapi bunga pohon pojok ini rontok kena hujan sebelum aku datang. Pohon ini tidak punya buah tahun ini, Nak. Kalau kamu menunggu di sini, kamu akan menunggu selamanya.\"",
+        "image": "/images/minimisasi-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Mbok Codot tahu sesuatu yang tidak diketahui Landi. Jelaskan kepada anak bahwa codot membantu bunga durian menjadi buah, dan tanpa bunga tidak ada buah."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Bunyi Jatuh di Pagi Hari",
+        "text": "Landi berterima kasih dan pindah ke pohon dekat sumur, pohon yang dulu bunganya dikunjungi Mbok Codot. Ia mulai lagi dari kerikil nol. Pagi pertama satu kerikil. Pagi kedua dua kerikil. Lalu, menjelang pagi ketiga, terdengar bunyi berat di rumput: ceblok! Sebutir durian harum jatuh di depannya. Landi menghitung kerikilnya. \"Dua kerikil,\" katanya gembira. \"Aku menunggu dua malam, dan pada malam ketiga, duriannya datang.\"",
+        "image": "/images/minimisasi-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Landi mulai lagi dari nol dan akhirnya berhasil. Ajak anak menghitung kerikil Landi bersama-sama, lalu bicarakan bahwa kadang kita perlu tahu apakah yang kita tunggu memang bisa datang."
+      }
+    ],
+    "moral": "Menunggu malam demi malam pasti menemukan malam pertama yang kita tunggu, asal malam itu memang ada. Kalau tidak ada, penantian tak akan pernah selesai, dan kita tidak selalu bisa tahu sebelumnya. Karena itu baik sekali mendengarkan mereka yang ingat bunganya."
+  },
+  "poem": {
+    "title": "Simpul di Tali Penjaga",
+    "subtitle": "Sepuluh bait empat baris tentang gubuk jaga di kebun durian Wonosalam, tali yang bertambah simpul setiap malam sepi, tuas dua arah, kartu yang celahnya berisi dirinya sendiri, dan sebatang pohon tua yang tak berbuah",
+    "image": "/images/minimisasi-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Anjasmoro menurunkan angin basah,",
+          "lampu minyak berkelip di balai bambu;",
+          "sebelas batang bernomor kapur putih,",
+          "dan satu penjaga yang tak kenal kantuk."
+        ]
+      },
+      {
+        "lines": [
+          "Malam ke-nol, rerumputan diam,",
+          "satu simpul diikat di tali pilin;",
+          "malam kesatu, gerimis menyapu daun,",
+          "simpul kedua, dan telinga tetap terpasang."
+        ]
+      },
+      {
+        "lines": [
+          "Di dadanya tuas dari kayu nangka,",
+          "ke kiri bendera, ke kanan simpul baru;",
+          "nol berarti bunyi berat di tanah,",
+          "selain nol berarti tunggu lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu tak bisa menulis namanya,",
+          "maka ia diberi celah di ujungnya;",
+          "ke celah itu diselipkan salinannya,",
+          "dua bilah bambu yang saling memeluk."
+        ]
+      },
+      {
+        "lines": [
+          "Jalankan yang di celah, katanya,",
+          "sama dengan menjalankan diriku lagi;",
+          "tak ada nama, tak ada panggilan,",
+          "hanya titik tetap yang dijaga cermin."
+        ]
+      },
+      {
+        "lines": [
+          "Malam kedua menjelang subuh,",
+          "ceblok, dan bendera soga terangkat;",
+          "dua simpul diulurkan ke cahaya,",
+          "malam pertama yang dicari, dari nol."
+        ]
+      },
+      {
+        "lines": [
+          "Enam buah, dibagi dua, tiga;",
+          "lima buah, pencarian melompati;",
+          "kartu yang sama, nomor yang lain,",
+          "satu berhenti, satu berjalan terus."
+        ]
+      },
+      {
+        "lines": [
+          "Pohon sembilan bunganya gugur",
+          "sebelum codot sempat singgah;",
+          "tali menjuntai sampai ke tanah,",
+          "bendera tak pernah mengenal angin."
+        ]
+      },
+      {
+        "lines": [
+          "Dia tidak rusak, kata Mbah pelan,",
+          "dia menunggu yang tak akan datang;",
+          "sungai yang tak punya muara",
+          "tetaplah sungai, dan terus mengalir."
+        ]
+      },
+      {
+        "lines": [
+          "Dengarkan dulu, lalu memilih,",
+          "ulangi hanya bila tuas ke kanan;",
+          "dan di bawah kotak yang ketiga,",
+          "catatan kecil: kecuali pohonnya diam."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris berima longgar, memakai citra kebun durian Wonosalam: angin Gunung Anjasmoro, gubuk jaga bambu, lampu minyak, nomor kapur di batang pohon, dan robot penjaga bertali simpul. Bait pertama memperkenalkan argumen x (pohon bernomor) dan pencari yang tak kenal lelah. Bait kedua adalah pencarian yang mulai dari nol dan penerus S sebagai simpul baru. Bait ketiga adalah term pemilih D: nol memilih kiri, selain nol memilih kanan. Bait keempat dan kelima adalah term U yang bercelah dan H = YU, titik tetap yang menggantikan nama. Bait keenam adalah kasus g(m) terdefinisi: tuas memilih kiri dan hasilnya numeral. Bait ketujuh adalah contoh separuh: satu term yang berhenti untuk bilangan genap dan tak berhenti untuk bilangan ganjil. Bait kedelapan dan kesembilan adalah kasus tak terdefinisi: term tanpa bentuk normal, sungai tanpa muara. Bait terakhir adalah pelajaran urutan reduksi dan catatan bahwa pencarian bisa tak berujung."
+  },
+  "verse": {
+    "surahTitle": "Penjaga yang Tak Bertanya Kapan",
+    "subtitle": "Sembilan ayat alegoris tentang menunggu yang dihitung dari nol, pilihan antara berhenti dan melanjutkan, kartu yang berisi dirinya sendiri, dan pohon yang tak pernah menjatuhkan buah",
+    "invocation": "Dengan kesabaran seorang penjaga kebun yang menghitung malam tanpa tahu berapa lama, dan kerendahan hati seorang kakek yang tahu bahwa tidak semua penantian berujung.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah penjaga yang menunggu tanpa tahu berapa lama. Ia tidak menghitung sampai suatu batas; ia menghitung sampai yang ditunggu datang.",
+        "gloss": "Minimisasi tak terbatas: $g(x) \\simeq \\mu y\\; f(x, y)$, tanpa batas atas bagi $y$."
+      },
+      {
+        "number": 2,
+        "text": "Ia memulai dari malam ini, yang ia sebut malam nol, dan tidak melompati satu malam pun.",
+        "gloss": "Pencarian memeriksa $y = 0, 1, 2, \\dots$ berurutan; $G = \\lambda x.\\, H(\\overline{0})$ memulai dari $\\overline{0}$."
+      },
+      {
+        "number": 3,
+        "text": "Setiap malam ia hanya mengajukan satu pertanyaan, dan jawabannya hanya dua: berhenti, atau lanjut.",
+        "gloss": "Term pemilih: $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{k}) \\twoheadrightarrow N$ untuk $k \\geq 1$."
+      },
+      {
+        "number": 4,
+        "text": "Aturannya tidak bernama, maka ia tidak bisa memanggil dirinya sendiri. Namun ia diberi celah, dan celah itu diisi oleh salinannya.",
+        "gloss": "$U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))$ dan $H = YU =_\\beta U(H)$."
+      },
+      {
+        "number": 5,
+        "text": "Maka melanjutkan berarti menjalankan aturan yang sama untuk malam berikutnya, tanpa ada yang perlu menyebut namanya.",
+        "gloss": "$H(\\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$."
+      },
+      {
+        "number": 6,
+        "text": "Bila yang ditunggu datang pada malam kesekian, penjaga menyebut malam itu, dan tidak satu malam pun sesudahnya.",
+        "gloss": "Bila $g(m)$ terdefinisi, $G\\, \\overline{m} \\twoheadrightarrow \\overline{g(m)}$: nol pertama, bukan nol yang lain."
+      },
+      {
+        "number": 7,
+        "text": "Janganlah bersiap untuk esok sebelum mendengarkan malam ini, sebab persiapan yang tak berujung bisa menelan jawaban yang sudah ada.",
+        "gloss": "Pengayaan: membuka salinan $H(S(\\overline{n}))$ lebih dulu bisa tak berujung; mereduksi redeks paling kiri dan paling luar lebih dulu sampai ke bentuk normal."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila yang ditunggu tidak pernah ada, penjaga itu tidak berdusta dengan berhenti. Ia terus menunggu, dan penantiannya adalah jawabannya.",
+        "gloss": "Bila $g(m)$ tak terdefinisi, $G\\, \\overline{m}$ tak punya bentuk normal, sesuai definisi terdefinisi-$\\lambda$."
+      },
+      {
+        "number": 9,
+        "text": "Dengan penjaga seperti ini, segala pekerjaan yang dapat dikerjakan dengan tekun dapat pula dikerjakan oleh aturan-aturan tanpa nama.",
+        "gloss": "Dengan fungsi dasar, komposisi, rekursi primitif, dan minimisasi, setiap fungsi terhitung parsial terdefinisi-$\\lambda$."
+      }
+    ],
+    "closingReflection": "Menunggu sering dianggap pekerjaan paling pasif, padahal menunggu yang jujur punya aturan yang ketat: mulai dari sekarang, periksa setiap malam, berhenti tepat pada yang pertama, dan jangan pura-pura selesai bila yang ditunggu tak pernah datang. Kalkulus lambda menuliskan aturan itu tanpa satu nama pun, hanya dengan fungsi yang diberi salinan dirinya sendiri. Namun pelajaran yang paling tinggal dari kebun itu barangkali ini: ada penantian yang tak berujung, dan tidak ada cara umum untuk selalu mengetahuinya sebelum waktunya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Sebuah Term Bisa Menunggu?",
+    "setting": "Di balai-balai gubuk jaga di kebun durian Wonosalam, pada malam yang basah oleh gerimis, ketika lampu minyak berkelip, robot jaga bambu duduk di dingklik dengan telinga rotan terarah ke tajuk pohon, dan tali berpilinnya baru bertambah satu simpul",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila $g(x) \\simeq \\mu y\\; f(x, y)$, bagaimana orang menghitung $g(m)$?",
+        "choices": [
+          {
+            "label": "Memeriksa $f(m, 0), f(m, 1), f(m, 2), \\dots$ berurutan dan berhenti pada nol pertama.",
+            "nextId": "t2",
+            "insight": "Tepat. Minimisasi adalah penyisiran yang mulai dari nol."
+          },
+          {
+            "label": "Menghitung $f(m, y)$ untuk semua $y$ sekaligus, lalu memilih yang terkecil.",
+            "nextId": "t2",
+            "insight": "Tidak bisa: bilangan asli tak berhingga banyaknya. Yang bisa dikerjakan hanya memeriksa satu per satu dan berhenti pada nol pertama."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dan bila $f(m, y)$ tidak pernah nol?",
+        "choices": [
+          {
+            "label": "Penyisiran tak pernah berhenti, dan $g(m)$ tak terdefinisi.",
+            "nextId": "t3",
+            "insight": "Benar. Inilah mengapa minimisasi menghasilkan fungsi parsial, dan ditulis dengan $simeq$."
+          },
+          {
+            "label": "$g(m) = 0$, sebagai nilai bawaan.",
+            "nextId": "t3",
+            "insight": "Bukan. Minimisasi tak terbatas tidak punya nilai bawaan. Yang punya nilai cadangan adalah minimisasi terbatas, yang mengembalikan batasnya bila tak ketemu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Seandainya kita punya term $G$ untuk $g$. Apa yang harus terjadi pada $G\\, \\overline{m}$ bila $g(m)$ tak terdefinisi?",
+        "choices": [
+          {
+            "label": "$G\\, \\overline{m}$ tak punya bentuk normal.",
+            "nextId": "t4",
+            "insight": "Tepat. Itu separuh kedua definisi terdefinisi-$lambda$, dan di bagian ini ia menjadi inti."
+          },
+          {
+            "label": "$G\\, \\overline{m}$ tereduksi ke term khusus yang berarti gagal.",
+            "nextId": "t4",
+            "insight": "Tidak. Definisi naskah tidak mengenal term gagal. Nilai yang tak terdefinisi harus tampak sebagai ketiadaan bentuk normal."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Komposisi cukup ditulis apa adanya, dan rekursi primitif memakai numeral sebagai pengulang. Mengapa numeral tidak cukup untuk minimisasi?",
+        "choices": [
+          {
+            "label": "Karena jumlah putarannya tidak diketahui di awal, bahkan mungkin tak berhingga.",
+            "nextId": "t5",
+            "insight": "Benar. Numeral $\\overline{n}$ mengulang tepat $n$ kali; minimisasi baru tahu jumlah putarannya saat nol pertama ditemukan."
+          },
+          {
+            "label": "Karena numeral tidak bisa menerima fungsi sebagai masukan.",
+            "nextId": "t5",
+            "insight": "Justru bisa: numeral adalah pengulang yang menerima fungsi $f$ dan mengembalikan $f^n$. Masalahnya jumlah putaran yang tak diketahui."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Gagasan naskah adalah fungsi $h_x(n)$ yang mencari mulai dari $n$. Apa persamaannya?",
+        "choices": [
+          {
+            "label": "$h_x(n) \\simeq n$ bila $f(x, n) = 0$, dan $h_x(n) \\simeq h_x(n+1)$ bila tidak.",
+            "nextId": "t6",
+            "insight": "Tepat. Dan $g(x) \\simeq h_x(0)$."
+          },
+          {
+            "label": "$h_x(n) = h_x(n-1) + 1$.",
+            "nextId": "t6",
+            "insight": "Itu bentuk rekursi primitif yang menghitung mundur. Pencari $h_x$ justru maju: bila $n$ belum cocok, ia menyerahkan tugas kepada $h_x(n+1)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Persamaan itu menyebut $h_x$ di kedua ruas. Bisakah sebuah term lambda langsung menyebut dirinya sendiri?",
+        "choices": [
+          {
+            "label": "Tidak; term lambda tak punya nama. Kita perlu kombinator titik tetap.",
+            "nextId": "t7",
+            "insight": "Benar. Kombinator $Y$ memberi term yang memenuhi persamaan yang menyebut dirinya sendiri."
+          },
+          {
+            "label": "Bisa; cukup tulis nama term itu di badannya.",
+            "nextId": "t7",
+            "insight": "Kalkulus lambda tidak punya definisi bernama di dalam term. Menulis nama hanya singkatan di luar kalkulus, dan singkatan yang memuat dirinya sendiri tak pernah selesai dibuka."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah mengambil $U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))$. Apa peran $h$?",
+        "choices": [
+          {
+            "label": "Tempat bagi pencari untuk langkah berikutnya, yang nanti diisi pencari itu sendiri.",
+            "nextId": "t8",
+            "insight": "Tepat. $h$ adalah celah; $H = YU$ mengisinya dengan $H$."
+          },
+          {
+            "label": "Nama lain untuk $x$.",
+            "nextId": "t8",
+            "insight": "Tidak. $x$ adalah argumen yang tetap selama pencarian dan tetap bebas di $U$; $h$ terikat dan mewakili langkah berikutnya. Keduanya harus berbeda nama."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dengan $H = YU$, apa yang kita peroleh untuk $H(\\overline{n})$?",
+        "choices": [
+          {
+            "label": "$H(\\overline{n}) =_\\beta U(H, \\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$.",
+            "nextId": "t9",
+            "insight": "Benar. Itu tepat persamaan yang dicari."
+          },
+          {
+            "label": "$H(\\overline{n}) \\twoheadrightarrow \\overline{n}$ untuk setiap $n$.",
+            "nextId": "t9",
+            "insight": "Hanya bila $F(x, \\overline{n})$ tereduksi ke $\\overline{0}$. Bila tidak, $D$ memilih $H(S(\\overline{n}))$ dan pencarian berlanjut."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila $m$ disubstitusikan untuk $x$ dan $F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{3}$, ke mana $D$ membawa kita?",
+        "choices": [
+          {
+            "label": "Ke $H'(S(\\overline{n}))$, langkah berikutnya.",
+            "nextId": "t10",
+            "insight": "Tepat. Numeral apa pun selain nol memilih kanan, karena $\\overline{3}(K(N))M$ menerapkan $K(N)$ tiga kali dan yang paling luar sudah memberi $N$."
+          },
+          {
+            "label": "Ke $\\overline{3}$.",
+            "nextId": "t10",
+            "insight": "Tidak. Yang dikembalikan $D$ adalah salah satu dari dua argumen pertamanya, $\\overline{n}$ atau $H'(S(\\overline{n}))$, bukan hasil pemeriksaan."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa naskah menutup dengan $G = \\lambda x.\\, H(\\overline{0})$, bukan $H$ saja?",
+        "choices": [
+          {
+            "label": "Karena $x$ bebas di $H$; $G$ mengikatnya dan memulai pencarian dari nol.",
+            "nextId": "t11",
+            "insight": "Benar. $H$ sendiri bukan term tertutup, dan pencarian harus mulai dari $\\overline{0}$."
+          },
+          {
+            "label": "Karena $H$ tak punya bentuk normal.",
+            "nextId": "t11",
+            "insight": "Belum tentu, dan bukan itu alasannya. Alasannya $x$ bebas di $H$ dan titik mulai pencarian harus ditetapkan di nol."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Di dalam $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$ ada salinan $H(S(\\overline{n}))$. Apa bahayanya bila kita selalu membuka salinan itu lebih dulu?",
+        "choices": [
+          {
+            "label": "Reduksinya tak pernah selesai walaupun jawabannya sudah ada.",
+            "nextId": "t12",
+            "insight": "Tepat, dan ini pengayaan di luar naskah. Memeriksa lebih dulu, yaitu mereduksi redeks paling kiri dan paling luar, yang membawa ke bentuk normal."
+          },
+          {
+            "label": "Tidak ada bahaya; sifat Church–Rosser menjamin semua jalan sampai.",
+            "nextId": "t12",
+            "insight": "Sifat Church–Rosser menjamin bentuk normal tunggal bila ada, tetapi tidak menjamin setiap barisan reduksi sampai ke sana. Sebuah term bisa punya bentuk normal sekaligus jalan yang tak berujung."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita sampai pada kesimpulan naskah: bila $f$ terdefinisi-$\\lambda$, fungsi $g(x) \\simeq \\mu y\\; f(x, y)$ juga terdefinisi-$\\lambda$ oleh $G = \\lambda x.\\, (YU)(\\overline{0})$. Bila nol pertama ada, reduksinya tiba di $\\overline{g(m)}$; bila tidak, penjaga itu menunggu selamanya, dan penantiannya adalah jawaban yang jujur. Satu catatan terakhir, sahabatku: bukti naskah memakai $f$ rekursif primitif, yang pemeriksaannya selalu selesai. Itu cukup, karena bentuk normal Kleene hanya membutuhkan minimisasi atas fungsi seperti itu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Hanif · Jaga Duren Wonosalam",
+    "authorHandle": "@hanif_jagaduren",
+    "authorBio": "Mahasiswa matematika di Surabaya. Tiap musim durian pulang ke Wonosalam, bantu tetangga berjaga di gubuk, dan merakit Si Ceblok, robot jaga malam dari bambu. Sedang belajar kalkulus lambda.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tugas kuliah minggu ini: buktikan fungsi terdefinisi lambda tertutup terhadap MINIMISASI. Aku membuktikannya sambil jaga durian di gubuk Mbah Karsono. Utas:",
+        "likes": "1.208",
+        "reposts": "264"
+      },
+      {
+        "index": 2,
+        "text": "1/ Minimisasi: g(x) ≃ μy f(x, y), y terkecil dengan f(x, y) = 0. Kayak jaga duren ceblok: mulai malam ini (malam ke-0), tiap malam cek ada yang jatuh atau belum, pulang di malam pertama ada bunyi ceblok. Kalau pohonnya nggak berbuah, ya jaga selamanya.",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y)",
+        "likes": "512",
+        "reposts": "88",
+        "reply": {
+          "handle": "@nafis_simpultali",
+          "displayName": "Nafis",
+          "time": "5 jam lalu",
+          "text": "Dan Mbah bilang robotnya jangan pura-pura selesai"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Masalahnya: rekursi primitif tahu harus ngulang berapa kali (numeral = pengulang). Minimisasi nggak tahu. Bisa 2 malam, bisa 200, bisa selamanya. Jadi butuh term yang ngulang tanpa tahu kapan berhenti.",
+        "likes": "431",
+        "reposts": "70"
+      },
+      {
+        "index": 4,
+        "text": "3/ Idenya pencari h_x(n) yang mulai dari n: kalau f(x, n) = 0 balikin n, kalau nggak, serahkan ke h_x(n+1). Terus g(x) = h_x(0). Tapi h_x nyebut dirinya sendiri, dan term lambda nggak punya nama.",
+        "formula": "h_x(n) \\simeq \\begin{cases} n & \\text{jika } f(x, n) = 0 \\\\ h_x(n+1) & \\text{jika tidak} \\end{cases}",
+        "likes": "478",
+        "reposts": "91"
+      },
+      {
+        "index": 5,
+        "text": "4/ Solusinya kartu bercelah: U = λh. λz. D(z, h(Sz), F(x, z)). D itu tuas: nol → kiri (sebut z), selain nol → kanan (jalanin h di z+1). Terus H = YU. Kombinator titik tetap nyelipin salinan kartu ke celahnya sendiri.",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z)), \\qquad H = YU",
+        "likes": "602",
+        "reposts": "133",
+        "reply": {
+          "handle": "@lik_sulastri_kopi",
+          "displayName": "Lik Sulastri",
+          "time": "4 jam lalu",
+          "text": "Pantesan meja warung penuh bilah bambu. Kopimu belum dibayar lho Nif",
+          "nestedReply": {
+            "handle": "@hanif_jagaduren",
+            "displayName": "Hanif · Jaga Duren Wonosalam",
+            "time": "4 jam lalu",
+            "text": "Nanti dibayar pakai duren ceblok pohon empat, Lik"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Cek: H = YU =β U(H), jadi H(n) =β U(H, n) ↠ D(n, H(S n), F(x, n)). Persis persamaannya. Terakhir G = λx. H(0): ikat x, mulai dari malam nol. Pohon empat: 2 malam sepi, malam ke-2 jatuh, Si Ceblok angkat bendera dan nyebut 2.",
+        "formula": "G = \\lambda x.\\, H(\\overline{0})",
+        "likes": "544",
+        "reposts": "102"
+      },
+      {
+        "index": 7,
+        "text": "6/ Pohon sembilan nggak berbuah (bunganya rontok kena hujan). Si Ceblok jaga terus, simpul di talinya nambah terus, nggak pernah angkat bendera. Itu bukan bug. Itu yang diminta definisi: nilai nggak terdefinisi = term tanpa bentuk normal.",
+        "likes": "689",
+        "reposts": "151"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bug yang beneran: versi pertama Si Ceblok nyiapin kartu buat besok SEBELUM dengerin malam ini. Rak penuh, macet, padahal durennya udah jatuh dari magrib. Pelajaran: reduksi yang paling luar dulu. Dengarkan, pilih, baru ulangi. Selesai.",
+        "likes": "873",
+        "reposts": "197"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari gubuk jaga di kebun durian Wonosalam.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Menunggu yang jujur selalu mulai dari sekarang.",
+        "resonance": "Pencarian mulai dari $\\overline{0}$: $G = \\lambda x.\\, H(\\overline{0})$."
+      },
+      {
+        "number": "02",
+        "text": "Pertanyaan yang sama setiap malam, jawaban yang hanya dua.",
+        "resonance": "$D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{k}) \\twoheadrightarrow N$ untuk $k \\geq 1$."
+      },
+      {
+        "number": "03",
+        "text": "Yang tak bernama tetap bisa kembali kepada dirinya, asal diberi celah.",
+        "resonance": "$U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))$ dan $H = YU =_\\beta U(H)$."
+      },
+      {
+        "number": "04",
+        "text": "Jangan bersiap untuk esok sebelum mendengarkan malam ini.",
+        "resonance": "Pengayaan: mereduksi pemeriksaan $F(x, \\overline{n})$ lebih dulu, bukan salinan $H(S(\\overline{n}))$."
+      },
+      {
+        "number": "05",
+        "text": "Yang pertama ditemukan adalah jawabannya, bukan yang terbaik.",
+        "resonance": "$\\mu y\\; f(x, y)$ adalah $y$ terkecil dengan $f(x, y) = 0$."
+      },
+      {
+        "number": "06",
+        "text": "Aturan yang sama bisa berhenti di satu pintu dan berjalan selamanya di pintu lain.",
+        "resonance": "Untuk $f(x, y) = (x \\mathbin{\\dot-} 2y) + (2y \\mathbin{\\dot-} x)$: $G\\, \\overline{6} \\twoheadrightarrow \\overline{3}$, sedangkan $G\\, \\overline{5}$ tak punya bentuk normal."
+      },
+      {
+        "number": "07",
+        "text": "Penjaga yang tak pernah selesai tidak selalu rusak; mungkin pohonnya yang diam.",
+        "resonance": "Bila $g(m)$ tak terdefinisi, $G\\, \\overline{m}$ tak punya bentuk normal, tepat seperti yang diminta definisi."
+      },
+      {
+        "number": "08",
+        "text": "Dengan kesabaran, aturan tanpa nama dapat meniru mesin mana pun.",
+        "resonance": "Minimisasi adalah mata rantai terakhir: setiap fungsi terhitung parsial terdefinisi-$\\lambda$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Dengar, Tarik, Ikat",
+    "subtitle": "Catatan batin Si Ceblok, robot jaga malam dari bambu di kebun durian Wonosalam, dari lampu minyak pertama sampai subuh ketika talinya sudah menyentuh tanah",
+    "paragraphs": [
+      "lampu dinyalakan, kartu diselipkan, nomor pohon empat, tali tanpa simpul, malam ke-nol, dengar, telinga kiri ke tajuk, telinga kanan ke rumput, jangkrik, jangkrik, motor lewat jauh di jalan desa, bukan itu, daun jatuh, terlalu ringan, bukan itu, kopi Mbah mengepul, anak berjaket nila tertidur memeluk sarung, dengar, subuh, tidak ada bunyi berat, tarik tuas ke kanan, ikat satu simpul, baca celah, di celah ada kartu yang sama, jalankan kartu yang sama pada satu simpul, malam ke-satu, gerimis, gerimis bukan bunyi berat, dengar terus, subuh lagi, kanan lagi, dua simpul, jalankan kartu di celah, kartu di celah adalah aku, aku menjalankan aku",
+      "malam ke-dua, dengar, angin dari gunung, kelelawar di atas, lalu menjelang subuh bunyi berat di rumput, ceblok, berat, tidak salah, tarik tuas ke kiri, kiri, angkat bendera, sebut malam ini, tunjukkan tali, dua simpul, anak itu berteriak, pemuda berkacamata tertawa, kakek mengangguk, selesai, selesai, tidak perlu membaca celah, tidak perlu kartu berikutnya, dulu aku membaca celah lebih dulu, menyalin kartu besok dan lusa dan sesudahnya sampai rak penuh sampai lengan macet, sekarang aku mendengar dulu, baru memilih, baru mengulang bila perlu, mendengar dulu, itu urutannya",
+      "kartu baru, nomor pohon sembilan, tali tanpa simpul lagi, malam ke-nol, dengar, pohon paling tua, tajuk lebar seperti payung, tidak ada bunyi, kanan, simpul, malam ke-satu, kanan, simpul, malam ke-empat, ke-tujuh, ke-sepuluh, kanan, kanan, kanan, tali sudah menyentuh tanah, anak itu bertanya apakah telingaku rusak, telingaku tidak rusak, aku mendengar jangkrik, aku mendengar embun menetes dari daun, aku hanya tidak mendengar yang berat, kakek bilang aku menunggu yang tidak akan datang, aku tidak tahu apa itu tidak akan, aku hanya tahu kartu ini, dengar, pilih, ulangi, dengar, pilih, ulangi, bendera tetap terlipat, tali terus bertambah, subuh datang dan pergi, dan aku tetap di sini, jujur, belum selesai"
+    ]
+  },
+  "song": {
+    "title": "Dengarkan, Pilih, Ulangi",
+    "artist": "Paguyuban Kidung Lereng Anjasmoro",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Ketiga Belas",
+    "tempo": "84 BPM · Kidungan jula-juli yang santai",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/minimisasi-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lampu minyak di gubuk bambu,",
+          "sebelas pohon bernomor kapur,",
+          "malam ke-nol kudengar dulu,",
+          "sepi, satu simpul kuukur."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Tuas kayu dua arahnya,",
+          "ke kiri bendera soga,",
+          "nol berarti jatuh buahnya,",
+          "selain nol, tunggu saja."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dengarkan, pilih, ulangi,",
+          "kartu bercelah berisi diri,",
+          "tak bernama tapi kembali,",
+          "sampai malam yang dinanti."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Pohon empat dua malam sepi,",
+          "malam ketiga ceblok terdengar,",
+          "dua simpul di tali ini,",
+          "dari nol kita belajar."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Pohon sembilan bunganya gugur,",
+          "tali menjuntai sampai ke tanah,",
+          "penjaga setia tak pernah tidur,",
+          "menunggu yang tak kunjung berbuah."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Dengar dulu, baru memilih,", "ulang hanya bila tuas ke kanan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebagai kidungan jula-juli, nyanyian berpantun khas Jawa Timuran yang biasa membuka pertunjukan ludruk, diiringi kendang, bonang, dan suara kentongan bambu yang diketuk pelan seperti langkah malam. Bait pertama adalah pencarian yang mulai dari nol dan simpul sebagai penerus. Bait kedua adalah term pemilih D: nol ke kiri, selain nol ke kanan. Reff merangkum bukti naskah: term U yang bercelah dan H = YU, titik tetap yang membuat aturan tanpa nama bisa kembali kepada dirinya. Bait ketiga adalah kasus g(m) terdefinisi, dengan jawaban yang dihitung dari nol. Bridge adalah kasus tak terdefinisi: term tanpa bentuk normal. Outro adalah pelajaran urutan reduksi. Iramanya sengaja santai dan berulang, seperti malam-malam jaga yang sama sampai suatu malam berbeda."
+  },
+  "guidedImagery": {
+    "title": "Dari Senja ke Kabut Subuh",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari jalan setapak kebun durian di Wonosalam pada senja hari ke sebuah gubuk jaga, melewati malam yang sunyi, tuas kayu yang memilih, sebuah mimpi tentang sungai, sampai kabut subuh di bawah pohon yang tak berbuah, dan merasakan bagaimana menunggu bisa ditulis sebagai aturan yang kembali kepada dirinya sendiri.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Jalan Kebun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan setapak tanah di lereng Gunung Anjasmoro pada senja hari. Langit di barat berwarna emas pucat, dan bayangan pohon-pohon durian memanjang kebiruan di atas rumput. Batang-batang di kiri kananmu bernomor kapur putih. Bau manis durian bercampur bau tanah basah. Di ujung jalan, sebuah gubuk bambu menunggu dengan lampu yang baru dinyalakan.",
+        "sensoryCue": "Rasakan tanah yang sedikit licin di bawah sandalmu dan udara sejuk yang turun dari gunung.",
+        "image": "/images/minimisasi-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila $f$ terdefinisi-$\\lambda$, bagaimana menulis term untuk $g(x) \\simeq \\mu y\\; f(x, y)$, pencarian yang tak tahu kapan berhenti?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Malam Ke-nol di Gubuk",
+        "durationSeconds": 40,
+        "prompt": "Kini malam sudah turun. Kamu duduk di balai-balai gubuk. Lampu minyak berkelip kuning, segelas kopi mengepul di sampingmu. Di depanmu sebuah robot bambu duduk diam dengan dua telinga rotan terarah ke tajuk pohon. Jangkrik bersahutan. Tidak ada bunyi berat. Ketika langit mulai pucat, robot itu mengikat satu simpul di talinya.",
+        "sensoryCue": "Dengarkan jangkrik dan rasakan hangat gelas kopi di telapak tanganmu.",
+        "image": "/images/minimisasi-terdefinisi-lambda/hero.webp",
+        "conceptAnchor": "Pencarian mulai dari $\\overline{0}$: $G = \\lambda x.\\, H(\\overline{0})$. Satu simpul adalah satu penerapan $S$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tuas yang Memilih",
+        "durationSeconds": 40,
+        "prompt": "Dekatkan pandanganmu ke dada robot itu. Ada tuas kayu dengan dua arah, disinari lampu minyak. Di kirinya terlipat bendera kain merah bata. Di kanannya tergulung tali dengan simpul-simpul. Bayangkan tuas itu bergerak sendiri: setiap malam sepi ia jatuh ke kanan, dan pada malam ada bunyi berat ia jatuh ke kiri.",
+        "sensoryCue": "Rasakan permukaan kayu tuas yang halus oleh tangan, dan dengar bunyi klik kecil ketika ia bergerak.",
+        "image": "/images/minimisasi-terdefinisi-lambda/section-tuas.webp",
+        "conceptAnchor": "Term pemilih: $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{k}) \\twoheadrightarrow N$ untuk $k \\geq 1$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sungai di Pulau Abstraksi",
+        "durationSeconds": 45,
+        "prompt": "Kamu tertidur sejenak di balai-balai dan bermimpi. Kamu berdiri di tepi sungai yang airnya berkilau seperti tinta emas di kertas gelap. Batu-batu titian berderet melintasinya, satu batu untuk satu malam. Sebuah perahu kecil dari bilah bambu mengapung dari batu ke batu, dan di dalam perahu itu ada perahu yang sama. Satu alur berbelok ke muara yang tenang. Alur lain terus mengalir ke dalam kabut.",
+        "sensoryCue": "Rasakan percikan air yang dingin di ujung jarimu dan dengar bunyi bambu yang beradu pelan.",
+        "image": "/images/minimisasi-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$H = YU =_\\beta U(H)$: perahu yang memuat dirinya. Muara adalah bentuk normal; alur tanpa muara adalah reduksi tanpa akhir."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kabut Subuh di Bawah Pohon Diam",
+        "durationSeconds": 45,
+        "prompt": "Kamu terbangun menjelang subuh. Kabut menyelimuti kebun sampai barisan pohon di belakang hilang. Di bawah pohon durian paling tua, yang cabang-cabangnya kosong tanpa buah, robot itu masih duduk. Talinya sudah menjuntai sampai ke tanah, penuh simpul. Bendera tetap terlipat. Robot itu tidak rusak. Ia hanya menunggu sesuatu yang tidak akan datang.",
+        "sensoryCue": "Rasakan kabut yang lembap di pipimu dan keheningan yang hanya diisi tetes embun dari daun.",
+        "image": "/images/minimisasi-terdefinisi-lambda/section-kosong.webp",
+        "conceptAnchor": "Bila $g(m)$ tak terdefinisi, $G\\, \\overline{m}$ tak punya bentuk normal: penantian tanpa akhir adalah jawaban yang jujur."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang minimisasi fungsi terdefinisi lambda: apa yang dibuktikan lema, mengapa pencarian tak terbatas butuh kombinator titik tetap, bagaimana term $U$, $H$, dan $G$ dibaca, bagaimana pemilih $D$ bekerja, apa yang terjadi bila pencarian ketemu dan bila tidak, jebakan urutan reduksi dan fungsi parsial, serta tempat lema ini dalam bukti bahwa setiap fungsi terhitung parsial terdefinisi lambda.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap minimisasi: bila $f(x, y)$ terdefinisi-$\\lambda$ dan $g(x) \\simeq \\mu y\\; f(x, y)$, maka $g$ terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; g(x) \\simeq \\mu y\\; f(x, y) \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $\\mu y\\; f(x, y)$?",
+        "answer": "Bilangan $y$ terkecil dengan $f(x, y) = 0$. Bila tidak ada $y$ seperti itu, nilainya tak terdefinisi. Cara menghitungnya adalah memeriksa $y = 0, 1, 2, \\dots$ berurutan sampai nol pertama."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa ditulis $\\simeq$, bukan $=$?",
+        "answer": "Karena $g(x)$ boleh tak terdefinisi. Tanda $\\simeq$ berarti kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang harus dilakukan term untuk masukan yang nilainya tak terdefinisi?",
+        "answer": "Menurut definisi terdefinisi-$\\lambda$, term itu tak boleh punya bentuk normal. Di bagian ini syarat itu benar-benar terpakai: bila tidak ada $y$ dengan $f(m, y) = 0$, $G\\, \\overline{m}$ harus tak punya bentuk normal."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa numeral tidak cukup, padahal cukup untuk rekursi primitif?",
+        "answer": "Numeral $\\overline{n}$ mengulang tepat $n$ kali, dan dalam rekursi primitif jumlah putaran diketahui dari argumennya. Dalam minimisasi jumlah putaran baru diketahui ketika nol pertama ditemukan, dan mungkin tak berhingga. Karena itu dibutuhkan pengulangan lewat titik tetap."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa gagasan besar buktinya?",
+        "answer": "Untuk $x$ tetap, buat pencari $h_x(n)$ yang mulai dari $n$: hasilnya $n$ bila $f(x, n) = 0$, dan $h_x(n+1)$ bila tidak. Maka $g(x) \\simeq h_x(0)$. Pencari ini menyebut dirinya sendiri, jadi dibangun dengan kombinator titik tetap.",
+        "formula": "h_x(n) \\simeq \\begin{cases} n & \\text{jika } f(x, n) = 0 \\\\ h_x(n+1) & \\text{jika tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))$?",
+        "answer": "$U$ menerima $h$, yang akan berperan sebagai pencari untuk langkah berikutnya, lalu numeral $z$. Ia memeriksa $F(x, z)$ dan memilih antara $z$ dan $h(Sz)$. Variabel $h$ dan $z$ terikat; $x$ bebas.",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $H = YU$?",
+        "answer": "Karena kombinator titik tetap memberi $YU =_\\beta U(YU)$. Jadi $H =_\\beta U(H)$: mengisi celah $h$ di $U$ dengan $H$ menghasilkan $H$ lagi. Itulah cara sebuah term menjalankan dirinya sendiri tanpa nama.",
+        "formula": "H = YU =_\\beta U(YU) = U(H)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Naskah menulis $H(\\overline{n}) \\equiv D(\\dots)$. Apa arti $\\equiv$ di situ?",
+        "answer": "Di bagian ini $\\equiv$ dipakai untuk kesetaraan-$\\beta$: kedua term dapat dihubungkan lewat reduksi, misalnya keduanya tereduksi ke term yang sama. Di topik ini ditulis $=_\\beta$ supaya tidak tertukar dengan kesamaan tulisan."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa $S$ di dalam $U$?",
+        "answer": "Term penerus dari bagian fungsi dasar, di sana ditulis $\\mathrm{Succ}$: $S\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$. Jadi $h(Sz)$ berarti pencari berikutnya dijalankan pada $z + 1$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $H[\\overline{m}/x]$?",
+        "answer": "Term $H$ dengan setiap kemunculan bebas $x$ diganti numeral $\\overline{m}$. Karena $\\overline{m}$ tertutup, penggantian ini tak menangkap variabel apa pun. Naskah menyebutnya mensubstitusikan numeral untuk $x$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $D$ hanya dijamin untuk $\\overline{0}$ dan $\\overline{1}$? Bagaimana dengan $F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{5}$?",
+        "answer": "Dengan $D(x, y, z) = z(K(y))x$, term $\\overline{k}(K(N))M$ menerapkan $K(N)$ sebanyak $k$ kali pada $M$, dan untuk $k \\geq 1$ penerapan paling luar sudah memberi $N$. Jadi setiap numeral bukan nol memilih kanan. Naskah memakai fakta ini tanpa menyebutnya.",
+        "formula": "D(M, N, \\overline{k}) \\twoheadrightarrow N \\quad (k \\geq 1)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $H$ mendefinisikan-$\\lambda$ sesuatu?",
+        "answer": "Tidak. $H$ memuat $x$ sebagai variabel bebas, jadi ia bukan term tertutup dan belum tahu pohon mana yang dijaga. Yang mendefinisikan-$\\lambda$ $g$ adalah $G = \\lambda x.\\, H(\\overline{0})$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bila $g(m) = k$, apakah tuas langsung mengembalikan $\\overline{k}$?",
+        "answer": "Tidak persis. Yang dikembalikan adalah argumen apa adanya, misalnya $S(S(\\overline{0}))$ bila reduksi di dalamnya belum dikerjakan. Karena $S$ mendefinisikan fungsi penerus, term itu tereduksi ke $\\overline{k}$, jadi hasil akhirnya tetap $\\overline{g(m)}$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bisakah reduksi tak pernah selesai padahal jawabannya ada?",
+        "answer": "Bisa, bila kita terus membuka salinan $H(S(\\overline{n}))$ di dalam $D$ sebelum memeriksa $F(x, \\overline{n})$. Bentuk normal dicapai dengan mereduksi redeks paling kiri dan paling luar lebih dulu. Ini pengayaan; naskah tidak membahas strategi reduksi."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Bukti naskah berkata karena $f$ rekursif primitif. Bukankah lema hanya meminta $f$ terdefinisi-$\\lambda$?",
+        "answer": "Benar, ada celah kecil. Bukti yang ditulis berjalan mulus untuk $f$ total, karena setiap $F(\\overline{m}, \\overline{n})$ pasti tereduksi ke numeral. Untuk teorema besar itu cukup: bentuk normal Kleene hanya membutuhkan minimisasi atas fungsi rekursif primitif. Untuk $f$ parsial diperlukan pemeriksaan tambahan yang tidak dikerjakan naskah."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa padanan bagian-bagian bukti di kebun durian?",
+        "answer": "Pohon bernomor adalah argumen $x$; malam ke-$n$ adalah $\\overline{n}$; telinga rotan adalah $F(x, \\overline{n})$; tuas kayu adalah $D$; simpul baru di tali adalah $S$; kartu bercelah adalah $U$; kartu yang celahnya berisi dirinya adalah $H = YU$; kartu mulai dari tali tanpa simpul adalah $G$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa arti pohon nomor sembilan yang tak berbuah?",
+        "answer": "Masukan $m$ dengan $f(m, y) \\neq 0$ untuk setiap $y$. Maka $g(m)$ tak terdefinisi dan $G\\, \\overline{m}$ tak punya bentuk normal: robot jaga yang tak rusak tetapi tak pernah selesai."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Kombinator titik tetap mana yang dipakai, Curry ($Y_C$) atau Turing ($Y$)?",
+        "answer": "Naskah cukup memakai $YU =_\\beta U(YU)$, yang dipenuhi keduanya. Dengan kombinator Turing, $YU \\twoheadrightarrow U(YU)$ sebagai reduksi biasa, sehingga $H(\\overline{n})$ benar-benar tereduksi ke $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$. Dengan kombinator Curry, $Y_C\\, U$ tereduksi ke suatu term $W$ dengan $W \\to U(W)$, dan uraiannya berjalan sama dengan $W$ di tempat $H$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana kita tahu bahwa tidak ada barisan reduksi lain yang tiba di bentuk normal ketika pencarian tak ketemu?",
+        "answer": "Naskah menyatakannya tanpa uraian. Argumen lengkapnya membutuhkan alat tentang strategi reduksi yang tidak dibahas di bab pengantar. Sifat Church–Rosser membantu satu arah: bila bentuk normal ada, ia tunggal, jadi tidak mungkin ada dua jawaban berbeda."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bisakah kita memeriksa lebih dulu apakah sebuah pencarian akan berhenti?",
+        "answer": "Tidak secara umum. Tidak ada prosedur yang, untuk setiap term, selalu bisa memutuskan apakah term itu punya bentuk normal; ini sejalan dengan ketakterputusan masalah henti dari tahap komputabilitas. Untuk kasus tertentu kadang bisa, seperti Mbah Karsono yang tahu bunga pohon sembilan rontok."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa beda minimisasi ini dengan minimisasi terbatas?",
+        "answer": "Minimisasi terbatas mencari $z < y$ untuk batas $y$ yang diberikan, dan mengembalikan $y$ bila tak ketemu, sehingga selalu berhenti dan bisa ditangani dengan rekursi primitif. Minimisasi tak terbatas tidak punya batas, bisa tak berhenti, dan butuh titik tetap."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Di mana lema ini dipakai?",
+        "answer": "Dalam bukti bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$: fungsi dasar terdefinisi-$\\lambda$, dan kelasnya tertutup terhadap komposisi, rekursi primitif, dan minimisasi. Dengan bentuk normal Kleene, keempat hal itu cukup."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas bab-bab berikutnya?",
+        "answer": "Bab pengantar ini sekilas. Bab berikutnya mengulang sintaks kalkulus lambda secara rinci, membuktikan sifat Church–Rosser lengkap lewat reduksi paralel, dan menulis ulang keterdefinisian lambda, termasuk pasangan, pendahulu, dan kombinator titik tetap, dengan teliti."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang ketertutupan fungsi terdefinisi lambda terhadap minimisasi: lema dan buktinya, beserta pengingat definisi terdefinisi lambda, minimisasi, kombinator titik tetap, dan term pemilih D dari bagian-bagian sebelumnya. Sesudahnya ada catatan untuk pemula: pemeriksaan D untuk numeral lain, penelusuran kasus ketemu dan tak ketemu, urutan reduksi, syarat variabel, celah antara pernyataan lema dan bukti, tiga contoh yang dihitung, dan lima latihan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Pengingat: Terdefinisi Lambda",
+        "body": "Misalkan $f(x_0, \\dots, x_{k-1})$ fungsi parsial dari $\\mathbb{N}$ ke $\\mathbb{N}$. Term $F$ mendefinisikan-$\\lambda$ $f$ jika dan hanya jika untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan tak punya bentuk normal bila tidak.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Minimisasi",
+        "body": "Dari tahap fungsi rekursif: $g(x) \\simeq \\mu y\\; f(x, y)$ adalah $y$ terkecil dengan $f(x, y) = 0$, dan tak terdefinisi bila tidak ada. (Untuk $f$ parsial, disyaratkan pula $f(x, z)$ terdefinisi untuk setiap $z < y$.) Tanda $\\simeq$ berarti kedua ruas sama-sama tak terdefinisi atau sama-sama terdefinisi dan bernilai sama.",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Kombinator Titik Tetap",
+        "body": "Dari bagian sebelumnya: dengan $Y_C = \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$ (kombinator Curry), $Y_C\\, g$ dan $g(Y_C\\, g)$ tereduksi ke term yang sama, sehingga $Y_C\\, g =_\\beta g(Y_C\\, g)$. Dengan $Y = (\\lambda x.\\, \\lambda g.\\, g(xxg))(\\lambda x.\\, \\lambda g.\\, g(xxg))$ (kombinator Turing), bahkan $Yg \\twoheadrightarrow g(Yg)$.",
+        "formula": "Yg =_\\beta g(Yg)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Term Pemilih",
+        "body": "Dari bagian rekursi primitif: $K(y) = \\lambda x.\\, y$, yaitu $K = \\lambda y.\\, \\lambda x.\\, y$, dan $D(x, y, z) = z(K(y))x$. Maka $D(M, N, \\overline{0}) \\twoheadrightarrow \\overline{0}(K(N))M \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N$.",
+        "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow M, \\qquad D(M, N, \\overline{1}) \\twoheadrightarrow N"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Misalkan $f(x, y)$ terdefinisi-$\\lambda$. Misalkan $g$ didefinisikan dengan $g(x) \\simeq \\mu y\\; f(x, y)$. Maka $g$ terdefinisi-$\\lambda$.",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (gagasan)",
+        "body": "Gagasannya kira-kira sebagai berikut. Diberikan $x$, kita akan memakai term lambda titik tetap $Y$ untuk mendefinisikan fungsi $h_x(n)$ yang mencari suatu $y$ mulai dari $n$; maka $g(x)$ tak lain $h_x(0)$. Fungsi $h_x$ dapat dinyatakan sebagai penyelesaian persamaan titik tetap berikut.",
+        "formula": "h_x(n) \\simeq \\begin{cases} n & \\text{jika } f(x, n) = 0 \\\\ h_x(n+1) & \\text{jika tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (rincian)",
+        "body": "Berikut rinciannya. Karena $f$ rekursif primitif, ia terdefinisi-$\\lambda$ oleh suatu term $F$. Ingat bahwa kita juga punya term lambda $D$ dengan $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow N$. Dengan $x$ tetap untuk sementara, untuk mendefinisikan-$\\lambda$ $h_x$ kita ingin menemukan term $H$ (yang bergantung pada $x$) yang memenuhi persamaan di bawah. (Naskah menulis $\\equiv$; maknanya kesetaraan-$\\beta$.)",
+        "formula": "H(\\overline{n}) =_\\beta D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (term U dan H)",
+        "body": "Kita dapat melakukannya dengan term titik tetap $Y$. Pertama, misalkan $U$ adalah term $\\lambda h.\\, \\lambda z.\\, D(z, (h(Sz)), F(x, z))$, lalu misalkan $H$ adalah term $YU$. Perhatikan bahwa satu-satunya variabel bebas di $H$ adalah $x$. Mari kita tunjukkan bahwa $H$ memenuhi persamaan di atas. Menurut definisi $Y$, $H = YU =_\\beta U(YU) = U(H)$.",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z)), \\qquad H = YU =_\\beta U(H)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (pemeriksaan)",
+        "body": "Khususnya, untuk setiap bilangan asli $n$ berlaku $H(\\overline{n}) =_\\beta U(H, \\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$, sesuai yang diminta. Perhatikan bahwa bila kita mensubstitusikan numeral $\\overline{m}$ untuk $x$ di baris terakhir, ungkapan itu tereduksi ke $\\overline{n}$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke $\\overline{0}$, dan tereduksi ke $H(S(\\overline{n}))$ bila $F(\\overline{m}, \\overline{n})$ tereduksi ke numeral lain mana pun.",
+        "formula": "H(\\overline{n}) =_\\beta U(H, \\overline{n}) \\twoheadrightarrow D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (penutup)",
+        "body": "Untuk menyelesaikan bukti, misalkan $G$ adalah $\\lambda x.\\, H(\\overline{0})$. Maka $G$ mendefinisikan-$\\lambda$ $g$; dengan kata lain, untuk setiap $m$, $G(\\overline{m})$ tereduksi ke $\\overline{g(m)}$ bila $g(m)$ terdefinisi, dan tak punya bentuk normal bila tidak.",
+        "formula": "G = \\lambda x.\\, H(\\overline{0})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pemilih untuk Numeral Lain",
+        "body": "Naskah memakai $D$ untuk numeral apa pun, padahal lemanya hanya menyebut $\\overline{0}$ dan $\\overline{1}$. Pemeriksaannya: $\\overline{k} = \\lambda x.\\, \\lambda y.\\, x(\\cdots x(y)\\cdots)$ dengan $k$ buah $x$, jadi $\\overline{k}(K(N))M \\twoheadrightarrow K(N)(\\cdots(K(N)M)\\cdots)$. Untuk $k \\geq 1$, penerapan paling luar $K(N)(\\dots)$ tereduksi ke $N$. Jadi $D(M, N, \\overline{k}) \\twoheadrightarrow N$ untuk setiap $k \\geq 1$.",
+        "formula": "D(M, N, \\overline{k}) \\twoheadrightarrow N \\quad (k \\geq 1)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bila Pencarian Ketemu",
+        "body": "Misalkan $g(m) = k$ dan $H' = H[\\overline{m}/x]$. Maka $G\\, \\overline{m} \\to H'(\\overline{0})$. Untuk $j < k$, pemeriksaan pada putaran ke-$j$ tereduksi ke numeral bukan nol, jadi tuas memilih langkah berikutnya. Pada putaran ke-$k$ argumennya $S(\\cdots S(\\overline{0})\\cdots)$ dengan $k$ buah $S$, pemeriksaannya tereduksi ke $\\overline{0}$, dan tuas mengembalikan argumen itu, yang tereduksi ke $\\overline{k}$. Pemeriksa $F$ menerima $S(\\cdots)$, bukan numeral langsung; itu tidak masalah, karena reduksi dapat lebih dulu mengubahnya menjadi numeral.",
+        "formula": "G\\, \\overline{m} \\twoheadrightarrow S(\\cdots S(\\overline{0})\\cdots) \\twoheadrightarrow \\overline{g(m)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bila Pencarian Tak Ketemu",
+        "body": "Bila $f(m, y) \\neq 0$ untuk setiap $y$, setiap putaran membawa ke putaran berikutnya: $H'(\\overline{0})$, $H'(S\\overline{0})$, $H'(S(S\\overline{0}))$, dan seterusnya. Jalur reduksi ini tak pernah berakhir. Naskah menyimpulkan bahwa $G\\, \\overline{m}$ tak punya bentuk normal; bukti bahwa tidak ada jalur lain yang berakhir memerlukan hasil tentang strategi reduksi di luar bab pengantar.",
+        "formula": "H'(\\overline{0}) \\twoheadrightarrow H'(S\\overline{0}) \\twoheadrightarrow H'(S(S\\overline{0})) \\twoheadrightarrow \\cdots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Reduksi",
+        "body": "Salinan $H(S(\\overline{n}))$ di dalam $D$ juga dapat direduksi, dan membukanya terus-menerus tak pernah selesai. Karena $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n})) = F(x, \\overline{n})(K(H(S(\\overline{n}))))\\overline{n}$, pemeriksaan berada di kepala term. Mereduksi redeks paling kiri dan paling luar lebih dulu berarti memeriksa dulu, lalu membuka langkah berikutnya hanya bila dipilih. Sifat Church–Rosser menjamin bentuk normal tunggal bila ada, tetapi tidak menjamin setiap jalan sampai.",
+        "formula": "D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n})) = F(x, \\overline{n})\\,(K(H(S(\\overline{n}))))\\,\\overline{n}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Variabel",
+        "body": "Variabel bebas $U$ dan $H$ hanya $x$; $G$ tertutup. Nama $h$ dan $z$ harus berbeda dari $x$: bila $U$ ditulis dengan $\\lambda x$ di tempat $\\lambda h$, argumen yang seharusnya nomor masukan akan tertangkap. Karena $F$, $D$, $S$, dan $Y$ tertutup, menyalin mereka tidak menimbulkan tabrakan nama, dan substitusi $H$ untuk $h$ di badan $U$ aman.",
+        "formula": "\\mathrm{FV}(U) = \\mathrm{FV}(H) = \\{x\\}, \\qquad \\mathrm{FV}(G) = \\varnothing"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Lema untuk f Total dan Parsial",
+        "body": "Pernyataan lema meminta $f$ terdefinisi-$\\lambda$, tetapi bukti berkata karena $f$ rekursif primitif. Dengan $f$ total, setiap $F(\\overline{m}, \\overline{n})$ tereduksi ke numeral, dan uraian di atas lengkap. Untuk teorema bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$ itu cukup, karena bentuk normal Kleene menulis fungsi seperti itu dengan satu minimisasi atas fungsi rekursif primitif. Bila $f$ parsial, perlu ditunjukkan bahwa pemeriksaan tanpa bentuk normal menahan seluruh term; naskah tidak mengerjakannya.",
+        "formula": "F(\\overline{m}, \\overline{n}) \\twoheadrightarrow \\overline{f(m, n)} \\text{ untuk setiap } m, n"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Curry atau Turing",
+        "body": "Dengan kombinator Turing, $H = YU \\twoheadrightarrow U(H)$, sehingga $H(\\overline{n})$ benar-benar tereduksi ke $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$. Dengan kombinator Curry, $Y_C\\, U \\to W$ dengan $W = (\\lambda y.\\, U(yy))(\\lambda y.\\, U(yy))$ dan $W \\to U(W)$; uraian di atas berlaku dengan $W$ di tempat $H$. (Variabel ikatan di $Y_C$ dinamai ulang $y$ supaya tidak tertukar dengan $x$ yang bebas di $U$.)",
+        "formula": "W = (\\lambda y.\\, U(yy))(\\lambda y.\\, U(yy)) \\to U(W)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Pengurangan Terpotong (Pengayaan)",
+        "body": "Ambil $f(x, y) = x \\mathbin{\\dot-} y$, rekursif primitif. Nol pertamanya di $y = x$, jadi $g(x) = x$. Untuk $m = 2$: pemeriksaan di $\\overline{0}$ memberi $\\overline{2}$ (kanan), di $S\\overline{0}$ memberi $\\overline{1}$ (kanan), di $S(S\\overline{0})$ memberi $\\overline{0}$ (kiri). Hasilnya $S(S\\overline{0}) \\twoheadrightarrow \\overline{2}$.",
+        "formula": "G\\, \\overline{2} \\twoheadrightarrow S(S\\overline{0}) \\twoheadrightarrow \\overline{2}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Separuh yang Kadang Tak Ada (Pengayaan)",
+        "body": "Ambil $f(x, y) = (x \\mathbin{\\dot-} 2y) + (2y \\mathbin{\\dot-} x)$, rekursif primitif, bernilai nol tepat bila $2y = x$. Maka $g(x) = x/2$ untuk $x$ genap dan tak terdefinisi untuk $x$ ganjil. Term $G$ dari lema memberi $G\\, \\overline{6} \\twoheadrightarrow \\overline{3}$, sedangkan $G\\, \\overline{5}$ tak punya bentuk normal.",
+        "formula": "G\\, \\overline{6} \\twoheadrightarrow \\overline{3}, \\qquad G\\, \\overline{5} \\text{ tanpa bentuk normal}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Tak Pernah Nol (Pengayaan)",
+        "body": "Ambil $f(x, y) = 1$ untuk semua $x, y$. Maka $g$ tak terdefinisi di mana pun: fungsi kosong. Untuk setiap $m$, setiap pemeriksaan memberi $\\overline{1}$ dan tuas selalu memilih kanan, sehingga $G\\, \\overline{m}$ tak punya bentuk normal. Fungsi kosong pun terdefinisi-$\\lambda$.",
+        "formula": "G\\, \\overline{m} \\to H'(\\overline{0}) \\twoheadrightarrow H'(S\\overline{0}) \\twoheadrightarrow \\cdots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tempat Lema dalam Bukti Besar",
+        "body": "Bersama bagian tentang fungsi dasar, komposisi, dan rekursi primitif, lema ini melengkapi bukti naskah bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$. Arah sebaliknya, bahwa setiap fungsi terdefinisi-$\\lambda$ terhitung, dibahas di bagian lain bab ini.",
+        "formula": "\\text{terhitung parsial} \\subseteq \\text{terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Tanpa Singkatan",
+        "body": "Tulis $G$ tanpa singkatan $H$ dan $U$, lalu tandai variabel yang diikat setiap $\\lambda$. Jawaban singkat: $G = \\lambda x.\\, (Y(\\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))))\\, \\overline{0}$; $\\lambda x$ mengikat $x$ di $F(x, z)$, $\\lambda h$ mengikat $h$, $\\lambda z$ mengikat ketiga $z$.",
+        "formula": "G = \\lambda x.\\, (Y(\\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z))))\\, \\overline{0}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Satu Putaran",
+        "body": "Dengan $f(x, y) = x \\mathbin{\\dot-} y$, jalankan $G\\, \\overline{1}$. Jawaban singkat: pemeriksaan di $\\overline{0}$ memberi $\\overline{1}$ (kanan), di $S\\overline{0}$ memberi $\\overline{0}$ (kiri); satu putaran ke kanan, lalu tuas mengembalikan $S\\overline{0}$, yang tereduksi ke $\\overline{1}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Fungsi Kosong",
+        "body": "Dengan $f(x, y) = 1$, jelaskan mengapa $G\\, \\overline{m}$ tak punya bentuk normal untuk setiap $m$, dan sebutkan fungsi $g$-nya. Jawaban singkat: setiap pemeriksaan memberi $\\overline{1}$, tuas selalu ke kanan, pencarian tak berakhir; $g$ adalah fungsi yang tak terdefinisi di mana pun."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Pemilih pada Dua",
+        "body": "Periksa bahwa $D(M, N, \\overline{2}) \\twoheadrightarrow N$. Jawaban singkat: $D(M, N, \\overline{2}) \\twoheadrightarrow \\overline{2}(K(N))M \\twoheadrightarrow K(N)(K(N)M) \\twoheadrightarrow N$, karena $K(N)$ membuang argumennya.",
+        "formula": "D(M, N, \\overline{2}) \\twoheadrightarrow K(N)(K(N)M) \\twoheadrightarrow N"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Langsung Ketemu",
+        "body": "Dengan $f(x, y) = 0$ untuk semua $x, y$, berapa $g(x)$? Tunjukkan $G\\, \\overline{m} \\twoheadrightarrow \\overline{0}$. Jawaban singkat: $g(x) = 0$; $G\\, \\overline{m} \\to H'(\\overline{0}) \\twoheadrightarrow D(\\overline{0}, \\dots, F(\\overline{m}, \\overline{0}))$, pemeriksaannya $\\overline{0}$, tuas ke kiri, hasilnya $\\overline{0}$ tanpa satu putaran pun ke kanan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Kebun Durian Wonosalam",
+        "body": "Pohon bernomor adalah argumen $x$; malam ke-$n$ adalah $\\overline{n}$; telinga rotan Si Ceblok adalah $F(x, \\overline{n})$; tuas kayu dua arah adalah $D$; simpul baru di tali adalah $S$; kartu bercelah adalah $U$; kartu yang celahnya berisi salinan dirinya adalah $H = YU$; kartu mulai dari tali tanpa simpul adalah $G = \\lambda x.\\, H(\\overline{0})$. Pohon empat yang buahnya jatuh pada malam ke-2 adalah $g(m)$ yang terdefinisi; pohon sembilan yang tak berbuah adalah $g(m)$ yang tak terdefinisi, dan Si Ceblok yang menunggu selamanya adalah term tanpa bentuk normal."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection[Minimization of \\usetoken{S}{lambda definable} Functions]{The \\usetoken{S}{lambda definable} Functions are Closed under Minimization}\n\n\\begin{lem}\nSuppose $f(x,y)$ is !!{lambda definable}. Let $g$ be defined by\n\\[\ng(x) \\simeq \\umin{y}{f(x,y)}.\n\\]\nThen $g$ is !!{lambda definable}.\n\\end{lem}\n\n\\begin{proof}\nThe idea is roughly as follows. Given $x$, we will use the fixed-point\nlambda term $Y$ to define a function $h_x(n)$ which searches for a~$y$\nstarting at~$n$; then $g(x)$ is just $h_x(0)$. The function~$h_x$ can\nbe expressed as the solution of a fixed-point equation:\n\\[\nh_x(n) \\simeq\n\\begin{cases}\nn & \\text{if $f(x,n) = 0$} \\\\\nh_x(n+1) & \\text{otherwise.}\n\\end{cases}\n\\]\n\nHere are the details. Since $f$ is primitive recursive, it is\n!!{lambda defined} by some term $F$. Remember that we also have a lambda\nterm~$D$, such that $D(M, N, \\bar{0}) \\red M$ and $D(M, N, \\bar{1})\n\\red N$. Fixing $x$ for the moment, to !!{lambda define} $h_x$ we want to\nfind a term~$H$ (depending on~$x$) satisfying\n\\[\nH(\\num{n}) \\equiv D(\\num{n}, H(S(\\num{n})), F(x, \\num{n})).\n\\]\nWe can do this using the fixed-point term~$Y$. First, let $U$ be the\nterm\n\\[\n\\lambd[h][\\lambd[z][D(z,(h(Sz)),F(x,z))]],\n\\]\nand then let $H$ be the term~$YU$. Notice that the only free variable\nin~$H$ is~$x$. Let us show that $H$ satisfies the equation above.\n\nBy the definition of $Y$, we have\n\\[\nH = YU \\equiv U(YU) = U(H).\n\\]\nIn particular, for each natural number~$n$, we have\n\\begin{align*}\nH(\\num{n}) & \\equiv U(H, \\num{n}) \\\\\n& \\red D(\\num{n}, H(S(\\num{n})), F(x, \\num{n})),\n\\end{align*}\nas required. Notice that if you substitute a numeral $\\num{m}$ for~$x$\nin the last line, the expression reduces to $\\num{n}$ if $F(\\num{m},\n\\num{n})$ reduces to $\\num{0}$, and it reduces to $H(S(\\num{n}))$ if\n$F(\\num{m}, \\num{n})$ reduces to any other numeral.\n\nTo finish off the proof, let $G$ be $\\lambd[x][H(\\num 0)]$. Then $G$\n!!{lambda define}s~$g$; in other words, for every~$m$, $G(\\num m)$\nreduces to~$\\overline {g(m)}$, if $g(m)$ is defined, and has no normal\nform otherwise.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Closure under Minimization",
+        "text": "If f(x, y) is lambda definable and g is defined from f by unbounded search, then g is lambda definable as well.",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y)"
+      },
+      {
+        "heading": "The Search Idea",
+        "text": "For fixed x, a function h_x(n) searches for a y starting at n; g(x) is then h_x(0), and h_x solves a fixed-point equation.",
+        "formula": "h_x(n) \\simeq \\begin{cases} n & \\text{jika } f(x, n) = 0 \\\\ h_x(n+1) & \\text{jika tidak} \\end{cases}"
+      },
+      {
+        "heading": "Building the Term",
+        "text": "The term U takes the next-step searcher h and a numeral z; H is obtained as YU with the fixed-point combinator, and its only free variable is x.",
+        "formula": "U = \\lambda h.\\, \\lambda z.\\, D(z, h(Sz), F(x, z)), \\qquad H = YU"
+      },
+      {
+        "heading": "Finishing the Proof",
+        "text": "Letting G be lambda x. H(0), the term G applied to a numeral reduces to the value of g when it is defined, and has no normal form otherwise.",
+        "formula": "G = \\lambda x.\\, H(\\overline{0})"
+      }
+    ]
+  }
+}

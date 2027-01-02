@@ -1,0 +1,1659 @@
+{
+  "sectionId": "lam-rep-tvr",
+  "slug": "nilai-kebenaran-dan-relasi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Takik Kiri, Takik Kanan",
+  "originalTitle": "Truth Values and Relations",
+  "texPath": "content/lambda-calculus/lambda-definability/truth-values.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/truth-values.tex",
+  "concepts": [
+    {
+      "id": "tvr-true-false",
+      "kind": "Definisi",
+      "label": "Nilai Kebenaran $\\mathrm{true}$ dan $\\mathrm{false}$",
+      "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+      "summary": "Di kalkulus lambda murni tidak ada lambang khusus untuk benar dan salah. Naskah menyandikan keduanya sebagai term: $\\mathrm{true}$ adalah $\\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false}$ adalah $\\lambda x.\\, \\lambda y.\\, y$. Keduanya term tertutup dan sudah dalam bentuk normal.",
+      "connectionNote": "Dua bilah bambu Si Tenggok: yang bertakik di ujung kiri dan yang bertakik di ujung kanan. Tak ada tulisan apa pun di bilahnya."
+    },
+    {
+      "id": "tvr-selector",
+      "kind": "Penjelasan",
+      "label": "Nilai Kebenaran sebagai Pemilih",
+      "formula": "\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M \\qquad \\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N",
+      "summary": "Nilai kebenaran disandikan sebagai pemilih (selektor), yaitu fungsi yang menerima dua argumen lalu mengembalikan salah satunya. $\\mathrm{true}$ memilih argumen pertama dan $\\mathrm{false}$ memilih argumen kedua. Jadi $\\mathrm{true}\\, M\\, N$ selalu tereduksi ke $M$, dan $\\mathrm{false}\\, M\\, N$ selalu tereduksi ke $N$, apa pun term $M$ dan $N$.",
+      "connectionNote": "Bilah takik kiri berarti ambil keranjang pertama; bilah takik kanan berarti ambil keranjang kedua. Robot tidak perlu tahu isi keranjang."
+    },
+    {
+      "id": "tvr-reduce-true",
+      "kind": "Penjelasan",
+      "label": "Dua Langkah Reduksi untuk $\\mathrm{true}\\, M\\, N$",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, M\\, N \\rightarrow_\\beta (\\lambda y.\\, M)\\, N \\rightarrow_\\beta M",
+      "summary": "Aplikasi mengelompok ke kiri, jadi $\\mathrm{true}\\, M\\, N$ berarti $((\\lambda x.\\, \\lambda y.\\, x)\\, M)\\, N$. Langkah pertama mengganti $x$ dengan $M$; langkah kedua membuang $N$ karena $y$ tidak muncul di badan. Bila $y$ kebetulan bebas di $M$, variabel terikat $y$ diganti nama dulu (konversi-$\\alpha$), dan hasilnya tetap $M$. Untuk $\\mathrm{false}$ langkahnya serupa: $M$ dibuang pada langkah pertama, lalu $N$ dikembalikan.",
+      "connectionNote": "Tangan Si Tenggok menerima keranjang pertama, lalu keranjang kedua, lalu melepas yang tidak dipilih bilahnya."
+    },
+    {
+      "id": "tvr-relation-def",
+      "kind": "Definisi",
+      "label": "Relasi Terdefinisi-$\\lambda$",
+      "formula": "R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\begin{cases} \\mathrm{true} & \\text{jika } R(n_1, \\dots, n_k) \\\\ \\mathrm{false} & \\text{jika tidak} \\end{cases}",
+      "summary": "Relasi $R \\subseteq \\mathbb{N}^k$ disebut terdefinisi-$\\lambda$ bila ada term $R$ (naskah memakai huruf yang sama untuk relasi dan term-nya) sehingga $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ tereduksi-$\\beta$ ke $\\mathrm{true}$ setiap kali $R(n_1, \\dots, n_k)$ berlaku, dan tereduksi-$\\beta$ ke $\\mathrm{false}$ bila tidak berlaku.",
+      "connectionNote": "Pertanyaan Bu Tumini yang jawabannya selalu berupa bilah: takik kiri untuk ya, takik kanan untuk tidak, tak pernah tanpa bilah."
+    },
+    {
+      "id": "tvr-numeral",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Numeral Church sebagai Pengulang",
+      "formula": "\\overline{n} \\equiv \\lambda f.\\, \\lambda x.\\, f^n(x) \\qquad \\overline{n}\\, F\\, A \\twoheadrightarrow_\\beta F^n(A)",
+      "summary": "Dari bagian pengantar bab ini: numeral Church $\\overline{n}$ adalah $\\lambda f x.\\, f^n(x)$, fungsi yang menerapkan argumen pertamanya $n$ kali pada argumen kedua. Maka $\\overline{n}\\, F\\, A$ tereduksi ke $F(F(\\cdots F(A)\\cdots))$ dengan $n$ buah $F$. Untuk $n = 0$ hasilnya $A$ sendiri.",
+      "connectionNote": "Kartu setoran berlubang: satu lubang untuk setiap setoran, dan Si Tenggok mengulang satu gerakan sebanyak lubangnya."
+    },
+    {
+      "id": "tvr-iszero",
+      "kind": "Contoh",
+      "label": "Relasi $\\mathrm{IsZero} = \\{0\\}$",
+      "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+      "summary": "Relasi $\\mathrm{IsZero} = \\{0\\}$ berlaku untuk $0$ dan hanya untuk $0$. Relasi ini terdefinisi-$\\lambda$ oleh term $\\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$. Nilai awalnya $\\mathrm{true}$, dan setiap langkah pengulangan mengembalikan $\\mathrm{false}$ tanpa melihat hasil langkah sebelumnya.",
+      "connectionNote": "Si Tenggok memegang bilah takik kiri, lalu untuk setiap lubang di kartu setoran ia membuang bilah yang dipegangnya dan mengambil bilah takik kanan tanpa melihat."
+    },
+    {
+      "id": "tvr-iszero-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa $\\mathrm{IsZero}$ Bekerja",
+      "formula": "\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true} \\qquad \\mathrm{IsZero}\\, \\overline{n+1} \\twoheadrightarrow_\\beta \\mathrm{false}",
+      "summary": "$\\mathrm{IsZero}\\, \\overline{n}$ tereduksi ke $\\overline{n}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$, lalu ke langkah $\\lambda x.\\, \\mathrm{false}$ yang diterapkan $n$ kali pada $\\mathrm{true}$. Bila $n = 0$, langkah itu tidak pernah diterapkan dan hasilnya $\\mathrm{true}$. Bila $n \\geq 1$, penerapan terakhir membuang apa pun yang diterimanya dan menghasilkan $\\mathrm{false}$. Jadi hasilnya $\\mathrm{true}$ jika dan hanya jika langkahnya tidak diterapkan sama sekali, yaitu ketika $n = 0$.",
+      "connectionNote": "Kartu tanpa lubang membuat tangan robot diam, sehingga bilah takik kiri tetap di genggamannya."
+    },
+    {
+      "id": "tvr-not",
+      "kind": "Definisi",
+      "label": "Negasi $\\mathrm{Not}$",
+      "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}",
+      "summary": "$\\mathrm{Not}$ menerima satu argumen dan mengembalikan $\\mathrm{true}$ bila argumennya $\\mathrm{false}$, serta $\\mathrm{false}$ bila argumennya $\\mathrm{true}$. Caranya: nilai kebenaran itu sendiri dipakai sebagai pemilih di antara $\\mathrm{false}$ (pilihan pertama) dan $\\mathrm{true}$ (pilihan kedua).",
+      "connectionNote": "Ais meletakkan bilah takik kanan di keranjang kiri dan bilah takik kiri di keranjang kanan, lalu menyerahkan pilihan kepada bilah yang datang."
+    },
+    {
+      "id": "tvr-and",
+      "kind": "Definisi",
+      "label": "Konjungsi $\\mathrm{And}$",
+      "formula": "\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}",
+      "summary": "$\\mathrm{And}$ menerima dua nilai kebenaran dan seharusnya mengembalikan $\\mathrm{true}$ jika dan hanya jika keduanya $\\mathrm{true}$. Ia meneruskan $y$ dan $\\mathrm{false}$ kepada argumen pertamanya $x$. Bila $x$ adalah $\\mathrm{true}$, hasilnya $y$; bila $x$ adalah $\\mathrm{false}$, hasilnya $\\mathrm{false}$.",
+      "connectionNote": "Corong Lik Parjo: bilah pertama menentukan apakah botol diteruskan ke bilah kedua atau langsung jatuh ke keranjang tolak."
+    },
+    {
+      "id": "tvr-and-table",
+      "kind": "Penjelasan",
+      "label": "Empat Kasus $\\mathrm{And}$",
+      "formula": "\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{true}, \\quad \\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}, \\quad \\mathrm{And}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}, \\quad \\mathrm{And}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}",
+      "summary": "Dengan menghitung, keempat kombinasi memberi tabel kebenaran konjungsi. Bila argumen pertama $\\mathrm{true}$, $\\mathrm{And}$ menyerahkan jawaban kepada argumen kedua; bila argumen pertama $\\mathrm{false}$, argumen kedua tidak pernah dilihat.",
+      "connectionNote": "Botol yang ditolak bilah pertama tidak pernah sampai ke bilah kedua."
+    },
+    {
+      "id": "tvr-caveat",
+      "kind": "Penjelasan",
+      "label": "Argumen yang Bukan Nilai Kebenaran",
+      "formula": "\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\overline{2}\\, \\mathrm{true}\\, \\mathrm{false}",
+      "summary": "Naskah menegaskan bahwa $\\mathrm{And}$ diandaikan hanya menerima nilai kebenaran. Bila diberi term lain, hasilnya (bentuk normalnya, kalau ada) bisa saja bukan nilai kebenaran. Term $\\mathrm{And}$ tidak memeriksa jenis argumennya; ia hanya meneruskan dua pilihan kepada argumen pertama.",
+      "connectionNote": "Ais menyelipkan kartu setoran berlubang ke celah bilah: Si Tenggok mengulang gerakannya dua kali, dan yang keluar bukan bilah sama sekali."
+    },
+    {
+      "id": "tvr-or-xor-problem",
+      "kind": "Latihan",
+      "label": "Soal Naskah: $\\mathrm{Or}$ dan $\\mathrm{Xor}$",
+      "formula": "\\mathrm{Or}\\, x\\, y, \\quad \\mathrm{Xor}\\, x\\, y \\; ?",
+      "summary": "Soal dari naskah: definisikan fungsi $\\mathrm{Or}$ dan $\\mathrm{Xor}$ yang mewakili fungsi kebenaran disjungsi inklusif dan disjungsi eksklusif, memakai penyandian nilai kebenaran sebagai term-$\\lambda$.",
+      "connectionNote": "Dua teka-teki yang ditulis Sukma di balik kartu cadangan untuk Ais."
+    },
+    {
+      "id": "tvr-or-xor-answer",
+      "kind": "Penjelasan",
+      "label": "Satu Jawaban untuk $\\mathrm{Or}$ dan $\\mathrm{Xor}$ (Pengayaan)",
+      "formula": "\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y \\qquad \\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y",
+      "summary": "Ini bukan bagian naskah. Salah satu jawaban: $\\mathrm{Or}$ mengembalikan $\\mathrm{true}$ bila $x$ benar dan menyerahkan jawaban kepada $y$ bila $x$ salah. $\\mathrm{Xor}$ mengembalikan kebalikan $y$ bila $x$ benar, dan $y$ sendiri bila $x$ salah. Jawaban lain yang tereduksi ke nilai yang sama untuk keempat kasus juga sah.",
+      "connectionNote": "Jawaban Ais di kartu cadangan, diperiksa Sukma dengan keempat pasang bilah."
+    },
+    {
+      "id": "tvr-if",
+      "kind": "Penjelasan",
+      "label": "Nilai Kebenaran sebagai Jika-Maka-Selain Itu",
+      "formula": "B\\, M\\, N \\twoheadrightarrow_\\beta \\begin{cases} M & \\text{bila } B \\twoheadrightarrow_\\beta \\mathrm{true} \\\\ N & \\text{bila } B \\twoheadrightarrow_\\beta \\mathrm{false} \\end{cases}",
+      "summary": "Karena nilai kebenaran adalah pemilih, menerapkan sebuah term $B$ yang tereduksi ke nilai kebenaran pada dua term $M$ dan $N$ bekerja seperti \"jika $B$ maka $M$, selain itu $N$\". Pola ini dipakai di bagian titik tetap: $\\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\dots)$ memilih $\\overline{1}$ bila $n$ nol dan cabang lain bila tidak.",
+      "connectionNote": "Bilah yang sama bisa memilih keranjang, memilih bilah lain, atau memilih jalur corong."
+    },
+    {
+      "id": "tvr-false-zero",
+      "kind": "Penjelasan",
+      "label": "$\\mathrm{false}$ dan $\\overline{0}$ Term yang Sama (Pengayaan)",
+      "formula": "\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y \\;=_\\alpha\\; \\lambda f.\\, \\lambda x.\\, x \\equiv \\overline{0}",
+      "summary": "Ini bukan bagian naskah, tetapi mudah diperiksa: setelah variabel terikat diganti nama, $\\mathrm{false}$ dan numeral $\\overline{0}$ adalah term yang sama. Sebuah term tidak membawa label jenis. Yang membuat $\\lambda x y.\\, y$ berperan sebagai \"salah\" atau sebagai \"nol\" adalah cara kita memakainya. Karena itu naskah mengandaikan $\\mathrm{And}$ hanya diberi nilai kebenaran.",
+      "connectionNote": "Bilah takik kanan dan kartu setoran tanpa lubang ternyata bekerja persis sama di tangan Si Tenggok."
+    },
+    {
+      "id": "tvr-church-rosser",
+      "kind": "Penjelasan",
+      "label": "Jawaban Tak Pernah Ganda",
+      "formula": "\\mathrm{true} \\neq_\\alpha \\mathrm{false}",
+      "summary": "$\\mathrm{true}$ dan $\\mathrm{false}$ adalah dua bentuk normal yang berbeda (tidak setara-$\\alpha$). Menurut sifat Church–Rosser yang dibuktikan di bab sebelumnya, sebuah term punya paling banyak satu bentuk normal. Maka tidak ada term $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ yang tereduksi ke $\\mathrm{true}$ sekaligus ke $\\mathrm{false}$, dan definisi relasi terdefinisi-$\\lambda$ tidak mungkin memberi jawaban ganda.",
+      "connectionNote": "Satu kartu setoran tidak mungkin membuat Si Tenggok keluar dengan dua bilah berbeda."
+    },
+    {
+      "id": "tvr-characteristic",
+      "kind": "Penjelasan",
+      "label": "Relasi dan Fungsi Karakteristik (Pengayaan)",
+      "formula": "\\chi_R(n_1, \\dots, n_k) = \\begin{cases} 1 & \\text{jika } R(n_1, \\dots, n_k) \\\\ 0 & \\text{jika tidak} \\end{cases}",
+      "summary": "Di tahap fungsi rekursif, sebuah relasi disebut rekursif primitif atau rekursif bila fungsi karakteristiknya demikian. Kalkulus lambda memakai jalan yang sedikit berbeda: jawabannya bukan numeral $\\overline{1}$ atau $\\overline{0}$, melainkan term $\\mathrm{true}$ atau $\\mathrm{false}$ yang langsung bisa dipakai sebagai pemilih. Kedua cara saling menerjemahkan: $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$ mengubah numeral $0$ atau $1$ menjadi nilai kebenaran, dan $\\lambda b.\\, b\\, \\overline{1}\\, \\overline{0}$ mengubah nilai kebenaran menjadi numeral.",
+      "connectionNote": "Buku tabungan mencatat angka; Si Tenggok memegang bilah. Bu Tumini bisa menerjemahkan yang satu ke yang lain."
+    },
+    {
+      "id": "tvr-ex-and",
+      "kind": "Contoh",
+      "label": "Contoh: $\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false}$ Langkah demi Langkah",
+      "formula": "\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}",
+      "summary": "Dua langkah pertama mengisi $x$ dengan $\\mathrm{true}$ dan $y$ dengan $\\mathrm{false}$, menghasilkan $\\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{false}$. Dua langkah berikutnya memilih argumen pertama, yaitu $\\mathrm{false}$. Botol plastik yang kotor ditolak.",
+      "connectionNote": "Botol yang lolos bilah pertama, lalu tertahan di bilah kedua."
+    },
+    {
+      "id": "tvr-ex-not-iszero",
+      "kind": "Contoh",
+      "label": "Contoh: $\\mathrm{Not}\\, (\\mathrm{IsZero}\\, \\overline{2})$",
+      "formula": "\\mathrm{Not}\\, (\\mathrm{IsZero}\\, \\overline{2}) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}",
+      "summary": "$\\mathrm{IsZero}\\, \\overline{2}$ tereduksi ke $(\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true})$, lalu ke $\\mathrm{false}$. Kemudian $\\mathrm{Not}\\, \\mathrm{false}$ tereduksi ke $\\mathrm{false}\\, \\mathrm{false}\\, \\mathrm{true}$, lalu ke $\\mathrm{true}$. Gabungan $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$ mendefinisikan-$\\lambda$ relasi \"$n \\neq 0$\".",
+      "connectionNote": "Nasabah dengan dua lubang di kartunya bukan nasabah baru, dan pembalik Ais mengubah tidak menjadi ya untuk pertanyaan sudah pernah menyetor."
+    },
+    {
+      "id": "tvr-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Merakit dan Menjalankan Pemilih",
+      "formula": "\\mathrm{Implies} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{true} \\; ?",
+      "summary": "Latihan tambahan (bukan dari naskah): hitung $\\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{true})$; periksa keempat kasus $\\mathrm{Or}$ dan $\\mathrm{Xor}$; buktikan bahwa term $\\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{true}$ mewakili implikasi; dan tulis term untuk relasi \"$n \\neq 0$\" tanpa memakai $\\mathrm{Not}$.",
+      "connectionNote": "Lima soal di balik kartu cadangan bank sampah."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Nilai Kebenaran dan Relasi",
+    "headline": "Takik Kiri, Takik Kanan",
+    "subheadline": "Kalkulus lambda murni tidak punya lambang untuk benar dan salah, jadi keduanya disandikan sebagai pemilih: true ≡ λx.λy.x memilih argumen pertama, false ≡ λx.λy.y memilih argumen kedua. Dengan itu sebuah relasi R ⊆ ℕᵏ disebut terdefinisi lambda bila ada term yang tereduksi ke true tepat ketika relasinya berlaku dan ke false bila tidak. Di bank sampah Dusun Badegan, Bantul, Si Tenggok, robot pemilah dari tenggok bambu dan kaleng, tidak bisa membaca satu kata pun: ia hanya mengikuti bilah bambu bertakik kiri atau kanan. Sekarang kamu bisa menyandikan benar dan salah sebagai term, menulis term uji nol IsZero, merakit negasi dan konjungsi dari pemilih, menjalankan reduksinya langkah demi langkah, dan menjelaskan mengapa argumen yang bukan nilai kebenaran bisa merusak hasilnya.",
+    "heroImage": "/images/nilai-kebenaran-dan-relasi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Benar dan salah adalah pemilih",
+        "detail": "$\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$. Diberi dua term $M$ dan $N$, $\\mathrm{true}$ mengembalikan $M$ dan $\\mathrm{false}$ mengembalikan $N$. Nilai kebenaran tidak menyimpan kata \"ya\" atau \"tidak\"; ia menyimpan cara memilih."
+      },
+      {
+        "title": "Relasi dijawab dengan term",
+        "detail": "Relasi $R \\subseteq \\mathbb{N}^k$ terdefinisi-$\\lambda$ bila ada term $R$ dengan $R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true}$ ketika $R(n_1, \\dots, n_k)$ berlaku dan $\\twoheadrightarrow_\\beta \\mathrm{false}$ ketika tidak. Untuk setiap masukan, jawabannya harus datang."
+      },
+      {
+        "title": "Uji nol dari pengulangan",
+        "detail": "$\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$. Mulai dari $\\mathrm{true}$, lalu setiap langkah pengulangan mengembalikan $\\mathrm{false}$ tanpa melihat hasil sebelumnya. Hasilnya $\\mathrm{true}$ hanya bila langkah itu tak pernah diterapkan, yaitu bila $n = 0$."
+      },
+      {
+        "title": "Negasi menukar pilihan",
+        "detail": "$\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$. Nilai kebenaran yang datang dipakai sebagai pemilih di antara $\\mathrm{false}$ dan $\\mathrm{true}$, sehingga $\\mathrm{true}$ memilih $\\mathrm{false}$ dan $\\mathrm{false}$ memilih $\\mathrm{true}$."
+      },
+      {
+        "title": "Konjungsi menyerahkan jawaban",
+        "detail": "$\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$. Bila $x$ benar, jawabannya diserahkan kepada $y$; bila $x$ salah, jawabannya langsung $\\mathrm{false}$ dan $y$ tak pernah dilihat."
+      },
+      {
+        "title": "Term tidak memeriksa jenis",
+        "detail": "$\\mathrm{And}$ diandaikan hanya menerima nilai kebenaran. Diberi term lain, misalnya numeral, hasilnya bisa bukan nilai kebenaran sama sekali. Peran sebuah term ditentukan oleh cara kita memakainya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Menabung dengan Sampah",
+      "body": "Di Dusun Badegan, Bantul, warga sudah lama terbiasa membawa sampah ke tempat yang bernama bank. Bank sampah di dusun itu dikenal sebagai salah satu yang pertama di Indonesia, dirintis tahun 2008. Sampah rumah tangga dipilah di rumah, dibawa dalam karung atau tenggok bambu, ditimbang, lalu nilainya dicatat di buku tabungan seperti uang.\nYang paling penting di bank sampah bukan timbangannya, melainkan pemilahan. Botol plastik ke satu karung, kertas ke karung lain, kaleng ke karung ketiga. Pengepul hanya mau membeli yang sudah terpilah, dan hanya yang bersih.\nPemilahan adalah rangkaian keputusan kecil yang jawabannya selalu satu dari dua: ke kiri atau ke kanan, masuk atau tolak, ya atau tidak. Topik ini tentang cara menulis keputusan seperti itu di dalam kalkulus lambda, sebuah bahasa yang tidak punya kata \"ya\" dan \"tidak\" sama sekali."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Bank Sampah",
+        "title": "Minggu Pagi di Badegan",
+        "analogy": "Minggu pagi, los bank sampah di Dusun Badegan sudah ramai. Karung-karung terpilah bertumpuk di bawah atap seng: botol plastik bening, gelas plastik, kardus, kaleng. Bu Tumini, pengelola bank sampah, duduk di meja kayu dengan buku tabungan bersampul nila dan kacamata baca bertali. Di sebelahnya berdiri Si Tenggok, robot pemilah buatan Sukma, mahasiswi matematika yang tinggal di ujung gang: badannya tenggok bambu besar, lengannya bilah bambu bersendi dengan capit dari kaleng bekas, matanya satu lensa dari dasar toples kaca, dan di dadanya ada celah kayu sempit. Ais, nasabah cilik kelas lima, datang membawa sekantong tutup botol. \"Robotnya bisa baca tulisan di karung, Mbak?\" tanyanya. Sukma tertawa. \"Tidak bisa sama sekali. Ia hanya bisa membaca satu hal: takik di bilah bambu.\"",
+        "explanation": "Bagian ini termasuk bab keterdefinisian lambda, yang menunjukkan bahwa kalkulus lambda, bahasa yang hanya berisi abstraksi dan aplikasi, sanggup menghitung. Bagian-bagian sebelumnya sudah menyandikan bilangan asli sebagai numeral Church, menulis penerus, penjumlahan, dan perkalian, lalu membangun pasangan dan pendahulu.\nSekarang kita membutuhkan jenis jawaban yang lain: ya atau tidak. Untuk membicarakan relasi seperti \"$n$ sama dengan nol\", dan nanti untuk menulis definisi yang bercabang (\"jika $n = 0$ maka ..., selain itu ...\"), kita perlu menyandikan nilai kebenaran sebagai term.\nKita akan mengenal penyandian $\\mathrm{true}$ dan $\\mathrm{false}$ sebagai pemilih, definisi relasi terdefinisi-$\\lambda$, contoh relasi $\\mathrm{IsZero}$, dua fungsi kebenaran $\\mathrm{Not}$ dan $\\mathrm{And}$, satu peringatan dari naskah, dan soal $\\mathrm{Or}$ serta $\\mathrm{Xor}$.",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "formulaCaption": "Dua term yang menjadi benar dan salah di kalkulus lambda.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/hero.webp",
+        "imageCaption": "Minggu pagi di los bank sampah Badegan: karung-karung terpilah di bawah atap seng, seorang ibu berkerudung hijau zaitun dan berblus batik sogan menulis di buku tabungan bersampul nila, seorang mahasiswi berkemeja nila dan bercelemek kanvas berdiri di samping robot pemilah bertubuh tenggok bambu, dan seorang anak berkerudung merah soga dan berkaus kuning oker membawa kantong tutup botol."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Kartu Masuk, Kartu Keluar",
+        "analogy": "Sebelum Si Tenggok dipakai, Sukma menjelaskan cara kerjanya kepada Bu Tumini. \"Kalau Ibu memasukkan kartu setoran, ia harus mengeluarkan kartu yang benar. Kalau tidak, ia tidak berguna.\" Bu Tumini mengangguk sambil membalik buku tabungan. \"Seperti saya. Setoran masuk, saldo keluar. Tidak boleh salah hitung.\"",
+        "explanation": "Dari bagian pengantar bab ini: term $F$ mendefinisikan-$\\lambda$ fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk semua $n_0, \\dots, n_{k-1}$ berlaku $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, \\dots, n_{k-1})}$ ketika $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan term itu tak punya bentuk normal ketika tidak terdefinisi.\nLambang $\\twoheadrightarrow_\\beta$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih; $\\rightarrow_\\beta$ berarti satu langkah. Karena sifat Church–Rosser, bentuk normal itu tunggal bila ada.\nUntuk fungsi, keluarannya numeral. Bagian ini menambahkan jenis keluaran kedua: nilai kebenaran, untuk relasi.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Term yang mendefinisikan fungsi: masukan numeral, keluaran numeral."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Kartu Setoran Berlubang",
+        "analogy": "Setiap nasabah punya kartu setoran dari karton. Setiap kali menyetor, Bu Tumini melubangi kartu itu dengan pembolong kertas. Kartu Ais sudah berlubang tiga. \"Si Tenggok tidak bisa membaca angka tiga,\" kata Sukma, \"tapi ia bisa meraba lubang. Untuk setiap lubang, ia mengulang satu gerakan. Jadi bagi dia, tiga berarti ulangi tiga kali.\"",
+        "explanation": "Numeral Church untuk $n$ adalah $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$, dengan $f^n(x)$ berarti $f$ diterapkan $n$ kali pada $x$. Jadi $\\overline{0} \\equiv \\lambda f x.\\, x$ dan $\\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))$.\nNumeral adalah pengulang: untuk term apa pun $F$ dan $A$, $\\overline{n}\\, F\\, A \\twoheadrightarrow_\\beta F(F(\\cdots F(A) \\cdots))$ dengan $n$ buah $F$. Sifat inilah yang dipakai $\\mathrm{IsZero}$ di bawah: ia tidak membaca angka, ia menyuruh numeral mengulang satu langkah.\nSetiap numeral sudah dalam bentuk normal.",
+        "formula": "\\overline{n}\\, F\\, A \\twoheadrightarrow_\\beta \\underbrace{F(F(\\cdots F}_{n}(A) \\cdots))",
+        "formulaCaption": "Numeral Church menerapkan argumen pertamanya n kali pada argumen kedua."
+      },
+      {
+        "id": "sec-recall-pairs",
+        "badge": "Pengingat · Pasangan",
+        "title": "Dua Keranjang dalam Satu Tenggok",
+        "analogy": "Di bagian bawah Si Tenggok ada dua keranjang kecil yang diikat berdampingan. \"Itu pasangan,\" kata Sukma. \"Keranjang pertama di kiri, keranjang kedua di kanan. Kemarin aku mengajarinya mengambil yang pertama atau yang kedua.\"",
+        "explanation": "Dari bagian pasangan dan pendahulu: pasangan $\\langle M, N \\rangle \\equiv \\lambda f.\\, f\\, M\\, N$, dan dua fungsi akses $\\mathrm{Fst} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, m)$ serta $\\mathrm{Snd} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, n)$.\nPerhatikan dua term yang diberikan kepada pasangan itu: $\\lambda m n.\\, m$ mengembalikan yang pertama dari dua argumennya, dan $\\lambda m n.\\, n$ mengembalikan yang kedua. Kita sudah memakai pemilih tanpa menamainya. Bagian ini memberi keduanya nama baru: $\\mathrm{true}$ dan $\\mathrm{false}$.",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, n)",
+        "formulaCaption": "Pemilih pertama dan pemilih kedua sudah muncul di dalam fungsi akses pasangan."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Masalah · Tanpa Kata Ya",
+        "title": "Robot yang Tak Kenal Kata",
+        "analogy": "Bu Tumini punya satu aturan lama: nasabah yang belum pernah menyetor mendapat hadiah selamat datang, sebuah tas belanja dari anyaman bungkus kopi. \"Bisakah robotmu menjawab, nasabah ini baru atau tidak?\" tanyanya. Sukma menggaruk kepala. \"Ia bisa mengeluarkan sesuatu, Bu. Tapi ia tidak punya kata ya atau tidak di dalam dirinya.\"",
+        "explanation": "Sintaks kalkulus lambda tidak memuat lambang untuk bilangan, dan tidak pula untuk benar atau salah. Yang ada hanya variabel, abstraksi, dan aplikasi. Bilangan sudah kita sandikan sebagai numeral Church. Pertanyaan bagian ini: bagaimana menyandikan jawaban ya atau tidak?\nPertanyaan seperti \"apakah $n = 0$?\" adalah relasi, yaitu himpunan $R \\subseteq \\mathbb{N}^k$ yang berlaku atau tidak berlaku untuk setiap $k$-tupel. Untuk membicarakan relasi yang terdefinisi-$\\lambda$, kita butuh dua term khusus yang bertindak sebagai jawaban. Jawaban itu sebaiknya bukan sekadar lambang, tetapi sesuatu yang bisa dipakai: term yang sanggup memilih langkah berikutnya.",
+        "formula": "R \\subseteq \\mathbb{N}^k \\quad\\leadsto\\quad R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\; ?",
+        "formulaCaption": "Apa yang harus menjadi keluaran term untuk sebuah relasi?"
+      },
+      {
+        "id": "sec-true-false",
+        "badge": "Definisi · Dua Bilah",
+        "title": "Bilah Bertakik Kiri dan Bilah Bertakik Kanan",
+        "analogy": "Sukma mengeluarkan dua bilah bambu tipis dari saku celemeknya. Keduanya polos, tanpa tulisan. Yang satu bertakik di ujung kiri, yang lain bertakik di ujung kanan. \"Kalau bilah takik kiri diselipkan ke dadanya, Si Tenggok mengambil keranjang pertama. Kalau takik kanan, keranjang kedua.\" Ais memutar bilah itu di tangannya. \"Jadi bilahnya bukan kata. Bilahnya perintah memilih.\"",
+        "explanation": "Naskah menyandikan nilai kebenaran di kalkulus lambda murni sebagai berikut:\n$\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$.\nKeduanya menerima dua argumen, satu per satu (ingat *currying*), lalu mengembalikan salah satunya. $\\mathrm{true}$ mengembalikan argumen pertama; $\\mathrm{false}$ mengembalikan argumen kedua.\nKedua term tertutup (tanpa variabel bebas) dan sudah dalam bentuk normal, karena tidak memuat redeks. Keduanya tidak setara-$\\alpha$: mengganti nama variabel terikat tidak akan mengubah \"kembalikan yang pertama\" menjadi \"kembalikan yang kedua\".",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "formulaCaption": "Penyandian nilai kebenaran dalam naskah.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/section-bilah.webp",
+        "imageCaption": "Dua bilah bambu tipis tanpa tulisan di atas meja kayu bank sampah: satu bertakik di ujung kiri, satu bertakik di ujung kanan, di depan dua keranjang bambu kecil yang berdampingan, dengan cahaya pagi keemasan dan bayangan nila."
+      },
+      {
+        "id": "sec-selector",
+        "badge": "Gagasan · Pemilih",
+        "title": "Ambil yang Pertama, Ambil yang Kedua",
+        "analogy": "Sukma meletakkan dua benda di depan Si Tenggok: sebuah botol plastik di keranjang kiri dan segenggam kardus di keranjang kanan. Ia menyelipkan bilah takik kiri. Capit kaleng terjulur dan mengambil botol. Ia ganti dengan bilah takik kanan. Kali ini robot itu mengambil kardus. Lalu Sukma menukar isi keranjang: kardus di kiri, botol di kanan. Bilah takik kiri, dan robot mengambil kardus. \"Lihat,\" kata Sukma. \"Ia tidak peduli isinya. Ia peduli letaknya.\"",
+        "explanation": "Naskah menyebut nilai kebenaran ini pemilih (selektor): fungsi yang menerima dua argumen dan mengembalikan salah satunya. $\\mathrm{true}$ memilih argumen pertama, $\\mathrm{false}$ memilih argumen kedua.\nMaka untuk term apa pun $M$ dan $N$: $\\mathrm{true}\\, M\\, N$ selalu tereduksi ke $M$, dan $\\mathrm{false}\\, M\\, N$ selalu tereduksi ke $N$.\nKata \"selalu\" penting. Isi $M$ dan $N$ tidak berpengaruh; mereka boleh numeral, pasangan, nilai kebenaran lain, bahkan term tanpa bentuk normal. Yang menentukan hanyalah letak: pertama atau kedua. Inilah sebabnya nilai kebenaran dalam kalkulus lambda bukan data pasif seperti bit 1 dan 0, melainkan term yang bekerja.",
+        "formula": "\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M \\qquad \\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N",
+        "formulaCaption": "Nilai kebenaran memilih berdasarkan letak, bukan isi."
+      },
+      {
+        "id": "sec-reduce",
+        "badge": "Hitungan · Dua Langkah",
+        "title": "Satu Keranjang Diterima, Satu Dilepas",
+        "analogy": "Ais memperhatikan tangan Si Tenggok dengan saksama. Tangan itu tidak menerima dua keranjang sekaligus. Ia menerima keranjang pertama, berhenti sebentar, lalu menerima keranjang kedua. Baru sesudah itu salah satunya dilepas kembali ke meja. \"Dua gerakan,\" kata Ais. \"Terima, terima, lepas.\"",
+        "explanation": "Aplikasi mengelompok ke kiri, jadi $\\mathrm{true}\\, M\\, N$ adalah $((\\lambda x.\\, \\lambda y.\\, x)\\, M)\\, N$. Redeks pertama adalah $(\\lambda x.\\, \\lambda y.\\, x)\\, M$.\nLangkah pertama: $(\\lambda x.\\, \\lambda y.\\, x)\\, M \\rightarrow_\\beta \\lambda y.\\, M$. Variabel $x$ di badan diganti dengan $M$.\nLangkah kedua: $(\\lambda y.\\, M)\\, N \\rightarrow_\\beta M$. Variabel $y$ tidak muncul di badan, jadi $N$ dibuang.\nUntuk $\\mathrm{false}$: $(\\lambda x.\\, \\lambda y.\\, y)\\, M \\rightarrow_\\beta \\lambda y.\\, y$, karena $x$ tidak muncul di badan sehingga $M$ dibuang; lalu $(\\lambda y.\\, y)\\, N \\rightarrow_\\beta N$.\nJadi $\\mathrm{true}$ membuang argumen kedua, dan $\\mathrm{false}$ membuang argumen pertama. Masing-masing perlu tepat dua langkah reduksi-$\\beta$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\, M\\, N \\rightarrow_\\beta (\\lambda y.\\, y)\\, N \\rightarrow_\\beta N",
+        "formulaCaption": "Dua langkah untuk false: M dibuang lebih dulu, lalu N dikembalikan."
+      },
+      {
+        "id": "sec-alpha",
+        "badge": "Jebakan · Nama Variabel",
+        "title": "Keranjang yang Kebetulan Bernama Sama",
+        "analogy": "Suatu kali Sukma menempelkan label kertas bertuliskan y pada keranjang pertama, sekadar untuk bercanda. Ais protes. \"Nanti robotnya bingung dengan y yang di dalam bilah!\" Sukma menggeleng. \"Kalau namanya bentrok, aku ganti dulu nama yang di dalam bilah. Pilihan bilahnya tidak berubah.\"",
+        "explanation": "Langkah pertama untuk $\\mathrm{true}\\, M\\, N$ menghasilkan $\\lambda y.\\, M$. Ini hanya sah bila $y$ tidak bebas di $M$. Bila $y$ bebas di $M$, substitusi yang naif akan menangkap $y$ itu, dan artinya berubah.\nAturan substitusi dari bab sintaks menangani hal ini: variabel terikat $y$ di $\\lambda y.\\, x$ diganti nama lebih dulu (konversi-$\\alpha$), misalnya menjadi $z$. Maka $(\\lambda x.\\, \\lambda z.\\, x)\\, M \\rightarrow_\\beta \\lambda z.\\, M$, dan $(\\lambda z.\\, M)\\, N \\rightarrow_\\beta M$ karena $z$ tidak bebas di $M$.\nContoh: $\\mathrm{true}\\, y\\, N$ tereduksi ke $y$, bukan ke $N$. Hasilnya tetap argumen pertama. Dengan konvensi yang memperlakukan term setara-$\\alpha$ sebagai sama, kita boleh terus menulis $\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M$ tanpa syarat tambahan.",
+        "formula": "\\mathrm{true}\\, y\\, N \\equiv (\\lambda x.\\, \\lambda z.\\, x)\\, y\\, N \\rightarrow_\\beta (\\lambda z.\\, y)\\, N \\rightarrow_\\beta y",
+        "formulaCaption": "Mengganti nama variabel terikat dulu; hasilnya tetap argumen pertama."
+      },
+      {
+        "id": "sec-relation-def",
+        "badge": "Definisi · Relasi Terdefinisi Lambda",
+        "title": "Pertanyaan yang Dijawab dengan Bilah",
+        "analogy": "Bu Tumini menulis satu aturan di halaman belakang buku tabungan: setiap pertanyaan yang diajukan kepada Si Tenggok harus dijawab dengan bilah. Takik kiri untuk ya, takik kanan untuk tidak. \"Dan tidak boleh diam,\" tambahnya. \"Kalau saya bertanya, saya harus dapat bilah.\"",
+        "explanation": "Definisi naskah: relasi $R \\subseteq \\mathbb{N}^k$ disebut terdefinisi-$\\lambda$ bila ada term $R$ sehingga\n$R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true}$ setiap kali $R(n_1, \\dots, n_k)$, dan\n$R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{false}$ bila tidak.\nNaskah memakai huruf yang sama, $R$, untuk relasinya dan untuk term yang mendefinisikannya. Dari konteks selalu jelas mana yang dimaksud: $R(n_1, \\dots, n_k)$ adalah pernyataan tentang bilangan, sedangkan $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ adalah term yang diaplikasikan pada numeral.",
+        "formula": "R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\begin{cases} \\mathrm{true} & \\text{jika } R(n_1, \\dots, n_k) \\\\ \\mathrm{false} & \\text{jika tidak} \\end{cases}",
+        "formulaCaption": "Definisi relasi terdefinisi-λ."
+      },
+      {
+        "id": "sec-relation-read",
+        "badge": "Makna · Membaca Definisi",
+        "title": "Tiga Hal yang Diminta Bu Tumini",
+        "analogy": "Sukma membaca aturan itu keras-keras dan menghitung dengan jari. \"Pertama, setiap kartu dijawab. Kedua, jawabannya hanya dua macam. Ketiga, jawabannya sesuai kenyataan di buku.\" Bu Tumini tersenyum. \"Saya cuma minta robot yang jujur dan tidak malas.\"",
+        "explanation": "Definisi itu meminta tiga hal sekaligus.\nPertama, total: untuk setiap $k$-tupel $n_1, \\dots, n_k$, term $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ harus tereduksi ke salah satu dari dua nilai kebenaran. Berbeda dengan fungsi parsial, tidak ada tempat bagi term tanpa bentuk normal.\nKedua, hanya dua keluaran: $\\mathrm{true}$ atau $\\mathrm{false}$, bukan term lain yang kebetulan mirip.\nKetiga, tepat: $\\mathrm{true}$ muncul persis pada tupel yang memenuhi $R$, dan $\\mathrm{false}$ persis pada yang tidak.\nPerhatikan juga bahwa definisi ini hanya bicara tentang numeral sebagai masukan. Apa yang terjadi bila term $R$ diberi term lain tidak diatur.",
+        "formula": "\\forall n_1 \\cdots \\forall n_k\\; \\bigl(R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true} \\;\\text{ atau }\\; R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{false}\\bigr)",
+        "formulaCaption": "Setiap tupel numeral mendapat jawaban, dan jawabannya salah satu dari dua nilai kebenaran."
+      },
+      {
+        "id": "sec-iszero",
+        "badge": "Contoh · Uji Nol",
+        "title": "Nasabah Baru atau Bukan",
+        "analogy": "Sukma memprogram pertanyaan pertama untuk aturan hadiah Bu Tumini. Si Tenggok mulai dengan bilah takik kiri di capitnya. Lalu ia meraba kartu setoran. Setiap kali jarinya menemukan lubang, ia membuang bilah yang sedang dipegangnya ke kotak tanpa melihat, dan mengambil bilah takik kanan dari tumpukan. Setelah lubang terakhir, ia menyerahkan bilah yang tersisa di capitnya.",
+        "explanation": "Naskah memberi contoh relasi $\\mathrm{IsZero} = \\{0\\}$, yang berlaku untuk $0$ dan hanya untuk $0$. Relasi ini terdefinisi-$\\lambda$ oleh\n$\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$.\nBagaimana cara kerjanya? Numeral Church adalah pengulang: fungsi yang menerapkan argumen pertamanya $n$ kali pada argumen kedua. Di sini nilai awalnya $\\mathrm{true}$, dan langkah pengulangannya $\\lambda x.\\, \\mathrm{false}$, yang mengembalikan $\\mathrm{false}$ apa pun hasil langkah sebelumnya. Langkah ini diterapkan $n$ kali pada nilai awal. Hasilnya $\\mathrm{true}$ jika dan hanya jika langkah itu tidak diterapkan sama sekali, yaitu ketika $n = 0$.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+        "formulaCaption": "Uji nol: mulai dari true, setiap pengulangan menghasilkan false.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/section-lubang.webp",
+        "imageCaption": "Capit kaleng robot pemilah memegang bilah bambu bertakik, sementara lengan bambunya yang lain meraba sebuah kartu setoran karton berlubang tiga; di kotak kayu di bawahnya tergeletak bilah-bilah yang sudah dibuang, dalam cahaya pagi keemasan."
+      },
+      {
+        "id": "sec-iszero-zero",
+        "badge": "Hitungan · Kartu Tanpa Lubang",
+        "title": "Kartu Milik Nasabah Baru",
+        "analogy": "Seorang bapak dari dusun sebelah datang untuk pertama kali. Kartunya masih mulus. Si Tenggok meraba seluruh kartu, tidak menemukan satu lubang pun, dan menyerahkan bilah takik kiri yang sejak tadi dipegangnya. Bu Tumini mengambil tas anyaman bungkus kopi dari lemari. \"Selamat datang, Pak.\"",
+        "explanation": "Hitung $\\mathrm{IsZero}\\, \\overline{0}$ dengan $\\overline{0} \\equiv \\lambda f.\\, \\lambda x.\\, x$:\n$\\mathrm{IsZero}\\, \\overline{0} \\rightarrow_\\beta \\overline{0}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$.\nLalu $(\\lambda f.\\, \\lambda x.\\, x)\\, (\\lambda x.\\, \\mathrm{false}) \\rightarrow_\\beta \\lambda x.\\, x$, karena $f$ tidak muncul di badan.\nTerakhir $(\\lambda x.\\, x)\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{true}$.\nLangkah $\\lambda x.\\, \\mathrm{false}$ dibuang tanpa pernah dipakai. Nilai awal $\\mathrm{true}$ keluar utuh.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{0} \\rightarrow_\\beta \\overline{0}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\rightarrow_\\beta (\\lambda x.\\, x)\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{true}",
+        "formulaCaption": "Tiga langkah reduksi: langkah pengulangan tak pernah diterapkan."
+      },
+      {
+        "id": "sec-iszero-three",
+        "badge": "Hitungan · Kartu Tiga Lubang",
+        "title": "Kartu Milik Ais",
+        "analogy": "Giliran kartu Ais, tiga lubang. Bilah takik kiri dibuang pada lubang pertama, diganti takik kanan. Pada lubang kedua, bilah takik kanan itu dibuang juga, diganti takik kanan yang lain. Pada lubang ketiga, sama lagi. \"Kenapa yang takik kanan juga dibuang?\" tanya Ais. \"Kan sudah benar.\" Sukma tertawa. \"Justru karena ia tidak melihat. Ia tidak tahu bilah apa yang dibuangnya.\"",
+        "explanation": "Hitung $\\mathrm{IsZero}\\, \\overline{3}$ dengan $\\overline{3} \\equiv \\lambda f.\\, \\lambda x.\\, f(f(f\\, x))$. Tulis $K_f$ untuk langkah $\\lambda x.\\, \\mathrm{false}$.\n$\\mathrm{IsZero}\\, \\overline{3} \\rightarrow_\\beta \\overline{3}\\, K_f\\, \\mathrm{true} \\twoheadrightarrow_\\beta K_f(K_f(K_f\\, \\mathrm{true}))$.\nSekarang ada beberapa redeks. Yang paling luar langsung selesai: $K_f\\, (\\dots) \\rightarrow_\\beta \\mathrm{false}$, karena $x$ tidak muncul di badan $\\mathrm{false}$. Jadi $\\mathrm{IsZero}\\, \\overline{3} \\twoheadrightarrow_\\beta \\mathrm{false}$.\nBila kita memilih mereduksi dari dalam, hasilnya sama: $K_f\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{false}$, lalu $K_f\\, \\mathrm{false} \\rightarrow_\\beta \\mathrm{false}$, lalu sekali lagi. Sifat Church–Rosser menjamin bahwa urutan mana pun yang sampai ke bentuk normal sampai ke bentuk normal yang sama.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{3} \\twoheadrightarrow_\\beta (\\lambda x.\\, \\mathrm{false})\\bigl((\\lambda x.\\, \\mathrm{false})((\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true})\\bigr) \\rightarrow_\\beta \\mathrm{false}",
+        "formulaCaption": "Penerapan terakhir membuang semua yang ada di dalamnya."
+      },
+      {
+        "id": "sec-iszero-why",
+        "badge": "Penjelasan · Langkah yang Tak Menoleh",
+        "title": "Mengapa Jawabannya Benar untuk Setiap Kartu",
+        "analogy": "Bu Tumini bertanya bagaimana Sukma yakin robot itu benar untuk kartu berlubang seratus, padahal belum pernah dicoba. Sukma mengambil dua bilah. \"Kalau tidak ada lubang, tangannya tidak pernah bergerak, jadi bilah kiri tetap di sana. Kalau ada paling sedikit satu lubang, gerakan terakhir selalu mengambil bilah kanan, dan sesudahnya tidak ada gerakan lagi. Dua kemungkinan itu saja, Bu.\"",
+        "explanation": "Argumen umumnya dibagi dua kasus.\nKasus $n = 0$: $\\overline{0}\\, F\\, A \\twoheadrightarrow_\\beta A$ untuk term apa pun $F$ dan $A$, jadi $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true}$.\nKasus $n = m + 1$: $\\overline{m+1}\\, F\\, A \\twoheadrightarrow_\\beta F(F^m(A))$. Dengan $F \\equiv \\lambda x.\\, \\mathrm{false}$, penerapan paling luar tereduksi ke $\\mathrm{false}$ dalam satu langkah, apa pun $F^m(A)$. Jadi $\\mathrm{IsZero}\\, \\overline{m+1} \\twoheadrightarrow_\\beta \\mathrm{false}$.\nKedua kasus mencakup semua bilangan asli, dan hasilnya sesuai dengan relasi $\\{0\\}$. Maka $\\mathrm{IsZero}$ mendefinisikan-$\\lambda$ relasi itu. Kuncinya: langkah $\\lambda x.\\, \\mathrm{false}$ tidak menoleh ke hasil sebelumnya. Ia hanya mencatat bahwa pengulangan pernah terjadi.",
+        "formula": "\\overline{m+1}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\twoheadrightarrow_\\beta (\\lambda x.\\, \\mathrm{false})\\bigl((\\lambda x.\\, \\mathrm{false})^m\\, \\mathrm{true}\\bigr) \\rightarrow_\\beta \\mathrm{false}",
+        "formulaCaption": "Untuk n ≥ 1, penerapan terakhir selalu menghasilkan false."
+      },
+      {
+        "id": "sec-truth-functions",
+        "badge": "Transisi · Fungsi Kebenaran",
+        "title": "Dari Pertanyaan ke Penghubung",
+        "analogy": "Lik Parjo, pengepul langganan, tiba dengan motor roda tiga berbak kayu. Ia tidak mau sembarang botol. \"Saya cuma ambil yang plastik dan yang bersih,\" katanya sambil melepas handuk dari leher. \"Dua-duanya. Plastik tapi berminyak, saya tolak. Bersih tapi kaca, saya tolak.\" Sukma mencatat di buku kecilnya: dua pertanyaan, satu jawaban.",
+        "explanation": "Dengan penyandian nilai kebenaran ini, kita dapat mendefinisikan fungsi kebenaran. Di bab logika proposisional, fungsi kebenaran adalah fungsi dari nilai kebenaran ke nilai kebenaran, seperti yang diwakili penghubung $\\lnot$ dan $\\land$ lewat tabel kebenaran.\nNaskah memberi dua contoh: wakil negasi, $\\mathrm{Not}$, dan wakil konjungsi, $\\mathrm{And}$. Di sini masukan dan keluarannya bukan bilangan, melainkan term $\\mathrm{true}$ dan $\\mathrm{false}$.\nFungsi kebenaran seperti ini membuat relasi bisa digabung: bila dua relasi terdefinisi-$\\lambda$, gabungannya dengan \"dan\", \"tidak\", dan seterusnya juga bisa ditulis sebagai term.",
+        "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true} \\qquad \\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}",
+        "formulaCaption": "Dua fungsi kebenaran dari naskah."
+      },
+      {
+        "id": "sec-not",
+        "badge": "Definisi · Negasi",
+        "title": "Pembalik Buatan Ais",
+        "analogy": "Ais ingin membuat pertanyaan kebalikan: sudah pernah menyetor atau belum. Ia tidak mengubah Si Tenggok sedikit pun. Ia hanya menaruh bilah takik kanan di keranjang pertama dan bilah takik kiri di keranjang kedua, lalu menyelipkan jawaban uji nol ke dada robot. Bilah yang keluar adalah kebalikan jawaban semula. \"Bilahnya memilih bilah,\" kata Ais, bangga.",
+        "explanation": "Naskah mendefinisikan $\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$.\nFungsi $\\mathrm{Not}$ menerima satu argumen dan mengembalikan $\\mathrm{true}$ bila argumennya $\\mathrm{false}$, dan $\\mathrm{false}$ bila argumennya $\\mathrm{true}$.\nCaranya adalah memakai argumen itu sendiri sebagai pemilih. Argumen $x$ diberi dua pilihan: $\\mathrm{false}$ di tempat pertama dan $\\mathrm{true}$ di tempat kedua. Bila $x$ adalah $\\mathrm{true}$, ia memilih yang pertama, yaitu $\\mathrm{false}$. Bila $x$ adalah $\\mathrm{false}$, ia memilih yang kedua, yaitu $\\mathrm{true}$. Tidak ada pemeriksaan \"apakah $x$ benar?\"; yang memeriksa adalah $x$ sendiri.",
+        "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}",
+        "formulaCaption": "Nilai kebenaran memilih di antara false dan true, dalam urutan terbalik."
+      },
+      {
+        "id": "sec-not-trace",
+        "badge": "Hitungan · Dua Kasus Negasi",
+        "title": "Bilah Kiri Masuk, Bilah Kanan Keluar",
+        "analogy": "Ais mencoba pembaliknya dua kali. Bilah takik kiri masuk, dan capit mengambil keranjang pertama: bilah takik kanan. Bilah takik kanan masuk, dan capit mengambil keranjang kedua: bilah takik kiri. Ia menulis di kartu cadangan: kiri jadi kanan, kanan jadi kiri.",
+        "explanation": "Kasus pertama:\n$\\mathrm{Not}\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}$.\nKasus kedua:\n$\\mathrm{Not}\\, \\mathrm{false} \\rightarrow_\\beta \\mathrm{false}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{true}$.\nLangkah pertama di kedua kasus mengganti $x$ dengan argumennya. Dua langkah berikutnya adalah kerja pemilih yang sudah kita hitung: $\\mathrm{true}$ mengembalikan argumen pertama, $\\mathrm{false}$ mengembalikan argumen kedua.\nDari dua kasus ini juga terlihat $\\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{true}) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}$: membalik dua kali kembali ke semula.",
+        "formula": "\\mathrm{Not}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false} \\qquad \\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}",
+        "formulaCaption": "Negasi menukar kedua nilai kebenaran."
+      },
+      {
+        "id": "sec-and",
+        "badge": "Definisi · Konjungsi",
+        "title": "Corong Dua Bilah Lik Parjo",
+        "analogy": "Untuk syarat Lik Parjo, Sukma merakit corong bambu bercabang di samping Si Tenggok. Botol masuk dari atas. Bilah pertama (plastik atau bukan) menentukan jalur: bila takik kiri, botol diteruskan ke bilah kedua (bersih atau bukan); bila takik kanan, botol langsung jatuh ke keranjang tolak. Bilah kedua sendiri yang memutuskan nasib botol yang lolos dari bilah pertama.",
+        "explanation": "Naskah mendefinisikan $\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$.\nFungsi $\\mathrm{And}$ menerima dua nilai kebenaran dan seharusnya mengembalikan $\\mathrm{true}$ jika dan hanya jika keduanya $\\mathrm{true}$.\nKarena nilai kebenaran adalah pemilih, bila $x$ diaplikasikan pada dua argumen, hasilnya argumen pertama bila $x$ adalah $\\mathrm{true}$, dan argumen kedua bila tidak. $\\mathrm{And}$ mengambil dua argumennya $x$ dan $y$, lalu menyerahkan $y$ dan $\\mathrm{false}$ kepada argumen pertamanya $x$. Dengan mengandaikan $x$ nilai kebenaran, hasilnya $y$ bila $x$ adalah $\\mathrm{true}$, dan $\\mathrm{false}$ bila $x$ adalah $\\mathrm{false}$. Itulah yang diinginkan: bila $x$ benar, konjungsi benar tepat ketika $y$ benar; bila $x$ salah, konjungsi salah.",
+        "formula": "\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}",
+        "formulaCaption": "Bilah pertama memilih antara bilah kedua dan keranjang tolak.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/section-corong.webp",
+        "imageCaption": "Corong bambu bercabang di samping robot pemilah: sebuah botol plastik bening turun ke percabangan pertama, satu jalur menuju percabangan kedua dan jalur lain menuju keranjang tolak, dengan dua bilah bambu bertakik terselip di kedua percabangan dan seorang pria bertopi bisbol biru pudar memperhatikan dari sisi motor roda tiga berbak kayu."
+      },
+      {
+        "id": "sec-and-trace",
+        "badge": "Hitungan · Empat Kasus",
+        "title": "Empat Botol untuk Lik Parjo",
+        "analogy": "Sukma menyiapkan empat botol uji: plastik bersih, plastik berminyak, kaca bersih, kaca berminyak. Hanya botol pertama yang sampai ke karung Lik Parjo. Botol kedua lolos bilah pertama tetapi ditolak bilah kedua. Botol ketiga dan keempat bahkan tidak sempat bertemu bilah kedua.",
+        "explanation": "Setiap kasus dimulai dengan dua langkah yang mengisi $x$ dan $y$, lalu dilanjutkan dengan kerja pemilih $x$.\n$\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{true}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}$.\n$\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}$.\n$\\mathrm{And}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}$.\n$\\mathrm{And}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}$.\nHasilnya persis tabel kebenaran konjungsi: benar hanya pada baris pertama.",
+        "formula": "\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false} \\rightarrow_\\beta (\\lambda y.\\, \\mathrm{true}\\, y\\, \\mathrm{false})\\, \\mathrm{false} \\rightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}",
+        "formulaCaption": "Salah satu dari empat kasus, lengkap dengan langkah pengisian."
+      },
+      {
+        "id": "sec-and-lazy",
+        "badge": "Makna · Jawaban yang Diserahkan",
+        "title": "Botol Kaca Tak Pernah Diperiksa Kebersihannya",
+        "analogy": "Ais menyadari sesuatu. \"Botol kaca itu tidak pernah dicek bersih atau tidak, ya?\" Lik Parjo tertawa. \"Buat apa? Kaca saya tolak. Bersih atau berminyak, sama saja.\"",
+        "explanation": "Bila argumen pertama $\\mathrm{false}$, term $\\mathrm{And}\\, \\mathrm{false}\\, N$ tereduksi ke $\\mathrm{false}\\, N\\, \\mathrm{false}$, dan $\\mathrm{false}$ membuang $N$ tanpa melihatnya. Ini berlaku untuk term $N$ apa pun, bahkan yang tidak punya bentuk normal.\nMisalnya $\\Omega \\equiv (\\lambda x.\\, x x)(\\lambda x.\\, x x)$, term yang tereduksi ke dirinya sendiri terus-menerus. Term $\\mathrm{And}\\, \\mathrm{false}\\, \\Omega$ tetap punya bentuk normal $\\mathrm{false}$, asalkan kita mereduksi redeks paling luar lebih dulu. (Bila kita bersikeras mereduksi $\\Omega$ lebih dulu, kita tidak akan pernah selesai; ini catatan tambahan, bukan bagian naskah.)\nBila argumen pertama $\\mathrm{true}$, $\\mathrm{And}$ tidak menambahkan apa-apa: $\\mathrm{And}\\, \\mathrm{true}\\, N \\twoheadrightarrow_\\beta N$. Jawabannya diserahkan sepenuhnya kepada argumen kedua.",
+        "formula": "\\mathrm{And}\\, \\mathrm{false}\\, N \\twoheadrightarrow_\\beta \\mathrm{false} \\qquad \\mathrm{And}\\, \\mathrm{true}\\, N \\twoheadrightarrow_\\beta N",
+        "formulaCaption": "Bila x salah, y dibuang; bila x benar, y menjadi jawaban."
+      },
+      {
+        "id": "sec-caveat",
+        "badge": "Jebakan · Bukan Nilai Kebenaran",
+        "title": "Kartu Setoran di Celah Bilah",
+        "analogy": "Menjelang siang, Ais iseng menyelipkan kartu setorannya yang berlubang dua ke celah bilah pertama di corong. Si Tenggok meraba dua lubang, mengulang gerakannya dua kali, lalu berhenti dengan capit berisi ikatan bambu aneh yang tidak bertakik di kiri maupun di kanan. Lik Parjo menggaruk kepala. \"Ini jawabannya apa?\" Sukma tertawa. \"Bukan jawaban, Lik. Kartunya yang salah tempat.\"",
+        "explanation": "Naskah memberi catatan penting: di sini diandaikan bahwa hanya nilai kebenaran yang dipakai sebagai argumen $\\mathrm{And}$. Bila diberi term lain, hasilnya, yaitu bentuk normalnya bila ada, bisa saja bukan nilai kebenaran.\nContoh (hitungan tambahan): $\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\overline{2}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}(\\mathrm{true}\\, \\mathrm{false})$. Satu langkah lagi memberi $\\lambda y.\\, \\mathrm{true}\\, \\mathrm{false}$, lalu bentuk normalnya $\\lambda y.\\, \\lambda z.\\, \\mathrm{false}$. Term ini menerima dua argumen dan mengembalikan $\\mathrm{false}$, tetapi ia bukan $\\mathrm{true}$ maupun $\\mathrm{false}$.\nTerm lambda tidak punya jenis. $\\mathrm{And}$ tidak memeriksa argumennya; ia hanya menyuruh argumen pertama memilih di antara dua hal. Tugas memastikan argumennya nilai kebenaran ada pada kita.",
+        "formula": "\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{true}\\, (\\mathrm{true}\\, \\mathrm{false}) \\twoheadrightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}",
+        "formulaCaption": "Diberi numeral, And menghasilkan term yang bukan nilai kebenaran."
+      },
+      {
+        "id": "sec-false-zero",
+        "badge": "Pengayaan · Satu Term, Dua Peran",
+        "title": "Bilah Takik Kanan dan Kartu Tanpa Lubang",
+        "analogy": "Sore harinya Sukma menemukan hal yang membuatnya tertawa sendiri. Bila kartu setoran tanpa lubang diselipkan ke celah bilah, Si Tenggok mengambil keranjang kedua, persis seperti bilah takik kanan. \"Bagi robot ini,\" katanya kepada Bu Tumini, \"kartu nasabah baru dan bilah tidak itu benda yang sama.\"",
+        "explanation": "Catatan ini bukan bagian naskah. Bandingkan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$ dan $\\overline{0} \\equiv \\lambda f.\\, \\lambda x.\\, x$. Setelah variabel terikat diganti nama, keduanya term yang sama: \"terima dua argumen, kembalikan yang kedua\".\nJadi sebuah term tidak membawa label \"ini nilai kebenaran\" atau \"ini bilangan\". Peran $\\lambda x y.\\, y$ ditentukan oleh cara kita memakainya: diberi dua pilihan, ia memilih yang kedua; diberi fungsi dan nilai awal, ia mengulang nol kali.\nInilah alasan yang lebih dalam di balik peringatan naskah tentang $\\mathrm{And}$. Kebetulan $\\mathrm{And}\\, \\overline{0}\\, M$ memang tereduksi ke $\\mathrm{false}$, tetapi untuk numeral lain tidak ada jaminan apa pun.",
+        "formula": "\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y \\;=_\\alpha\\; \\lambda f.\\, \\lambda x.\\, x \\equiv \\overline{0}",
+        "formulaCaption": "Satu term, dua cara membaca."
+      },
+      {
+        "id": "sec-church-rosser",
+        "badge": "Pengayaan · Jawaban Tunggal",
+        "title": "Tak Mungkin Dua Bilah Sekaligus",
+        "analogy": "Bu Tumini masih ragu. \"Bagaimana kalau suatu hari robot itu mengeluarkan bilah kiri, lalu hari lain untuk kartu yang sama mengeluarkan bilah kanan?\" Sukma menggeleng. \"Urutan gerakannya boleh beda-beda, Bu. Tapi kalau sudah selesai, hasilnya pasti satu.\"",
+        "explanation": "Definisi relasi terdefinisi-$\\lambda$ tidak menyebut secara eksplisit bahwa $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ tak boleh tereduksi ke kedua nilai kebenaran. Kita tidak perlu menyebutnya.\n$\\mathrm{true}$ dan $\\mathrm{false}$ adalah dua bentuk normal yang tidak setara-$\\alpha$. Menurut sifat Church–Rosser yang dibuktikan di bab sebelumnya, bila sebuah term tereduksi ke dua bentuk normal, keduanya sama (sampai konversi-$\\alpha$). Maka tak ada term yang tereduksi ke $\\mathrm{true}$ sekaligus ke $\\mathrm{false}$.\nAkibatnya, term $R$ yang mendefinisikan-$\\lambda$ sebuah relasi menentukan relasi itu secara tunggal.",
+        "formula": "M \\twoheadrightarrow_\\beta \\mathrm{true} \\;\\text{ dan }\\; M \\twoheadrightarrow_\\beta \\mathrm{false} \\;\\Longrightarrow\\; \\mathrm{true} =_\\alpha \\mathrm{false} \\;\\text{(mustahil)}",
+        "formulaCaption": "Sifat Church–Rosser mencegah jawaban ganda."
+      },
+      {
+        "id": "sec-if",
+        "badge": "Pengayaan · Jika, Maka, Selain Itu",
+        "title": "Bilah yang Memilih Pekerjaan Berikutnya",
+        "analogy": "Sukma memasang satu aturan lagi: bila jawaban uji nol takik kiri, Si Tenggok mengambil tas hadiah dari lemari; bila takik kanan, ia mengambil buku tabungan untuk dicatat. Bilah yang sama, tetapi kini yang dipilihnya adalah pekerjaan.",
+        "explanation": "Karena nilai kebenaran adalah pemilih, menuliskan $B\\, M\\, N$ dengan $B$ sebuah term yang tereduksi ke nilai kebenaran bekerja seperti \"jika $B$ maka $M$, selain itu $N$\". Tidak diperlukan term khusus untuk percabangan; nilai kebenaran itu sendirilah percabangannya.\nPola ini akan dipakai di bagian titik tetap, ketika faktorial ditulis sebagai $\\mathrm{Fac} \\equiv \\lambda n.\\, \\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))$: bila $n$ nol, hasilnya $\\overline{1}$; bila tidak, $n$ kali faktorial pendahulunya. (Persamaan ini belum menjadi definisi yang sah, karena $\\mathrm{Fac}$ muncul di kedua ruas; bagian titik tetap menunjukkan cara memperbaikinya.) Begitu pula bagian minimisasi memakai $\\mathrm{IsZero}\\, (f\\, \\vec{x}\\, y)\\, y\\, (\\dots)$.",
+        "formula": "\\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\mathrm{Fac}\\, (\\mathrm{Pred}\\, n)))",
+        "formulaCaption": "Uji nol dipakai sebagai jika-maka-selain itu di bagian titik tetap."
+      },
+      {
+        "id": "sec-characteristic",
+        "badge": "Pengayaan · Fungsi Karakteristik",
+        "title": "Angka di Buku, Bilah di Tangan",
+        "analogy": "Bu Tumini lebih suka angka. Di buku tabungan, ia menulis 1 untuk nasabah baru dan 0 untuk yang lama. Si Tenggok lebih suka bilah. \"Tidak apa-apa,\" kata Sukma. \"Aku bisa membuat penerjemah kecil di antara kalian berdua.\"",
+        "explanation": "Catatan ini bukan bagian naskah. Di tahap fungsi rekursif, relasi $R$ disebut rekursif primitif atau rekursif bila fungsi karakteristiknya $\\chi_R$ demikian, dengan $\\chi_R$ bernilai $1$ pada tupel yang memenuhi $R$ dan $0$ pada yang tidak.\nKalkulus lambda memilih keluaran yang langsung bisa bekerja: $\\mathrm{true}$ dan $\\mathrm{false}$. Kedua cara mudah diterjemahkan. Term $\\lambda b.\\, b\\, \\overline{1}\\, \\overline{0}$ mengubah nilai kebenaran menjadi numeral $\\overline{1}$ atau $\\overline{0}$. Term $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$ mengubah numeral $\\overline{1}$ menjadi $\\mathrm{true}$ dan $\\overline{0}$ menjadi $\\mathrm{false}$.\nJadi sebuah relasi terdefinisi-$\\lambda$ dalam arti naskah jika dan hanya jika fungsi karakteristiknya terdefinisi-$\\lambda$.",
+        "formula": "\\lambda b.\\, b\\, \\overline{1}\\, \\overline{0} \\qquad \\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)",
+        "formulaCaption": "Dua penerjemah: dari nilai kebenaran ke numeral, dan sebaliknya."
+      },
+      {
+        "id": "sec-combine",
+        "badge": "Contoh · Menggabung Relasi",
+        "title": "Pertanyaan untuk Dua Kartu Sekaligus",
+        "analogy": "Bu Tumini punya hadiah khusus untuk keluarga yang ayah dan ibunya sama-sama nasabah baru. Sukma memasukkan kartu ayah ke uji nol, kartu ibu ke uji nol, lalu kedua bilah jawabannya ke corong dua bilah. Satu bilah keluar di ujung: takik kiri bila keduanya baru.",
+        "explanation": "Contoh tambahan (bukan dari naskah): relasi biner $Z_2 = \\{(0, 0)\\}$, yang berlaku hanya bila kedua bilangan nol, terdefinisi-$\\lambda$ oleh $\\lambda m.\\, \\lambda n.\\, \\mathrm{And}\\, (\\mathrm{IsZero}\\, m)\\, (\\mathrm{IsZero}\\, n)$. Sebab $\\mathrm{IsZero}\\, \\overline{m}$ dan $\\mathrm{IsZero}\\, \\overline{n}$ selalu tereduksi ke nilai kebenaran, sehingga $\\mathrm{And}$ menerima argumen yang semestinya.\nBegitu pula relasi \"$n \\neq 0$\" terdefinisi-$\\lambda$ oleh $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$.\nSecara umum, bila $P$ dan $Q$ terdefinisi-$\\lambda$, komplemen dan irisannya juga terdefinisi-$\\lambda$. Perhatikan syaratnya: $\\mathrm{Not}$ dan $\\mathrm{And}$ diberi term yang tereduksi ke nilai kebenaran, tepat seperti yang diminta naskah.",
+        "formula": "\\lambda m.\\, \\lambda n.\\, \\mathrm{And}\\, (\\mathrm{IsZero}\\, m)\\, (\\mathrm{IsZero}\\, n)",
+        "formulaCaption": "Term untuk relasi {(0, 0)}: keduanya nol."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Soal Naskah · Atau dan Atau-Eksklusif",
+        "title": "Dua Teka-teki di Balik Kartu Cadangan",
+        "analogy": "Sebelum pulang, Sukma menulis dua teka-teki di balik kartu cadangan dan memberikannya kepada Ais. Yang pertama: buat corong yang meloloskan botol bila paling sedikit satu bilah takik kiri. Yang kedua: buat corong yang meloloskan botol bila tepat satu bilah takik kiri.",
+        "explanation": "Naskah menutup bagian ini dengan soal: definisikan fungsi $\\mathrm{Or}$ dan $\\mathrm{Xor}$ yang mewakili fungsi kebenaran disjungsi inklusif dan disjungsi eksklusif, memakai penyandian nilai kebenaran sebagai term-$\\lambda$.\nDisjungsi inklusif bernilai benar bila paling sedikit satu argumennya benar. Disjungsi eksklusif bernilai benar bila tepat satu argumennya benar.\nCoba dulu sebelum membaca bagian berikutnya. Petunjuk: tiru pola $\\mathrm{And}$. Tanyakan kepada argumen pertama: bila ia benar, apa jawabannya? Bila ia salah, apa jawabannya?",
+        "formula": "\\mathrm{Or}\\, x\\, y \\twoheadrightarrow_\\beta\\; ? \\qquad \\mathrm{Xor}\\, x\\, y \\twoheadrightarrow_\\beta\\; ?",
+        "formulaCaption": "Soal naskah: disjungsi inklusif dan eksklusif."
+      },
+      {
+        "id": "sec-answer",
+        "badge": "Pengayaan · Satu Jawaban",
+        "title": "Jawaban Ais",
+        "analogy": "Seminggu kemudian Ais datang dengan kartu cadangan penuh coretan. Untuk yang pertama: bila bilah pertama takik kiri, langsung loloskan; bila takik kanan, serahkan pada bilah kedua. Untuk yang kedua: bila bilah pertama takik kiri, pakai pembalik pada bilah kedua; bila takik kanan, serahkan pada bilah kedua apa adanya. Sukma mengujinya dengan empat pasang bilah, dan keduanya lolos.",
+        "explanation": "Jawaban ini bukan bagian naskah. Salah satu penyelesaian:\n$\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y$. Bila $x$ benar, hasilnya $\\mathrm{true}$; bila $x$ salah, hasilnya $y$.\n$\\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y$. Bila $x$ benar, hasilnya kebalikan $y$; bila $x$ salah, hasilnya $y$.\nPeriksa $\\mathrm{Xor}\\, \\mathrm{true}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{true}\\, (\\mathrm{Not}\\, \\mathrm{true})\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{Not}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}$, dan tiga kasus lainnya dengan cara yang sama.\nJawaban lain juga sah asalkan memberi nilai yang benar untuk keempat pasang nilai kebenaran, misalnya $\\lambda x.\\, \\lambda y.\\, \\mathrm{Not}\\, (\\mathrm{And}\\, (\\mathrm{Not}\\, x)\\, (\\mathrm{Not}\\, y))$ untuk $\\mathrm{Or}$.",
+        "formula": "\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y \\qquad \\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y",
+        "formulaCaption": "Satu penyelesaian soal naskah (pengayaan)."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Kartu Cadangan",
+        "analogy": "Kartu cadangan bank sampah ternyata cocok untuk soal latihan: kecil, kaku, dan bisa dibawa pulang. Sukma menulis lima soal lagi, masing-masing di kartu sendiri, dan menjepitnya di papan pengumuman los.",
+        "explanation": "Latihan tambahan, bukan dari naskah:\n1. Hitung $\\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{false})$ langkah demi langkah.\n2. Hitung $\\mathrm{IsZero}\\, \\overline{1}$ dengan menuliskan setiap redeks yang dikontraksi.\n3. Tunjukkan bahwa $\\mathrm{Implies} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{true}$ mewakili implikasi, dengan memeriksa keempat kasus.\n4. Tulis term untuk relasi \"$n \\neq 0$\" tanpa memakai $\\mathrm{Not}$. (Petunjuk: ubah langkah dan nilai awal $\\mathrm{IsZero}$.)\n5. Hitung bentuk normal $\\mathrm{Not}\\, \\overline{1}$. Apakah hasilnya nilai kebenaran? Kaitkan dengan peringatan naskah.",
+        "formula": "\\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{true})\\, \\mathrm{false} \\; ?",
+        "formulaCaption": "Petunjuk soal nomor 4, untuk diperiksa sendiri."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dikunci",
+        "title": "Takik, Lubang, Corong",
+        "analogy": "Di buku kecilnya, Sukma menggambar tiga benda berderet: sebuah bilah bertakik, sebuah kartu berlubang, dan sebuah corong bercabang. Di bawahnya ia menulis: pilih, ulangi, serahkan.",
+        "explanation": "Pilih: $\\mathrm{true} \\equiv \\lambda x y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x y.\\, y$ adalah pemilih; $\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M$ dan $\\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N$.\nJawab: relasi $R \\subseteq \\mathbb{N}^k$ terdefinisi-$\\lambda$ bila ada term $R$ dengan $R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true}$ ketika $R(n_1, \\dots, n_k)$ dan $\\twoheadrightarrow_\\beta \\mathrm{false}$ ketika tidak.\nUlangi: $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$ mendefinisikan-$\\lambda$ relasi $\\{0\\}$.\nSerahkan: $\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$ dan $\\mathrm{And} \\equiv \\lambda x y.\\, x\\, y\\, \\mathrm{false}$ mewakili negasi dan konjungsi, asalkan argumennya nilai kebenaran.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}, \\quad \\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}, \\quad \\mathrm{And} \\equiv \\lambda x y.\\, x\\, y\\, \\mathrm{false}",
+        "formulaCaption": "Tiga term yang dibangun dari dua pemilih."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Pemilih ke Rekursi",
+        "analogy": "Los bank sampah ditutup menjelang asar. Si Tenggok diselimuti karung goni di sudut, bilah-bilahnya diikat karet di dalam tenggok. Di papan pengumuman, di samping lima kartu soal, Sukma menempelkan satu catatan untuk minggu depan: robot yang bisa menghitung faktorial, memakai bilah untuk memilih kapan berhenti.",
+        "explanation": "Bagian berikutnya menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$: fungsi dasar, komposisi, dan rekursi primitif, yang terakhir memakai pasangan dan pengulangan numeral.\nSesudah itu datang bagian titik tetap dan minimisasi, yang memakai $\\mathrm{IsZero}$ dari bagian ini sebagai percabangan: \"jika nol, berhenti; selain itu, lanjutkan\". Tanpa nilai kebenaran sebagai pemilih, definisi yang bercabang seperti itu tidak bisa ditulis di kalkulus lambda murni.",
+        "formula": "\\mathrm{IsZero}\\, n\\, M\\, N \\twoheadrightarrow_\\beta \\begin{cases} M & n = 0 \\\\ N & n \\neq 0 \\end{cases}",
+        "formulaCaption": "Uji nol sebagai percabangan, untuk bagian-bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Robot yang Tidak Bisa Membaca",
+    "subtitle": "Sebuah cerpen tentang seorang pengelola bank sampah, seorang mahasiswi matematika, seorang nasabah cilik, seorang pengepul, dan sebuah robot pemilah dari tenggok bambu yang hanya mengerti takik, di Dusun Badegan, Bantul, tempat benar dan salah ternyata adalah cara memilih",
+    "setting": "Dusun Badegan, Kelurahan Bantul, Kabupaten Bantul, Daerah Istimewa Yogyakarta, pada hari Minggu setoran: los bank sampah beratap seng dengan karung-karung terpilah, timbangan duduk dan meja kayu tempat buku tabungan dicatat, lemari hadiah berisi tas anyaman bungkus kopi, gang kampung beratap genteng dengan pohon pisang dan sumur, motor roda tiga pengepul di halaman, dan, dalam mimpi seorang anak, Sungai Reduksi Beta di Pulau Abstraksi tempat setiap percabangan dijaga sebilah bambu",
+    "backgroundImage": "/images/nilai-kebenaran-dan-relasi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Minggu pagi di Dusun Badegan selalu berbau kardus basah dan teh manis. Los bank sampah di ujung gang sudah dibuka sejak pukul tujuh. Karung-karung berjajar di bawah atap seng: botol bening, gelas plastik, kardus yang dipipihkan, kaleng yang diinjak gepeng. Bu Tumini, pengelola bank sampah, duduk di balik meja kayu dengan kerudung hijau zaitun, blus batik sogan, dan kacamata baca yang tergantung di seutas tali. Di depannya terbuka buku tabungan bersampul nila. Aisyah, yang semua orang panggil Ais, murid kelas lima berkerudung merah soga dan berkaus kuning oker, datang paling awal dengan sekantong tutup botol yang ia kumpulkan seminggu.",
+      "Tak lama kemudian Sukma datang mendorong sesuatu beroda dua sepeda bekas. Ia mahasiswi matematika yang tinggal di ujung gang, rambutnya sebahu diikat rendah, kemeja kerjanya nila dengan lengan digulung, dan celemek kanvasnya berkancing kuningan. Sebatang pensil terselip di telinganya. Yang didorongnya adalah robot setinggi dada orang dewasa: badannya tenggok bambu besar, lengannya dua bilah bambu bersendi dengan capit dari kaleng bekas, matanya satu lensa dari dasar toples kaca, dan di dadanya ada celah kayu sempit. \"Namanya Si Tenggok,\" kata Sukma. \"Tugas kuliahku tentang nilai kebenaran di kalkulus lambda. Aku ingin melihatnya memilah.\"",
+      "\"Robotnya bisa baca tulisan di karung, Mbak?\" tanya Ais. Sukma menggeleng dan mengeluarkan dua bilah bambu tipis dari saku celemek. Keduanya polos. Yang satu bertakik di ujung kiri, yang lain di ujung kanan. Ia menaruh botol di keranjang kiri robot dan kardus di keranjang kanan, lalu menyelipkan bilah takik kiri ke celah dada. Capit kaleng mengambil botol. Bilah takik kanan, dan capit mengambil kardus. Lalu Sukma menukar isi keranjang. Bilah takik kiri, dan kini yang diambil kardus. \"Ia tidak peduli isi,\" kata Sukma. \"Ia peduli letak. Bilah kiri, ambil yang pertama. Bilah kanan, ambil yang kedua. Di kalkulus lambda, dua bilah ini bernama true dan false: λx.λy.x dan λx.λy.y.\"",
+      "Bu Tumini mendengarkan sambil mengetuk-ngetuk pulpen. Ia punya aturan lama: nasabah yang belum pernah menyetor mendapat hadiah selamat datang, tas belanja dari anyaman bungkus kopi. \"Bisakah robotmu menjawab, nasabah ini baru atau bukan?\" tanyanya. Sukma berpikir sebentar. \"Ia tidak punya kata ya atau tidak, Bu. Tapi bilahnya bisa jadi jawaban. Takik kiri untuk ya, takik kanan untuk tidak.\" Bu Tumini menulis di halaman belakang buku tabungan: setiap pertanyaan dijawab dengan bilah, dan tidak boleh diam. Sukma membacanya dan tersenyum. \"Itu persis definisi relasi yang terdefinisi lambda, Bu. Untuk setiap masukan, term-nya harus tereduksi ke true atau ke false.\"",
+      "Sukma memprogram pertanyaan itu. Setiap nasabah punya kartu setoran dari karton, dan Bu Tumini melubanginya sekali setiap kali orang itu menyetor. Si Tenggok mulai dengan bilah takik kiri di capitnya, lalu meraba kartu. Setiap kali jarinya menemukan lubang, ia membuang bilah yang dipegangnya ke kotak kayu tanpa melihat dan mengambil bilah takik kanan dari tumpukan. Seorang bapak dari dusun sebelah datang untuk pertama kali; kartunya mulus, dan robot itu menyerahkan bilah takik kiri. Giliran kartu Ais, tiga lubang, dan yang keluar takik kanan. \"Kenapa bilah kanan juga dibuang?\" tanya Ais. \"Kan sudah benar.\" \"Karena ia tidak melihat,\" jawab Sukma. \"Namanya IsZero: λn. n (λx. false) true.\"",
+      "Bu Tumini belum puas. \"Bagaimana kamu tahu ia benar untuk kartu yang berlubang seratus? Kamu belum pernah mencobanya.\" Sukma mengambil dua bilah dan meletakkannya di meja. \"Kalau tidak ada lubang, tangannya tidak pernah bergerak, jadi bilah kiri tetap di sana. Kalau ada paling sedikit satu lubang, gerakan terakhir selalu mengambil bilah kanan, dan sesudahnya tidak ada gerakan lagi. Tidak ada kemungkinan ketiga, Bu.\" Bu Tumini melepas kacamatanya pelan-pelan. \"Jadi yang penting bukan berapa lubangnya. Yang penting ada atau tidak.\" \"Tepat. Langkahnya tidak menoleh. Ia hanya mencatat bahwa pengulangan pernah terjadi.\"",
+      "Menjelang pukul sembilan, Lik Parjo datang dengan motor roda tiga berbak kayu, topi bisbol biru pudar, kemeja kerja khaki, dan handuk kecil di leher. Ia pengepul langganan, dan ia rewel. \"Saya cuma ambil yang plastik dan yang bersih,\" katanya. \"Dua-duanya.\" Sukma merakit corong bambu bercabang di samping Si Tenggok. Botol masuk dari atas. Bilah pertama, plastik atau bukan, menentukan jalur: bila takik kiri, botol diteruskan ke bilah kedua; bila takik kanan, botol langsung jatuh ke keranjang tolak. Bilah kedua, bersih atau bukan, memutuskan sisanya. \"Namanya And,\" kata Sukma. \"λx.λy. x y false. Bilah pertama memilih antara bilah kedua dan tolak.\"",
+      "Mereka mengujinya dengan empat botol: plastik bersih, plastik berminyak, kaca bersih, kaca berminyak. Hanya botol pertama yang sampai ke karung Lik Parjo. Ais memperhatikan dua botol kaca yang jatuh di keranjang tolak. \"Botol kaca itu tidak pernah dicek bersih atau tidak, ya?\" Lik Parjo tertawa sampai handuknya melorot. \"Buat apa? Kaca saya tolak. Bersih atau berminyak, sama saja.\" Sukma mengangguk. \"Kalau bilah pertama false, bilah kedua dibuang tanpa dilihat. And false apa pun selalu tereduksi ke false. Kalau bilah pertama true, jawabannya diserahkan sepenuhnya kepada bilah kedua.\"",
+      "Ais tidak mau kalah. Ia ingin pertanyaan kebalikan: sudah pernah menyetor atau belum. Ia tidak menyentuh robot itu sedikit pun. Ia hanya menaruh bilah takik kanan di keranjang pertama dan bilah takik kiri di keranjang kedua, lalu menyelipkan jawaban uji nol ke celah dada. Untuk kartu bapak yang baru, jawabannya takik kiri, dan capit mengambil keranjang pertama: takik kanan. Untuk kartu Ais, sebaliknya. \"Bilahnya memilih bilah!\" seru Ais. Sukma menulis di buku kecilnya: Not = λx. x false true. \"Kamu baru saja membuat negasi. Nilai kebenaran yang datang dipakai sebagai pemilih di antara false dan true.\"",
+      "Menjelang siang, Ais iseng. Ia menyelipkan kartu setorannya yang berlubang dua ke celah bilah pertama di corong. Si Tenggok meraba dua lubang, mengulang gerakannya dua kali, lalu berhenti dengan capit berisi ikatan bambu aneh yang tidak bertakik di kiri maupun di kanan. Lik Parjo menggaruk kepala. \"Ini jawabannya apa?\" \"Bukan jawaban, Lik,\" kata Sukma. \"Kartunya salah tempat. Robot ini tidak memeriksa apa yang diselipkan. Ia cuma menyuruhnya memilih. Naskahku bilang begitu juga: And diandaikan hanya diberi nilai kebenaran. Kalau diberi term lain, hasilnya bisa bukan nilai kebenaran.\" Ais menarik kartunya dengan wajah merah.",
+      "Sore harinya, saat los mulai sepi, Sukma menemukan sesuatu yang membuatnya tertawa sendiri. Ia menyelipkan kartu nasabah baru yang mulus ke celah bilah, dan Si Tenggok mengambil keranjang kedua, persis seperti bilah takik kanan. \"Bu,\" katanya, \"bagi robot ini, kartu tanpa lubang dan bilah tidak itu benda yang sama.\" Ia menulis dua term berdampingan: λx.λy.y dan λf.λx.x. Setelah nama variabelnya diganti, keduanya sama persis. \"Term tidak membawa label. Yang membuatnya salah atau nol adalah cara kita memakainya.\" Bu Tumini mengangguk pelan. \"Seperti kardus ini. Bagi saya sampah, bagi Lik Parjo dagangan.\"",
+      "Bu Tumini masih punya satu kekhawatiran. \"Bagaimana kalau suatu hari robot itu mengeluarkan bilah kiri, lalu hari lain, untuk kartu yang sama, bilah kanan?\" Sukma menggeleng. \"Urutan gerakannya boleh beda-beda, Bu. Kadang ia mulai dari luar, kadang dari dalam. Tapi kalau sudah selesai, hasilnya pasti satu.\" Ia menjelaskan sifat Church–Rosser yang baru dipelajarinya: sebuah term punya paling banyak satu bentuk normal, dan true serta false adalah dua bentuk normal yang berbeda. Jadi satu kartu tak mungkin berakhir dengan dua bilah. Bu Tumini menutup buku tabungannya. \"Robot yang jujur,\" katanya. \"Tidak pandai, tapi jujur.\"",
+      "Sebelum pulang, Sukma menulis dua teka-teki di balik kartu cadangan dan menyerahkannya kepada Ais. Yang pertama: buat corong yang meloloskan botol bila paling sedikit satu bilah takik kiri. Yang kedua: buat corong yang meloloskan botol bila tepat satu bilah takik kiri. \"Or dan Xor,\" kata Sukma. \"Soal dari naskahku. Tiru cara And: tanya bilah pertama dulu. Kalau ia kiri, apa jawabannya? Kalau ia kanan, apa jawabannya?\" Ais memasukkan kartu itu ke ransel anyaman bambunya. Di halaman, Lik Parjo mengikat karung plastik bersih di bak motornya, dan matahari sore membuat bayangan nila di bawah atap seng.",
+      "Malam itu Ais bermimpi berdiri di tepi sungai yang berkilau seperti tinta emas di atas kertas gelap. Sungai itu terus bercabang dua, dan di setiap percabangan tertancap sebilah bambu bertakik. Airnya tidak pernah ragu: di depan bilah takik kiri ia berbelok ke cabang pertama, di depan takik kanan ke cabang kedua. Di satu percabangan, bilah pertama menunjuk ke percabangan kedua, dan bilah kedua menunjuk ke muara. Di percabangan lain, sebuah kartu berlubang ditancapkan orang sebagai pengganti bilah, dan airnya pecah menjadi delta kecil yang berputar-putar tanpa nama. Tapi setiap aliran yang sampai ke laut hanya sampai ke satu muara, tidak pernah dua.",
+      "Seminggu kemudian Ais datang lagi dengan kartu cadangan penuh coretan. Untuk Or: bila bilah pertama kiri, langsung loloskan; bila kanan, serahkan pada bilah kedua. Untuk Xor: bila bilah pertama kiri, pakai pembalik pada bilah kedua; bila kanan, serahkan bilah kedua apa adanya. Sukma mengujinya dengan keempat pasang bilah, dan keduanya lolos. Bu Tumini memberikan tas anyaman bungkus kopi kepada dua nasabah baru hari itu, setelah Si Tenggok menyerahkan bilah takik kiri untuk kartu mereka yang mulus. Di papan pengumuman, Sukma menempelkan catatan untuk minggu depan: robot yang bisa menghitung faktorial, memakai bilah untuk memilih kapan berhenti."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di los bank sampah: robot pemilah bertubuh tenggok bambu meraba kartu setoran karton berlubang tiga dengan satu lengan sambil memegang bilah bambu bertakik dengan capit kaleng di lengan lainnya, seorang anak berkerudung merah soga dan berkaus kuning oker memperhatikan dari dekat, dan seorang mahasiswi berkemeja nila bercelemek kanvas berjongkok di sampingnya.",
+        "quote": "Kenapa bilah kanan juga dibuang? Karena ia tidak melihat."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi Ais: Sungai Reduksi Beta di Pulau Abstraksi, air berkilau seperti tinta emas di atas kertas gelap, percabangan demi percabangan yang masing-masing dijaga sebilah bambu bertakik, satu kartu berlubang yang membuat delta kecil berputar, dan setiap aliran berakhir di satu muara tenang dalam kabut bertekstur serat kertas.",
+        "quote": "Setiap aliran yang sampai ke laut hanya sampai ke satu muara, tidak pernah dua."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Bilah bambu bertakik di ujung kiri",
+        "texConcept": "Nilai kebenaran true",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x",
+        "explanation": "Memilih argumen pertama dari dua argumen yang diberikan."
+      },
+      {
+        "storyElement": "Bilah bambu bertakik di ujung kanan",
+        "texConcept": "Nilai kebenaran false",
+        "formula": "\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "explanation": "Memilih argumen kedua dari dua argumen yang diberikan."
+      },
+      {
+        "storyElement": "Robot yang mengambil keranjang menurut letak, bukan isi",
+        "texConcept": "Nilai kebenaran sebagai pemilih",
+        "formula": "\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M, \\quad \\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N",
+        "explanation": "Hasilnya bergantung pada kedudukan M dan N, tidak pada isinya."
+      },
+      {
+        "storyElement": "Terima keranjang pertama, terima keranjang kedua, lepas salah satunya",
+        "texConcept": "Dua langkah reduksi-β dengan currying",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, M\\, N \\rightarrow_\\beta (\\lambda y.\\, M)\\, N \\rightarrow_\\beta M",
+        "explanation": "Argumen diterima satu per satu; yang tidak dipilih dibuang."
+      },
+      {
+        "storyElement": "Aturan Bu Tumini: setiap pertanyaan dijawab dengan bilah, tidak boleh diam",
+        "texConcept": "Relasi terdefinisi lambda",
+        "formula": "R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true} \\text{ atau } \\mathrm{false}",
+        "explanation": "Untuk setiap tupel numeral, term-nya tereduksi ke true bila relasi berlaku dan ke false bila tidak."
+      },
+      {
+        "storyElement": "Kartu setoran berlubang, satu lubang tiap setoran",
+        "texConcept": "Numeral Church sebagai pengulang",
+        "formula": "\\overline{n}\\, F\\, A \\twoheadrightarrow_\\beta F^n(A)",
+        "explanation": "Numeral menerapkan argumen pertamanya sebanyak n kali pada argumen kedua."
+      },
+      {
+        "storyElement": "Pertanyaan nasabah baru atau bukan",
+        "texConcept": "Relasi IsZero = {0}",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+        "explanation": "Berlaku untuk 0 dan hanya untuk 0."
+      },
+      {
+        "storyElement": "Mulai dengan bilah kiri, buang dan ambil bilah kanan untuk setiap lubang tanpa melihat",
+        "texConcept": "Nilai awal true, langkah λx. false",
+        "formula": "(\\lambda x.\\, \\mathrm{false})\\, M \\rightarrow_\\beta \\mathrm{false}",
+        "explanation": "Langkah pengulangan mengabaikan hasil sebelumnya."
+      },
+      {
+        "storyElement": "Kartu berlubang seratus yang belum pernah dicoba",
+        "texConcept": "Bukti dua kasus: n = 0 dan n = m + 1",
+        "formula": "\\overline{m+1}\\, F\\, A \\twoheadrightarrow_\\beta F(F^m(A))",
+        "explanation": "Bila ada paling sedikit satu lubang, penerapan terakhir selalu menghasilkan false."
+      },
+      {
+        "storyElement": "Syarat Lik Parjo: plastik dan bersih",
+        "texConcept": "Fungsi kebenaran konjungsi",
+        "formula": "\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}",
+        "explanation": "Benar jika dan hanya jika kedua argumen benar."
+      },
+      {
+        "storyElement": "Corong bercabang: bilah pertama memilih antara bilah kedua dan keranjang tolak",
+        "texConcept": "x diberi dua pilihan: y dan false",
+        "formula": "\\mathrm{And}\\, x\\, y \\twoheadrightarrow_\\beta x\\, y\\, \\mathrm{false}",
+        "explanation": "Bila x true hasilnya y; bila x false hasilnya false."
+      },
+      {
+        "storyElement": "Botol kaca yang tak pernah dicek kebersihannya",
+        "texConcept": "Argumen kedua dibuang bila argumen pertama false",
+        "formula": "\\mathrm{And}\\, \\mathrm{false}\\, N \\twoheadrightarrow_\\beta \\mathrm{false}",
+        "explanation": "false membuang N tanpa melihatnya."
+      },
+      {
+        "storyElement": "Pembalik Ais: bilah kanan di keranjang pertama, bilah kiri di keranjang kedua",
+        "texConcept": "Fungsi kebenaran negasi",
+        "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}",
+        "explanation": "Nilai kebenaran yang datang memilih di antara false dan true."
+      },
+      {
+        "storyElement": "Kartu berlubang dua di celah bilah corong",
+        "texConcept": "Argumen yang bukan nilai kebenaran",
+        "formula": "\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}",
+        "explanation": "Hasilnya bukan true maupun false; naskah mengandaikan And hanya diberi nilai kebenaran."
+      },
+      {
+        "storyElement": "Kartu tanpa lubang yang bekerja seperti bilah kanan",
+        "texConcept": "false dan numeral 0 setara-α (pengayaan)",
+        "formula": "\\lambda x.\\, \\lambda y.\\, y =_\\alpha \\lambda f.\\, \\lambda x.\\, x",
+        "explanation": "Term tidak membawa label jenis; perannya ditentukan oleh pemakaian."
+      },
+      {
+        "storyElement": "Urutan gerakan boleh beda, hasil akhirnya satu",
+        "texConcept": "Ketunggalan bentuk normal (sifat Church–Rosser)",
+        "explanation": "true dan false dua bentuk normal berbeda, jadi tak ada term yang tereduksi ke keduanya."
+      },
+      {
+        "storyElement": "Dua teka-teki di balik kartu cadangan",
+        "texConcept": "Soal naskah: Or dan Xor",
+        "formula": "\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y, \\quad \\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y",
+        "explanation": "Salah satu jawaban (pengayaan), diperiksa dengan keempat pasang nilai kebenaran."
+      },
+      {
+        "storyElement": "Sungai yang bercabang di mimpi Ais",
+        "texConcept": "Nilai kebenaran sebagai percabangan jika-maka-selain itu",
+        "formula": "B\\, M\\, N",
+        "explanation": "Term yang tereduksi ke nilai kebenaran memilih cabang M atau N."
+      },
+      {
+        "storyElement": "Catatan untuk minggu depan: faktorial",
+        "texConcept": "IsZero dipakai di bagian titik tetap dan minimisasi",
+        "formula": "\\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\dots)",
+        "explanation": "Uji nol memilih kapan rekursi berhenti."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Jimpit dan Daun Penunjuk",
+    "subtitle": "Dongeng lembut tentang seekor bajing kecil yang menyimpan bekal di dua lubang pohon randu, seekor tonggeret muda yang tak bisa melihat ke dalam lubang, selembar daun yang bisa menghadap ke atas atau ke bawah, dan kelopak bunga yang tetap kering bila malam tak pernah hujan",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Lubang di Pohon Randu",
+        "text": "Di tepi sawah, ada pohon randu tua. Di batangnya ada dua lubang, satu di atas dan satu di bawah. Di situlah Si Jimpit, bajing kecil berekor lebat, menyimpan bekalnya. Lubang atas berisi biji jagung. Lubang bawah berisi kacang. \"Kalau aku sedang di sawah,\" kata Jimpit, \"siapa yang mengambilkan bekalku?\"",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/fabel-1.webp",
+        "parentTip": "Dua lubang adalah dua pilihan: yang pertama (atas) dan yang kedua (bawah). Ajak anak menunjuk lubang pertama dan lubang kedua."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Daun yang Menghadap",
+        "text": "Jimpit punya akal. Ia menaruh selembar daun di akar pohon. Kalau daunnya menghadap ke atas, hijau mengilap, artinya ambil dari lubang atas. Kalau daunnya menghadap ke bawah, pucat berbulu, artinya ambil dari lubang bawah. Si Cenggeret, tonggeret muda yang suka bernyanyi, tidak bisa melihat ke dalam lubang. Tapi ia bisa melihat daun.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/fabel-2.webp",
+        "parentTip": "Daun tidak berkata apa-apa. Daun hanya menunjuk: pertama atau kedua. Tanyakan: kalau daunnya menghadap ke atas, Cenggeret mengambil dari lubang mana?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Cenggeret Membalik Daun",
+        "text": "Suatu siang Cenggeret iseng. Ia membalik daun itu sebelum mengambil bekal. Daun yang tadinya menghadap ke atas kini menghadap ke bawah, jadi ia mengambil kacang, bukan jagung. Jimpit tertawa. \"Kalau kamu selalu membalik daunnya, kamu selalu mengambil yang sebaliknya!\"",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/fabel-3.webp",
+        "parentTip": "Membalik daun berarti menukar pilihan. Ajak anak membalik selembar kertas dan menebak apa yang akan diambil."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kelopak yang Tetap Kering",
+        "text": "Jimpit menyimpan satu kelopak bunga randu yang kering di bawah akar. Setiap malam hujan, kelopak itu basah. Sekali basah, tetap basah, tak peduli berapa kali hujan lagi. Pagi ini Jimpit melihat kelopaknya masih kering. \"Berarti minggu ini belum ada satu malam pun yang hujan,\" katanya. \"Sawah pasti perlu disiram.\"",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/fabel-4.webp",
+        "parentTip": "Kelopak kering hanya bila tidak ada hujan sama sekali. Tanyakan: kalau hujan turun tiga malam, kelopaknya kering atau basah?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Daun untuk Pergi ke Sungai",
+        "text": "Jimpit dan Cenggeret ingin bermain ke sungai. Kata Jimpit, mereka boleh pergi hanya kalau hari cerah dan sungainya tenang. Cenggeret memeriksa daun pertama. Kalau daun itu menghadap ke bawah, mereka di rumah saja, tak perlu melihat daun kedua. Kalau menghadap ke atas, barulah daun kedua yang memutuskan. Hari itu kedua daun menghadap ke atas, dan mereka pun berangkat.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/fabel-5.webp",
+        "parentTip": "Daun kedua hanya dilihat kalau daun pertama berkata boleh. Ajak anak bermain dengan dua kartu: boleh pergi hanya kalau keduanya bergambar matahari."
+      }
+    ],
+    "moral": "Sebuah tanda tidak perlu berkata ya atau tidak; cukup ia menunjuk yang pertama atau yang kedua. Dengan tanda seperti itu kita bisa menukar pilihan, mengingat apakah sesuatu pernah terjadi, dan menggabungkan dua syarat. Tapi tanda hanya berguna bila kita menaruh tanda yang benar di tempatnya."
+  },
+  "poem": {
+    "title": "Dua Takik di Celah Bambu",
+    "subtitle": "Sepuluh bait empat baris tentang los bank sampah di Badegan, bilah bambu bertakik kiri dan kanan, kartu setoran berlubang, corong bercabang, pembalik buatan seorang anak, dan sungai yang hanya bermuara satu",
+    "image": "/images/nilai-kebenaran-dan-relasi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi Minggu di los beratap seng,",
+          "karung berjajar, kardus dipipihkan;",
+          "buku bersampul nila dibuka pelan,",
+          "dan robot tenggok menunggu perintah."
+        ]
+      },
+      {
+        "lines": [
+          "Tak ada kata di bilah bambunya,",
+          "hanya takik di ujung kiri atau kanan;",
+          "yang kiri berkata: ambil yang pertama,",
+          "yang kanan berkata: ambil yang kedua."
+        ]
+      },
+      {
+        "lines": [
+          "Botol di kiri, kardus di kanan,",
+          "lalu ditukar, dan ia tak peduli;",
+          "bukan isi keranjang yang ia timbang,",
+          "melainkan letak, dan letak saja."
+        ]
+      },
+      {
+        "lines": [
+          "Bu Tumini menulis satu aturan:",
+          "setiap tanya dijawab dengan bilah;",
+          "tak boleh diam, tak boleh ragu,",
+          "kiri untuk ya, kanan untuk tidak."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu mulus milik tamu yang baru,",
+          "tangan tak bergerak, kiri tetap di genggam;",
+          "kartu berlubang tiga milik Ais,",
+          "tiga kali dibuang, kanan yang tertinggal."
+        ]
+      },
+      {
+        "lines": [
+          "Langkahnya tak pernah menoleh ke belakang,",
+          "apa pun yang dibuang, kanan yang diambil;",
+          "maka benar hanya tinggal di genggaman",
+          "bila tak satu pun lubang pernah teraba."
+        ]
+      },
+      {
+        "lines": [
+          "Corong bercabang untuk Lik Parjo,",
+          "bilah pertama memilih jalan:",
+          "ke bilah kedua, atau langsung tolak;",
+          "kaca tak pernah ditanya bersihnya."
+        ]
+      },
+      {
+        "lines": [
+          "Ais menaruh kanan di keranjang pertama,",
+          "kiri di keranjang kedua, lalu diam;",
+          "bilah yang datang memilih sendiri,",
+          "dan ya berbalik menjadi tidak."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu berlubang di celah yang keliru,",
+          "robot mengulang tanpa bertanya;",
+          "yang keluar bukan kiri, bukan kanan,",
+          "sebab tempat tanda harus dijaga."
+        ]
+      },
+      {
+        "lines": [
+          "Malam bermimpi sungai bercabang,",
+          "tiap simpang dijaga sebilah bambu;",
+          "jalan airnya boleh berbeda-beda,",
+          "muaranya satu, tak pernah dua."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris berima bebas, memakai citra bank sampah di Dusun Badegan, Bantul: los beratap seng, karung terpilah, buku tabungan bersampul nila, robot pemilah dari tenggok bambu, dan bilah bertakik. Bait pertama memperkenalkan tempat dan robot. Bait kedua adalah penyandian nilai kebenaran: true ≡ λx.λy.x memilih yang pertama dan false ≡ λx.λy.y memilih yang kedua. Bait ketiga adalah sifat pemilih: hasilnya bergantung pada letak, bukan isi. Bait keempat adalah definisi relasi terdefinisi lambda: setiap masukan dijawab dengan true atau false. Bait kelima dan keenam adalah IsZero: nilai awal true, langkah λx. false yang tak menoleh, dan hasil true hanya bila langkah itu tak pernah diterapkan. Bait ketujuh adalah And: argumen pertama memilih antara argumen kedua dan false. Bait kedelapan adalah Not: nilai kebenaran memilih di antara false dan true. Bait kesembilan adalah peringatan naskah tentang argumen yang bukan nilai kebenaran. Bait terakhir adalah ketunggalan bentuk normal dari sifat Church–Rosser."
+  },
+  "verse": {
+    "surahTitle": "Tanda yang Menunjuk",
+    "subtitle": "Sembilan ayat alegoris tentang tanda yang tak berkata-kata, pilihan yang ditentukan letak, langkah yang tak menoleh, jawaban yang diserahkan, dan tempat yang harus dijaga bagi setiap tanda",
+    "invocation": "Dengan ketelitian seorang pemilah yang memisahkan yang satu dari yang lain tanpa membaca namanya, dan kejujuran seorang penjaga buku yang tidak membiarkan satu pertanyaan pun tanpa jawaban.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah tanda yang tidak berkata apa-apa. Ia tidak menyebut ya, tidak menyebut tidak. Ia hanya menunjuk: yang pertama, atau yang kedua.",
+        "gloss": "$\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$: nilai kebenaran sebagai pemilih."
+      },
+      {
+        "number": 2,
+        "text": "Letakkan apa saja di hadapannya, yang berharga maupun yang dibuang. Ia tidak menimbang isinya. Ia memilih menurut letak, dan tidak pernah keliru.",
+        "gloss": "$\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M$ dan $\\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N$ untuk term apa pun $M$ dan $N$."
+      },
+      {
+        "number": 3,
+        "text": "Dan setiap pertanyaan tentang bilangan diberi jawabannya. Tidak ada yang dibiarkan menggantung, tidak ada yang dijawab dua kali.",
+        "gloss": "Relasi terdefinisi-$\\lambda$: $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ tereduksi ke $\\mathrm{true}$ atau $\\mathrm{false}$, dan menurut sifat Church–Rosser tak mungkin ke keduanya."
+      },
+      {
+        "number": 4,
+        "text": "Mulailah dengan ya di tanganmu. Setiap kali sesuatu terjadi, lepaskan apa yang kau pegang dan ambillah tidak, tanpa menoleh.",
+        "gloss": "$\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$: nilai awal $\\mathrm{true}$, langkah yang mengabaikan hasil sebelumnya."
+      },
+      {
+        "number": 5,
+        "text": "Maka ya yang tersisa di akhir hari adalah kesaksian bahwa tidak ada satu pun yang terjadi.",
+        "gloss": "$\\mathrm{IsZero}\\, \\overline{n} \\twoheadrightarrow_\\beta \\mathrm{true}$ jika dan hanya jika $n = 0$."
+      },
+      {
+        "number": 6,
+        "text": "Bila engkau ingin kebalikan, jangan mengubah tanda itu. Letakkan pilihannya terbalik, lalu biarkan tanda itu sendiri yang memilih.",
+        "gloss": "$\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$: nilai kebenaran memilih di antara $\\mathrm{false}$ dan $\\mathrm{true}$."
+      },
+      {
+        "number": 7,
+        "text": "Dan bila dua syarat harus dipenuhi, tanyakan yang pertama. Bila ia menolak, jangan bertanya lagi. Bila ia menerima, serahkan keputusan kepada yang kedua.",
+        "gloss": "$\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$: bila $x$ benar hasilnya $y$, bila $x$ salah hasilnya $\\mathrm{false}$."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi jagalah tempat setiap tanda. Letakkan hitungan di tempat pilihan, dan yang keluar bukan ya, bukan pula tidak.",
+        "gloss": "Naskah mengandaikan $\\mathrm{And}$ hanya diberi nilai kebenaran; diberi term lain, hasilnya bisa bukan nilai kebenaran."
+      },
+      {
+        "number": 9,
+        "text": "Sebab sesuatu tidak membawa namanya sendiri. Yang satu bisa menjadi tidak dan menjadi nol sekaligus; pemakaianlah yang memberinya arti.",
+        "gloss": "Pengayaan: $\\mathrm{false}$ dan $\\overline{0}$ adalah term yang sama sampai konversi-$\\alpha$."
+      }
+    ],
+    "closingReflection": "Kita terbiasa menganggap benar dan salah sebagai dua label yang ditempelkan pada pernyataan. Kalkulus lambda mengajukan cara pandang lain: benar dan salah adalah dua cara memilih. Dari dua pemilih itu, dengan sedikit akal, lahir uji nol, negasi, dan konjungsi, tanpa satu kata pun selain abstraksi dan aplikasi. Pelajaran yang tertinggal dari los bank sampah itu barangkali sederhana: sebuah tanda hanya sejujur tempat kita menaruhnya, dan tanda yang sama bisa berarti lain di tempat lain."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Benar dan Salah Menjadi Fungsi?",
+    "setting": "Di los bank sampah Dusun Badegan pada Minggu siang yang mulai sepi, ketika karung-karung terpilah sudah diikat, robot pemilah dari tenggok bambu berdiri diam dengan bilah bertakik di celah dadanya, dan dua keranjang kecil di bawahnya masih berisi sebotol plastik dan segenggam kardus",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di dalam sintaks kalkulus lambda, adakah lambang khusus untuk benar dan salah?",
+        "choices": [
+          {
+            "label": "Tidak ada. Yang ada hanya variabel, abstraksi, dan aplikasi.",
+            "nextId": "t2",
+            "insight": "Tepat. Seperti bilangan, benar dan salah harus disandikan sebagai term."
+          },
+          {
+            "label": "Ada, yaitu konstanta $\\top$ dan $\\bot$.",
+            "nextId": "t2",
+            "insight": "Bukan. $\\top$ dan $\\bot$ milik bahasa logika proposisional. Kalkulus lambda murni tidak punya konstanta apa pun; semuanya harus dibangun dari abstraksi dan aplikasi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila kita harus memilih dua term untuk menjadi benar dan salah, apa yang sebaiknya bisa dikerjakan oleh kedua term itu?",
+        "choices": [
+          {
+            "label": "Memilih langkah berikutnya: satu hal bila benar, hal lain bila salah.",
+            "nextId": "t3",
+            "insight": "Inilah pilihan naskah. Nilai kebenaran yang sanggup memilih bisa langsung dipakai untuk percabangan dan untuk membangun fungsi kebenaran."
+          },
+          {
+            "label": "Cukup dua term yang berbeda, apa saja.",
+            "nextId": "t3",
+            "insight": "Dua bentuk normal yang berbeda memang cukup untuk membedakan jawaban. Tetapi term yang tidak bisa bekerja akan menyulitkan kita ketika ingin memakai jawaban itu, misalnya untuk menulis negasi atau percabangan. Naskah memilih term yang bekerja."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah menetapkan $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$. Bila diberi dua term $M$ dan $N$, ke mana $\\mathrm{true}\\, M\\, N$ tereduksi?",
+        "choices": [
+          {
+            "label": "Ke $M$, argumen pertama.",
+            "nextId": "t4",
+            "insight": "Benar. $(\\lambda x.\\, \\lambda y.\\, x)\\, M \\rightarrow_\\beta \\lambda y.\\, M$, lalu $(\\lambda y.\\, M)\\, N \\rightarrow_\\beta M$."
+          },
+          {
+            "label": "Ke $N$, argumen kedua.",
+            "nextId": "t4",
+            "insight": "Itu kerja $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$. Badan $\\mathrm{true}$ adalah $x$, yaitu variabel yang diisi argumen pertama."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Apakah isi $M$ dan $N$ memengaruhi pilihan $\\mathrm{true}$?",
+        "choices": [
+          {
+            "label": "Tidak. Yang menentukan hanya letaknya, pertama atau kedua.",
+            "nextId": "t5",
+            "insight": "Tepat. Karena itu naskah menyebut nilai kebenaran ini pemilih: $\\mathrm{true}\\, M\\, N$ selalu tereduksi ke $M$, apa pun $M$ dan $N$."
+          },
+          {
+            "label": "Ya. Bila $M$ tak punya bentuk normal, $\\mathrm{true}$ memilih $N$.",
+            "nextId": "t5",
+            "insight": "Tidak. $\\mathrm{true}$ tidak memeriksa apa pun; ia tetap mengembalikan $M$. Bila $M$ tak punya bentuk normal, hasilnya pun tak punya bentuk normal, tetapi pilihannya tetap $M$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang relasi. Bila $R \\subseteq \\mathbb{N}^k$ terdefinisi-$\\lambda$ oleh term $R$, apa yang harus terjadi pada $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ untuk setiap tupel?",
+        "choices": [
+          {
+            "label": "Tereduksi ke $\\mathrm{true}$ bila $R(n_1, \\dots, n_k)$ berlaku, dan ke $\\mathrm{false}$ bila tidak.",
+            "nextId": "t6",
+            "insight": "Itulah definisi naskah. Setiap tupel mendapat jawaban, dan jawabannya tepat."
+          },
+          {
+            "label": "Tereduksi ke $\\mathrm{true}$ bila berlaku, dan tak punya bentuk normal bila tidak.",
+            "nextId": "t6",
+            "insight": "Itu lebih mirip syarat untuk fungsi parsial. Untuk relasi, naskah meminta jawaban $\\mathrm{false}$ yang nyata ketika relasinya tidak berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Perhatikan $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$. Numeral $\\overline{n}$ menerapkan langkah $\\lambda x.\\, \\mathrm{false}$ sebanyak $n$ kali pada $\\mathrm{true}$. Apa hasilnya bila $n = 0$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{true}$, karena langkahnya tidak pernah diterapkan.",
+            "nextId": "t7",
+            "insight": "Benar. $\\overline{0}\\, F\\, A \\twoheadrightarrow_\\beta A$, jadi nilai awal $\\mathrm{true}$ keluar utuh."
+          },
+          {
+            "label": "$\\mathrm{false}$, karena langkahnya selalu menghasilkan $\\mathrm{false}$.",
+            "nextId": "t7",
+            "insight": "Langkah itu memang selalu menghasilkan $\\mathrm{false}$, tetapi hanya bila diterapkan. Untuk $n = 0$, ia diterapkan nol kali."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dan bila $n = 5$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{false}$, karena penerapan terakhir membuang apa pun yang diterimanya.",
+            "nextId": "t8",
+            "insight": "Tepat. Langkah $\\lambda x.\\, \\mathrm{false}$ tidak menoleh ke hasil sebelumnya. Untuk setiap $n \\geq 1$, hasilnya $\\mathrm{false}$."
+          },
+          {
+            "label": "Bergantung apakah $5$ ganjil atau genap.",
+            "nextId": "t8",
+            "insight": "Itu akan terjadi bila langkahnya $\\mathrm{Not}$, yang menoleh dan membalik. Dengan langkah $\\lambda x.\\, \\mathrm{false}$, ganjil-genap tidak berpengaruh. (Sebagai catatan tambahan, $\\lambda n.\\, n\\, \\mathrm{Not}\\, \\mathrm{true}$ memang menguji genap.)"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi $\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$. Ke mana $\\mathrm{Not}\\, \\mathrm{true}$ tereduksi?",
+        "choices": [
+          {
+            "label": "Ke $\\mathrm{false}$: $\\mathrm{true}$ memilih yang pertama di antara $\\mathrm{false}$ dan $\\mathrm{true}$.",
+            "nextId": "t9",
+            "insight": "Benar. $\\mathrm{Not}\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}$."
+          },
+          {
+            "label": "Ke $\\mathrm{true}$, karena argumennya $\\mathrm{true}$.",
+            "nextId": "t9",
+            "insight": "Lihat urutan pilihannya: $\\mathrm{false}$ di tempat pertama, $\\mathrm{true}$ di tempat kedua. Argumen $\\mathrm{true}$ memilih yang pertama, yaitu $\\mathrm{false}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Lalu $\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$. Bila argumen pertama $\\mathrm{false}$, apa hasil $\\mathrm{And}\\, \\mathrm{false}\\, N$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{false}$, apa pun $N$.",
+            "nextId": "t10",
+            "insight": "Tepat. $\\mathrm{And}\\, \\mathrm{false}\\, N \\twoheadrightarrow_\\beta \\mathrm{false}\\, N\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}$. Argumen kedua dibuang tanpa dilihat."
+          },
+          {
+            "label": "Bergantung pada $N$.",
+            "nextId": "t10",
+            "insight": "Hanya bila argumen pertama $\\mathrm{true}$: $\\mathrm{And}\\, \\mathrm{true}\\, N \\twoheadrightarrow_\\beta N$. Bila argumen pertama $\\mathrm{false}$, $N$ tidak pernah diperiksa."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Seorang anak iseng menulis $\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true}$. Apa yang terjadi?",
+        "choices": [
+          {
+            "label": "Hasilnya tereduksi ke term yang bukan nilai kebenaran.",
+            "nextId": "t11",
+            "insight": "Benar. $\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\overline{2}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}$. Karena itu naskah mengandaikan $\\mathrm{And}$ hanya diberi nilai kebenaran."
+          },
+          {
+            "label": "Hasilnya $\\mathrm{false}$, karena $2$ bukan nilai kebenaran.",
+            "nextId": "t11",
+            "insight": "Term $\\mathrm{And}$ tidak memeriksa jenis argumennya; kalkulus lambda tidak mengenal jenis. Numeral $\\overline{2}$ diperlakukan sebagai pemilih, dan hasilnya term aneh $\\lambda y.\\, \\lambda z.\\, \\mathrm{false}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah meninggalkan soal: tuliskan $\\mathrm{Or}$. Bila argumen pertama benar, disjungsi sudah pasti benar. Term manakah yang cocok?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y$.",
+            "nextId": "t12",
+            "insight": "Tepat, dan ini salah satu jawaban (pengayaan). Bila $x$ benar hasilnya $\\mathrm{true}$; bila $x$ salah, jawabannya diserahkan kepada $y$."
+          },
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{true}$.",
+            "nextId": "t12",
+            "insight": "Term ini memberi $y$ bila $x$ benar dan $\\mathrm{true}$ bila $x$ salah. Itu implikasi $x \\to y$, bukan disjungsi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita sampai pada apa yang diajarkan naskah: benar dan salah di kalkulus lambda bukan label, melainkan dua cara memilih, $\\lambda x y.\\, x$ dan $\\lambda x y.\\, y$. Dengan keduanya, relasi dapat dijawab oleh term, $\\mathrm{IsZero}$ menjawab pertanyaan \"nol atau bukan\" lewat pengulangan yang tak menoleh, dan $\\mathrm{Not}$ serta $\\mathrm{And}$ dirakit dengan menyuruh nilai kebenaran memilih di antara nilai kebenaran. Satu pesan untuk dibawa pulang, sahabatku: term tidak memeriksa jenis, maka kitalah yang harus menjaga agar setiap tanda diletakkan di tempatnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sukma · Bank Sampah Badegan",
+    "authorHandle": "@sukma_takikbambu",
+    "authorBio": "Mahasiswi matematika di Yogyakarta. Tiap Minggu bantu Bu Tumini di bank sampah dusun, sambil merakit Si Tenggok, robot pemilah dari tenggok bambu dan kaleng. Sedang belajar kalkulus lambda.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tugas kuliah minggu ini: nilai kebenaran dan relasi di kalkulus lambda. Aku mengerjakannya sambil jaga bank sampah di Badegan bareng robot yang nggak bisa baca satu huruf pun. Utas:",
+        "likes": "1.342",
+        "reposts": "287"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kalkulus lambda nggak punya kata benar dan salah. Isinya cuma variabel, abstraksi, aplikasi. Jadi benar dan salah harus DIBUAT dari fungsi. Caranya bikin aku senyum: keduanya adalah pemilih.",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "likes": "624",
+        "reposts": "112",
+        "reply": {
+          "handle": "@ais_tutupbotol",
+          "displayName": "Ais",
+          "time": "4 jam lalu",
+          "text": "Bilah takik kiri sama bilah takik kanan!"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ true dikasih dua benda, balikin yang pertama. false balikin yang kedua. Nggak peduli isinya. Di bank sampah: botol di kiri, kardus di kanan, bilah takik kiri → robot ambil botol. Tukar isinya, bilah yang sama → robot ambil kardus. Letak, bukan isi.",
+        "formula": "\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M \\qquad \\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N",
+        "likes": "548",
+        "reposts": "94"
+      },
+      {
+        "index": 4,
+        "text": "3/ Relasi R ⊆ ℕᵏ terdefinisi lambda kalau ada term R yang, dikasih numeral, SELALU tereduksi ke true (kalau relasinya berlaku) atau false (kalau nggak). Aturan Bu Tumini: tiap pertanyaan dijawab bilah, nggak boleh diam.",
+        "formula": "R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true} \\text{ atau } \\mathrm{false}",
+        "likes": "471",
+        "reposts": "83",
+        "reply": {
+          "handle": "@tumini_banksampah",
+          "displayName": "Bu Tumini",
+          "time": "3 jam lalu",
+          "text": "Robot yang jujur. Tidak pandai, tapi jujur."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Contoh dari naskah: IsZero. Numeral Church itu pengulang. Mulai pegang true, tiap pengulangan ganti jadi false TANPA NENGOK. Kartu setoran tanpa lubang → true. Kartu berlubang berapa pun → false. Nasabah baru dapat tas hadiah.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+        "likes": "702",
+        "reposts": "139",
+        "reply": {
+          "handle": "@ais_tutupbotol",
+          "displayName": "Ais",
+          "time": "3 jam lalu",
+          "text": "Aku masih heran kenapa bilah kanan juga dibuang",
+          "nestedReply": {
+            "handle": "@sukma_takikbambu",
+            "displayName": "Sukma",
+            "time": "3 jam lalu",
+            "text": "Karena langkahnya nggak lihat apa yang dibuang. Justru itu kuncinya."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Not dan And, dirakit cuma dari pemilih. Not: suruh nilai kebenarannya sendiri milih antara false dan true. And: suruh x milih antara y dan false. Kalau x salah, y bahkan nggak dilihat. Kata pengepul langganan: botol kaca nggak perlu dicek bersihnya.",
+        "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true} \\qquad \\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}",
+        "likes": "533",
+        "reposts": "101"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan yang ditulis naskah: And cuma boleh dikasih nilai kebenaran. Ais iseng nyelipin kartu berlubang dua ke corong. Hasilnya bukan true, bukan false. Term nggak punya jenis; yang jaga tempatnya kita. Bonus: false sama 0̄ itu term yang sama kalau nama variabelnya diganti!",
+        "formula": "\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}",
+        "likes": "489",
+        "reposts": "97",
+        "reply": {
+          "handle": "@lik_parjo_rosok",
+          "displayName": "Lik Parjo",
+          "time": "2 jam lalu",
+          "text": "Ikatan bambu aneh itu nggak laku dijual, Mbak"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ PR dari naskah: tulis Or dan Xor. Aku kasih ke Ais di balik kartu cadangan. Petunjuk: tiru And, tanya argumen pertama dulu. Jawaban Ais minggu depan aku post di sini. Minggu depannya lagi: faktorial, dengan IsZero sebagai rem.",
+        "formula": "\\mathrm{Or}\\, x\\, y \\; ? \\qquad \\mathrm{Xor}\\, x\\, y \\; ?",
+        "likes": "611",
+        "reposts": "128"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari los bank sampah di Dusun Badegan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Benar tidak berkata ya; benar berkata ambil yang pertama.",
+        "resonance": "$\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ adalah pemilih, bukan label."
+      },
+      {
+        "number": "02",
+        "text": "Pemilih yang jujur menimbang letak, bukan isi.",
+        "resonance": "$\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M$ dan $\\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N$ untuk term apa pun $M$ dan $N$."
+      },
+      {
+        "number": "03",
+        "text": "Pertanyaan yang baik tidak pernah dibiarkan tanpa jawaban.",
+        "resonance": "Relasi terdefinisi-$\\lambda$: setiap $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ tereduksi ke $\\mathrm{true}$ atau $\\mathrm{false}$."
+      },
+      {
+        "number": "04",
+        "text": "Untuk tahu apakah sesuatu pernah terjadi, cukup catat bahwa ia terjadi; tak perlu menghitung berapa kali.",
+        "resonance": "$\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$: langkahnya mengabaikan hasil sebelumnya."
+      },
+      {
+        "number": "05",
+        "text": "Kebalikan tidak perlu dibuat; cukup tukar tempat pilihannya.",
+        "resonance": "$\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$."
+      },
+      {
+        "number": "06",
+        "text": "Bila yang pertama menolak, yang kedua tak perlu ditanya.",
+        "resonance": "$\\mathrm{And}\\, \\mathrm{false}\\, N \\twoheadrightarrow_\\beta \\mathrm{false}$, apa pun $N$."
+      },
+      {
+        "number": "07",
+        "text": "Tanda yang diletakkan di tempat yang salah tidak menjawab apa-apa.",
+        "resonance": "$\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true}$ tereduksi ke term yang bukan nilai kebenaran."
+      },
+      {
+        "number": "08",
+        "text": "Sebuah benda tidak membawa namanya; pemakaianlah yang memberinya nama.",
+        "resonance": "Pengayaan: $\\mathrm{false} =_\\alpha \\overline{0}$, satu term dengan dua peran."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Takik, Raba, Serahkan",
+    "subtitle": "Catatan batin Si Tenggok, robot pemilah dari tenggok bambu di bank sampah Dusun Badegan, dari bilah pertama pagi hari sampai karung goni yang menyelimutinya menjelang asar",
+    "paragraphs": [
+      "bilah masuk, raba, takik di kiri, kiri berarti pertama, ulurkan capit ke keranjang pertama, ada sesuatu di sana, bening, ringan, berbunyi kresek, tidak penting, ambil, serahkan, bilah baru, raba, takik di kanan, kanan berarti kedua, ulurkan capit ke keranjang kedua, pipih, kasar, ambil, serahkan, keranjang ditukar, aku tidak tahu, aku tidak perlu tahu, bilah kiri, pertama, ambil yang di pertama, yang tadi di kedua kini di pertama, ambil, serahkan, anak berkerudung merah tertawa, aku tidak tahu kenapa, aku hanya tahu kiri dan kanan",
+      "kartu masuk, pegang bilah kiri dulu, raba kartu, halus, halus, halus, sampai tepi, tidak ada lubang, tangan tidak bergerak, bilah kiri masih di capit, serahkan, ada bunyi lemari dibuka, kartu berikutnya, pegang bilah kiri dulu, raba, lubang, buang yang dipegang, jangan lihat, ambil bilah kanan, raba, lubang, buang yang dipegang, jangan lihat, ambil bilah kanan, raba, lubang, buang, ambil kanan, raba, halus sampai tepi, serahkan, anak itu bertanya kenapa yang kanan juga dibuang, aku tidak tahu yang kubuang kanan atau kiri, aku tidak pernah melihat, aku hanya tahu ada lubang",
+      "corong berderak, botol turun, bilah pertama kiri, teruskan ke bilah kedua, bilah kedua kanan, tolak, botol turun, bilah pertama kanan, tolak langsung, bilah kedua tidak kusentuh, tidak perlu, lalu sesuatu yang lain di celah pertama, bukan bilah, berlubang, dua lubang, ulangi dua kali, ulangi apa, ulangi yang diberikan, bungkus bilah dengan bilah, capit berisi sesuatu yang tidak bertakik di mana pun, serahkan, tidak ada yang menerima, pria bertopi biru menggaruk kepala, lalu sore, karung goni dijatuhkan menutup lensaku, gelap, bilah-bilah diikat karet di dalam perutku, kiri dan kanan bersebelahan, diam, menunggu Minggu berikutnya"
+    ]
+  },
+  "song": {
+    "title": "Kiri Ambil Pertama",
+    "artist": "Sanggar Dolanan Los Badegan",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Keempat",
+    "tempo": "96 BPM · Dolanan riang bergaya lancaran",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/nilai-kebenaran-dan-relasi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Minggu pagi di los seng,",
+          "botol kardus berjajar rapi,",
+          "robot tenggok tak kenal tulisan,",
+          "hanya takik yang ia pahami."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kiri ambil yang pertama,",
+          "kanan ambil yang kedua,",
+          "bukan isi yang ditimbang,",
+          "letak saja yang dipandang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kartu mulus tangan diam,",
+          "bilah kiri tetap tergenggam,",
+          "satu lubang, buang, ambil kanan,",
+          "tak menoleh walau seratus lubang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Corong bambu untuk Lik Parjo,",
+          "bilah pertama pilih jalannya,",
+          "kaca ditolak tanpa ditanya,",
+          "plastik bersih masuk karungnya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kanan di kiri, kiri di kanan,",
+          "pembalik Ais tanpa tambahan,",
+          "kartu berlubang jangan diselip,",
+          "di celah bilah ia tak berarti."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jalan boleh berbeda-beda,",
+          "muaranya tetap hanya satu,",
+          "kiri ambil yang pertama,",
+          "kanan ambil yang kedua, selalu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai lagu dolanan anak Jawa yang riang, dinyanyikan bersahut-sahutan di halaman los bank sampah, diiringi bonang dan saron dalam pola lancaran, kendang ciblon, serta ketukan botol plastik dan kaleng bekas sebagai perkusi tambahan. Bait pertama memperkenalkan robot yang hanya memahami takik. Reff adalah inti penyandian nilai kebenaran: true ≡ λx.λy.x mengambil yang pertama dan false ≡ λx.λy.y mengambil yang kedua, menurut letak, bukan isi. Bait kedua adalah IsZero: nilai awal true, langkah yang tak menoleh, dan hasil false untuk kartu berlubang berapa pun. Bait ketiga adalah And: argumen pertama memilih antara argumen kedua dan false. Bridge adalah Not dan peringatan naskah tentang argumen yang bukan nilai kebenaran. Outro adalah ketunggalan bentuk normal dari sifat Church–Rosser. Iramanya sengaja berulang dan mudah ditirukan, seperti bilah yang keluar-masuk celah robot sepanjang pagi."
+  },
+  "guidedImagery": {
+    "title": "Dari Gang Pagi ke Sungai Bercabang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari gang kampung di Dusun Badegan pada Minggu pagi ke los bank sampah, memegang dua bilah bambu bertakik, meraba kartu setoran berlubang, memperhatikan corong bercabang, lalu melayang ke sebuah sungai yang bercabang tanpa henti, dan merasakan bagaimana benar dan salah bisa menjadi dua cara memilih.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Gang Kampung Minggu Pagi",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di gang kampung beratap genteng pada Minggu pagi. Sinar matahari masih miring dan keemasan, bayangan pohon pisang jatuh kebiruan di dinding rumah. Tetangga lewat membawa karung dan tenggok bambu berisi botol dan kardus. Di ujung gang, los beratap seng sudah terbuka, dan bau kardus basah bercampur teh manis menyambutmu.",
+        "sensoryCue": "Rasakan hangat matahari pagi di pipimu dan kerikil gang di bawah sandalmu.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menyandikan benar dan salah di bahasa yang hanya berisi abstraksi dan aplikasi, lalu memakai keduanya untuk menjawab relasi?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Bilah di Telapak Tangan",
+        "durationSeconds": 40,
+        "prompt": "Kini kamu duduk di bangku kayu di dalam los. Seseorang meletakkan dua bilah bambu tipis di telapak tanganmu. Rabalah keduanya dengan ibu jari. Yang satu punya takik di ujung kiri, yang lain di ujung kanan. Tak ada tulisan apa pun. Di depanmu ada dua keranjang kecil berdampingan. Bilah kiri berarti ambil yang pertama. Bilah kanan berarti ambil yang kedua.",
+        "sensoryCue": "Rasakan serat bambu yang halus dan lekuk kecil takik di bawah ibu jarimu.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/section-bilah.webp",
+        "conceptAnchor": "$\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$: pemilih yang tak membaca isi."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lubang demi Lubang",
+        "durationSeconds": 45,
+        "prompt": "Sebuah kartu karton berlubang diletakkan di pangkuanmu. Peganglah bilah takik kiri di tangan kananmu. Dengan jari tangan kiri, rabalah kartu itu perlahan. Setiap kali kamu menemukan lubang, lepaskan bilah yang kamu pegang tanpa melihatnya, dan ambillah bilah takik kanan. Lubang pertama, lepaskan, ambil. Lubang kedua, lepaskan, ambil. Lalu kartu habis. Bilah apa yang kamu pegang? Kini bayangkan kartu yang mulus tanpa lubang. Tanganmu tidak pernah bergerak.",
+        "sensoryCue": "Rasakan tepi lubang yang sedikit kasar, dan tanganmu yang diam ketika kartu mulus.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/section-lubang.webp",
+        "conceptAnchor": "$\\mathrm{IsZero}\\, \\overline{n}$: mulai dari $\\mathrm{true}$, setiap pengulangan menghasilkan $\\mathrm{false}$; hasilnya $\\mathrm{true}$ hanya bila $n = 0$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Corong yang Bercabang",
+        "durationSeconds": 45,
+        "prompt": "Dengarkan bunyi sebuah botol plastik meluncur turun di corong bambu. Di percabangan pertama, sebilah bambu terselip. Bila takiknya di kiri, botol diteruskan ke percabangan kedua; bila di kanan, botol langsung jatuh ke keranjang tolak, dan percabangan kedua tak pernah disentuh. Bayangkan empat botol bergantian turun, dan hanya satu yang sampai ke karung di ujung.",
+        "sensoryCue": "Dengarkan gemeretak botol di bambu dan bunyi lembut ketika jatuh ke keranjang.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/section-corong.webp",
+        "conceptAnchor": "$\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$: bila $x$ benar jawabannya $y$, bila salah jawabannya $\\mathrm{false}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai dengan Satu Muara",
+        "durationSeconds": 50,
+        "prompt": "Pejamkan matamu lebih dalam. Los bank sampah memudar, dan kamu berdiri di tepi sungai yang berkilau seperti tinta emas di atas kertas gelap. Sungai itu bercabang, dan bercabang lagi, dan di setiap percabangan tertancap sebilah bambu bertakik. Airnya tidak pernah ragu. Ikutilah satu aliran dengan pandanganmu sampai ke laut. Ia berakhir di satu muara yang tenang, tidak pernah dua. Tarik napas pelan, dan bukalah matamu.",
+        "sensoryCue": "Rasakan udara sejuk dan lembap di kulitmu, dan kabut tipis seperti serat kertas di kejauhan.",
+        "image": "/images/nilai-kebenaran-dan-relasi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Nilai kebenaran sebagai percabangan, dan ketunggalan bentuk normal: tak ada term yang tereduksi ke $\\mathrm{true}$ sekaligus ke $\\mathrm{false}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang nilai kebenaran dan relasi di kalkulus lambda: mengapa benar dan salah disandikan sebagai pemilih, bagaimana $\\mathrm{true}\\, M\\, N$ tereduksi, apa arti relasi terdefinisi lambda, bagaimana $\\mathrm{IsZero}$, $\\mathrm{Not}$, dan $\\mathrm{And}$ bekerja, jebakan argumen yang bukan nilai kebenaran dan nama variabel, serta kaitannya dengan fungsi karakteristik, sifat Church–Rosser, dan bagian-bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas bagian ini?",
+        "answer": "Cara menyandikan nilai kebenaran di kalkulus lambda murni, definisi relasi yang terdefinisi-$\\lambda$, contoh relasi $\\mathrm{IsZero}$, dua fungsi kebenaran $\\mathrm{Not}$ dan $\\mathrm{And}$, satu peringatan tentang argumen yang bukan nilai kebenaran, dan soal untuk $\\mathrm{Or}$ dan $\\mathrm{Xor}$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa nilai kebenaran perlu disandikan?",
+        "answer": "Karena sintaks kalkulus lambda murni hanya memuat variabel, abstraksi, dan aplikasi. Tidak ada konstanta untuk bilangan, juga tidak untuk benar dan salah. Untuk membicarakan relasi dan menulis definisi bercabang, kita perlu dua term yang berperan sebagai benar dan salah."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa definisi $\\mathrm{true}$ dan $\\mathrm{false}$?",
+        "answer": "$\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$. Keduanya term tertutup dalam bentuk normal.",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud pemilih (selektor)?",
+        "answer": "Fungsi yang menerima dua argumen dan mengembalikan salah satunya. $\\mathrm{true}$ memilih argumen pertama dan $\\mathrm{false}$ memilih argumen kedua, sehingga $\\mathrm{true}\\, M\\, N$ selalu tereduksi ke $M$ dan $\\mathrm{false}\\, M\\, N$ selalu tereduksi ke $N$.",
+        "formula": "\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M \\qquad \\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Kapan sebuah relasi disebut terdefinisi lambda?",
+        "answer": "Relasi $R \\subseteq \\mathbb{N}^k$ terdefinisi-$\\lambda$ bila ada term $R$ sehingga $R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true}$ setiap kali $R(n_1, \\dots, n_k)$ berlaku, dan $R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{false}$ bila tidak."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Relasi apa yang didefinisikan oleh $\\mathrm{IsZero}$?",
+        "answer": "Relasi $\\{0\\}$, yang berlaku untuk $0$ dan hanya untuk $0$. Term-nya $\\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana tepatnya $\\mathrm{true}\\, M\\, N$ tereduksi ke $M$?",
+        "answer": "Aplikasi mengelompok ke kiri: $\\mathrm{true}\\, M\\, N$ adalah $((\\lambda x.\\, \\lambda y.\\, x)\\, M)\\, N$. Langkah pertama memberi $\\lambda y.\\, M$, langkah kedua membuang $N$ dan memberi $M$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, x)\\, M\\, N \\rightarrow_\\beta (\\lambda y.\\, M)\\, N \\rightarrow_\\beta M"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\rightarrow_\\beta$, $\\twoheadrightarrow_\\beta$, dan $\\equiv$?",
+        "answer": "$\\rightarrow_\\beta$ berarti tereduksi-$\\beta$ dalam satu langkah, $\\twoheadrightarrow_\\beta$ dalam nol langkah atau lebih, dan $\\equiv$ berarti identik secara sintaks (dipakai juga untuk memberi nama pada term, seperti $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$)."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah memakai huruf $R$ untuk relasi dan term sekaligus?",
+        "answer": "Itu kebiasaan naskah supaya penulisannya ringkas. $R(n_1, \\dots, n_k)$ adalah pernyataan tentang bilangan, sedangkan $R\\, \\overline{n_1} \\cdots \\overline{n_k}$ adalah term yang diaplikasikan pada numeral. Konteks selalu membedakan keduanya."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$?",
+        "answer": "Sebagai $\\lambda x.\\, \\lambda y.\\, ((x\\, y)\\, \\mathrm{false})$: terima $x$, terima $y$, lalu aplikasikan $x$ pada $y$ dan kemudian pada $\\mathrm{false}$. Bila $x$ pemilih, ia memilih $y$ atau $\\mathrm{false}$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mathrm{Not}$ bekerja?",
+        "answer": "$\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$. Argumen $x$ dipakai sebagai pemilih di antara $\\mathrm{false}$ dan $\\mathrm{true}$. Maka $\\mathrm{Not}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}$ dan $\\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}$.",
+        "formula": "\\mathrm{Not}\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $\\mathrm{IsZero}\\, \\overline{3}$ bernilai $\\mathrm{false}$, bukan $\\mathrm{true}$ karena ganjil?",
+        "answer": "Langkahnya $\\lambda x.\\, \\mathrm{false}$ mengabaikan argumennya. Penerapan terakhir selalu menghasilkan $\\mathrm{false}$, tak peduli berapa kali langkah itu diterapkan sebelumnya. Ganjil-genap baru berpengaruh bila langkahnya $\\mathrm{Not}$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila $\\mathrm{And}$ diberi argumen yang bukan nilai kebenaran?",
+        "answer": "Naskah memperingatkan bahwa hasilnya, yaitu bentuk normalnya bila ada, bisa bukan nilai kebenaran. Misalnya $\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true}$ tereduksi ke $\\lambda y.\\, \\lambda z.\\, \\mathrm{false}$, yang bukan $\\mathrm{true}$ maupun $\\mathrm{false}$.",
+        "formula": "\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\mathrm{true}\\, y\\, N$ tereduksi ke $\\lambda y.\\, y$ lalu ke $N$?",
+        "answer": "Tidak. Substitusi naif akan menangkap $y$. Aturan substitusi mengganti nama variabel terikat lebih dulu: $\\mathrm{true} =_\\alpha \\lambda x.\\, \\lambda z.\\, x$, sehingga $\\mathrm{true}\\, y\\, N \\rightarrow_\\beta (\\lambda z.\\, y)\\, N \\rightarrow_\\beta y$. Hasilnya tetap argumen pertama."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah term untuk relasi tidak punya bentuk normal pada masukan tertentu?",
+        "answer": "Tidak. Untuk relasi, setiap tupel numeral harus tereduksi ke $\\mathrm{true}$ atau $\\mathrm{false}$. Ketiadaan bentuk normal hanya diizinkan dalam definisi fungsi parsial yang terdefinisi-$\\lambda$, untuk nilai yang tak terdefinisi."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{And}\\, \\mathrm{false}\\, \\Omega$ punya bentuk normal, dengan $\\Omega \\equiv (\\lambda x.\\, x x)(\\lambda x.\\, x x)$?",
+        "answer": "Ya, bentuk normalnya $\\mathrm{false}$, karena $\\mathrm{false}$ membuang argumen keduanya. Tetapi kita harus mereduksi redeks luar lebih dulu; bila terus mereduksi $\\Omega$, reduksi tak pernah selesai. (Catatan tambahan, bukan bagian naskah.)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Dalam cerita, apa yang diwakili bilah bertakik kiri dan kanan?",
+        "answer": "Bilah takik kiri adalah $\\mathrm{true}$, yang menyuruh Si Tenggok mengambil keranjang pertama. Bilah takik kanan adalah $\\mathrm{false}$, yang menyuruhnya mengambil keranjang kedua. Robot itu tidak membaca isi keranjang, sama seperti pemilih tidak memeriksa isi $M$ dan $N$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa yang diwakili kartu setoran berlubang dan corong bercabang?",
+        "answer": "Kartu berlubang $n$ adalah numeral $\\overline{n}$, yang membuat robot mengulang satu gerakan $n$ kali; dengan gerakan \"buang dan ambil bilah kanan\", hasilnya $\\mathrm{IsZero}$. Corong bercabang adalah $\\mathrm{And}$: bilah pertama memilih antara bilah kedua dan keranjang tolak."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana satu jawaban untuk soal $\\mathrm{Or}$ dan $\\mathrm{Xor}$?",
+        "answer": "Pengayaan, bukan bagian naskah: $\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y$ dan $\\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y$. Periksa keempat pasang nilai kebenaran untuk masing-masing. Jawaban lain juga sah bila hasilnya sama untuk keempat pasang.",
+        "formula": "\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y \\qquad \\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa tak mungkin sebuah term tereduksi ke $\\mathrm{true}$ dan sekaligus ke $\\mathrm{false}$?",
+        "answer": "Keduanya bentuk normal yang tidak setara-$\\alpha$. Menurut sifat Church–Rosser, sebuah term punya paling banyak satu bentuk normal. Jadi definisi relasi terdefinisi-$\\lambda$ tidak pernah memberi jawaban ganda."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa hubungan dengan fungsi karakteristik dari tahap fungsi rekursif?",
+        "answer": "Pengayaan: sebuah relasi terdefinisi-$\\lambda$ jika dan hanya jika fungsi karakteristiknya terdefinisi-$\\lambda$. Dari nilai kebenaran ke numeral: $\\lambda b.\\, b\\, \\overline{1}\\, \\overline{0}$. Dari numeral $\\overline{1}$ atau $\\overline{0}$ ke nilai kebenaran: $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Benarkah $\\mathrm{false}$ dan $\\overline{0}$ term yang sama?",
+        "answer": "Ya, sampai konversi-$\\alpha$: $\\lambda x.\\, \\lambda y.\\, y$ dan $\\lambda f.\\, \\lambda x.\\, x$ hanya berbeda nama variabel terikat. Term tidak membawa label jenis; perannya ditentukan pemakaian. (Pengayaan, bukan bagian naskah.)"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Di mana nilai kebenaran dipakai di bagian berikutnya?",
+        "answer": "Sebagai percabangan. Di bagian titik tetap, faktorial ditulis dengan $\\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\dots)$: bila $n$ nol hasilnya $\\overline{1}$, selain itu cabang rekursif. Di bagian minimisasi, term pencari memakai $\\mathrm{IsZero}\\, (f\\, \\vec{x}\\, y)\\, y\\, (\\dots)$."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah gabungan relasi terdefinisi lambda juga terdefinisi lambda?",
+        "answer": "Ya untuk komplemen dan irisan (pengayaan): bila $P$ dan $Q$ didefinisikan oleh term $P$ dan $Q$, maka $\\lambda \\vec{n}.\\, \\mathrm{Not}\\, (P\\, \\vec{n})$ dan $\\lambda \\vec{n}.\\, \\mathrm{And}\\, (P\\, \\vec{n})\\, (Q\\, \\vec{n})$ mendefinisikan komplemen dan irisannya, karena argumen $\\mathrm{Not}$ dan $\\mathrm{And}$ selalu tereduksi ke nilai kebenaran. Gabungan bisa ditulis dengan $\\mathrm{Or}$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang nilai kebenaran dan relasi di kalkulus lambda: penyandian true dan false sebagai pemilih, definisi relasi terdefinisi lambda, contoh relasi IsZero, fungsi kebenaran Not dan And, peringatan tentang argumen yang bukan nilai kebenaran, dan soal Or serta Xor. Sebelumnya ada pengingat numeral Church dan fungsi akses pasangan dari bagian-bagian sebelumnya. Sesudahnya ada catatan untuk pemula: reduksi langkah demi langkah, nama variabel, kelengkapan definisi, ketunggalan jawaban, peran ganda term, fungsi karakteristik, percabangan, contoh yang dihitung, satu jawaban soal naskah, dan lima latihan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Numeral Church",
+        "body": "Dari bagian pengantar bab ini: untuk $n \\in \\mathbb{N}$, numeral Church $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$, dengan $f^n(x)$ hasil menerapkan $f$ pada $x$ sebanyak $n$ kali. Jadi $\\overline{0} \\equiv \\lambda f x.\\, x$ dan $\\overline{3} \\equiv \\lambda f x.\\, f(f(f\\, x))$. Numeral adalah pengulang: $\\overline{n}\\, F\\, A \\twoheadrightarrow_\\beta F^n(A)$.",
+        "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Fungsi Akses Pasangan",
+        "body": "Dari bagian pasangan dan pendahulu: $\\langle M, N \\rangle \\equiv \\lambda f.\\, f\\, M\\, N$, $\\mathrm{Fst} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, m)$, dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, n)$. Dua term yang diberikan kepada pasangan itu akan kita kenali sebagai $\\mathrm{true}$ dan $\\mathrm{false}$.",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p\\, (\\lambda m n.\\, n)"
+      },
+      {
+        "kind": "defn",
+        "title": "Nilai Kebenaran",
+        "body": "Nilai kebenaran dapat disandikan di kalkulus lambda murni sebagai berikut: $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$.",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Nilai Kebenaran sebagai Pemilih",
+        "body": "Nilai kebenaran disajikan sebagai pemilih (selektor), yaitu fungsi yang menerima dua argumen dan mengembalikan salah satunya. Nilai kebenaran $\\mathrm{true}$ memilih argumen pertamanya, dan $\\mathrm{false}$ argumen keduanya. Misalnya, $\\mathrm{true}\\, M\\, N$ selalu tereduksi ke $M$, sedangkan $\\mathrm{false}\\, M\\, N$ selalu tereduksi ke $N$.",
+        "formula": "\\mathrm{true}\\, M\\, N \\twoheadrightarrow_\\beta M \\qquad \\mathrm{false}\\, M\\, N \\twoheadrightarrow_\\beta N"
+      },
+      {
+        "kind": "defn",
+        "title": "Relasi Terdefinisi Lambda",
+        "body": "Kita menyebut relasi $R \\subseteq \\mathbb{N}^k$ terdefinisi-$\\lambda$ bila ada term $R$ sehingga $R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true}$ setiap kali $R(n_1, \\dots, n_k)$, dan $R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{false}$ bila tidak.",
+        "formula": "R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\begin{cases} \\mathrm{true} & \\text{jika } R(n_1, \\dots, n_k) \\\\ \\mathrm{false} & \\text{jika tidak} \\end{cases}"
+      },
+      {
+        "kind": "ex",
+        "title": "Relasi IsZero",
+        "body": "Sebagai contoh, relasi $\\mathrm{IsZero} = \\{0\\}$, yang berlaku untuk $0$ dan hanya untuk $0$, terdefinisi-$\\lambda$ oleh $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$.\nBagaimana cara kerjanya? Karena numeral Church didefinisikan sebagai pengulang (fungsi yang menerapkan argumen pertamanya $n$ kali pada argumen kedua), kita menetapkan nilai awal $\\mathrm{true}$, dan untuk setiap langkah pengulangan kita mengembalikan $\\mathrm{false}$ tanpa memedulikan hasil pengulangan sebelumnya. Langkah ini diterapkan pada nilai awal sebanyak $n$ kali, dan hasilnya $\\mathrm{true}$ jika dan hanya jika langkah itu tidak diterapkan sama sekali, yaitu ketika $n = 0$.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Fungsi Kebenaran",
+        "body": "Atas dasar penyajian nilai kebenaran ini, kita dapat mendefinisikan lebih lanjut beberapa fungsi kebenaran. Berikut dua di antaranya, wakil negasi dan konjungsi: $\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true}$ dan $\\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}$.",
+        "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true} \\qquad \\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}"
+      },
+      {
+        "kind": "explain",
+        "title": "Cara Kerja Not dan And",
+        "body": "Fungsi \"$\\mathrm{Not}$\" menerima satu argumen, dan mengembalikan $\\mathrm{true}$ bila argumennya $\\mathrm{false}$, serta $\\mathrm{false}$ bila argumennya $\\mathrm{true}$. Fungsi \"$\\mathrm{And}$\" menerima dua nilai kebenaran sebagai argumen, dan seharusnya mengembalikan $\\mathrm{true}$ jika dan hanya jika kedua argumennya $\\mathrm{true}$.\nNilai kebenaran disajikan sebagai pemilih (seperti dijelaskan di atas), jadi bila $x$ nilai kebenaran dan diaplikasikan pada dua argumen, hasilnya argumen pertama bila $x$ adalah $\\mathrm{true}$ dan argumen kedua bila tidak. Nah, $\\mathrm{And}$ mengambil dua argumennya $x$ dan $y$, lalu sebagai gantinya menyerahkan $y$ dan $\\mathrm{false}$ kepada argumen pertamanya $x$. Dengan mengandaikan $x$ nilai kebenaran, hasilnya akan menjadi $y$ bila $x$ adalah $\\mathrm{true}$, dan $\\mathrm{false}$ bila $x$ adalah $\\mathrm{false}$, tepat seperti yang diinginkan."
+      },
+      {
+        "kind": "explain",
+        "title": "Peringatan",
+        "body": "Perhatikan bahwa di sini kita mengandaikan hanya nilai kebenaran yang dipakai sebagai argumen $\\mathrm{And}$. Bila diberi term lain, hasilnya (yaitu bentuk normalnya, bila ada) bisa saja bukan nilai kebenaran."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah",
+        "body": "Definisikan fungsi $\\mathrm{Or}$ dan $\\mathrm{Xor}$ yang mewakili fungsi kebenaran disjungsi inklusif dan disjungsi eksklusif, memakai penyandian nilai kebenaran sebagai term-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Reduksi Langkah demi Langkah",
+        "body": "Aplikasi mengelompok ke kiri, jadi $\\mathrm{true}\\, M\\, N$ adalah $((\\lambda x.\\, \\lambda y.\\, x)\\, M)\\, N$. Langkah pertama mengisi $x$: hasilnya $\\lambda y.\\, M$. Langkah kedua mengisi $y$, yang tidak muncul di badan, jadi $N$ dibuang. Untuk $\\mathrm{false}$, langkah pertama membuang $M$ (karena $x$ tidak muncul di $\\lambda y.\\, y$) dan langkah kedua mengembalikan $N$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\, M\\, N \\rightarrow_\\beta (\\lambda y.\\, y)\\, N \\rightarrow_\\beta N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bila Variabelnya Bentrok",
+        "body": "Langkah $(\\lambda x.\\, \\lambda y.\\, x)\\, M \\rightarrow_\\beta \\lambda y.\\, M$ sah hanya bila $y$ tidak bebas di $M$. Bila $y$ bebas di $M$, variabel terikat $y$ diganti nama lebih dulu, sesuai aturan substitusi dari bab sintaks. Contoh: $\\mathrm{true}\\, y\\, N \\rightarrow_\\beta (\\lambda z.\\, y)\\, N \\rightarrow_\\beta y$. Hasilnya tetap argumen pertama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Tuntutan Definisi Relasi",
+        "body": "Definisi itu menuntut (1) jawaban untuk setiap tupel numeral, tanpa pengecualian; (2) jawaban yang berupa $\\mathrm{true}$ atau $\\mathrm{false}$, bukan term lain; (3) jawaban yang tepat, $\\mathrm{true}$ persis pada tupel yang memenuhi $R$. Masukan yang bukan numeral tidak diatur sama sekali."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bukti Lengkap untuk IsZero",
+        "body": "Kasus $n = 0$: $\\overline{0}\\, F\\, A \\twoheadrightarrow_\\beta A$, jadi $\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true}$. Kasus $n = m + 1$: $\\overline{m+1}\\, F\\, A \\twoheadrightarrow_\\beta F(F^m(A))$; dengan $F \\equiv \\lambda x.\\, \\mathrm{false}$, penerapan terluar tereduksi ke $\\mathrm{false}$ dalam satu langkah. Kedua kasus mencakup semua bilangan asli.",
+        "formula": "\\mathrm{IsZero}\\, \\overline{0} \\twoheadrightarrow_\\beta \\mathrm{true} \\qquad \\mathrm{IsZero}\\, \\overline{m+1} \\twoheadrightarrow_\\beta \\mathrm{false}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jawaban Tak Pernah Ganda",
+        "body": "Menurut sifat Church–Rosser dari bab sebelumnya, sebuah term punya paling banyak satu bentuk normal. Karena $\\mathrm{true}$ dan $\\mathrm{false}$ dua bentuk normal yang tidak setara-$\\alpha$, tak ada term yang tereduksi ke keduanya. Maka term yang mendefinisikan-$\\lambda$ sebuah relasi menentukan relasi itu secara tunggal."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu Term, Dua Peran",
+        "body": "$\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$ dan $\\overline{0} \\equiv \\lambda f.\\, \\lambda x.\\, x$ setara-$\\alpha$. Term tidak membawa label jenis; diberi dua pilihan, $\\lambda x y.\\, y$ memilih yang kedua, dan diberi fungsi serta nilai awal, ia mengulang nol kali. Inilah latar belakang peringatan naskah: $\\mathrm{And}$ tidak bisa memeriksa apakah argumennya nilai kebenaran.",
+        "formula": "\\mathrm{false} =_\\alpha \\overline{0}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nilai Kebenaran sebagai Percabangan",
+        "body": "Bila $B$ tereduksi ke nilai kebenaran, $B\\, M\\, N$ bekerja seperti \"jika $B$ maka $M$, selain itu $N$\". Bagian titik tetap memakai pola ini dalam $\\mathrm{IsZero}\\, n\\, \\overline{1}\\, (\\mathrm{Mult}\\, n\\, (\\dots))$, dan bagian minimisasi dalam $\\mathrm{IsZero}\\, (f\\, \\vec{x}\\, y)\\, y\\, (\\dots)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi Karakteristik",
+        "body": "Di tahap fungsi rekursif, relasi diukur lewat fungsi karakteristiknya, yang bernilai $1$ atau $0$. Kedua cara saling menerjemahkan: $\\lambda b.\\, b\\, \\overline{1}\\, \\overline{0}$ mengubah nilai kebenaran menjadi numeral, dan $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$ mengubah $\\overline{1}$ dan $\\overline{0}$ menjadi $\\mathrm{true}$ dan $\\mathrm{false}$. Jadi relasi terdefinisi-$\\lambda$ jika dan hanya jika fungsi karakteristiknya terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: And dengan Argumen yang Tepat (Pengayaan)",
+        "body": "$\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false} \\rightarrow_\\beta (\\lambda y.\\, \\mathrm{true}\\, y\\, \\mathrm{false})\\, \\mathrm{false} \\rightarrow_\\beta \\mathrm{true}\\, \\mathrm{false}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}$. Tiga kasus lain dihitung dengan cara yang sama; hanya $\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{true}$ yang tereduksi ke $\\mathrm{true}$.",
+        "formula": "\\mathrm{And}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{false}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: And dengan Numeral (Pengayaan)",
+        "body": "$\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\overline{2}\\, \\mathrm{true}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}\\, (\\mathrm{true}\\, \\mathrm{false}) \\rightarrow_\\beta \\lambda y.\\, \\mathrm{true}\\, \\mathrm{false} \\rightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}$. Bentuk normal ini bukan nilai kebenaran, sesuai peringatan naskah.",
+        "formula": "\\mathrm{And}\\, \\overline{2}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\lambda y.\\, \\lambda z.\\, \\mathrm{false}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Relasi Bukan Nol (Pengayaan)",
+        "body": "Relasi $\\{n : n \\neq 0\\}$ terdefinisi-$\\lambda$ oleh $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$. Misalnya $\\mathrm{Not}\\, (\\mathrm{IsZero}\\, \\overline{2}) \\twoheadrightarrow_\\beta \\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}$. Argumen $\\mathrm{Not}$ di sini selalu tereduksi ke nilai kebenaran, jadi peringatan naskah terpenuhi.",
+        "formula": "\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu Jawaban Soal Naskah",
+        "body": "Bukan bagian naskah. $\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y$: bila $x$ benar hasilnya $\\mathrm{true}$, bila salah hasilnya $y$. $\\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y$: bila $x$ benar hasilnya kebalikan $y$, bila salah hasilnya $y$. Jawaban lain yang memberi hasil sama untuk keempat pasang nilai kebenaran juga sah.",
+        "formula": "\\mathrm{Or} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, \\mathrm{true}\\, y \\qquad \\mathrm{Xor} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, (\\mathrm{Not}\\, y)\\, y"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Dua Kali Membalik",
+        "body": "Hitung $\\mathrm{Not}\\, (\\mathrm{Not}\\, \\mathrm{false})$ langkah demi langkah. Jawaban singkat: $\\mathrm{Not}\\, \\mathrm{false} \\twoheadrightarrow_\\beta \\mathrm{true}$, lalu $\\mathrm{Not}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Satu Lubang",
+        "body": "Hitung $\\mathrm{IsZero}\\, \\overline{1}$ dengan menuliskan setiap redeks. Jawaban singkat: $\\overline{1}\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\twoheadrightarrow_\\beta (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true} \\rightarrow_\\beta \\mathrm{false}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Implikasi",
+        "body": "Tunjukkan bahwa $\\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{true}$ mewakili implikasi. Jawaban singkat: bila $x$ benar hasilnya $y$, bila $x$ salah hasilnya $\\mathrm{true}$; itu tabel kebenaran $x \\to y$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Bukan Nol tanpa Not",
+        "body": "Tulis term untuk relasi \"$n \\neq 0$\" tanpa $\\mathrm{Not}$. Jawaban singkat: $\\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{true})\\, \\mathrm{false}$, yaitu $\\mathrm{IsZero}$ dengan langkah dan nilai awal ditukar."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Negasi atas Numeral",
+        "body": "Hitung bentuk normal $\\mathrm{Not}\\, \\overline{1}$. Jawaban singkat: $\\overline{1}\\, \\mathrm{false}\\, \\mathrm{true} \\twoheadrightarrow_\\beta \\mathrm{false}\\, \\mathrm{true} \\rightarrow_\\beta \\lambda y.\\, y$. Hasilnya bukan nilai kebenaran; $\\mathrm{Not}$, seperti $\\mathrm{And}$, hanya bermakna bila diberi nilai kebenaran."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bank Sampah Badegan",
+        "body": "Di bank sampah Dusun Badegan, bilah takik kiri adalah $\\mathrm{true}$ dan bilah takik kanan $\\mathrm{false}$. Kartu setoran berlubang $n$ adalah $\\overline{n}$. Aturan hadiah Bu Tumini adalah relasi $\\mathrm{IsZero}$; pertanyaan \"sudah pernah menyetor\" adalah $\\lambda n.\\, \\mathrm{Not}\\, (\\mathrm{IsZero}\\, n)$. Syarat Lik Parjo, plastik dan bersih, adalah $\\mathrm{And}$, dan kartu berlubang di celah bilah adalah peringatan naskah tentang argumen yang bukan nilai kebenaran."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Truth Values and Relations}\n\nWe can encode truth values in the pure lambda calculus as follows:\n\\begin{align*}\n  \\fn{true} & \\ident \\lambd[x][\\lambd[y][x]]\\\\\n  \\fn{false} & \\ident \\lambd[x][\\lambd[y][y]]\n\\end{align*}\n\nTruth values are represented as \\emph{selectors}, i.e., functions that\naccept two arguments and return one of them. The truth value\n$\\fn{true}$ selects its first argument, and $\\fn{false}$ its\nsecond. For example, $\\fn{true}\\, M N$ always reduces to $M$, while\n$\\fn{false}\\, M N$ always reduces to~$N$.\n\n\\begin{defn}\nWe call a relation $R \\subseteq \\Nat^k$ !!{lambda definable} if there is\na term~$R$ such that\n\\begin{align*}\n  R\\, \\num{n_1} \\dots \\num{n_k} & \\bred \\fn{true}\n  \\intertext{whenever $R(n_1, \\dots, n_k)$ and}\n  R\\, \\num{n_1} \\dots \\num{n_k} & \\bred \\fn{false}\n\\end{align*}\notherwise.\n\\end{defn}\n\nFor instance, the relation $\\fn{IsZero} = \\{0\\}$ which holds of $0$\nand $0$ only, is !!{lambda definable} by\n\\[\n  \\fn{IsZero} \\ident \\lambd[n][n (\\lambd[x][\\fn{false}])\\, \\fn{true}].\n\\]\nHow does it work? Since Church numerals are defined as iterators\n(functions which apply their first argument $n$~times to the second),\nwe set the initial value to be $\\fn{true}$, and for every step of\niteration, we return $\\fn{false}$ regardless of the result of the last\niteration.  This step will be applied to the initial value $n$\ntimes, and the result will be $\\fn{true}$ if and only if the step is\nnot applied at all, i.e., when $n = 0$.\n\nOn the basis of this representation of truth values, we can further\ndefine some truth functions. Here are two, the representations of\nnegation and conjunction:\n\\begin{align*}\n  \\fn{Not} & \\ident \\lambd[x][x\\, \\fn{false}\\, \\fn{true}]\\\\\n  \\fn{And} & \\ident \\lambd[x][\\lambd[y][xy \\,\\fn{false}]]\n\\end{align*}\nThe function ``$\\fn{Not}$'' accepts one argument, and returns\n$\\fn{true}$ if the argument is $\\fn{false}$, and $\\fn{false}$ if the\nargument is~$\\fn{true}$.  The function ``$\\fn{And}$'' accepts two\ntruth values as arguments, and should return $\\fn{true}$ iff both\narguments are~$\\fn{true}$. Truth values are represented as selectors\n(described above), so when $x$ is a truth value and is applied to two\narguments, the result will be the first argument if $x$ is $\\fn{true}$\nand the second argument otherwise. Now $\\fn{And}$ takes its two\narguments $x$ and $y$, and in return passes $y$ and $\\fn{false}$ to\nits first argument~$x$. Assuming $x$ is a truth value, the result\nwill evaluate to~$y$ if $x$ is $\\fn{true}$, and to $\\fn{false}$ if $x$\nis $\\fn{false}$, which is just what is desired.\n\nNote that we assume here that only truth values are used as arguments\nto $\\fn{And}$. If it is passed other terms, the result (i.e., the\nnormal form, if it exists) may well not be a truth value.\n\n\\begin{prob}\n  Define the functions $\\fn{Or}$ and $\\fn{Xor}$ representing the truth\n  functions of inclusive and exclusive disjunction using the encoding\n  of truth values as $\\lambd$-terms.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Truth Values as Selectors",
+        "text": "Truth values are encoded as functions of two arguments that return one of them: true returns the first, false the second.",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y"
+      },
+      {
+        "heading": "Lambda-Definable Relations",
+        "text": "A relation on the natural numbers is lambda definable if some term, applied to numerals, reduces to true when the relation holds and to false otherwise.",
+        "formula": "R\\, \\overline{n_1} \\cdots \\overline{n_k} \\twoheadrightarrow_\\beta \\mathrm{true} \\text{ atau } \\mathrm{false}"
+      },
+      {
+        "heading": "Testing for Zero",
+        "text": "Starting from true and replacing the current value with false at every step of the numeral's iteration yields true exactly when no step is taken, that is, for zero.",
+        "formula": "\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}"
+      },
+      {
+        "heading": "Negation and Conjunction",
+        "text": "Not lets its argument choose between false and true; And passes y and false to its first argument. Both assume their arguments are truth values.",
+        "formula": "\\mathrm{Not} \\equiv \\lambda x.\\, x\\, \\mathrm{false}\\, \\mathrm{true} \\qquad \\mathrm{And} \\equiv \\lambda x.\\, \\lambda y.\\, x\\, y\\, \\mathrm{false}"
+      }
+    ]
+  }
+}

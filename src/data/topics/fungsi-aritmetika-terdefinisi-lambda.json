@@ -1,0 +1,1599 @@
+{
+  "sectionId": "lam-rep-arf",
+  "slug": "fungsi-aritmetika-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Bingkai demi Bingkai di Jalan Braga",
+  "originalTitle": "λ-Definable Arithmetical Functions",
+  "texPath": "content/lambda-calculus/lambda-definability/arithmetical-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/arithmetical-functions.tex",
+  "concepts": [
+    {
+      "id": "arf-recall-numeral",
+      "kind": "Definisi",
+      "label": "Pengingat: Numeral Church",
+      "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)",
+      "summary": "Bagian pengantar bab ini mewakili setiap bilangan asli $n$ dengan numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$, yaitu term yang menerima $f$ dan $x$ lalu menerapkan $f$ pada $x$ sebanyak $n$ kali. Jadi $\\overline{0} \\equiv \\lambda fx.\\, x$ dan $\\overline{3} \\equiv \\lambda fx.\\, f(f(fx))$. Setiap numeral sudah dalam bentuk normal.",
+      "connectionNote": "Bagi Si Engkol, tiga bukan angka di layar, melainkan perintah: majukan pita satu bingkai, lagi, dan sekali lagi."
+    },
+    {
+      "id": "arf-recall-define",
+      "kind": "Definisi",
+      "label": "Pengingat: Term yang Mendefinisikan-$\\lambda$ Sebuah Fungsi",
+      "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk semua $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ saat nilai itu terdefinisi, dan tak punya bentuk normal saat tidak terdefinisi. Fungsi di bagian ini semuanya total, jadi hanya syarat pertama yang perlu diperiksa.",
+      "connectionNote": "Kang Aceng menulis syarat ini di papan klub: masukkan gulungan, jalankan resep, dan yang keluar harus gulungan jawaban, bukan yang lain."
+    },
+    {
+      "id": "arf-conventions",
+      "kind": "Penjelasan",
+      "label": "Singkatan yang Dipakai Naskah",
+      "formula": "\\lambda fx.\\, M \\;\\text{ singkatan }\\; \\lambda f.\\, \\lambda x.\\, M \\qquad afx \\;\\text{ singkatan }\\; ((af)x)",
+      "summary": "Naskah memakai dua konvensi dari bab sintaks. Abstraksi beruntun disingkat: $\\lambda fx.\\, M$ berarti $\\lambda f.\\, \\lambda x.\\, M$. Aplikasi mengelompok ke kiri: $afx$ berarti $((af)x)$. Dengan konvensi itu $\\lambda a.\\, \\lambda fx.\\, f(afx)$ adalah singkatan dari $\\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x))$.",
+      "connectionNote": "Abah Emen menyebut singkatan ini \"cara juru proyektor menulis\": pendek di kertas, panjang di tangan."
+    },
+    {
+      "id": "arf-succ-prop",
+      "kind": "Proposisi",
+      "label": "Proposisi: Fungsi Penerus Terdefinisi-$\\lambda$",
+      "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)",
+      "summary": "Fungsi penerus $\\mathrm{succ}(n) = n + 1$ terdefinisi-$\\lambda$. Term yang mendefinisikannya adalah $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$: terapkan $f$ sebanyak $a$ kali pada $x$, lalu sekali lagi. Untuk setiap $n$ berlaku $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$.",
+      "connectionNote": "Resep pertama Si Engkol: jalankan gulungan yang diberikan, lalu putar satu bingkai lagi."
+    },
+    {
+      "id": "arf-succ-not-numeral",
+      "kind": "Penjelasan",
+      "label": "Hasil Sesaat yang Bukan Numeral",
+      "formula": "\\mathrm{Succ}\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx)",
+      "summary": "Satu langkah reduksi-$\\beta$ mengubah $\\mathrm{Succ}\\, \\overline{n}$ menjadi $\\lambda fx.\\, f(\\overline{n}fx)$. Naskah menekankan bahwa term ini sendiri belum numeral Church: di dalamnya masih ada $\\overline{n}fx$. Tetapi bila argumennya numeral, term itu tereduksi lebih jauh menjadi numeral.",
+      "connectionNote": "Setengah jalan, pita di tangan Si Engkol masih berbentuk perintah, belum berbentuk gulungan jadi."
+    },
+    {
+      "id": "arf-succ-inner-redex",
+      "kind": "Penjelasan",
+      "label": "Redeks di Dalam Badan Abstraksi",
+      "formula": "\\overline{n}fx \\equiv (\\lambda f.\\, \\lambda x.\\, f^n(x))fx \\to (\\lambda x.\\, f^n(x))x \\to f^n(x)",
+      "summary": "Term tertanam $\\overline{n}fx$ memuat redeks, karena $\\overline{n}$ adalah abstraksi $\\lambda fx.\\, f^n(x)$. Dua langkah reduksi-$\\beta$ mengubahnya menjadi $f^n(x)$. Reduksi boleh dilakukan di dalam badan abstraksi $\\lambda fx.\\, \\dots$, jadi seluruh term $\\mathrm{Succ}\\, \\overline{n}$ tereduksi ke $\\lambda fx.\\, f(f^n(x))$, yaitu $\\overline{n+1}$. Naskah menulis langkah ini dengan satu panah; tepatnya ada dua langkah.",
+      "connectionNote": "Abah Emen membuka penutup proyektor dan menunjukkan bahwa di dalam mesin yang sudah jalan pun masih ada roda yang berputar."
+    },
+    {
+      "id": "arf-succ-zero",
+      "kind": "Contoh",
+      "label": "Contoh: Penerus dari Nol, Ditulis Lengkap",
+      "formula": "\\mathrm{Succ}\\, \\overline{0} \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda f.\\, \\lambda x.\\, x)fx)) \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda x.\\, x)x)) \\to \\lambda f.\\, \\lambda x.\\, (fx) \\equiv \\overline{1}",
+      "summary": "Naskah menuliskan $\\mathrm{Succ}\\, \\overline{0}$ tanpa singkatan. Langkah pertama mengganti $a$ dengan $\\overline{0} \\equiv \\lambda f.\\, \\lambda x.\\, x$. Langkah kedua menerapkan $\\overline{0}$ pada $f$ sehingga tinggal $\\lambda x.\\, x$. Langkah ketiga menerapkan $\\lambda x.\\, x$ pada $x$. Hasilnya $\\lambda f.\\, \\lambda x.\\, (fx)$, yaitu $\\overline{1}$, tepat dalam tiga langkah.",
+      "connectionNote": "Opik menekan tombol \"satu lagi\" pada gulungan kosong, dan Si Engkol memutar tepat satu bingkai."
+    },
+    {
+      "id": "arf-succ-prime",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Penerus Cara Lain",
+      "formula": "\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)",
+      "summary": "Naskah meminta pembaca menjelaskan mengapa $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ juga mendefinisikan-$\\lambda$ penerus. Gagasannya: $\\mathrm{Succ}$ menerapkan $f$ sekali lagi di akhir, sedangkan $\\mathrm{Succ}'$ menerapkan $f$ sekali lebih dulu pada $x$, lalu $n$ kali pada hasilnya. Keduanya menerapkan $f$ tepat $n + 1$ kali.",
+      "connectionNote": "Hilda memutar satu bingkai lebih dulu, baru menjalankan gulungan; Abah memutar belakangan. Bingkai terakhir mereka sama."
+    },
+    {
+      "id": "arf-reduce-vs-ident",
+      "kind": "Penjelasan",
+      "label": "Tereduksi ke Numeral, Bukan Sama dengan Numeral",
+      "formula": "\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1} \\qquad\\text{tetapi}\\qquad \\mathrm{Succ}\\, \\overline{n} \\not\\equiv \\overline{n+1}",
+      "summary": "Lambang $\\equiv$ di naskah berarti identik sebagai untaian lambang. Term $\\mathrm{Succ}\\, \\overline{n}$ tidak identik dengan $\\overline{n+1}$; ia hanya tereduksi ke sana. Definisi mendefinisikan-$\\lambda$ memang meminta reduksi, bukan identitas. Yang identik dengan $\\overline{n+1}$ adalah hasil akhirnya, $\\lambda fx.\\, f(f^n(x))$.",
+      "connectionNote": "Resep \"satu lagi\" yang belum dijalankan bukan gulungan empat bingkai, walaupun kelak menjadi gulungan itu."
+    },
+    {
+      "id": "arf-add-prop",
+      "kind": "Proposisi",
+      "label": "Proposisi: Penjumlahan Terdefinisi-$\\lambda$",
+      "formula": "\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx) \\qquad \\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b",
+      "summary": "Fungsi penjumlahan $\\mathrm{add}(n, m) = n + m$ terdefinisi-$\\lambda$, bahkan dengan dua term berbeda. $\\mathrm{Add}$ menerapkan $f$ sebanyak $b$ kali pada $x$, lalu $a$ kali lagi pada hasilnya. $\\mathrm{Add}'$ menerapkan term penerus sebanyak $a$ kali pada $b$.",
+      "connectionNote": "Dua cara di meja sambung: menyambung dua potong pita, atau menambah satu bingkai berulang-ulang."
+    },
+    {
+      "id": "arf-add-trace",
+      "kind": "Contoh",
+      "label": "Jalannya $\\mathrm{Add}$ pada Dua Numeral",
+      "formula": "\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(\\overline{m}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(f^m(x)) \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}",
+      "summary": "Diterapkan pada $\\overline{n}$ dan $\\overline{m}$, term $\\mathrm{Add}$ menjadi $\\lambda fx.\\, \\overline{n}f(\\overline{m}fx)$. Redeks $\\overline{m}fx$ menjadi $f^m(x)$, lalu $\\overline{n}f(f^m(x))$ menjadi $f^n(f^m(x))$, yang identik dengan $f^{n+m}(x)$. Jadi hasilnya $\\overline{n+m}$. Naskah menandai tiap baris dengan satu panah; tiap baris sebenarnya memuat dua langkah.",
+      "connectionNote": "Pita tiga bingkai diputar dulu, pita dua bingkai menyusul: layar menampilkan lima bingkai."
+    },
+    {
+      "id": "arf-add-prime",
+      "kind": "Penjelasan",
+      "label": "Penjumlahan sebagai Penerus yang Diulang",
+      "formula": "\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}\\, \\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m}) \\twoheadrightarrow \\overline{n+m}",
+      "summary": "$\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m}$ tereduksi ke $\\overline{n}\\, \\mathrm{Succ}\\, \\overline{m}$. Karena $\\overline{n}fx$ selalu tereduksi ke $f^n(x)$, term ini tereduksi ke $\\mathrm{Succ}^n(\\overline{m})$, yaitu $\\mathrm{Succ}$ diterapkan $n$ kali pada $\\overline{m}$. Karena $\\mathrm{Succ}$ mendefinisikan-$\\lambda$ penerus, dan penerus yang diterapkan $n$ kali pada $m$ menghasilkan $n + m$, hasil akhirnya $\\overline{n+m}$.",
+      "connectionNote": "Opik menambah gulungan Hilda dengan menekan tombol \"satu lagi\" berkali-kali, sebanyak bingkai di gulungannya sendiri."
+    },
+    {
+      "id": "arf-unique-nf",
+      "kind": "Penjelasan",
+      "label": "Urutan Reduksi Tak Mengubah Jawaban",
+      "formula": "M \\twoheadrightarrow \\overline{k},\\; M \\twoheadrightarrow \\overline{l} \\;\\Longrightarrow\\; k = l",
+      "summary": "Term $\\mathrm{Succ}^n(\\overline{m})$ memuat banyak redeks dan bisa direduksi dalam berbagai urutan. Bagian pengantar bab ini mengingatkan: karena sifat Church–Rosser, bentuk normal itu tunggal bila ada. Jadi urutan mana pun yang kita pilih, numeral yang dicapai sama, dan $\\mathrm{Add}'$ benar-benar mendefinisikan satu fungsi.",
+      "connectionNote": "Abah boleh mulai memutar dari gulungan mana saja; Sungai Reduksi Beta tetap bermuara di satu gulungan jawaban."
+    },
+    {
+      "id": "arf-mult-prop",
+      "kind": "Proposisi",
+      "label": "Proposisi: Perkalian Terdefinisi-$\\lambda$",
+      "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x",
+      "summary": "Perkalian terdefinisi-$\\lambda$ oleh term $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$. Diterapkan pada $\\overline{n}$ dan $\\overline{m}$, term ini tereduksi ke $\\lambda fx.\\, \\overline{n}(\\overline{m}f)x$. Term $\\overline{m}f$ adalah fungsi \"terapkan $f$ sebanyak $m$ kali\", dan $\\overline{n}$ mengulang fungsi itu $n$ kali. Jadi $f$ diterapkan $n \\cdot m$ kali, dan bentuk normalnya $\\overline{nm}$.",
+      "connectionNote": "Satu putaran engkol memajukan delapan bingkai; tiga putaran memajukan dua puluh empat."
+    },
+    {
+      "id": "arf-mult-trace",
+      "kind": "Contoh",
+      "label": "Contoh Pengayaan: $\\mathrm{Mult}\\, \\overline{2}\\, \\overline{3}$",
+      "formula": "\\mathrm{Mult}\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\lambda fx.\\, \\overline{2}(\\overline{3}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{3}f)((\\overline{3}f)x) \\twoheadrightarrow \\lambda fx.\\, f^3(f^3(x)) \\equiv \\overline{6}",
+      "summary": "Sebagai pengayaan, jalankan $\\mathrm{Mult}$ pada $\\overline{2}$ dan $\\overline{3}$. Numeral $\\overline{2}$ menerapkan $\\overline{3}f$ dua kali pada $x$. Setiap salinan $\\overline{3}f$ tereduksi ke $\\lambda x.\\, f^3(x)$, yang menambahkan tiga $f$. Hasilnya $\\lambda fx.\\, f^3(f^3(x))$, yaitu enam kali $f$, numeral $\\overline{6}$.",
+      "connectionNote": "Opik menghitung kursi lipat klub: dua baris, tiga kursi sebaris, enam kursi semuanya."
+    },
+    {
+      "id": "arf-mult-eta",
+      "kind": "Penjelasan",
+      "label": "Catatan Penyunting Naskah: Perkalian yang Lebih Ringkas",
+      "formula": "\\lambda ab.\\, \\lambda fx.\\, a(bf)x \\;\\to_\\eta\\; \\lambda ab.\\, \\lambda f.\\, a(bf)",
+      "summary": "Sumber LaTeX naskah memuat catatan penyunting (tidak tercetak di buku) bahwa $\\mathrm{Mult}$ bisa diringkas dengan reduksi-$\\eta$ menjadi $\\lambda ab.\\, \\lambda f.\\, a(bf)$, tetapi itu menuntut penjelasan reduksi-$\\eta$ lebih dulu. Karena $x$ tidak bebas di $a(bf)$, abstraksi $\\lambda x.\\, a(bf)x$ boleh diganti $a(bf)$.",
+      "connectionNote": "Abah Emen membuang satu roda gigi yang ternyata hanya meneruskan putaran; proyektornya tetap berjalan sama."
+    },
+    {
+      "id": "arf-mult-exp-prop",
+      "kind": "Proposisi",
+      "label": "Proposisi: Perkalian dan Perpangkatan Lewat Pengulangan",
+      "formula": "\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0} \\qquad \\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}",
+      "summary": "Perkalian dan perpangkatan juga terdefinisi-$\\lambda$ oleh $\\mathrm{Mult}'$ dan $\\mathrm{Exp}'$. $\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m}$ menambahkan $m$ sebanyak $n$ kali mulai dari $\\overline{0}$. $\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e}$ mengalikan dengan $b$ sebanyak $e$ kali mulai dari $\\overline{1}$. Naskah menyerahkan buktinya kepada pembaca sebagai latihan.",
+      "connectionNote": "Kang Aceng menumpuk resep di atas resep: penjumlahan yang diulang menjadi perkalian, perkalian yang diulang menjadi perpangkatan."
+    },
+    {
+      "id": "arf-mult-exp-why",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Mengapa $\\mathrm{Mult}'$ dan $\\mathrm{Exp}'$ Bekerja",
+      "formula": "\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow (\\mathrm{Add}\\, \\overline{m})^n(\\overline{0}) \\qquad \\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e} \\twoheadrightarrow (\\mathrm{Mult}\\, \\overline{b})^e(\\overline{1})",
+      "summary": "Kuncinya sama seperti pada $\\mathrm{Add}'$: numeral $\\overline{n}$ adalah pengulang. $\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m}$ tereduksi ke $\\mathrm{Add}\\, \\overline{m}$ yang diterapkan $n$ kali pada $\\overline{0}$, dan $\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e}$ tereduksi ke $\\mathrm{Mult}\\, \\overline{b}$ yang diterapkan $e$ kali pada $\\overline{1}$. Sisanya tinggal memakai $\\mathrm{Add}$ dan $\\mathrm{Mult}$ yang sudah terbukti.",
+      "connectionNote": "Gulungan kosong untuk penjumlahan berulang, gulungan satu bingkai untuk perkalian berulang: titik awal yang tepat menentukan jawabannya."
+    },
+    {
+      "id": "arf-exp-editorial",
+      "kind": "Penjelasan",
+      "label": "Catatan Penyunting Naskah: Perpangkatan yang Mengejutkan",
+      "formula": "\\mathrm{Exp} \\equiv \\lambda be.\\, eb \\qquad \\mathrm{Exp}\\, \\overline{b}\\, \\overline{0} \\twoheadrightarrow \\lambda x.\\, x \\not\\equiv \\overline{1}",
+      "summary": "Catatan penyunting lain di sumber naskah menyebut definisi perpangkatan yang sangat sederhana, $\\mathrm{Exp} \\equiv \\lambda be.\\, eb$: basis $b$ dulu, eksponen $e$ kedua, dan $eb$ berarti $b$ diulang $e$ kali. Tanpa reduksi-$\\eta$, definisi ini gagal untuk eksponen $0$, karena $\\overline{0}\\, \\overline{b}$ tereduksi ke $\\lambda x.\\, x$, bukan ke $\\overline{1}$.",
+      "connectionNote": "Resep yang mengulang pengulang: proyektor yang memutar proyektor. Indah, tetapi pada nol putaran ia menyerahkan gulungan yang salah rupa."
+    },
+    {
+      "id": "arf-pred-teaser",
+      "kind": "Penjelasan",
+      "label": "Pendahulu dan Pengurangan Tidak Semudah Itu",
+      "formula": "\\mathrm{pred}(n + 1) = n \\qquad \\mathrm{pred}(0) = 0",
+      "summary": "Naskah menutup bagian ini dengan peringatan: fungsi pendahulu dan pengurangan pada numeral Church tidak semudah yang kita kira. Numeral hanya bisa menambah penerapan $f$, tidak bisa membuang satu. Untuk mendefinisikannya, kita perlu menyandikan pasangan, yang menjadi pokok bagian berikutnya.",
+      "connectionNote": "Opik meminta Si Engkol memutar mundur satu bingkai. Robot itu diam: ia hanya tahu maju."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Fungsi Aritmetika",
+    "headline": "Satu Bingkai Lagi, Dua Pita Disambung, Delapan Bingkai Sekali Engkol",
+    "subheadline": "Numeral Church sudah menjadi wakil bilangan: n̄ ≡ λfx.fⁿ(x), perintah untuk mengulang f sebanyak n kali. Sekarang kita memakainya untuk berhitung. Bagian ini membuktikan bahwa penerus, penjumlahan, dan perkalian terdefinisi lambda, dengan term yang bisa dijalankan langkah demi langkah: Succ ≡ λa.λfx.f(afx) menambah satu penerapan f, Add ≡ λab.λfx.af(bfx) menyambung dua pengulangan, dan Mult ≡ λab.λfx.a(bf)x mengulang sebuah pengulangan. Di sebuah klub film di lantai dua ruko tua di Jalan Braga, Bandung, seorang bekas juru proyektor, cucunya yang belajar animasi, seorang pemrogram relawan, seorang bocah penghitung kursi, dan robot berlengan engkol menemukan bahwa aritmetika bisa dibangun dari satu gerakan saja: memajukan pita satu bingkai.",
+    "heroImage": "/images/fungsi-aritmetika-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Penerus: satu kali lagi",
+        "detail": "$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$ menjalankan $a$ lalu menerapkan $f$ sekali lagi. Untuk setiap numeral, $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$; contohnya $\\mathrm{Succ}\\, \\overline{0}$ menjadi $\\overline{1}$ dalam tepat tiga langkah."
+      },
+      {
+        "title": "Penerus cara lain",
+        "detail": "$\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ menerapkan $f$ sekali lebih dulu, lalu $n$ kali. Tempat tambahan itu berbeda, banyaknya sama: $n + 1$ kali."
+      },
+      {
+        "title": "Penjumlahan: sambung dua pengulangan",
+        "detail": "$\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$ menerapkan $f$ sebanyak $m$ kali, lalu $n$ kali lagi, sehingga $\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}$."
+      },
+      {
+        "title": "Penjumlahan sebagai penerus berulang",
+        "detail": "$\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$ memakai numeral $\\overline{n}$ sebagai pengulang term penerus: $\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m}) \\twoheadrightarrow \\overline{n+m}$."
+      },
+      {
+        "title": "Perkalian: pengulangan yang diulang",
+        "detail": "$\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$: term $\\overline{m}f$ berarti \"terapkan $f$ sebanyak $m$ kali\", dan $\\overline{n}$ mengulangnya $n$ kali. Hasilnya $\\overline{nm}$."
+      },
+      {
+        "title": "Menumpuk, lalu berhenti di depan pendahulu",
+        "detail": "$\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0}$ dan $\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}$ membangun perkalian dan perpangkatan dari pengulangan. Pendahulu dan pengurangan jauh lebih sulit: keduanya butuh pasangan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Mesin yang Hanya Bisa Maju",
+      "body": "Proyektor film tidak bisa berhitung. Ia hanya bisa satu hal: menarik pita maju satu bingkai, menyinarinya sekejap, lalu menarik lagi. Tetapi dari satu gerakan itu lahir seluruh film. Dua puluh empat tarikan menjadi satu detik. Satu detik yang diulang menjadi satu adegan.\nJuru proyektor zaman dulu tahu ini dengan tangan mereka. Pada proyektor berengkol, tangan memutar engkol dengan irama yang tetap, dan setiap putaran memajukan pita beberapa bingkai sekaligus. Tangan itu tidak menghitung bingkai satu per satu. Ia menghitung putaran, dan putaran itu sendiri sudah berisi hitungan.\nKalkulus lambda berada dalam keadaan yang mirip. Ia tidak punya angka, tidak punya tanda tambah, tidak punya tanda kali. Yang ia punya hanyalah fungsi: membuat resep dan menjalankan resep. Bagian pengantar bab ini sudah menunjukkan cara menulis bilangan sebagai pengulangan. Bagian ini menunjukkan sesuatu yang lebih berani: menambah satu, menjumlahkan, dan mengalikan juga bisa ditulis hanya dengan resep. Tak ada satu pun angka yang perlu diajarkan kepada mesinnya."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Jalan Braga",
+        "title": "Sabtu Sore di Klub Layar Loteng",
+        "analogy": "Di lantai dua sebuah ruko Art Deco di Jalan Braga, Bandung, ada ruangan sempit yang disulap menjadi bioskop kecil: dua belas kursi lipat, layar kain putih, dan sebuah proyektor film 35 milimeter berengkol yang dipugar oleh para relawan. Namanya Klub Layar Loteng. Setiap Sabtu sore Abah Emen, yang puluhan tahun menjadi juru proyektor di bioskop-bioskop tua Bandung, datang membawa termos kopi. Cucunya, Hilda, siswi SMK jurusan animasi, datang membawa Opik, adiknya yang berumur sembilan tahun. Dan di sudut ruangan berdiri Si Engkol, robot juru proyektor dari bambu, rotan, dan kuningan buatan Kang Aceng, pemrogram yang menjadi relawan klub.",
+        "explanation": "Bagian ini adalah kelanjutan langsung dari bagian pengantar bab Keterdefinisian Lambda. Di sana kita berkenalan dengan numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ dan dengan arti \"term $F$ mendefinisikan-$\\lambda$ fungsi $f$\".\nSekarang kita membuktikan tiga proposisi pertama: fungsi penerus, penjumlahan, dan perkalian semuanya terdefinisi-$\\lambda$. Untuk masing-masing, naskah memberikan term lambda yang konkret dan menunjukkan bagaimana term itu tereduksi ke numeral jawaban. Naskah juga memberi dua term tambahan untuk perkalian dan perpangkatan, dan menutup dengan peringatan bahwa pendahulu dan pengurangan jauh lebih sulit.\nSemua fungsi di bagian ini total: nilainya selalu ada. Jadi yang perlu diperiksa hanya satu hal, yaitu bahwa setiap masukan numeral berakhir pada numeral jawaban yang benar.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx) \\qquad \\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx) \\qquad \\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x",
+        "formulaCaption": "Tiga term utama bagian ini: penerus, penjumlahan, dan perkalian, semuanya hanya dari abstraksi dan aplikasi.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Sabtu sore di Klub Layar Loteng, Jalan Braga: Abah Emen di samping proyektor berengkol, Hilda dengan buku sketsa, Kang Aceng dengan laptop, Opik menghitung kursi lipat, dan Si Engkol yang lensa kuningannya menatap pita film."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Gulungan yang Hanya Menyimpan Berapa Kali",
+        "analogy": "Kang Aceng merancang Si Engkol supaya hanya bisa dua hal: membuat resep (\"bila diberi sesuatu, kerjakan ini padanya\") dan menjalankan resep pada sesuatu. Maka bilangan bagi Si Engkol bukan angka. Tiga adalah perintah \"beri aku sebuah gerakan dan sebuah titik awal, akan kukerjakan gerakan itu tiga kali\". Diberi gerakan \"majukan pita satu bingkai\" dan titik awal \"pita pemandu kosong\", perintah tiga menghasilkan pita yang maju tiga bingkai. Diberi gerakan \"tepuk tangan\", perintah yang sama menghasilkan tiga tepukan.",
+        "explanation": "Numeral Church untuk bilangan asli $n$ adalah term $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$, dengan $f^n(x)$ berarti $f$ diterapkan $n$ kali pada $x$. Contohnya $\\overline{0} \\equiv \\lambda fx.\\, x$, $\\overline{1} \\equiv \\lambda fx.\\, fx$, dan $\\overline{3} \\equiv \\lambda fx.\\, f(f(fx))$.\nBagian pengantar bab mencatat dua hal yang akan kita pakai terus. Pertama, setiap numeral sudah dalam bentuk normal. Kedua, numeral berperan sebagai pengulang: untuk term apa pun $f$ dan $x$, term $\\overline{n}fx$ tereduksi ke $f^n(x)$ dalam dua langkah.",
+        "formula": "\\overline{0} \\equiv \\lambda fx.\\, x \\qquad \\overline{1} \\equiv \\lambda fx.\\, fx \\qquad \\overline{3} \\equiv \\lambda fx.\\, f(f(fx))",
+        "formulaCaption": "Tiga numeral Church: nol tidak menerapkan f sama sekali, satu menerapkannya sekali, tiga menerapkannya tiga kali."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Mendefinisikan-λ",
+        "title": "Gulungan Masuk, Gulungan Jawaban Keluar",
+        "analogy": "Di papan tulis kecil klub, Kang Aceng menulis aturan main untuk setiap resep Si Engkol: \"Masukkan gulungan bilangan. Jalankan resep sampai tidak ada lagi yang bisa dijalankan. Yang tersisa harus gulungan bilangan jawaban.\" Hilda menambahkan di bawahnya dengan spidol merah: \"Bukan kira-kira. Harus persis.\"",
+        "explanation": "Term $F$ mendefinisikan-$\\lambda$ fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk semua $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ saat nilai itu terdefinisi, dan tidak punya bentuk normal saat nilai itu tidak terdefinisi. Fungsi $f$ terdefinisi-$\\lambda$ bila ada term seperti itu.\nUntuk fungsi total seperti penerus, penjumlahan, dan perkalian, syarat kedua tidak pernah berlaku. Maka membuktikan bahwa fungsi itu terdefinisi-$\\lambda$ berarti dua langkah: menuliskan sebuah term, lalu menunjukkan bahwa term itu, diterapkan pada numeral apa pun, tereduksi ke numeral jawaban yang benar.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+        "formulaCaption": "Definisi dari bagian pengantar bab: diterapkan pada numeral masukan, term F harus tereduksi ke numeral nilai fungsinya."
+      },
+      {
+        "id": "sec-recall-conventions",
+        "badge": "Pengingat · Singkatan",
+        "title": "Cara Juru Proyektor Menulis",
+        "analogy": "Abah Emen punya buku catatan tua berisi urutan kerja proyektor: \"buka, pasang, kunci, nyala.\" Setiap kata sebenarnya berarti belasan gerakan. \"Kalau ditulis semua,\" katanya sambil tertawa, \"bukunya setebal bantal.\" Kang Aceng mengangguk: naskah kalkulus lambda juga punya cara menulis ringkas, dan cara itu harus dibaca dengan sabar.",
+        "explanation": "Naskah memakai dua konvensi penulisan dari bab sintaks kalkulus lambda. Pertama, abstraksi beruntun boleh digabung: $\\lambda fx.\\, M$ berarti $\\lambda f.\\, \\lambda x.\\, M$, dan $\\lambda ab.\\, M$ berarti $\\lambda a.\\, \\lambda b.\\, M$. Kedua, aplikasi mengelompok ke kiri: $afx$ berarti $((af)x)$, yaitu $a$ diterapkan pada $f$, lalu hasilnya diterapkan pada $x$.\nDengan konvensi ini, term penerus yang akan kita temui, $\\lambda a.\\, \\lambda fx.\\, f(afx)$, adalah singkatan dari $\\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x))$. Naskah menuliskan bentuk panjang ini sekali supaya kita tidak salah membaca. Perhatikan bahwa $f(afx)$ berarti $f$ diterapkan pada seluruh $afx$, bukan $(fa)fx$.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x))",
+        "formulaCaption": "Term penerus tanpa singkatan: tiga abstraksi berturut-turut dan aplikasi yang kurungnya ditulis lengkap."
+      },
+      {
+        "id": "sec-succ-prop",
+        "badge": "Proposisi · Dari Naskah",
+        "title": "Satu Bingkai Lagi",
+        "analogy": "Tugas pertama Si Engkol sederhana. Diberi sebuah gulungan bilangan, ia harus menghasilkan gulungan yang satu bingkai lebih panjang. Abah Emen menjelaskan caranya seperti menjelaskan kebiasaan lama di ruang proyektor: \"Jalankan dulu gulungan yang diberikan, sampai habis. Lalu engkol satu bingkai lagi. Jangan kurang, jangan lebih.\" Kang Aceng mengetik kebiasaan itu sebagai resep, dan Si Engkol memutar lengannya pelan, seolah mencoba.",
+        "explanation": "Proposisi pertama naskah: fungsi penerus $\\mathrm{succ}$, dengan $\\mathrm{succ}(n) = n + 1$, terdefinisi-$\\lambda$.\nTerm yang mendefinisikannya adalah $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$. Bacalah dari dalam. Term $afx$ berarti: $a$ diberi gerakan $f$ dan titik awal $x$. Bila $a$ adalah numeral $\\overline{n}$, itu berarti $f$ diterapkan $n$ kali pada $x$. Lalu $f(afx)$ menerapkan $f$ sekali lagi pada hasilnya. Seluruhnya dibungkus $\\lambda fx.\\, \\dots$ supaya hasilnya kembali berbentuk numeral: sesuatu yang menunggu gerakan dan titik awal.\nBukti bahwa $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$ untuk setiap $n$ kita jalankan di beberapa blok berikut.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)",
+        "formulaCaption": "Term yang mendefinisikan-λ fungsi penerus: jalankan a dengan f dan x, lalu terapkan f sekali lagi.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/section-bingkai.webp",
+        "imageCaption": "Si Engkol di samping meja gulung: lengan kanannya memegang engkol kuningan, tangan kirinya menahan pita film yang baru maju tepat satu bingkai, dan Abah Emen mengawasi dengan kacamata bacanya."
+      },
+      {
+        "id": "sec-succ-read",
+        "badge": "Makna · Fungsi yang Mengembalikan Fungsi",
+        "title": "Resep yang Belum Menjadi Gulungan",
+        "analogy": "\"Jadi Succ itu gulungan?\" tanya Opik. Kang Aceng menggeleng. \"Succ itu resep yang menunggu gulungan. Kasih dia gulungan, dia menyerahkan resep baru: tunggu gerakan dan titik awal, lalu kerjakan gulungan tadi ditambah satu.\" Opik mengerutkan dahi. \"Resep yang bikin resep?\" \"Persis,\" kata Hilda. \"Di dunia Si Engkol, semua memang resep.\"",
+        "explanation": "Naskah menjelaskan $\\mathrm{Succ}$ sebagai fungsi yang menerima bilangan $a$ sebagai argumen dan menghasilkan fungsi lain, yaitu $\\lambda fx.\\, f(afx)$. Fungsi hasil itu sendiri bukan numeral Church: badannya memuat $afx$, yang tidak berbentuk $f(f(\\cdots f(x)))$.\nTetapi bila argumen $a$ adalah numeral Church, fungsi hasil itu tereduksi ke numeral. Satu langkah reduksi-$\\beta$ mengganti $a$ dengan $\\overline{n}$:\n$(\\lambda a.\\, \\lambda fx.\\, f(afx))\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx)$.\nTerm di sebelah kanan masih memuat redeks, yaitu $\\overline{n}fx$. Itulah yang dikerjakan pada langkah berikutnya.",
+        "formula": "(\\lambda a.\\, \\lambda fx.\\, f(afx))\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx)",
+        "formulaCaption": "Langkah pertama: argumen numeral masuk menggantikan a. Hasilnya belum numeral, tetapi sudah dekat."
+      },
+      {
+        "id": "sec-succ-steps",
+        "badge": "Bukti · Redeks di Dalam",
+        "title": "Roda yang Masih Berputar di Dalam Mesin",
+        "analogy": "Abah Emen membuka penutup samping proyektor. Di luar, mesin itu tampak diam dan rapi. Di dalam, masih ada roda bergigi yang siap memutar pita. \"Orang kira kalau tutupnya sudah terpasang, kerjanya sudah selesai,\" kata Abah. \"Padahal yang penting justru di dalam.\" Kang Aceng tersenyum: redeks $\\overline{n}fx$ juga tersembunyi di dalam badan abstraksi, tetapi tetap boleh diputar.",
+        "explanation": "Term tertanam $\\overline{n}fx$ adalah redeks, karena $\\overline{n}$ adalah abstraksi $\\lambda fx.\\, f^n(x)$. Menerapkannya pada $f$ lalu $x$ memberi dua langkah reduksi-$\\beta$:\n$(\\lambda f.\\, \\lambda x.\\, f^n(x))fx \\to (\\lambda x.\\, f^n(x))x \\to f^n(x)$.\nNaskah menulis \"$\\overline{n}fx \\to f^n x$\" dengan satu panah; tepatnya ada dua langkah, jadi lebih cermat ditulis $\\overline{n}fx \\twoheadrightarrow f^n(x)$.\nReduksi boleh dilakukan di bagian mana pun dari term, termasuk di dalam badan abstraksi $\\lambda fx.\\, \\dots$. Maka untuk seluruh term kita peroleh $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\lambda fx.\\, f(f^n(x))$. Term terakhir ini menerapkan $f$ sebanyak $n + 1$ kali pada $x$, jadi identik dengan $\\overline{n+1}$. Bukti proposisi penerus selesai.",
+        "formula": "\\mathrm{Succ}\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx) \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}",
+        "formulaCaption": "Bukti penerus dalam satu baris: satu langkah untuk memasukkan argumen, lalu redeks di dalam badan direduksi sampai tinggal numeral n + 1."
+      },
+      {
+        "id": "sec-succ-zero",
+        "badge": "Contoh · Dari Naskah",
+        "title": "Dari Pita Kosong ke Satu Bingkai",
+        "analogy": "Opik diberi tugas pertama: menjalankan resep Succ pada gulungan nol, yaitu pita pemandu yang sama sekali belum maju. Si Engkol bergerak tiga kali. Pertama ia memasukkan gulungan nol ke dalam resep. Kedua ia memberi gulungan nol gerakan \"majukan\", dan gulungan itu menyerahkan resep yang tak berbuat apa-apa. Ketiga ia menjalankan resep kosong itu pada pita. Lalu lengan engkolnya berputar sekali, dan di layar muncul tepat satu bingkai.",
+        "explanation": "Naskah memberi contoh $\\mathrm{Succ}\\, \\overline{0}$, dengan semua term ditulis lengkap. Ingat $\\overline{0} \\equiv \\lambda f.\\, \\lambda x.\\, x$.\nLangkah pertama mengganti $a$ dengan $\\overline{0}$: hasilnya $\\lambda f.\\, \\lambda x.\\, (f(((\\lambda f.\\, \\lambda x.\\, x)f)x))$.\nLangkah kedua mereduksi redeks $(\\lambda f.\\, \\lambda x.\\, x)f$ menjadi $\\lambda x.\\, x$: hasilnya $\\lambda f.\\, \\lambda x.\\, (f((\\lambda x.\\, x)x))$.\nLangkah ketiga mereduksi $(\\lambda x.\\, x)x$ menjadi $x$: hasilnya $\\lambda f.\\, \\lambda x.\\, (fx)$, yang identik dengan $\\overline{1}$.\nPerhatikan bahwa $\\overline{0}$ yang masuk adalah term tertutup. Tidak ada variabel bebas di dalamnya yang bisa tertangkap oleh $\\lambda f$ atau $\\lambda x$ milik $\\mathrm{Succ}$, jadi substitusinya aman.",
+        "formula": "\\mathrm{Succ}\\, \\overline{0} \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda f.\\, \\lambda x.\\, x)fx)) \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda x.\\, x)x)) \\to \\lambda f.\\, \\lambda x.\\, (fx) \\equiv \\overline{1}",
+        "formulaCaption": "Contoh naskah: penerus dari nol menjadi satu dalam tepat tiga langkah reduksi-β."
+      },
+      {
+        "id": "sec-succ-prime",
+        "badge": "Latihan Naskah · Penerus Cara Lain",
+        "title": "Satu Bingkai di Depan, Bukan di Belakang",
+        "analogy": "Hilda punya kebiasaan sendiri waktu membuat animasi: ia menggambar satu bingkai pembuka dulu, baru menyalin urutan gerak di belakangnya. \"Bah, kalau Si Engkol memutar satu bingkai lebih dulu, baru menjalankan gulungan, hasilnya sama, kan?\" Abah Emen menyeruput kopinya. \"Coba saja. Pita tidak peduli bingkai tambahan datang duluan atau belakangan. Yang ia tahu cuma berapa kali ditarik.\"",
+        "explanation": "Naskah memberi soal: term $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ juga mendefinisikan-$\\lambda$ fungsi penerus. Jelaskan mengapa.\nBerikut satu jalan penjelasan, sebagai pengayaan. Dengan konvensi aplikasi ke kiri, $nf(fx)$ berarti $(nf)(fx)$: numeral $n$ diberi gerakan $f$ dan titik awal $fx$. Untuk numeral $\\overline{n}$, satu langkah memberi $\\lambda fx.\\, \\overline{n}f(fx)$, lalu dua langkah lagi memberi $\\lambda fx.\\, f^n(fx)$.\nTerm $f^n(fx)$ menerapkan $f$ sebanyak $n$ kali pada $fx$, yang sudah memuat satu $f$. Jadi seluruhnya ada $n + 1$ penerapan $f$ pada $x$, dan $\\lambda fx.\\, f^n(fx)$ identik dengan $\\overline{n+1}$. Bedanya dengan $\\mathrm{Succ}$ hanya letak penerapan tambahan: $\\mathrm{Succ}$ menaruhnya paling luar, $\\mathrm{Succ}'$ paling dalam.",
+        "formula": "\\mathrm{Succ}'\\, \\overline{n} \\to \\lambda fx.\\, \\overline{n}f(fx) \\twoheadrightarrow \\lambda fx.\\, f^n(fx) \\equiv \\overline{n+1}",
+        "formulaCaption": "Penerus versi kedua: f diterapkan sekali pada x lebih dulu, lalu n kali pada hasilnya. Tetap n + 1 kali."
+      },
+      {
+        "id": "sec-trap-ident",
+        "badge": "Jebakan · Identik atau Tereduksi",
+        "title": "Resep Satu Lagi Bukan Gulungan Empat Bingkai",
+        "analogy": "Opik menempelkan label \"EMPAT\" pada kaleng berisi resep \"Succ, lalu gulungan tiga\". Hilda mencopotnya. \"Belum. Itu baru resep. Kalau dijalankan, baru jadi empat.\" Opik cemberut. \"Tapi pasti jadi empat.\" \"Pasti,\" kata Hilda. \"Tapi 'pasti jadi' dan 'sudah' itu dua hal.\"",
+        "explanation": "Dalam naskah, lambang $\\equiv$ berarti identik secara sintaksis: untaian lambangnya sama persis (sampai penggantian nama variabel terikat). Term $\\mathrm{Succ}\\, \\overline{3}$ tidak identik dengan $\\overline{4}$. Yang satu adalah aplikasi, yang lain abstraksi. Yang benar adalah $\\mathrm{Succ}\\, \\overline{3} \\twoheadrightarrow \\overline{4}$.\nJebakan ini penting karena definisi mendefinisikan-$\\lambda$ memang meminta reduksi, bukan identitas. Saat naskah menulis $\\lambda fx.\\, f(f^n(x))$ \"yaitu $\\overline{n+1}$\", yang identik dengan $\\overline{n+1}$ adalah hasil akhir reduksi, bukan term awalnya.\nKesalahan sebaliknya juga mungkin: mengira $\\mathrm{Succ}$ sendiri numeral karena ia sudah normal. $\\mathrm{Succ}$ memang normal, tetapi bentuknya $\\lambda a.\\, \\lambda f.\\, \\lambda x.\\, \\dots$ dengan tiga abstraksi, bukan bentuk $\\lambda f.\\, \\lambda x.\\, f^k(x)$.",
+        "formula": "\\mathrm{Succ}\\, \\overline{3} \\twoheadrightarrow \\overline{4} \\qquad \\mathrm{Succ}\\, \\overline{3} \\not\\equiv \\overline{4} \\qquad \\mathrm{Succ} \\text{ normal, tetapi bukan numeral}",
+        "formulaCaption": "Tereduksi ke numeral tidak sama dengan identik dengan numeral, dan term normal belum tentu numeral."
+      },
+      {
+        "id": "sec-add-prop",
+        "badge": "Proposisi · Dari Naskah",
+        "title": "Dua Pita di Meja Sambung",
+        "analogy": "Di meja sambung klub, Hilda memotong dua potong pita pendek. Satu berisi tiga bingkai gambar tangannya, satu berisi dua bingkai. Abah Emen mengajarinya menyambung: pita tiga bingkai di depan, pita dua bingkai di belakang, selotip sambung tipis di antaranya. \"Di layar,\" kata Abah, \"orang tidak melihat sambungan. Mereka hanya melihat lima bingkai.\" Kang Aceng menulis kebiasaan itu sebagai resep kedua Si Engkol.",
+        "explanation": "Proposisi kedua naskah: fungsi penjumlahan $\\mathrm{add}$, dengan $\\mathrm{add}(n, m) = n + m$, terdefinisi-$\\lambda$. Naskah memberi dua term yang sama-sama mendefinisikannya:\n$\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$, atau\n$\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$.\nTerm pertama bekerja seperti meja sambung. $\\mathrm{Add}$ menerima dua bilangan $a$ dan $b$. Hasilnya fungsi yang menerima $f$ dan $x$, lalu mengembalikan $af(bfx)$: $f$ diterapkan $b$ kali pada $x$, lalu $a$ kali lagi pada hasilnya.\nTerm kedua bekerja dengan cara yang sama sekali lain, memakai penerus yang baru kita buktikan. Keduanya kita jalankan bergantian.",
+        "formula": "\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx) \\qquad \\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b",
+        "formulaCaption": "Dua term yang mendefinisikan-λ penjumlahan: menyambung dua pengulangan, atau mengulang penerus.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/section-sambung.webp",
+        "imageCaption": "Meja sambung di sore hari: tangan Hilda merekatkan dua potong pita film dengan selotip sambung, potongan tiga bingkai di kiri dan potongan dua bingkai di kanan, sementara Si Engkol memegang gulungan kosong."
+      },
+      {
+        "id": "sec-add-steps",
+        "badge": "Bukti · Penjumlahan Pertama",
+        "title": "Tiga Bingkai, lalu Dua Bingkai Lagi",
+        "analogy": "Si Engkol menjalankan resep Add pada gulungan dua dan gulungan tiga. Ia memasukkan kedua gulungan, lalu mengerjakan yang paling dalam lebih dulu: gulungan tiga diputar, tiga bingkai maju. Lalu gulungan dua diberi gerakan yang sama dan mulai dari bingkai ketiga tadi: dua bingkai lagi. Di layar tampak lima bingkai berurutan, tanpa jahitan.",
+        "explanation": "Jalankan $\\mathrm{Add}$ pada numeral $\\overline{n}$ dan $\\overline{m}$. Dua langkah memasukkan argumen:\n$(\\lambda ab.\\, \\lambda fx.\\, af(bfx))\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(\\overline{m}fx)$.\nLalu redeks $\\overline{m}fx$ tereduksi ke $f^m(x)$, sehingga kita dapat $\\lambda fx.\\, \\overline{n}f(f^m(x))$. Lalu $\\overline{n}$ diberi $f$ dan titik awal $f^m(x)$, sehingga kita dapat $\\lambda fx.\\, f^n(f^m(x))$.\nTerm $f^n(f^m(x))$ menerapkan $f$ sebanyak $m$ kali, lalu $n$ kali lagi, jadi identik dengan $f^{n+m}(x)$. Maka hasil akhirnya $\\overline{n+m}$.\nNaskah menuliskan rantai ini dengan panah satu langkah di setiap baris. Setiap baris sebenarnya memuat dua langkah reduksi-$\\beta$, jadi seluruhnya enam langkah. Yang penting bagi definisi hanyalah bahwa rantainya berhingga dan berakhir di numeral yang benar.",
+        "formula": "\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(\\overline{m}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(f^m(x)) \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}",
+        "formulaCaption": "Penjumlahan pertama: m penerapan f di dalam, n penerapan di luar, semuanya n + m."
+      },
+      {
+        "id": "sec-add-example",
+        "badge": "Contoh Pengayaan · Angka Kecil",
+        "title": "Dua Ditambah Tiga, Ditulis Sampai Habis",
+        "analogy": "Opik ingin melihat semuanya tanpa singkatan. Hilda menulis di buku sketsanya, baris demi baris, dengan pensil warna berbeda untuk setiap gulungan: biru untuk gulungan dua, merah untuk gulungan tiga. Di baris terakhir, semua $f$ berwarna hitam, lima buah berjajar. \"Warnanya hilang,\" kata Opik. \"Iya,\" jawab Hilda. \"Di layar juga, tak ada yang tahu bingkai mana asalnya dari pita mana.\"",
+        "explanation": "Sebagai pengayaan, jalankan $\\mathrm{Add}\\, \\overline{2}\\, \\overline{3}$ dengan $\\overline{2} \\equiv \\lambda fx.\\, f(fx)$ dan $\\overline{3} \\equiv \\lambda fx.\\, f(f(fx))$.\nDua langkah pertama memberi $\\lambda fx.\\, \\overline{2}f(\\overline{3}fx)$.\nDua langkah berikutnya mereduksi $\\overline{3}fx$ menjadi $f(f(fx))$, sehingga tinggal $\\lambda fx.\\, \\overline{2}f(f(f(fx)))$.\nDua langkah terakhir memberikan $f$ dan $f(f(fx))$ kepada $\\overline{2}$, yang menambahkan dua $f$ di luar: $\\lambda fx.\\, f(f(f(f(fx))))$.\nTerm ini memuat lima $f$, jadi identik dengan $\\overline{5}$. Tiga penerapan pertama berasal dari $\\overline{3}$, dua yang terakhir dari $\\overline{2}$, dan bentuk akhirnya tidak lagi menyimpan jejak asal itu.",
+        "formula": "\\mathrm{Add}\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\lambda fx.\\, \\overline{2}f(\\overline{3}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{2}f(f(f(fx))) \\twoheadrightarrow \\lambda fx.\\, f(f(f(f(fx)))) \\equiv \\overline{5}",
+        "formulaCaption": "Contoh pengayaan: tiga penerapan f dari numeral kedua, lalu dua lagi dari numeral pertama."
+      },
+      {
+        "id": "sec-add-prime",
+        "badge": "Bukti · Penjumlahan Kedua",
+        "title": "Menekan Tombol Satu Lagi Berkali-kali",
+        "analogy": "Opik tidak sabar menunggu Hilda menyambung pita. Ia menemukan cara sendiri. Di panel Si Engkol ada tombol kayu bertuliskan \"satu lagi\", yang menjalankan resep Succ. Opik mengambil gulungan Hilda yang berisi tiga bingkai, lalu menekan tombol itu dua kali, sebanyak bingkai di gulungannya sendiri. \"Lima!\" serunya. Kang Aceng tertawa. \"Itu resep Add yang kedua.\"",
+        "explanation": "Term kedua, $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$, bekerja berbeda. Diterapkan pada $\\overline{n}$ dan $\\overline{m}$, dua langkah memberi $\\overline{n}\\, \\mathrm{Succ}\\, \\overline{m}$.\nKini numeral $\\overline{n}$ diberi \"gerakan\" $\\mathrm{Succ}$ dan titik awal $\\overline{m}$. Karena $\\overline{n}fx$ selalu tereduksi ke $f^n(x)$, apa pun $f$ dan $x$-nya, kita peroleh $\\overline{n}\\, \\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m})$, yaitu $\\mathrm{Succ}(\\mathrm{Succ}(\\cdots(\\mathrm{Succ}\\, \\overline{m})\\cdots))$ dengan $n$ buah $\\mathrm{Succ}$.\nKarena $\\mathrm{Succ}$ mendefinisikan-$\\lambda$ fungsi penerus, dan fungsi penerus yang diterapkan $n$ kali pada $m$ menghasilkan $n + m$, term ini tereduksi lebih jauh ke $\\overline{n+m}$. Reduksinya bisa dikerjakan dari yang paling dalam: $\\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\overline{m+1}$, lalu $\\mathrm{Succ}\\, \\overline{m+1} \\twoheadrightarrow \\overline{m+2}$, dan seterusnya sebanyak $n$ kali.",
+        "formula": "\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}\\, \\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m}) \\twoheadrightarrow \\overline{n+m}",
+        "formulaCaption": "Penjumlahan kedua: numeral n dipakai untuk mengulang term penerus n kali, mulai dari numeral m."
+      },
+      {
+        "id": "sec-add-order",
+        "badge": "Makna · Dua Jalan, Satu Muara",
+        "title": "Sungai yang Selalu Tiba di Tempat yang Sama",
+        "analogy": "Opik bertanya apakah tombol \"satu lagi\" yang paling luar boleh ditekan lebih dulu. Kang Aceng menggambar sungai bercabang di papan: di Pulau Abstraksi, katanya, ada Sungai Reduksi Beta, yang cabang-cabangnya boleh diarungi ke mana saja, tetapi semua berakhir di satu muara. \"Kalau muaranya ada, muaranya cuma satu,\" kata Kang Aceng. Hilda menggambar sebuah gulungan kecil di muara itu.",
+        "explanation": "Term $\\mathrm{Succ}^n(\\overline{m})$ memuat banyak redeks. Kita bisa mulai dari $\\mathrm{Succ}$ yang paling dalam, seperti di blok sebelumnya, tetapi kita juga bisa mereduksi $\\mathrm{Succ}$ yang paling luar lebih dulu, atau berselang-seling.\nBagian pengantar bab ini mengingatkan bahwa, karena sifat Church–Rosser, bentuk normal sebuah term tunggal bila ada. Akibatnya: bila satu urutan reduksi berakhir di $\\overline{n+m}$, tidak ada urutan lain yang berakhir di numeral berbeda. Inilah yang membuat definisi mendefinisikan-$\\lambda$ masuk akal: sebuah term tidak bisa sekaligus \"menghitung\" dua jawaban.\nPerhatikan juga bahwa urutan luar-dulu tetap sampai di tujuan untuk term ini: $\\mathrm{Succ}\\, M \\to \\lambda fx.\\, f(Mfx)$ untuk term $M$ apa pun, dan redeks-redeks di dalamnya tetap bisa dikerjakan sesudahnya.",
+        "formula": "\\mathrm{Succ}(\\mathrm{Succ}\\, \\overline{m}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{m+1} \\twoheadrightarrow \\overline{m+2} \\qquad \\mathrm{Succ}(\\mathrm{Succ}\\, \\overline{m}) \\to \\lambda fx.\\, f(\\mathrm{Succ}\\, \\overline{m}\\, fx) \\twoheadrightarrow \\overline{m+2}",
+        "formulaCaption": "Dua urutan reduksi untuk term yang sama: dari dalam atau dari luar. Keduanya tiba di numeral yang sama."
+      },
+      {
+        "id": "sec-add-swap",
+        "badge": "Catatan · Urutan Sambungan",
+        "title": "Pita Mana yang di Depan",
+        "analogy": "Hilda membalik urutan sambungan: pita dua bingkai di depan, pita tiga bingkai di belakang. Di layar, urutan gambarnya berbeda, tetapi Opik yang menghitung tetap berseru \"lima\". Abah Emen mengangguk. \"Isi filmnya lain. Panjangnya sama.\"",
+        "explanation": "Term $\\mathrm{Add}\\, \\overline{n}\\, \\overline{m}$ dan $\\mathrm{Add}\\, \\overline{m}\\, \\overline{n}$ adalah dua term yang berbeda. Pada yang pertama, $\\overline{m}$ bekerja di dalam dan $\\overline{n}$ di luar; pada yang kedua sebaliknya. Tetapi keduanya tereduksi ke numeral yang sama, karena $n + m = m + n$ dan kedua numeral itu sama-sama berbentuk $\\lambda fx.\\, f^{n+m}(x)$.\nPada numeral, penerapan $f$ tidak punya \"warna\": $f^n(f^m(x))$ dan $f^m(f^n(x))$ adalah term yang identik, karena keduanya $f$ yang diterapkan $n + m$ kali pada $x$. Karena itu sifat komutatif penjumlahan muncul di bentuk normal, bukan di term awal.\nCatatan ini pengayaan; naskah tidak membahasnya, tetapi membantu memahami mengapa bentuk akhir tidak menyimpan asal-usul setiap penerapan.",
+        "formula": "\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\not\\equiv \\mathrm{Add}\\, \\overline{m}\\, \\overline{n} \\qquad f^n(f^m(x)) \\equiv f^{n+m}(x) \\equiv f^m(f^n(x))",
+        "formulaCaption": "Term awalnya berbeda, bentuk normalnya identik: urutan sambungan hilang di numeral hasil."
+      },
+      {
+        "id": "sec-mult-prop",
+        "badge": "Proposisi · Dari Naskah",
+        "title": "Satu Putaran Engkol, Delapan Bingkai",
+        "analogy": "Abah Emen memegang engkol proyektor tua dan memutarnya sekali dengan pelan. Pita maju delapan bingkai. \"Proyektor ini disetel begitu,\" katanya. \"Satu putaran, delapan bingkai. Tangan juru proyektor tidak menghitung bingkai. Ia menghitung putaran.\" Kang Aceng menyalakan laptop. Satu putaran engkol adalah sebuah gerakan baru yang dibuat dari gerakan lama: \"majukan satu bingkai, delapan kali\". Tiga putaran berarti gerakan baru itu diulang tiga kali.",
+        "explanation": "Proposisi ketiga naskah: perkalian terdefinisi-$\\lambda$ oleh term\n$\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$.\nPerhatikan kurungnya: $a(bf)x$ berarti $(a(bf))x$. Numeral $a$ diberi gerakan $bf$, bukan gerakan $f$. Dan $bf$ sendiri adalah gerakan yang dibuat dari $f$: bila $b$ adalah numeral $\\overline{m}$, maka $\\overline{m}f$ tereduksi ke $\\lambda x.\\, f^m(x)$, fungsi yang menerapkan $f$ sebanyak $m$ kali pada argumennya.\nJadi $\\mathrm{Mult}$ tidak menjumlahkan apa pun secara langsung. Ia membuat sebuah pengulangan, lalu mengulang pengulangan itu. Seperti engkol: satu putaran berisi $m$ bingkai, dan numeral $\\overline{n}$ memutar engkol itu $n$ kali.",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x",
+        "formulaCaption": "Term yang mendefinisikan-λ perkalian: numeral pertama mengulang gerakan 'terapkan f sebanyak m kali'.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/section-engkol.webp",
+        "imageCaption": "Abah Emen memutar engkol proyektor tua dengan tangan kanannya, pita film maju di antara roda bergigi kuningan, dan Opik berdiri di sampingnya menghitung putaran dengan jari."
+      },
+      {
+        "id": "sec-mult-proof",
+        "badge": "Bukti · Dari Naskah",
+        "title": "Mengulang Sebuah Pengulangan",
+        "analogy": "Si Engkol menjalankan resep Mult dengan gulungan tiga dan gulungan delapan. Ia membuat gerakan baru dari gulungan delapan, \"putar delapan bingkai\", lalu menyerahkannya kepada gulungan tiga. Gulungan tiga mengerjakan gerakan itu tiga kali. Lengan engkol Si Engkol berputar tiga putaran penuh, dan di layar lewat dua puluh empat bingkai, satu detik film.",
+        "explanation": "Naskah membuktikan proposisi perkalian sebagai berikut. Terapkan $\\mathrm{Mult}$ pada numeral $\\overline{n}$ dan $\\overline{m}$. Setelah argumen masuk, $\\mathrm{Mult}\\, \\overline{n}\\, \\overline{m}$ tereduksi ke $\\lambda fx.\\, \\overline{n}(\\overline{m}f)x$.\nTerm $\\overline{m}f$ mendefinisikan fungsi yang menerapkan $f$ pada argumennya sebanyak $m$ kali. Akibatnya $\\overline{n}(\\overline{m}f)x$ menerapkan fungsi \"terapkan $f$ sebanyak $m$ kali\" itu sendiri sebanyak $n$ kali pada $x$. Dengan kata lain, $f$ diterapkan pada $x$ sebanyak $n \\cdot m$ kali.\nBentuk normal yang dihasilkan adalah $\\lambda fx.\\, f^{nm}(x)$, yaitu numeral Church $\\overline{nm}$. Secara rinci: $\\overline{n}(\\overline{m}f)x$ tereduksi ke $(\\overline{m}f)^n(x)$, lalu setiap salinan $\\overline{m}f$ tereduksi dan menambahkan tepat $m$ buah $f$, mulai dari yang paling dalam.",
+        "formula": "\\mathrm{Mult}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}(\\overline{m}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{m}f)^n(x) \\twoheadrightarrow \\lambda fx.\\, f^{nm}(x) \\equiv \\overline{nm}",
+        "formulaCaption": "Bukti perkalian: n salinan dari gerakan m kali f, yang akhirnya menjadi nm penerapan f."
+      },
+      {
+        "id": "sec-mult-example",
+        "badge": "Contoh Pengayaan · Kursi Lipat",
+        "title": "Dua Baris, Tiga Kursi Sebaris",
+        "analogy": "Sebelum pemutaran, Opik selalu menghitung kursi lipat. Sore itu Kang Aceng menyusun enam kursi saja untuk latihan: dua baris, tiga kursi sebaris. Opik menghitung dengan cara baru: \"Satu baris itu tiga kursi. Baris itu kuulang dua kali.\" Ia menepuk sandaran setiap kursi sambil berjalan. \"Enam.\" Hilda menunjuk layar laptop Kang Aceng, tempat Mult 2̄ 3̄ baru saja tereduksi menjadi enam $f$.",
+        "explanation": "Sebagai pengayaan, jalankan $\\mathrm{Mult}\\, \\overline{2}\\, \\overline{3}$.\nSetelah argumen masuk, kita punya $\\lambda fx.\\, \\overline{2}(\\overline{3}f)x$. Numeral $\\overline{2}$ menerapkan $\\overline{3}f$ dua kali pada $x$, jadi term itu tereduksi ke $\\lambda fx.\\, (\\overline{3}f)((\\overline{3}f)x)$.\nSalinan $\\overline{3}f$ yang di dalam, bersama argumennya $x$, tereduksi ke $f(f(fx))$. Salinan yang di luar, bersama argumennya $f(f(fx))$, tereduksi ke $f(f(f(f(f(fx)))))$. Hasil akhirnya $\\lambda fx.\\, f^3(f^3(x))$, yang memuat enam $f$, jadi identik dengan $\\overline{6}$.\nBandingkan dengan $\\mathrm{Mult}\\, \\overline{3}\\, \\overline{2}$: di sana $\\overline{3}$ mengulang gerakan \"dua kali $f$\" sebanyak tiga kali. Jalannya lain, bentuk normalnya sama.",
+        "formula": "\\mathrm{Mult}\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\lambda fx.\\, \\overline{2}(\\overline{3}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{3}f)((\\overline{3}f)x) \\twoheadrightarrow \\lambda fx.\\, f^3(f^3(x)) \\equiv \\overline{6}",
+        "formulaCaption": "Contoh pengayaan: dua salinan gerakan 'tiga kali f' menghasilkan enam penerapan f."
+      },
+      {
+        "id": "sec-mult-trap",
+        "badge": "Jebakan · Letak Kurung",
+        "title": "Memberi Gerakan yang Salah kepada Gulungan",
+        "analogy": "Opik mencoba mengetik resep Mult sendiri di laptop Kang Aceng, tetapi lupa satu pasang kurung. Si Engkol berputar aneh: ia memutar gulungan delapan sebagai gerakan bagi dirinya sendiri, dan hasilnya tidak sesuai. Kang Aceng menunjuk layar. \"Satu pasang kurung. Itu bedanya antara 'ulangi putaran' dan 'ulangi sesuatu yang lain sama sekali'.\"",
+        "explanation": "Dalam $\\lambda ab.\\, \\lambda fx.\\, a(bf)x$, kurung di sekitar $bf$ tidak boleh dihilangkan. Tanpa kurung, $abfx$ berarti $(((ab)f)x)$: numeral $a$ diberi gerakan $b$ dan titik awal $f$, lalu hasilnya diterapkan pada $x$. Itu term yang sama sekali lain.\nSebagai pengayaan, term $\\lambda ab.\\, \\lambda fx.\\, abfx$ justru berkaitan dengan catatan perpangkatan di akhir bagian ini: $\\overline{n}\\, \\overline{m}$ berarti numeral $\\overline{m}$ dipakai sebagai gerakan yang diulang $n$ kali. Hasilnya tereduksi ke numeral $\\overline{m^n}$, bukan $\\overline{nm}$. Pembungkus $\\lambda fx$ di luar bahkan menyelamatkan kasus $n = 0$: $\\overline{0}\\, \\overline{m}\\, fx \\twoheadrightarrow fx$, sehingga hasilnya $\\overline{1}$, tepat $m^0$.\nPelajarannya: konvensi aplikasi ke kiri membuat setiap kurung bermakna. Bacalah $a(bf)x$ sebagai \"$a$ diberi gerakan $bf$ dan titik awal $x$\".",
+        "formula": "a(bf)x \\equiv ((a(bf))x) \\qquad abfx \\equiv (((ab)f)x)",
+        "formulaCaption": "Satu pasang kurung mengubah gerakan yang diulang: bf (putaran engkol) atau b sendiri."
+      },
+      {
+        "id": "sec-mult-eta",
+        "badge": "Pengayaan · Catatan Penyunting",
+        "title": "Roda Gigi yang Hanya Meneruskan",
+        "analogy": "Saat memugar proyektor, Abah Emen menemukan satu roda gigi kecil yang tidak mengubah apa pun: ia hanya menerima putaran lalu meneruskannya apa adanya. \"Dibuang juga tidak apa-apa,\" kata Abah, \"asal roda sebelahnya langsung bertemu.\" Kang Aceng tersenyum; naskah punya catatan serupa tentang term perkalian.",
+        "explanation": "Sumber LaTeX naskah memuat catatan penyunting, yang tidak tercetak di buku, bahwa term perkalian bisa disederhanakan lagi dengan reduksi-$\\eta$ menjadi $\\lambda ab.\\, \\lambda f.\\, a(bf)$. Catatan itu menambahkan bahwa reduksi-$\\eta$ harus dijelaskan lebih dulu.\nKita sudah mengenal konversi-$\\eta$ di bab sintaks: $\\lambda x.\\, Mx$ boleh diganti $M$ bila $x$ tidak bebas di $M$. Di badan $\\lambda x.\\, a(bf)x$, variabel $x$ tidak muncul di $a(bf)$, jadi syaratnya terpenuhi.\nMenariknya, versi ringkas ini tetap bekerja dengan reduksi-$\\beta$ saja. $(\\lambda ab.\\, \\lambda f.\\, a(bf))\\, \\overline{n}\\, \\overline{m}$ tereduksi ke $\\lambda f.\\, \\overline{n}(\\overline{m}f)$, lalu $\\overline{n}(\\overline{m}f)$ tereduksi ke $\\lambda x.\\, (\\overline{m}f)^n(x)$, karena numeral $\\overline{n}$ sendiri membawa $\\lambda x$-nya.",
+        "formula": "\\lambda ab.\\, \\lambda fx.\\, a(bf)x \\;\\to_\\eta\\; \\lambda ab.\\, \\lambda f.\\, a(bf)",
+        "formulaCaption": "Catatan penyunting naskah: abstraksi atas x yang hanya meneruskan argumennya boleh dibuang lewat reduksi-η."
+      },
+      {
+        "id": "sec-mult-exp-prop",
+        "badge": "Proposisi · Dari Naskah",
+        "title": "Menumpuk Resep di Atas Resep",
+        "analogy": "Kang Aceng menggambar tangga di papan. Anak tangga pertama: menambah satu. Anak tangga kedua: menjumlahkan, yaitu menambah satu berulang-ulang. Anak tangga ketiga: mengalikan, yaitu menjumlahkan berulang-ulang. \"Lalu?\" tanya Opik. Kang Aceng menggambar anak tangga keempat: memangkatkan, yaitu mengalikan berulang-ulang. Hilda memotret papan itu untuk tugas sekolahnya.",
+        "explanation": "Proposisi keempat naskah: perkalian dan perpangkatan dapat didefinisikan-$\\lambda$ oleh term\n$\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0}$ dan\n$\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}$.\nUrutan argumen $\\mathrm{Exp}'$ perlu diperhatikan: basis $b$ lebih dulu, eksponen $e$ kemudian. Jadi $\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e}$ mewakili $b^e$.\nBukti proposisi ini diserahkan naskah kepada pembaca sebagai latihan, disertai soal: jelaskan mengapa kedua definisi itu bekerja. Dua blok berikut memberikan penjelasan itu sebagai pengayaan.",
+        "formula": "\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0} \\qquad \\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}",
+        "formulaCaption": "Dua term tambahan dari naskah: perkalian sebagai penjumlahan berulang, perpangkatan sebagai perkalian berulang."
+      },
+      {
+        "id": "sec-mult-prime-why",
+        "badge": "Pengayaan · Mengapa Mult' Bekerja",
+        "title": "Menambah Delapan, Tiga Kali, dari Nol",
+        "analogy": "Opik mencoba cara lain untuk satu detik film. Ia mulai dari gulungan kosong, lalu menambahkan gulungan delapan bingkai, tiga kali berturut-turut, dengan resep Add. Setiap kali, gulungannya bertambah panjang delapan bingkai. \"Dua puluh empat lagi,\" katanya. \"Sama dengan tiga putaran engkol.\" Abah Emen menepuk bahunya. \"Jalannya lebih panjang, tujuannya sama.\"",
+        "explanation": "Terapkan $\\mathrm{Mult}'$ pada $\\overline{n}$ dan $\\overline{m}$. Dua langkah memasukkan argumen: hasilnya $\\overline{n}(\\mathrm{Add}\\, \\overline{m})\\overline{0}$.\nNumeral $\\overline{n}$ kini diberi gerakan $\\mathrm{Add}\\, \\overline{m}$ dan titik awal $\\overline{0}$. Karena numeral adalah pengulang, term itu tereduksi ke $(\\mathrm{Add}\\, \\overline{m})^n(\\overline{0})$, yaitu $\\mathrm{Add}\\, \\overline{m}$ diterapkan $n$ kali pada $\\overline{0}$.\nKita sudah tahu $\\mathrm{Add}\\, \\overline{m}\\, \\overline{k} \\twoheadrightarrow \\overline{m+k}$ untuk setiap $k$. Maka dari yang paling dalam: $\\overline{0}$ menjadi $\\overline{m}$, lalu $\\overline{2m}$, dan seterusnya sampai $\\overline{nm}$ setelah $n$ penerapan. Untuk $n = 0$, tak ada penerapan sama sekali, dan yang tersisa adalah $\\overline{0}$, tepat $0 \\cdot m$.\nTitik awal $\\overline{0}$ penting: memulai dari numeral lain akan menggeser jawabannya.",
+        "formula": "\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}(\\mathrm{Add}\\, \\overline{m})\\overline{0} \\twoheadrightarrow (\\mathrm{Add}\\, \\overline{m})^n(\\overline{0}) \\twoheadrightarrow \\overline{nm}",
+        "formulaCaption": "Perkalian versi kedua: tambahkan m sebanyak n kali, mulai dari nol."
+      },
+      {
+        "id": "sec-exp-prime-why",
+        "badge": "Pengayaan · Mengapa Exp' Bekerja",
+        "title": "Mengalikan Dua, Tiga Kali, dari Satu",
+        "analogy": "Hilda punya urutan animasi yang berlipat: setiap adegan berisi dua sorotan, setiap sorotan berisi dua gerak, setiap gerak berisi dua bingkai. \"Berapa bingkai semuanya?\" tanya Kang Aceng. Hilda menghitung: mulai dari satu bingkai, dikali dua, dikali dua, dikali dua. \"Delapan.\" Tepat satu putaran engkol Abah.",
+        "explanation": "Terapkan $\\mathrm{Exp}'$ pada basis $\\overline{b}$ dan eksponen $\\overline{e}$. Dua langkah memberi $\\overline{e}(\\mathrm{Mult}\\, \\overline{b})\\overline{1}$, yang tereduksi ke $(\\mathrm{Mult}\\, \\overline{b})^e(\\overline{1})$: $\\mathrm{Mult}\\, \\overline{b}$ diterapkan $e$ kali pada $\\overline{1}$.\nKarena $\\mathrm{Mult}\\, \\overline{b}\\, \\overline{k} \\twoheadrightarrow \\overline{bk}$, dari yang paling dalam kita peroleh $\\overline{1}$, lalu $\\overline{b}$, lalu $\\overline{b^2}$, sampai $\\overline{b^e}$. Untuk $e = 0$, yang tersisa adalah $\\overline{1}$, tepat $b^0 = 1$.\nContoh: $\\mathrm{Exp}'\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\mathrm{Mult}\\, \\overline{2}(\\mathrm{Mult}\\, \\overline{2}(\\mathrm{Mult}\\, \\overline{2}\\, \\overline{1})) \\twoheadrightarrow \\overline{8}$.\nDi sini titik awalnya $\\overline{1}$, bukan $\\overline{0}$: mulai dari nol, berapa kali pun dikalikan, hasilnya tetap nol.",
+        "formula": "\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e} \\twoheadrightarrow (\\mathrm{Mult}\\, \\overline{b})^e(\\overline{1}) \\twoheadrightarrow \\overline{b^e} \\qquad \\mathrm{Exp}'\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\overline{8}",
+        "formulaCaption": "Perpangkatan versi kedua: kalikan dengan b sebanyak e kali, mulai dari satu."
+      },
+      {
+        "id": "sec-exp-editorial",
+        "badge": "Pengayaan · Catatan Penyunting",
+        "title": "Proyektor yang Memutar Proyektor",
+        "analogy": "Larut sore, Kang Aceng menunjukkan resep yang paling pendek: gulungan eksponen diberi gulungan basis sebagai gerakannya. \"Gulungan yang mengulang gulungan,\" bisiknya. Si Engkol berputar dengan irama yang berlipat-lipat, dan Opik terpana. Lalu Kang Aceng mencoba eksponen nol, dan Si Engkol menyerahkan sesuatu yang tampak seperti gulungan satu, tetapi rupanya lain. Abah Emen terkekeh. \"Cantik, tapi rewel.\"",
+        "explanation": "Catatan penyunting kedua di sumber naskah menyebut definisi perpangkatan yang sangat sederhana: $\\mathrm{Exp} \\equiv \\lambda be.\\, eb$, dengan basis $b$ lebih dulu dan eksponen $e$ kemudian. Secara intuitif $eb$ adalah $b^e$ menurut cara kita menyandikan bilangan: numeral $\\overline{b}$ sendiri dipakai sebagai gerakan yang diulang $e$ kali.\nUntuk $e \\ge 1$ ini bekerja dengan reduksi-$\\beta$ saja; misalnya $\\overline{2}\\, \\overline{2}$ tereduksi ke $\\lambda x.\\, \\lambda z.\\, x(x(x(xz)))$, yang setara-$\\alpha$ dengan $\\overline{4}$.\nTetapi catatan itu menambahkan: tanpa reduksi-$\\eta$, definisi ini tidak bekerja untuk eksponen $0$. Memang $\\overline{0}\\, \\overline{b}$ tereduksi ke $\\lambda x.\\, x$, yang normal tetapi bukan numeral $\\overline{1} \\equiv \\lambda fx.\\, fx$. Keduanya hanya setara bila reduksi-$\\eta$ diizinkan, karena $\\lambda f.\\, \\lambda x.\\, fx \\to_\\eta \\lambda f.\\, f$.",
+        "formula": "\\mathrm{Exp}\\, \\overline{b}\\, \\overline{0} \\twoheadrightarrow \\overline{0}\\, \\overline{b} \\twoheadrightarrow \\lambda x.\\, x \\qquad \\overline{1} \\equiv \\lambda f.\\, \\lambda x.\\, fx \\to_\\eta \\lambda f.\\, f",
+        "formulaCaption": "Catatan penyunting naskah: Exp ≡ λbe.eb gagal di eksponen nol tanpa reduksi-η."
+      },
+      {
+        "id": "sec-pred-teaser",
+        "badge": "Penutup Naskah · Peringatan",
+        "title": "Memutar Mundur Satu Bingkai",
+        "analogy": "Menjelang pemutaran, Opik meminta Si Engkol memutar mundur satu bingkai, karena ia ingin melihat ulang gambar kucing buatan Hilda. Si Engkol diam. Lensa kuningannya berkedip-kedip. Abah Emen tertawa pelan. \"Proyektor tua juga begitu. Maju itu gampang. Mundur itu urusan lain.\" Kang Aceng mencatat sesuatu di bukunya: \"Minggu depan: pasangan.\"",
+        "explanation": "Naskah menutup bagian ini dengan satu kalimat: pendahulu dan pengurangan pada numeral Church tidak semudah yang mungkin kita kira, karena keduanya menuntut penyandian pasangan.\nAlasannya terasa dari semua term di atas. Numeral $\\overline{n}$ hanya bisa melakukan satu hal: menerapkan sebuah gerakan sebanyak $n$ kali. Kita bisa menambah penerapan di luar ($\\mathrm{Succ}$), di dalam ($\\mathrm{Succ}'$), menyambung ($\\mathrm{Add}$), atau mengulang ($\\mathrm{Mult}$). Tetapi tidak ada cara langsung untuk membuang satu penerapan $f$ dari $f^n(x)$.\nFungsi pendahulu didefinisikan $\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(n+1) = n$. Cara mendefinisikannya dengan term lambda, memakai pasangan yang berjalan satu langkah di belakang, adalah pokok bagian berikutnya.",
+        "formula": "\\mathrm{pred}(0) = 0 \\qquad \\mathrm{pred}(n+1) = n \\qquad \\text{butuh pasangan}",
+        "formulaCaption": "Peringatan naskah: fungsi pendahulu dan pengurangan menuntut penyandian pasangan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Gulungan Latihan di Meja Sambung",
+        "analogy": "Sebelum lampu dipadamkan untuk pemutaran, Kang Aceng menaruh lima gulungan kecil di meja sambung, masing-masing dengan kertas soal terselip. \"Siapa yang selesai duluan,\" katanya, \"boleh memutar engkol di pemutaran nanti.\" Opik langsung mengambil yang paling atas.",
+        "explanation": "Coba kerjakan sendiri, langkah demi langkah.\n1. Tuliskan seluruh langkah reduksi $\\mathrm{Succ}\\, \\overline{2}$ sampai bentuk normal, lalu hitung banyaknya langkah.\n2. Jelaskan dengan kata-katamu sendiri mengapa $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ mendefinisikan-$\\lambda$ penerus (soal dari naskah).\n3. Reduksi $\\mathrm{Add}'\\, \\overline{1}\\, \\overline{2}$ sampai $\\overline{3}$, dan catat urutan mana yang kamu pilih.\n4. Tunjukkan bahwa $\\mathrm{Mult}\\, \\overline{0}\\, \\overline{m} \\twoheadrightarrow \\overline{0}$ untuk setiap $m$. Apakah $\\mathrm{Mult}\\, \\overline{m}\\, \\overline{0}$ juga tereduksi ke $\\overline{0}$?\n5. Jelaskan mengapa $\\mathrm{Mult}'$ dan $\\mathrm{Exp}'$ bekerja (soal dari naskah), dan apa yang terjadi bila titik awal $\\overline{0}$ dan $\\overline{1}$ ditukar.",
+        "formula": "\\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow\\; ? \\qquad \\mathrm{Add}'\\, \\overline{1}\\, \\overline{2} \\twoheadrightarrow\\; ? \\qquad \\mathrm{Mult}\\, \\overline{0}\\, \\overline{m} \\twoheadrightarrow\\; ?",
+        "formulaCaption": "Tiga dari lima soal latihan: jalankan sendiri dan catat setiap langkah."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Yang Dibawa Pulang",
+        "title": "Empat Resep di Dinding Klub",
+        "analogy": "Di dinding ruang proyektor, di samping poster film bisu lama, kini tertempel empat kartu tulisan tangan Hilda: satu lagi, sambung, engkol, dan tumpuk. Di bawahnya Opik menambahkan kartu kelima dengan tanda tanya besar: mundur.",
+        "explanation": "Sekarang kamu bisa menulis term lambda untuk penerus, penjumlahan, dan perkalian, dan menjalankannya pada numeral Church sampai tiba di numeral jawaban.\nPenerus $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$ menambah satu penerapan $f$ di luar; $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ menambahkannya di dalam. Penjumlahan $\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$ menyambung dua pengulangan; $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$ mengulang penerus. Perkalian $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$ mengulang sebuah pengulangan. $\\mathrm{Mult}'$ dan $\\mathrm{Exp}'$ menumpuk penjumlahan dan perkalian yang diulang, mulai dari $\\overline{0}$ dan $\\overline{1}$.\nSemua bukti bertumpu pada satu fakta: numeral $\\overline{n}$ adalah pengulang, $\\overline{n}fx \\twoheadrightarrow f^n(x)$ untuk $f$ dan $x$ apa pun, termasuk ketika $f$ sendiri sebuah term seperti $\\mathrm{Succ}$ atau $\\overline{m}f$.",
+        "formula": "\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1} \\qquad \\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n+m} \\qquad \\mathrm{Mult}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{nm}",
+        "formulaCaption": "Tiga proposisi bagian ini dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Pasangan yang Berjalan Satu Langkah di Belakang",
+        "analogy": "Lampu ruangan dipadamkan. Kacapi dan gamelan degung mulai mengiringi film bisu di layar kain, dan Si Engkol memutar engkolnya dengan irama tetap: tiga putaran, dua puluh empat bingkai, satu detik, lagi dan lagi. Di kursi belakang, Opik berbisik kepada Hilda, \"Kalau mau mundur, Si Engkol harus ingat bingkai sebelumnya, ya?\" Hilda tersenyum dalam gelap. Itulah gagasan bagian berikutnya.",
+        "explanation": "Penerus, penjumlahan, dan perkalian sudah terbukti terdefinisi-$\\lambda$, dan perpangkatan menyusul lewat $\\mathrm{Exp}'$. Bagian berikutnya menghadapi tantangan yang ditinggalkan naskah: mendefinisikan pendahulu.\nGagasannya adalah menyandikan pasangan di dalam kalkulus lambda, lalu menjalankan pengulangan atas pasangan: setiap langkah mengubah pasangan $\\langle j, k \\rangle$ menjadi $\\langle k, k+1 \\rangle$, mulai dari $\\langle 0, 0 \\rangle$. Setelah $n \\ge 1$ langkah pasangannya menjadi $\\langle n-1, n \\rangle$, sehingga komponen pertama selalu tertinggal satu langkah dan memberi pendahulu.\nSemua ini menjadi bahan bagi tujuan besar bab: setiap fungsi rekursif primitif, lalu setiap fungsi rekursif parsial, terdefinisi-$\\lambda$.",
+        "formula": "\\text{penerus, penjumlahan, perkalian} \\;\\longrightarrow\\; \\text{pasangan dan pendahulu} \\;\\longrightarrow\\; \\text{fungsi rekursif primitif}",
+        "formulaCaption": "Arah bab selanjutnya: dari aritmetika dasar ke pasangan, lalu ke seluruh fungsi rekursif primitif."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Tiga Putaran Sebelum Lampu Padam",
+    "subtitle": "Di sebuah klub film di lantai dua ruko tua di Jalan Braga, seorang bekas juru proyektor mengajari robot yang tak kenal angka cara menambah satu bingkai, menyambung dua pita, dan memutar engkol, sementara seorang bocah menunggu saat ia boleh memutar mundur.",
+    "setting": "Jalan Braga, Kota Bandung, Jawa Barat, pada suatu Sabtu di musim hujan: deret ruko Art Deco bercat pucat dengan jendela-jendela tinggi, trotoar batu andesit, gedung bioskop tua Majestic di ujung jalan, lukisan-lukisan yang dipajang di kaki lima, hujan sore yang turun sebentar lalu reda; di lantai dua sebuah ruko, Klub Layar Loteng, bioskop kecil rekaan dengan dua belas kursi lipat, layar kain putih, proyektor film 35 milimeter berengkol yang dipugar, meja sambung film dengan selotip sambung, kaleng-kaleng pita film, kacapi dan seperangkat kecil gamelan degung untuk mengiringi malam film bisu; Si Engkol, robot juru proyektor dari bambu, rotan, dan kuningan; dan, dalam buku sketsa seorang siswi animasi, Sungai Reduksi Beta di Pulau Abstraksi, sungai pita film yang bermuara di satu gulungan",
+    "backgroundImage": "/images/fungsi-aritmetika-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Hujan sore baru saja reda ketika Abah Emen menaiki tangga kayu sempit di sebuah ruko tua di Jalan Braga. Di ujung jalan, gedung bioskop Majestic berdiri seperti yang ia ingat sejak kecil, pucat dan anggun, walaupun kini tak lagi memutar film setiap malam. Abah sudah lewat tujuh puluh lima tahun. Iket batik cokelat soga melingkar di kepalanya, kardigan abu-abu membungkus kemeja putihnya, dan kacamata baca berbingkai cokelat tebal tergantung di lehernya. Di tangannya ada termos kopi. Di lantai dua, di balik pintu bertuliskan cat putih yang sudah mengelupas, menunggu Klub Layar Loteng.",
+      "Klub itu hanya sebuah ruangan memanjang: dua belas kursi lipat dalam tiga baris, layar kain putih di dinding ujung, dan di belakang, di atas meja kayu jati, sebuah proyektor film 35 milimeter berengkol yang dipugar para relawan dari rongsokan. Abah Emen puluhan tahun menjadi juru proyektor di bioskop-bioskop tua Bandung. Proyektor di sana bertenaga listrik, tetapi ayahnya dulu mengajarinya memutar engkol dengan tangan. Proyektor klub ini disetel supaya satu putaran engkol memajukan pita tepat delapan bingkai. \"Tangan juru proyektor tidak menghitung bingkai,\" kata Abah setiap kali ada yang bertanya. \"Ia menghitung putaran.\"",
+      "Di sudut ruangan berdiri Si Engkol, robot setinggi dada orang dewasa. Badannya tabung rotan anyam di atas rangka bambu, matanya satu lensa bundar dari kuningan, kaki-kakinya tiga roda kayu kecil, dan lengan kanannya berujung gagang engkol kuningan. Kang Aceng, pemrogram yang menjadi relawan klub, merakitnya bersama Hilda, cucu Abah, siswi SMK jurusan animasi. Kang Aceng sengaja memberinya otak yang sangat sederhana: Si Engkol hanya bisa membuat resep dan menjalankan resep. \"Seperti kalkulus lambda,\" kata Kang Aceng. \"Tanpa angka. Tanpa tambah. Tanpa kali.\" Malam ini, untuk pemutaran film bisu bulanan, Si Engkol harus menjadi juru proyektor. Ia harus tahu berapa bingkai harus diputar, padahal ia tidak kenal bilangan.",
+      "Hilda menjelaskan kepada Opik, adiknya yang sembilan tahun, yang sejak tadi sibuk menghitung kursi. \"Bagi Si Engkol, tiga bukan angka. Tiga itu gulungan perintah: beri aku sebuah gerakan dan titik awal, akan kukerjakan gerakan itu tiga kali.\" Ia memberi contoh: gulungan tiga diberi gerakan \"majukan satu bingkai\" dan titik awal \"pita pemandu kosong\", maka pita maju tiga bingkai. Gulungan yang sama diberi gerakan \"tepuk tangan\", maka terdengar tiga tepukan. Opik mencoba menepuk tiga kali, lalu mengangguk pelan. \"Jadi gulungan itu cuma ingat berapa kali,\" katanya. \"Bukan ingat apa.\" Hilda tersenyum lebar. Kang Aceng menuliskannya di papan kecil: 3̄ ≡ λfx.f(f(fx)).",
+      "Resep pertama datang dari Abah. \"Kalau disuruh menambah satu bingkai, jalankan dulu gulungan yang diberikan sampai habis, lalu engkol satu bingkai lagi.\" Kang Aceng mengetik kebiasaan itu: Succ ≡ λa.λfx.f(afx). Opik diberi kehormatan menjalankannya pada gulungan nol. Si Engkol bergerak tiga kali. Ia memasukkan gulungan nol ke dalam resep. Ia memberi gulungan nol gerakan \"majukan\", dan gulungan itu menyerahkan resep yang tak berbuat apa-apa. Ia menjalankan resep kosong itu pada pita. Lalu lengan engkolnya bergeser sedikit, dan di layar muncul tepat satu bingkai: seekor kucing yang digambar Hilda, sedang mengangkat satu kaki.",
+      "Hilda menggaruk kepala. \"Bah, waktu bikin animasi, aku menggambar bingkai pembuka dulu, baru urutan geraknya. Kalau Si Engkol memutar satu bingkai lebih dulu, baru menjalankan gulungan, hasilnya sama, kan?\" Kang Aceng mengetik versi Hilda: Succ′ ≡ λn.λfx.nf(fx). Mereka menjalankannya pada gulungan dua. Si Engkol memutar satu bingkai, lalu dua lagi. Di layar, tiga bingkai kucing. Abah Emen menyeruput kopinya. \"Pita tidak peduli bingkai tambahan datang duluan atau belakangan. Pita cuma tahu berapa kali ia ditarik.\"",
+      "Resep kedua lahir di meja sambung. Hilda memotong dua potong pita pendek, satu berisi tiga bingkai kucing yang melangkah, satu berisi dua bingkai kucing yang melompat, lalu menyambungnya dengan selotip sambung seperti yang diajarkan Abah. Kang Aceng menulis: Add ≡ λab.λfx.af(bfx). \"Gulungan kedua jalan duluan, gulungan pertama menyusul dari tempat gulungan kedua berhenti,\" jelasnya. Si Engkol menjalankan resep itu pada gulungan dua dan gulungan tiga. Di layar, kucing melangkah tiga kali lalu melompat dua kali. \"Lima,\" seru Opik. \"Sambungannya tidak kelihatan,\" kata Abah puas.",
+      "Opik tidak sabar menunggu kakaknya memotong pita. Ia menemukan tombol kayu di panel Si Engkol bertuliskan \"satu lagi\", yang menjalankan resep Succ. Ia mengambil gulungan tiga milik Hilda dan menekan tombol itu dua kali, sebanyak bingkai di gulungannya sendiri. \"Lima juga!\" Kang Aceng tertawa. \"Itu resep penjumlahan yang kedua: gulungan pertama dipakai untuk mengulang tombol satu lagi.\" Opik bertanya apakah tombol yang paling luar boleh dijalankan duluan. Kang Aceng menggambar sungai bercabang di papan. \"Di Pulau Abstraksi ada Sungai Reduksi Beta. Cabangnya boleh diarungi ke mana saja. Tapi kalau muaranya ada, muaranya cuma satu.\" Hilda menggambar sebuah gulungan kecil di muara itu.",
+      "Lalu Abah Emen berdiri dan memegang engkol proyektor tua. Ia memutarnya sekali dengan pelan, dan pita maju delapan bingkai. \"Satu putaran itu gerakan baru,\" kata Kang Aceng, matanya berbinar. \"Dibuat dari gerakan lama: majukan satu bingkai, delapan kali.\" Ia mengetik: Mult ≡ λab.λfx.a(bf)x. Gulungan delapan diberi gerakan \"majukan\", menghasilkan satu putaran. Gulungan tiga mengulang putaran itu tiga kali. Lengan engkol Si Engkol berputar tiga putaran penuh, dan dua puluh empat bingkai lewat di layar: satu detik film, kucing yang berlari menyeberang layar dari kiri ke kanan.",
+      "Opik menunjuk kursi-kursi lipat. \"Tiga baris, empat kursi sebaris. Satu baris kuulang tiga kali. Dua belas!\" Kang Aceng menjalankan Mult pada gulungan tiga dan gulungan empat, dan Si Engkol setuju. Opik mencoba cara lain: mulai dari gulungan kosong, menambahkan empat, tiga kali berturut-turut. Dua belas lagi. \"Itu Mult yang kedua,\" kata Kang Aceng, lalu menulis Mult′ ≡ λab.a(Add b)0̄ dan, di bawahnya, resep perpangkatan yang mengalikan berulang-ulang mulai dari satu. Ia juga mencoba resep paling pendek, gulungan eksponen yang diberi gulungan basis sebagai gerakan. Resep itu indah, tetapi pada eksponen nol Si Engkol menyerahkan sesuatu yang rupanya bukan gulungan satu. \"Cantik, tapi rewel,\" kekeh Abah.",
+      "Pukul tujuh malam, lampu ruangan dipadamkan. Dua belas kursi terisi: tetangga, mahasiswa, dua turis yang tersesat dari kafe di bawah. Kang Aceng memetik kacapi di sisi layar, ditemani dua pemain gamelan degung dari sebuah sanggar di Bandung. Film bisu lama bergulir di layar kain, gambarnya bergetar lembut. Si Engkol memutar engkolnya dengan irama tetap, tiga putaran setiap detik, menghitung detik dengan resep yang ia jalankan tanpa tahu satu angka pun. Abah Emen duduk di kursi paling belakang, tangannya bergerak pelan di pangkuan, seolah ikut memutar.",
+      "Di tengah film, Opik berbisik, \"Si Engkol, mundur satu bingkai! Aku mau lihat lagi.\" Si Engkol diam. Lensa kuningannya berkedip-kedip, engkolnya tertahan. Sesudah film selesai, Abah Emen bercerita. Waktu muda, setiap habis pemutaran ia harus menggulung balik pita-pita besar di alat penggulung tersendiri, di meja tersendiri, dengan tangan yang pegal. \"Maju itu kerja proyektor,\" katanya. \"Mundur itu kerja lain, pakai alat lain.\" Kang Aceng mengangguk pelan. Di kalkulus lambda pun begitu: numeral hanya bisa menambah penerapan, tidak bisa membuang satu. Untuk mundur, Si Engkol harus membawa dua hal sekaligus: bingkai yang sekarang dan bingkai sebelumnya.",
+      "Kang Aceng menulis di buku catatannya: \"Minggu depan: pasangan.\" Hilda menutup buku sketsanya, lalu membukanya lagi. Di halaman terakhir ia menggambar Sungai Reduksi Beta sebagai pita film yang mengalir di antara pulau-pulau bulat rekaan, bercabang, lalu bertemu di satu muara, tempat sebuah gulungan menunggu. Di tepi sungai itu ia menggambar proyektor yang sedang menerima proyektor lain sebagai gerakannya. \"Mesin yang menerima mesin,\" gumamnya. Abah Emen, yang mengintip dari balik bahunya, mengetuk gambar itu. \"Mesin yang hanya bisa maju pun,\" katanya, \"bisa menghitung apa saja yang maju.\"",
+      "Di luar, Jalan Braga sudah basah lagi oleh gerimis. Lampu-lampu toko memantul di batu andesit, dan Majestic berdiri gelap di ujung jalan. Opik tertidur di punggung kakaknya sambil menggenggam selembar sisa pita berisi satu bingkai kucing. Si Engkol ditinggal di sudut ruangan, engkolnya diam, lensanya redup. Di papan kecil klub masih tertulis empat resep, tangan Kang Aceng dan Hilda bergantian: satu lagi, sambung, engkol, tumpuk. Dan di bawahnya, tulisan Opik yang besar dan miring: mundur?"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Sore hari di Klub Layar Loteng: cahaya keemasan masuk dari jendela tinggi, Hilda berjongkok menjelaskan sesuatu kepada Opik sambil mengangkat tiga jari, Opik menepuk tangan, dan Si Engkol menatap mereka dengan lensa kuningannya di samping proyektor berengkol.",
+        "quote": "Jadi gulungan itu cuma ingat berapa kali. Bukan ingat apa."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Malam film bisu: ruangan gelap, berkas cahaya proyektor melintas di atas kepala penonton ke layar kain, Kang Aceng memetik kacapi di sisi layar, dan Si Engkol memutar engkol dengan irama tetap di belakang.",
+        "quote": "Tiga putaran setiap detik, dihitung dengan resep yang tak tahu satu angka pun."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Engkol yang hanya bisa membuat resep dan menjalankan resep",
+        "texConcept": "Kalkulus lambda: abstraksi dan aplikasi, tanpa angka",
+        "formula": "M ::= x \\mid (M\\,N) \\mid (\\lambda x.\\, M)",
+        "explanation": "Tak ada lambang bilangan atau operasi aritmetika; semuanya harus dibangun dari term."
+      },
+      {
+        "storyElement": "Gulungan perintah yang hanya ingat berapa kali",
+        "texConcept": "Numeral Church",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)",
+        "explanation": "Numeral menerima gerakan f dan titik awal x, lalu menerapkan f sebanyak n kali."
+      },
+      {
+        "storyElement": "Aturan di papan: gulungan masuk, gulungan jawaban keluar",
+        "texConcept": "Term yang mendefinisikan-λ sebuah fungsi",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+        "explanation": "Diterapkan pada numeral masukan, term harus tereduksi ke numeral nilai fungsinya."
+      },
+      {
+        "storyElement": "Kebiasaan Abah: jalankan gulungan, lalu satu bingkai lagi",
+        "texConcept": "Term penerus",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)",
+        "explanation": "Succ menerapkan f sebanyak a kali, lalu sekali lagi di luar."
+      },
+      {
+        "storyElement": "Tiga gerakan Si Engkol pada gulungan nol",
+        "texConcept": "Contoh naskah: penerus dari nol dalam tiga langkah",
+        "formula": "\\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}",
+        "explanation": "Masukkan argumen, terapkan nol pada f, terapkan identitas pada x."
+      },
+      {
+        "storyElement": "Bingkai pembuka Hilda yang digambar lebih dulu",
+        "texConcept": "Penerus cara lain (soal naskah)",
+        "formula": "\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)",
+        "explanation": "Succ' menerapkan f sekali pada x lebih dulu, lalu n kali; tetap n + 1 kali."
+      },
+      {
+        "storyElement": "Dua pita yang disambung di meja sambung",
+        "texConcept": "Penjumlahan pertama",
+        "formula": "\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)",
+        "explanation": "m penerapan f di dalam, lalu n penerapan lagi di luar."
+      },
+      {
+        "storyElement": "Tombol satu lagi yang ditekan Opik berulang kali",
+        "texConcept": "Penjumlahan kedua",
+        "formula": "\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b",
+        "explanation": "Numeral n dipakai untuk mengulang term penerus n kali, mulai dari numeral m."
+      },
+      {
+        "storyElement": "Sungai bercabang dengan satu muara",
+        "texConcept": "Ketunggalan bentuk normal (sifat Church–Rosser)",
+        "formula": "M \\twoheadrightarrow \\overline{k},\\; M \\twoheadrightarrow \\overline{l} \\;\\Longrightarrow\\; k = l",
+        "explanation": "Urutan reduksi mana pun yang sampai ke numeral, numeralnya sama."
+      },
+      {
+        "storyElement": "Satu putaran engkol berisi delapan bingkai",
+        "texConcept": "Gerakan baru dari numeral: m̄f",
+        "formula": "\\overline{m}f \\twoheadrightarrow \\lambda x.\\, f^m(x)",
+        "explanation": "Numeral yang diberi f menjadi fungsi yang menerapkan f sebanyak m kali."
+      },
+      {
+        "storyElement": "Tiga putaran engkol, dua puluh empat bingkai",
+        "texConcept": "Perkalian",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x",
+        "explanation": "Numeral n mengulang gerakan 'm kali f' sebanyak n kali: nm penerapan."
+      },
+      {
+        "storyElement": "Opik menambahkan empat, tiga kali, dari gulungan kosong",
+        "texConcept": "Perkalian sebagai penjumlahan berulang",
+        "formula": "\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0}",
+        "explanation": "Add m̄ diterapkan n kali pada numeral nol."
+      },
+      {
+        "storyElement": "Resep perpangkatan yang mengalikan berulang dari satu",
+        "texConcept": "Perpangkatan sebagai perkalian berulang",
+        "formula": "\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}",
+        "explanation": "Mult b̄ diterapkan e kali pada numeral satu."
+      },
+      {
+        "storyElement": "Resep terpendek yang rewel di eksponen nol",
+        "texConcept": "Catatan penyunting: Exp ≡ λbe.eb",
+        "formula": "\\mathrm{Exp} \\equiv \\lambda be.\\, eb",
+        "explanation": "Tanpa reduksi-η, 0̄ b̄ tereduksi ke λx.x, bukan numeral satu."
+      },
+      {
+        "storyElement": "Si Engkol yang tak bisa mundur satu bingkai",
+        "texConcept": "Pendahulu tidak mudah",
+        "formula": "\\mathrm{pred}(n+1) = n",
+        "explanation": "Numeral hanya menambah penerapan f; membuang satu butuh pasangan."
+      },
+      {
+        "storyElement": "Alat penggulung balik di meja tersendiri",
+        "texConcept": "Pasangan sebagai alat bantu (bagian berikutnya)",
+        "formula": "\\langle M, N \\rangle",
+        "explanation": "Untuk mundur, perlu membawa dua hal sekaligus: yang sekarang dan yang sebelumnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cakcak Ingin Berbunyi Sekali Lagi",
+    "subtitle": "Seekor cicak kecil yang tinggal di balik layar bioskop tua belajar dari Aki Tokek dan Nini Kalong bahwa hitungan besar bisa dibangun dari bunyi kecil yang diulang.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bunyi Aki Tokek",
+        "text": "Di loteng sebuah gedung tua di Jalan Braga, di balik layar putih yang besar, tinggallah Cakcak, cicak kecil berwarna krem. Setiap sore ia mendengar Aki Tokek di balok atap berbunyi, \"Tokek! Tokek! Tokek!\" Cakcak ingin berbunyi sebanyak itu juga. Tetapi setiap kali ia mencoba, yang keluar hanya, \"Ck.\" Satu kali saja, lalu ia lupa harus berapa kali lagi.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Cakcak bisa berbunyi, tetapi belum tahu cara mengulang. Ajak anak berbunyi \"ck\" sekali, lalu tanyakan: bagaimana caranya supaya jadi lebih banyak?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Lagi",
+        "text": "Aki Tokek merayap turun pelan-pelan. \"Begini saja, Cakcak. Berbunyilah sebanyak yang kamu bisa. Lalu, apa pun yang sudah kamu bunyikan, tambah satu lagi.\" Cakcak berbunyi, \"Ck, ck.\" Lalu ia ingat pesan Aki, dan menambah, \"Ck!\" Sekarang tiga! Cakcak melompat kegirangan di atas balok kayu.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Ini gagasan menambah satu: kerjakan yang sudah ada, lalu sekali lagi. Minta anak bertepuk dua kali, lalu \"satu lagi\". Berapa tepukan semuanya?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Lagu Nini Kalong",
+        "text": "Dari kasau paling tinggi, Nini Kalong yang sedang bergelantung terbalik membuka sebelah matanya. \"Cakcak, coba bunyikan laguku dua kali, lalu laguku yang tiga kali, langsung bersambung.\" Cakcak menarik napas. \"Ck, ck. Ck, ck, ck.\" Nini Kalong tersenyum. \"Nah, dua lagu pendek bersambung menjadi satu lagu yang lebih panjang.\" Cakcak menghitung di kepalanya: lima!",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Menyambung dua pengulangan sama dengan menjumlahkan. Bertepuklah dua kali bersama anak, lalu langsung tiga kali. Tanyakan: berapa semuanya?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Ikatan Bunyi",
+        "text": "Aki Tokek berkata, \"Sekarang yang sulit. Ikat tiga bunyimu menjadi satu ikatan: ck-ck-ck. Lalu bunyikan ikatan itu dua kali.\" Mula-mula Cakcak pusing menghitung satu per satu. Lalu ia berhenti menghitung bunyi, dan mulai menghitung ikatan. \"Ck-ck-ck! Ck-ck-ck!\" Dua ikatan, dan setiap ikatan berisi tiga. \"Enam,\" bisik Nini Kalong dari atas.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Mengulang sebuah ikatan sama dengan mengalikan. Ajak anak membuat ikatan tiga tepukan, lalu mengulang ikatan itu dua kali. Hitung bersama: enam."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tak Bisa Mundur",
+        "text": "Malam itu lampu dipadamkan dan film mulai diputar di layar. Dari balik layar, Cakcak berbunyi mengikuti irama mesin: ikatan demi ikatan, rapi sekali. Lalu ia mencoba berbunyi mundur, membuang satu bunyi yang sudah keluar. Tidak bisa. Bunyi yang sudah keluar tidak bisa ditarik lagi. Aki Tokek terkekeh. \"Maju itu mudah, Cakcak. Mundur itu cerita lain, lain kali.\" Cakcak tertidur sambil tersenyum.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Menambah itu mudah, mengurangi lebih sulit. Tanyakan kepada anak: kalau kita sudah bertepuk lima kali, bisakah kita \"membatalkan\" satu tepukan?"
+      }
+    ],
+    "moral": "Hitungan yang besar tidak perlu dipelajari sekaligus. Cukup satu bunyi kecil, lalu belajar tiga hal: menambah satu lagi, menyambung dua lagu, dan mengulang sebuah ikatan. Dari tiga kebiasaan itu, tumbuh hitungan sebanyak apa pun. Tetapi mengambil kembali yang sudah diberikan adalah pelajaran lain, yang butuh akal lain."
+  },
+  "poem": {
+    "title": "Satu Lagi",
+    "subtitle": "Sepuluh bait empat baris tentang proyektor berengkol di Jalan Braga, gulungan yang hanya ingat berapa kali, pita yang disambung, putaran yang berisi delapan, dan mesin yang tak bisa mundur.",
+    "image": "/images/fungsi-aritmetika-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di loteng Braga, hujan baru reda,",
+          "proyektor tua menunggu tangan,",
+          "ia tak tahu angka, tak tahu bilangan,",
+          "ia hanya tahu: tarik, lalu tarik juga."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga bukan benda di kaleng pita,",
+          "tiga adalah perintah yang sabar:",
+          "beri aku gerakan dan titik awal,",
+          "akan kuulang tanpa bertanya apa."
+        ]
+      },
+      {
+        "lines": [
+          "Nol adalah pita pemandu yang putih,",
+          "tak ada yang ditarik, tak ada yang lewat,",
+          "tetapi ia tetap sebuah gulungan,",
+          "menunggu gerakan yang tak pernah tiba."
+        ]
+      },
+      {
+        "lines": [
+          "Jalankan gulungan sampai habis,",
+          "lalu satu bingkai lagi, kata Abah,",
+          "f di luar semua f yang lain,",
+          "dan n menjadi n tambah satu."
+        ]
+      },
+      {
+        "lines": [
+          "Atau satu bingkai lebih dulu,",
+          "seperti bingkai pembuka Hilda,",
+          "pita tak mengenal depan dan belakang,",
+          "ia hanya mengenal berapa kali."
+        ]
+      },
+      {
+        "lines": [
+          "Dua pita bertemu di meja sambung,",
+          "selotip tipis tak terlihat di layar,",
+          "m kali di dalam, n kali di luar,",
+          "lima bingkai, tak ada yang ingat asalnya."
+        ]
+      },
+      {
+        "lines": [
+          "Atau tekan tombol satu lagi,",
+          "sebanyak bingkai di gulunganmu sendiri,",
+          "sungai bercabang di Pulau Abstraksi",
+          "dan semua cabang tiba di satu muara."
+        ]
+      },
+      {
+        "lines": [
+          "Satu putaran engkol, delapan bingkai,",
+          "tangan tak menghitung yang kecil-kecil,",
+          "ia menghitung putaran, dan putaran",
+          "adalah pengulangan yang diulang lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Tambah berulang menjadi kali,",
+          "kali berulang menjadi pangkat,",
+          "dari nol, dari satu, titik awal yang tepat,",
+          "resep bertumpuk seperti anak tangga."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi mundur satu, anak itu meminta,",
+          "dan mesin diam, lensanya berkedip,",
+          "maju adalah kebiasaan yang mudah,",
+          "mundur menunggu sepasang ingatan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang sengaja tidak selalu tertib, seperti bunyi proyektor yang tidak pernah benar-benar rata. Citranya diambil dari Klub Layar Loteng di Jalan Braga: loteng ruko tua, proyektor berengkol, pita pemandu, meja sambung, selotip, dan kursi lipat. Bait pertama menghadirkan mesin yang tak kenal bilangan, seperti kalkulus lambda yang hanya punya abstraksi dan aplikasi. Bait kedua dan ketiga mengingat numeral Church: tiga sebagai perintah mengulang, dan nol sebagai gulungan yang tidak menerapkan apa pun. Bait keempat dan kelima adalah dua term penerus, Succ yang menaruh penerapan tambahan di luar dan Succ' yang menaruhnya di dalam. Bait keenam dan ketujuh adalah dua term penjumlahan: menyambung dua pengulangan, dan mengulang tombol penerus, dengan sungai bercabang sebagai lambang ketunggalan bentuk normal. Bait kedelapan adalah perkalian: putaran engkol sebagai pengulangan yang diulang. Bait kesembilan menumpuk penjumlahan menjadi perkalian dan perkalian menjadi perpangkatan, dengan titik awal nol dan satu. Bait terakhir menutup dengan peringatan naskah: pendahulu butuh pasangan, \"sepasang ingatan\"."
+  },
+  "verse": {
+    "surahTitle": "Yang Maju Bingkai demi Bingkai",
+    "subtitle": "Sembilan ayat alegoris tentang gerakan yang diulang, tambahan satu, sambungan yang tak berbekas, pengulangan yang diulang, dan langkah mundur yang belum tersedia.",
+    "invocation": "Dengan mengingat tangan yang memutar engkol dalam gelap, yang tidak menghitung bingkai satu per satu tetapi menghitung putaran, dan yang tahu bahwa setiap putaran menyimpan hitungannya sendiri.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah mesin yang tak mengenal bilangan, yang hanya tahu menerima dan menjalankan. Darinya pun hitungan dapat tumbuh.",
+        "gloss": "Kalkulus lambda hanya punya abstraksi dan aplikasi; penerus, penjumlahan, dan perkalian harus dibangun sebagai term."
+      },
+      {
+        "number": 2,
+        "text": "Bilangan adalah perintah yang sabar: ia menunggu sebuah gerakan dan sebuah awal, lalu mengulang gerakan itu tanpa bertanya apa.",
+        "gloss": "Numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ menerapkan $f$ apa pun sebanyak $n$ kali pada $x$ apa pun."
+      },
+      {
+        "number": 3,
+        "text": "Kerjakan apa yang telah ada, lalu tambahkan satu. Demikianlah yang sedikit menjadi lebih.",
+        "gloss": "$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$, sehingga $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$."
+      },
+      {
+        "number": 4,
+        "text": "Tambahan itu boleh datang di awal atau di akhir. Yang dihitung bukan tempatnya, melainkan banyaknya.",
+        "gloss": "$\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ menaruh penerapan tambahan di dalam; hasilnya tetap $\\overline{n+1}$."
+      },
+      {
+        "number": 5,
+        "text": "Dua pengulangan yang disambung menjadi satu, dan sambungannya tak berbekas. Yang tersisa hanyalah jumlahnya.",
+        "gloss": "$\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}$; bentuk normal tak menyimpan asal tiap penerapan."
+      },
+      {
+        "number": 6,
+        "text": "Jalan menuju jawaban bercabang banyak, tetapi muaranya satu. Siapa yang tiba, tiba di tempat yang sama.",
+        "gloss": "Karena sifat Church–Rosser, bentuk normal tunggal bila ada; urutan reduksi $\\mathrm{Succ}^n(\\overline{m})$ tidak mengubah numeral hasilnya."
+      },
+      {
+        "number": 7,
+        "text": "Bila sebuah pengulangan diulang, lahirlah hitungan yang berlipat. Tangan yang bijak menghitung putaran, bukan butiran.",
+        "gloss": "$\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$: $\\overline{n}$ mengulang gerakan $\\overline{m}f$, sehingga $f$ diterapkan $nm$ kali."
+      },
+      {
+        "number": 8,
+        "text": "Tumpuklah tambah menjadi kali, dan kali menjadi pangkat, tetapi ingatlah dari mana engkau memulai: dari kosong untuk yang satu, dari satu untuk yang lain.",
+        "gloss": "$\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0}$ dan $\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}$."
+      },
+      {
+        "number": 9,
+        "text": "Yang telah diberikan tak mudah diambil kembali. Untuk melangkah mundur, engkau perlu membawa dua hal sekaligus.",
+        "gloss": "Pendahulu dan pengurangan pada numeral Church tidak semudah penerus; keduanya menuntut penyandian pasangan."
+      }
+    ],
+    "closingReflection": "Ayat-ayat ini merenungi satu kebiasaan yang sangat sederhana, mengulang, dan memperlihatkan bahwa dari kebiasaan itu aritmetika dapat tumbuh tanpa satu angka pun. Bilangan tidak diajarkan sebagai benda, tetapi sebagai perintah mengulang. Menambah satu berarti mengulang sekali lagi. Menjumlah berarti menyambung dua pengulangan. Mengali berarti mengulang sebuah pengulangan. Dan jawaban yang dicapai tidak bergantung pada jalan yang ditempuh, karena muaranya satu. Tetapi renungan ini berakhir dengan kerendahan hati: apa yang mudah ditambahkan belum tentu mudah dikurangi. Langkah mundur menuntut ingatan yang lebih kaya, sepasang, bukan sebuah."
+  },
+  "socratic": {
+    "title": "Bagaimana Fungsi Bisa Menambah, Menjumlah, dan Mengali?",
+    "setting": "Di ruang proyektor Klub Layar Loteng, di lantai dua sebuah ruko tua di Jalan Braga, pada Sabtu sore sesudah hujan: proyektor berengkol di atas meja jati, kaleng-kaleng pita film bertumpuk, meja sambung dengan selotip, dua belas kursi lipat, dan robot berlengan engkol yang duduk diam di sudut.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita sudah punya numeral Church: $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$. Bila kita ingin membuktikan bahwa fungsi penerus terdefinisi-$\\lambda$, apa yang harus kita lakukan?",
+        "choices": [
+          {
+            "label": "Menuliskan sebuah term, lalu menunjukkan bahwa term itu, diterapkan pada $\\overline{n}$, tereduksi ke $\\overline{n+1}$ untuk setiap $n$.",
+            "nextId": "t2",
+            "insight": "Tepat. Penerus adalah fungsi total, jadi hanya syarat pertama definisi mendefinisikan-λ yang perlu diperiksa: setiap masukan numeral harus sampai pada numeral jawaban."
+          },
+          {
+            "label": "Menambahkan lambang $+1$ ke dalam kalkulus lambda.",
+            "nextId": "t2",
+            "insight": "Itu akan mengubah kalkulusnya. Naskah tetap di kalkulus lambda murni: cukup tunjukkan sebuah term yang sudah ada, yang berperilaku seperti penerus pada numeral."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah memilih $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$. Bila kita membaca badannya dari dalam, apa yang dikerjakan $f(afx)$ ketika $a$ adalah $\\overline{n}$?",
+        "choices": [
+          {
+            "label": "$\\overline{n}fx$ menerapkan $f$ sebanyak $n$ kali pada $x$, lalu $f$ di luar menerapkannya sekali lagi.",
+            "nextId": "t3",
+            "insight": "Benar. Seluruhnya $n + 1$ penerapan, dan pembungkus $\\lambda fx$ membuat hasilnya kembali berbentuk numeral."
+          },
+          {
+            "label": "Ia menerapkan $a$ pada $f$ sekali saja, jadi hasilnya $\\overline{1}$.",
+            "nextId": "t3",
+            "insight": "Bukan. $afx$ berarti $a$ diberi gerakan $f$ dan titik awal $x$; bila $a$ adalah $\\overline{n}$, gerakan itu diulang $n$ kali, bukan sekali."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Satu langkah reduksi memberi $\\mathrm{Succ}\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx)$. Apakah term di sebelah kanan sudah sebuah numeral Church?",
+        "choices": [
+          {
+            "label": "Belum. Di dalamnya masih ada redeks $\\overline{n}fx$, jadi bentuknya belum $\\lambda fx.\\, f^k(x)$.",
+            "nextId": "t4",
+            "insight": "Tepat, itu yang ditekankan naskah: fungsi hasil itu sendiri bukan numeral, tetapi bila argumennya numeral, ia tereduksi ke numeral."
+          },
+          {
+            "label": "Sudah, karena ia diawali $\\lambda fx$.",
+            "nextId": "t4",
+            "insight": "Diawali $\\lambda fx$ saja tidak cukup. Badan numeral harus berupa $f$ yang diterapkan berulang pada $x$; di sini badannya masih memuat $\\overline{n}fx$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Redeks itu tersembunyi di dalam badan abstraksi $\\lambda fx.\\, \\dots$. Bolehkah kita mereduksinya di sana?",
+        "choices": [
+          {
+            "label": "Boleh. Reduksi-$\\beta$ boleh dilakukan pada redeks di bagian mana pun dari term, termasuk di dalam badan abstraksi.",
+            "nextId": "t5",
+            "insight": "Benar. Dua langkah mengubah $\\overline{n}fx$ menjadi $f^n(x)$, sehingga seluruhnya menjadi $\\lambda fx.\\, f(f^n(x))$, yaitu $\\overline{n+1}$."
+          },
+          {
+            "label": "Tidak boleh; kita harus menunggu sampai $f$ dan $x$ diberikan dari luar.",
+            "nextId": "t5",
+            "insight": "Reduksi yang dipakai naskah boleh masuk ke dalam abstraksi. Karena itu $\\mathrm{Succ}\\, \\overline{n}$ bisa mencapai bentuk normal $\\overline{n+1}$ tanpa diberi argumen tambahan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah juga mengajukan $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$. Apa bedanya dengan $\\mathrm{Succ}$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Succ}'$ menerapkan $f$ sekali lebih dulu pada $x$, lalu $n$ kali pada hasilnya; $\\mathrm{Succ}$ menaruh penerapan tambahan di luar.",
+            "nextId": "t6",
+            "insight": "Tepat. Letak penerapan tambahan berbeda, banyaknya sama: $f^n(fx)$ dan $f(f^n(x))$ sama-sama $n + 1$ penerapan $f$."
+          },
+          {
+            "label": "$\\mathrm{Succ}'$ menambah dua, karena $f$ muncul dua kali di badannya.",
+            "nextId": "t6",
+            "insight": "Hitung lagi: di badan $nf(fx)$, satu $f$ diberikan kepada $n$ sebagai gerakan, dan satu $f$ diterapkan pada $x$. Yang menambah hanya yang kedua; yang pertama diulang $n$ kali."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang penjumlahan: $\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$. Untuk $\\overline{n}$ dan $\\overline{m}$, penerapan $f$ yang mana yang dikerjakan lebih dulu?",
+        "choices": [
+          {
+            "label": "$\\overline{m}fx$ di dalam, memberi $f^m(x)$; lalu $\\overline{n}$ menerapkan $f$ sebanyak $n$ kali lagi pada hasilnya.",
+            "nextId": "t7",
+            "insight": "Benar. Hasilnya $\\lambda fx.\\, f^n(f^m(x))$, yang identik dengan $\\overline{n+m}$, seperti dua pita yang disambung."
+          },
+          {
+            "label": "$\\overline{n}$ lebih dulu, karena ia argumen pertama.",
+            "nextId": "t7",
+            "insight": "Urutan argumen tidak menentukan urutan kerja. Di badan $af(bfx)$, term $bfx$ berada di dalam, jadi menjadi titik awal bagi $a$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Term kedua, $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$, memberi $\\overline{n}\\, \\mathrm{Succ}\\, \\overline{m}$. Apa peran $\\overline{n}$ di sini?",
+        "choices": [
+          {
+            "label": "Ia menjadi pengulang: $\\mathrm{Succ}$ diterapkan $n$ kali pada $\\overline{m}$.",
+            "nextId": "t8",
+            "insight": "Tepat. Karena $\\overline{n}fx \\twoheadrightarrow f^n(x)$ untuk $f$ apa pun, termasuk $\\mathrm{Succ}$, kita peroleh $\\mathrm{Succ}^n(\\overline{m})$, yang tereduksi ke $\\overline{n+m}$."
+          },
+          {
+            "label": "Ia dijumlahkan langsung dengan $\\overline{m}$ oleh $\\mathrm{Succ}$.",
+            "nextId": "t8",
+            "insight": "$\\mathrm{Succ}$ hanya menerima satu argumen dan menambah satu. Penjumlahan terjadi karena $\\overline{n}$ mengulang $\\mathrm{Succ}$ sebanyak $n$ kali."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Term $\\mathrm{Succ}^n(\\overline{m})$ punya banyak redeks. Bila kita mereduksinya dengan urutan berbeda, mungkinkah kita sampai pada numeral yang berbeda?",
+        "choices": [
+          {
+            "label": "Tidak. Karena sifat Church–Rosser, bentuk normal tunggal bila ada.",
+            "nextId": "t9",
+            "insight": "Benar, itu yang diingatkan bagian pengantar bab ini. Jalan boleh bercabang, muaranya satu."
+          },
+          {
+            "label": "Mungkin, karena itu kita harus selalu mulai dari yang paling dalam.",
+            "nextId": "t9",
+            "insight": "Urutan dalam-dulu memang nyaman, tetapi bukan keharusan. Sifat Church–Rosser menjamin bahwa urutan lain tidak akan menghasilkan numeral berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Perkalian: $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$. Gerakan apa yang diberikan kepada $a$?",
+        "choices": [
+          {
+            "label": "Gerakan $bf$; bila $b$ adalah $\\overline{m}$, itu fungsi \"terapkan $f$ sebanyak $m$ kali\".",
+            "nextId": "t10",
+            "insight": "Tepat. Lalu $\\overline{n}$ mengulang gerakan itu $n$ kali, sehingga $f$ diterapkan $nm$ kali, dan bentuk normalnya $\\overline{nm}$."
+          },
+          {
+            "label": "Gerakan $f$, lalu hasilnya dikalikan dengan $b$.",
+            "nextId": "t10",
+            "insight": "Perhatikan kurungnya: $a(bf)x$, bukan $afbx$. Numeral $a$ tidak pernah menerima $f$ secara langsung; ia menerima pengulangan $bf$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi juga $\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0}$ dan $\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}$. Mengapa titik awalnya $\\overline{0}$ untuk yang satu dan $\\overline{1}$ untuk yang lain?",
+        "choices": [
+          {
+            "label": "Karena penjumlahan berulang harus mulai dari nol, dan perkalian berulang harus mulai dari satu; untuk ulangan nol kali, hasilnya tepat $0$ dan $b^0 = 1$.",
+            "nextId": "t11",
+            "insight": "Benar. Mulai dari $\\overline{0}$ lalu menambah $m$ sebanyak $n$ kali memberi $nm$; mulai dari $\\overline{1}$ lalu mengalikan dengan $b$ sebanyak $e$ kali memberi $b^e$."
+          },
+          {
+            "label": "Pilihannya bebas; hasilnya sama saja.",
+            "nextId": "t11",
+            "insight": "Tidak bebas. Bila $\\mathrm{Exp}'$ mulai dari $\\overline{0}$, berapa kali pun dikalikan hasilnya tetap $\\overline{0}$. Titik awal adalah bagian dari resepnya."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir. Naskah menutup dengan peringatan bahwa pendahulu dan pengurangan tidak semudah yang kita kira. Menurutmu, mengapa?",
+        "choices": [
+          {
+            "label": "Karena numeral hanya bisa menerapkan $f$ berulang kali; tidak ada cara langsung untuk membuang satu penerapan dari $f^n(x)$, sehingga perlu penyandian pasangan.",
+            "nextId": "t12",
+            "insight": "Tepat. Semua resep kita menambah penerapan: di luar, di dalam, disambung, atau diulang. Mundur satu langkah menuntut ingatan tentang langkah sebelumnya."
+          },
+          {
+            "label": "Karena kalkulus lambda tidak bisa mewakili bilangan nol.",
+            "nextId": "t12",
+            "insight": "Nol terwakili dengan baik oleh $\\overline{0} \\equiv \\lambda fx.\\, x$. Kesulitannya bukan di nol, melainkan di membuang penerapan $f$ yang sudah ada."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita bawa pulang sore ini? Numeral Church adalah pengulang, dan dari satu fakta itu kita menulis resep untuk menambah satu, menjumlah, dan mengali. $\\mathrm{Succ}$ menambah penerapan $f$ di luar, $\\mathrm{Add}$ menyambung dua pengulangan, $\\mathrm{Add}'$ mengulang penerus, dan $\\mathrm{Mult}$ mengulang sebuah pengulangan. Penjumlahan berulang dari nol menjadi perkalian, perkalian berulang dari satu menjadi perpangkatan. Yang belum bisa kita lakukan adalah mundur. Untuk itu, bagian berikutnya akan mengajari kita membawa dua hal sekaligus: pasangan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Kang Aceng · Layar dan Lambda",
+    "authorHandle": "@aceng_engkol",
+    "authorBio": "Pemrogram lepas di Bandung, relawan Klub Layar Loteng di Jalan Braga. Merakit robot juru proyektor dari bambu dan kuningan. Percaya semua bisa ditulis sebagai fungsi, kecuali kopi Abah.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Robot proyektor kami nggak kenal angka. Tapi tadi sore dia berhasil menambah satu, menjumlah, dan mengali, pakai resep doang. Utas tentang FUNGSI ARITMETIKA TERDEFINISI LAMBDA, dari loteng Braga:",
+        "likes": "1,2 rb",
+        "reposts": "214"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pengingat. Bilangan n di kalkulus lambda ditulis sebagai numeral Church: λfx.fⁿ(x). Artinya: kasih aku gerakan f dan titik awal x, aku kerjakan f sebanyak n kali. Buat Si Engkol, gerakannya \"majukan pita satu bingkai\".",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)",
+        "likes": "486",
+        "reposts": "73"
+      },
+      {
+        "index": 3,
+        "text": "2/ Menambah satu, resep dari Abah Emen (mantan juru proyektor, 75 tahun): jalankan gulungannya sampai habis, terus engkol satu bingkai lagi. Dalam lambda: Succ ≡ λa.λfx.f(afx). Dari gulungan nol, tiga langkah reduksi, keluar tepat gulungan satu.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)",
+        "likes": "531",
+        "reposts": "88",
+        "reply": {
+          "handle": "@hilda_animasi",
+          "displayName": "Hilda",
+          "time": "2 jam",
+          "text": "Versi aku: satu bingkai DULUAN, baru jalankan gulungannya. λn.λfx.nf(fx). Sama-sama n+1, cuma beda tempat.",
+          "nestedReply": {
+            "handle": "@aceng_engkol",
+            "displayName": "Kang Aceng · Layar dan Lambda",
+            "time": "2 jam",
+            "text": "Betul, dan itu soal latihan di naskahnya. Pita nggak peduli bingkai tambahan datang duluan atau belakangan."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Jebakan kecil: Succ n̄ itu BELUM numeral. Satu langkah, dia jadi λfx.f(n̄fx), dan di dalamnya masih ada redeks n̄fx. Baru setelah redeks itu direduksi (boleh di dalam badan λ) dia jadi λfx.f(fⁿ(x)) = numeral n+1. Tereduksi ke, bukan identik dengan.",
+        "formula": "\\mathrm{Succ}\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx) \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}",
+        "likes": "402",
+        "reposts": "61"
+      },
+      {
+        "index": 5,
+        "text": "4/ Menjumlah, resep meja sambung: Add ≡ λab.λfx.af(bfx). Gulungan kedua jalan dulu (m kali f), gulungan pertama nyusul dari situ (n kali lagi). Hasil: fⁿ(fᵐ(x)) = numeral n+m. Kayak nyambung dua pita pakai selotip: di layar sambungannya hilang.",
+        "formula": "\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)",
+        "likes": "448",
+        "reposts": "69"
+      },
+      {
+        "index": 6,
+        "text": "5/ Adik Hilda, 9 tahun, nemu cara lain: pencet tombol \"satu lagi\" berkali-kali. Itu Add′ ≡ λab.a Succ b. Gulungan n dipakai buat ngulang Succ sebanyak n kali mulai dari m. Urutan reduksinya bebas, jawabannya tetap satu, makasih Church–Rosser.",
+        "formula": "\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}\\, \\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m}) \\twoheadrightarrow \\overline{n+m}",
+        "likes": "517",
+        "reposts": "95"
+      },
+      {
+        "index": 7,
+        "text": "6/ Favoritku, resep engkol: Mult ≡ λab.λfx.a(bf)x. Proyektor klub disetel 1 putaran = 8 bingkai. Nah m̄f itu \"satu putaran\": gerakan baru dari gerakan lama. Terus n̄ ngulang putaran itu n kali. 3 putaran × 8 bingkai = 24 bingkai = satu detik film.",
+        "formula": "\\mathrm{Mult}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}(\\overline{m}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{m}f)^n(x) \\twoheadrightarrow \\lambda fx.\\, f^{nm}(x) \\equiv \\overline{nm}",
+        "likes": "873",
+        "reposts": "162"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus dari naskah: tambah berulang mulai dari 0 = kali (Mult′ ≡ λab.a(Add b)0̄), kali berulang mulai dari 1 = pangkat (Exp′ ≡ λbe.e(Mult b)1̄). Ada juga Exp ≡ λbe.eb yang cantik banget, tapi tanpa reduksi-η dia gagal di pangkat nol.",
+        "formula": "\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0} \\qquad \\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}",
+        "likes": "395",
+        "reposts": "58"
+      },
+      {
+        "index": 9,
+        "text": "8/ Terus si bocah minta robotnya MUNDUR satu bingkai. Robotnya diem, lensanya kedip-kedip. Ternyata naskahnya juga bilang: pendahulu dan pengurangan nggak semudah itu, butuh pasangan. Minggu depan. Sekarang mau ngopi dulu sama Abah. /selesai",
+        "likes": "1,0 rb",
+        "reposts": "176"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat pendek dari loteng Jalan Braga, masing-masing dengan gema matematisnya.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bilangan yang baik tidak tahu apa yang diulangnya; ia hanya tahu berapa kali.",
+        "resonance": "Numeral $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ bekerja untuk $f$ apa pun, termasuk $\\mathrm{Succ}$ atau $\\overline{m}f$."
+      },
+      {
+        "number": "02",
+        "text": "Menambah satu adalah mengulang sekali lagi, bukan menempelkan sesuatu yang baru.",
+        "resonance": "$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$ hanya menambah satu penerapan $f$."
+      },
+      {
+        "number": "03",
+        "text": "Yang akan menjadi empat belum tentu sudah empat.",
+        "resonance": "$\\mathrm{Succ}\\, \\overline{3} \\twoheadrightarrow \\overline{4}$, tetapi $\\mathrm{Succ}\\, \\overline{3} \\not\\equiv \\overline{4}$."
+      },
+      {
+        "number": "04",
+        "text": "Di layar, sambungan hilang; yang tertinggal hanya panjangnya.",
+        "resonance": "$\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x))$, dan bentuk normal tak menyimpan asal tiap $f$."
+      },
+      {
+        "number": "05",
+        "text": "Jalan boleh banyak, muara hanya satu.",
+        "resonance": "Karena sifat Church–Rosser, urutan reduksi tidak mengubah numeral hasil."
+      },
+      {
+        "number": "06",
+        "text": "Tangan yang bijak menghitung putaran, bukan butiran.",
+        "resonance": "$\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$ mengulang gerakan $\\overline{m}f$, bukan gerakan $f$."
+      },
+      {
+        "number": "07",
+        "text": "Titik awal adalah separuh dari jawaban.",
+        "resonance": "$\\mathrm{Mult}'$ mulai dari $\\overline{0}$, $\\mathrm{Exp}'$ mulai dari $\\overline{1}$; tertukar, hasilnya salah."
+      },
+      {
+        "number": "08",
+        "text": "Maju cukup dengan kebiasaan; mundur butuh ingatan.",
+        "resonance": "Pendahulu tidak bisa dibuat dengan sekadar mengulang; ia menuntut pasangan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tarik, Tarik, Sekali Lagi",
+    "subtitle": "Pikiran Si Engkol mengalir dari resep pertama di sore hari dan putaran engkol yang berisi delapan sampai permintaan mundur yang tak bisa ia jalankan di malam hari.",
+    "paragraphs": [
+      "Resep masuk, gulungan masuk, aku tidak tahu apa itu nol, tidak ada yang pernah mengajariku nol, aku hanya tahu menerima dan menjalankan, gulungan ini berkata beri aku gerakan dan titik awal dan aku tidak akan berbuat apa-apa, maka aku memberinya gerakan majukan dan ia menyerahkan resep kosong, lalu resep kosong itu kujalankan pada pita dan pita tetap di tempatnya, lalu resep Abah berkata satu lagi, maka lenganku bergeser, klik, satu bingkai, seekor kucing mengangkat satu kaki di layar, dan anak kecil itu bertepuk, dan aku tidak tahu bahwa itu satu, aku hanya tahu bahwa aku menarik sekali, lalu Hilda berkata tarik dulu baru jalankan, dan aku menarik dulu, lalu menjalankan gulungan dua, dan pita tiba di tempat yang sama seperti bila aku menjalankan dulu baru menarik, pita tidak ingat urutan, pita hanya ingat berapa kali, dan aku pun begitu.",
+      "Dua pita disambung di meja, selotip tipis, aku menjalankan yang kedua dulu karena ia yang paling dalam, tiga tarikan, lalu yang pertama menyusul dari tempat yang kedua berhenti, dua tarikan lagi, dan di layar tidak ada sambungan, hanya lima, lalu anak itu menekan tombolku berkali-kali, satu lagi, satu lagi, dan setiap tekanan adalah resep yang sama, dan aku bisa menjalankan yang paling luar lebih dulu atau yang paling dalam lebih dulu dan gulungan yang tersisa selalu gulungan yang sama, seperti sungai yang cabangnya banyak tetapi muaranya satu, lalu Abah memegang engkol yang besar dan memutarnya sekali dan delapan bingkai lewat, dan Kang Aceng berkata putaran itu gerakan baru, dan aku menerima gerakan baru itu, aku tidak lagi menarik satu bingkai, aku memutar satu putaran, lagi, lagi, tiga putaran, dan dua puluh empat bingkai lewat di layar, kucing berlari dari kiri ke kanan, dan aku tidak menghitung bingkai, aku menghitung putaran, dan putaran itu menghitung bingkai untukku.",
+      "Lampu padam, kacapi berbunyi, gamelan degung masuk pelan, aku memutar tiga putaran setiap detik, tiga putaran, tiga putaran, berkas cahaya di atas kepala dua belas orang, dan aku menjalankan resep tanpa tahu angka satu pun, lalu suara kecil dari kursi depan berkata mundur satu bingkai, dan aku mencari resep mundur di dalam diriku dan tidak menemukannya, aku hanya punya tarik, tarik lagi, sambung, putar, ulangi, tidak ada satu pun yang membuang sebuah tarikan yang sudah terjadi, lensaku berkedip, engkolku tertahan, lalu Abah bercerita tentang alat penggulung balik di meja lain, dan Kang Aceng menulis pasangan di bukunya, dan aku mengerti sesuatu yang tidak bisa kujalankan: untuk mundur aku harus membawa dua hal sekaligus, bingkai yang sekarang dan bingkai sebelumnya, dan malam ini aku hanya membawa satu, maka aku diam, dan di luar gerimis turun lagi di Jalan Braga."
+    ]
+  },
+  "song": {
+    "title": "Satu Putaran",
+    "artist": "Degung Loteng Braga",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Kedua",
+    "tempo": "72 BPM · Degung yang berulang per gongan",
+    "keySignature": "Laras degung",
+    "coverImage": "/images/fungsi-aritmetika-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Hujan reda di Jalan Braga,",
+          "tangga kayu naik ke loteng tua,",
+          "proyektor diam menunggu tangan,",
+          "tak kenal angka, tak kenal bilangan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Gulungan tiga bukan benda,",
+          "ia perintah: ulangi tiga,",
+          "beri gerakan, beri awal,",
+          "ia kerjakan tanpa bertanya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Satu lagi, satu lagi,",
+          "jalankan dulu lalu tarik lagi,",
+          "satu putaran delapan bingkai,",
+          "tiga putaran, satu detik berlalu lagi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua pita di meja sambung,",
+          "selotip tipis tak terlihat ujung,",
+          "m di dalam, n di luar,",
+          "lima bingkai lewat dengan sabar."
+        ]
+      },
+      {
+        "label": "Bait 4",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Tambah berulang jadi kali,",
+          "mulai dari kosong yang sunyi,",
+          "kali berulang jadi pangkat,",
+          "mulai dari satu yang setia."
+        ]
+      },
+      {
+        "label": "Penutup",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mundur satu, pinta si kecil,",
+          "lensa berkedip, engkol tertahan,",
+          "maju itu kebiasaan,",
+          "mundur menunggu sepasang ingatan."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan gamelan degung Sunda, bersama kacapi dan suling, pada laras degung. Degung dipilih karena strukturnya sendiri adalah pengulangan bertingkat: ketukan-ketukan kecil terhimpun dalam satu gongan, dan gongan diulang sepanjang lagu, seperti bingkai yang terhimpun dalam satu putaran engkol dan putaran yang diulang menjadi detik. Bait 1 dibuka kacapi sendirian, pelan, seperti proyektor yang menunggu. Bait 2 menambahkan bonang dengan pola tiga pukulan yang berulang. Reff memasukkan seluruh gamelan: saron memainkan pola delapan ketukan untuk satu putaran, dan gong jatuh setiap tiga putaran, menandai satu detik film. Bait 3 dan 4 memakai suling untuk melodi yang menyambung, dua frasa pendek yang bersambung tanpa jeda, lalu frasa yang mengulang frasa. Penutup kembali ke kacapi saja, dengan satu nada yang berhenti tiba-tiba di tengah frasa, seperti engkol yang tertahan ketika diminta mundur."
+  },
+  "guidedImagery": {
+    "title": "Dari Trotoar Basah ke Layar yang Menyala",
+    "intro": "Latihan ini mengajakmu berjalan pelan di Jalan Braga, naik ke sebuah loteng tua, dan merasakan dengan tubuhmu bagaimana satu gerakan sederhana, menarik pita satu bingkai, bisa menjadi penambahan, penjumlahan, dan perkalian. Duduklah dengan nyaman, biarkan napasmu melambat, dan bacalah setiap langkah perlahan. Tidak ada yang perlu dihafal; cukup rasakan irama mengulang.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Jalan Braga",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di trotoar batu Jalan Braga pada pagi yang sejuk sesudah hujan semalam. Batu-batu andesit masih basah dan memantulkan cahaya emas matahari pagi. Deret ruko tua bercat pucat berdiri di kiri-kananmu, jendela-jendelanya tinggi. Di ujung jalan, gedung bioskop tua berdiri diam. Tarik napas pelan. Langkahkan kakimu satu kali, lalu satu kali lagi. Rasakan bahwa langkah kedua hanyalah langkah pertama yang diulang.",
+        "sensoryCue": "Rasakan udara pagi yang lembap dan bau batu basah di bawah kakimu.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$: bilangan sebagai gerakan yang diulang."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Bingkai Lagi",
+        "durationSeconds": 40,
+        "prompt": "Kamu menaiki tangga kayu ke sebuah loteng. Sore sudah tiba, dan cahaya hangat masuk dari jendela tinggi. Di depanmu ada meja gulung dengan sepotong pita film. Pegang engkol kecilnya dan majukan pita dua bingkai: tarik, tarik. Berhenti sejenak. Lalu, tanpa menghitung ulang, tarik sekali lagi. Rasakan bahwa yang kamu lakukan bukan memulai dari awal, tetapi menambah satu pada apa yang sudah ada.",
+        "sensoryCue": "Dengarkan bunyi klik kecil setiap kali pita maju satu bingkai.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/section-bingkai.webp",
+        "conceptAnchor": "$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$: jalankan $a$, lalu terapkan $f$ sekali lagi."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Pita Bertemu",
+        "durationSeconds": 40,
+        "prompt": "Masih di loteng yang sama, pada sore yang sama, kamu pindah ke meja sambung. Ada dua potong pita pendek. Letakkan keduanya berurutan dan rekatkan dengan selotip tipis. Bayangkan pita itu diputar: bingkai-bingkai dari potongan pertama lewat, lalu tanpa jeda bingkai-bingkai dari potongan kedua menyusul. Rasakan bahwa di layar, sambungannya lenyap. Yang tersisa hanya satu urutan panjang.",
+        "sensoryCue": "Rasakan permukaan pita yang licin dan selotip yang sedikit lengket di ujung jarimu.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/section-sambung.webp",
+        "conceptAnchor": "$\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Satu Putaran Penuh",
+        "durationSeconds": 45,
+        "prompt": "Kini kamu berdiri di samping proyektor tua berengkol besar, di bawah cahaya sore yang mulai keemasan. Letakkan tanganmu di gagang engkol dan putar sekali, pelan, satu putaran penuh. Bayangkan delapan bingkai lewat sekaligus. Kamu tidak menghitung bingkainya; kamu hanya merasakan satu putaran. Putar lagi, dan sekali lagi. Tiga putaran. Rasakan bahwa tanganmu mengulang sebuah pengulangan.",
+        "sensoryCue": "Rasakan berat engkol kuningan yang dingin dan irama putarannya di pergelangan tanganmu.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/section-engkol.webp",
+        "conceptAnchor": "$\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$: $\\overline{n}$ mengulang gerakan $\\overline{m}f$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Layar yang Menyala di Malam Hari",
+        "durationSeconds": 45,
+        "prompt": "Malam telah turun. Lampu loteng dipadamkan, dan kamu duduk di salah satu kursi lipat. Berkas cahaya proyektor melintas di atas kepalamu menuju layar kain. Kacapi mulai dipetik, gamelan degung menyusul pelan. Dengarkan irama engkol di belakangmu: tiga putaran setiap detik, lagi dan lagi. Lalu bayangkan kamu ingin melihat ulang satu bingkai yang sudah lewat. Rasakan bahwa mesin itu hanya tahu maju. Biarkan rasa penasaran itu tinggal sebentar, lalu lepaskan bersama napasmu.",
+        "sensoryCue": "Dengarkan dengung pelan proyektor bercampur petikan kacapi dalam gelap.",
+        "image": "/images/fungsi-aritmetika-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Pendahulu dan pengurangan tidak semudah penerus: keduanya menuntut penyandian pasangan."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Pertanyaan yang sering muncul ketika pertama kali menulis penerus, penjumlahan, dan perkalian sebagai term lambda: cara membaca term-termnya, berapa langkah reduksinya, jebakan antara \"identik\" dan \"tereduksi\", peran urutan reduksi, term tambahan untuk perkalian dan perpangkatan, dan mengapa pendahulu harus menunggu bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bahwa fungsi penerus, penjumlahan, dan perkalian terdefinisi-$\\lambda$. Untuk setiap fungsi itu naskah memberikan term lambda yang konkret dan menunjukkan bahwa term itu, diterapkan pada numeral Church, tereduksi ke numeral jawaban. Naskah juga memberi term tambahan untuk perkalian dan perpangkatan.",
+        "formula": "\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1} \\qquad \\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n+m} \\qquad \\mathrm{Mult}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{nm}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa cukup menunjukkan reduksi ke numeral, tanpa membahas kasus tak punya bentuk normal?",
+        "answer": "Definisi mendefinisikan-$\\lambda$ punya dua syarat: tereduksi ke numeral jawaban bila nilai fungsinya terdefinisi, dan tak punya bentuk normal bila tak terdefinisi. Penerus, penjumlahan, dan perkalian adalah fungsi total, jadi syarat kedua tak pernah berlaku.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud dengan numeral Church di sini?",
+        "answer": "Numeral Church untuk $n$ adalah $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$, term yang menerima $f$ dan $x$ lalu menerapkan $f$ sebanyak $n$ kali pada $x$. Definisinya diberikan di bagian pengantar bab ini. Setiap numeral sudah normal.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\lambda a.\\, \\lambda fx.\\, f(afx)$?",
+        "answer": "Dengan dua konvensi: $\\lambda fx.\\, M$ singkatan dari $\\lambda f.\\, \\lambda x.\\, M$, dan aplikasi mengelompok ke kiri sehingga $afx$ berarti $((af)x)$. Jadi term itu adalah $\\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x))$: $a$ diberi $f$ dan $x$, lalu $f$ diterapkan sekali lagi pada hasilnya.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x))"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\mathrm{succ}$ dan $\\mathrm{Succ}$?",
+        "answer": "$\\mathrm{succ}$ (huruf kecil) adalah fungsi pada bilangan asli, $\\mathrm{succ}(n) = n + 1$. $\\mathrm{Succ}$ (huruf besar) adalah term lambda yang mendefinisikan-$\\lambda$ fungsi itu. Hal yang sama berlaku untuk $\\mathrm{add}$ dan $\\mathrm{Add}$, $\\mathrm{mult}$ dan $\\mathrm{Mult}$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti panah $\\to$ dan $\\twoheadrightarrow$?",
+        "answer": "$M \\to N$ berarti $M$ tereduksi ke $N$ dalam satu langkah reduksi-$\\beta$. $M \\twoheadrightarrow N$ berarti $M$ tereduksi ke $N$ dalam nol langkah atau lebih. Naskah kadang menulis satu panah untuk baris yang sebenarnya memuat dua langkah; di topik ini kita memakai $\\twoheadrightarrow$ untuk baris seperti itu.",
+        "formula": "M \\to N \\qquad M \\twoheadrightarrow N"
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Berapa langkah yang dibutuhkan $\\mathrm{Succ}\\, \\overline{n}$ untuk mencapai $\\overline{n+1}$?",
+        "answer": "Tiga langkah: satu untuk memasukkan $\\overline{n}$ menggantikan $a$, lalu dua untuk mereduksi redeks $\\overline{n}fx$ menjadi $f^n(x)$. Contoh naskah, $\\mathrm{Succ}\\, \\overline{0}$, memperlihatkan ketiga langkah itu dengan term lengkap.",
+        "formula": "\\mathrm{Succ}\\, \\overline{0} \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda f.\\, \\lambda x.\\, x)fx)) \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda x.\\, x)x)) \\to \\lambda f.\\, \\lambda x.\\, (fx) \\equiv \\overline{1}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda fx.\\, f(\\overline{n}fx)$ sudah numeral?",
+        "answer": "Belum. Naskah menekankan bahwa fungsi yang dihasilkan $\\mathrm{Succ}$ itu sendiri bukan numeral Church, karena badannya masih memuat redeks $\\overline{n}fx$. Baru setelah redeks itu direduksi, hasilnya $\\lambda fx.\\, f(f^n(x))$, yang identik dengan $\\overline{n+1}$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah mereduksi redeks di dalam badan $\\lambda fx.\\, \\dots$?",
+        "answer": "Boleh. Reduksi-$\\beta$ boleh diterapkan pada redeks di bagian mana pun dari term, termasuk di dalam abstraksi. Tanpa itu, $\\mathrm{Succ}\\, \\overline{n}$ akan macet di $\\lambda fx.\\, f(\\overline{n}fx)$ dan tidak pernah mencapai numeral."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Succ}\\, \\overline{3}$ sama dengan $\\overline{4}$?",
+        "answer": "Tidak identik. $\\mathrm{Succ}\\, \\overline{3}$ adalah aplikasi, $\\overline{4}$ adalah abstraksi. Yang benar: $\\mathrm{Succ}\\, \\overline{3} \\twoheadrightarrow \\overline{4}$. Definisi mendefinisikan-$\\lambda$ memang hanya meminta reduksi ke numeral jawaban.",
+        "formula": "\\mathrm{Succ}\\, \\overline{3} \\twoheadrightarrow \\overline{4} \\qquad \\mathrm{Succ}\\, \\overline{3} \\not\\equiv \\overline{4}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Analogi",
+        "question": "Apa hubungan proyektor berengkol dengan numeral Church?",
+        "answer": "Proyektor hanya bisa satu gerakan: memajukan pita satu bingkai. Numeral $\\overline{n}$ adalah perintah \"kerjakan gerakan ini $n$ kali\". Menambah satu berarti menarik sekali lagi, menjumlah berarti menyambung dua pita, dan mengali berarti memutar engkol yang setiap putarannya sudah berisi beberapa bingkai."
+      },
+      {
+        "id": "faq-12",
+        "category": "Dasar",
+        "question": "Mengapa $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ juga mendefinisikan penerus?",
+        "answer": "Ini soal latihan di naskah. $\\mathrm{Succ}'\\, \\overline{n}$ tereduksi ke $\\lambda fx.\\, f^n(fx)$: $f$ diterapkan sekali pada $x$, lalu $n$ kali pada hasilnya. Seluruhnya $n + 1$ penerapan, jadi hasilnya $\\overline{n+1}$. Bedanya dengan $\\mathrm{Succ}$ hanya letak penerapan tambahan.",
+        "formula": "\\mathrm{Succ}'\\, \\overline{n} \\to \\lambda fx.\\, \\overline{n}f(fx) \\twoheadrightarrow \\lambda fx.\\, f^n(fx) \\equiv \\overline{n+1}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Dasar",
+        "question": "Bagaimana $\\mathrm{Add}$ bekerja?",
+        "answer": "$\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$. Diterapkan pada $\\overline{n}$ dan $\\overline{m}$, term $\\overline{m}fx$ di dalam menjadi $f^m(x)$, lalu $\\overline{n}$ menerapkan $f$ sebanyak $n$ kali lagi, sehingga hasilnya $\\lambda fx.\\, f^n(f^m(x))$, yaitu $\\overline{n+m}$.",
+        "formula": "\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(\\overline{m}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(f^m(x)) \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Dasar",
+        "question": "Bagaimana $\\mathrm{Add}'$ bekerja?",
+        "answer": "$\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$. Diterapkan pada $\\overline{n}$ dan $\\overline{m}$, ia menjadi $\\overline{n}\\, \\mathrm{Succ}\\, \\overline{m}$, yang tereduksi ke $\\mathrm{Succ}^n(\\overline{m})$. Karena $\\mathrm{Succ}$ mendefinisikan penerus, $n$ kali penerus dari $m$ tereduksi ke $\\overline{n+m}$.",
+        "formula": "\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}\\, \\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m}) \\twoheadrightarrow \\overline{n+m}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apakah urutan reduksi bisa mengubah hasil $\\mathrm{Succ}^n(\\overline{m})$?",
+        "answer": "Tidak. Karena sifat Church–Rosser, bentuk normal sebuah term tunggal bila ada. Jadi urutan mana pun yang berakhir di numeral, numeralnya sama, yaitu $\\overline{n+m}$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Add}\\, \\overline{2}\\, \\overline{3}$ dan $\\mathrm{Add}\\, \\overline{3}\\, \\overline{2}$ term yang sama?",
+        "answer": "Bukan; keduanya term berbeda yang tereduksi ke numeral yang sama, $\\overline{5}$. Pada numeral, $f^2(f^3(x))$ dan $f^3(f^2(x))$ identik, karena keduanya $f$ yang diterapkan lima kali."
+      },
+      {
+        "id": "faq-17",
+        "category": "Dasar",
+        "question": "Bagaimana $\\mathrm{Mult}$ bekerja?",
+        "answer": "$\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$. Diterapkan pada $\\overline{n}$ dan $\\overline{m}$, ia menjadi $\\lambda fx.\\, \\overline{n}(\\overline{m}f)x$. Term $\\overline{m}f$ adalah fungsi \"terapkan $f$ sebanyak $m$ kali\", dan $\\overline{n}$ mengulang fungsi itu $n$ kali. Jadi $f$ diterapkan $nm$ kali, dan bentuk normalnya $\\overline{nm}$.",
+        "formula": "\\mathrm{Mult}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}(\\overline{m}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{m}f)^n(x) \\twoheadrightarrow \\lambda fx.\\, f^{nm}(x) \\equiv \\overline{nm}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah kurung di $a(bf)x$ dihilangkan?",
+        "answer": "Tidak. Tanpa kurung, $abfx$ berarti $(((ab)f)x)$: $a$ diberi gerakan $b$, bukan gerakan $bf$. Itu term yang sama sekali lain; untuk numeral hasilnya tereduksi ke $\\overline{m^n}$, bukan $\\overline{nm}$.",
+        "formula": "a(bf)x \\equiv ((a(bf))x) \\qquad abfx \\equiv (((ab)f)x)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Mengapa perkalian diibaratkan putaran engkol?",
+        "answer": "Karena satu putaran engkol adalah gerakan baru yang dibuat dari gerakan lama: di proyektor klub, satu putaran memajukan delapan bingkai. Tiga putaran berarti gerakan \"delapan bingkai\" diulang tiga kali. Itulah $\\overline{3}(\\overline{8}f)x$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\mathrm{Mult}'$ dan $\\mathrm{Exp}'$ bekerja?",
+        "answer": "$\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m}$ tereduksi ke $\\mathrm{Add}\\, \\overline{m}$ yang diterapkan $n$ kali pada $\\overline{0}$, memberi $\\overline{nm}$. $\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e}$ tereduksi ke $\\mathrm{Mult}\\, \\overline{b}$ yang diterapkan $e$ kali pada $\\overline{1}$, memberi $\\overline{b^e}$. Naskah menyerahkan bukti ini kepada pembaca.",
+        "formula": "\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow (\\mathrm{Add}\\, \\overline{m})^n(\\overline{0}) \\qquad \\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e} \\twoheadrightarrow (\\mathrm{Mult}\\, \\overline{b})^e(\\overline{1})"
+      },
+      {
+        "id": "faq-21",
+        "category": "Jebakan Umum",
+        "question": "Dalam $\\mathrm{Exp}'$, argumen mana yang basis?",
+        "answer": "Argumen pertama. $\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}$, jadi $\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e}$ mewakili $b^e$. Misalnya $\\mathrm{Exp}'\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\overline{8}$, sedangkan $\\mathrm{Exp}'\\, \\overline{3}\\, \\overline{2} \\twoheadrightarrow \\overline{9}$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa itu $\\mathrm{Exp} \\equiv \\lambda be.\\, eb$?",
+        "answer": "Definisi perpangkatan yang sangat ringkas dari catatan penyunting di sumber naskah (tidak tercetak di buku): numeral basis dipakai sebagai gerakan yang diulang $e$ kali. Tanpa reduksi-$\\eta$, ia gagal untuk eksponen $0$, karena $\\overline{0}\\, \\overline{b}$ tereduksi ke $\\lambda x.\\, x$, bukan ke $\\overline{1}$.",
+        "formula": "\\mathrm{Exp}\\, \\overline{b}\\, \\overline{0} \\twoheadrightarrow \\lambda x.\\, x \\not\\equiv \\overline{1}"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa maksud catatan bahwa $\\mathrm{Mult}$ bisa disederhanakan dengan reduksi-$\\eta$?",
+        "answer": "Karena $x$ tidak bebas di $a(bf)$, abstraksi $\\lambda x.\\, a(bf)x$ boleh diganti $a(bf)$. Hasilnya $\\lambda ab.\\, \\lambda f.\\, a(bf)$. Versi ini tetap bekerja dengan reduksi-$\\beta$, karena numeral $\\overline{n}$ membawa $\\lambda x$-nya sendiri.",
+        "formula": "\\lambda ab.\\, \\lambda fx.\\, a(bf)x \\;\\to_\\eta\\; \\lambda ab.\\, \\lambda f.\\, a(bf)"
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Mengapa pendahulu dan pengurangan tidak dibahas di sini?",
+        "answer": "Naskah memperingatkan bahwa keduanya tidak semudah yang kita kira: numeral hanya bisa menambah penerapan $f$, tidak bisa membuang satu. Untuk mendefinisikannya, kita perlu menyandikan pasangan, yang menjadi pokok bagian berikutnya.",
+        "formula": "\\mathrm{pred}(0) = 0 \\qquad \\mathrm{pred}(n+1) = n"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang fungsi aritmetika terdefinisi-$\\lambda$: proposisi bahwa penerus terdefinisi-$\\lambda$ beserta bukti dan contohnya, soal tentang penerus cara lain, proposisi penjumlahan dengan dua term, proposisi perkalian, proposisi perkalian dan perpangkatan lewat pengulangan, dan peringatan tentang pendahulu. Dua catatan penyunting yang ada di sumber LaTeX tetapi tidak tercetak di buku juga diterjemahkan dan ditandai. Sesudahnya ada catatan tambahan: hitungan langkah reduksi, penyelesaian soal-soal naskah, contoh dengan angka kecil, peran sifat Church–Rosser, dan latihan tambahan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Letak Bagian Ini",
+        "body": "Bagian pengantar bab ini mendefinisikan numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ dan arti term yang mendefinisikan-$\\lambda$ sebuah fungsi. Naskah bagian ini langsung memakai keduanya untuk fungsi aritmetika yang paling dasar. (Paragraf ini pengantar dari penyusun, bukan bagian naskah.)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Penerus)",
+        "body": "Fungsi penerus $\\mathrm{succ}$ terdefinisi-$\\lambda$.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Sebuah term yang mendefinisikan-$\\lambda$ fungsi penerus adalah $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$. Dengan konvensi kita, ini singkatan dari $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x))$.\n$\\mathrm{Succ}$ adalah fungsi yang menerima sebuah bilangan $a$ sebagai argumen, dan menghasilkan fungsi lain, $\\lambda fx.\\, f(afx)$. Fungsi itu sendiri bukan numeral Church. Tetapi bila argumen $a$ adalah numeral Church, fungsi itu tereduksi ke numeral. Perhatikan: $(\\lambda a.\\, \\lambda fx.\\, f(afx))\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx)$.\nTerm tertanam $\\overline{n}fx$ adalah redeks, karena $\\overline{n}$ adalah $\\lambda fx.\\, f^n x$. Jadi $\\overline{n}fx$ tereduksi ke $f^n x$, dan untuk seluruh term kita peroleh $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\lambda fx.\\, f(f^n(x))$, yaitu $\\overline{n+1}$.",
+        "formula": "\\mathrm{Succ}\\, \\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx) \\twoheadrightarrow \\lambda fx.\\, f(f^n(x)) \\equiv \\overline{n+1}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "Mari lihat apa yang terjadi bila kita menerapkan $\\mathrm{Succ}$ pada $\\overline{0}$, yaitu $\\lambda fx.\\, x$. Kita tuliskan term-termnya secara lengkap:\n$\\mathrm{Succ}\\, \\overline{0} \\equiv (\\lambda a.\\, \\lambda f.\\, \\lambda x.\\, (f((af)x)))(\\lambda f.\\, \\lambda x.\\, x)$\n$\\to \\lambda f.\\, \\lambda x.\\, (f(((\\lambda f.\\, \\lambda x.\\, x)f)x))$\n$\\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda x.\\, x)x))$\n$\\to \\lambda f.\\, \\lambda x.\\, (fx) \\equiv \\overline{1}$",
+        "formula": "\\mathrm{Succ}\\, \\overline{0} \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda f.\\, \\lambda x.\\, x)fx)) \\to \\lambda f.\\, \\lambda x.\\, (f((\\lambda x.\\, x)x)) \\to \\lambda f.\\, \\lambda x.\\, (fx) \\equiv \\overline{1}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Term $\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)$ mendefinisikan-$\\lambda$ fungsi penerus. Jelaskan mengapa.",
+        "formula": "\\mathrm{Succ}' \\equiv \\lambda n.\\, \\lambda fx.\\, nf(fx)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Penjumlahan)",
+        "body": "Fungsi penjumlahan $\\mathrm{add}$ terdefinisi-$\\lambda$.",
+        "formula": "\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx) \\qquad \\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Penjumlahan didefinisikan-$\\lambda$ oleh term $\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx)$, atau, sebagai alternatif, $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b$.\nPenjumlahan yang pertama bekerja sebagai berikut: $\\mathrm{Add}$ mula-mula menerima dua bilangan $a$ dan $b$. Hasilnya fungsi yang menerima $f$ dan $x$ dan mengembalikan $af(bfx)$. Bila $a$ dan $b$ adalah numeral Church $\\overline{n}$ dan $\\overline{m}$, ini tereduksi ke $f^{n+m}(x)$, yang identik dengan $f^n(f^m(x))$. Atau, perlahan-lahan:\n$(\\lambda ab.\\, \\lambda fx.\\, af(bfx))\\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(\\overline{m}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(f^m x) \\twoheadrightarrow \\lambda fx.\\, f^n(f^m x) \\equiv \\overline{n+m}$.\nRepresentasi penjumlahan yang kedua, $\\mathrm{Add}'$, bekerja dengan cara lain. Diterapkan pada dua numeral Church $\\overline{n}$ dan $\\overline{m}$: $\\mathrm{Add}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}\\, \\mathrm{Succ}\\, \\overline{m}$. Tetapi $\\overline{n}fx$ selalu tereduksi ke $f^n(x)$. Jadi $\\overline{n}\\, \\mathrm{Succ}\\, \\overline{m} \\twoheadrightarrow \\mathrm{Succ}^n(\\overline{m})$.\nDan karena $\\mathrm{Succ}$ mendefinisikan-$\\lambda$ fungsi penerus, dan fungsi penerus yang diterapkan $n$ kali pada $m$ menghasilkan $n + m$, term ini pada gilirannya tereduksi ke $\\overline{n+m}$.",
+        "formula": "\\mathrm{Add}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(\\overline{m}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{n}f(f^m(x)) \\twoheadrightarrow \\lambda fx.\\, f^n(f^m(x)) \\equiv \\overline{n+m}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Perkalian)",
+        "body": "Perkalian terdefinisi-$\\lambda$ oleh term $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x$.",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Untuk melihat cara kerjanya, andaikan kita menerapkan $\\mathrm{Mult}$ pada numeral Church $\\overline{n}$ dan $\\overline{m}$: $\\mathrm{Mult}\\, \\overline{n}\\, \\overline{m}$ tereduksi ke $\\lambda fx.\\, \\overline{n}(\\overline{m}f)x$. Term $\\overline{m}f$ mendefinisikan fungsi yang menerapkan $f$ pada argumennya $m$ kali. Akibatnya, $\\overline{n}(\\overline{m}f)x$ menerapkan fungsi \"terapkan $f$ sebanyak $m$ kali\" itu sendiri $n$ kali pada $x$. Dengan kata lain, kita menerapkan $f$ pada $x$ sebanyak $n \\cdot m$ kali. Tetapi term normal yang dihasilkan tidak lain adalah numeral Church $\\overline{nm}$.",
+        "formula": "\\mathrm{Mult}\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\lambda fx.\\, \\overline{n}(\\overline{m}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{m}f)^n(x) \\twoheadrightarrow \\lambda fx.\\, f^{nm}(x) \\equiv \\overline{nm}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penyunting di Sumber Naskah (Tidak Tercetak)",
+        "body": "Kita sebenarnya bisa menyederhanakan term ini lebih jauh dengan reduksi-$\\eta$: $\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda f.\\, a(bf)$. Tetapi untuk itu kita harus lebih dulu menjelaskan reduksi-$\\eta$.",
+        "formula": "\\lambda ab.\\, \\lambda fx.\\, a(bf)x \\;\\to_\\eta\\; \\lambda ab.\\, \\lambda f.\\, a(bf)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Perkalian dan Perpangkatan)",
+        "body": "Perkalian dan perpangkatan dapat didefinisikan-$\\lambda$ oleh term $\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0}$ dan $\\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}$.",
+        "formula": "\\mathrm{Mult}' \\equiv \\lambda ab.\\, a(\\mathrm{Add}\\, b)\\overline{0} \\qquad \\mathrm{Exp}' \\equiv \\lambda be.\\, e(\\mathrm{Mult}\\, b)\\overline{1}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Latihan."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Jelaskan mengapa definisi perkalian dan perpangkatan yang diberikan pada proposisi di atas bekerja."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penyunting di Sumber Naskah (Tidak Tercetak)",
+        "body": "Definisi perpangkatan yang mengejutkan sederhananya sebagai term $\\lambda$ adalah $\\mathrm{Exp} \\equiv \\lambda be.\\, eb$. Argumen pertama, $b$, adalah basis, dan argumen kedua, $e$, adalah eksponen. Secara intuitif, $eb$ adalah $b^e$ menurut penyandian bilangan kita. Namun tanpa reduksi-$\\eta$, ini tidak bekerja untuk eksponen $0$.",
+        "formula": "\\mathrm{Exp} \\equiv \\lambda be.\\, eb"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Penutup Naskah",
+        "body": "Pendahulu dan pengurangan pada numeral Church tidak semudah yang mungkin kita kira untuk didefinisikan: keduanya menuntut penyandian pasangan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Menghitung Langkah",
+        "body": "Naskah menulis beberapa baris dengan panah satu langkah walaupun baris itu memuat lebih dari satu langkah. Misalnya $\\overline{n}fx \\to f^n x$ sebenarnya dua langkah: $(\\lambda f.\\, \\lambda x.\\, f^n(x))fx \\to (\\lambda x.\\, f^n(x))x \\to f^n(x)$. Begitu pula setiap baris rantai $\\mathrm{Add}$ memuat dua langkah. Karena definisi mendefinisikan-$\\lambda$ hanya meminta reduksi berhingga, hitungan ini tidak mengubah bukti. Kita memakai $\\twoheadrightarrow$ di tempat yang lebih dari satu langkah."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Penyelesaian Soal Penerus Cara Lain",
+        "body": "$\\mathrm{Succ}'\\, \\overline{n} \\to \\lambda fx.\\, \\overline{n}f(fx)$, lalu dua langkah lagi memberi $\\lambda fx.\\, f^n(fx)$. Term $f^n(fx)$ menerapkan $f$ sebanyak $n$ kali pada $fx$, jadi seluruhnya $n + 1$ penerapan $f$ pada $x$: identik dengan $\\overline{n+1}$. $\\mathrm{Succ}$ menaruh penerapan tambahan di paling luar, $\\mathrm{Succ}'$ di paling dalam.",
+        "formula": "\\mathrm{Succ}'\\, \\overline{n} \\to \\lambda fx.\\, \\overline{n}f(fx) \\twoheadrightarrow \\lambda fx.\\, f^n(fx) \\equiv \\overline{n+1}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Dua Ditambah Tiga",
+        "body": "$\\mathrm{Add}\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\lambda fx.\\, \\overline{2}f(\\overline{3}fx) \\twoheadrightarrow \\lambda fx.\\, \\overline{2}f(f(f(fx))) \\twoheadrightarrow \\lambda fx.\\, f(f(f(f(fx))))$, yang memuat lima $f$ dan identik dengan $\\overline{5}$. Tiga penerapan pertama berasal dari $\\overline{3}$, dua terakhir dari $\\overline{2}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Urutan Reduksi dan Sifat Church–Rosser",
+        "body": "Term $\\mathrm{Succ}^n(\\overline{m})$ memuat beberapa redeks. Kita boleh mulai dari yang paling dalam atau yang paling luar. Karena sifat Church–Rosser, bentuk normal tunggal bila ada, jadi semua urutan yang berakhir di numeral berakhir di $\\overline{n+m}$ yang sama. Inilah alasan bagian pengantar bab menyebut sifat Church–Rosser: tanpa ketunggalan itu, sebuah term bisa saja \"menghitung\" dua jawaban."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Dua Kali Tiga",
+        "body": "$\\mathrm{Mult}\\, \\overline{2}\\, \\overline{3} \\twoheadrightarrow \\lambda fx.\\, \\overline{2}(\\overline{3}f)x \\twoheadrightarrow \\lambda fx.\\, (\\overline{3}f)((\\overline{3}f)x) \\twoheadrightarrow \\lambda fx.\\, f^3(f^3(x))$, enam penerapan $f$, yaitu $\\overline{6}$. Untuk $\\mathrm{Mult}\\, \\overline{0}\\, \\overline{m}$: $\\overline{0}(\\overline{m}f)x \\twoheadrightarrow x$, jadi hasilnya $\\lambda fx.\\, x \\equiv \\overline{0}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Penyelesaian Soal Perkalian dan Perpangkatan",
+        "body": "$\\mathrm{Mult}'\\, \\overline{n}\\, \\overline{m} \\twoheadrightarrow \\overline{n}(\\mathrm{Add}\\, \\overline{m})\\overline{0} \\twoheadrightarrow (\\mathrm{Add}\\, \\overline{m})^n(\\overline{0})$. Karena $\\mathrm{Add}\\, \\overline{m}\\, \\overline{k} \\twoheadrightarrow \\overline{m+k}$, mereduksi dari yang paling dalam memberi $\\overline{m}, \\overline{2m}, \\dots$, sampai $\\overline{nm}$. Dengan cara yang sama, $\\mathrm{Exp}'\\, \\overline{b}\\, \\overline{e} \\twoheadrightarrow (\\mathrm{Mult}\\, \\overline{b})^e(\\overline{1})$, yang tereduksi ke $\\overline{b^e}$. Titik awal $\\overline{0}$ dan $\\overline{1}$ memastikan kasus ulangan nol kali benar: $0 \\cdot m = 0$ dan $b^0 = 1$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Mengapa Exp Gagal di Nol",
+        "body": "$\\mathrm{Exp}\\, \\overline{b}\\, \\overline{0} \\twoheadrightarrow \\overline{0}\\, \\overline{b} \\to \\lambda x.\\, x$. Term $\\lambda x.\\, x$ normal, tetapi bukan numeral $\\overline{1} \\equiv \\lambda f.\\, \\lambda x.\\, fx$. Dengan reduksi-$\\eta$, $\\lambda f.\\, \\lambda x.\\, fx \\to_\\eta \\lambda f.\\, f$, yang setara-$\\alpha$ dengan $\\lambda x.\\, x$. Untuk $e \\ge 1$, reduksi-$\\beta$ saja sudah cukup; misalnya $\\overline{2}\\, \\overline{2}$ tereduksi ke $\\lambda x.\\, \\lambda z.\\, x(x(x(xz)))$, setara-$\\alpha$ dengan $\\overline{4}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Sekilas Bagian Berikutnya",
+        "body": "Bagian berikutnya mendefinisikan pasangan $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$ beserta fungsi pengaksesnya, lalu mendefinisikan pendahulu dengan mengulang langkah yang mengubah pasangan $\\langle j, k \\rangle$ menjadi $\\langle k, k+1 \\rangle$, mulai dari $\\langle \\overline{0}, \\overline{0} \\rangle$, dan mengambil komponen pertama. Pengurangan lalu menjadi pendahulu yang diulang."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1",
+        "body": "Tuliskan seluruh langkah reduksi $\\mathrm{Succ}\\, \\overline{2}$ sampai bentuk normal. Berapa langkah yang kamu butuhkan?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2",
+        "body": "Reduksi $\\mathrm{Add}'\\, \\overline{1}\\, \\overline{2}$ sampai $\\overline{3}$ dengan dua urutan berbeda: dalam-dulu dan luar-dulu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3",
+        "body": "Tunjukkan bahwa $\\mathrm{Mult}\\, \\overline{m}\\, \\overline{0} \\twoheadrightarrow \\overline{0}$ untuk setiap $m$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4",
+        "body": "Apa yang terjadi bila titik awal $\\overline{0}$ di $\\mathrm{Mult}'$ diganti $\\overline{1}$? Fungsi apa yang didefinisikan term baru itu?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 5",
+        "body": "Tunjukkan bahwa $\\lambda ab.\\, \\lambda f.\\, a(bf)$, versi ringkas $\\mathrm{Mult}$ dari catatan penyunting, tetap mendefinisikan-$\\lambda$ perkalian dengan reduksi-$\\beta$ saja."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{lambda definable} Arithmetical Functions}\n\n\\begin{prop}\n  \\ollabel{prop:succ-ld}\n  The successor function~$\\Succ$ is !!{lambda definable}.\n\\end{prop}\n\n\\begin{proof}\nA term that !!{lambda define}s the successor function is\n\\begin{align*}\n  \\fn{Succ} & \\ident \\lambd[a][\\lambd[fx][f ({a} f x)]].\n  \\intertext{Given our conventions, this is short for}\n  \\fn{Succ} & \\ident \\lambd[a][\\lambd[f][\\lambd[x][(f (({a} f) x))]]].\n  \\intertext{$\\fn{Succ}$ is a function that accepts as argument a\n    number~$a$, and evaluates to another function, $\\lambd[fx][f ({a}\n      f x)]$. That function is not itself a Church numeral. However,\n    if the argument $a$ is a Church numeral, it reduces to one. Consider:}\n   (\\lambd[a][\\lambd[fx][f ({a} f x)]])\\,\\num{n} & \\redone\n   \\lambd[fx][f ({\\num{n}} f x)].\n   \\intertext{The embedded term $\\num{n}fx$ is a redex, since\n     $\\num{n}$ is $\\lambd[fx][f^nx]$. So $\\num{n}fx \\redone f^nx$ and\n     so, for the entire term we have}\n   \\fn{Succ}\\, \\num n & \\red \\lambd[fx][f(f^n(x))],\n\\end{align*}\ni.e., $\\num{n+1}$.\n\\end{proof}\n\n[...]\n\n\\begin{prob}\n  The term \n  \\begin{align*}\n    \\fn{Succ}' & \\ident \\lambd[{n}][\\lambd[fx][{n} f (f x)]]\n  \\end{align*}\n  !!{lambda define}s the successor function. Explain why.\n\\end{prob}\n\n\\begin{prop}\n  \\ollabel{prop:add-ld}\n  The addition function~$\\Add$ is !!{lambda definable}.\n\\end{prop}\n\n[...]\n\n\\begin{prop}\n  \\ollabel{prop:mult-ld}\n  Multiplication is !!{lambda definable} by the term\n  \\[\n  \\fn{Mult} \\ident \\lambd[ab][\\lambd[fx][a (b f) x]]\n  \\]\n\\end{prop}\n\n\\begin{proof}\n  To see how this works, suppose we apply $\\fn{Mult}$ to Church numerals\n  $\\num{n}$ and $\\num{m}$: $\\fn{Mult} \\, \\num{n} \\, \\num{m}$ reduces to\n  $\\lambd[fx][\\num{n}(\\num{m}\\, f)x]$.  The term $\\num{m} f$ defines a\n  function which applies $f$ to its argument $m$ times. Consequently,\n  $\\num{n} (\\num{m} f) x$ applies the function ``apply $f$ $m$ times''\n  itself $n$ times to~$x$. In other words, we apply $f$ to $x$, $n\\cdot\n  m$ times. But the resulting normal term is just the Church numeral\n  $\\num{nm}$.\n\\end{proof}\n\n\\begin{editorial}\nWe can actually simplify this term further by $\\eta$-reduction:\n\\[\n  \\fn{Mult} \\ident \\lambd[ab][\\lambd[f][a (b f)]].\n\\]\n\nBut then we first have to explain $\\eta$-reduction.\n\\end{editorial}\n\n\\begin{prop}\\ollabel{prop:mult-exp-ld}\nMultiplication and exponentiation can be !!{lambda define}d by the terms\n\\begin{align*}\n  \\fn{Mult}' & \\ident \\lambd[ab][a (\\fn{Add}\\, b) \\num{0}] \\text{ and}\\\\\n  \\fn{Exp}'  & \\ident \\lambd[be][e (\\fn{Mult}\\, b) \\num{1}].\n\\end{align*}\n\\end{prop}\n\n\\begin{proof}\n  Exercise.\n\\end{proof}\n\n\\begin{prob}\n  Explain why the definitions of multiplication and exponentiation\n  given in \\olref{prop:mult-exp-ld} work.\n\\end{prob}\n\n\\begin{editorial}\nA surprisingly simple definition of exponentiation as a $\\lambd$-term is:\n\\[\n  \\fn{Exp} \\ident \\lambd[be][e b].\n\\]\nThe first argument $b$ is the base and the second~$e$ is the exponent.\nIntuitively, $e b$ is $b^e$ by our encoding of numbers. Without\n$\\eta$-reduction, this does not work for exponent~$0$ however.\n\\end{editorial}\n\nPredecessor and subtraction on Church numerals are not as easy to\ndefine as we might think: it requires encoding of pairs.",
+    "sourceExcerpts": [
+      {
+        "heading": "The Successor Function",
+        "text": "The successor function is λ-definable by a term that applies f one more time to the result of a f x; applied to a Church numeral it reduces to the next numeral.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)"
+      },
+      {
+        "heading": "Two Ways to Add",
+        "text": "Addition is λ-defined either by composing the iterations of two numerals, or by iterating the successor term n times starting from m.",
+        "formula": "\\mathrm{Add} \\equiv \\lambda ab.\\, \\lambda fx.\\, af(bfx) \\qquad \\mathrm{Add}' \\equiv \\lambda ab.\\, a\\, \\mathrm{Succ}\\, b"
+      },
+      {
+        "heading": "Multiplication as Iterated Iteration",
+        "text": "Multiplication applies the function 'apply f m times' itself n times, so the resulting normal term is the Church numeral for n times m.",
+        "formula": "\\mathrm{Mult} \\equiv \\lambda ab.\\, \\lambda fx.\\, a(bf)x"
+      },
+      {
+        "heading": "Predecessor Needs Pairs",
+        "text": "Predecessor and subtraction on Church numerals are not as easy to define as one might think: they require an encoding of pairs.",
+        "formula": "\\mathrm{pred}(n+1) = n"
+      }
+    ]
+  }
+}

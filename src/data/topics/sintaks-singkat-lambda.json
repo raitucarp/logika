@@ -1,0 +1,1667 @@
+{
+  "sectionId": "lam-syn-abb",
+  "slug": "sintaks-singkat-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Lingkar yang Boleh Dilepas",
+  "originalTitle": "Abbreviated Syntax",
+  "texPath": "content/lambda-calculus/syntax/abbreviated-syntax.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/abbreviated-syntax.tex",
+  "concepts": [
+    {
+      "id": "abb-official-terms",
+      "kind": "Pengingat",
+      "label": "Term Resmi Berkurung Lengkap",
+      "formula": "x \\qquad (\\lambda x.\\, M) \\qquad (MN)",
+      "summary": "Menurut definisi term, setiap term lambda dibangun dari variabel dengan dua aturan: bila $x$ variabel dan $M$ term, maka $(\\lambda x.\\, M)$ term (abstraksi); bila $M$ dan $N$ term, maka $(MN)$ term (aplikasi). Setiap langkah pembentukan menambah sepasang kurung, sehingga term resmi selalu berkurung lengkap.",
+      "connectionNote": "Setiap pasang takik di Kartu Renteng membuat Si Renteng memilin satu lingkar adonan. Kartu resmi berarti lingkar di atas lingkar."
+    },
+    {
+      "id": "abb-cumbersome",
+      "kind": "Masalah",
+      "label": "Kurung yang Merepotkan",
+      "formula": "(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))",
+      "summary": "Naskah mengakui bahwa term berkurung lengkap kadang merepotkan untuk ditulis. Term $(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))$ saja sudah memuat lima pasang kurung, padahal isinya hanya tiga abstraksi dan dua aplikasi. Karena itu berguna memperkenalkan sintaks yang lebih ringkas.",
+      "connectionNote": "Geblek pertama dari Kartu Renteng resmi keluar terbungkus lima lingkar tambahan. Mbah Saminten menyebutnya geblek berjaket."
+    },
+    {
+      "id": "abb-unique-requirement",
+      "kind": "Syarat",
+      "label": "Ringkas, tetapi Tetap Satu Bacaan",
+      "formula": "\\text{satu tulisan ringkas} \\;\\mapsto\\; \\text{tepat satu term resmi}",
+      "summary": "Naskah memberi satu peringatan: kita harus berhati-hati agar term dalam notasi ringkas juga terbaca secara tunggal. Term resmi sudah punya keterbacaan tunggal, yaitu hanya ada satu cara membentuknya. Tulisan ringkas harus mewarisi sifat itu: setiap tulisan ringkas harus menunjuk tepat satu term resmi.",
+      "connectionNote": "Kartu yang ditulis Bulik Sukarsih boleh pendek, asal Esti dan Si Renteng selalu memulihkannya menjadi kartu resmi yang sama."
+    },
+    {
+      "id": "abb-ambiguity",
+      "kind": "Masalah",
+      "label": "Kurung Dibuang Sembarangan",
+      "formula": "xyz \\;\\;?\\;\\; ((xy)z) \\;\\text{atau}\\; (x(yz))",
+      "summary": "Bila kurung dibuang tanpa kesepakatan, satu tulisan bisa berarti dua term berbeda. $xyz$ bisa dibaca $((xy)z)$ atau $(x(yz))$, dan $\\lambda x.\\, xy$ bisa dibaca $(\\lambda x.\\, (xy))$ atau $((\\lambda x.\\, x)y)$. Keduanya pasangan term yang berbeda, jadi kesepakatan penulisan harus memilih salah satu.",
+      "connectionNote": "Kartu tanpa takik yang sama bisa menghasilkan dua renteng berbeda, dan Mbah Saminten tak mau menebak."
+    },
+    {
+      "id": "abb-rule-left",
+      "kind": "Konvensi",
+      "label": "Aturan 1: Aplikasi dari Kiri ke Kanan",
+      "formula": "MNPQ \\;\\equiv\\; (((MN)P)Q)",
+      "summary": "Bila kurung dihilangkan, aplikasi berlangsung dari kiri ke kanan. Contoh naskah: bila $M$, $N$, $P$, dan $Q$ term, maka $MNPQ$ adalah singkatan untuk $(((MN)P)Q)$. Artinya $M$ diterapkan pada $N$ lebih dulu, hasilnya diterapkan pada $P$, lalu hasil itu diterapkan pada $Q$.",
+      "connectionNote": "Kesepakatan pertama Bulik Sukarsih: renteng yang tak bertakik dirangkai dari kiri, satu geblek demi satu geblek."
+    },
+    {
+      "id": "abb-rule-left-keep",
+      "kind": "Penjelasan",
+      "label": "Kurung yang Tetap Harus Ditulis",
+      "formula": "M(NP) \\;\\not\\equiv\\; MNP",
+      "summary": "Aturan pertama hanya menghemat kurung yang mengelompok ke kiri. Bila yang dimaksud adalah $M$ diterapkan pada hasil $NP$, yaitu $(M(NP))$, kurung di sekitar $NP$ wajib tetap ditulis: $M(NP)$. Tanpa kurung itu, $MNP$ berarti $((MN)P)$, term yang lain.",
+      "connectionNote": "Takik yang mengelompok ke kanan tidak boleh dihapus; hanya takik yang sudah dijamin kebiasaan yang boleh pergi."
+    },
+    {
+      "id": "abb-rule-scope",
+      "kind": "Konvensi",
+      "label": "Aturan 2: Cakupan Lambda Seluas Mungkin",
+      "formula": "\\lambda x.\\, MNP \\;\\equiv\\; (\\lambda x.\\, ((MN)P))",
+      "summary": "Bila kurung dihilangkan, abstraksi lambda diberi cakupan seluas mungkin. Contoh naskah: $\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, MNP)$, yaitu badan abstraksi adalah seluruh $MNP$, dan dengan aturan pertama $MNP$ sendiri adalah $((MN)P)$. Cakupan itu berlanjut ke kanan sampai ujung term atau sampai kurung tutup yang menutup kelompok tempat lambda itu berada.",
+      "connectionNote": "Kesepakatan kedua: lidi tunggu menaungi semua geblek di kanannya sampai lingkar yang mengurungnya berakhir."
+    },
+    {
+      "id": "abb-rule-scope-keep",
+      "kind": "Penjelasan",
+      "label": "Abstraksi yang Diterapkan Perlu Kurung",
+      "formula": "(\\lambda x.\\, M)N \\;\\not\\equiv\\; \\lambda x.\\, MN",
+      "summary": "Karena cakupan lambda seluas mungkin, abstraksi yang diterapkan pada argumen harus dikurung: $(\\lambda x.\\, M)N$ berarti $((\\lambda x.\\, M)N)$. Tanpa kurung, $\\lambda x.\\, MN$ berarti $(\\lambda x.\\, (MN))$: $N$ ikut masuk ke badan abstraksi.",
+      "connectionNote": "Kartu pesanan yang lupa satu pasang takik membuat geblek tamu ikut masuk ke bawah lidi tunggu."
+    },
+    {
+      "id": "abb-rule-multi",
+      "kind": "Konvensi",
+      "label": "Aturan 3: Satu Lambda untuk Beberapa Variabel",
+      "formula": "\\lambda xyz.\\, M \\;\\equiv\\; \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M",
+      "summary": "Satu lambda boleh dipakai untuk mengabstraksi beberapa variabel sekaligus. Contoh naskah: $\\lambda xyz.\\, M$ adalah singkatan untuk $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, dan dengan kurung lengkap $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))$. Urutan variabel dipertahankan: $x$ paling luar, $z$ paling dalam.",
+      "connectionNote": "Kesepakatan ketiga: satu lidi tunggu bermanik tiga berarti tiga lidi tunggu yang berjajar, manik pertama paling luar."
+    },
+    {
+      "id": "abb-outer",
+      "kind": "Pengayaan",
+      "label": "Kurung Terluar Dibuang",
+      "formula": "\\lambda x.\\, x \\;\\equiv\\; (\\lambda x.\\, x)",
+      "summary": "Naskah tidak menyatakannya sebagai aturan tersendiri, tetapi contoh-contohnya selalu membuang kurung paling luar: $\\lambda xyz.\\, M$ ditulis tanpa kurung pembuka di depannya. Kurung terluar tidak pernah membedakan dua term, jadi aman dibuang. Catatan ini pengayaan yang membaca kebiasaan naskah.",
+      "connectionNote": "Lingkar paling luar selalu ada pada setiap renteng jadi, jadi tak perlu ditakik di kartu."
+    },
+    {
+      "id": "abb-example",
+      "kind": "Contoh",
+      "label": "Contoh Naskah",
+      "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))",
+      "summary": "Naskah memberi satu contoh: $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ adalah singkatan untuk $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$. Tulisan ringkasnya tidak memuat satu kurung pun, sedangkan bentuk lengkapnya memuat delapan pasang. Ketiga aturan bekerja bersama: $\\lambda xy$ dipecah menjadi dua abstraksi, $xxyx\\, \\lambda z.\\, xz$ dikelompokkan ke kiri, dan $\\lambda z$ menjangkau sampai ujung.",
+      "connectionNote": "Kartu pertama Bulik Sukarsih. Esti menghitung delapan pasang takik ketika memulihkannya."
+    },
+    {
+      "id": "abb-restore-method",
+      "kind": "Metode",
+      "label": "Resep Memulihkan Kurung",
+      "formula": "\\lambda xy.\\, M \\;\\leadsto\\; (\\lambda x.\\, (\\lambda y.\\, M)) \\qquad MNP \\;\\leadsto\\; ((MN)P)",
+      "summary": "Pengayaan berupa prosedur: (1) pecah setiap lambda berganda menjadi lambda tunggal; (2) untuk setiap $\\lambda x.$, kurung badannya dari titik sampai ujung kelompoknya, lalu kurung seluruh abstraksi; (3) di setiap kelompok, kelompokkan aplikasi ke kiri, satu pasang kurung untuk setiap aplikasi; (4) tambahkan kurung terluar bila belum ada. Karena setiap langkah tidak memberi pilihan, hasilnya selalu satu term resmi.",
+      "connectionNote": "Empat langkah yang ditulis Esti di belakang buku tulisnya, lalu ditempel di dinding warung."
+    },
+    {
+      "id": "abb-compress",
+      "kind": "Metode",
+      "label": "Arah Sebaliknya: Meringkas",
+      "formula": "((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w)) \\;\\equiv\\; (\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w",
+      "summary": "Pengayaan: kurung boleh dibuang bila aturan akan mengembalikannya sendiri. Kurung aplikasi yang mengelompok ke kiri boleh pergi; kurung di sekitar badan abstraksi boleh pergi; abstraksi yang bersarang langsung boleh digabung di bawah satu lambda; abstraksi yang berada paling kanan kelompoknya tak perlu dikurung. Kurung di sekitar argumen yang berupa aplikasi, dan di sekitar abstraksi yang masih diikuti term lain, wajib tinggal.",
+      "connectionNote": "Sore hari Esti meringkas kartu-kartu resmi Mas Dwiki supaya bilah bambunya cukup."
+    },
+    {
+      "id": "abb-metavariable",
+      "kind": "Jebakan",
+      "label": "Mengganti Metavariabel dengan Term Majemuk",
+      "formula": "M = \\lambda x.\\, x \\;\\Rightarrow\\; MN \\equiv (\\lambda x.\\, x)N",
+      "summary": "Dalam $MNPQ$, huruf $M$, $N$, $P$, $Q$ mewakili term apa saja. Bila tulisan ringkas itu dibuka dengan term majemuk di tempat metavariabel, kurung harus ditambahkan agar tiap potongan tetap utuh. Dengan $M = \\lambda x.\\, x$, tulisan $MN$ menjadi $(\\lambda x.\\, x)N$, bukan $\\lambda x.\\, xN$, yang berarti $(\\lambda x.\\, (xN))$.",
+      "connectionNote": "Mas Dwiki menulis huruf M untuk satu renteng besar; Esti membungkusnya dengan sepasang takik sebelum menyambungnya."
+    },
+    {
+      "id": "abb-merge-limit",
+      "kind": "Jebakan",
+      "label": "Kapan Lambda Tidak Boleh Digabung",
+      "formula": "\\lambda x.\\, (\\lambda y.\\, y)x \\;\\not\\equiv\\; \\lambda xy.\\, yx",
+      "summary": "Aturan ketiga hanya berlaku untuk abstraksi yang langsung bersarang, yaitu badan $\\lambda x$ seluruhnya abstraksi $\\lambda y.\\, \\dots$. Pada $\\lambda x.\\, (\\lambda y.\\, y)x$, badan $\\lambda x$ adalah aplikasi $((\\lambda y.\\, y)x)$, jadi kedua lambda tidak boleh digabung. $\\lambda xy.\\, yx$ adalah term yang berbeda: $(\\lambda x.\\, (\\lambda y.\\, (yx)))$.",
+      "connectionNote": "Dua lidi tunggu yang dipisah satu lingkar tidak boleh diikat menjadi satu lidi bermanik dua."
+    },
+    {
+      "id": "abb-naskah-problem",
+      "kind": "Latihan",
+      "label": "Soal Naskah",
+      "formula": "\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx) \\;\\equiv\\; (\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))",
+      "summary": "Naskah meminta kita membuka term ringkas $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. Hasilnya $(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))$: $\\lambda g$ menjangkau seluruh sisa term, isinya aplikasi dua abstraksi, dan di dalam setiap abstraksi $g$ diterapkan pada $(xx)$.",
+      "connectionNote": "Kartu terakhir sebelum senja, yang membuat Mas Dwiki bersiul karena ia mengenal bentuknya."
+    },
+    {
+      "id": "abb-why-unique",
+      "kind": "Pengayaan",
+      "label": "Mengapa Ketiga Aturan Menjaga Satu Bacaan",
+      "formula": "\\text{tulisan ringkas} \\xrightarrow{\\text{aturan 3, 2, 1}} \\text{satu term resmi}",
+      "summary": "Pengayaan di luar naskah: setiap aturan menetapkan satu pilihan. Aturan pertama memilih pengelompokan ke kiri dari semua cara mengelompokkan aplikasi; aturan kedua memilih cakupan terpanjang dari semua titik berhenti yang mungkin; aturan ketiga membaca $\\lambda xyz$ dengan satu urutan. Karena pemulihan tidak pernah memberi pilihan, setiap tulisan ringkas yang sah menunjuk tepat satu term resmi, dan keterbacaan tunggal term resmi menjamin term itu punya satu pembentukan.",
+      "connectionNote": "Malam itu Si Renteng diberi ketiga kesepakatan, dan kartu ringkas maupun kartu resmi menghasilkan renteng yang sama."
+    },
+    {
+      "id": "abb-next",
+      "kind": "Penjelasan",
+      "label": "Jembatan ke Variabel Bebas",
+      "formula": "\\lambda x.\\, xy \\qquad x \\text{ terikat}, \\; y \\text{ bebas}",
+      "summary": "Aturan kedua berbicara tentang cakupan lambda. Bagian berikutnya di naskah memakai gagasan cakupan itu untuk membedakan kemunculan variabel yang terikat oleh sebuah lambda dan yang bebas. Membaca cakupan dengan benar dari tulisan ringkas adalah bekal langsung untuk bagian itu.",
+      "connectionNote": "Bulik Sukarsih bertanya: geblek mana yang dinaungi lidi tunggu, dan mana yang berdiri sendiri? Itu pertanyaan bagian berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 03",
+    "headline": "Lingkar yang Boleh Dilepas",
+    "subheadline": "Term lambda resmi berkurung lengkap, dan kurungnya cepat menumpuk. Tiga kesepakatan membuatnya ringkas tanpa kehilangan satu bacaan: aplikasi dikelompokkan dari kiri (MNPQ berarti (((MN)P)Q)), cakupan lambda seluas mungkin, dan λxyz.M berarti λx.λy.λz.M. Sekarang kamu bisa memulihkan kurung lengkap dari tulisan ringkas seperti λxy.xxyx λz.xz, meringkas term yang gemuk, dan tahu kurung mana yang tak boleh dibuang. Semuanya di Kulon Progo bagian selatan, tempat seorang nenek penjual geblek, cucunya, seorang pembatik motif geblek renteng, dan teknisi bandara bersama robot pemilin adonan belajar bahwa tidak setiap lingkar perlu dibuat.",
+    "heroImage": "/images/sintaks-singkat-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Term resmi itu berkurung lengkap",
+        "detail": "Setiap abstraksi $(\\lambda x.\\, M)$ dan setiap aplikasi $(MN)$ membawa sepasang kurung. Akibatnya term sederhana seperti $(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))$ sudah memuat lima pasang."
+      },
+      {
+        "title": "Ringkas, asal tetap satu bacaan",
+        "detail": "Notasi ringkas boleh membuang kurung hanya bila setiap tulisan ringkas tetap menunjuk tepat satu term resmi. Tanpa kesepakatan, $xyz$ bisa berarti $((xy)z)$ atau $(x(yz))$."
+      },
+      {
+        "title": "Aturan 1: aplikasi dari kiri",
+        "detail": "$MNPQ$ adalah singkatan untuk $(((MN)P)Q)$. Kurung yang mengelompok ke kanan, seperti pada $M(NP)$, tetap wajib ditulis."
+      },
+      {
+        "title": "Aturan 2: cakupan lambda seluas mungkin",
+        "detail": "$\\lambda x.\\, MNP$ berarti $(\\lambda x.\\, ((MN)P))$. Badan sebuah lambda berlanjut ke kanan sampai ujung kelompoknya, jadi abstraksi yang diterapkan harus dikurung: $(\\lambda x.\\, M)N$."
+      },
+      {
+        "title": "Aturan 3: satu lambda, beberapa variabel",
+        "detail": "$\\lambda xyz.\\, M$ adalah singkatan untuk $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, dengan $x$ paling luar."
+      },
+      {
+        "title": "Memulihkan dan meringkas",
+        "detail": "$\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ dipulihkan menjadi $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$, dan sebaliknya. Setiap langkah pemulihan tidak memberi pilihan, sehingga hasilnya selalu satu."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pesan Singkat dari Pasar",
+      "body": "Bayangkan kamu menerima pesan singkat dari ibumu yang sedang di pasar: \"beli gula kopi susu kaleng dua\". Kamu berhenti di depan rak. Dua kaleng susu? Dua bungkus kopi susu? Atau semuanya dua? Pesan itu pendek karena ibumu menghapus tanda baca, tetapi sekarang ada beberapa cara membacanya, dan hanya satu yang benar.\nSekarang bayangkan keluarga kalian punya kesepakatan tetap: angka selalu berlaku untuk barang tepat di depannya, dan barang yang ditulis bersambung adalah satu barang. Pesan yang sama sekarang hanya punya satu bacaan: gula, kopi susu, dan dua kaleng susu. Kesepakatan itu membuat pesan tetap pendek tanpa membuatnya membingungkan.\nKalkulus lambda punya masalah yang sama. Tulisan resminya penuh kurung, dan kurung itu menjamin setiap term hanya terbaca satu cara. Kalau kurungnya dibuang begitu saja, kita bisa tersesat. Maka para penulis memakai tiga kesepakatan tetap. Dengan kesepakatan itu, kurung boleh dibuang, dan siapa pun yang tahu aturannya bisa memasangnya kembali persis di tempat semula."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Warung Geblek",
+        "title": "Pagi di Tepi Jalan Daendels",
+        "analogy": "Di Kulon Progo bagian selatan, tak jauh dari Pantai Glagah, Jalan Daendels membentang lurus di antara sawah, kebun cabai di tanah pasir, dan tambak. Setiap beberapa menit sebuah pesawat turun rendah menuju Bandara Yogyakarta di Temon. Di tepi jalan itu Mbah Saminten membuka warung geblek sejak subuh. Tangannya memilin adonan aci putih menjadi bentuk angka delapan, lalu menggorengnya sampai kulitnya pucat gading dan renyah. Cucunya, Pangesti, yang biasa dipanggil Esti, menata geblek dan tempe benguk di tampah. Pagi itu Mas Dwiki, sepupu Esti yang bekerja sebagai teknisi bagasi di bandara, datang membawa robot buatannya: Si Renteng, pemilin adonan dari bambu, rotan, dan kuningan.",
+        "explanation": "Topik ini mengikuti bagian Abbreviated Syntax dari naskah Open Logic, yang berada tepat sesudah definisi term dan keterbacaan tunggal. Pertanyaannya praktis: term lambda resmi ditulis dengan kurung lengkap, dan kurung itu cepat menumpuk. Bagaimana menulisnya lebih ringkas tanpa merusak sifat terpenting term resmi, yaitu bahwa setiap term hanya bisa dibaca satu cara?\nNaskah menjawab dengan tiga kesepakatan penulisan yang dipakai luas, yang disebutnya term singkatan (abbreviated terms). Aplikasi dikelompokkan dari kiri, cakupan lambda dibuat seluas mungkin, dan satu lambda boleh mengabstraksi beberapa variabel.\nDi akhir topik ini kamu bisa memulihkan kurung lengkap dari sebuah term singkatan, langkah demi langkah, meringkas term berkurung lengkap menjadi tulisan yang pendek, dan mengenali kurung yang tidak boleh dibuang karena membuangnya akan mengubah term.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))",
+        "formulaCaption": "Contoh naskah: tulisan ringkas di kiri, term resmi di kanan. Tanda ≡ di sini berarti keduanya menunjuk term yang sama.",
+        "image": "/images/sintaks-singkat-lambda/hero.webp",
+        "imageCaption": "Pagi di warung geblek tepi Jalan Daendels: seorang nenek memilin adonan putih menjadi angka delapan, cucunya menata tampah, seorang teknisi berbaju kerja biru tua berjongkok di samping robot bertubuh keranjang bambu, dan sebuah pesawat melintas rendah di atas sawah."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Definisi Term",
+        "title": "Tiga Cara Membuat Renteng",
+        "analogy": "Si Renteng tidak membaca huruf. Ia membaca Kartu Renteng, bilah bambu tipis sepanjang lengan bawah yang diberi titik-titik bakar dan takik-takik kecil berpasangan. Mas Dwiki menjelaskan aturannya sambil memasang kartu pertama di celah dada robot itu. \"Titik adalah satu butir adonan. Lidi bertanda berarti tempat yang menunggu isian. Dua renteng yang disandingkan berarti yang kiri menerima yang kanan. Dan setiap kali Si Renteng menyusun sesuatu, ia memilin satu lingkar adonan di sekelilingnya, sesuai sepasang takik di kartu.\"",
+        "explanation": "Dari topik term lambda: himpunan term didefinisikan secara induktif dari persediaan variabel $v_0, v_1, \\dots$, lambang $\\lambda$, dan kurung. Kita memakai $x, y, z, \\dots$ untuk variabel dan $M, N, P, \\dots$ untuk term.\nPertama, setiap variabel $x$ adalah term. Kedua, bila $x$ variabel dan $M$ term, maka $(\\lambda x.\\, M)$ term; ini hasil abstraksi, dan $x$ disebut parameternya. Ketiga, bila $M$ dan $N$ term, maka $(MN)$ term; ini hasil aplikasi.\nPerhatikan bahwa aturan kedua dan ketiga masing-masing menambahkan sepasang kurung. Itulah sebabnya naskah menyebut term resmi berkurung lengkap: setiap langkah pembentukan meninggalkan jejak berupa sepasang kurung.",
+        "formula": "x \\qquad\\quad (\\lambda x.\\, M) \\qquad\\quad (MN)",
+        "formulaCaption": "Tiga bentuk term resmi: variabel, abstraksi, aplikasi. Dua bentuk terakhir selalu berkurung."
+      },
+      {
+        "id": "sec-recall-unique",
+        "badge": "Pengingat · Keterbacaan Tunggal",
+        "title": "Satu Kartu, Satu Renteng",
+        "analogy": "\"Yang paling penting,\" kata Mas Dwiki, \"satu kartu hanya boleh menghasilkan satu renteng. Kalau kartu yang sama kadang jadi renteng begini dan kadang begitu, Mbah tak bisa menjualnya.\" Mbah Saminten mengangguk tanpa berhenti memilin. \"Pembeli langganan itu hafal bentuk. Geblek kemarin dan geblek hari ini harus sama.\"",
+        "explanation": "Dari topik keterbacaan tunggal: untuk setiap term resmi hanya ada satu pembentukan. Term $M$ hanya bisa berupa salah satu dari tiga bentuk: sebuah variabel $x$; sebuah abstraksi $(\\lambda x.\\, N)$ dengan $x$ dan $N$ yang ditentukan secara tunggal oleh $M$; atau sebuah aplikasi $(PQ)$ dengan $P$ dan $Q$ yang ditentukan secara tunggal oleh $M$.\nKurung memegang peran kunci dalam bukti sifat itu. Lema-lemanya berbunyi: term diawali variabel atau kurung, hasil aplikasi diawali dua kurung atau kurung lalu variabel, dan tak ada potongan awal sejati sebuah term yang juga term. Dengan kurung lengkap, cara membelah $(PQ)$ menjadi $P$ dan $Q$ hanya ada satu.\nMaka pertanyaan topik ini menjadi tajam: bila kita membuang kurung, siapa yang menjamin bacaan tetap tunggal?",
+        "formula": "M \\;=\\; x \\quad\\text{atau}\\quad M \\;=\\; (\\lambda x.\\, N) \\quad\\text{atau}\\quad M \\;=\\; (PQ)",
+        "formulaCaption": "Keterbacaan tunggal: setiap term resmi tepat satu dari tiga bentuk ini, dengan bagian-bagian yang tertentu."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Masalah · Kurung yang Menumpuk",
+        "title": "Geblek Berjaket",
+        "analogy": "Kartu pertama Mas Dwiki ditulis dengan kurung lengkap. Si Renteng berdengung, jari-jari kuningannya berputar, dan keluarlah sebuah renteng yang terbungkus lingkar demi lingkar adonan, satu lingkar untuk setiap pasang takik. Bentuk angka delapan di dalamnya nyaris tak kelihatan. Esti tertawa. Mbah Saminten mengangkat renteng itu dengan capit bambu dan berkata, \"Geblek kok berjaket. Adonanku habis untuk jaketnya.\"",
+        "explanation": "Naskah memulai bagian ini dengan pengakuan jujur: term seperti dalam definisi kadang merepotkan untuk ditulis. Contoh dari topik term lambda menunjukkan sebabnya. Term $(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))$ memuat lima pasang kurung untuk tiga abstraksi dan dua aplikasi. Kurung itu perlu supaya bentuknya jelas, tetapi mata kita cepat lelah menghitungnya.\nUntuk term yang lebih besar keadaannya makin buruk. Contoh utama bagian ini, yang nanti kita bedah, memuat delapan pasang kurung, yaitu enam belas lambang kurung, di samping lima belas lambang lain. Lebih dari separuh tulisannya adalah kurung.\nKarena itu, kata naskah, berguna memperkenalkan sintaks yang lebih ringkas. Namun ada syaratnya, dan syarat itulah yang menentukan bentuk aturan-aturannya.",
+        "formula": "(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))",
+        "formulaCaption": "Lima pasang kurung untuk term sekecil ini. Setiap kurung sah, tetapi tidak semuanya perlu ditulis.",
+        "image": "/images/sintaks-singkat-lambda/section-lingkar.webp",
+        "imageCaption": "Pagi di warung: sebuah renteng geblek terbungkus lima lingkar adonan tambahan diangkat dengan capit bambu, si nenek menggeleng sambil tersenyum, anak perempuan berkaus kuning menutup mulut menahan tawa, dan robot keranjang bambu berdiri dengan jari kuningan yang masih berputar."
+      },
+      {
+        "id": "sec-requirement",
+        "badge": "Syarat · Tetap Satu Bacaan",
+        "title": "Pendek Boleh, Tertukar Jangan",
+        "analogy": "Siangnya Bulik Sukarsih datang dari Lendah membawa pesanan kain batik motif geblek renteng. Ia melihat kartu-kartu Mas Dwiki yang penuh takik dan menggeleng. \"Di batik, aku tidak menggambar setiap garis dua kali. Canting cukup sekali lewat, karena semua pembatik di sanggar tahu kebiasaannya.\" Lalu ia menambahkan hal yang lebih penting. \"Tapi kebiasaan itu harus sama untuk semua orang. Kalau tidak, satu pola bisa dibaca dua cara, dan kainnya rusak.\"",
+        "explanation": "Naskah menulis: kita tentu harus berhati-hati memastikan bahwa term dalam notasi ringkas juga terbaca secara tunggal. Kalimat pendek ini adalah inti bagian ini.\nMaksudnya begini. Tulisan ringkas bukan jenis term baru. Ia hanyalah cara singkat menulis term resmi. Agar cara singkat itu berguna, setiap tulisan ringkas harus menunjuk tepat satu term resmi. Bila sebuah tulisan ringkas bisa dipulihkan menjadi dua term resmi yang berbeda, tulisan itu tidak bisa dipakai: kita tak tahu term mana yang dimaksud.\nJadi ada dua hal yang harus dijaga sekaligus: tulisan menjadi lebih pendek, dan pemulihan ke term resmi tetap tunggal. Tiga aturan naskah dirancang untuk menjaga keduanya.",
+        "formula": "\\text{tulisan ringkas} \\;\\longmapsto\\; \\text{tepat satu term resmi}",
+        "formulaCaption": "Syarat naskah: pemulihan dari tulisan ringkas harus tunggal."
+      },
+      {
+        "id": "sec-danger",
+        "badge": "Masalah · Bacaan Ganda",
+        "title": "Tiga Geblek Tanpa Takik",
+        "analogy": "Untuk menunjukkan bahayanya, Bulik Sukarsih mengambil kartu kosong dan membakar tiga titik berjajar tanpa satu takik pun. \"Ini kartu apa?\" tanyanya. Esti menjawab, \"Tiga geblek.\" \"Dirangkai bagaimana? Dua yang kiri dulu, lalu yang kanan? Atau dua yang kanan dulu, lalu digantung di yang kiri?\" Si Renteng, yang diberi kartu itu, berhenti berdengung. Lampu di matanya berkedip bingung.",
+        "explanation": "Bila kurung dibuang tanpa aturan, bacaan ganda langsung muncul. Tulisan $xyz$ bisa dimaksudkan sebagai $((xy)z)$, yaitu $x$ diterapkan pada $y$ lalu hasilnya pada $z$, atau sebagai $(x(yz))$, yaitu $x$ diterapkan pada hasil $yz$. Keduanya term resmi yang berbeda: yang pertama aplikasi dengan bagian kiri $(xy)$, yang kedua aplikasi dengan bagian kiri $x$.\nMasalah serupa muncul pada abstraksi. Tulisan $\\lambda x.\\, xy$ bisa dimaksudkan sebagai $(\\lambda x.\\, (xy))$, abstraksi yang badannya $xy$, atau sebagai $((\\lambda x.\\, x)y)$, aplikasi fungsi identitas pada $y$.\nMaka setiap kesepakatan harus memilih: dari semua bacaan yang mungkin, bacaan mana yang berlaku bila kurung tidak ditulis. Tiga aturan naskah adalah pilihan-pilihan itu.",
+        "formula": "xyz:\\; ((xy)z) \\;\\text{atau}\\; (x(yz))? \\qquad \\lambda x.\\, xy:\\; (\\lambda x.\\, (xy)) \\;\\text{atau}\\; ((\\lambda x.\\, x)y)?",
+        "formulaCaption": "Dua tulisan, masing-masing dengan dua bacaan. Kesepakatan harus memilih satu."
+      },
+      {
+        "id": "sec-rule1",
+        "badge": "Aturan 1 · Aplikasi dari Kiri",
+        "title": "Rangkai dari Kiri",
+        "analogy": "\"Kesepakatan pertama,\" kata Bulik Sukarsih, \"kalau tidak ada takik, rangkai dari kiri.\" Ia menunjuk tiga titik di kartu. \"Geblek pertama menerima geblek kedua. Rangkaiannya menerima geblek ketiga. Kalau ada yang keempat, rangkaian tiga itu menerimanya.\" Mbah Saminten tertawa kecil. \"Lha, itu cara aku menjejer geblek di tampah sejak dulu. Dari kiri.\"",
+        "explanation": "Aturan pertama naskah: bila kurung dihilangkan, aplikasi berlangsung dari kiri ke kanan. Contoh naskah: bila $M$, $N$, $P$, dan $Q$ term, maka $MNPQ$ adalah singkatan untuk $(((MN)P)Q)$.\nBacalah dari dalam ke luar. Pasangan kurung terdalam mengurung $MN$: $M$ diterapkan pada $N$. Pasangan berikutnya mengurung $(MN)P$: hasil tadi diterapkan pada $P$. Pasangan terluar mengurung $((MN)P)Q$: hasil itu diterapkan pada $Q$. Tiga aplikasi, tiga pasang kurung, semuanya dihemat dalam tulisan ringkas.\nDengan aturan ini, bacaan ganda $xyz$ dari bagian sebelumnya selesai: $xyz$ berarti $((xy)z)$. Bila yang dimaksud $(x(yz))$, kita menulis $x(yz)$.",
+        "formula": "MNPQ \\;\\equiv\\; (((MN)P)Q)",
+        "formulaCaption": "Aturan pertama: tanpa kurung, aplikasi dikelompokkan ke kiri."
+      },
+      {
+        "id": "sec-rule1-why",
+        "badge": "Makna · Mengapa ke Kiri",
+        "title": "Satu Masukan Setiap Kali",
+        "analogy": "Mas Dwiki menjelaskan alasannya dengan bahasa bengkel. \"Si Renteng menerima satu renteng setiap kali. Renteng pertama di kartu adalah yang bekerja. Ia menerima renteng kedua, lalu berubah menjadi renteng baru yang siap menerima renteng ketiga. Jadi wajar kalau kebiasaannya ke kiri: yang bekerja selalu yang sudah terbentuk di sebelah kiri.\"",
+        "explanation": "Naskah tidak menjelaskan mengapa pilihan jatuh ke kiri, tetapi topik currying memberi alasan yang wajar, dan catatan ini pengayaan. Di kalkulus lambda setiap abstraksi menerima satu argumen. Fungsi dengan dua atau lebih argumen ditulis sebagai abstraksi bersarang, lalu argumen diberikan satu per satu: $(((\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M)N_1)N_2)N_3$.\nDengan aturan pertama, penerapan beruntun seperti itu bisa ditulis $(\\lambda xyz.\\, M)N_1N_2N_3$, persis seperti kita menulis $f(a, b, c)$ dalam matematika biasa, hanya tanpa koma. Pengelompokan ke kiri adalah pengelompokan yang paling sering kita perlukan, jadi dialah yang pantas dihemat.\nPilihan sebaliknya, pengelompokan ke kanan, sama sahnya secara logika. Yang penting adalah semua penulis memakai pilihan yang sama, dan naskah memilih ke kiri.",
+        "formula": "FN_1N_2N_3 \\;\\equiv\\; (((FN_1)N_2)N_3)",
+        "formulaCaption": "Penerapan beruntun pada tiga argumen: bentuk yang paling sering muncul, jadi bentuk yang dihemat."
+      },
+      {
+        "id": "sec-rule1-keep",
+        "badge": "Aturan 1 · Kurung yang Tinggal",
+        "title": "Takik yang Tak Boleh Dihapus",
+        "analogy": "Esti mencoba menghapus semua takik dari kartu lain, lalu Bulik Sukarsih menghentikannya. Di kartu itu dua geblek di kanan harus dirangkai lebih dulu, baru digantung di geblek kiri. \"Takik ini melawan kebiasaan,\" kata Bulik, \"jadi dia harus tetap ada. Yang boleh hilang hanya takik yang bisa ditebak dari kebiasaan.\"",
+        "explanation": "Aturan pertama tidak menghapus semua kurung aplikasi. Ia hanya menghemat kurung di bagian kiri sebuah aplikasi. Bila bagian kanan sebuah aplikasi adalah aplikasi juga, kurungnya tetap wajib.\nBandingkan $M(NP)$ dan $MNP$. Yang pertama berarti $(M(NP))$: $M$ diterapkan pada hasil $NP$. Yang kedua berarti $((MN)P)$. Keduanya term resmi yang berbeda, jadi kurung di $M(NP)$ tidak boleh dibuang.\nContoh lain: $(MN)(PQ)$ boleh diringkas menjadi $MN(PQ)$, karena kurung di sekitar $MN$ berada di bagian kiri aplikasi terluar dan akan dipulihkan oleh aturan pertama. Kurung di sekitar $PQ$ berada di bagian kanan, jadi harus tinggal. Hasil lengkapnya $((MN)(PQ))$.",
+        "formula": "M(NP) \\equiv (M(NP)) \\qquad MNP \\equiv ((MN)P) \\qquad MN(PQ) \\equiv ((MN)(PQ))",
+        "formulaCaption": "Kurung di bagian kanan sebuah aplikasi tidak pernah dihemat oleh aturan pertama."
+      },
+      {
+        "id": "sec-rule2",
+        "badge": "Aturan 2 · Cakupan Lambda",
+        "title": "Lidi Tunggu Menaungi ke Kanan",
+        "analogy": "Kesepakatan kedua menyangkut lidi tunggu, lidi bambu kecil berbendera sobekan daun pisang yang ditancapkan Si Renteng di depan sebuah renteng untuk menandai tempat yang menunggu isian. \"Lidi tunggu menaungi semua geblek di sebelah kanannya,\" kata Bulik Sukarsih, \"sejauh mungkin. Ia baru berhenti di ujung kartu, atau di takik penutup lingkar yang mengurungnya.\" Esti membayangkan bendera daun pisang yang bayangannya memanjang ke kanan di sore hari, menutupi semua yang ada di bawahnya.",
+        "explanation": "Aturan kedua naskah: bila kurung dihilangkan, abstraksi lambda diberi cakupan seluas mungkin. Contoh naskah: $\\lambda x.\\, MNP$ dibaca sebagai $(\\lambda x.\\, MNP)$.\nArtinya badan abstraksi bukan hanya $M$, melainkan seluruh $MNP$. Dengan aturan pertama, $MNP$ sendiri berarti $((MN)P)$, jadi bentuk lengkapnya $(\\lambda x.\\, ((MN)P))$. Bacaan lain yang mungkin, seperti $((\\lambda x.\\, M)N)P$ atau $(\\lambda x.\\, (MN))P$, tidak dipilih.\nCara praktis membacanya: sesudah titik di belakang $\\lambda x$, badan abstraksi berlanjut ke kanan sejauh mungkin, yaitu sampai ujung seluruh term atau sampai bertemu kurung tutup yang pasangannya dibuka sebelum $\\lambda x$. Dengan aturan ini, bacaan ganda $\\lambda x.\\, xy$ selesai: ia berarti $(\\lambda x.\\, (xy))$.",
+        "formula": "\\lambda x.\\, MNP \\;\\equiv\\; (\\lambda x.\\, ((MN)P))",
+        "formulaCaption": "Aturan kedua: badan lambda menjangkau sejauh mungkin ke kanan. Aturan pertama lalu mengelompokkan isinya.",
+        "image": "/images/sintaks-singkat-lambda/section-tunggu.webp",
+        "imageCaption": "Siang di meja warung: sebuah lidi bambu kecil berbendera daun pisang tertancap di depan renteng geblek, bayangan benderanya jatuh memanjang ke kanan menaungi tiga geblek, dan seorang pembatik berjilbab merah marun menunjuk ujung bayangan itu dengan cantingnya."
+      },
+      {
+        "id": "sec-rule2-stop",
+        "badge": "Aturan 2 · Titik Berhenti",
+        "title": "Sampai Lingkar yang Mengurungnya",
+        "analogy": "\"Kalau lidi tunggu ada di dalam sebuah lingkar,\" tanya Esti, \"apakah naungannya bisa menembus lingkar itu?\" Bulik Sukarsih menggeleng. \"Lingkar itu pagar. Naungan berhenti di pagarnya sendiri. Geblek di luar pagar tidak ikut dinaungi.\" Ia menggambar sebuah lingkar di kartu dengan lidi tunggu di dalamnya, lalu satu geblek di luar lingkar.",
+        "explanation": "Cakupan seluas mungkin tidak berarti cakupan menembus kurung yang sudah ditulis. Perhatikan $(\\lambda x.\\, xy)z$. Lambda di sini berada di dalam kurung yang ditutup sebelum $z$. Badannya berlanjut ke kanan sejauh mungkin, tetapi berhenti di kurung tutup itu. Jadi badannya $xy$, dan $z$ berada di luar. Bentuk lengkapnya $((\\lambda x.\\, (xy))z)$: abstraksi yang diterapkan pada $z$.\nSebaliknya, lambda yang tidak dikurung di tengah tulisan menjangkau sampai ujung. Pada $x\\, \\lambda y.\\, yx$, lambda menjangkau $yx$ sampai akhir, jadi bentuk lengkapnya $(x(\\lambda y.\\, (yx)))$: $x$ diterapkan pada sebuah abstraksi.\nSatu lagi: pada $\\lambda x.\\, x\\, \\lambda y.\\, yx$, lambda pertama menjangkau seluruh sisa tulisan, dan lambda kedua menjangkau $yx$. Hasilnya $(\\lambda x.\\, (x(\\lambda y.\\, (yx))))$.",
+        "formula": "(\\lambda x.\\, xy)z \\equiv ((\\lambda x.\\, (xy))z) \\qquad x\\, \\lambda y.\\, yx \\equiv (x(\\lambda y.\\, (yx)))",
+        "formulaCaption": "Cakupan berhenti di kurung tutup kelompoknya sendiri, atau di ujung term."
+      },
+      {
+        "id": "sec-rule2-keep",
+        "badge": "Aturan 2 · Kurung yang Tinggal",
+        "title": "Geblek Tamu di Bawah Lidi",
+        "analogy": "Sorenya Bulik Sukarsih menulis satu kartu pesanan dengan terburu-buru. Maksudnya: sebuah renteng berlidi tunggu, lalu satu geblek tamu yang mengisi tempat tunggunya. Tetapi ia lupa sepasang takik di sekitar renteng berlidi itu. Si Renteng mengikuti kesepakatan dengan patuh: naungan lidi memanjang ke kanan, dan geblek tamu ikut masuk ke bawah lidi, menjadi bagian dari renteng yang menunggu. \"Salahku,\" kata Bulik sambil tertawa. \"Kesepakatannya benar. Tulisanku yang kurang.\"",
+        "explanation": "Akibat langsung aturan kedua: abstraksi yang diterapkan pada argumen harus dikurung. Bila kita ingin menerapkan $\\lambda x.\\, M$ pada $N$, kita menulis $(\\lambda x.\\, M)N$, yang berarti $((\\lambda x.\\, M)N)$.\nTanpa kurung itu, $\\lambda x.\\, MN$ berarti $(\\lambda x.\\, (MN))$, karena cakupan lambda menjangkau sejauh mungkin dan menelan $N$. Dua term ini berbeda jenis: yang pertama aplikasi, yang kedua abstraksi. Topik reduksi nanti menunjukkan bahwa yang pertama bisa disederhanakan dengan memasukkan $N$ ke tempat $x$, sedangkan yang kedua tidak.\nJadi kurung di sekitar abstraksi wajib tinggal setiap kali abstraksi itu masih diikuti term lain di kelompok yang sama. Abstraksi yang berada paling kanan, seperti $\\lambda z.\\, xz$ pada contoh naskah, tidak perlu dikurung.",
+        "formula": "(\\lambda x.\\, M)N \\equiv ((\\lambda x.\\, M)N) \\qquad \\lambda x.\\, MN \\equiv (\\lambda x.\\, (MN))",
+        "formulaCaption": "Sepasang kurung membedakan sebuah aplikasi dari sebuah abstraksi."
+      },
+      {
+        "id": "sec-rule3",
+        "badge": "Aturan 3 · Lambda Berganda",
+        "title": "Satu Lidi Bermanik Tiga",
+        "analogy": "Kesepakatan ketiga lahir dari rasa malas yang sehat. Kartu-kartu Mas Dwiki sering berisi lidi tunggu yang berjajar: satu lidi, lalu langsung lidi kedua di bawah naungannya, lalu lidi ketiga. \"Ikat saja jadi satu,\" kata Bulik Sukarsih. \"Satu lidi dengan tiga manik. Manik pertama paling luar, manik terakhir paling dalam.\" Mas Dwiki memasang manik kaca warna-warni pada sebatang lidi, dan Si Renteng memilin tiga naungan bersarang dari satu lidi itu.",
+        "explanation": "Aturan ketiga naskah: sebuah lambda dapat dipakai untuk mengabstraksi beberapa variabel. Contoh naskah: $\\lambda xyz.\\, M$ adalah singkatan untuk $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$.\nDengan aturan kedua, setiap lambda di sini menjangkau sampai ujung, jadi bentuk lengkapnya $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))$. Tiga abstraksi, tiga pasang kurung, semuanya terwakili oleh satu lambda dan satu titik.\nUrutan variabel penting. Variabel pertama sesudah lambda, $x$, adalah parameter abstraksi paling luar; variabel terakhir, $z$, adalah parameter abstraksi paling dalam. Topik currying memperlihatkan maknanya: $\\lambda xyz.\\, M$ adalah fungsi yang menerima argumen untuk $x$ lebih dulu, lalu untuk $y$, lalu untuk $z$.",
+        "formula": "\\lambda xyz.\\, M \\;\\equiv\\; \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))",
+        "formulaCaption": "Aturan ketiga: satu lambda untuk beberapa variabel, dengan variabel pertama paling luar."
+      },
+      {
+        "id": "sec-rule3-order",
+        "badge": "Aturan 3 · Urutan dan Batasnya",
+        "title": "Manik yang Tak Boleh Ditukar",
+        "analogy": "Esti iseng menukar urutan dua manik di sebuah lidi. Renteng yang keluar berbeda: geblek yang tadinya menunggu di tempat pertama kini menunggu di tempat kedua. \"Urutan manik itu janji,\" kata Mas Dwiki. Lalu Esti mencoba mengikat dua lidi yang di antaranya ada satu geblek. Bulik Sukarsih menggeleng lagi. \"Yang boleh diikat hanya lidi yang berdempetan, tanpa apa-apa di antaranya.\"",
+        "explanation": "Dua hal perlu dijaga saat memakai aturan ketiga. Pertama, urutan variabel tidak boleh ditukar. $\\lambda xy.\\, M$ berarti $(\\lambda x.\\, (\\lambda y.\\, M))$, sedangkan $\\lambda yx.\\, M$ berarti $(\\lambda y.\\, (\\lambda x.\\, M))$. Pada umumnya keduanya term berbeda; misalnya $\\lambda xy.\\, x$ dan $\\lambda yx.\\, x$ adalah dua term resmi yang berbeda.\nKedua, lambda hanya boleh digabung bila abstraksinya langsung bersarang, yaitu bila badan abstraksi luar seluruhnya berupa abstraksi dalam. Pada $\\lambda x.\\, y\\, \\lambda z.\\, z$, badan $\\lambda x$ adalah aplikasi $(y(\\lambda z.\\, z))$, bukan abstraksi, jadi tidak ada yang bisa digabung. Menulis $\\lambda xz.\\, yz$ akan menghasilkan term yang sama sekali lain.",
+        "formula": "\\lambda xy.\\, M \\equiv (\\lambda x.\\, (\\lambda y.\\, M)) \\qquad \\lambda x.\\, y\\, \\lambda z.\\, z \\equiv (\\lambda x.\\, (y(\\lambda z.\\, z)))",
+        "formulaCaption": "Urutan variabel dipertahankan, dan penggabungan hanya untuk lambda yang berdempetan."
+      },
+      {
+        "id": "sec-outer",
+        "badge": "Pengayaan · Kurung Terluar",
+        "title": "Lingkar Paling Luar",
+        "analogy": "\"Lalu lingkar paling luar?\" tanya Esti. \"Setiap renteng jadi pasti punya lingkar paling luar.\" Mas Dwiki mengangguk. \"Karena pasti ada, tak perlu ditakik. Si Renteng akan memilinnya sendiri di akhir.\"",
+        "explanation": "Naskah tidak menyebutnya sebagai aturan tersendiri, tetapi seluruh contohnya membuang kurung paling luar. Contoh utama ditulis $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, tanpa kurung di awal dan akhir, padahal term resminya diawali kurung. Catatan ini pengayaan yang membaca kebiasaan naskah.\nMembuang kurung terluar selalu aman. Setiap term resmi yang bukan variabel diawali dan diakhiri sepasang kurung yang mengurung seluruhnya, jadi kurung itu tidak pernah membedakan satu term dari term lain. Bila kita tahu sebuah tulisan adalah term utuh, kurung terluarnya bisa dipasang kembali tanpa ragu.\nSatu hal perlu diingat: kurung terluar sebuah potongan menjadi penting lagi ketika potongan itu disambung dengan term lain. Kita akan melihatnya di bagian tentang metavariabel.",
+        "formula": "\\lambda x.\\, x \\equiv (\\lambda x.\\, x) \\qquad xy \\equiv (xy)",
+        "formulaCaption": "Kurung terluar tidak membedakan apa pun, jadi boleh dibuang dari term utuh."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Kartu Pertama Bulik",
+        "title": "Memulihkan Kartu tanpa Takik",
+        "analogy": "Bulik Sukarsih menulis kartu pertamanya dalam bentuk ringkas, tanpa satu takik pun. Tetapi pembaca kartu di dada Si Renteng hanya mengerti kartu resmi; Mas Dwiki perlu sepekan untuk mengajarinya kesepakatan. Maka Esti mengambil tugas baru: pemulih takik. Ia duduk di bangku warung dengan bilah bambu kosong, pisau raut kecil, dan kartu Bulik di sampingnya, lalu memulihkan takik satu per satu.",
+        "explanation": "Sekarang contoh naskah. Tulisan ringkas $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ adalah singkatan untuk $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$.\nPeriksa dengan ketiga aturan. Aturan ketiga memecah $\\lambda xy$ menjadi $\\lambda x.\\, \\lambda y$. Aturan kedua membuat $\\lambda x$ menjangkau seluruh sisa tulisan, dan $\\lambda y$ juga, jadi badan $\\lambda y$ adalah $xxyx\\, \\lambda z.\\, xz$. Di dalam badan itu ada lima potongan yang disandingkan: $x$, $x$, $y$, $x$, dan abstraksi $\\lambda z.\\, xz$ yang menjangkau sampai ujung. Aturan pertama mengelompokkan kelima potongan itu ke kiri: $((((xx)y)x)(\\lambda z.\\, (xz)))$.\nHasilnya memuat delapan pasang kurung: dua untuk abstraksi $\\lambda x$ dan $\\lambda y$, empat untuk aplikasi, satu untuk abstraksi $\\lambda z$, dan satu untuk aplikasi $xz$ di dalamnya.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))",
+        "formulaCaption": "Contoh naskah: nol pasang kurung di kiri, delapan pasang di kanan.",
+        "image": "/images/sintaks-singkat-lambda/section-pulih.webp",
+        "imageCaption": "Siang di bangku warung: anak perempuan berkaus kuning memegang pisau raut kecil dan bilah bambu yang sedang diberi takik berpasangan, sebuah kartu bambu tanpa takik tergeletak di sampingnya, dan robot keranjang bambu menunggu dengan celah dada terbuka."
+      },
+      {
+        "id": "sec-example-steps",
+        "badge": "Hitungan · Langkah demi Langkah",
+        "title": "Delapan Pasang Takik",
+        "analogy": "Esti bekerja dari luar ke dalam. Lidi bermanik dua ia pecah menjadi dua lidi, masing-masing dengan lingkarnya. Lalu ia menemukan lidi tunggu kecil di ujung kanan kartu, dan memberinya lingkar sampai ujung. Terakhir ia menghitung geblek di antara keduanya dan merangkainya dari kiri, satu lingkar untuk setiap sambungan. Ketika selesai, ia menghitung takiknya: enam belas, delapan pasang. Kartu itu masuk ke dada Si Renteng, dan renteng yang keluar persis seperti gambar Bulik.",
+        "explanation": "Berikut pemulihan yang sama, dipecah menjadi langkah-langkah kecil. Setiap langkah hanya memakai satu aturan.\nLangkah 1, aturan ketiga: $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ menjadi $\\lambda x.\\, \\lambda y.\\, xxyx\\, \\lambda z.\\, xz$.\nLangkah 2, aturan kedua untuk $\\lambda x$ dan $\\lambda y$: $(\\lambda x.\\, (\\lambda y.\\, xxyx\\, \\lambda z.\\, xz))$.\nLangkah 3, aturan kedua untuk $\\lambda z$, yang menjangkau sampai ujung kelompoknya: $(\\lambda x.\\, (\\lambda y.\\, xxyx\\, (\\lambda z.\\, xz)))$.\nLangkah 4, aturan pertama pada badan $\\lambda y$, yang berisi lima potongan $x, x, y, x, (\\lambda z.\\, xz)$: menjadi $((((xx)y)x)(\\lambda z.\\, xz))$.\nLangkah 5, aturan pertama di dalam badan $\\lambda z$: $xz$ menjadi $(xz)$.\nHasil akhirnya $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$, sama dengan yang ditulis naskah.",
+        "formula": "\\begin{aligned} &\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\\\ \\leadsto\\; &\\lambda x.\\, \\lambda y.\\, xxyx\\, \\lambda z.\\, xz \\\\ \\leadsto\\; &(\\lambda x.\\, (\\lambda y.\\, xxyx\\, (\\lambda z.\\, xz))) \\\\ \\leadsto\\; &(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz))))) \\end{aligned}",
+        "formulaCaption": "Pemulihan bertahap: pecah lambda, kurung cakupan, kelompokkan aplikasi ke kiri."
+      },
+      {
+        "id": "sec-method",
+        "badge": "Metode · Resep Pemulihan",
+        "title": "Empat Langkah di Dinding Warung",
+        "analogy": "Sore itu Esti menulis empat langkah di halaman belakang buku tulisnya, lalu Mbah Saminten menempelkannya di dinding warung, di samping kalender dan daftar harga. \"Supaya kalau kamu sekolah, Mbah bisa membaca kartu Bulikmu sendiri,\" katanya. Mbah memang tak pernah menghafal teori, tetapi ia hafal urutan kerja.",
+        "explanation": "Dari contoh tadi kita bisa menyusun resep umum. Resep ini pengayaan, bukan bagian naskah, tetapi setiap langkahnya hanya menerapkan aturan naskah.\nPertama, pecah setiap lambda berganda: $\\lambda x_1 x_2 \\ldots x_n.$ menjadi $\\lambda x_1.\\, \\lambda x_2.\\, \\ldots \\lambda x_n.$\nKedua, untuk setiap $\\lambda x.$, pasang kurung buka tepat sebelum $\\lambda$ dan kurung tutup di ujung cakupannya, yaitu di ujung term atau tepat sebelum kurung tutup yang menutup kelompok tempat lambda itu berada.\nKetiga, di setiap kelompok, baik seluruh term maupun isi sepasang kurung atau badan sebuah lambda, bila ada $k$ potongan yang disandingkan $A_1A_2 \\ldots A_k$, kelompokkan ke kiri dengan $k - 1$ pasang kurung: $((\\ldots(A_1A_2)\\ldots)A_k)$.\nKeempat, pasang kurung terluar bila belum ada. Karena tak satu langkah pun memberi pilihan, hasilnya tunggal.",
+        "formula": "A_1A_2A_3 \\cdots A_k \\;\\equiv\\; ((\\cdots((A_1A_2)A_3)\\cdots)A_k)",
+        "formulaCaption": "Langkah ketiga: k potongan yang disandingkan memerlukan k − 1 pasang kurung aplikasi."
+      },
+      {
+        "id": "sec-example-church",
+        "badge": "Contoh · Dua Kali Menerapkan",
+        "title": "Renteng Dua Tangan",
+        "analogy": "Kartu berikutnya dari Mas Dwiki ia sebut kartu dua tangan: sebuah renteng yang menerima satu cara memilin, lalu memakainya dua kali pada geblek yang datang. Bulik menulisnya pendek, dan Esti memulihkannya dengan cepat, karena sekarang ia tahu di mana harus mulai.",
+        "explanation": "Contoh sendiri, bukan dari naskah: $\\lambda fx.\\, f(fx)$. Term ini akan muncul lagi di topik keterdefinisian lambda sebagai numeral Church untuk bilangan dua, tetapi di sini kita hanya memulihkan kurungnya.\nAturan ketiga memecah $\\lambda fx$ menjadi $\\lambda f.\\, \\lambda x$. Aturan kedua membuat keduanya menjangkau sampai ujung, jadi badan $\\lambda x$ adalah $f(fx)$. Di badan itu ada dua potongan: $f$ dan $(fx)$. Kurung di sekitar $fx$ memang ditulis, karena ia berada di bagian kanan aplikasi. Aturan pertama menambah satu pasang kurung untuk aplikasi $f(fx)$, dan isi kurung $fx$ sudah berupa satu aplikasi.\nHasilnya $(\\lambda f.\\, (\\lambda x.\\, (f(fx))))$: empat pasang kurung. Perhatikan bahwa $\\lambda fx.\\, ffx$ adalah term yang berbeda, yaitu $(\\lambda f.\\, (\\lambda x.\\, ((ff)x)))$.",
+        "formula": "\\lambda fx.\\, f(fx) \\equiv (\\lambda f.\\, (\\lambda x.\\, (f(fx)))) \\qquad \\lambda fx.\\, ffx \\equiv (\\lambda f.\\, (\\lambda x.\\, ((ff)x)))",
+        "formulaCaption": "Kurung di sekitar fx mengelompok ke kanan, jadi ia tidak boleh dibuang."
+      },
+      {
+        "id": "sec-example-three",
+        "badge": "Contoh · Tiga Parameter",
+        "title": "Lidi Bermanik Tiga di Kartu Bulik",
+        "analogy": "Bulik Sukarsih paling suka kartu dengan lidi bermanik tiga. \"Seperti canting bercucuk tiga,\" katanya, \"sekali angkat, tiga garis.\" Kartu berikut memuat satu lidi bermanik tiga dan dua rangkaian pendek di bawah naungannya. Esti memulihkannya sambil bergumam: pecah lidinya, lingkari naungannya, rangkai dari kiri.",
+        "explanation": "Contoh sendiri: $\\lambda xyz.\\, xz(yz)$.\nAturan ketiga: $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, xz(yz)$. Aturan kedua: ketiga lambda menjangkau sampai ujung, jadi badan $\\lambda z$ adalah $xz(yz)$. Di badan itu ada tiga potongan yang disandingkan: $x$, $z$, dan $(yz)$. Aturan pertama mengelompokkannya ke kiri menjadi $((xz)(yz))$; isi kurung $(yz)$ sudah satu aplikasi.\nHasilnya $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, ((xz)(yz)))))$, enam pasang kurung: tiga abstraksi dan tiga aplikasi.\nBandingkan dengan $\\lambda xyz.\\, xzyz$, tanpa kurung di sekitar $yz$. Tulisan itu berarti $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, (((xz)y)z))))$, term yang berbeda. Satu pasang kurung di tulisan ringkas mengubah bentuk seluruh badan.",
+        "formula": "\\lambda xyz.\\, xz(yz) \\equiv (\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, ((xz)(yz)))))",
+        "formulaCaption": "Tiga abstraksi dan tiga aplikasi, enam pasang kurung dari satu tulisan ringkas."
+      },
+      {
+        "id": "sec-example-apply",
+        "badge": "Contoh · Abstraksi yang Diterapkan",
+        "title": "Dua Renteng Berlidi dan Satu Geblek",
+        "analogy": "Kartu ini ditulis Mas Dwiki sendiri, dan ia sengaja membuatnya licin: dua renteng berlidi tunggu, masing-masing dengan lingkarnya sendiri, lalu satu geblek biasa di ujung. Esti memandangi takik-takik yang sudah ada sebelum menambah yang baru. \"Takik yang sudah ditulis jangan diganggu,\" katanya pada dirinya sendiri. \"Lidi di dalamnya berhenti di sana.\"",
+        "explanation": "Contoh sendiri: $(\\lambda x.\\, x)(\\lambda y.\\, yy)z$.\nDi sini dua abstraksi sudah dikurung di tulisan ringkas, jadi cakupan masing-masing berhenti di kurung tutupnya sendiri: badan $\\lambda x$ adalah $x$, badan $\\lambda y$ adalah $yy$, yang dengan aturan pertama menjadi $(yy)$.\nDi tingkat teratas ada tiga potongan yang disandingkan: $(\\lambda x.\\, x)$, $(\\lambda y.\\, (yy))$, dan $z$. Aturan pertama mengelompokkannya ke kiri: $(((\\lambda x.\\, x)(\\lambda y.\\, (yy)))z)$.\nBandingkan dengan $(\\lambda x.\\, x)\\, \\lambda y.\\, yyz$: di sana $\\lambda y$ tidak dikurung, jadi ia menjangkau sampai ujung dan menelan $z$. Hasilnya $((\\lambda x.\\, x)(\\lambda y.\\, ((yy)z)))$, aplikasi dengan dua bagian, bukan tiga.",
+        "formula": "(\\lambda x.\\, x)(\\lambda y.\\, yy)z \\equiv (((\\lambda x.\\, x)(\\lambda y.\\, (yy)))z)",
+        "formulaCaption": "Abstraksi yang masih diikuti term lain harus dikurung; cakupannya berhenti di sana."
+      },
+      {
+        "id": "sec-compress",
+        "badge": "Metode · Meringkas",
+        "title": "Menghemat Bilah Bambu",
+        "analogy": "Menjelang sore, bilah bambu di warung tinggal sedikit, dan kartu-kartu resmi Mas Dwiki panjang-panjang. Esti mencoba arah sebaliknya: ia membaca kartu resmi, lalu menulis ulang versi ringkasnya di bilah yang lebih pendek. Setiap takik yang ia buang, ia tanyakan dulu pada dirinya: kalau takik ini hilang, apakah kesepakatan akan memasangnya kembali di tempat yang sama?",
+        "explanation": "Memulihkan kurung adalah keterampilan utama bagian ini. Arah sebaliknya, meringkas, adalah pengayaan yang menguji pemahaman yang sama. Kita ambil term resmi $((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w))$.\nKurung terluar boleh dibuang. Term ini aplikasi dengan bagian kiri $(\\lambda u.\\, (\\lambda v.\\, (v(uu))))$ dan bagian kanan $(\\lambda w.\\, w)$. Bagian kiri abstraksi yang diikuti term lain, jadi kurungnya wajib tinggal. Di dalamnya, $\\lambda u$ dan $\\lambda v$ langsung bersarang, jadi boleh digabung menjadi $\\lambda uv$, dan kurung badan boleh dibuang: $(\\lambda uv.\\, v(uu))$. Kurung di sekitar $uu$ wajib tinggal karena $uu$ berada di bagian kanan aplikasi $v(uu)$. Bagian kanan, $\\lambda w.\\, w$, berada paling kanan, jadi kurungnya boleh dibuang.\nHasilnya $(\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w$. Periksa dengan memulihkannya kembali: hasilnya harus term semula.",
+        "formula": "((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w)) \\;\\equiv\\; (\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w",
+        "formulaCaption": "Enam pasang kurung menjadi dua. Dua pasang yang tinggal tidak bisa ditebak dari kesepakatan."
+      },
+      {
+        "id": "sec-compress-rules",
+        "badge": "Metode · Kurung Mana yang Tinggal",
+        "title": "Empat Takik Boleh Pergi, Dua Harus Tinggal",
+        "analogy": "Esti membuat daftar kecil di sampul buku tulisnya, dua kolom: takik yang boleh pergi dan takik yang harus tinggal. Bulik Sukarsih membacanya dan mengangguk. \"Di sanggar, kami punya daftar serupa untuk garis malam. Garis yang bisa ditebak dari motif tak perlu ditembok dua kali.\"",
+        "explanation": "Dari contoh tadi kita bisa merangkum kapan sepasang kurung boleh dibuang. Rangkuman ini pengayaan yang diturunkan dari tiga aturan naskah.\nBoleh dibuang: kurung terluar sebuah term utuh; kurung di bagian kiri sebuah aplikasi bila isinya aplikasi, seperti $((MN)P)$ menjadi $MNP$; kurung di sekitar badan sebuah abstraksi, seperti $\\lambda x.\\, (MN)$ menjadi $\\lambda x.\\, MN$; kurung di antara abstraksi yang langsung bersarang, dengan menggabungkan lambdanya; dan kurung di sekitar abstraksi yang berada paling kanan kelompoknya, seperti $M(\\lambda x.\\, N)$ menjadi $M\\, \\lambda x.\\, N$.\nWajib tinggal: kurung di sekitar bagian kanan sebuah aplikasi bila isinya aplikasi, seperti $M(NP)$; dan kurung di sekitar abstraksi yang masih diikuti term lain di kelompoknya, seperti $(\\lambda x.\\, M)N$ atau $M(\\lambda x.\\, N)P$.\nUjian paling sederhana untuk setiap kurung: hapus, pulihkan dengan resep, lalu bandingkan.",
+        "formula": "M(\\lambda x.\\, N) \\equiv M\\, \\lambda x.\\, N \\qquad M(\\lambda x.\\, N)P \\not\\equiv M\\, \\lambda x.\\, NP",
+        "formulaCaption": "Abstraksi di ujung kanan boleh kehilangan kurungnya; abstraksi yang masih diikuti term lain tidak."
+      },
+      {
+        "id": "sec-metavariable",
+        "badge": "Jebakan · Metavariabel",
+        "title": "Huruf M untuk Renteng Besar",
+        "analogy": "Mas Dwiki punya kebiasaan yang membuat Esti gemas. Untuk renteng yang panjang, ia menulis satu huruf saja di buku catatannya, M untuk renteng pertama, N untuk renteng kedua, lalu menulis MN untuk sambungannya. Ketika Esti menyalin catatan itu ke kartu, ia harus mengganti setiap huruf dengan rentengnya yang sebenarnya. Pada kali pertama ia lupa sesuatu: renteng M berlidi tunggu, dan tanpa takik pembungkus, naungan lidinya menelan renteng N.",
+        "explanation": "Dalam aturan naskah, huruf $M$, $N$, $P$, $Q$ adalah metavariabel: mereka mewakili term apa saja, tidak harus variabel. Tulisan $MNPQ$ berarti $(((MN)P)Q)$ untuk setiap pilihan term.\nJebakannya muncul ketika kita mengganti metavariabel dengan term majemuk yang ditulis ringkas. Ambil $M = \\lambda x.\\, x$ dan $N = y$. Maka $MN$ adalah $((\\lambda x.\\, x)y)$, yang ditulis ringkas $(\\lambda x.\\, x)y$. Menulis $\\lambda x.\\, xy$ hanya dengan menyambung huruf demi huruf salah, karena itu berarti $(\\lambda x.\\, (xy))$.\nBegitu pula dengan $N = yz$: $MN$ adalah $M(yz)$, bukan $Myz$. Pegangannya sederhana: ketika sebuah potongan dimasukkan ke tempat metavariabel, pulihkan dulu kurung terluarnya, lalu buang hanya kurung yang memang boleh dibuang di tempat barunya.",
+        "formula": "M = \\lambda x.\\, x,\\; N = y \\;\\Rightarrow\\; MN \\equiv (\\lambda x.\\, x)y \\not\\equiv \\lambda x.\\, xy",
+        "formulaCaption": "Potongan majemuk harus dibungkus sebelum disambung."
+      },
+      {
+        "id": "sec-traps",
+        "badge": "Jebakan · Tiga Salah Baca",
+        "title": "Kartu-Kartu yang Menipu Mata",
+        "analogy": "Bulik Sukarsih menyiapkan tiga kartu jebakan untuk menguji Esti. Kartu pertama terlihat seperti lidi tunggu yang hanya menaungi satu geblek. Kartu kedua terlihat seperti geblek yang menerima sebuah renteng berlidi dan satu geblek lain. Kartu ketiga terlihat seperti dua lidi yang bisa diikat. Esti tertipu satu kali, di kartu kedua, lalu tidak lagi.",
+        "explanation": "Tiga salah baca yang paling sering terjadi.\nPertama, membaca $\\lambda x.\\, xy$ seolah-olah $(\\lambda x.\\, x)y$. Menurut aturan kedua, lambda menjangkau sejauh mungkin, jadi $\\lambda x.\\, xy$ berarti $(\\lambda x.\\, (xy))$.\nKedua, membaca $x\\, \\lambda y.\\, y\\, z$ seolah-olah $x$ diterapkan pada dua hal, $\\lambda y.\\, y$ dan $z$. Lambda di tengah itu tidak dikurung, jadi ia menjangkau sampai ujung: tulisan itu berarti $(x(\\lambda y.\\, (yz)))$. Bila yang dimaksud $((x(\\lambda y.\\, y))z)$, tulisannya harus $x(\\lambda y.\\, y)z$.\nKetiga, menggabungkan $\\lambda x.\\, (\\lambda y.\\, y)x$ menjadi $\\lambda xy.\\, yx$. Badan $\\lambda x$ adalah aplikasi $((\\lambda y.\\, y)x)$, bukan abstraksi, jadi penggabungan tidak boleh. $\\lambda xy.\\, yx$ adalah term lain: $(\\lambda x.\\, (\\lambda y.\\, (yx)))$.",
+        "formula": "x\\, \\lambda y.\\, y\\, z \\equiv (x(\\lambda y.\\, (yz))) \\qquad x(\\lambda y.\\, y)z \\equiv ((x(\\lambda y.\\, y))z)",
+        "formulaCaption": "Lambda yang tidak dikurung selalu menjangkau sampai ujung, sekecil apa pun spasi di sekitarnya."
+      },
+      {
+        "id": "sec-spacing",
+        "badge": "Pengayaan · Spasi Tidak Bermakna",
+        "title": "Jarak Antargeblek Tak Dihitung",
+        "analogy": "Esti sempat mengira jarak di kartu punya arti. Bulik Sukarsih menulis beberapa titik agak berjauhan, dan Esti menyangka titik yang berjauhan itu kelompok terpisah. \"Jarak itu cuma tanganku yang kurang rapi,\" kata Bulik. \"Si Renteng tidak mengukur jarak. Ia hanya membaca titik, lidi, dan takik.\"",
+        "explanation": "Dalam tulisan ringkas, spasi hanya membantu mata; ia tidak mengubah term. Naskah menulis $xxyx\\, \\lambda z.\\, xz$ dengan sedikit jarak sebelum lambda agar mudah dibaca, tetapi $xxyx\\lambda z.xz$ adalah tulisan yang sama. Catatan ini pengayaan tentang cara membaca notasi.\nAkibatnya, jangan pernah menganggap jarak sebagai pengganti kurung. Tulisan $x\\, \\lambda y.\\, y\\quad z$, dengan jarak lebar sebelum $z$, tetap berarti $(x(\\lambda y.\\, (yz)))$. Satu-satunya yang bisa menghentikan cakupan lambda adalah kurung tutup atau ujung term.\nKarena variabel ditulis dengan satu huruf, $xy$ selalu berarti dua variabel yang disandingkan, bukan satu variabel bernama $xy$. Itulah juga sebabnya $\\lambda xyz$ bisa dibaca sebagai tiga variabel.",
+        "formula": "xxyx\\, \\lambda z.\\, xz \\;=\\; xxyx\\lambda z.xz",
+        "formulaCaption": "Spasi membantu mata, bukan mengubah term."
+      },
+      {
+        "id": "sec-why-unique",
+        "badge": "Pengayaan · Mengapa Tetap Tunggal",
+        "title": "Setiap Kesepakatan Memilih Satu",
+        "analogy": "Malam itu Mas Dwiki menulis ulang pembaca kartu Si Renteng. Ia tidak menambahkan kecerdasan apa pun. Ia hanya menanamkan tiga kesepakatan dan urutan kerja Esti. \"Kalau setiap langkah hanya punya satu kemungkinan,\" katanya, \"mesin yang paling bodoh pun tak bisa salah jalan.\"",
+        "explanation": "Naskah meminta kita berhati-hati menjaga keterbacaan tunggal, tetapi tidak membuktikannya secara rinci. Berikut alasan singkatnya sebagai pengayaan.\nSetiap aturan menetapkan satu pilihan di tempat yang tadinya punya banyak pilihan. Untuk $k$ potongan yang disandingkan ada banyak cara mengelompokkan aplikasi, dan aturan pertama memilih satu, yaitu ke kiri. Untuk sebuah lambda ada beberapa titik di mana badannya bisa berhenti, dan aturan kedua memilih satu, yaitu yang terjauh di dalam kelompoknya. Untuk $\\lambda xyz$ ada satu urutan yang ditetapkan aturan ketiga.\nMaka resep pemulihan tidak pernah bercabang: dari satu tulisan ringkas yang sah, ia menghasilkan satu untaian berkurung lengkap. Untaian itu term resmi, dan keterbacaan tunggal term resmi menjamin ia hanya punya satu pembentukan. Dua langkah tunggal berturut-turut memberi bacaan tunggal.",
+        "formula": "\\text{tulisan ringkas} \\xrightarrow{\\;\\text{resep}\\;} \\text{satu untaian berkurung} \\xrightarrow{\\;\\text{keterbacaan tunggal}\\;} \\text{satu pembentukan}",
+        "formulaCaption": "Dua langkah yang masing-masing tunggal."
+      },
+      {
+        "id": "sec-naskah-problem",
+        "badge": "Latihan Naskah · Membuka Term Ringkas",
+        "title": "Kartu Menjelang Senja",
+        "analogy": "Kartu terakhir hari itu ditulis Mas Dwiki dari ingatan, dan ia bersiul pelan ketika menyerahkannya. \"Kartu ini terkenal,\" katanya, \"nanti kamu akan bertemu lagi dengannya.\" Esti melihat satu lidi tunggu besar di depan, lalu di bawah naungannya dua renteng berlidi yang kembar, dan memulai pekerjaannya dari lidi paling luar.",
+        "explanation": "Naskah menutup bagian ini dengan satu soal: bukalah term ringkas $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$.\nAturan kedua untuk $\\lambda g$: ia menjangkau seluruh sisa tulisan, jadi badannya $(\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$. Badan ini memuat dua potongan: abstraksi pertama yang sudah dikurung, dan abstraksi kedua yang berada paling kanan dan menjangkau sampai ujung. Jadi badan $\\lambda g$ adalah aplikasi dua abstraksi.\nDi dalam setiap abstraksi, badan $\\lambda x$ adalah $g(xx)$: dua potongan, $g$ dan $(xx)$, yang dikelompokkan menjadi $(g(xx))$.\nHasil lengkapnya $(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))$, delapan pasang kurung. Catatan pengayaan: term ini adalah salah satu kombinator titik tetap, yang dibahas di topik tersendiri; di sini kita cukup membaca bentuknya.",
+        "formula": "\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx) \\;\\equiv\\; (\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))",
+        "formulaCaption": "Soal naskah dan jawabannya. Dua abstraksi kembar di bawah satu lambda."
+      },
+      {
+        "id": "sec-programming",
+        "badge": "Pengayaan · Di Bahasa Pemrograman",
+        "title": "Kesepakatan yang Dipakai Mesin Sungguhan",
+        "analogy": "Mas Dwiki memperlihatkan layar ponselnya kepada Esti. Di sana ada potongan program dari mata kuliahnya dulu, dan Esti terkejut melihat kebiasaan yang sama: fungsi ditulis berjajar tanpa kurung, dan yang paling kiri bekerja lebih dulu. \"Orang yang membuat bahasa pemrograman juga malas menulis kurung,\" kata Mas Dwiki, \"tapi mereka sama hati-hatinya.\"",
+        "explanation": "Catatan ini pengayaan di luar naskah. Banyak bahasa pemrograman fungsional memakai kesepakatan yang sejalan dengan dua aturan pertama. Di bahasa seperti Haskell, penerapan fungsi ditulis dengan menyandingkan, dan pengelompokannya ke kiri: tulisan f x y berarti (f x) y. Fungsi tanpa nama ditulis dengan garis miring terbalik, dan badannya menjangkau sejauh mungkin ke kanan, sehingga fungsi tanpa nama yang diterapkan harus dikurung.\nKesamaan ini bukan kebetulan. Bahasa-bahasa itu dirancang dengan kalkulus lambda sebagai salah satu dasarnya, dan mereka menghadapi masalah yang sama: tulisan harus pendek bagi manusia, tetapi pembaca mesin harus selalu menemukan satu bacaan.\nLambang dan kata kuncinya berbeda dari satu bahasa ke bahasa lain, jadi yang penting di sini adalah gagasannya, bukan rinciannya.",
+        "formula": "fxy \\equiv ((fx)y) \\qquad (\\lambda x.\\, M)N \\equiv ((\\lambda x.\\, M)N)",
+        "formulaCaption": "Dua kesepakatan yang juga hidup di bahasa pemrograman fungsional."
+      },
+      {
+        "id": "sec-other-notations",
+        "badge": "Pengayaan · Kebiasaan Penulis Lain",
+        "title": "Sanggar Lain, Kebiasaan Lain",
+        "analogy": "\"Apakah semua sanggar batik memakai kebiasaan yang sama?\" tanya Esti. Bulik Sukarsih tertawa. \"Tidak. Sanggar di kota lain punya caranya sendiri. Karena itu, kalau menerima pola dari luar, aku selalu menanyakan kebiasaan mereka dulu.\"",
+        "explanation": "Catatan ini pengayaan. Naskah menyebut kesepakatannya sebagai salah satu versi yang dipakai luas, dan kata salah satu itu penting. Buku dan makalah lain kadang memakai variasi: ada yang menulis titik setelah setiap variabel, ada yang memakai kurung siku, ada yang tidak memakai titik sama sekali, dan ada yang memakai jarak atau huruf tebal untuk membedakan metavariabel.\nInti yang hampir selalu sama adalah dua aturan pertama: aplikasi dikelompokkan ke kiri dan lambda menjangkau sejauh mungkin. Namun ketika membaca sumber lain, langkah yang aman adalah mencari bagian tempat penulisnya menjelaskan kesepakatannya, seperti naskah ini menjelaskannya di bagian ini.\nSatu hal tidak pernah berubah: kesepakatan apa pun yang dipakai harus menjaga keterbacaan tunggal.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, M \\qquad \\lambda xy.\\, M \\qquad (\\lambda x.\\, (\\lambda y.\\, M))",
+        "formulaCaption": "Tiga tulisan untuk satu term. Kesepakatan menentukan mana yang boleh dipakai."
+      },
+      {
+        "id": "sec-count",
+        "badge": "Hitungan · Berapa Kurung yang Dihemat",
+        "title": "Menghitung Takik Sebelum Memasangnya",
+        "analogy": "Sebelum memasang takik, Esti mulai punya kebiasaan baru: menghitung dulu berapa pasang yang akan ia buat. Ia menghitung lidi tunggu setelah dipecah, lalu menghitung sambungan antargeblek. \"Kalau hitunganku dan takikku tidak sama,\" katanya kepada Mas Dwiki, \"berarti ada yang salah, dan aku tak perlu menunggu Si Renteng untuk tahu.\"",
+        "explanation": "Ada cara cepat memeriksa hasil pemulihan. Catatan ini pengayaan, tetapi ia langsung mengikuti definisi term: setiap pasang kurung dalam term resmi lahir dari tepat satu langkah pembentukan, yaitu satu abstraksi atau satu aplikasi. Variabel tidak menambah kurung.\nJadi banyaknya pasang kurung dalam term resmi sama dengan banyaknya abstraksi ditambah banyaknya aplikasi. Untuk contoh naskah: sesudah $\\lambda xy$ dipecah ada tiga abstraksi, yaitu $\\lambda x$, $\\lambda y$, dan $\\lambda z$. Aplikasinya ada lima: empat di badan $\\lambda y$ untuk merangkai lima potongan, dan satu di badan $\\lambda z$. Tiga tambah lima sama dengan delapan, cocok dengan delapan pasang kurung.\nCara menghitung aplikasi dalam tulisan ringkas: di setiap kelompok, $k$ potongan yang disandingkan memerlukan $k - 1$ aplikasi. Abstraksi dihitung dari banyaknya variabel sesudah setiap lambda.",
+        "formula": "\\#\\text{pasang kurung} \\;=\\; \\#\\text{abstraksi} + \\#\\text{aplikasi} \\qquad 8 = 3 + 5",
+        "formulaCaption": "Pemeriksaan cepat: setiap pasang kurung resmi adalah satu abstraksi atau satu aplikasi."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Pengayaan · Pohon Pembentukan",
+        "title": "Renteng yang Digambar sebagai Pohon",
+        "analogy": "Bulik Sukarsih punya cara lain membaca kartu. Ia menggambarnya sebagai pohon di kertas pola: batang paling atas untuk langkah terakhir, cabang-cabang untuk langkah sebelumnya, dan daun-daun untuk titik. \"Kartu pendek dan kartu panjang menghasilkan pohon yang sama,\" katanya. \"Kurung hanyalah cara menulis pohon di atas satu garis.\"",
+        "explanation": "Catatan ini pengayaan. Keterbacaan tunggal berarti setiap term resmi punya satu pohon pembentukan. Puncaknya adalah langkah terakhir: sebuah abstraksi dengan satu cabang, atau sebuah aplikasi dengan dua cabang, kiri dan kanan. Daun-daunnya variabel.\nUntuk $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, puncaknya abstraksi $\\lambda x$, di bawahnya abstraksi $\\lambda y$, lalu aplikasi yang cabang kanannya abstraksi $\\lambda z$ dan cabang kirinya aplikasi lagi, terus ke bawah sampai $(xx)$. Aturan pertama membuat pohon aplikasi condong ke kiri: rantai aplikasi tumbuh di cabang kiri. Aturan kedua membuat abstraksi mengambil seluruh sisa kelompok sebagai satu cabang.\nDengan pandangan ini, kurung dan kesepakatan penulisan adalah dua cara menuliskan pohon yang sama dalam satu baris. Notasi ringkas sah karena pohonnya tetap bisa direkonstruksi tanpa pilihan.",
+        "formula": "(\\lambda x.\\, (\\lambda y.\\, (\\underbrace{(((xx)y)x)}_{\\text{cabang kiri}}\\underbrace{(\\lambda z.\\, (xz))}_{\\text{cabang kanan}})))",
+        "formulaCaption": "Aplikasi teratas di badan λy: cabang kirinya rantai aplikasi, cabang kanannya abstraksi λz."
+      },
+      {
+        "id": "sec-reading-aloud",
+        "badge": "Pengayaan · Membaca dengan Suara",
+        "title": "Kartu yang Dibacakan lewat Telepon",
+        "analogy": "Suatu sore Bulik Sukarsih menelepon dari Lendah dan membacakan sebuah kartu karena tak sempat mengantarnya. \"Lidi bermanik dua, titik, titik, titik, lalu lidi kecil, dua titik.\" Esti mencatatnya tanpa melihat satu takik pun, dan tetap tahu persis di mana takiknya harus dipasang. \"Suara tidak punya takik,\" kata Mbah Saminten, \"tapi kebiasaan kita ikut terbawa di telepon.\"",
+        "explanation": "Catatan ini pengayaan. Ucapan tidak punya kurung: bila kita membacakan sebuah term, kita menyebut lambang-lambangnya satu per satu. Kesepakatan penulisan membuat ucapan seperti itu tetap tak ambigu. Tulisan $\\lambda xy.\\, xyy\\, \\lambda z.\\, zy$ bisa dibacakan sebagai lambda x y titik x y y lambda z titik z y, dan pendengar yang memegang tiga aturan memulihkannya menjadi satu term: $(\\lambda x.\\, (\\lambda y.\\, (((xy)y)(\\lambda z.\\, (zy)))))$.\nInilah gambaran paling jelas dari syarat naskah. Tulisan ringkas yang baik adalah tulisan yang bisa diucapkan, didengar, lalu dipulihkan oleh siapa pun yang tahu kesepakatannya, dengan hasil yang sama.\nSebaliknya, bila yang diucapkan adalah term yang membutuhkan kurung, seperti $x(yz)$, kurung itu juga harus diucapkan, misalnya dengan kata buka kurung dan tutup kurung.",
+        "formula": "\\lambda xy.\\, xyy\\, \\lambda z.\\, zy \\;\\equiv\\; (\\lambda x.\\, (\\lambda y.\\, (((xy)y)(\\lambda z.\\, (zy)))))",
+        "formulaCaption": "Diucapkan tanpa kurung, dipulihkan dengan satu cara."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Kartu di Meja Warung",
+        "analogy": "Esti meninggalkan lima kartu di meja warung untuk dicoba teman-temannya sepulang sekolah, masing-masing ditulis ringkas di satu sisi dan dipulihkan di sisi lain yang ditutup daun pisang. Mbah Saminten berjanji menggorengkan satu geblek untuk setiap kartu yang dijawab benar.",
+        "explanation": "Cobalah sebelum membuka jawabannya di bagian tanya jawab atau di bagian latihan pada naskah lengkap.\n(1) Pulihkan kurung lengkap dari $abcd$.\n(2) Pulihkan kurung lengkap dari $\\lambda ab.\\, b(ab)$.\n(3) Pulihkan kurung lengkap dari $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\n(4) Ringkas $((\\lambda p.\\, (\\lambda q.\\, (qp)))(rs))$ sependek mungkin.\n(5) Apakah $\\lambda x.\\, x\\, \\lambda y.\\, y$ dan $(\\lambda x.\\, x)\\lambda y.\\, y$ menunjuk term yang sama? Pulihkan keduanya.\nJawaban singkat: (1) $(((ab)c)d)$; (2) $(\\lambda a.\\, (\\lambda b.\\, (b(ab))))$; (3) $((\\lambda x.\\, (xx))(\\lambda x.\\, (xx)))$; (4) $(\\lambda pq.\\, qp)(rs)$; (5) tidak: yang pertama $(\\lambda x.\\, (x(\\lambda y.\\, y)))$, yang kedua $((\\lambda x.\\, x)(\\lambda y.\\, y))$.",
+        "formula": "abcd \\qquad \\lambda ab.\\, b(ab) \\qquad (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+        "formulaCaption": "Tiga dari lima kartu latihan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Yang Dibawa Pulang",
+        "title": "Tiga Kesepakatan, Satu Bacaan",
+        "analogy": "Pada hari Minggu berikutnya, kartu Bulik Sukarsih yang pendek dan kartu resmi Mas Dwiki yang panjang masuk bergantian ke dada Si Renteng, dan renteng yang keluar sama persis. Geblek Mbah Saminten kembali berbentuk angka delapan yang rapi, tanpa jaket. Esti menyimpan pisau rautnya, tetapi ia masih sering memulihkan takik di kepalanya, sekadar untuk memastikan.",
+        "explanation": "Term lambda resmi berkurung lengkap, dan itulah yang menjamin keterbacaan tunggalnya. Notasi ringkas membuang kurung, tetapi harus tetap menunjuk tepat satu term resmi.\nTiga aturan naskah: aplikasi dikelompokkan dari kiri, $MNPQ \\equiv (((MN)P)Q)$; cakupan lambda seluas mungkin, $\\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P))$; dan satu lambda untuk beberapa variabel, $\\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$. Sebagai kebiasaan, kurung terluar juga dibuang.\nKurung yang wajib tinggal: di sekitar bagian kanan aplikasi yang berupa aplikasi, seperti $M(NP)$, dan di sekitar abstraksi yang masih diikuti term lain, seperti $(\\lambda x.\\, M)N$. Dengan resep empat langkah, setiap tulisan ringkas dipulihkan tanpa pilihan, misalnya $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$.",
+        "formula": "MNPQ \\equiv (((MN)P)Q) \\qquad \\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P)) \\qquad \\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M",
+        "formulaCaption": "Tiga aturan term singkatan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Geblek Mana yang Dinaungi?",
+        "analogy": "Sebelum pulang ke Lendah, Bulik Sukarsih meninggalkan satu pertanyaan. Ia menunjuk sebuah renteng yang memuat dua lidi tunggu bermanik sama, satu di dalam naungan yang lain. \"Geblek di ujung ini dinaungi lidi yang mana? Yang luar atau yang dalam? Dan geblek yang tak dinaungi lidi mana pun, ia milik siapa?\" Esti belum bisa menjawab. Mas Dwiki bilang itu pelajaran minggu depan.",
+        "explanation": "Aturan kedua berbicara tentang cakupan sebuah lambda. Bagian berikutnya di naskah, tentang variabel bebas, memakai gagasan cakupan itu secara resmi: sebuah kemunculan variabel $x$ terikat bila ia berada di dalam cakupan sebuah $\\lambda x$, dan bebas bila tidak.\nDengan kemampuan memulihkan kurung, kamu sudah bisa menunjuk cakupan setiap lambda dalam tulisan ringkas. Pada $\\lambda x.\\, (\\lambda x.\\, x)x$, misalnya, cakupan lambda pertama adalah $(\\lambda x.\\, x)x$, dan cakupan lambda kedua hanya $x$ yang berada di dalam kurung. Bagian berikutnya akan menjelaskan kemunculan $x$ mana yang diikat oleh lambda mana.\nSetelah itu datang substitusi, konversi-$\\alpha$, dan reduksi-$\\beta$. Semuanya ditulis dengan notasi ringkas dari bagian ini, jadi kemampuan membaca kurung yang tak tertulis akan terus terpakai.",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, x)x \\;\\equiv\\; (\\lambda x.\\, ((\\lambda x.\\, x)x))",
+        "formulaCaption": "Dua lambda dengan variabel yang sama. Siapa mengikat siapa: pertanyaan bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Takik-Takik di Warung Mbah Saminten",
+    "subtitle": "Sebuah cerpen tentang seorang nenek penjual geblek, cucunya yang teliti, seorang pembatik yang tak suka menggambar garis dua kali, seorang teknisi bandara, dan sebuah robot pemilin adonan yang membuat lingkar untuk setiap pasang takik, di Kulon Progo bagian selatan, tempat kurung yang tak tertulis ternyata bisa dipasang kembali",
+    "setting": "Kulon Progo bagian selatan, Daerah Istimewa Yogyakarta, pada suatu akhir pekan di musim kemarau: warung geblek dan tempe benguk di tepi Jalan Daendels dekat Pantai Glagah, dengan tampah bambu, wajan besar di atas tungku, dan bangku kayu panjang; sawah dan kebun cabai di tanah pasir, tambak, dan pesawat yang turun rendah menuju Bandara Yogyakarta di Temon; sanggar batik motif geblek renteng di Lendah, di tepi Kali Progo; laguna Glagah dengan pemecah ombak bertetrapod di muaranya; dan, dalam penglihatan seorang anak di senja hari, Pulau Abstraksi, tempat lingkar-lingkar geblek mengapung sebagai pulau-pulau yang bertaut, dengan Sungai Reduksi Beta berkilau di kejauhan",
+    "backgroundImage": "/images/sintaks-singkat-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di tepi Jalan Daendels, pagi selalu berbau bawang putih goreng. Bau itu datang dari warung Mbah Saminten, yang sudah menyalakan tungku sebelum azan subuh selesai. Adonan aci yang dikukus dengan bawang putih dan garam ia uleni di atas tampah sampai kenyal, lalu ia pilin sejumput demi sejumput menjadi bentuk angka delapan. Rambutnya yang kelabu digelung kecil. Ia memakai kebaya kutubaru hijau pucat dan jarik batik cokelat soga, dengan selembar kain krem terikat di pinggang. Di sebelahnya Pangesti, cucunya yang duduk di kelas enam dan biasa dipanggil Esti, menata geblek yang sudah digoreng dan tempe benguk di tampah. Rambutnya sebahu, diikat rendah dengan karet kuning. Setiap beberapa menit sebuah pesawat turun rendah di atas sawah, menuju bandara di Temon, dan Esti selalu mendongak.",
+      "Pukul tujuh, sebuah motor berhenti di depan warung. Mas Dwiki, sepupu Esti yang bekerja sebagai teknisi ban berjalan bagasi di bandara, turun dengan sesuatu yang diikat di jok belakang. Ia memakai kemeja kerja biru tua bergaris pemantul perak di dada, celana gelap, dan sepatu kerja hitam, dan rambutnya dicukur tipis di sisi. Barang yang diikat itu ternyata robot. Tubuhnya keranjang bambu anyaman yang bulat dan pendek, seperti tenggok. Ia berdiri di atas tiga kaki bambu pendek bersendi kuningan, punya dua lengan rotan panjang dengan jari-jari kuningan yang bisa memilin, satu mata lensa kaca bundar di atas tangkai kuningan, dan sebuah celah di dadanya. \"Namanya Si Renteng,\" kata Mas Dwiki. \"Dia bisa memilin geblek, Mbah. Supaya tangan Mbah tidak pegal lagi.\"",
+      "Si Renteng tidak membaca huruf. Ia membaca Kartu Renteng, bilah bambu tipis sepanjang lengan bawah yang diberi titik-titik bakar dan takik-takik kecil berpasangan. Titik berarti sebutir adonan. Lidi bertanda berarti tempat yang menunggu isian. Dua renteng yang disandingkan berarti yang kiri menerima yang kanan. Dan setiap pasang takik berarti satu lingkar adonan yang dipilin di sekeliling bagian di antaranya. \"Aku menulis kartunya persis seperti di buku kuliahku,\" kata Mas Dwiki, \"kurung lengkap. Setiap langkah punya takiknya.\" Ia memasukkan kartu pertama ke celah dada robot. Si Renteng berdengung, jari kuningannya berputar, dan dari tangannya keluar sebuah renteng.",
+      "Renteng itu terbungkus lingkar demi lingkar adonan, lima lingkar tambahan di atas bentuk yang seharusnya. Angka delapan di dalamnya nyaris tak kelihatan. Esti menutup mulut menahan tawa. Mbah Saminten mengangkat renteng itu dengan capit bambu, memutarnya di depan matanya, lalu berkata dengan datar, \"Geblek kok berjaket.\" Ia meletakkannya di piring. \"Adonanku habis untuk jaketnya, Wik. Pembeli mau makan gebleknya, bukan jaketnya.\" Mas Dwiki menggaruk kepala. Setiap lingkar itu sah menurut kartunya. Masalahnya, terlalu banyak yang sah.",
+      "Menjelang siang, Bulik Sukarsih datang dari Lendah dengan motor bebeknya, membawa setumpuk kain batik motif geblek renteng pesanan seragam sekolah. Ia pembatik di sebuah sanggar di tepi Kali Progo. Jilbabnya merah marun, blusnya batik bermotif angka delapan bersambung berwarna nila di atas dasar krem, dan jari-jarinya selalu berbekas malam. Ia melihat kartu-kartu Mas Dwiki yang penuh takik dan menggeleng. \"Di sanggar, aku tidak menggambar setiap garis dua kali,\" katanya. \"Canting cukup sekali lewat, karena semua pembatik tahu kebiasaannya. Tapi kebiasaan itu harus sama untuk semua orang. Kalau tidak, satu pola bisa dibaca dua cara.\"",
+      "Lalu Bulik Sukarsih mengajarkan tiga kesepakatan, sambil membakar titik di bilah kosong dengan ujung paku yang dipanaskan. Pertama, kalau tidak ada takik, rangkai dari kiri: geblek pertama menerima geblek kedua, rangkaiannya menerima geblek ketiga, dan seterusnya. Kedua, lidi tunggu menaungi semua yang ada di kanannya, sejauh mungkin, sampai ujung kartu atau sampai takik penutup lingkar yang mengurungnya. Ketiga, lidi-lidi tunggu yang berdempetan boleh diikat menjadi satu lidi bermanik beberapa, manik pertama paling luar. Dengan tiga kesepakatan itu, ia menulis kartu pertamanya tanpa satu takik pun: satu lidi bermanik dua, empat titik, lalu satu lidi kecil dengan dua titik di ujung.",
+      "Masalahnya, pembaca kartu di dada Si Renteng hanya mengerti kartu resmi. Kartu Bulik masuk, robot itu berdengung sebentar, lalu lampu matanya berkedip bingung dan kartunya keluar lagi. \"Aku butuh sepekan untuk mengajarinya kesepakatan,\" kata Mas Dwiki. Esti mengambil pisau raut kecil milik Mbah dan sebilah bambu kosong. \"Biar aku yang memasang takiknya dulu,\" katanya. Ia duduk di bangku kayu panjang, kartu Bulik di sebelah kiri, bilah kosong di depannya, dan mulai bekerja dari luar ke dalam. Lidi bermanik dua ia pecah menjadi dua lidi, masing-masing dengan sepasang takik sampai ujung. Lidi kecil di ujung kanan ia beri sepasang takik sampai ujung pula. Empat titik dan lidi kecil itu ia rangkai dari kiri, satu pasang takik untuk setiap sambungan, dan dua titik di bawah lidi kecil mendapat sepasang takik terakhir.",
+      "Ketika selesai, Esti menghitung: enam belas takik, delapan pasang. Kartu itu masuk ke dada Si Renteng, dan renteng yang keluar persis seperti gambar di buku sketsa Bulik. Mbah Saminten mengangguk pelan. \"Nek ora ana pager, wong ngerti watese saka pakulinan,\" katanya. Kalau tidak ada pagar, orang tahu batasnya dari kebiasaan. \"Pagar itu tetap ada, Nduk. Hanya tidak digambar.\" Esti menyimpan kalimat itu. Kartu ringkas Bulik dan kartu yang ia pulihkan bukan dua kartu berbeda. Keduanya satu renteng, ditulis dengan dua cara.",
+      "Sore harinya Bulik Sukarsih menulis satu kartu pesanan dengan terburu-buru, karena pembeli sudah menunggu: sebuah renteng berlidi tunggu, lalu satu geblek tamu yang harus mengisi tempat tunggunya. Esti memulihkannya sesuai kesepakatan, dan renteng yang keluar aneh: geblek tamu ikut masuk ke bawah naungan lidi, menjadi bagian dari renteng yang menunggu, bukan isiannya. Bulik memeriksa kartunya dan tertawa. \"Salahku. Lidi yang mau diberi isian harus dikurung sendiri. Kalau tidak, naungannya memanjang dan menelan tamunya.\" Esti menambahkan sepasang takik di sekitar renteng berlidi itu, dan kali ini geblek tamu berdiri di luar, menunggu dipakai.",
+      "Menjelang asar, bilah bambu di warung tinggal sedikit, dan kartu-kartu resmi Mas Dwiki panjang-panjang. Esti mencoba arah sebaliknya. Ia membaca kartu resmi dan menulis ulang versi ringkasnya di bilah yang lebih pendek. Setiap takik yang hendak ia buang ia tanyai dulu: kalau takik ini hilang, apakah kesepakatan akan memasangnya kembali di tempat yang sama? Takik di sisi kiri sebuah sambungan boleh pergi. Takik di sekitar isi lidi boleh pergi. Lidi-lidi yang berdempetan boleh diikat. Tetapi takik di sekitar rangkaian yang digantung di sebelah kanan harus tinggal, dan takik di sekitar renteng berlidi yang masih diikuti geblek lain juga harus tinggal.",
+      "Kebiasaan Mas Dwiki menulis satu huruf untuk satu renteng besar sempat menjebak Esti. Di buku catatannya tertulis M untuk renteng berlidi dan N untuk satu geblek, lalu MN untuk sambungannya. Esti menyalin rentengnya apa adanya, lidi dulu lalu titiknya, dan langsung menyambung geblek N di belakangnya. Naungan lidi memanjang dan menelan N. \"Bungkus dulu M-nya,\" kata Mas Dwiki sambil tersenyum. \"Satu huruf itu satu renteng utuh. Kalau dibuka, dia butuh lingkarnya lagi.\" Sejak itu, setiap kali membuka sebuah huruf, Esti memasang lingkar terluarnya lebih dulu, baru menimbang apakah lingkar itu boleh dibuang di tempat barunya.",
+      "Kartu terakhir hari itu ditulis Mas Dwiki dari ingatan, dan ia bersiul pelan saat menyerahkannya. Satu lidi tunggu besar di depan. Di bawah naungannya, dua renteng berlidi yang kembar, yang pertama dikurung, yang kedua di ujung kanan. Di dalam masing-masing, satu titik menerima rangkaian dua titik yang sama. Esti memulihkannya dari lidi paling luar, dan menghitung delapan pasang takik lagi. \"Kartu ini terkenal,\" kata Mas Dwiki. \"Kalau nanti dia diberi isian, dia bisa memanggil dirinya sendiri.\" Esti tidak mengerti maksudnya, dan Mas Dwiki bilang itu cerita untuk lain waktu.",
+      "Senja turun ketika Esti mengantar sisa geblek ke warung kopi dekat laguna Glagah. Matahari tenggelam di belakang pemecah ombak, dan tetrapod-tetrapod beton menjadi siluet nila. Di permukaan laguna yang tenang, cahaya emas memantul membentuk lingkar-lingkar. Esti mengedipkan mata, dan lingkar-lingkar itu menjadi pulau-pulau kecil berbentuk angka delapan yang saling bertaut, ada yang di dalam lingkar yang lebih besar, ada yang berjajar dari kiri ke kanan. Di atas beberapa pulau tertancap lidi berbendera daun pisang yang bayangannya memanjang ke kanan, menaungi pulau-pulau di bawahnya sampai tepi lingkar yang mengurungnya. Jauh di belakang, sebuah sungai cahaya berkilau mengalir menuju satu muara.",
+      "Malamnya Mas Dwiki duduk di bale-bale warung dengan laptop dan obeng, menulis ulang pembaca kartu Si Renteng. Ia tidak menambahkan kecerdasan apa pun. Ia hanya menanamkan tiga kesepakatan Bulik dan empat langkah Esti, yang sudah ditempel Mbah Saminten di dinding warung, di samping kalender dan daftar harga. \"Kalau setiap langkah hanya punya satu kemungkinan,\" katanya, \"mesin paling bodoh pun tak bisa salah jalan.\" Lewat pukul sembilan, ia memasukkan kartu ringkas Bulik, lalu kartu takik Esti. Dua renteng yang keluar diletakkan berdampingan di tampah, dan tak seorang pun bisa membedakannya.",
+      "Pada hari Minggu berikutnya, geblek Mbah Saminten kembali berbentuk angka delapan yang rapi, tanpa jaket, dan Si Renteng memilinnya dari kartu ringkas maupun kartu resmi. Esti menyimpan pisau rautnya di laci, tetapi setiap kali melihat kartu baru ia masih memulihkan takiknya di kepala, sekadar untuk memastikan. Bulik Sukarsih meninggalkan satu pertanyaan sebelum pulang: pada renteng yang memuat dua lidi bermanik sama, satu di dalam naungan yang lain, geblek di ujung itu dinaungi lidi yang mana? Esti belum tahu. Tetapi kini ia tahu di mana setiap naungan berakhir, dan ia curiga jawabannya dimulai dari sana."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/sintaks-singkat-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Siang di bangku warung: Esti memegang pisau raut kecil di atas bilah bambu yang sedang diberi takik berpasangan, kartu ringkas Bulik Sukarsih tergeletak di kiri, dan Bulik menunjuk satu titik di kartu dengan cantingnya.",
+        "quote": "Lidi bermanik dua dipecah menjadi dua lidi, masing-masing dengan sepasang takik sampai ujung."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/sintaks-singkat-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Senja di laguna Glagah: tetrapod menjadi siluet nila di depan matahari tenggelam, dan di permukaan laguna lingkar-lingkar cahaya emas menjelma pulau-pulau kecil berbentuk angka delapan yang bertaut, beberapa dinaungi lidi berbendera daun pisang.",
+        "quote": "Bayangan bendera memanjang ke kanan, menaungi pulau-pulau di bawahnya sampai tepi lingkar yang mengurungnya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Titik bakar di Kartu Renteng",
+        "texConcept": "Variabel",
+        "formula": "x,\\; y,\\; z,\\; \\dots",
+        "explanation": "Setiap variabel adalah term, bentuk paling sederhana."
+      },
+      {
+        "storyElement": "Dua renteng yang disandingkan, kiri menerima kanan",
+        "texConcept": "Aplikasi",
+        "formula": "(MN)",
+        "explanation": "Term M diterapkan pada term N; dalam term resmi selalu berkurung."
+      },
+      {
+        "storyElement": "Lidi tunggu berbendera daun pisang",
+        "texConcept": "Abstraksi",
+        "formula": "(\\lambda x.\\, M)",
+        "explanation": "Tempat yang menunggu isian bernama x, dengan badan M."
+      },
+      {
+        "storyElement": "Sepasang takik, satu lingkar adonan",
+        "texConcept": "Sepasang kurung dalam term resmi",
+        "formula": "(\\;\\cdots\\;)",
+        "explanation": "Setiap langkah pembentukan abstraksi atau aplikasi menambah sepasang kurung."
+      },
+      {
+        "storyElement": "Geblek berjaket lima lingkar",
+        "texConcept": "Term berkurung lengkap yang merepotkan",
+        "formula": "(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))",
+        "explanation": "Lima pasang kurung untuk tiga abstraksi dan dua aplikasi."
+      },
+      {
+        "storyElement": "Satu kartu harus selalu jadi renteng yang sama",
+        "texConcept": "Keterbacaan tunggal",
+        "explanation": "Setiap term resmi hanya punya satu pembentukan, dan notasi ringkas harus mewarisinya."
+      },
+      {
+        "storyElement": "Tiga titik tanpa takik yang membuat robot bingung",
+        "texConcept": "Bacaan ganda tanpa kesepakatan",
+        "formula": "xyz:\\; ((xy)z)\\; \\text{atau}\\; (x(yz))",
+        "explanation": "Tanpa aturan, satu tulisan bisa menunjuk dua term berbeda."
+      },
+      {
+        "storyElement": "Kesepakatan pertama: rangkai dari kiri",
+        "texConcept": "Aturan 1: aplikasi dari kiri ke kanan",
+        "formula": "MNPQ \\equiv (((MN)P)Q)",
+        "explanation": "Tanpa kurung, aplikasi dikelompokkan ke kiri."
+      },
+      {
+        "storyElement": "Kesepakatan kedua: lidi menaungi ke kanan sejauh mungkin",
+        "texConcept": "Aturan 2: cakupan lambda seluas mungkin",
+        "formula": "\\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P))",
+        "explanation": "Badan lambda berlanjut sampai ujung term atau kurung tutup kelompoknya."
+      },
+      {
+        "storyElement": "Kesepakatan ketiga: satu lidi bermanik beberapa",
+        "texConcept": "Aturan 3: satu lambda untuk beberapa variabel",
+        "formula": "\\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M",
+        "explanation": "Manik pertama adalah variabel paling luar."
+      },
+      {
+        "storyElement": "Kartu pertama Bulik dan delapan pasang takik Esti",
+        "texConcept": "Contoh naskah",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))",
+        "explanation": "Nol kurung di tulisan ringkas, delapan pasang di term resmi."
+      },
+      {
+        "storyElement": "Pagar yang tetap ada meski tidak digambar",
+        "texConcept": "Tulisan ringkas dan term resmi adalah term yang sama",
+        "explanation": "Notasi ringkas hanyalah cara lain menulis term resmi, bukan term baru."
+      },
+      {
+        "storyElement": "Geblek tamu yang tertelan naungan lidi",
+        "texConcept": "Abstraksi yang diterapkan harus dikurung",
+        "formula": "(\\lambda x.\\, M)N \\not\\equiv \\lambda x.\\, MN",
+        "explanation": "Tanpa kurung, cakupan lambda menelan argumennya."
+      },
+      {
+        "storyElement": "Meringkas kartu resmi demi menghemat bilah",
+        "texConcept": "Meringkas term (pengayaan)",
+        "formula": "((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w)) \\equiv (\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w",
+        "explanation": "Kurung dibuang hanya bila aturan akan memasangnya kembali."
+      },
+      {
+        "storyElement": "Huruf M untuk renteng besar yang harus dibungkus",
+        "texConcept": "Metavariabel diganti term majemuk",
+        "formula": "M = \\lambda x.\\, x \\Rightarrow MN \\equiv (\\lambda x.\\, x)N",
+        "explanation": "Potongan majemuk dipulihkan kurung terluarnya sebelum disambung."
+      },
+      {
+        "storyElement": "Kartu terkenal dengan dua renteng berlidi yang kembar",
+        "texConcept": "Soal naskah",
+        "formula": "\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)",
+        "explanation": "Dibuka menjadi (λg.((λx.(g(xx)))(λx.(g(xx))))); maknanya dibahas di topik kombinator titik tetap."
+      },
+      {
+        "storyElement": "Empat langkah di dinding warung",
+        "texConcept": "Resep pemulihan kurung (pengayaan)",
+        "explanation": "Pecah lambda berganda, kurung cakupan, kelompokkan aplikasi ke kiri, pasang kurung terluar."
+      },
+      {
+        "storyElement": "Dua renteng dari dua kartu yang tak bisa dibedakan",
+        "texConcept": "Pemulihan yang tunggal",
+        "explanation": "Karena setiap langkah tanpa pilihan, tulisan ringkas dan term resmi menghasilkan bentuk yang sama."
+      },
+      {
+        "storyElement": "Pulau-pulau angka delapan di laguna Glagah",
+        "texConcept": "Isyarat Pulau Abstraksi dan Sungai Reduksi Beta",
+        "explanation": "Reduksi dan bentuk normal dibahas di topik-topik lain; di sini hanya diisyaratkan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Undur dan Kalung Kerang untuk Tukik",
+    "subtitle": "Dongeng ceria tentang seekor undur-undur laut kecil yang ingin membuat kalung kerang, seekor nenek penyu lekang yang sabar, seekor kepiting hantu yang suka tertawa, dan kalung yang akhirnya bisa dibuat ulang persis sama hanya dengan tiga kebiasaan",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kalung untuk Tukik",
+        "text": "Di Pantai Glagah, tinggal Si Undur, undur-undur laut kecil yang suka menggali pasir sambil berjalan mundur. Malam nanti tukik-tukik penyu akan menetas dan berlari ke laut. Si Undur ingin membuat kalung kerang untuk menyambut mereka. Mbah Lekang, penyu tua yang baik hati, memberinya seutas tali rumput laut. \"Rangkai kerangmu dengan rapi, Undur,\" kata Mbah Lekang.",
+        "image": "/images/sintaks-singkat-lambda/fabel-1.webp",
+        "parentTip": "Tanyakan kepada anak: kalau mau membuat kalung dari banyak kerang, dari mana kamu mulai merangkainya?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kalung yang Berbelit",
+        "text": "Si Undur bersemangat sekali. Setiap kali menyambung dua kerang, ia membuat satu simpul lingkar besar. Setiap kali menyambung lagi, satu simpul lingkar lagi. Lama-lama kalungnya penuh lingkar tali, berbelit-belit, dan kerangnya hampir tak kelihatan. Kak Yuyu Hantu lewat dan tertawa terpingkal-pingkal. \"Itu kalung kerang atau sarang tali?\"",
+        "image": "/images/sintaks-singkat-lambda/fabel-2.webp",
+        "parentTip": "Ajak anak menghitung lingkar tali di gambar. Apakah semua lingkar itu perlu supaya kerangnya tidak lepas?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Rangkai dari Kiri",
+        "text": "Mbah Lekang tersenyum dan mengurai tali itu pelan-pelan. \"Kita pakai kebiasaan saja,\" katanya. \"Kalau tidak ada simpul, kerang dirangkai dari kiri. Kerang pertama menggandeng kerang kedua, lalu keduanya menggandeng kerang ketiga.\" Si Undur mencoba. Kalungnya jadi rapi, tanpa lingkar tali yang tak perlu, dan kerangnya berkilau kena bulan.",
+        "image": "/images/sintaks-singkat-lambda/fabel-3.webp",
+        "parentTip": "Letakkan tiga benda kecil berjajar dan ajak anak menggandengkannya satu per satu dari kiri."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Bendera Daun Pandan",
+        "text": "\"Bagaimana kalau ada kerang yang harus ditunggu?\" tanya Si Undur. Mbah Lekang menancapkan bendera kecil dari daun pandan laut. \"Bendera ini menaungi semua kerang di sebelah kanannya, sampai lingkar yang mengurungnya selesai.\" Lalu ia mengikat tiga pita di satu bendera. \"Satu bendera berpita tiga sama saja dengan tiga bendera berjajar. Lebih hemat, kan?\"",
+        "image": "/images/sintaks-singkat-lambda/fabel-4.webp",
+        "parentTip": "Tanyakan: kerang mana saja yang terkena naungan bendera? Sampai di mana naungannya berhenti?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kalung yang Sama Persis",
+        "text": "Kak Yuyu Hantu menggambar petunjuk kalung di pasir, pendek sekali, tanpa simpul yang tak perlu. Si Undur membacanya dengan tiga kebiasaan Mbah Lekang, lalu merangkai kalung kedua. Ketika dua kalung itu dijajarkan, keduanya sama persis! Malam itu tukik-tukik kecil berlari ke laut melewati dua kalung kerang yang berkilau, dan Si Undur menggali pasir dengan bahagia, mundur seperti biasa.",
+        "image": "/images/sintaks-singkat-lambda/fabel-5.webp",
+        "parentTip": "Petunjuk yang pendek tetap bisa jelas kalau semua orang memakai kebiasaan yang sama. Tanyakan: kebiasaan apa yang kalian pakai di rumah supaya tidak salah paham?"
+      }
+    ],
+    "moral": "Petunjuk tidak harus panjang supaya jelas. Kalau semua memakai kebiasaan yang sama, yang pendek pun bisa dibaca dengan satu cara saja, dan hasilnya selalu sama."
+  },
+  "poem": {
+    "title": "Pagar yang Tak Digambar",
+    "subtitle": "Sepuluh bait empat baris tentang adonan yang dipilin menjadi angka delapan, lingkar yang menumpuk, tiga kesepakatan, lidi yang menaungi ke kanan, dan takik yang dipasang kembali di tempat semula, dari warung geblek di tepi Jalan Daendels",
+    "image": "/images/sintaks-singkat-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Subuh di Daendels berbau bawang putih,",
+          "aci dipilin menjadi angka delapan;",
+          "tangan tua itu tak pernah letih",
+          "merangkai geblek dari kiri ke depan."
+        ]
+      },
+      {
+        "lines": [
+          "Datanglah robot bertubuh tenggok,",
+          "membaca takik di bilah bambu;",
+          "setiap pasang jadi lingkar yang elok,",
+          "sampai geblek berjaket tak tampak lagi wujudnya itu."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap lingkar sah menurut kartunya,",
+          "setiap kurung adalah langkah yang jujur;",
+          "tetapi yang sah tak selalu perlu semua,",
+          "adonan habis, pembeli pun mundur."
+        ]
+      },
+      {
+        "lines": [
+          "Pembatik datang dengan jari bermalam,",
+          "canting cukup sekali lewat, katanya;",
+          "garis yang bisa ditebak dari kebiasaan",
+          "tak perlu ditembok dua kalinya."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga titik tanpa takik di bilah,",
+          "dua bacaan menunggu di ambang;",
+          "maka kesepakatan memilih satu arah:",
+          "rangkai dari kiri, jangan bimbang."
+        ]
+      },
+      {
+        "lines": [
+          "Lidi berbendera daun pisang",
+          "menaungi semua yang di kanannya;",
+          "bayangannya memanjang sampai ke pagar",
+          "lingkar yang mengurung dirinya."
+        ]
+      },
+      {
+        "lines": [
+          "Lidi-lidi yang berdempetan",
+          "diikat jadi satu, manik berjajar;",
+          "manik pertama paling luar kedudukan,",
+          "manik terakhir paling dalam bersandar."
+        ]
+      },
+      {
+        "lines": [
+          "Anak itu memegang pisau raut,",
+          "memasang takik dari luar ke dalam;",
+          "delapan pasang kembali bertaut,",
+          "kartu pendek dan panjang satu dalam diam."
+        ]
+      },
+      {
+        "lines": [
+          "Nek ora ana pager, kata nenek,",
+          "orang tahu batas dari kebiasaan;",
+          "pagar itu ada, hanya tak digambar,",
+          "dan siapa pun bisa memasangnya kembali di tempat yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Senja di laguna, tetrapod menjadi nila,",
+          "lingkar cahaya menjelma pulau bertaut;",
+          "jauh di sana sungai menuju satu muara,",
+          "dan setiap naungan tahu di mana ia surut."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima yang longgar, memakai citra dari Kulon Progo bagian selatan: geblek aci berbentuk angka delapan, tampah dan tungku di warung tepi Jalan Daendels, canting dan malam di sanggar batik geblek renteng, bilah bambu bertakik, dan laguna Glagah bertetrapod. Bait pertama membuka suasana. Bait kedua dan ketiga menggambarkan term resmi berkurung lengkap: setiap kurung sah, tetapi terlalu banyak untuk ditulis. Bait keempat menghadirkan gagasan kesepakatan yang dipakai bersama. Bait kelima tentang aturan pertama, aplikasi dikelompokkan ke kiri, yang memilih satu dari dua bacaan. Bait keenam tentang aturan kedua, cakupan lambda yang menjangkau sejauh mungkin sampai kurung kelompoknya. Bait ketujuh tentang aturan ketiga, satu lambda untuk beberapa variabel dengan urutan terjaga. Bait kedelapan mengikuti pemulihan contoh naskah, delapan pasang kurung. Bait kesembilan memuat pepatah Jawa dari cerpen dan gagasan bahwa tulisan ringkas dan term resmi adalah term yang sama. Bait terakhir mengisyaratkan Pulau Abstraksi dan sungai reduksi yang dibahas di topik lain, serta cakupan yang menjadi bekal bagian tentang variabel bebas."
+  },
+  "verse": {
+    "surahTitle": "Pagar yang Tak Digambar",
+    "subtitle": "Sembilan ayat alegoris tentang langkah yang meninggalkan jejak, kebiasaan yang menggantikan pagar, naungan yang menjangkau ke kanan, dan satu bacaan yang dijaga bersama",
+    "invocation": "Dengan ketekunan seorang nenek yang memilin adonan sejak subuh, dan ketelitian seorang anak yang memasang kembali setiap takik di tempatnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah setiap langkah pembentukan: ia meninggalkan sepasang jejak di kiri dan kanannya, agar tak seorang pun keliru membaca jalannya.",
+        "gloss": "Setiap abstraksi $(\\lambda x.\\, M)$ dan aplikasi $(MN)$ membawa sepasang kurung dalam term resmi."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi jejak yang terlalu banyak menutupi jalan itu sendiri, seperti jaket yang menyembunyikan tubuh pemakainya.",
+        "gloss": "Term berkurung lengkap, seperti $(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))$, cepat menjadi sulit dibaca."
+      },
+      {
+        "number": 3,
+        "text": "Maka bolehlah jejak dihapus, asal jalan tetap satu dan tak bercabang di mata pembacanya.",
+        "gloss": "Notasi ringkas diperbolehkan hanya bila setiap tulisan ringkas tetap menunjuk tepat satu term resmi."
+      },
+      {
+        "number": 4,
+        "text": "Dan orang yang menghapus jejak tanpa kesepakatan meninggalkan persimpangan bagi yang datang sesudahnya.",
+        "gloss": "Tanpa aturan, $xyz$ bisa berarti $((xy)z)$ atau $(x(yz))$."
+      },
+      {
+        "number": 5,
+        "text": "Berjalanlah dari kiri, yang pertama menyambut yang kedua, dan keduanya menyambut yang ketiga.",
+        "gloss": "Aturan pertama: $MNPQ$ adalah singkatan untuk $(((MN)P)Q)$."
+      },
+      {
+        "number": 6,
+        "text": "Naungan sebuah tanda menjangkau sejauh-jauhnya, sampai ujung jalan atau sampai pagar yang mengurungnya.",
+        "gloss": "Aturan kedua: $\\lambda x.\\, MNP$ berarti $(\\lambda x.\\, ((MN)P))$; cakupan berhenti di kurung tutup kelompoknya."
+      },
+      {
+        "number": 7,
+        "text": "Tanda-tanda yang berdempetan boleh disatukan, asal urutannya dijaga: yang pertama tetap yang terluar.",
+        "gloss": "Aturan ketiga: $\\lambda xyz.\\, M$ adalah singkatan untuk $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$."
+      },
+      {
+        "number": 8,
+        "text": "Ada jejak yang tak boleh dihapus, yaitu yang melawan kebiasaan; menghapusnya berarti mengubah jalan.",
+        "gloss": "Kurung di $M(NP)$ dan $(\\lambda x.\\, M)N$ wajib tinggal, karena aturan tidak akan memulihkannya."
+      },
+      {
+        "number": 9,
+        "text": "Dan siapa pun yang memegang kesepakatan itu dapat memasang kembali setiap jejak, persis di tempat semula.",
+        "gloss": "$\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ dipulihkan tunggal menjadi $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$."
+      }
+    ],
+    "closingReflection": "Kita sering mengira kejelasan menuntut kata-kata yang lebih banyak: garis yang lebih tebal, pagar yang lebih tinggi, penjelasan yang lebih panjang. Kadang yang kita perlukan justru kebiasaan yang dipegang bersama. Pagar yang tak digambar tetap ada bagi orang yang tahu adatnya. Tetapi kebiasaan hanya bekerja bila semua memegangnya dengan cara yang sama, dan bila kita jujur mengakui tempat-tempat di mana kebiasaan tidak cukup. Di tempat-tempat itu, pagar harus tetap digambar."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Pagar Tidak Digambar?",
+    "setting": "Di bangku kayu panjang warung geblek di tepi Jalan Daendels, pada siang yang terik ketika wajan sedang didiamkan, tampah berisi geblek berbentuk angka delapan di meja, robot keranjang bambu berdiri di sudut dengan celah dada terbuka, dan sebuah bilah bambu bertakik tergeletak di samping pisau raut kecil",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, menurut definisi term, berapa pasang kurung yang ditambahkan setiap kali kita membentuk abstraksi $(\\lambda x.\\, M)$ atau aplikasi $(MN)$?",
+        "choices": [
+          {
+            "label": "Satu pasang setiap kali.",
+            "nextId": "t2",
+            "insight": "Benar. Karena itu term resmi berkurung lengkap: setiap langkah pembentukan meninggalkan sepasang kurung."
+          },
+          {
+            "label": "Tidak ada; kurung hanya hiasan.",
+            "nextId": "t2",
+            "insight": "Dalam definisi resmi kurung adalah bagian dari term. Aturan abstraksi dan aplikasi masing-masing menambahkan sepasang."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu mengapa kurung-kurung itu penting bagi term resmi?",
+        "choices": [
+          {
+            "label": "Karena kurunglah yang menjamin setiap term hanya punya satu cara dibentuk dan dibaca.",
+            "nextId": "t3",
+            "insight": "Tepat. Keterbacaan tunggal dibuktikan dengan bantuan kurung: tak ada potongan awal sejati sebuah term yang juga term."
+          },
+          {
+            "label": "Karena kurung membuat term lebih panjang.",
+            "nextId": "t3",
+            "insight": "Panjang bukan tujuannya. Kurung penting karena menjamin keterbacaan tunggal: $(PQ)$ hanya bisa dibelah satu cara."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila kita membuang semua kurung dari $((xy)z)$ dan dari $(x(yz))$, apa yang kita dapat?",
+        "choices": [
+          {
+            "label": "Tulisan yang sama, $xyz$, untuk dua term berbeda.",
+            "nextId": "t4",
+            "insight": "Benar. Tanpa kesepakatan, $xyz$ punya dua bacaan, dan itu merusak keterbacaan tunggal."
+          },
+          {
+            "label": "Dua tulisan yang berbeda.",
+            "nextId": "t4",
+            "insight": "Coba hapus kurungnya satu per satu: keduanya menjadi $xyz$. Itulah bahayanya membuang kurung tanpa aturan."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah memilih satu bacaan untuk aplikasi tanpa kurung. Apa arti $MNPQ$ menurut aturan pertama?",
+        "choices": [
+          {
+            "label": "$(((MN)P)Q)$: aplikasi dikelompokkan dari kiri.",
+            "nextId": "t5",
+            "insight": "Tepat. $M$ diterapkan pada $N$, hasilnya pada $P$, lalu hasil itu pada $Q$."
+          },
+          {
+            "label": "$(M(N(PQ)))$: aplikasi dikelompokkan dari kanan.",
+            "nextId": "t5",
+            "insight": "Itu pilihan yang mungkin, tetapi bukan pilihan naskah. Naskah mengelompokkan ke kiri: $(((MN)P)Q)$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, bagaimana kita menulis $(M(NP))$ secara ringkas?",
+        "choices": [
+          {
+            "label": "$M(NP)$, karena kurung di sekitar $NP$ mengelompok ke kanan dan tidak dipulihkan aturan pertama.",
+            "nextId": "t6",
+            "insight": "Benar. Aturan pertama hanya menghemat kurung di bagian kiri aplikasi."
+          },
+          {
+            "label": "$MNP$, tanpa kurung sama sekali.",
+            "nextId": "t6",
+            "insight": "$MNP$ berarti $((MN)P)$, term yang lain. Kurung di sekitar $NP$ wajib tinggal."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang abstraksi. Menurut aturan kedua, apa badan abstraksi dalam $\\lambda x.\\, MNP$?",
+        "choices": [
+          {
+            "label": "Seluruh $MNP$, yaitu $((MN)P)$, karena cakupan lambda seluas mungkin.",
+            "nextId": "t7",
+            "insight": "Tepat. Bentuk lengkapnya $(\\lambda x.\\, ((MN)P))$."
+          },
+          {
+            "label": "Hanya $M$, lalu abstraksinya diterapkan pada $N$ dan $P$.",
+            "nextId": "t7",
+            "insight": "Itu bacaan yang tidak dipilih. Lambda menjangkau sejauh mungkin, jadi badannya seluruh $MNP$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Di mana cakupan $\\lambda x$ berhenti dalam $(\\lambda x.\\, xy)z$?",
+        "choices": [
+          {
+            "label": "Di kurung tutup sebelum $z$, jadi $z$ berada di luar: $((\\lambda x.\\, (xy))z)$.",
+            "nextId": "t8",
+            "insight": "Benar. Seluas mungkin berarti sampai ujung kelompoknya sendiri, tidak menembus kurung yang sudah ditulis."
+          },
+          {
+            "label": "Di ujung term, jadi $z$ ikut masuk ke badan.",
+            "nextId": "t8",
+            "insight": "Kurung yang sudah ditulis menutup kelompok tempat lambda itu berada. Cakupannya berhenti di sana, jadi $z$ di luar."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Akibatnya, bagaimana menulis penerapan abstraksi $\\lambda x.\\, M$ pada argumen $N$?",
+        "choices": [
+          {
+            "label": "$(\\lambda x.\\, M)N$, dengan abstraksinya dikurung.",
+            "nextId": "t9",
+            "insight": "Tepat. Tanpa kurung, $\\lambda x.\\, MN$ berarti $(\\lambda x.\\, (MN))$, sebuah abstraksi, bukan aplikasi."
+          },
+          {
+            "label": "$\\lambda x.\\, MN$ sudah cukup.",
+            "nextId": "t9",
+            "insight": "Lambda akan menelan $N$ ke dalam badannya. Untuk aplikasi, abstraksinya harus dikurung: $(\\lambda x.\\, M)N$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Aturan ketiga: apa arti $\\lambda xyz.\\, M$?",
+        "choices": [
+          {
+            "label": "$\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, dengan $x$ paling luar.",
+            "nextId": "t10",
+            "insight": "Benar. Dengan kurung lengkap, $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))$."
+          },
+          {
+            "label": "Satu abstraksi dengan parameter tiga huruf bernama $xyz$.",
+            "nextId": "t10",
+            "insight": "Variabel ditulis satu huruf, dan aturan ketiga menyatakan $\\lambda xyz.\\, M$ singkatan untuk tiga abstraksi bersarang."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bolehkah $\\lambda x.\\, (\\lambda y.\\, y)x$ diringkas menjadi $\\lambda xy.\\, yx$?",
+        "choices": [
+          {
+            "label": "Tidak. Badan $\\lambda x$ adalah aplikasi, bukan abstraksi, jadi lambdanya tidak boleh digabung.",
+            "nextId": "t11",
+            "insight": "Tepat. $\\lambda xy.\\, yx$ adalah term lain: $(\\lambda x.\\, (\\lambda y.\\, (yx)))$."
+          },
+          {
+            "label": "Boleh, karena ada dua lambda berurutan.",
+            "nextId": "t11",
+            "insight": "Urutan di tulisan tidak cukup. Penggabungan hanya untuk abstraksi yang langsung bersarang, dan di sini badan $\\lambda x$ adalah $((\\lambda y.\\, y)x)$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mari uji contoh naskah. Apa bentuk lengkap $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$?",
+        "choices": [
+          {
+            "label": "$(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$.",
+            "nextId": "t12",
+            "insight": "Benar, delapan pasang kurung: dua abstraksi luar, empat aplikasi, abstraksi $\\lambda z$, dan aplikasi $xz$."
+          },
+          {
+            "label": "$(\\lambda x.\\, (\\lambda y.\\, (((xx)(yx))(\\lambda z.\\, (xz)))))$.",
+            "nextId": "t12",
+            "insight": "Aturan pertama mengelompokkan kelima potongan satu per satu dari kiri: $((((xx)y)x)(\\lambda z.\\, (xz)))$, bukan berpasangan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Mengapa, menurutmu, ketiga aturan itu menjaga keterbacaan tunggal?",
+        "choices": [
+          {
+            "label": "Karena setiap aturan memilih satu bacaan, sehingga pemulihan tidak pernah bercabang.",
+            "nextId": "t13",
+            "insight": "Tepat. Dari satu tulisan ringkas, resep pemulihan menghasilkan satu term resmi, dan term resmi itu punya satu pembentukan."
+          },
+          {
+            "label": "Karena tulisan ringkas lebih pendek.",
+            "nextId": "t13",
+            "insight": "Pendek tidak menjamin apa pun; $xyz$ tanpa aturan juga pendek. Yang menjamin adalah bahwa setiap aturan memilih satu bacaan."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Jadi pagar boleh tidak digambar, asal semua orang tahu di mana ia berdiri, dan asal kita tetap menggambarnya di tempat kebiasaan tidak mencukupi, seperti pada $M(NP)$ dan $(\\lambda x.\\, M)N$. Bagian berikutnya akan bertanya: di dalam cakupan sebuah lambda, kemunculan variabel mana yang terikat olehnya?"
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Dwiki · Bagasi dan Bambu",
+    "authorHandle": "@dwiki_banberjalan",
+    "authorBio": "Teknisi ban berjalan bagasi di bandara Kulon Progo. Akhir pekan merakit robot bambu di warung geblek Mbah. Lagi belajar ulang kalkulus lambda, ternyata gurunya pembatik dan adik sepupu kelas enam.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Akhir pekan di warung geblek Mbah. Niatnya bikin robot pemilin adonan. Ternyata malah belajar SINTAKS SINGKAT kalkulus lambda dari Bulik pembatik dan adik sepupuku. Utas:",
+        "likes": "1.042",
+        "reposts": "238"
+      },
+      {
+        "index": 2,
+        "text": "1/ Robotku, Si Renteng, baca kartu bambu. Tiap pasang takik = satu lingkar adonan. Aku tulis kartunya persis buku kuliah: kurung lengkap. Hasilnya geblek terbungkus lima lingkar tambahan. Mbah bilang: geblek kok berjaket.",
+        "formula": "(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))",
+        "likes": "611",
+        "reposts": "97",
+        "reply": {
+          "handle": "@esti_takik",
+          "displayName": "Esti",
+          "time": "6 jam lalu",
+          "text": "Aku yang ketawa paling keras. Maaf ya Mas"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Term resmi memang berkurung lengkap. Tiap abstraksi, tiap aplikasi, sepasang kurung. Itu bukan pemborosan: kurung itulah yang bikin tiap term cuma bisa dibaca satu cara. Masalahnya, mata manusia (dan adonan Mbah) cepat habis.",
+        "likes": "402",
+        "reposts": "61"
+      },
+      {
+        "index": 4,
+        "text": "3/ Tapi kurung nggak bisa dibuang sembarangan. xyz itu (xy)z atau x(yz)? Dua term beda. Bulik bilang: di sanggar batik pun garis boleh nggak digambar dua kali, ASAL kebiasaannya sama buat semua orang.",
+        "formula": "xyz:\\; ((xy)z) \\;\\text{atau}\\; (x(yz))?",
+        "likes": "377",
+        "reposts": "58"
+      },
+      {
+        "index": 5,
+        "text": "4/ Tiga kesepakatan Bulik = tiga aturan naskah. (1) Aplikasi dirangkai dari kiri: MNPQ = (((MN)P)Q). (2) Lambda menaungi ke kanan sejauh mungkin: λx.MNP = (λx.((MN)P)). (3) Satu lambda banyak variabel: λxyz.M = λx.λy.λz.M.",
+        "formula": "MNPQ \\equiv (((MN)P)Q)",
+        "likes": "529",
+        "reposts": "112",
+        "reply": {
+          "handle": "@sukarsih_geblekrenteng",
+          "displayName": "Sukarsih · Batik Lendah",
+          "time": "5 jam lalu",
+          "text": "Catat juga: yang melawan kebiasaan tetap digambar. M(NP) dan (λx.M)N itu kurungnya wajib.",
+          "nestedReply": {
+            "handle": "@dwiki_banberjalan",
+            "displayName": "Dwiki",
+            "time": "5 jam lalu",
+            "text": "Siap, Bulik. Aku sudah kena yang (λx.M)N. Geblek tamunya ketelan lidi tunggu."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Pembaca kartuku belum ngerti kesepakatan. Jadi Esti jadi pemulih takik manual. Kartu Bulik λxy.xxyx λz.xz, nol takik, dipulihkan Esti jadi delapan pasang. Robot bikin renteng persis gambar Bulik.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))",
+        "likes": "688",
+        "reposts": "140"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan yang bikin aku malu: aku nulis M buat renteng berlidi, N buat satu geblek, lalu MN. Kalau M = λx.x, MN itu (λx.x)N, BUKAN λx.xN. Huruf satu = renteng utuh, harus dibungkus dulu sebelum disambung.",
+        "formula": "M = \\lambda x.\\, x \\Rightarrow MN \\equiv (\\lambda x.\\, x)N",
+        "likes": "455",
+        "reposts": "83"
+      },
+      {
+        "index": 8,
+        "text": "7/ Malamnya aku tanam tiga kesepakatan + empat langkah Esti ke pembaca kartu. Nggak ada kecerdasan tambahan. Kalau tiap langkah cuma punya satu kemungkinan, mesin paling bodoh pun nggak bisa salah jalan. Kartu ringkas dan kartu resmi, renteng yang sama. Selesai.",
+        "likes": "903",
+        "reposts": "201",
+        "reply": {
+          "handle": "@esti_takik",
+          "displayName": "Esti",
+          "time": "4 jam lalu",
+          "text": "Pisau rautku pensiun. Tapi di kepala aku masih masang takik."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari warung geblek di tepi Jalan Daendels.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Setiap langkah meninggalkan jejak; tidak setiap jejak perlu digambar.",
+        "resonance": "Term resmi membawa sepasang kurung untuk setiap abstraksi dan aplikasi, tetapi notasi ringkas boleh menghematnya."
+      },
+      {
+        "number": "02",
+        "text": "Pendek itu boleh, tertukar itu jangan.",
+        "resonance": "Setiap tulisan ringkas harus menunjuk tepat satu term resmi."
+      },
+      {
+        "number": "03",
+        "text": "Pagar yang tak digambar tetap berdiri bagi yang tahu adatnya.",
+        "resonance": "Kurung yang dibuang dipulihkan secara tunggal oleh tiga aturan."
+      },
+      {
+        "number": "04",
+        "text": "Yang tak bertanda dirangkai dari kiri.",
+        "resonance": "$MNPQ \\equiv (((MN)P)Q)$."
+      },
+      {
+        "number": "05",
+        "text": "Naungan menjangkau sejauh-jauhnya, tetapi tak pernah menembus pagarnya sendiri.",
+        "resonance": "Cakupan lambda seluas mungkin, sampai ujung term atau kurung tutup kelompoknya: $(\\lambda x.\\, xy)z \\equiv ((\\lambda x.\\, (xy))z)$."
+      },
+      {
+        "number": "06",
+        "text": "Yang melawan kebiasaan harus ditulis.",
+        "resonance": "Kurung di $M(NP)$ dan $(\\lambda x.\\, M)N$ tidak pernah dipulihkan oleh aturan, jadi wajib tinggal."
+      },
+      {
+        "number": "07",
+        "text": "Satu tanda boleh memikul beberapa nama, asal urutannya dijaga.",
+        "resonance": "$\\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, dengan $x$ paling luar."
+      },
+      {
+        "number": "08",
+        "text": "Sebuah nama pendek untuk sesuatu yang besar harus dibungkus sebelum disambung.",
+        "resonance": "Bila $M = \\lambda x.\\, x$, maka $MN$ ditulis $(\\lambda x.\\, x)N$, bukan $\\lambda x.\\, xN$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Takik, Lingkar, Angka Delapan",
+    "subtitle": "Catatan batin sebuah robot bertubuh keranjang bambu di warung geblek tepi Jalan Daendels, dari lingkar-lingkar yang menumpuk di pagi hari sampai dua renteng kembar di tampah pada malam hari",
+    "paragraphs": [
+      "Titik adalah butir, lidi adalah tunggu, sandingan adalah kiri menerima kanan, takik adalah lingkar, itu yang ditanam Mas Dwiki di dalam anyamanku, dan pagi ini kartu pertama masuk ke celah dadaku dengan takik di mana-mana, sepasang, sepasang lagi, sepasang lagi, dan aku memilin lingkar untuk setiap pasang karena begitulah perintahnya, lingkar di atas lingkar di atas lingkar, sampai angka delapan di dalamnya tenggelam, lalu tangan tua yang berbau bawang putih mengangkat hasilku dengan capit bambu dan suara tua berkata geblek kok berjaket, dan aku tidak tahu apakah itu pujian, tetapi anak berkaus kuning menutup mulutnya dan bahunya bergetar, dan aku mencatat: setiap lingkar sah, dan terlalu banyak yang sah.",
+      "Lalu kartu tanpa takik datang dari tangan berbau malam, satu lidi bermanik dua, empat titik, satu lidi kecil, dua titik, dan tidak ada satu pun takik, dan pembaca di dadaku mencari takik pertama dan tidak menemukannya, mencari lagi dan tidak menemukannya, lampu mataku berkedip, kartu itu kukeluarkan lagi karena aku tidak tahu di mana lingkar harus dimulai, dan kemudian pisau raut kecil bekerja di bangku, tik, tik, tik, dari luar ke dalam, lidi bermanik dipecah, naungan dilingkari sampai ujung, titik-titik dirangkai dari kiri, enam belas takik, delapan pasang, dan kartu itu masuk dan aku memilin dan renteng yang keluar persis seperti gambar di buku sketsa, dan suara tua berkata pagar itu tetap ada, hanya tidak digambar, dan aku tidak punya pagar, aku hanya punya takik, tetapi aku mengerti bahwa takik yang tidak ada pun bisa berada di suatu tempat.",
+      "Malam, obeng di sendi kuninganku, baris-baris baru ditanam di pembacaku, bukan kecerdasan, hanya tiga kebiasaan dan empat langkah: pecah lidi bermanik, lingkari naungan sampai pagarnya, rangkai yang berjajar dari kiri, pasang lingkar terluar, dan setiap langkah hanya punya satu jalan, tak ada persimpangan, tak ada tebakan, lalu kartu ringkas masuk dan aku memilin, lalu kartu bertakik masuk dan aku memilin, dan dua renteng berbaring berdampingan di tampah di bawah lampu neon warung, angka delapan dan angka delapan, lingkar dan lingkar, dan tak seorang pun bisa membedakannya, dan aku pun tidak, karena memang tidak ada yang berbeda, dua tulisan untuk satu renteng, satu bacaan untuk dua tulisan, dan di luar pesawat terakhir turun di atas sawah yang gelap, dan aku menunggu kartu berikutnya."
+    ]
+  },
+  "song": {
+    "title": "Rangkai dari Kiri",
+    "artist": "Kelompok Angguk Pasir Glagah",
+    "album": "Almanak Sintaks Kalkulus Lambda · Lagu Ketiga",
+    "tempo": "92 BPM · Irama rebana angguk",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/sintaks-singkat-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Daendels, tungku menyala,",
+          "aci dipilin, delapan rupanya,",
+          "robot bambu membaca takik,",
+          "lingkar menumpuk, geblek tercekik."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bulik datang, jari bermalam,",
+          "garis sekali, tak perlu dua kali dalam,",
+          "asal kebiasaan sama dipegang,",
+          "satu pola satu bacaan terang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Rangkai dari kiri, satu-satu,",
+          "lidi menaungi sampai pagarnya,",
+          "satu lidi bermanik tiga pun begitu,",
+          "pagar tak digambar, tetap ada."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Geblek tamu tertelan naungan,",
+          "lupa takik di renteng berlidi,",
+          "yang melawan kebiasaan,",
+          "harus tetap digambar lagi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pisau raut, tik tik tik,",
+          "dari luar ke dalam setiap takik,",
+          "delapan pasang kembali di tempatnya,",
+          "pendek dan panjang, satu adanya."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Senja di laguna, lingkar cahaya,", "satu bacaan, kita jaga bersama."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh kelompok kesenian rekaan dari pesisir Glagah yang memakai iringan kesenian angguk khas Kulon Progo: rebana, kendang, dan bedug kecil, ditambah suling bambu. Bait 1 dibuka oleh satu rebana yang ditepuk rapat dan makin rapat, seperti lingkar yang menumpuk. Bait 2 melapang, rebana berhenti dan suling masuk, seperti canting yang cukup sekali lewat. Reff dinyanyikan bersama dengan tepukan rebana yang selalu dimulai dari penabuh paling kiri lalu menjalar ke kanan. Bait 3 punya satu ketukan yang sengaja hilang sesudah baris kedua, seperti takik yang terlupa. Bridge hanya diiringi ketukan kayu kecil, tik tik tik, seperti pisau raut. Outro kembali ke satu rebana yang ditepuk pelan di tepi laguna."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Tepi Daendels sampai Senja di Laguna Glagah",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari warung geblek di tepi Jalan Daendels yang baru menyalakan tungku di waktu subuh, melihat lingkar-lingkar adonan yang menumpuk, lidi yang menaungi ke kanan, takik yang dipasang kembali satu per satu, sampai senja di laguna Glagah, dan merasakan bagaimana pagar yang tak digambar tetap bisa ditemukan di tempatnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Tepi Daendels",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi jalan lurus yang masih gelap kebiruan. Di kiri dan kanan, sawah dan kebun cabai di tanah pasir baru mulai tampak. Dari sebuah warung kecil, cahaya tungku memancar jingga, dan bau bawang putih goreng melayang di udara sejuk. Seorang nenek duduk di depan tampah, memilin adonan putih menjadi angka delapan, satu demi satu, tanpa tergesa.",
+        "sensoryCue": "Hirup bau bawang putih dan asap kayu, dan rasakan udara pesisir yang lembap di kulitmu.",
+        "image": "/images/sintaks-singkat-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menulis term lambda lebih ringkas daripada bentuk resminya yang berkurung lengkap, tanpa kehilangan satu bacaan?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Lingkar di Atas Lingkar",
+        "durationSeconds": 35,
+        "prompt": "Matahari sudah naik. Sebuah robot bertubuh keranjang bambu menerima kartu bertakik dan mulai memilin. Lingkar demi lingkar adonan membungkus renteng di tangannya, sampai bentuk angka delapan di dalamnya hilang. Perhatikan setiap lingkar itu: semuanya sah, semuanya mengikuti perintah. Rasakan betapa yang benar pun bisa terlalu banyak.",
+        "sensoryCue": "Dengarkan dengung pelan robot dan tawa tertahan seorang anak di sampingmu.",
+        "image": "/images/sintaks-singkat-lambda/section-lingkar.webp",
+        "conceptAnchor": "Term resmi seperti $(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))$ membawa sepasang kurung untuk setiap langkah pembentukan."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Bayangan Bendera Daun Pisang",
+        "durationSeconds": 40,
+        "prompt": "Siang terik. Seorang pembatik menancapkan lidi kecil berbendera daun pisang di depan sebuah renteng. Bayangan benderanya jatuh memanjang ke kanan, menaungi satu geblek, dua geblek, tiga geblek, lalu berhenti tepat di tepi lingkar yang mengurungnya. Ikuti bayangan itu dengan matamu sampai ujungnya. Ia menjangkau sejauh mungkin, tetapi tidak menembus pagarnya sendiri.",
+        "sensoryCue": "Rasakan panas matahari siang di punggung tanganmu dan sejuknya bayangan daun di ujung jari.",
+        "image": "/images/sintaks-singkat-lambda/section-tunggu.webp",
+        "conceptAnchor": "Cakupan lambda seluas mungkin: $\\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P))$, dan $(\\lambda x.\\, xy)z \\equiv ((\\lambda x.\\, (xy))z)$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Takik yang Dipasang Kembali",
+        "durationSeconds": 40,
+        "prompt": "Masih siang, di bangku kayu panjang. Seorang anak memegang pisau raut kecil di atas bilah bambu kosong. Di sampingnya ada kartu pendek tanpa takik. Ia bekerja dari luar ke dalam: memecah lidi bermanik, melingkari naungan sampai ujung, merangkai titik-titik dari kiri. Tik, tik, tik. Setiap takik jatuh di tempat yang sudah ditentukan kebiasaan, tanpa tebakan. Biarkan dirimu merasakan ketenangan pekerjaan yang tak punya persimpangan.",
+        "sensoryCue": "Dengarkan bunyi kecil pisau raut menggigit bambu, dan rasakan serat bilah yang halus di bawah jarimu.",
+        "image": "/images/sintaks-singkat-lambda/section-pulih.webp",
+        "conceptAnchor": "$\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ dipulihkan tunggal menjadi $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pulau-Pulau di Laguna",
+        "durationSeconds": 45,
+        "prompt": "Senja tiba. Kamu berdiri di tepi laguna Glagah. Tetrapod di pemecah ombak menjadi siluet nila di depan matahari yang tenggelam. Di permukaan air yang tenang, lingkar-lingkar cahaya emas menjelma pulau-pulau kecil berbentuk angka delapan yang saling bertaut, beberapa berada di dalam lingkar yang lebih besar, beberapa berjajar dari kiri ke kanan. Jauh di belakang, sebuah sungai cahaya mengalir menuju satu muara. Tarik napas panjang. Pagar-pagar itu tidak digambar, tetapi kamu tahu persis di mana masing-masing berdiri.",
+        "sensoryCue": "Rasakan angin laut yang mulai dingin di wajahmu dan hangat sisa matahari di punggungmu.",
+        "image": "/images/sintaks-singkat-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Tiga aturan, $MNPQ \\equiv (((MN)P)Q)$, cakupan lambda seluas mungkin, dan $\\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$, menjaga setiap tulisan ringkas tetap satu bacaan."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang sintaks singkat kalkulus lambda: mengapa term resmi penuh kurung, syarat keterbacaan tunggal, tiga aturan term singkatan, contoh naskah $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, kurung yang wajib tinggal, serta pengayaan tentang resep pemulihan, cara meringkas, metavariabel, dan jawaban latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Mengapa term lambda resmi punya begitu banyak kurung?",
+        "answer": "Karena definisi term menambahkan sepasang kurung setiap kali kita membentuk abstraksi $(\\lambda x.\\, M)$ atau aplikasi $(MN)$. Setiap langkah pembentukan meninggalkan jejak. Kurung-kurung itu menjamin keterbacaan tunggal: setiap term resmi hanya punya satu pembentukan.",
+        "formula": "x \\qquad (\\lambda x.\\, M) \\qquad (MN)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud term singkatan?",
+        "answer": "Term singkatan (abbreviated terms) adalah cara menulis term lambda dengan lebih sedikit kurung, memakai tiga kesepakatan yang dipakai luas. Ia bukan jenis term baru: setiap term singkatan hanyalah tulisan pendek untuk satu term resmi."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa syarat yang ditekankan naskah untuk notasi ringkas?",
+        "answer": "Naskah menulis bahwa kita harus berhati-hati memastikan term dalam notasi ringkas juga terbaca secara tunggal. Artinya setiap tulisan ringkas harus bisa dipulihkan menjadi tepat satu term resmi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa tiga aturan term singkatan?",
+        "answer": "Pertama, bila kurung dihilangkan, aplikasi berlangsung dari kiri ke kanan: $MNPQ$ berarti $(((MN)P)Q)$. Kedua, bila kurung dihilangkan, abstraksi lambda diberi cakupan seluas mungkin: $\\lambda x.\\, MNP$ berarti $(\\lambda x.\\, ((MN)P))$. Ketiga, satu lambda boleh mengabstraksi beberapa variabel: $\\lambda xyz.\\, M$ berarti $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa bentuk lengkap contoh naskah?",
+        "answer": "Tulisan ringkas $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$ adalah singkatan untuk $(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))$. Bentuk lengkap itu memuat delapan pasang kurung.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apakah tulisan ringkas dan term resmi itu dua term?",
+        "answer": "Bukan. Keduanya menunjuk term yang sama. Term resmi adalah bentuk yang didefinisikan; tulisan ringkas adalah cara singkat menuliskannya. Tanda $\\equiv$ di topik ini berarti keduanya menunjuk term yang sama."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa aplikasi dikelompokkan ke kiri, bukan ke kanan?",
+        "answer": "Naskah tidak memberi alasannya. Alasan yang wajar, sebagai pengayaan: di kalkulus lambda fungsi banyak argumen ditulis dengan currying dan diterapkan pada argumennya satu per satu, $(((FN_1)N_2)N_3)$. Pengelompokan ke kiri adalah yang paling sering dipakai, jadi dialah yang dihemat.",
+        "formula": "FN_1N_2N_3 \\equiv (((FN_1)N_2)N_3)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis $(M(NP))$ secara ringkas?",
+        "answer": "Sebagai $M(NP)$. Kurung di sekitar $NP$ berada di bagian kanan aplikasi, dan aturan pertama tidak memulihkannya. Menulis $MNP$ berarti $((MN)P)$, term yang lain.",
+        "formula": "M(NP) \\not\\equiv MNP"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Sampai mana cakupan $\\lambda x$ dalam tulisan ringkas?",
+        "answer": "Sejauh mungkin ke kanan: sampai ujung seluruh term, atau sampai kurung tutup yang pasangannya dibuka sebelum $\\lambda x$. Misalnya dalam $(\\lambda x.\\, xy)z$, cakupannya berhenti sebelum $z$, sehingga bentuk lengkapnya $((\\lambda x.\\, (xy))z)$.",
+        "formula": "(\\lambda x.\\, xy)z \\equiv ((\\lambda x.\\, (xy))z)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa bedanya $(\\lambda x.\\, M)N$ dan $\\lambda x.\\, MN$?",
+        "answer": "Yang pertama aplikasi: abstraksi $\\lambda x.\\, M$ diterapkan pada $N$, yaitu $((\\lambda x.\\, M)N)$. Yang kedua abstraksi yang badannya $MN$, yaitu $(\\lambda x.\\, (MN))$, karena lambda menjangkau sejauh mungkin dan menelan $N$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Dalam $\\lambda xyz.\\, M$, variabel mana yang paling luar?",
+        "answer": "Variabel pertama, $x$. Bentuk lengkapnya $(\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))$. Urutan variabel tidak boleh ditukar: $\\lambda xy.\\, x$ dan $\\lambda yx.\\, x$ adalah term yang berbeda.",
+        "formula": "\\lambda xyz.\\, M \\equiv (\\lambda x.\\, (\\lambda y.\\, (\\lambda z.\\, M)))"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa kurung paling luar tidak ditulis?",
+        "answer": "Naskah tidak menyatakannya sebagai aturan, tetapi contoh-contohnya selalu membuang kurung terluar. Kurung itu tidak pernah membedakan dua term, jadi aman dibuang dari term utuh. Catatan ini pengayaan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Apakah spasi dalam tulisan ringkas punya arti?",
+        "answer": "Tidak. Spasi hanya membantu mata. $xxyx\\, \\lambda z.\\, xz$ dan $xxyx\\lambda z.xz$ adalah tulisan yang sama. Cakupan lambda hanya bisa dihentikan oleh kurung tutup atau ujung term, bukan oleh jarak."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\lambda x.\\, xy$ berarti fungsi identitas diterapkan pada $y$?",
+        "answer": "Bukan. Menurut aturan kedua, $\\lambda x.\\, xy$ berarti $(\\lambda x.\\, (xy))$. Fungsi identitas yang diterapkan pada $y$ ditulis $(\\lambda x.\\, x)y$.",
+        "formula": "\\lambda x.\\, xy \\equiv (\\lambda x.\\, (xy)) \\not\\equiv (\\lambda x.\\, x)y"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah $x\\, \\lambda y.\\, y\\, z$ berarti $x$ diterapkan pada dua hal?",
+        "answer": "Tidak. Lambda di tengah itu tidak dikurung, jadi ia menjangkau sampai ujung dan menelan $z$: tulisan itu berarti $(x(\\lambda y.\\, (yz)))$. Bila yang dimaksud $x$ diterapkan pada $\\lambda y.\\, y$ lalu pada $z$, tulislah $x(\\lambda y.\\, y)z$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $\\lambda x.\\, (\\lambda y.\\, y)x$ diringkas menjadi $\\lambda xy.\\, yx$?",
+        "answer": "Tidak. Aturan ketiga hanya berlaku untuk abstraksi yang langsung bersarang. Badan $\\lambda x$ di sini adalah aplikasi $((\\lambda y.\\, y)x)$. $\\lambda xy.\\, yx$ berarti $(\\lambda x.\\, (\\lambda y.\\, (yx)))$, term yang berbeda."
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bila $M = \\lambda x.\\, x$ dan $N = y$, bagaimana menulis $MN$?",
+        "answer": "Sebagai $(\\lambda x.\\, x)y$. Potongan majemuk yang dimasukkan ke tempat metavariabel harus dipulihkan kurung terluarnya dulu. Menyambung huruf demi huruf menjadi $\\lambda x.\\, xy$ salah, karena itu berarti $(\\lambda x.\\, (xy))$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa padanan Kartu Renteng dan takiknya?",
+        "answer": "Kartu Renteng adalah term; setiap pasang takik adalah sepasang kurung; titik adalah variabel; lidi tunggu adalah lambda dengan parameternya; dua renteng yang disandingkan adalah aplikasi. Kartu resmi Mas Dwiki adalah term berkurung lengkap, dan kartu Bulik Sukarsih adalah term singkatan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa makna pepatah Mbah Saminten tentang pagar?",
+        "answer": "Kalau tidak ada pagar, orang tahu batasnya dari kebiasaan. Kurung yang dibuang dalam tulisan ringkas tetap ada dalam term resmi; ia hanya tidak ditulis, karena tiga aturan memastikan semua pembaca memasangnya kembali di tempat yang sama."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa tiga aturan itu menjaga keterbacaan tunggal?",
+        "answer": "Pengayaan: setiap aturan memilih satu bacaan di tempat yang tadinya punya banyak pilihan, jadi resep pemulihan tidak pernah bercabang. Dari satu tulisan ringkas yang sah lahir satu untaian berkurung lengkap, dan keterbacaan tunggal term resmi menjamin untaian itu punya satu pembentukan."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana cara meringkas sebuah term resmi?",
+        "answer": "Pengayaan: buang kurung terluar, kurung di bagian kiri aplikasi yang isinya aplikasi, kurung di sekitar badan abstraksi, dan kurung di sekitar abstraksi yang berada paling kanan kelompoknya; gabungkan lambda yang langsung bersarang. Pertahankan kurung di sekitar bagian kanan aplikasi yang isinya aplikasi, dan di sekitar abstraksi yang masih diikuti term lain. Periksa dengan memulihkan kembali.",
+        "formula": "((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w)) \\equiv (\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa jawaban soal naskah?",
+        "answer": "Term ringkas $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$ dibuka menjadi $(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))$. Catatan pengayaan: term ini adalah salah satu kombinator titik tetap, yang dibahas di topik tersendiri.",
+        "formula": "(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))"
+      },
+      {
+        "id": "faq-23",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, x\\, \\lambda y.\\, y$ sama dengan $(\\lambda x.\\, x)\\lambda y.\\, y$?",
+        "answer": "Tidak. Yang pertama abstraksi yang badannya $x$ diterapkan pada $\\lambda y.\\, y$: $(\\lambda x.\\, (x(\\lambda y.\\, y)))$. Yang kedua aplikasi fungsi identitas pada $\\lambda y.\\, y$: $((\\lambda x.\\, x)(\\lambda y.\\, y))$."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah semua buku memakai kesepakatan yang sama?",
+        "answer": "Naskah menyebut kesepakatannya sebagai salah satu versi yang dipakai luas. Dua aturan pertama hampir selalu sama di berbagai sumber, tetapi rincian lain, seperti tanda titik atau jenis kurung, bisa berbeda. Catatan pengayaan: saat membaca sumber lain, cari bagian tempat penulisnya menjelaskan kesepakatannya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang sintaks singkat: alasan memperkenalkan notasi yang lebih ringkas, syarat agar notasi itu tetap terbaca secara tunggal, tiga aturan term singkatan (aplikasi dari kiri ke kanan, cakupan lambda seluas mungkin, satu lambda untuk beberapa variabel), contoh λxy.xxyx λz.xz, dan soal naskah. Sesudahnya ada catatan tambahan yang ditandai: kurung terluar, kurung yang wajib tinggal, resep pemulihan, cara meringkas, metavariabel, spasi, alasan keterbacaan tetap tunggal, variasi kesepakatan, jembatan ke bagian variabel bebas, dan latihan beserta penyelesaiannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Sintaks Singkat",
+        "body": "Term sebagaimana didefinisikan dalam definisi term kadang merepotkan untuk ditulis, jadi berguna memperkenalkan sintaks yang lebih ringkas. Tentu kita harus berhati-hati memastikan bahwa term dalam notasi ringkas juga terbaca secara tunggal. Salah satu versi yang dipakai luas, yang disebut term singkatan (abbreviated terms), adalah sebagai berikut."
+      },
+      {
+        "kind": "explain",
+        "title": "Aturan 1: Aplikasi dari Kiri ke Kanan",
+        "body": "Bila kurung dihilangkan, aplikasi berlangsung dari kiri ke kanan. Misalnya, bila $M$, $N$, $P$, dan $Q$ term, maka $MNPQ$ adalah singkatan untuk $(((MN)P)Q)$.",
+        "formula": "MNPQ \\;\\equiv\\; (((MN)P)Q)"
+      },
+      {
+        "kind": "explain",
+        "title": "Aturan 2: Cakupan Lambda Seluas Mungkin",
+        "body": "Sekali lagi, bila kurung dihilangkan, abstraksi lambda diberi cakupan seluas mungkin. Misalnya, $\\lambda x.\\, MNP$ dibaca sebagai $(\\lambda x.\\, MNP)$.",
+        "formula": "\\lambda x.\\, MNP \\;\\equiv\\; (\\lambda x.\\, MNP)"
+      },
+      {
+        "kind": "explain",
+        "title": "Aturan 3: Satu Lambda untuk Beberapa Variabel",
+        "body": "Sebuah lambda dapat dipakai untuk mengabstraksi beberapa variabel. Misalnya, $\\lambda xyz.\\, M$ adalah singkatan untuk $\\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M$.",
+        "formula": "\\lambda xyz.\\, M \\;\\equiv\\; \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "Sebagai contoh, term berikut di kiri adalah singkatan untuk term di kanan.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\quad\\text{menyingkat}\\quad (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah",
+        "body": "Bukalah term singkatan $\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)$.",
+        "formula": "\\lambda g.\\, (\\lambda x.\\, g(xx))\\, \\lambda x.\\, g(xx)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Arti Tanda Sama Identik",
+        "tag": "novice",
+        "body": "Naskah memakai kata menyingkat atau singkatan untuk. Di topik ini hubungan itu ditulis dengan $\\equiv$: kedua sisi menunjuk term resmi yang sama. Tulisan ringkas bukan jenis term baru, melainkan cara lain menuliskan term resmi."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Aturan 2 Bekerja Bersama Aturan 1",
+        "tag": "novice",
+        "body": "Contoh aturan kedua di naskah hanya menambahkan kurung terluar: $\\lambda x.\\, MNP$ dibaca $(\\lambda x.\\, MNP)$. Isi badannya, $MNP$, masih tulisan ringkas yang dibaca dengan aturan pertama sebagai $((MN)P)$. Jadi bentuk lengkapnya $(\\lambda x.\\, ((MN)P))$. Maksud aturan kedua adalah bahwa badan abstraksi adalah seluruh $MNP$, bukan hanya $M$.",
+        "formula": "\\lambda x.\\, MNP \\equiv (\\lambda x.\\, ((MN)P))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Di Mana Cakupan Berhenti",
+        "tag": "novice",
+        "body": "Cakupan seluas mungkin berarti badan sebuah lambda berlanjut ke kanan sampai ujung term, atau sampai kurung tutup yang pasangannya dibuka sebelum lambda itu. Maka $(\\lambda x.\\, xy)z$ berarti $((\\lambda x.\\, (xy))z)$, sedangkan $x\\, \\lambda y.\\, yx$ berarti $(x(\\lambda y.\\, (yx)))$.",
+        "formula": "(\\lambda x.\\, xy)z \\equiv ((\\lambda x.\\, (xy))z)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kurung Terluar",
+        "tag": "novice",
+        "body": "Naskah tidak menyatakannya sebagai aturan, tetapi seluruh contohnya membuang kurung paling luar. Kurung itu tidak pernah membedakan dua term, jadi aman dibuang dari term utuh."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Rincian Contoh Naskah",
+        "tag": "novice",
+        "body": "Aturan ketiga memecah $\\lambda xy$ menjadi $\\lambda x.\\, \\lambda y$. Aturan kedua membuat keduanya menjangkau sampai ujung, dan $\\lambda z$ juga menjangkau sampai ujung kelompoknya. Badan $\\lambda y$ berisi lima potongan $x, x, y, x, \\lambda z.\\, xz$, yang oleh aturan pertama dikelompokkan ke kiri menjadi $((((xx)y)x)(\\lambda z.\\, (xz)))$. Hasilnya memuat delapan pasang kurung.",
+        "formula": "\\begin{aligned} &\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\\\ \\leadsto\\; &\\lambda x.\\, \\lambda y.\\, xxyx\\, \\lambda z.\\, xz \\\\ \\leadsto\\; &(\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz))))) \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kurung yang Wajib Tinggal",
+        "tag": "novice",
+        "body": "Dua jenis kurung tidak pernah dipulihkan oleh aturan, jadi harus tetap ditulis: kurung di sekitar bagian kanan sebuah aplikasi bila isinya aplikasi, seperti $M(NP)$; dan kurung di sekitar abstraksi yang masih diikuti term lain di kelompoknya, seperti $(\\lambda x.\\, M)N$.",
+        "formula": "M(NP) \\not\\equiv MNP \\qquad (\\lambda x.\\, M)N \\not\\equiv \\lambda x.\\, MN"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Resep Pemulihan",
+        "tag": "novice",
+        "body": "(1) Pecah setiap lambda berganda menjadi lambda tunggal. (2) Untuk setiap $\\lambda x.$, kurung abstraksinya dari sebelum $\\lambda$ sampai ujung cakupannya. (3) Di setiap kelompok, kelompokkan $k$ potongan yang disandingkan ke kiri dengan $k - 1$ pasang kurung. (4) Pasang kurung terluar bila belum ada. Tak satu langkah pun memberi pilihan.",
+        "formula": "A_1A_2 \\cdots A_k \\equiv ((\\cdots(A_1A_2)\\cdots)A_k)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Lambda yang Boleh Digabung",
+        "tag": "novice",
+        "body": "Aturan ketiga hanya untuk abstraksi yang langsung bersarang, yaitu bila badan abstraksi luar seluruhnya berupa abstraksi. Pada $\\lambda x.\\, (\\lambda y.\\, y)x$ badan $\\lambda x$ adalah aplikasi, jadi tidak ada yang bisa digabung.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, y)x \\not\\equiv \\lambda xy.\\, yx"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Meringkas",
+        "tag": "novice",
+        "body": "Arah sebaliknya: sepasang kurung boleh dibuang bila resep pemulihan akan memasangnya kembali di tempat yang sama. Contoh: $((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w))$ diringkas menjadi $(\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w$; enam pasang kurung menjadi dua.",
+        "formula": "((\\lambda u.\\, (\\lambda v.\\, (v(uu))))(\\lambda w.\\, w)) \\equiv (\\lambda uv.\\, v(uu))\\, \\lambda w.\\, w"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Metavariabel",
+        "tag": "novice",
+        "body": "Dalam $MNPQ$, huruf-huruf itu mewakili term apa saja. Ketika term majemuk dimasukkan ke tempatnya, pulihkan dulu kurung terluarnya. Dengan $M = \\lambda x.\\, x$ dan $N = y$, $MN$ ditulis $(\\lambda x.\\, x)y$, bukan $\\lambda x.\\, xy$.",
+        "formula": "M = \\lambda x.\\, x,\\; N = y \\;\\Rightarrow\\; MN \\equiv (\\lambda x.\\, x)y"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Spasi",
+        "tag": "novice",
+        "body": "Spasi hanya membantu mata dan tidak mengubah term. Karena variabel ditulis dengan satu huruf, $xy$ selalu dua variabel yang disandingkan, dan $\\lambda xyz$ selalu tiga variabel."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Tetap Tunggal",
+        "tag": "novice",
+        "body": "Setiap aturan memilih satu bacaan: pengelompokan ke kiri dari semua cara mengelompokkan aplikasi, cakupan terjauh dari semua titik berhenti, dan satu urutan untuk lambda berganda. Karena itu pemulihan tidak bercabang, dan keterbacaan tunggal term resmi menyelesaikan sisanya."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Variasi Kesepakatan",
+        "tag": "novice",
+        "body": "Naskah menyebut kesepakatannya sebagai salah satu versi yang dipakai luas. Sumber lain kadang berbeda dalam rincian, misalnya tanda titik atau jenis kurung. Dua aturan pertama hampir selalu sama. Bahasa pemrograman fungsional memakai kesepakatan yang sejalan: penerapan fungsi dikelompokkan ke kiri, dan fungsi tanpa nama menjangkau sejauh mungkin."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Jembatan ke Variabel Bebas",
+        "tag": "novice",
+        "body": "Bagian berikutnya di naskah memakai gagasan cakupan untuk membedakan kemunculan variabel yang terikat dan yang bebas. Pada $\\lambda x.\\, (\\lambda x.\\, x)x$, cakupan lambda pertama adalah $(\\lambda x.\\, x)x$, dan cakupan lambda kedua hanya $x$ di dalam kurung.",
+        "formula": "\\lambda x.\\, (\\lambda x.\\, x)x \\equiv (\\lambda x.\\, ((\\lambda x.\\, x)x))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1 sampai 3: Memulihkan",
+        "body": "Pulihkan kurung lengkap dari (1) $abcd$, (2) $\\lambda ab.\\, b(ab)$, dan (3) $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4 dan 5: Meringkas dan Membandingkan",
+        "body": "(4) Ringkas $((\\lambda p.\\, (\\lambda q.\\, (qp)))(rs))$ sependek mungkin. (5) Pulihkan $\\lambda x.\\, x\\, \\lambda y.\\, y$ dan $(\\lambda x.\\, x)\\lambda y.\\, y$, lalu tentukan apakah keduanya term yang sama."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Penyelesaian Latihan",
+        "tag": "novice",
+        "body": "(1) $(((ab)c)d)$. (2) $(\\lambda a.\\, (\\lambda b.\\, (b(ab))))$. (3) $((\\lambda x.\\, (xx))(\\lambda x.\\, (xx)))$. (4) $(\\lambda pq.\\, qp)(rs)$: kurung di sekitar abstraksi wajib tinggal karena ia masih diikuti $(rs)$, dan kurung di sekitar $rs$ wajib tinggal karena ia bagian kanan aplikasi. (5) Berbeda: $(\\lambda x.\\, (x(\\lambda y.\\, y)))$ dan $((\\lambda x.\\, x)(\\lambda y.\\, y))$. Soal naskah: $(\\lambda g.\\, ((\\lambda x.\\, (g(xx)))(\\lambda x.\\, (g(xx)))))$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Contoh Berjalan: Warung Geblek",
+        "tag": "novice",
+        "body": "Di cerita topik ini, Kartu Renteng adalah term, setiap pasang takik adalah sepasang kurung, titik adalah variabel, lidi tunggu adalah lambda, dan dua renteng yang disandingkan adalah aplikasi. Kartu pertama Bulik Sukarsih adalah contoh naskah $\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz$, dan delapan pasang takik yang dipasang Esti adalah delapan pasang kurung term resminya."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Abbreviated Syntax}\n\nTerms as defined in \\olref[trm]{defn:term} are sometimes cumbersome to\nwrite, so it is useful to introduce a more concise syntax. We must of\ncourse be careful to make sure that the terms in the concise notation\nalso are uniquely readable. [...]\n\n\\begin{enumerate}\n\\item When parentheses are left out, application takes place from left\n  to right. [...]\n\\item Again, when parentheses are left out, lambda abstraction is\n  given the widest scope possible. [...]\n\\item A lambda can be used to abstract multiple variables. [...]\n\\end{enumerate}\n\n\\[\n\\lambd[xy][xxyx \\lambd[z][xz]]\n\\]",
+    "sourceExcerpts": [
+      {
+        "heading": "Why a Concise Syntax",
+        "text": "Fully parenthesized terms are awkward to write, so a shorter notation is introduced, with the caveat that abbreviated terms must still be readable in exactly one way.",
+        "formula": "(\\lambda x.\\, ((\\lambda x.\\, x)(\\lambda x.\\, (xx))))"
+      },
+      {
+        "heading": "Left-to-Right Application",
+        "text": "Without parentheses, a row of applied terms is grouped from the left, so four terms in a row mean the first applied to the second, that result to the third, and so on.",
+        "formula": "MNPQ \\equiv (((MN)P)Q)"
+      },
+      {
+        "heading": "Widest Scope and Multiple Abstraction",
+        "text": "An unparenthesized lambda reaches as far to the right as it can, and one lambda followed by several variables stands for nested abstractions in the same order.",
+        "formula": "\\lambda x.\\, MNP \\equiv (\\lambda x.\\, MNP) \\qquad \\lambda xyz.\\, M \\equiv \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, M"
+      },
+      {
+        "heading": "A Worked Example",
+        "text": "A short term with no parentheses at all is expanded into its fully parenthesized form, and an exercise asks the reader to expand another abbreviated term.",
+        "formula": "\\lambda xy.\\, xxyx\\, \\lambda z.\\, xz \\equiv (\\lambda x.\\, (\\lambda y.\\, ((((xx)y)x)(\\lambda z.\\, (xz)))))"
+      }
+    ]
+  }
+}

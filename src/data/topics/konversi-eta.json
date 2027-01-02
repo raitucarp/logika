@@ -1,0 +1,1658 @@
+{
+  "sectionId": "lam-syn-eta",
+  "slug": "konversi-eta",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sintaks-lambda",
+  "title": "Talang yang Boleh Dilepas",
+  "originalTitle": "η-conversion",
+  "texPath": "content/lambda-calculus/syntax/eta.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/syntax/eta.tex",
+  "concepts": [
+    {
+      "id": "eta-motivation",
+      "kind": "Penjelasan",
+      "label": "Mengapa $\\lambda x.\\, fx$ Sama Saja dengan $f$",
+      "formula": "(\\lambda x.\\, fx)N \\rightarrow_\\beta fN \\qquad fN \\equiv fN",
+      "summary": "Naskah membuka bagian ini dengan term $\\lambda x.\\, fx$ dari topik variabel bebas. Term itu menerima argumen lalu menerapkan $f$ padanya. Dengan kata lain, ia fungsi yang sama dengan $f$: untuk argumen apa pun $N$, baik $(\\lambda x.\\, fx)N$ maupun $fN$ tereduksi menjadi $fN$. Reduksi-$\\eta$ (dan kebalikannya, perluasan-$\\eta$) menangkap gagasan ini.",
+      "connectionNote": "Talang Pengantar buatan Mas Satrio hanya menerima sebatang tebu lalu meneruskannya ke rol Si Kempit. Air tebu yang keluar sama persis dengan bila batang itu langsung dijepitkan ke rol."
+    },
+    {
+      "id": "eta-recall-compatible",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Relasi Kompatibel",
+      "formula": "R\\,N\\,N' \\Rightarrow R\\,(\\lambda x.\\, N)(\\lambda x.\\, N') \\qquad R\\,P\\,P' \\Rightarrow R\\,(PQ)(P'Q) \\qquad R\\,Q\\,Q' \\Rightarrow R\\,(PQ)(PQ')",
+      "summary": "Dari topik konversi-$\\alpha$: relasi $R$ pada term disebut kompatibel bila perubahan di dalam sebuah term boleh dibawa ke luar, melewati abstraksi dan kedua sisi aplikasi. \"Relasi kompatibel terkecil yang memenuhi syarat ini\" berarti relasi yang hanya memuat pasangan yang diwajibkan oleh syarat itu dan oleh ketiga aturan kompatibilitas.",
+      "connectionNote": "Talang boleh dilepas dari Si Kempit di mana pun Si Kempit berada: di gerobak, di halaman museum, atau di dalam rangkaian mesin yang lebih besar."
+    },
+    {
+      "id": "eta-contraction",
+      "kind": "Definisi",
+      "label": "Kontraksi-$\\eta$, $\\rightarrow_\\eta$",
+      "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\qquad \\text{asalkan } x \\notin \\mathrm{FV}(M)",
+      "summary": "Kontraksi-$\\eta$ adalah relasi kompatibel terkecil pada term yang memenuhi syarat $\\lambda x.\\, Mx \\rightarrow_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$. Jadi pembungkus $\\lambda x.\\, (\\dots)x$ boleh dibuang di mana pun ia muncul di dalam term, selama variabel $x$ tidak muncul bebas di $M$.",
+      "connectionNote": "Aturan Mas Satrio di papan gerobak: talang yang hanya meneruskan batang boleh dilepas, asal mesin di ujungnya tidak bergantung pada batang yang sedang lewat."
+    },
+    {
+      "id": "eta-inductive",
+      "kind": "Penjelasan",
+      "label": "Kontraksi-$\\eta$ Ditulis secara Induktif",
+      "formula": "\\dfrac{x \\notin \\mathrm{FV}(M)}{\\lambda x.\\, Mx \\rightarrow_\\eta M} \\qquad \\dfrac{N \\rightarrow_\\eta N'}{\\lambda y.\\, N \\rightarrow_\\eta \\lambda y.\\, N'} \\qquad \\dfrac{P \\rightarrow_\\eta P'}{PQ \\rightarrow_\\eta P'Q} \\qquad \\dfrac{Q \\rightarrow_\\eta Q'}{PQ \\rightarrow_\\eta PQ'}",
+      "summary": "Seperti perubahan variabel terikat di topik konversi-$\\alpha$, \"relasi kompatibel terkecil\" bisa dibuka menjadi empat aturan: satu aturan pangkal $\\lambda x.\\, Mx \\rightarrow_\\eta M$ (dengan $x \\notin \\mathrm{FV}(M)$), dan tiga aturan yang membawa satu langkah kontraksi ke dalam abstraksi dan ke kedua sisi aplikasi.",
+      "connectionNote": "Satu langkah melepas satu talang. Bila talangnya tersembunyi di dalam rangkaian mesin, tiga aturan lain mengizinkan kita menjangkaunya."
+    },
+    {
+      "id": "eta-side-condition",
+      "kind": "Contoh",
+      "label": "Mengapa Syarat $x \\notin \\mathrm{FV}(M)$ Perlu",
+      "formula": "\\lambda x.\\, fxx \\;\\not\\rightarrow_\\eta\\; fx \\qquad (\\lambda x.\\, fxx)N \\rightarrow_\\beta fNN, \\quad (fx)N \\equiv fxN",
+      "summary": "Contoh tambahan: badan $\\lambda x.\\, fxx$ berbentuk $Mx$ dengan $M \\equiv fx$, tetapi $x$ bebas di $M$. Membuang pembungkusnya akan memberi $fx$, term yang berperilaku lain: diberi $N$, yang pertama menjadi $fNN$, yang kedua menjadi $fxN$. Karena itu kontraksinya dilarang.",
+      "connectionNote": "Talang Penakar milik Mas Satrio mengukur tebal setiap batang lalu menyetel celah rol menurut batang itu. Talang seperti ini tidak boleh dilepas: tanpa dia, rol tak tahu batang mana yang harus diukur."
+    },
+    {
+      "id": "eta-example-basic",
+      "kind": "Contoh",
+      "label": "Contoh: Dari $\\lambda x.\\, fx$ ke $f$",
+      "formula": "\\lambda x.\\, fx \\rightarrow_\\eta f \\qquad \\lambda x.\\, (\\lambda y.\\, y)x \\rightarrow_\\eta \\lambda y.\\, y",
+      "summary": "Contoh tambahan: $\\lambda x.\\, fx \\rightarrow_\\eta f$ karena $x \\notin \\mathrm{FV}(f) = \\{f\\}$. Juga $\\lambda x.\\, (\\lambda y.\\, y)x \\rightarrow_\\eta \\lambda y.\\, y$, karena $\\mathrm{FV}(\\lambda y.\\, y)$ kosong. Term kedua juga bisa direduksi-$\\beta$ di dalam: $\\lambda x.\\, (\\lambda y.\\, y)x \\rightarrow_\\beta \\lambda x.\\, x$, yang satu kelas-$\\alpha$ dengan $\\lambda y.\\, y$.",
+      "connectionNote": "Batang yang masuk lewat talang dan batang yang langsung dijepitkan memberi segelas air tebu yang sama."
+    },
+    {
+      "id": "eta-compatible-example",
+      "kind": "Contoh",
+      "label": "Kontraksi di Dalam Term",
+      "formula": "\\lambda y.\\, (\\lambda x.\\, yx) \\rightarrow_\\eta \\lambda y.\\, y \\qquad g(\\lambda x.\\, hx) \\rightarrow_\\eta gh",
+      "summary": "Contoh tambahan: karena kontraksi-$\\eta$ kompatibel, pembungkus boleh dibuang walau terletak di dalam abstraksi lain atau di salah satu sisi aplikasi. Di $\\lambda y.\\, (\\lambda x.\\, yx)$, subterm $\\lambda x.\\, yx$ menyusut menjadi $y$; di $g(\\lambda x.\\, hx)$, argumen $\\lambda x.\\, hx$ menyusut menjadi $h$.",
+      "connectionNote": "Lik Paimo menemukan talang yang terpasang di dalam rangkaian mesin pesanan hotel; ia melepasnya tanpa membongkar mesin yang lain."
+    },
+    {
+      "id": "eta-beta-overlap",
+      "kind": "Penjelasan",
+      "label": "Bila $M$ Abstraksi, $\\beta$ Sudah Cukup",
+      "formula": "\\lambda x.\\, (\\lambda y.\\, N)x \\rightarrow_\\beta \\lambda x.\\, N[x/y] =_\\alpha \\lambda y.\\, N \\qquad (x \\notin \\mathrm{FV}(\\lambda y.\\, N))",
+      "summary": "Pengayaan: bila $M$ sendiri abstraksi $\\lambda y.\\, N$, badan $Mx$ adalah redeks, dan satu langkah-$\\beta$ memberi $\\lambda x.\\, N[x/y]$, yang hanya berbeda nama variabel terikat dari $\\lambda y.\\, N$. Kontraksi-$\\eta$ benar-benar menambah sesuatu ketika $M$ bukan abstraksi, misalnya variabel $f$: $\\lambda x.\\, fx$ tidak memuat redeks-$\\beta$ sama sekali.",
+      "connectionNote": "Bila di ujung talang ada talang lain, Si Kempit bisa meringkas sendiri. Tetapi bila di ujung talang langsung ada rol, hanya aturan melepas talang yang bisa meringkasnya."
+    },
+    {
+      "id": "eta-not-beta",
+      "kind": "Penjelasan",
+      "label": "$\\lambda x.\\, fx$ dan $f$ Tidak Setara-$\\beta$",
+      "formula": "\\lambda x.\\, fx \\neq_\\beta f",
+      "summary": "Pengayaan: $\\lambda x.\\, fx$ dan $f$ keduanya bentuk normal-$\\beta$, dan keduanya berbeda. Bab berikutnya membuktikan sifat Church–Rosser, yang berakibat dua bentuk normal-$\\beta$ yang berbeda tidak pernah setara-$\\beta$. Jadi aturan $\\eta$ sungguh-sungguh menambahkan kesamaan baru, bukan hanya menamai yang sudah ada.",
+      "connectionNote": "Menurut buku catatan gerobak yang lama, talang dan Si Kempit tercatat sebagai dua mesin. Perlu aturan baru untuk mencatatnya sebagai satu."
+    },
+    {
+      "id": "eta-betaeta",
+      "kind": "Definisi",
+      "label": "Reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$",
+      "formula": "M \\rightarrow_\\beta N \\Rightarrow M \\twoheadrightarrow_{\\beta\\eta} N \\qquad M \\rightarrow_\\eta N \\Rightarrow M \\twoheadrightarrow_{\\beta\\eta} N",
+      "summary": "Reduksi-$\\beta\\eta$ adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$. Artinya aturan refleksivitas dan transitivitas, ditambah dua aturan: bila $M \\rightarrow_\\beta N$ maka $M \\twoheadrightarrow_{\\beta\\eta} N$, dan bila $M \\rightarrow_\\eta N$ maka $M \\twoheadrightarrow_{\\beta\\eta} N$. Secara informal: nol langkah atau lebih, tiap langkah boleh kontraksi-$\\beta$ atau kontraksi-$\\eta$.",
+      "connectionNote": "Satu sore kerja di gerobak: kadang Si Kempit menggiling, kadang Mas Satrio melepas talang, berganti-ganti sesukanya."
+    },
+    {
+      "id": "eta-betaeta-example",
+      "kind": "Contoh",
+      "label": "Contoh: Dua Jalan Reduksi-$\\beta\\eta$",
+      "formula": "\\lambda x.\\, (\\lambda y.\\, fy)x \\rightarrow_\\eta \\lambda y.\\, fy \\rightarrow_\\eta f \\qquad \\lambda x.\\, (\\lambda y.\\, fy)x \\rightarrow_\\beta \\lambda x.\\, fx \\rightarrow_\\eta f",
+      "summary": "Contoh tambahan: term $\\lambda x.\\, (\\lambda y.\\, fy)x$ bisa dibuang pembungkus luarnya dulu lalu pembungkus dalamnya, atau direduksi-$\\beta$ dulu lalu dikontraksi-$\\eta$. Kedua jalan tiba di $f$, jadi $\\lambda x.\\, (\\lambda y.\\, fy)x \\twoheadrightarrow_{\\beta\\eta} f$.",
+      "connectionNote": "Dua talang bersambung di depan Si Kempit: lepas yang luar dulu atau yang dalam dulu, akhirnya tinggal Si Kempit saja."
+    },
+    {
+      "id": "eta-recall-beq",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Tujuh Aturan Kesetaraan-$\\beta$",
+      "formula": "M =_\\beta M \\quad \\dfrac{M =_\\beta N}{N =_\\beta M} \\quad \\dfrac{M =_\\beta N \\;\\; N =_\\beta O}{M =_\\beta O} \\quad \\dfrac{M =_\\beta N}{PM =_\\beta PN} \\quad \\dfrac{M =_\\beta N}{MQ =_\\beta NQ} \\quad \\dfrac{M =_\\beta N}{\\lambda x.\\, M =_\\beta \\lambda x.\\, N} \\quad (\\lambda x.\\, N)Q =_\\beta N[Q/x]",
+      "summary": "Dari topik reduksi-$\\beta$: kesetaraan-$\\beta$ didefinisikan secara induktif oleh tujuh aturan. Tiga yang pertama menjadikannya relasi ekuivalensi, tiga berikutnya menjadikannya kompatibel, dan yang terakhir memastikan ia memuat kontraksi-$\\beta$. Naskah berjanji menambah aturan lain dan menulis relasi yang diperluas dengan $=_X$, dengan $X$ nama aturan tambahannya.",
+      "connectionNote": "Buku catatan gerobak punya tujuh aturan untuk memutuskan kapan dua gelas air tebu dicatat sama. Hari ini Mas Satrio menambah satu baris."
+    },
+    {
+      "id": "eta-equiv",
+      "kind": "Definisi",
+      "label": "Kesetaraan-$\\eta$, $=_\\eta$",
+      "formula": "(\\eta)\\quad \\lambda x.\\, fx = f",
+      "summary": "Naskah memperluas relasi ekuivalensi $=_\\beta$ dengan aturan konversi-$\\eta$, $\\lambda x.\\, fx = f$, dan menulis relasi yang diperluas itu $=_\\eta$. Jadi $=_\\eta$ memenuhi ketujuh aturan kesetaraan-$\\beta$ ditambah aturan $(\\eta)$. Sesuai kontraksi-$\\eta$, aturan ini dibaca untuk sembarang term: $\\lambda x.\\, Mx =_\\eta M$ asalkan $x \\notin \\mathrm{FV}(M)$.",
+      "connectionNote": "Baris kedelapan di buku catatan: mesin yang berpembungkus talang dicatat sama dengan mesin tanpa talang."
+    },
+    {
+      "id": "eta-extensionality-idea",
+      "kind": "Penjelasan",
+      "label": "Gagasan Ekstensionalitas",
+      "formula": "Mx = Nx \\;\\leadsto\\; M = N",
+      "summary": "Kesetaraan-$\\eta$ penting karena berkaitan dengan ekstensionalitas term lambda. Secara kasar: dua term, dilihat sebagai fungsi, sebaiknya dianggap sama bila keduanya berperilaku sama untuk argumen yang sama. Kata yang sama sudah kita temui di teori himpunan: dua himpunan sama bila anggotanya sama.",
+      "connectionNote": "Mbah Kasimin menganggap gilingan raksasa di museum dan gilingan kecil di gerobak satu jenis mesin: setiap batang tebu yang sama memberi air yang sama."
+    },
+    {
+      "id": "eta-ext",
+      "kind": "Definisi",
+      "label": "Aturan Ekstensionalitas dan $=_{\\mathrm{ext}}$",
+      "formula": "(\\mathrm{ext})\\quad \\dfrac{Mx = Nx}{M = N} \\qquad \\text{asalkan } x \\notin \\mathrm{FV}(MN)",
+      "summary": "Naskah memperluas $=_\\beta$ dengan aturan $(\\mathrm{ext})$: bila $Mx = Nx$ maka $M = N$, asalkan $x \\notin \\mathrm{FV}(MN)$. Relasi yang diperluas ditulis $=_{\\mathrm{ext}}$. Karena $\\mathrm{FV}(MN) = \\mathrm{FV}(M) \\cup \\mathrm{FV}(N)$, syaratnya berarti $x$ tidak bebas di $M$ maupun di $N$: argumen ujinya harus \"baru\" bagi keduanya.",
+      "connectionNote": "Uji Mbah Kasimin: pakai batang yang baru ditebang, yang belum pernah dilihat oleh mesin mana pun."
+    },
+    {
+      "id": "eta-fresh",
+      "kind": "Contoh",
+      "label": "Mengapa Syarat $x \\notin \\mathrm{FV}(MN)$ Perlu",
+      "formula": "(\\lambda y.\\, y)x \\rightarrow_\\beta x \\;\\leftarrow_\\beta\\; (\\lambda y.\\, x)x \\qquad \\lambda y.\\, y \\text{ dan } \\lambda y.\\, x \\text{ berbeda perilaku}",
+      "summary": "Contoh tambahan: ambil $M \\equiv \\lambda y.\\, y$ dan $N \\equiv \\lambda y.\\, x$. Maka $Mx =_\\beta x =_\\beta Nx$. Tetapi $M$ mengembalikan argumennya, sedangkan $N$ selalu mengembalikan $x$: diberi $z$, yang satu memberi $z$ dan yang lain $x$. Aturan $(\\mathrm{ext})$ tidak boleh dipakai di sini, karena $x \\in \\mathrm{FV}(N)$.",
+      "connectionNote": "Gilingan Curang di pasar malam selalu menuang air dari batang x yang sudah disiapkan. Diuji dengan batang x itu sendiri, ia tampak jujur."
+    },
+    {
+      "id": "eta-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: $=_{\\mathrm{ext}}$ Sama dengan $=_\\eta$",
+      "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N",
+      "summary": "Naskah membuktikan bahwa aturan $\\eta$ memberikan persis ekstensionalitas, tidak lebih dan tidak kurang: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$. Dua cara berbeda untuk memperluas $=_\\beta$ ternyata menghasilkan relasi yang sama.",
+      "connectionNote": "Aturan melepas talang dan uji batang baru Mbah Kasimin, dua aturan yang kelihatannya berlainan, ternyata mencatat pasangan mesin yang persis sama."
+    },
+    {
+      "id": "eta-proof-ext-in-eta",
+      "kind": "Proposisi",
+      "label": "Bukti, Arah Pertama: $=_\\eta$ Tertutup terhadap $(\\mathrm{ext})$",
+      "formula": "\\dfrac{Mx =_\\eta Nx}{\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx} \\qquad M =_\\eta \\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx =_\\eta N",
+      "summary": "Pertama dibuktikan bahwa $=_\\eta$ tertutup terhadap aturan ekstensionalitas: aturan $(\\mathrm{ext})$ tidak menambahkan apa-apa pada $=_\\eta$. Untuk setiap $M = N$ yang diturunkan dengan $(\\mathrm{ext})$, premisnya $Mx =_\\eta Nx$. Aturan abstraksi memberi $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$, lalu $\\eta$ di kedua sisi memberi $M =_\\eta N$. Maka $=_\\eta$ memuat $=_{\\mathrm{ext}}$.",
+      "connectionNote": "Dari uji batang baru, pasang talang di depan kedua mesin, lalu lepaskan lagi: yang tersisa, kedua mesin itu tercatat sama."
+    },
+    {
+      "id": "eta-proof-eta-in-ext",
+      "kind": "Proposisi",
+      "label": "Bukti, Arah Kedua: Aturan $\\eta$ Termuat dalam $=_{\\mathrm{ext}}$",
+      "formula": "(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx \\;\\Longrightarrow\\; \\lambda x.\\, Mx =_{\\mathrm{ext}} M",
+      "summary": "Untuk sembarang $\\lambda x.\\, Mx$ dan $M$ dengan $x \\notin \\mathrm{FV}(M)$: aturan $\\beta$ memberi $(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx$. Karena $x$ tidak bebas di $\\lambda x.\\, Mx$ maupun di $M$, aturan $(\\mathrm{ext})$ memberi $\\lambda x.\\, Mx =_{\\mathrm{ext}} M$. Jadi aturan $\\eta$ bisa diturunkan di $=_{\\mathrm{ext}}$, dan $=_\\eta$ termuat dalam $=_{\\mathrm{ext}}$.",
+      "connectionNote": "Diuji dengan batang baru, mesin bertalang dan mesin tanpa talang memberi air yang sama. Menurut uji Mbah Kasimin, keduanya satu mesin."
+    },
+    {
+      "id": "eta-numeral",
+      "kind": "Contoh",
+      "label": "Numeral Satu yang Ternyata Identitas",
+      "formula": "\\overline{1} \\equiv \\lambda x.\\, \\lambda y.\\, xy \\rightarrow_\\eta \\lambda x.\\, x",
+      "summary": "Contoh tambahan: numeral Church untuk satu dari topik aritmetika terdefinisi lambda, $\\lambda x.\\, \\lambda y.\\, xy$, memuat pembungkus $\\lambda y.\\, xy$ yang menyusut menjadi $x$. Maka $\\overline{1} =_\\eta \\lambda x.\\, x$. Pengayaan: keduanya bentuk normal-$\\beta$ yang berbeda, jadi tidak setara-$\\beta$; kesamaan ini baru muncul setelah aturan $\\eta$ ditambahkan.",
+      "connectionNote": "Resep gelas pertama Bu Sriyatun, yang hanya berbunyi \"giling sekali\", ternyata resep yang sama dengan \"serahkan apa adanya\" bila talangnya dilepas."
+    },
+    {
+      "id": "eta-practice",
+      "kind": "Latihan",
+      "label": "Latihan Konversi-$\\eta$",
+      "formula": "\\lambda x.\\, \\lambda y.\\, (\\lambda z.\\, z)xy \\qquad \\lambda x.\\, xf \\qquad \\lambda f.\\, \\lambda x.\\, f(fx) \\qquad \\lambda x.\\, \\lambda y.\\, xy =_{\\mathrm{ext}} \\lambda x.\\, x",
+      "summary": "Cari bentuk normal-$\\beta\\eta$ dari $\\lambda x.\\, \\lambda y.\\, (\\lambda z.\\, z)xy$; periksa apakah $\\lambda x.\\, xf$ dan $\\lambda f.\\, \\lambda x.\\, f(fx)$ memuat pembungkus yang boleh dibuang; dan buktikan $\\lambda x.\\, \\lambda y.\\, xy =_{\\mathrm{ext}} \\lambda x.\\, x$ dengan aturan $(\\mathrm{ext})$ saja. Jawabannya di Materi Lengkap.",
+      "connectionNote": "Empat soal yang dititipkan Mas Satrio di laci gerobak untuk dikerjakan Anin pada hari Minggu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 42 · Topik 10",
+    "headline": "Dua Gilingan, Satu Air Tebu",
+    "subheadline": "Term λx.fx hanya menerima argumen lalu meneruskannya kepada f, jadi ia fungsi yang sama dengan f. Kontraksi-η membuang pembungkus seperti itu, λx.Mx →η M, asalkan x tidak bebas di M. Bersama kontraksi-β ia membentuk reduksi-βη, dan bila ditambahkan ke kesetaraan-β ia memberi kesetaraan-η. Lalu datang aturan ekstensionalitas: dua term yang memberi hasil sama untuk argumen baru dianggap sama. Naskah membuktikan bahwa aturan η memberikan persis ekstensionalitas itu, tidak lebih dan tidak kurang. Kita mempelajarinya di sebuah gerobak es tebu di Colomadu, Karanganyar, di depan bekas pabrik gula yang gilingan raksasanya kini disimpan di museum.",
+    "heroImage": "/images/konversi-eta/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pembungkus yang hanya meneruskan",
+        "detail": "Term $\\lambda x.\\, fx$ menerima argumen lalu langsung menyerahkannya kepada $f$. Untuk argumen apa pun $N$, $(\\lambda x.\\, fx)N$ dan $fN$ sama-sama tereduksi menjadi $fN$. Sebagai fungsi, keduanya tak bisa dibedakan."
+      },
+      {
+        "title": "Kontraksi-$\\eta$ membuangnya",
+        "detail": "$\\lambda x.\\, Mx \\rightarrow_\\eta M$ asalkan $x \\notin \\mathrm{FV}(M)$, dan karena relasinya kompatibel, pembungkus boleh dibuang di mana pun di dalam term. Syaratnya penting: $\\lambda x.\\, fxx$ tidak boleh disusutkan menjadi $fx$."
+      },
+      {
+        "title": "Reduksi-$\\beta\\eta$ dan kesetaraan-$\\eta$",
+        "detail": "$\\twoheadrightarrow_{\\beta\\eta}$ mengizinkan nol langkah atau lebih, tiap langkah kontraksi-$\\beta$ atau kontraksi-$\\eta$. $=_\\eta$ adalah kesetaraan-$\\beta$ ditambah aturan $\\lambda x.\\, fx = f$."
+      },
+      {
+        "title": "Ekstensionalitas",
+        "detail": "Aturan $(\\mathrm{ext})$: bila $Mx = Nx$ dengan $x \\notin \\mathrm{FV}(MN)$, maka $M = N$. Dua fungsi yang memberi hasil sama pada argumen baru dianggap sama. Relasinya ditulis $=_{\\mathrm{ext}}$."
+      },
+      {
+        "title": "Teoremanya: keduanya sama persis",
+        "detail": "$M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$. Satu arah memakai abstraksi lalu $\\eta$; arah lain memakai $\\beta$ lalu $(\\mathrm{ext})$. Aturan $\\eta$ memberikan persis ekstensionalitas, tidak lebih."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa mengenali dan membuang pembungkus fungsi yang hanya meneruskan masukan, memeriksa syarat variabel bebasnya, melakukan reduksi-$\\beta\\eta$, dan membuktikan bahwa menyamakan dua fungsi yang selalu memberi hasil sama persis sekuat aturan pembuang pembungkus itu."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Perantara yang Tak Mengubah Apa-Apa",
+      "body": "Pernahkah kamu menitip pesanan lewat seorang teman? Kamu bilang, \"Tolong belikan es tebu satu gelas.\" Temanmu berjalan ke gerobak, mengulang kalimat itu kepada penjual, lalu membawa pulang segelas es tebu. Gelas yang kamu terima sama persis dengan gelas yang akan kamu dapat bila kamu sendiri yang datang. Temanmu tidak menambah gula, tidak mengurangi es. Ia hanya meneruskan.\nUntuk urusan hasil, perantara seperti itu boleh dilewati. Orang yang mencatat pesanan di gerobak tidak perlu menulis \"pesanan lewat teman\" dan \"pesanan langsung\" di dua kolom yang berbeda. Keduanya satu pesanan.\nLain halnya bila temanmu berkata, \"Satu gelas, atas namaku,\" lalu penjual menulis nama temanmu di gelas. Sekarang perantara itu bukan sekadar meneruskan; isi gelas bergantung pada siapa yang membawa pesanannya.\nKalkulus lambda punya perantara yang persis seperti itu: term $\\lambda x.\\, fx$, yang menerima sesuatu lalu meneruskannya kepada $f$. Topik ini tentang aturan yang mengizinkan kita melewatinya, tentang syarat kapan perantara tidak boleh dilewati, dan tentang gagasan yang lebih besar di baliknya: fungsi yang sama adalah fungsi yang memberi hasil yang sama."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Gerobak Es Tebu",
+        "title": "Sore di Depan Cerobong Tua",
+        "analogy": "Di Malangjiwan, Colomadu, sebuah cerobong bata menjulang di atas bekas Pabrik Gula Colomadu, yang didirikan Mangkunegara IV pada 1861 dan kini menjadi museum bernama De Tjolomadoe. Di tepi jalan di depannya, Bu Sriyatun membuka gerobak es tebu berwarna hijau toska. Anindya, anak kelas tujuh yang dipanggil Anin, membantu ibunya mengupas batang tebu, sementara Mbah Kasimin, kakeknya, duduk di bangku kayu. Dulu Mbah Kasimin bekerja di ruang gilingan pabrik itu. Sore ini sepupu Anin, Mas Satrio, siswa SMK jurusan mekatronika, datang membawa robot pemeras buatannya, Si Kempit, dan sebilah talang bambu.",
+        "explanation": "Topik-topik sebelumnya di bab ini membangun term lambda, variabel bebas, substitusi, konversi-$\\alpha$, dan reduksi-$\\beta$. Topik ini, penutup bab, menambahkan satu relasi lagi pada term: konversi-$\\eta$.\nGagasannya sederhana. Term $\\lambda x.\\, fx$ menerima argumen lalu menerapkan $f$ padanya, jadi ia berperilaku persis seperti $f$. Kontraksi-$\\eta$ mengizinkan kita menyusutkan $\\lambda x.\\, Mx$ menjadi $M$, dengan satu syarat tentang variabel bebas.\nSesudah itu kita bertemu aturan ekstensionalitas, yang menyamakan dua term bila keduanya memberi hasil sama untuk argumen yang sama, dan teorema naskah: aturan $\\eta$ dan aturan ekstensionalitas menghasilkan kesetaraan yang persis sama.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\qquad M =_{\\mathrm{ext}} N \\iff M =_\\eta N",
+        "formulaCaption": "Dua hal yang dipelajari topik ini: kontraksi-η dan teorema ekstensionalitas.",
+        "image": "/images/konversi-eta/hero.webp",
+        "imageCaption": "Sore di Colomadu: gerobak es tebu hijau toska di depan cerobong bata bekas pabrik gula, seorang anak berkaus hijau pupus mengupas tebu, seorang kakek berpeci duduk di bangku kayu, dan robot bambu berol kuningan berdiri di samping sebilah talang bambu."
+      },
+      {
+        "id": "sec-recall-fv",
+        "badge": "Pengingat · Variabel Bebas",
+        "title": "Term yang Bergantung pada Lingkungan",
+        "analogy": "Di dinding gerobak tergantung papan tulis kecil tempat Mas Satrio biasa menulis catatan pelajarannya. Ia menghapus daftar harga dan menulis satu baris: λx.fx. \"Ingat pelajaran variabel bebas?\" tanyanya kepada Anin. \"Huruf f di sini bebas. Ia menunjuk sesuatu di luar term, seperti mesin yang kebetulan terpasang di gerobak sore ini.\"",
+        "explanation": "Dari topik variabel bebas: himpunan variabel bebas didefinisikan secara induktif oleh $\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.\nDi topik itu juga muncul contoh $\\lambda x.\\, fx$: term yang menerima argumen $x$ dan mengembalikan $f$ dari argumen itu. Variabel $f$ bebas, jadi nilai term bergantung pada lingkungannya, khususnya pada nilai $f$ di lingkungan itu. Variabel $x$ terikat oleh $\\lambda x$.\nJadi $\\mathrm{FV}(\\lambda x.\\, fx) = \\{f\\}$. Contoh inilah yang dipakai naskah untuk membuka konversi-$\\eta$.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, fx) = \\mathrm{FV}(fx) \\setminus \\{x\\} = \\{f, x\\} \\setminus \\{x\\} = \\{f\\}",
+        "formulaCaption": "Variabel bebas contoh pembuka naskah: hanya f."
+      },
+      {
+        "id": "sec-recall-beta",
+        "badge": "Pengingat · Reduksi-β",
+        "title": "Satu Gilingan, Satu Langkah",
+        "analogy": "\"Setiap kali Si Kempit menjepit batang dan memutar rolnya,\" kata Mas Satrio, \"itu satu langkah. Batang masuk, air keluar.\" Anin mengangguk. Ia sudah sering melihat ibunya memasukkan batang yang sama dua kali ke gilingan gerobak supaya airnya habis terperas.",
+        "explanation": "Dari topik reduksi-$\\beta$: term berbentuk $(\\lambda x.\\, N)Q$ disebut redeks, dan kontraksi-$\\beta$ adalah relasi kompatibel terkecil dengan $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$. Reduksi-$\\beta$, $\\twoheadrightarrow_\\beta$, adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$: nol langkah kontraksi atau lebih.\nTerm yang tak bisa dikontraksi-$\\beta$ lagi disebut normal-$\\beta$. Dan kita sudah bertemu contoh dari naskah yang membuka topik itu: $\\lambda m.\\, (\\lambda y.\\, y)m$ tereduksi menjadi $\\lambda m.\\, m$.",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]",
+        "formulaCaption": "Kontraksi-β, dari topik sebelumnya."
+      },
+      {
+        "id": "sec-same-function",
+        "badge": "Gagasan · Fungsi yang Sama",
+        "title": "Lewat Talang atau Langsung, Airnya Sama",
+        "analogy": "Mas Satrio memasang talang bambu miring di depan Si Kempit, ujung bawahnya tepat di celah rol kuningan. \"Namanya Talang Pengantar,\" katanya. \"Kerjanya cuma satu: terima batang, teruskan ke rol.\" Ia meletakkan sebatang tebu di ujung atas talang. Batang itu meluncur, dijepit rol, dan air hijau pucat mengalir ke gelas. Lalu ia menjepitkan batang lain, yang sama panjang dan sama tebalnya, langsung ke rol. Dua gelas berdiri berdampingan, sama penuh, sama warna.",
+        "explanation": "Naskah memulai dengan mengingatkan contoh $\\lambda x.\\, fx$, yang menerima argumen dan menerapkan $f$ padanya. Dengan kata lain, term itu fungsi yang sama dengan $f$.\nAlasannya: untuk argumen apa pun $N$, term $(\\lambda x.\\, fx)N$ tereduksi menjadi $fN$ dalam satu langkah-$\\beta$, karena $(fx)[N/x] = fN$. Dan $fN$ sendiri, tentu saja, tereduksi menjadi $fN$ dalam nol langkah. Keduanya tiba di term yang sama.\nNaskah menyebut alat untuk menangkap gagasan ini reduksi-$\\eta$, beserta kebalikannya, perluasan-$\\eta$: menyusutkan $\\lambda x.\\, fx$ menjadi $f$, atau memekarkan $f$ menjadi $\\lambda x.\\, fx$.",
+        "formula": "(\\lambda x.\\, fx)N \\rightarrow_\\beta fN \\qquad fN \\twoheadrightarrow_\\beta fN",
+        "formulaCaption": "Untuk setiap argumen N, pembungkus dan yang dibungkus tiba di term yang sama.",
+        "image": "/images/konversi-eta/section-talang.webp",
+        "imageCaption": "Siang di gerobak es tebu: sebilah talang bambu miring menyalurkan sebatang tebu ke dua rol kuningan di dada robot bambu, sementara seorang remaja berkemeja abu-abu dan seorang anak berkaus hijau pupus membandingkan dua gelas air tebu yang sama penuh."
+      },
+      {
+        "id": "sec-recall-compatible",
+        "badge": "Pengingat · Relasi Kompatibel",
+        "title": "Boleh Dikerjakan di Mana Saja",
+        "analogy": "Anin bertanya apakah talang itu hanya boleh dilepas bila Si Kempit berdiri sendirian. \"Tidak,\" jawab Mas Satrio. \"Si Kempit boleh terpasang di rangkaian mesin apa pun, di gerobak, di meja hotel, di atas kereta dorong. Kalau di situ ada talang yang cuma meneruskan, talang itu boleh dilepas tanpa membongkar yang lain.\"",
+        "explanation": "Dari topik konversi-$\\alpha$: relasi $R$ pada term disebut kompatibel bila memenuhi tiga syarat. Bila $R\\,N\\,N'$ maka $R\\,(\\lambda x.\\, N)(\\lambda x.\\, N')$. Bila $R\\,P\\,P'$ maka $R\\,(PQ)(P'Q)$. Bila $R\\,Q\\,Q'$ maka $R\\,(PQ)(PQ')$.\nArtinya perubahan pada bagian dalam sebuah term terbawa ke term yang lebih besar: melewati abstraksi, dan di kedua sisi aplikasi.\n\"Relasi kompatibel terkecil yang memenuhi syarat tertentu\" berarti relasi yang hanya memuat pasangan yang diwajibkan oleh syarat itu dan oleh ketiga aturan kompatibilitas, dan tidak ada yang lain. Kontraksi-$\\beta$ didefinisikan dengan cara ini, dan kontraksi-$\\eta$ juga.",
+        "formula": "\\dfrac{R\\,N\\,N'}{R\\,(\\lambda x.\\, N)(\\lambda x.\\, N')} \\qquad \\dfrac{R\\,P\\,P'}{R\\,(PQ)(P'Q)} \\qquad \\dfrac{R\\,Q\\,Q'}{R\\,(PQ)(PQ')}",
+        "formulaCaption": "Tiga syarat kompatibilitas, dari topik konversi-α."
+      },
+      {
+        "id": "sec-contraction",
+        "badge": "Definisi · Kontraksi-η",
+        "title": "Aturan Melepas Talang",
+        "analogy": "Di papan tulis gerobak, Mas Satrio menulis aturannya besar-besar: talang yang hanya meneruskan batang boleh dilepas, asal mesin di ujungnya tidak bergantung pada batang yang sedang lewat. Di bawahnya, dengan huruf yang lebih kecil, ia menulis: λx.Mx menjadi M. \"Yang kedua itu cara matematikawan menulis kalimat yang pertama,\" katanya.",
+        "explanation": "Definisi dari naskah. Kontraksi-$\\eta$, ditulis $\\rightarrow_\\eta$, adalah relasi kompatibel terkecil pada term yang memenuhi syarat berikut:\n$\\lambda x.\\, Mx \\rightarrow_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$.\nBacalah bentuk kirinya dengan teliti. Badan abstraksi adalah aplikasi $Mx$: sebuah term $M$ yang diterapkan pada variabel yang sama dengan yang diikat oleh $\\lambda x$. Variabel $x$ itu muncul tepat sebagai argumen terakhir, dan tidak boleh muncul bebas di $M$.\nBila syarat ini terpenuhi, pembungkus $\\lambda x.\\, (\\dots)x$ tidak melakukan apa-apa selain meneruskan argumennya kepada $M$, dan kontraksi-$\\eta$ membuangnya.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\qquad \\text{asalkan } x \\notin \\mathrm{FV}(M)",
+        "formulaCaption": "Kontraksi-η: buang pembungkus yang hanya meneruskan argumennya."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Rincian · Empat Aturan",
+        "title": "Definisi yang Sama, Ditulis Lengkap",
+        "analogy": "Anin menyalin aturan itu ke buku catatannya, lalu bertanya bagaimana cara melepas talang yang tersembunyi di dalam rangkaian. Mas Satrio menggambar empat kotak. Kotak pertama: talang yang langsung di depan mesin. Tiga kotak lainnya: cara menjangkau talang yang berada di dalam pembungkus lain, di mesin kiri, atau di bahan kanan.",
+        "explanation": "Seperti perubahan variabel terikat di topik konversi-$\\alpha$, \"relasi kompatibel terkecil\" bisa dibuka menjadi definisi induktif. Kontraksi-$\\eta$ adalah relasi yang didefinisikan oleh empat aturan:\n1. Bila $x \\notin \\mathrm{FV}(M)$, maka $\\lambda x.\\, Mx \\rightarrow_\\eta M$.\n2. Bila $N \\rightarrow_\\eta N'$, maka $\\lambda y.\\, N \\rightarrow_\\eta \\lambda y.\\, N'$.\n3. Bila $P \\rightarrow_\\eta P'$, maka $PQ \\rightarrow_\\eta P'Q$.\n4. Bila $Q \\rightarrow_\\eta Q'$, maka $PQ \\rightarrow_\\eta PQ'$.\nRumusan ini tambahan kita; naskah meminta rumusan serupa untuk kontraksi-$\\beta$ sebagai latihan di topik reduksi-$\\beta$. Setiap langkah kontraksi-$\\eta$ membuang tepat satu pembungkus, di mana pun letaknya.",
+        "formula": "\\dfrac{x \\notin \\mathrm{FV}(M)}{\\lambda x.\\, Mx \\rightarrow_\\eta M} \\qquad \\dfrac{N \\rightarrow_\\eta N'}{\\lambda y.\\, N \\rightarrow_\\eta \\lambda y.\\, N'} \\qquad \\dfrac{P \\rightarrow_\\eta P'}{PQ \\rightarrow_\\eta P'Q} \\qquad \\dfrac{Q \\rightarrow_\\eta Q'}{PQ \\rightarrow_\\eta PQ'}",
+        "formulaCaption": "Kontraksi-η sebagai definisi induktif: satu aturan pangkal dan tiga aturan kompatibilitas."
+      },
+      {
+        "id": "sec-example-basic",
+        "badge": "Contoh Tambahan · Langkah Pertama",
+        "title": "Melepas Talang yang Paling Sederhana",
+        "analogy": "Anin mencoba sendiri. Ia memasang talang di depan Si Kempit, lalu melepasnya lagi, lalu memasangnya lagi. Setiap kali, air tebu yang keluar sama. \"Berarti talang ini tidak pernah penting,\" katanya. \"Penting untuk tanganmu,\" jawab ibunya sambil tertawa, \"supaya jarimu tidak terjepit rol.\"",
+        "explanation": "Contoh tambahan. Term $\\lambda x.\\, fx$ berbentuk $\\lambda x.\\, Mx$ dengan $M \\equiv f$. Karena $\\mathrm{FV}(f) = \\{f\\}$ dan $x \\neq f$, syaratnya terpenuhi, jadi $\\lambda x.\\, fx \\rightarrow_\\eta f$.\nContoh kedua: $\\lambda x.\\, (\\lambda y.\\, y)x$. Di sini $M \\equiv \\lambda y.\\, y$, dan $\\mathrm{FV}(\\lambda y.\\, y)$ kosong. Jadi $\\lambda x.\\, (\\lambda y.\\, y)x \\rightarrow_\\eta \\lambda y.\\, y$.\nContoh ketiga: $\\lambda z.\\, (gh)z \\rightarrow_\\eta gh$, karena $z$ tidak bebas di $gh$. Perhatikan bahwa $M$ boleh term apa saja, bukan hanya variabel.",
+        "formula": "\\lambda x.\\, fx \\rightarrow_\\eta f \\qquad \\lambda x.\\, (\\lambda y.\\, y)x \\rightarrow_\\eta \\lambda y.\\, y \\qquad \\lambda z.\\, (gh)z \\rightarrow_\\eta gh",
+        "formulaCaption": "Contoh tambahan: tiga pembungkus yang boleh dibuang."
+      },
+      {
+        "id": "sec-side-condition",
+        "badge": "Jebakan · Syarat Variabel Bebas",
+        "title": "Talang Penakar yang Tak Boleh Dilepas",
+        "analogy": "Mas Satrio mengeluarkan talang kedua. Talang ini punya lengan kuningan yang menyentuh setiap batang yang lewat, dan seutas tali yang menyambungkan lengan itu ke baut celah rol. \"Talang Penakar,\" katanya. \"Ia mengukur tebal batang, lalu menyetel celah rol menurut batang itu. Batang kurus, celah sempit; batang gemuk, celah lebar.\" Anin mencoba melepasnya, lalu berhenti. Tanpa talang itu, rol tak tahu harus disetel menurut batang yang mana.",
+        "explanation": "Contoh tambahan yang menunjukkan mengapa syarat $x \\notin \\mathrm{FV}(M)$ perlu. Ambil $\\lambda x.\\, fxx$, yang dibaca $\\lambda x.\\, ((fx)x)$. Badannya berbentuk $Mx$ dengan $M \\equiv fx$. Tetapi $x \\in \\mathrm{FV}(fx)$, jadi kontraksi-$\\eta$ tidak berlaku.\nBila kita tetap membuang pembungkusnya, kita mendapat $fx$, term yang berperilaku lain sama sekali. Diberi argumen $N$, term asal tereduksi menjadi $fNN$: argumen yang sama dipakai dua kali. Sedangkan $(fx)N$ tetap $fxN$: yang dipakai adalah $x$ dari lingkungan, siapa pun dia.\nDalam bahasa talang: $f$ adalah rol yang menerima setelan lalu batang, dan $\\lambda x.\\, fxx$ menyetel rol menurut batang yang lewat lalu menggiling batang itu. Pembungkusnya bukan sekadar perantara; $x$ dipakai di dalam $M$.",
+        "formula": "(\\lambda x.\\, fxx)N \\rightarrow_\\beta fNN \\qquad (fx)N \\equiv fxN",
+        "formulaCaption": "Contoh tambahan: bila x bebas di M, membuang pembungkus mengubah perilaku term.",
+        "image": "/images/konversi-eta/section-setel.webp",
+        "imageCaption": "Sore di gerobak: talang bambu berlengan kuningan menyentuh sebatang tebu, seutas tali dari lengan itu tersambung ke baut celah rol di dada robot bambu, dan seorang anak berkaus hijau pupus menahan tangannya di atas ikatan talang, urung melepasnya."
+      },
+      {
+        "id": "sec-more-traps",
+        "badge": "Jebakan · Bentuk yang Mirip",
+        "title": "Bukan Setiap Lambda adalah Talang",
+        "analogy": "Lik Paimo, tukang ojek pangkalan yang sering menitipkan pesanan penumpang ke gerobak Bu Sriyatun, ikut melihat. \"Jadi setiap alat yang menerima batang boleh dilepas?\" tanyanya. Mas Satrio menggeleng dan menunjukkan dua alat lain: corong yang membalik batang sebelum diteruskan, dan corong yang menyerahkan batang ke mesin lain, bukan ke rol.",
+        "explanation": "Contoh tambahan: tiga bentuk yang sering dikira bisa dikontraksi-$\\eta$.\n$\\lambda x.\\, xx$: badannya $Mx$ dengan $M \\equiv x$, dan $x \\in \\mathrm{FV}(x)$. Tidak boleh disusutkan menjadi $x$.\n$\\lambda x.\\, xf$: badannya aplikasi $xf$, tetapi yang diterapkan adalah $x$, dan argumennya $f$, bukan $x$. Bentuknya bukan $Mx$, jadi tidak ada kontraksi-$\\eta$.\n$\\lambda x.\\, f(gx)$: badannya $f$ diterapkan pada $gx$, bukan pada $x$. Bentuknya juga bukan $Mx$. Subterm $gx$ memang memuat $x$, tetapi tidak dibungkus oleh $\\lambda x$ secara langsung.\nPelajarannya: pembungkus yang boleh dibuang harus berbentuk persis $\\lambda x.\\, Mx$, dengan $x$ sebagai argumen terakhir di badan dan tidak muncul di tempat lain.",
+        "formula": "\\lambda x.\\, xx \\qquad \\lambda x.\\, xf \\qquad \\lambda x.\\, f(gx) \\qquad \\text{tak satu pun redeks-}\\eta",
+        "formulaCaption": "Contoh tambahan: tiga term yang tidak berbentuk λx.Mx dengan x ∉ FV(M)."
+      },
+      {
+        "id": "sec-compatible-example",
+        "badge": "Contoh Tambahan · Di Dalam Term",
+        "title": "Talang di Dalam Rangkaian",
+        "analogy": "Lik Paimo membawa rangkaian mesin pesanan sebuah hotel: Si Kempit dipasang di dalam kereta dorong, dan di depan rolnya terpasang talang. Mas Satrio tidak membongkar kereta dorongnya. Ia hanya melepas talang itu, dan kereta dorong tetap bekerja seperti semula.",
+        "explanation": "Contoh tambahan. Karena kontraksi-$\\eta$ kompatibel, pembungkus boleh dibuang di mana pun ia muncul.\nDi $\\lambda y.\\, (\\lambda x.\\, yx)$, subterm $\\lambda x.\\, yx$ berbentuk $\\lambda x.\\, Mx$ dengan $M \\equiv y$ dan $x \\neq y$. Aturan 2 membawa kontraksinya ke dalam abstraksi: $\\lambda y.\\, (\\lambda x.\\, yx) \\rightarrow_\\eta \\lambda y.\\, y$.\nDi $g(\\lambda x.\\, hx)$, argumennya $\\lambda x.\\, hx \\rightarrow_\\eta h$, dan aturan 4 memberi $g(\\lambda x.\\, hx) \\rightarrow_\\eta gh$.\nDi $(\\lambda x.\\, gx)N$, fungsinya $\\lambda x.\\, gx \\rightarrow_\\eta g$, dan aturan 3 memberi $(\\lambda x.\\, gx)N \\rightarrow_\\eta gN$. Term yang sama juga redeks-$\\beta$: $(\\lambda x.\\, gx)N \\rightarrow_\\beta gN$. Dua jalan, satu hasil.",
+        "formula": "\\lambda y.\\, (\\lambda x.\\, yx) \\rightarrow_\\eta \\lambda y.\\, y \\qquad g(\\lambda x.\\, hx) \\rightarrow_\\eta gh \\qquad (\\lambda x.\\, gx)N \\rightarrow_\\eta gN",
+        "formulaCaption": "Contoh tambahan: kontraksi-η di dalam abstraksi, di argumen, dan di fungsi."
+      },
+      {
+        "id": "sec-beta-overlap",
+        "badge": "Pengayaan · Kapan η Diperlukan",
+        "title": "Bila Ujung Talang adalah Talang Lain",
+        "analogy": "\"Kalau di ujung talang ada talang lain,\" tanya Anin, \"bukankah Si Kempit bisa meringkas sendiri?\" Mas Satrio mengangguk. Si Kempit memang diajari mengenali talang di depan talang. Tetapi bila di ujung talang langsung ada rol, Si Kempit tak bisa berbuat apa-apa; hanya aturan melepas talang yang bisa meringkasnya.",
+        "explanation": "Penjelasan ini pengayaan. Bila $M$ sendiri abstraksi, katakanlah $M \\equiv \\lambda y.\\, N$, maka badan $Mx$ adalah redeks-$\\beta$, dan satu langkah memberi\n$\\lambda x.\\, (\\lambda y.\\, N)x \\rightarrow_\\beta \\lambda x.\\, N[x/y]$.\nSyarat $x \\notin \\mathrm{FV}(\\lambda y.\\, N)$ persis syarat yang membuat $\\lambda x.\\, N[x/y]$ hanya berbeda nama variabel terikat dari $\\lambda y.\\, N$, jadi keduanya satu kelas-$\\alpha$. Dengan kesepakatan di topik term sebagai kelas-$\\alpha$, hasilnya sama dengan kontraksi-$\\eta$.\nKontraksi-$\\eta$ benar-benar dibutuhkan ketika $M$ bukan abstraksi. Contoh terpenting: $\\lambda x.\\, fx$ dengan $f$ variabel. Term itu tidak memuat redeks-$\\beta$ sama sekali, sehingga $\\beta$ saja tak bisa menyusutkannya menjadi $f$.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, N)x \\rightarrow_\\beta \\lambda x.\\, N[x/y] =_\\alpha \\lambda y.\\, N",
+        "formulaCaption": "Pengayaan: bila M abstraksi, kontraksi-η bisa digantikan satu langkah-β."
+      },
+      {
+        "id": "sec-not-beta",
+        "badge": "Pengayaan · Kesamaan yang Baru",
+        "title": "Dua Mesin di Buku Catatan Lama",
+        "analogy": "Bu Sriyatun punya buku catatan gerobak yang sudah lusuh. Menurut aturan lama di buku itu, gelas dari mesin bertalang dan gelas dari mesin tanpa talang dicatat di dua kolom, karena mesinnya tampak berbeda. \"Kalau mau dicatat satu,\" kata Mas Satrio, \"kita perlu menambah aturan baru di buku itu.\"",
+        "explanation": "Penjelasan ini pengayaan. Apakah $\\lambda x.\\, fx =_\\beta f$ tanpa aturan tambahan? Tidak. Kedua term adalah bentuk normal-$\\beta$: tak satu pun memuat redeks. Keduanya juga berbeda, bahkan sebagai kelas-$\\alpha$.\nBab berikutnya membuktikan sifat Church–Rosser, yang berakibat bahwa dua bentuk normal-$\\beta$ yang berbeda tidak pernah setara-$\\beta$. Jadi $\\lambda x.\\, fx \\neq_\\beta f$.\nAkibatnya penting: konversi-$\\eta$ bukan sekadar nama baru untuk sesuatu yang sudah bisa dibuktikan dengan $\\beta$. Ia menambahkan kesamaan yang sebelumnya tidak ada, dan karena itu naskah memperkenalkannya sebagai aturan tersendiri.",
+        "formula": "\\lambda x.\\, fx \\neq_\\beta f \\qquad \\lambda x.\\, fx =_\\eta f",
+        "formulaCaption": "Pengayaan: tanpa aturan η, λx.fx dan f tidak setara."
+      },
+      {
+        "id": "sec-betaeta",
+        "badge": "Definisi · Reduksi-βη",
+        "title": "Menggiling dan Melepas, Berganti-ganti",
+        "analogy": "Sore itu gerobak ramai. Kadang Si Kempit menggiling batang, kadang Mas Satrio melepas talang yang tak diperlukan, kadang keduanya bergantian dalam urutan yang tak direncanakan. Anin mencatat setiap pekerjaan sebagai satu langkah, dan menamai seluruh rangkaian langkah itu satu kerja sore.",
+        "explanation": "Definisi dari naskah. Reduksi-$\\beta\\eta$, ditulis $\\twoheadrightarrow_{\\beta\\eta}$, adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$. Dengan kata lain, relasinya didefinisikan oleh aturan refleksivitas dan transitivitas, ditambah dua aturan berikut:\n1. Bila $M \\rightarrow_\\beta N$, maka $M \\twoheadrightarrow_{\\beta\\eta} N$.\n2. Bila $M \\rightarrow_\\eta N$, maka $M \\twoheadrightarrow_{\\beta\\eta} N$.\nRefleksivitas berarti $M \\twoheadrightarrow_{\\beta\\eta} M$ untuk setiap $M$, dan transitivitas berarti dua rangkaian langkah boleh disambung. Jadi $M \\twoheadrightarrow_{\\beta\\eta} N$ bila $M$ bisa diubah menjadi $N$ dengan nol langkah atau lebih, masing-masing kontraksi-$\\beta$ atau kontraksi-$\\eta$.",
+        "formula": "M \\twoheadrightarrow_{\\beta\\eta} M \\qquad \\dfrac{M \\twoheadrightarrow_{\\beta\\eta} N \\;\\; N \\twoheadrightarrow_{\\beta\\eta} O}{M \\twoheadrightarrow_{\\beta\\eta} O} \\qquad \\dfrac{M \\rightarrow_\\beta N}{M \\twoheadrightarrow_{\\beta\\eta} N} \\qquad \\dfrac{M \\rightarrow_\\eta N}{M \\twoheadrightarrow_{\\beta\\eta} N}",
+        "formulaCaption": "Reduksi-βη: refleksif, transitif, dan memuat kedua jenis kontraksi."
+      },
+      {
+        "id": "sec-betaeta-example",
+        "badge": "Contoh Tambahan · Dua Jalan",
+        "title": "Talang di Dalam Talang",
+        "analogy": "Untuk menguji Anin, Mas Satrio memasang dua talang bersambung di depan Si Kempit. \"Lepaskan sampai tinggal Si Kempit,\" katanya. Anin melepas talang yang luar dulu, lalu yang dalam. Mas Satrio memasangnya kembali dan menyuruh Si Kempit meringkas talang dalam lebih dulu, lalu Anin melepas yang luar. Dua cara, dan yang tersisa tetap Si Kempit.",
+        "explanation": "Contoh tambahan. Ambil $\\lambda x.\\, (\\lambda y.\\, fy)x$.\nJalan pertama, dua kontraksi-$\\eta$. Pembungkus luarnya berbentuk $\\lambda x.\\, Mx$ dengan $M \\equiv \\lambda y.\\, fy$, dan $x \\notin \\mathrm{FV}(M) = \\{f\\}$. Jadi $\\lambda x.\\, (\\lambda y.\\, fy)x \\rightarrow_\\eta \\lambda y.\\, fy \\rightarrow_\\eta f$.\nJalan kedua, satu kontraksi-$\\beta$ lalu satu kontraksi-$\\eta$. Badan $(\\lambda y.\\, fy)x$ adalah redeks, jadi $\\lambda x.\\, (\\lambda y.\\, fy)x \\rightarrow_\\beta \\lambda x.\\, fx \\rightarrow_\\eta f$.\nKeduanya membuktikan $\\lambda x.\\, (\\lambda y.\\, fy)x \\twoheadrightarrow_{\\beta\\eta} f$. Term $f$ tidak bisa dikontraksi lagi dengan $\\beta$ maupun $\\eta$.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, fy)x \\rightarrow_\\eta \\lambda y.\\, fy \\rightarrow_\\eta f \\qquad \\lambda x.\\, (\\lambda y.\\, fy)x \\rightarrow_\\beta \\lambda x.\\, fx \\rightarrow_\\eta f",
+        "formulaCaption": "Contoh tambahan: dua rangkaian langkah-βη yang tiba di f."
+      },
+      {
+        "id": "sec-numeral",
+        "badge": "Contoh Tambahan · Numeral Satu",
+        "title": "Resep Gelas Pertama",
+        "analogy": "Bu Sriyatun menulis resep-resepnya di kartu karton. Kartu gelas pertama berbunyi: terima mesin, lalu terima batang, lalu giling batang itu sekali dengan mesin itu. Mas Satrio membacanya dan tersenyum. \"Bagian 'terima batang, lalu giling dengan mesin itu' cuma talang, Bu. Lepas talangnya, dan kartu ini berbunyi: terima mesin, serahkan mesin itu apa adanya.\"",
+        "explanation": "Contoh tambahan. Di topik aritmetika terdefinisi lambda, numeral Church untuk satu adalah $\\overline{1} \\equiv \\lambda x.\\, \\lambda y.\\, xy$: terima $x$, terima $y$, terapkan $x$ pada $y$ sekali.\nBadan luarnya, $\\lambda y.\\, xy$, berbentuk $\\lambda y.\\, My$ dengan $M \\equiv x$ dan $y \\notin \\mathrm{FV}(x)$. Jadi aturan 2 memberi $\\lambda x.\\, \\lambda y.\\, xy \\rightarrow_\\eta \\lambda x.\\, x$, fungsi identitas.\nPengayaan: kedua term ini bentuk normal-$\\beta$ yang berbeda, jadi menurut sifat Church–Rosser keduanya tidak setara-$\\beta$. Dengan aturan $\\eta$, keduanya setara: $\\overline{1} =_\\eta \\lambda x.\\, x$. Masuk akal: \"terapkan $x$ sekali\" memang tak lain dari \"$x$ itu sendiri\", dilihat sebagai fungsi.",
+        "formula": "\\overline{1} \\equiv \\lambda x.\\, \\lambda y.\\, xy \\rightarrow_\\eta \\lambda x.\\, x",
+        "formulaCaption": "Contoh tambahan: numeral Church untuk satu setara-η dengan identitas."
+      },
+      {
+        "id": "sec-recall-beq",
+        "badge": "Pengingat · Kesetaraan-β",
+        "title": "Tujuh Aturan di Buku Catatan",
+        "analogy": "Buku catatan gerobak Bu Sriyatun punya tujuh aturan untuk memutuskan kapan dua gelas dicatat sama. Tiga aturan pertama berlaku untuk pencatatan apa pun: setiap gelas sama dengan dirinya, \"sama\" boleh dibalik, dan \"sama\" boleh disambung. Tiga berikutnya membolehkan mengganti bagian rangkaian mesin dengan bagian yang sama. Yang terakhir: batang yang sudah digiling dicatat sama dengan airnya.",
+        "explanation": "Dari topik reduksi-$\\beta$: kesetaraan-$\\beta$, $=_\\beta$, adalah relasi yang didefinisikan secara induktif oleh tujuh aturan.\n1. $M =_\\beta M$.\n2. Bila $M =_\\beta N$, maka $N =_\\beta M$.\n3. Bila $M =_\\beta N$ dan $N =_\\beta O$, maka $M =_\\beta O$.\n4. Bila $M =_\\beta N$, maka $PM =_\\beta PN$.\n5. Bila $M =_\\beta N$, maka $MQ =_\\beta NQ$.\n6. Bila $M =_\\beta N$, maka $\\lambda x.\\, M =_\\beta \\lambda x.\\, N$.\n7. $(\\lambda x.\\, N)Q =_\\beta N[Q/x]$.\nTiga aturan pertama menjadikannya relasi ekuivalensi, tiga berikutnya menjadikannya kompatibel, dan yang terakhir memastikan ia memuat kontraksi-$\\beta$. Di akhir topik itu naskah berjanji: relasi ini akan diperluas dengan aturan lain, dan relasi yang diperluas ditulis $=_X$, dengan $X$ nama aturan tambahannya.",
+        "formula": "=_X \\;=\\; \\text{tujuh aturan } =_\\beta \\;+\\; \\text{aturan } X",
+        "formulaCaption": "Cara naskah memperluas kesetaraan-β dengan satu aturan baru."
+      },
+      {
+        "id": "sec-eta-equiv",
+        "badge": "Definisi · Kesetaraan-η",
+        "title": "Baris Kedelapan",
+        "analogy": "Mas Satrio mengambil pulpen dan menulis baris kedelapan di buku catatan ibunya Anin: mesin yang berpembungkus talang dicatat sama dengan mesin itu tanpa talang. Bu Sriyatun membaca baris itu dua kali, lalu mengangguk. \"Memang dari dulu airnya sama,\" katanya.",
+        "explanation": "Definisi dari naskah. Relasi ekuivalensi $=_\\beta$ diperluas dengan aturan konversi-$\\eta$:\n$(\\eta)\\quad \\lambda x.\\, fx = f$,\ndan relasi yang diperluas ditulis $=_\\eta$. Jadi $=_\\eta$ adalah relasi terkecil yang memenuhi ketujuh aturan kesetaraan-$\\beta$ ditambah aturan $(\\eta)$.\nNaskah menulis aturannya dengan huruf $f$. Sesuai kontraksi-$\\eta$, yang dimaksud adalah sembarang term: $\\lambda x.\\, Mx =_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$. Syarat ini tidak ditulis ulang di definisi naskah, tetapi tanpanya kita akan mendapat kesamaan yang keliru seperti $\\lambda x.\\, xx =_\\eta x$.\nKarena tujuh aturan ikut berlaku, $=_\\eta$ adalah relasi ekuivalensi yang kompatibel. Misalnya, dari $\\lambda x.\\, fx =_\\eta f$ langsung diperoleh $g(\\lambda x.\\, fx) =_\\eta gf$ dan $\\lambda f.\\, \\lambda x.\\, fx =_\\eta \\lambda f.\\, f$.",
+        "formula": "(\\eta)\\quad \\lambda x.\\, Mx =_\\eta M \\qquad (x \\notin \\mathrm{FV}(M))",
+        "formulaCaption": "Kesetaraan-η: kesetaraan-β ditambah aturan konversi-η."
+      },
+      {
+        "id": "sec-reduction-vs-equiv",
+        "badge": "Rincian · Reduksi dan Kesetaraan",
+        "title": "Satu Arah dan Dua Arah",
+        "analogy": "Anin memperhatikan bahwa Si Kempit tak pernah memasang talang sendiri; ia hanya bisa meringkas. Memasang talang adalah pekerjaan Mas Satrio. \"Kerja sore berjalan satu arah,\" kata Mas Satrio, \"tapi buku catatan tidak peduli arah. Yang sama tetap sama, dibaca dari kiri atau dari kanan.\"",
+        "explanation": "Dua relasi baru di topik ini berbeda jenisnya. Reduksi-$\\beta\\eta$ berjalan satu arah: ia menyusutkan $\\lambda x.\\, fx$ menjadi $f$, tetapi tidak memekarkan $f$ menjadi $\\lambda x.\\, fx$. Kesetaraan-$\\eta$ berlaku dua arah, karena aturan simetri ikut berlaku.\nPengayaan: bila $M \\twoheadrightarrow_{\\beta\\eta} N$, maka $M =_\\eta N$. Alasannya: setiap langkah kontraksi-$\\beta$ adalah aturan 7 yang dibawa ke dalam term oleh aturan 4 sampai 6, setiap langkah kontraksi-$\\eta$ adalah aturan $(\\eta)$ yang dibawa dengan cara yang sama, dan rangkaian langkah disambung dengan transitivitas.\nKebalikan kontraksi-$\\eta$, memekarkan $M$ menjadi $\\lambda x.\\, Mx$ dengan $x$ baru, adalah yang naskah sebut perluasan-$\\eta$. Di bukti teorema nanti, kita akan memekarkan dan menyusutkan dalam satu tarikan napas.",
+        "formula": "M \\twoheadrightarrow_{\\beta\\eta} N \\;\\Rightarrow\\; M =_\\eta N \\qquad M \\;\\xleftarrow{\\;\\eta\\;}\\; \\lambda x.\\, Mx",
+        "formulaCaption": "Reduksi memberi kesetaraan; perluasan-η adalah arah sebaliknya."
+      },
+      {
+        "id": "sec-ext-idea",
+        "badge": "Gagasan · Ekstensionalitas",
+        "title": "Gilingan Raksasa dan Gilingan Gerobak",
+        "analogy": "Minggu pagi, Mbah Kasimin mengajak Anin ke ruang gilingan di museum. Di sana berdiri rol-rol besi raksasa dan roda gila setinggi dua lantai, tempat Mbah bekerja puluhan tahun sampai pabrik berhenti menggiling. \"Mesin ini dan gilingan di gerobak ibumu,\" kata Mbah, \"bentuknya jauh berbeda. Tapi kalau kau beri keduanya batang yang sama, airnya sama. Bagi orang yang minum, itu satu jenis mesin.\"",
+        "explanation": "Naskah menyebut kesetaraan-$\\eta$ penting karena berkaitan dengan ekstensionalitas term lambda.\nGagasannya: dua term, bila dilihat sebagai fungsi, sebaiknya dianggap sama bila keduanya berperilaku sama untuk argumen yang sama. Yang menentukan adalah apa yang dilakukan fungsi, bukan bagaimana ia ditulis.\nKata \"ekstensionalitas\" sudah kita temui di teori himpunan: dua himpunan sama tepat ketika anggotanya sama, tak peduli bagaimana himpunan itu dideskripsikan. Di sini, dua fungsi sama ketika keluarannya sama untuk setiap masukan, tak peduli bagaimana term-nya disusun.",
+        "formula": "\\text{sama perilaku} \\;\\leadsto\\; \\text{sama}",
+        "formulaCaption": "Ekstensionalitas: yang dinilai adalah perilaku, bukan bentuk.",
+        "image": "/images/konversi-eta/section-kembar.webp",
+        "imageCaption": "Pagi di halaman museum bekas pabrik gula: gerobak es tebu dengan gilingan baja kecil berdiri di depan pintu besar yang terbuka, di dalamnya tampak rol-rol besi raksasa dan roda gila setinggi dua lantai, dan seorang kakek berpeci menunjuk keduanya kepada cucunya."
+      },
+      {
+        "id": "sec-ext-rule",
+        "badge": "Definisi · Aturan Ekstensionalitas",
+        "title": "Uji dengan Batang yang Baru",
+        "analogy": "\"Tapi ujinya harus jujur,\" lanjut Mbah Kasimin. \"Pakai batang yang baru ditebang, yang belum pernah dilihat oleh mesin mana pun. Kalau dengan batang seperti itu airnya sama, berarti mesinnya sama, bukan kebetulan.\"",
+        "explanation": "Definisi dari naskah. Relasi ekuivalensi $=_\\beta$ diperluas dengan aturan ekstensionalitas:\n$(\\mathrm{ext})\\quad$ bila $Mx = Nx$, maka $M = N$, asalkan $x \\notin \\mathrm{FV}(MN)$.\nRelasi yang diperluas ditulis $=_{\\mathrm{ext}}$. Premis $Mx = Nx$ di sini dibaca dalam relasi yang sedang didefinisikan, jadi aturan $(\\mathrm{ext})$ boleh dipakai berulang, bercampur dengan ketujuh aturan lain.\nKarena $\\mathrm{FV}(MN) = \\mathrm{FV}(M) \\cup \\mathrm{FV}(N)$, syaratnya berarti $x$ tidak bebas di $M$ dan tidak bebas di $N$. Variabel $x$ berperan sebagai argumen uji yang \"baru\" bagi kedua term, tanpa sifat khusus apa pun. Bila keduanya memberi hasil sama pada argumen seperti itu, keduanya akan memberi hasil sama pada argumen apa pun.",
+        "formula": "(\\mathrm{ext})\\quad \\dfrac{Mx = Nx}{M = N} \\qquad \\text{asalkan } x \\notin \\mathrm{FV}(MN)",
+        "formulaCaption": "Aturan ekstensionalitas: sama pada argumen baru berarti sama."
+      },
+      {
+        "id": "sec-fresh",
+        "badge": "Jebakan · Argumen yang Tidak Baru",
+        "title": "Gilingan Curang di Pasar Malam",
+        "analogy": "Mbah Kasimin bercerita tentang gilingan curang yang pernah ia lihat di pasar malam ketika muda. Pedagangnya sudah menyiapkan sekendi air dari satu batang tebu pilihan. Batang apa pun yang dimasukkan pembeli, yang keluar air dari kendi itu. \"Kalau kau mengujinya dengan batang pilihan itu sendiri,\" kata Mbah, \"airnya sama dengan gilingan jujur. Makanya batang uji harus baru.\"",
+        "explanation": "Contoh tambahan yang menunjukkan mengapa syarat $x \\notin \\mathrm{FV}(MN)$ perlu. Ambil $M \\equiv \\lambda y.\\, y$ dan $N \\equiv \\lambda y.\\, x$.\nMaka $Mx \\rightarrow_\\beta x$ dan $Nx \\rightarrow_\\beta x$, jadi $Mx =_\\beta Nx$. Sekilas, aturan $(\\mathrm{ext})$ akan menyimpulkan $M = N$.\nTetapi $M$ dan $N$ berperilaku berbeda. $M$ mengembalikan argumennya, sedangkan $N$ selalu mengembalikan $x$, apa pun argumennya. Diberi $z$, yang satu memberi $z$ dan yang lain memberi $x$.\nAturan $(\\mathrm{ext})$ tidak boleh dipakai karena $x \\in \\mathrm{FV}(N)$: $N$ \"sudah menyiapkan\" $x$, persis seperti kendi si pedagang curang. Dengan argumen yang benar-benar baru, misalnya $z$, kita mendapat $Mz =_\\beta z$ dan $Nz =_\\beta x$, yang berbeda.",
+        "formula": "(\\lambda y.\\, y)x =_\\beta x =_\\beta (\\lambda y.\\, x)x \\qquad (\\lambda y.\\, y)z =_\\beta z, \\quad (\\lambda y.\\, x)z =_\\beta x",
+        "formulaCaption": "Contoh tambahan: diuji dengan x yang tidak baru, dua fungsi berbeda tampak sama."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Persis Ekstensionalitas",
+        "title": "Dua Aturan, Satu Buku Catatan",
+        "analogy": "Sepulang dari museum, Anin membuka buku catatan gerobak. Di satu halaman ada baris kedelapan tulisan Mas Satrio: aturan melepas talang. Di halaman lain ia baru saja menulis aturan Mbah: uji dengan batang baru. \"Apakah dua aturan ini mencatat pasangan mesin yang sama?\" tanyanya. Mas Satrio menjawab dengan satu kata: persis.",
+        "explanation": "Naskah kemudian membuktikan bahwa aturan $\\eta$ memberikan persis ekstensionalitas, dan tidak ada yang lain.\nTeorema: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$.\nIni hasil yang rapi. Kedua relasi dibangun dari $=_\\beta$ dengan satu aturan tambahan, tetapi aturannya tampak sangat berbeda. Aturan $(\\eta)$ adalah kesamaan yang langsung: satu bentuk term sama dengan bentuk lain. Aturan $(\\mathrm{ext})$ adalah kaidah penyimpulan: dari kesamaan perilaku, simpulkan kesamaan fungsi.\nTeorema mengatakan keduanya menghasilkan relasi yang sama. Buktinya terdiri atas dua arah, masing-masing pendek.",
+        "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N",
+        "formulaCaption": "Teorema naskah: ekstensionalitas dan konversi-η memberi kesetaraan yang sama."
+      },
+      {
+        "id": "sec-proof-one",
+        "badge": "Bukti · Arah Pertama",
+        "title": "Pasang Talang, Lalu Lepaskan",
+        "analogy": "Mas Satrio menjelaskan arah pertama dengan dua talang. \"Misalkan uji Mbah berhasil: gilingan museum dan gilingan gerobak memberi air yang sama untuk batang baru. Pasang talang di depan keduanya. Dua mesin bertalang itu sama, karena talang hanya meneruskan batang baru tadi. Sekarang lepas kedua talang. Yang tersisa: kedua gilingan, tercatat sama, hanya dengan aturan melepas talang.\"",
+        "explanation": "Bukti naskah, arah pertama. Kita buktikan bahwa $=_\\eta$ tertutup terhadap aturan ekstensionalitas, yaitu aturan $(\\mathrm{ext})$ tidak menambahkan apa pun pada $=_\\eta$. Dengan begitu $=_\\eta$ memuat $=_{\\mathrm{ext}}$: bila $M =_{\\mathrm{ext}} N$, maka $M =_\\eta N$.\nAmbil sembarang $M = N$ yang diturunkan dengan aturan $(\\mathrm{ext})$. Premisnya adalah $Mx =_\\eta Nx$, dengan $x \\notin \\mathrm{FV}(MN)$.\nAturan abstraksi (aturan 6) memberi $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$.\nMenerapkan $\\eta$ pada kedua sisi memberi $M =_\\eta N$. Lebih rinci: $M =_\\eta \\lambda x.\\, Mx$ oleh $(\\eta)$ dan simetri, karena $x \\notin \\mathrm{FV}(M)$; lalu $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$; lalu $\\lambda x.\\, Nx =_\\eta N$ oleh $(\\eta)$, karena $x \\notin \\mathrm{FV}(N)$. Transitivitas menyambung ketiganya.",
+        "formula": "M =_\\eta \\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx =_\\eta N",
+        "formulaCaption": "Arah pertama: perluasan-η, aturan abstraksi, lalu kontraksi-η."
+      },
+      {
+        "id": "sec-proof-one-detail",
+        "badge": "Rincian · Mengapa Cukup",
+        "title": "Setiap Baris di Buku Catatan",
+        "analogy": "Anin masih ragu. \"Tapi di buku catatan Mbah, aturan batang baru bisa dipakai berkali-kali, bercampur dengan aturan lain.\" Mas Satrio membuka buku itu dan menunjuk baris demi baris. \"Setiap baris yang memakai tujuh aturan lama juga sah di buku kita. Setiap baris yang memakai aturan Mbah bisa diganti tiga baris buku kita. Jadi seluruh halaman bisa disalin ulang.\"",
+        "explanation": "Penjelasan ini merinci bukti naskah. Kesamaan $M =_{\\mathrm{ext}} N$ diperoleh dari penurunan: barisan penerapan aturan, yang masing-masing salah satu dari tujuh aturan kesetaraan-$\\beta$ atau aturan $(\\mathrm{ext})$.\nKita buktikan dengan induksi pada panjang penurunan bahwa setiap kesamaan di penurunan itu juga berlaku untuk $=_\\eta$.\nBila baris terakhir memakai salah satu dari tujuh aturan, aturan itu juga aturan $=_\\eta$, dan premis-premisnya berlaku untuk $=_\\eta$ menurut hipotesis induksi.\nBila baris terakhir memakai $(\\mathrm{ext})$, premisnya $Mx =_{\\mathrm{ext}} Nx$ berlaku untuk $=_\\eta$ menurut hipotesis induksi, dan perhitungan di bagian sebelumnya memberi $M =_\\eta N$.\nItulah arti \"$=_\\eta$ tertutup terhadap $(\\mathrm{ext})$\": menambahkan aturan itu tidak menghasilkan kesamaan baru.",
+        "formula": "\\dfrac{Mx =_\\eta Nx \\quad x \\notin \\mathrm{FV}(MN)}{M =_\\eta N}",
+        "formulaCaption": "Aturan ext sudah bisa diturunkan di dalam kesetaraan-η."
+      },
+      {
+        "id": "sec-proof-two",
+        "badge": "Bukti · Arah Kedua",
+        "title": "Mesin Bertalang Lolos Uji Mbah",
+        "analogy": "Arah kedua lebih pendek. Mbah Kasimin sendiri yang menjelaskannya. \"Ambil mesin bertalang dan mesin yang sama tanpa talang. Beri keduanya batang baru. Yang bertalang meneruskan batang itu ke mesinnya, jadi airnya sama dengan mesin tanpa talang. Menurut uji batang baru, keduanya satu mesin. Aturan melepas talang tak perlu ditulis sendiri; ia sudah ada di dalam aturanku.\"",
+        "explanation": "Bukti naskah, arah kedua. Kita buktikan bahwa aturan $\\eta$ termuat dalam $=_{\\mathrm{ext}}$.\nAmbil sembarang $\\lambda x.\\, Mx$ dan $M$ dengan $x \\notin \\mathrm{FV}(M)$. Menurut aturan 7, $(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} (Mx)[x/x]$, dan mengganti $x$ dengan $x$ tidak mengubah apa-apa, jadi $(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx$.\nSekarang gunakan $(\\mathrm{ext})$ dengan $\\lambda x.\\, Mx$ di tempat $M$ dan $M$ di tempat $N$. Syaratnya terpenuhi: $x$ tidak bebas di $\\lambda x.\\, Mx$, karena terikat, dan tidak bebas di $M$, menurut pengandaian. Maka $\\lambda x.\\, Mx =_{\\mathrm{ext}} M$.\nJadi setiap penerapan aturan $(\\eta)$ bisa diganti dua baris di $=_{\\mathrm{ext}}$. Dengan induksi pada penurunan, seperti arah pertama, setiap $M =_\\eta N$ juga berlaku sebagai $M =_{\\mathrm{ext}} N$.",
+        "formula": "(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx \\;\\xRightarrow{(\\mathrm{ext})}\\; \\lambda x.\\, Mx =_{\\mathrm{ext}} M",
+        "formulaCaption": "Arah kedua: satu langkah-β, lalu aturan ekstensionalitas."
+      },
+      {
+        "id": "sec-proof-shape",
+        "badge": "Rincian · Bentuk Bukti",
+        "title": "Dua Arah, Dua Alat",
+        "analogy": "Di buku catatannya Anin menggambar dua anak panah. Panah dari kiri ke kanan diberi label \"pasang talang, lepas talang\". Panah dari kanan ke kiri diberi label \"giling batang baru\". Di antara keduanya ia menulis: sama.",
+        "explanation": "Perhatikan alat yang dipakai di tiap arah.\nArah pertama, dari $(\\mathrm{ext})$ ke $\\eta$, memakai aturan kompatibilitas untuk abstraksi, lalu $\\eta$ di kedua sisi. Syarat $x \\notin \\mathrm{FV}(MN)$ dari aturan $(\\mathrm{ext})$ dipakai tepat di sini, untuk menjamin kedua kontraksi-$\\eta$ itu sah.\nArah kedua, dari $\\eta$ ke $(\\mathrm{ext})$, memakai satu langkah-$\\beta$, lalu $(\\mathrm{ext})$. Syarat $x \\notin \\mathrm{FV}(M)$ dari aturan $\\eta$ dipakai untuk memenuhi syarat $(\\mathrm{ext})$.\nJadi kedua syarat variabel bebas saling menopang. Tanpa syarat di satu aturan, aturan lainnya tak bisa ditiru.",
+        "formula": "(\\mathrm{ext}) \\xrightarrow{\\;\\lambda,\\ \\eta\\;} (\\eta) \\qquad (\\eta) \\xrightarrow{\\;\\beta,\\ \\mathrm{ext}\\;} (\\mathrm{ext})",
+        "formulaCaption": "Alat di setiap arah bukti."
+      },
+      {
+        "id": "sec-ext-example",
+        "badge": "Contoh Tambahan · Memakai ext",
+        "title": "Resep Gelas Pertama, Diuji Mbah",
+        "analogy": "Anin mencoba aturan Mbah pada kartu resep gelas pertama. Ia memberi kartu itu mesin baru yang belum pernah dipakai, lalu batang baru. Hasilnya sama dengan menyerahkan mesin itu apa adanya lalu memberinya batang yang sama. Dua kali uji batang baru, dan kedua kartu resep tercatat sama.",
+        "explanation": "Contoh tambahan: kita buktikan $\\lambda x.\\, \\lambda y.\\, xy =_{\\mathrm{ext}} \\lambda x.\\, x$ dengan aturan $(\\mathrm{ext})$, tanpa aturan $\\eta$.\nAmbil variabel baru $z$. Maka $(\\lambda x.\\, \\lambda y.\\, xy)z =_\\beta \\lambda y.\\, zy$ dan $(\\lambda x.\\, x)z =_\\beta z$. Jadi cukup menunjukkan $\\lambda y.\\, zy =_{\\mathrm{ext}} z$.\nAmbil $y$ yang baru bagi keduanya; $y \\notin \\mathrm{FV}((\\lambda y.\\, zy)z) = \\{z\\}$. Maka $(\\lambda y.\\, zy)y =_\\beta zy$, dan $zy =_\\beta zy$. Aturan $(\\mathrm{ext})$ memberi $\\lambda y.\\, zy =_{\\mathrm{ext}} z$.\nKembali ke langkah pertama: $(\\lambda x.\\, \\lambda y.\\, xy)z =_{\\mathrm{ext}} (\\lambda x.\\, x)z$ dengan $z$ baru bagi kedua term tertutup itu, jadi $(\\mathrm{ext})$ sekali lagi memberi $\\lambda x.\\, \\lambda y.\\, xy =_{\\mathrm{ext}} \\lambda x.\\, x$. Hasil yang sama dengan numeral satu dan kontraksi-$\\eta$, sesuai teorema.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, xy)z =_\\beta \\lambda y.\\, zy =_{\\mathrm{ext}} z =_\\beta (\\lambda x.\\, x)z",
+        "formulaCaption": "Contoh tambahan: aturan ext dipakai dua kali, tanpa aturan η."
+      },
+      {
+        "id": "sec-why-matters",
+        "badge": "Pengayaan · Untuk Apa",
+        "title": "Mengapa Orang Peduli",
+        "analogy": "Lik Paimo, yang sejak tadi mendengarkan, akhirnya bertanya untuk apa semua ini. Mbah Kasimin menjawab dengan cerita. Dulu, katanya, setiap mesin baru di pabrik harus diuji dengan cara yang sama: beri batang, ukur airnya. Orang pabrik tidak peduli dari mana mesinnya datang atau bagaimana bentuk baut-bautnya. Yang mereka pedulikan hanya air tebunya.",
+        "explanation": "Penjelasan ini pengayaan. Ekstensionalitas adalah cara pandang matematika yang biasa terhadap fungsi: dua fungsi $f, g \\colon A \\to B$ sama bila $f(a) = g(a)$ untuk setiap $a \\in A$. Di teori himpunan, fungsi bahkan didefinisikan sebagai himpunan pasangan, jadi ekstensionalitas berlaku dengan sendirinya.\nKalkulus lambda murni tidak berangkat dari cara pandang itu. Term adalah rumusan, dan dua rumusan yang berbeda bentuk normalnya dianggap berbeda. Aturan $\\eta$, atau aturan $(\\mathrm{ext})$ yang setara dengannya, menjembatani keduanya: dengan aturan itu, kalkulus lambda memandang term sebagai fungsi yang dinilai dari perilakunya.\nDalam pemrograman fungsional, kontraksi-$\\eta$ sering dipakai untuk meringkas kode: fungsi yang hanya meneruskan argumennya ke fungsi lain bisa diganti fungsi lain itu sendiri.",
+        "formula": "f = g \\iff f(a) = g(a) \\text{ untuk setiap } a \\in A",
+        "formulaCaption": "Pengayaan: ekstensionalitas fungsi dalam matematika biasa."
+      },
+      {
+        "id": "sec-traps",
+        "badge": "Jebakan · Empat Salah Kaprah",
+        "title": "Catatan di Balik Tutup Gerobak",
+        "analogy": "Di balik tutup gerobak, Mas Satrio menempel empat catatan kecil untuk Anin. Setiap catatan berisi satu kesalahan yang mudah terjadi, dan di bawahnya satu kalimat tentang cara menghindarinya.",
+        "explanation": "1. Lupa syarat $x \\notin \\mathrm{FV}(M)$. Contoh: menyusutkan $\\lambda x.\\, xx$ menjadi $x$, atau $\\lambda x.\\, fxx$ menjadi $fx$. Keduanya salah.\n2. Mengira setiap abstraksi yang badannya memuat $x$ adalah redeks-$\\eta$. Bentuknya harus persis $\\lambda x.\\, Mx$: $\\lambda x.\\, xf$ dan $\\lambda x.\\, f(gx)$ tidak berbentuk begitu.\n3. Mengira $\\eta$ hanya singkatan dari $\\beta$. Untuk $M$ variabel, seperti di $\\lambda x.\\, fx$, tidak ada redeks-$\\beta$, dan $\\lambda x.\\, fx \\neq_\\beta f$.\n4. Memakai $(\\mathrm{ext})$ dengan argumen yang tidak baru. Dari $(\\lambda y.\\, y)x =_\\beta (\\lambda y.\\, x)x$ kita tidak boleh menyimpulkan $\\lambda y.\\, y = \\lambda y.\\, x$, karena $x$ bebas di $\\lambda y.\\, x$.",
+        "formula": "\\lambda x.\\, xx \\;\\not\\rightarrow_\\eta\\; x \\qquad \\lambda x.\\, xf \\;\\not\\rightarrow_\\eta\\; \\cdots \\qquad \\lambda x.\\, fx \\neq_\\beta f",
+        "formulaCaption": "Tiga hal yang sering keliru tentang kontraksi-η."
+      },
+      {
+        "id": "sec-spot",
+        "badge": "Latihan Kecil · Benar atau Salah",
+        "title": "Periksa Lima Pernyataan",
+        "analogy": "Sebelum pulang, Mas Satrio menulis lima pernyataan di papan gerobak. Anin harus menjawab benar atau salah untuk masing-masing, lalu menunjukkan alasannya dengan talang dan Si Kempit.",
+        "explanation": "Latihan kecil, dengan jawaban langsung.\n1. $\\lambda x.\\, (fg)x \\rightarrow_\\eta fg$. Benar: $x \\notin \\mathrm{FV}(fg)$.\n2. $\\lambda x.\\, (fx)x \\rightarrow_\\eta fx$. Salah: $x \\in \\mathrm{FV}(fx)$.\n3. $\\lambda y.\\, \\lambda x.\\, yx \\twoheadrightarrow_{\\beta\\eta} \\lambda y.\\, y$. Benar: satu kontraksi-$\\eta$ di dalam abstraksi.\n4. $\\lambda x.\\, fx =_\\beta f$. Salah: keduanya bentuk normal-$\\beta$ yang berbeda; kesamaan ini butuh aturan $\\eta$.\n5. Dari $Mz =_\\eta Nz$ dengan $z$ tidak bebas di $M$ maupun $N$ boleh disimpulkan $M =_\\eta N$. Benar: itu arah pertama teorema.",
+        "formula": "\\lambda x.\\, (fg)x \\rightarrow_\\eta fg \\qquad \\lambda x.\\, (fx)x \\;\\not\\rightarrow_\\eta\\; fx",
+        "formulaCaption": "Dua pernyataan pertama, berdampingan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Empat Soal di Laci Gerobak",
+        "analogy": "Mas Satrio menyelipkan selembar kertas di laci gerobak. \"Kerjakan hari Minggu,\" katanya kepada Anin. \"Kalau ragu, pasang talang di kepalamu, lalu lepaskan lagi.\"",
+        "explanation": "Latihan tambahan di luar naskah. Jawabannya ada di Materi Lengkap.\n1. Cari bentuk normal-$\\beta\\eta$ dari $\\lambda x.\\, \\lambda y.\\, (\\lambda z.\\, z)xy$. Coba dua urutan langkah yang berbeda.\n2. Apakah $\\lambda x.\\, xf$ memuat redeks-$\\eta$? Bagaimana dengan $\\lambda x.\\, (\\lambda y.\\, yx)f$?\n3. Apakah $\\lambda f.\\, \\lambda x.\\, f(fx)$, numeral Church untuk dua, bisa disusutkan dengan kontraksi-$\\eta$?\n4. Buktikan $\\lambda x.\\, \\lambda y.\\, xy =_{\\mathrm{ext}} \\lambda x.\\, x$ hanya dengan tujuh aturan kesetaraan-$\\beta$ dan aturan $(\\mathrm{ext})$. Bandingkan dengan contoh tambahan di atas.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, (\\lambda z.\\, z)xy \\qquad \\lambda x.\\, xf \\qquad \\lambda f.\\, \\lambda x.\\, f(fx)",
+        "formulaCaption": "Tiga term untuk dicoba sendiri."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Colomadu",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Di buku catatannya, Anin menulis satu kalimat besar-besar: talang yang hanya meneruskan boleh dilepas. Di bawahnya, dengan huruf kecil, ia menambahkan kata-kata Mbah Kasimin: yang penting air tebunya.",
+        "explanation": "Sekarang kamu bisa mengenali pembungkus $\\lambda x.\\, Mx$ yang hanya meneruskan argumennya, dan membuangnya dengan kontraksi-$\\eta$ di mana pun ia muncul di dalam term.\nSekarang kamu bisa memeriksa syarat $x \\notin \\mathrm{FV}(M)$ dan menjelaskan dengan contoh seperti $\\lambda x.\\, fxx$ mengapa syarat itu perlu.\nSekarang kamu bisa melakukan reduksi-$\\beta\\eta$, mencampur langkah-$\\beta$ dan langkah-$\\eta$, dan menunjukkan bahwa urutan berbeda bisa tiba di hasil yang sama.\nSekarang kamu bisa memakai aturan ekstensionalitas dengan argumen yang benar-benar baru, dan menjelaskan mengapa argumen yang tidak baru bisa menipu.\nSekarang kamu bisa membuktikan bahwa menyamakan dua fungsi yang selalu memberi hasil sama persis sekuat aturan pembuang pembungkus: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\qquad M =_{\\mathrm{ext}} N \\iff M =_\\eta N",
+        "formulaCaption": "Dua hal yang dikunci topik ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Ke Sungai yang Bermuara Satu",
+        "analogy": "Malam turun di Colomadu. Gerobak sudah ditutup, Si Kempit dilipat di bawah terpal, dan cerobong tua hanya tinggal siluet di langit. Anin bermimpi tentang sungai air tebu yang mengalir lewat banyak jalur, tetapi selalu bertemu di satu muara.",
+        "explanation": "Topik ini menutup bab Sintaks Kalkulus Lambda. Kita sekarang punya term sebagai kelas-$\\alpha$, substitusi, reduksi-$\\beta$, konversi-$\\eta$, dan beberapa kesetaraan: $=_\\beta$, $=_\\eta$, dan $=_{\\mathrm{ext}}$, dengan dua yang terakhir terbukti sama.\nBab berikutnya membuktikan sifat Church–Rosser: bila sebuah term bisa direduksi ke dua arah, kedua hasilnya selalu bisa direduksi lagi ke satu term yang sama. Sifat itulah yang menjamin ketunggalan bentuk normal, dan yang dipakai di topik ini, sebagai pengayaan, untuk menunjukkan bahwa $\\lambda x.\\, fx$ dan $f$ tidak setara-$\\beta$.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P \\text{ dan } N_2 \\twoheadrightarrow_\\beta P",
+        "formulaCaption": "Sifat Church–Rosser, pokok bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Air yang Sama dari Dua Gilingan",
+    "subtitle": "Sebuah cerpen tentang seorang anak kelas tujuh, ibunya yang berjualan es tebu di depan bekas pabrik gula, kakeknya yang dulu bekerja di ruang gilingan, seorang siswa SMK yang merakit robot pemeras dari bambu, dan sebilah talang yang ternyata boleh dilepas.",
+    "setting": "Malangjiwan, Colomadu, Kabupaten Karanganyar, Jawa Tengah, pada Sabtu dan Minggu di musim kemarau: gerobak es tebu berwarna hijau toska di tepi jalan depan De Tjolomadoe, bekas Pabrik Gula Colomadu yang didirikan Mangkunegara IV pada 1861 dan kini menjadi museum; cerobong bata yang menjulang, ruang gilingan dengan rol besi raksasa dan roda gila yang diawetkan, sepetak kebun tebu rakyat di belakang kampung, pesawat yang turun rendah ke bandara di dekatnya, pangkalan ojek di ujung jalan, dan, dalam mimpi seorang anak, gilingan langit di Pulau Abstraksi yang airnya mengalir ke Sungai Reduksi Beta",
+    "backgroundImage": "/images/konversi-eta/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Malangjiwan, Colomadu, siang di musim kemarau selalu terasa lebih panjang. Cerobong bata bekas pabrik gula menjulang di atas atap-atap kampung, dan di tepi jalan di depannya Bu Sriyatun membuka gerobak es tebu berwarna hijau toska. Anin, yang duduk di kelas tujuh, duduk di bangku plastik di samping gerobak, mengupas kulit batang tebu dengan pisau kecil. Kulit ungu kehijauan itu jatuh bergulung-gulung ke ember. Setiap beberapa menit sebuah pesawat melintas rendah, hendak mendarat di bandara yang tak jauh dari situ, dan Anin sudah tidak lagi menoleh.",
+      "Mbah Kasimin duduk di bangku kayu panjang di bawah pohon ketapang, pecinya sedikit miring. Puluhan tahun ia bekerja di ruang gilingan pabrik itu, sampai pabrik berhenti menggiling di akhir tahun sembilan puluhan. Setiap kali gilingan kecil di gerobak berderit, Mbah memiringkan kepala seperti mendengarkan lagu lama. \"Rolnya kurang minyak,\" katanya, dan biasanya ia benar.",
+      "Menjelang pukul dua, Mas Satrio datang dengan sepeda motor bututnya. Sepupu Anin itu siswa SMK jurusan mekatronika di Karanganyar, dan di jok belakangnya terikat Si Kempit, robot pemeras yang ia rakit untuk tugas akhir. Badan Si Kempit sebuah silinder anyaman bambu setinggi pinggang, berdiri di atas tiga kaki bambu bersendi kuningan. Di dadanya ada dua rol kuningan yang mengilap, diputar engkol kecil di sisi kanan, dan di bawah rol menjulur pancuran bambu pendek. Kepalanya tutup panci kuningan dengan satu mata kaca bundar. Bersama robot itu, Mas Satrio membawa sebilah talang dari bambu yang dibelah dua.",
+      "\"Ini Talang Pengantar,\" kata Mas Satrio sambil menegakkan talang itu miring di atas dua kaki bambu bersilang, ujung bawahnya tepat di celah rol Si Kempit. \"Kerjanya cuma satu: terima batang, teruskan ke rol.\" Ia meletakkan sebatang tebu yang sudah dikupas di ujung atas. Batang itu meluncur pelan, dijepit rol, dan air hijau pucat mengalir dari pancuran ke gelas. Lalu ia mengambil batang lain, yang sama panjang dan sama gemuknya, dan menjepitkannya langsung ke rol. Dua gelas berdiri berdampingan di papan gerobak. Anin mengangkat keduanya ke arah matahari. Sama penuh, sama warna. Ia mencicipi keduanya. Sama manis.",
+      "Mas Satrio menghapus daftar harga di papan tulis kecil yang tergantung di gerobak dan menulis: λx.fx. \"Bayangkan f itu Si Kempit,\" katanya. \"Dan λx.fx itu talangnya: terima batang x, teruskan ke Si Kempit.\" Di bawahnya ia menulis: (λx.fx)N menjadi fN. \"Apa pun batangnya, lewat talang atau langsung, hasilnya sama. Jadi talang ini, dilihat sebagai mesin, ya Si Kempit itu sendiri.\" Lalu ia menulis aturannya: λx.Mx menjadi M. \"Namanya kontraksi-η. Talang yang cuma meneruskan boleh dilepas.\"",
+      "\"Berarti semua talang boleh dilepas?\" tanya Anin. Mas Satrio tersenyum dan mengeluarkan talang kedua dari tasnya. Talang ini punya lengan kuningan yang menyentuh setiap batang yang lewat, dan seutas tali yang menyambungkan lengan itu ke baut celah rol. \"Talang Penakar. Ia mengukur tebal batang, lalu menyetel celah rol menurut batang itu.\" Anin memasangnya, mencoba batang kurus lalu batang gemuk, dan melihat celah rol melebar dan menyempit sendiri. Lalu ia mencoba melepas talang itu dan berhenti. \"Kalau dilepas, rolnya disetel menurut batang yang mana?\" Mas Satrio mengangguk. \"Itu dia. Di papan, talang ini ditulis λx.fxx. Si Kempit disetel menurut x, lalu menggiling x. Batangnya dipakai di dalam mesin, bukan cuma diteruskan. Makanya syaratnya: x tidak boleh bebas di M.\"",
+      "Lik Paimo, tukang ojek pangkalan yang sering menitipkan pesanan penumpang ke gerobak Bu Sriyatun, datang dan ikut menonton. \"Aku ini juga talang, ya,\" katanya sambil tertawa. \"Penumpang pesan, aku teruskan ke Bu Sri, es tebunya sama.\" Bu Sriyatun menimpali bahwa Lik Paimo memang talang, kecuali kalau ia minta gelasnya ditulisi nama penumpang. \"Kalau begitu Lik Paimo Talang Penakar,\" kata Anin, dan semua tertawa. Siang itu Mas Satrio juga melepas talang yang terpasang di dalam kereta dorong pesanan sebuah hotel, tanpa membongkar kereta dorongnya, dan menunjukkan bagaimana dua talang bersambung bisa dilepas satu per satu, yang luar dulu atau yang dalam dulu, sampai tinggal Si Kempit saja.",
+      "Sore harinya, ketika pembeli mulai sepi, Mas Satrio membuka buku catatan gerobak milik Bu Sriyatun. Di halaman depannya ada tujuh aturan yang dulu ditulis Bu Sriyatun sendiri untuk memutuskan kapan dua gelas dicatat sama. Mas Satrio menulis baris kedelapan: mesin yang berpembungkus talang dicatat sama dengan mesin itu tanpa talang. \"Dulu dua-duanya dicatat di kolom yang berbeda,\" kata Bu Sriyatun. \"Karena mesinnya kelihatan berbeda. Padahal dari dulu airnya sama.\"",
+      "Minggu pagi, Mbah Kasimin mengajak Anin masuk ke ruang gilingan di museum. Di bawah atap yang tinggi berdiri rol-rol besi raksasa dan roda gila yang lebih tinggi daripada dua rumah ditumpuk. Mbah menyentuh pagar pembatas dengan hormat, seperti menyentuh bahu kawan lama. \"Dulu batang masuk dari sana,\" katanya, menunjuk, \"dan air keluar di sini, berton-ton sehari.\" Lalu ia menoleh ke pintu besar yang terbuka. Di luar, di halaman, gerobak ibu Anin sudah berdiri dengan gilingan bajanya yang kecil. \"Bentuknya jauh berbeda. Tapi beri keduanya batang yang sama, airnya sama. Bagi orang yang minum, itu satu jenis mesin.\"",
+      "\"Tapi ujinya harus jujur,\" lanjut Mbah. Ia bercerita tentang gilingan curang yang pernah ia lihat di pasar malam ketika muda. Pedagangnya menyiapkan sekendi air dari satu batang pilihan, dan batang apa pun yang dimasukkan pembeli, yang keluar air dari kendi itu. \"Kalau kau mengujinya dengan batang pilihan itu sendiri, airnya sama dengan gilingan jujur. Makanya batang uji harus baru. Yang baru ditebang. Yang belum pernah dilihat mesin mana pun.\" Anin menulisnya di buku catatan: bila Mx sama dengan Nx, dan x tidak bebas di M maupun N, maka M sama dengan N. Siang itu Mas Satrio memberitahunya bahwa aturan Mbah punya nama: ekstensionalitas.",
+      "Lalu Anin menemukan sesuatu yang membuatnya diam lama. Di buku catatan ada dua aturan baru: baris kedelapan Mas Satrio, aturan melepas talang, dan aturan Mbah, uji dengan batang baru. \"Apakah keduanya mencatat pasangan mesin yang sama?\" tanyanya. Mas Satrio menjawab dengan satu kata, persis, lalu menunjukkan caranya. Kalau uji Mbah berhasil untuk dua mesin, pasang talang di depan keduanya; dua mesin bertalang itu sama karena talang hanya meneruskan batang baru tadi; lalu lepas kedua talang. Sebaliknya, mesin bertalang dan mesin tanpa talang pasti lolos uji Mbah, karena talang meneruskan batang baru itu ke mesin yang sama. \"Dua aturan yang kelihatannya berlainan,\" kata Mas Satrio, \"tapi yang satu bisa meniru yang lain, dan sebaliknya.\"",
+      "Malam itu Anin tertidur dengan buku catatan di dadanya, dan ia bermimpi tentang Pulau Abstraksi. Di sana gilingan-gilingan melayang di langit, dan setiap gilingan menerima gilingan lain sebagai batangnya. Di antara mereka terbentang talang-talang bambu yang panjang sekali, dan setiap kali Anin melepas sebilah talang, gilingan di kedua ujungnya bersentuhan tanpa celah, seolah talang itu memang tak pernah ada. Air tebu dari semua gilingan mengalir turun menjadi sungai yang berkilau emas dan nila, Sungai Reduksi Beta, yang berkelok lewat banyak jalur tetapi selalu bertemu di satu muara.",
+      "Hari Minggu sore Anin mengerjakan empat soal yang diselipkan Mas Satrio di laci gerobak. Ia menemukan bahwa λx.λy.(λz.z)xy, lewat jalan mana pun, selalu menyusut menjadi λx.x. Ia menemukan bahwa λx.xf bukan talang, karena yang diteruskan bukan batang yang diterima. Ia menemukan bahwa numeral dua, λf.λx.f(fx), tak bisa disusutkan, karena badannya menggiling hasil gilingan, bukan batang yang baru masuk. Soal keempat, membuktikan dengan aturan Mbah saja bahwa numeral satu sama dengan fungsi identitas, membuatnya bersorak sampai Lik Paimo di pangkalan ikut menoleh.",
+      "Menjelang magrib, Bu Sriyatun menutup gerobak, dan Anin membantu melipat Si Kempit di bawah terpal. Talang Pengantar ia sandarkan di samping gerobak, dan Talang Penakar ia simpan hati-hati di dalam kardus. Mbah Kasimin masih duduk di bangku kayu, menatap cerobong tua yang mulai menjadi siluet di langit jingga. \"Dulu orang pabrik tidak peduli mesin datang dari mana,\" katanya pelan, lebih kepada dirinya sendiri. \"Yang mereka pedulikan cuma airnya.\" Anin mengangguk. Di buku catatannya, di bawah dua aturan yang ternyata satu, ia menulis kalimat Mbah itu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/konversi-eta/cerpen-intermezzo-1.webp",
+        "caption": "Senja di bangku kayu di bawah pohon ketapang: seorang kakek berpeci bercerita sambil menggerakkan tangan, seorang anak berkaus hijau pupus mencatat di buku, dan di kejauhan cerobong bata bekas pabrik gula berdiri di langit jingga.",
+        "quote": "Beri keduanya batang yang sama, airnya sama. Tapi batangnya harus baru."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/konversi-eta/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi di Pulau Abstraksi: gilingan-gilingan melayang di langit malam saling menerima lewat talang-talang bambu panjang, dan air tebu dari semuanya mengalir turun menjadi sungai berkilau emas dan nila yang bertemu di satu muara.",
+        "quote": "Setiap kali talang dilepas, kedua gilingan bersentuhan seolah talang itu tak pernah ada."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Kempit, robot pemeras dengan dua rol kuningan",
+        "texConcept": "Term f (atau M)",
+        "formula": "f",
+        "explanation": "Fungsi yang dibungkus. Si Kempit menerima batang dan mengeluarkan air, seperti term yang diterapkan pada argumen."
+      },
+      {
+        "storyElement": "Talang Pengantar yang hanya meneruskan batang",
+        "texConcept": "Pembungkus λx.fx",
+        "formula": "\\lambda x.\\, fx",
+        "explanation": "Menerima argumen x lalu menerapkan f padanya. Tidak menambah apa-apa."
+      },
+      {
+        "storyElement": "Dua gelas yang sama penuh, lewat talang dan langsung",
+        "texConcept": "Perilaku yang sama untuk setiap argumen",
+        "formula": "(\\lambda x.\\, fx)N \\rightarrow_\\beta fN",
+        "explanation": "Untuk setiap N, pembungkus dan f tiba di term yang sama, fN."
+      },
+      {
+        "storyElement": "Aturan di papan: talang yang cuma meneruskan boleh dilepas",
+        "texConcept": "Kontraksi-η",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M",
+        "explanation": "Relasi kompatibel terkecil dengan λx.Mx →η M, asalkan x tidak bebas di M."
+      },
+      {
+        "storyElement": "Talang Penakar yang menyetel rol menurut batang yang lewat",
+        "texConcept": "Syarat x ∉ FV(M)",
+        "formula": "\\lambda x.\\, fxx \\;\\not\\rightarrow_\\eta\\; fx",
+        "explanation": "Bila x dipakai di dalam M, pembungkus bukan sekadar perantara dan tidak boleh dibuang."
+      },
+      {
+        "storyElement": "Lik Paimo yang menitipkan pesanan penumpang",
+        "texConcept": "Perantara yang bisa dilewati",
+        "formula": "\\lambda x.\\, Mx =_\\eta M",
+        "explanation": "Selama ia hanya meneruskan, pesanan lewat Lik Paimo sama dengan pesanan langsung."
+      },
+      {
+        "storyElement": "Talang di dalam kereta dorong pesanan hotel",
+        "texConcept": "Kompatibilitas",
+        "formula": "g(\\lambda x.\\, hx) \\rightarrow_\\eta gh",
+        "explanation": "Pembungkus boleh dibuang di mana pun di dalam term, tanpa mengubah bagian lain."
+      },
+      {
+        "storyElement": "Dua talang bersambung, dilepas dalam urutan berbeda",
+        "texConcept": "Reduksi-βη",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, fy)x \\twoheadrightarrow_{\\beta\\eta} f",
+        "explanation": "Nol langkah atau lebih, tiap langkah kontraksi-β atau kontraksi-η. Urutan berbeda tiba di f."
+      },
+      {
+        "storyElement": "Tujuh aturan di buku catatan gerobak",
+        "texConcept": "Kesetaraan-β",
+        "formula": "=_\\beta",
+        "explanation": "Relasi ekuivalensi yang kompatibel dan memuat kontraksi-β, didefinisikan dengan tujuh aturan."
+      },
+      {
+        "storyElement": "Baris kedelapan tulisan Mas Satrio",
+        "texConcept": "Kesetaraan-η",
+        "formula": "(\\eta)\\quad \\lambda x.\\, fx = f",
+        "explanation": "Kesetaraan-β ditambah aturan konversi-η."
+      },
+      {
+        "storyElement": "Buku catatan lama yang mencatat dua mesin di dua kolom",
+        "texConcept": "λx.fx dan f tidak setara-β",
+        "formula": "\\lambda x.\\, fx \\neq_\\beta f",
+        "explanation": "Pengayaan: keduanya bentuk normal-β yang berbeda, jadi aturan η menambah kesamaan baru."
+      },
+      {
+        "storyElement": "Gilingan raksasa di museum dan gilingan kecil di gerobak",
+        "texConcept": "Gagasan ekstensionalitas",
+        "formula": "Mx = Nx \\;\\leadsto\\; M = N",
+        "explanation": "Dua fungsi dianggap sama bila berperilaku sama untuk argumen yang sama."
+      },
+      {
+        "storyElement": "Uji Mbah Kasimin dengan batang yang baru ditebang",
+        "texConcept": "Aturan ext",
+        "formula": "\\dfrac{Mx = Nx}{M = N} \\quad x \\notin \\mathrm{FV}(MN)",
+        "explanation": "Argumen uji harus baru: tidak bebas di M maupun di N."
+      },
+      {
+        "storyElement": "Gilingan curang dengan kendi air dari batang pilihan",
+        "texConcept": "Argumen yang tidak baru",
+        "formula": "(\\lambda y.\\, y)x =_\\beta (\\lambda y.\\, x)x",
+        "explanation": "Diuji dengan x, fungsi identitas dan fungsi konstan x tampak sama, padahal berbeda. Karena x bebas di λy.x, ext tidak boleh dipakai."
+      },
+      {
+        "storyElement": "Jawaban Mas Satrio: persis",
+        "texConcept": "Teorema",
+        "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N",
+        "explanation": "Aturan η memberikan persis ekstensionalitas, tidak lebih dan tidak kurang."
+      },
+      {
+        "storyElement": "Pasang talang di depan kedua mesin, lalu lepaskan",
+        "texConcept": "Bukti arah pertama",
+        "formula": "M =_\\eta \\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx =_\\eta N",
+        "explanation": "Dari Mx =η Nx: aturan abstraksi, lalu η di kedua sisi."
+      },
+      {
+        "storyElement": "Mesin bertalang pasti lolos uji Mbah",
+        "texConcept": "Bukti arah kedua",
+        "formula": "(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx",
+        "explanation": "Satu langkah-β, lalu ext memberi λx.Mx =ext M."
+      },
+      {
+        "storyElement": "Soal keempat: numeral satu sama dengan identitas",
+        "texConcept": "Numeral satu dan identitas",
+        "formula": "\\lambda x.\\, \\lambda y.\\, xy =_\\eta \\lambda x.\\, x",
+        "explanation": "Contoh tambahan: λy.xy menyusut menjadi x, jadi numeral satu setara-η dengan identitas."
+      },
+      {
+        "storyElement": "Kata-kata Mbah: yang dipedulikan cuma airnya",
+        "texConcept": "Fungsi dinilai dari perilakunya",
+        "formula": "f = g \\iff f(a) = g(a) \\text{ untuk setiap } a",
+        "explanation": "Pengayaan: ekstensionalitas adalah cara pandang matematika biasa terhadap fungsi."
+      },
+      {
+        "storyElement": "Gilingan langit dan Sungai Reduksi Beta dalam mimpi Anin",
+        "texConcept": "Menuju sifat Church–Rosser",
+        "formula": "N_1 \\twoheadrightarrow_\\beta P \\twoheadleftarrow_\\beta N_2",
+        "explanation": "Bab berikutnya: jalur-jalur reduksi yang berbeda selalu bisa bertemu kembali."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Titis dan Barisan Semut Gula",
+    "subtitle": "Dongeng ceria tentang seekor semut hitam kecil di bawah gerobak es tebu yang ingin ikut berguna, seekor semut rangrang tua yang bijak, dan seekor orong-orong yang punya terowongan rahasia.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tetes Manis di Bawah Gerobak",
+        "text": "Di bawah gerobak es tebu di Colomadu, tinggal seekor semut hitam kecil bernama Titis. Setiap siang, tetes-tetes air tebu jatuh dari pancuran gerobak dan meninggalkan butir-butir gula kecil di tanah. \"Manis!\" seru Titis. Ia ingin membawa butir gula itu ke sarang di bawah pohon ketapang. Tapi sarangnya jauh, dan kaki Titis pendek sekali.",
+        "image": "/images/konversi-eta/fabel-1.webp",
+        "parentTip": "Titis punya tugas: membawa gula dari gerobak ke sarang. Tanyakan kepada anak: bagaimana caranya membawa banyak butir gula ke tempat yang jauh?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Barisan Estafet",
+        "text": "Mbok Rangrang, semut rangrang tua berwarna jingga, mengatur semua semut menjadi satu barisan panjang. Semut pertama mengambil butir gula, memberikannya ke semut kedua, semut kedua ke semut ketiga, dan seterusnya sampai ke sarang. Titis berdiri di tengah. Setiap butir yang ia terima langsung ia berikan ke semut berikutnya, persis seperti yang ia terima. \"Aku penting, ya, Mbok?\" tanyanya. Mbok Rangrang tersenyum. \"Coba lihat kalau kamu minggir sebentar.\" Titis minggir. Semut di depannya dan semut di belakangnya saling mengulurkan capit, dan butir gula tetap sampai di sarang, sama persis.",
+        "image": "/images/konversi-eta/fabel-2.webp",
+        "parentTip": "Titis hanya meneruskan butir gula tanpa mengubahnya, jadi barisan tetap bekerja tanpa dia. Dalam matematika, perantara yang hanya meneruskan boleh dilewati."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Daun Seukuran Butir",
+        "text": "Titis sedikit sedih. Lalu ia punya ide. Setiap butir gula yang ia terima, ia ukur dulu, lalu ia bungkus dengan sepotong daun yang pas seukuran butir itu. Butir kecil, daun kecil. Butir besar, daun besar. Sekarang butir-butir gula tidak lagi menempel di capit semut lain. \"Nah,\" kata Mbok Rangrang, \"sekarang kamu tidak boleh minggir. Siapa lagi yang tahu daun mana yang cocok untuk butir yang mana?\"",
+        "image": "/images/konversi-eta/fabel-3.webp",
+        "parentTip": "Kali ini Titis memakai butir gula itu sendiri untuk memilih daunnya, jadi ia bukan lagi sekadar perantara. Perantara yang memakai barang yang diteruskannya tidak boleh dilewati."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Jembatan Daun dan Terowongan Tanah",
+        "text": "Ada dua jalan menuju sarang. Mbok Rangrang membangun jembatan dari daun-daun yang dijahit di atas rumput. Kang Orong, orong-orong berkaki besar, menggali terowongan di bawah tanah. \"Jalanku lebih baik!\" kata Kang Orong. \"Jalanku lebih baik!\" kata Mbok Rangrang. Titis mencoba keduanya. Setiap butir gula yang ia kirim lewat jembatan sampai di gudang yang sama dengan butir yang ia kirim lewat terowongan. \"Kalau setiap butir sampai di tempat yang sama,\" kata Titis, \"bagi butir gula, dua jalan ini sama saja.\"",
+        "image": "/images/konversi-eta/fabel-4.webp",
+        "parentTip": "Dua jalan yang bentuknya berbeda dianggap sama karena setiap butir sampai di tempat yang sama. Dalam matematika, cara menilai seperti ini disebut ekstensionalitas."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Butir yang Baru Jatuh",
+        "text": "Tapi Kang Orong nakal. Diam-diam ia sudah menaruh satu butir gula di gudang. Setiap kali Titis mengirim butir itu lagi lewat terowongan, Kang Orong menyembunyikannya dan menunjukkan butir yang sudah ia taruh. \"Sama, kan?\" katanya. Titis berpikir sebentar, lalu menunggu tetes air tebu yang baru jatuh dari gerobak. Ia mengirim butir gula yang baru itu, butir yang belum pernah dilihat siapa pun. Lewat jembatan, butir itu sampai di gudang. Lewat terowongan, yang keluar malah butir lama Kang Orong! Kang Orong tersipu, lalu tertawa dan berjanji tidak curang lagi. Sore itu mereka semua minum air tebu bersama.",
+        "image": "/images/konversi-eta/fabel-5.webp",
+        "parentTip": "Untuk menguji apakah dua jalan benar-benar sama, pakailah butir yang baru, yang belum disiapkan siapa pun. Dalam matematika, argumen uji seperti ini disebut variabel baru."
+      }
+    ],
+    "moral": "Teman yang hanya meneruskan boleh beristirahat, barisannya tetap jalan. Teman yang memakai barang yang diteruskannya tidak boleh ditinggal. Dan dua jalan yang berbeda dianggap sama bila setiap butir sampai di tempat yang sama, asal kita mengujinya dengan butir yang baru jatuh."
+  },
+  "poem": {
+    "title": "Talang yang Boleh Dilepas",
+    "subtitle": "Sepuluh bait empat baris tentang gerobak es tebu di depan cerobong tua, talang bambu yang hanya meneruskan, talang penakar yang tak boleh dilepas, gilingan raksasa dan gilingan kecil, dan batang baru yang tak bisa ditipu.",
+    "image": "/images/konversi-eta/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Cerobong tua menghitung siang,",
+          "gerobak hijau di tepi jalan;",
+          "kulit tebu jatuh bergulung panjang,",
+          "pesawat lewat, tak lagi dipandang."
+        ]
+      },
+      {
+        "lines": [
+          "Sebilah talang, bambu dibelah,",
+          "miring menunggu batang tiba;",
+          "ia menerima, lalu berserah:",
+          "teruskan saja ke rol di muka."
+        ]
+      },
+      {
+        "lines": [
+          "Dua gelas di papan gerobak,",
+          "yang lewat talang, yang langsung dijepit;",
+          "sama penuh, sama hijau, sama semarak,",
+          "lidah tak bisa memilih satu sedikit."
+        ]
+      },
+      {
+        "lines": [
+          "Maka talang itu boleh dilepas,",
+          "kata papan tulis yang berdebu:",
+          "yang hanya meneruskan tanpa membekas",
+          "adalah mesin di ujungnya itu."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi ada talang berlengan kuningan,",
+          "meraba tebal setiap batang;",
+          "ia menyetel rol menurut yang datang,",
+          "lepaskan dia, rol pun bimbang."
+        ]
+      },
+      {
+        "lines": [
+          "Di ruang gilingan yang tinggi atapnya",
+          "rol besi tidur, roda gila diam;",
+          "kakek menyentuh pagar di depannya",
+          "seperti bahu kawan yang lama."
+        ]
+      },
+      {
+        "lines": [
+          "Yang raksasa dan yang sebesar gerobak,",
+          "beri batang yang sama, airnya sama;",
+          "bagi yang minum tak ada yang berbeda,",
+          "dua bentuk, satu jenis saja."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi ujilah dengan batang yang baru,",
+          "yang belum pernah dilihat mesin;",
+          "kendi si curang menyimpan air dahulu,",
+          "batang pilihan tak bisa jadi saksi."
+        ]
+      },
+      {
+        "lines": [
+          "Pasang talang di depan keduanya,",
+          "lalu lepaskan, tinggal mesinnya;",
+          "atau giling batang baru di mulutnya:",
+          "dua aturan, satu maknanya."
+        ]
+      },
+      {
+        "lines": [
+          "Magrib turun di Colomadu,",
+          "terpal menutup rol yang lelah;",
+          "yang dipedulikan, kata kakekku,",
+          "cuma airnya, bukan asalnya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang kadang tertib dan kadang hanya bergema, memakai citra dari gerobak es tebu di depan bekas Pabrik Gula Colomadu: cerobong bata, kulit tebu, talang bambu, rol kuningan, dan ruang gilingan museum. Bait pertama menyiapkan latar. Bait kedua dan ketiga adalah contoh pembuka naskah: λx.fx menerima argumen lalu meneruskannya kepada f, sehingga (λx.fx)N dan fN memberi hasil yang sama. Bait keempat adalah kontraksi-η, λx.Mx →η M. Bait kelima adalah syarat x ∉ FV(M): talang penakar seperti λx.fxx memakai argumennya di dalam mesin, sehingga tak boleh dibuang. Bait keenam dan ketujuh adalah gagasan ekstensionalitas: dua mesin berbeda bentuk dianggap sama bila memberi hasil sama untuk setiap batang. Bait kedelapan adalah syarat x ∉ FV(MN) pada aturan ext, dengan kendi si curang sebagai contoh argumen yang tidak baru. Bait kesembilan adalah dua arah bukti teorema: pasang lalu lepas talang, dan giling batang baru. Bait terakhir kembali ke kakek dan kalimatnya."
+  },
+  "verse": {
+    "surahTitle": "Yang Hanya Meneruskan",
+    "subtitle": "Sembilan ayat alegoris tentang perantara yang tak mengubah apa-apa, perantara yang memakai yang diteruskannya, dua bentuk yang satu perilaku, dan ujian dengan yang baru.",
+    "invocation": "Dengan ketelitian seorang penggiling tua yang mendengar rol kurang minyak dari kejauhan, dan kejujuran seorang penguji yang memilih batang yang baru ditebang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah yang menerima sesuatu lalu menyerahkannya tanpa menambah dan tanpa mengurangi. Ia ada, namun seakan tiada.",
+        "gloss": "Term $\\lambda x.\\, fx$ menerima argumen lalu meneruskannya kepada $f$: untuk setiap $N$, $(\\lambda x.\\, fx)N \\rightarrow_\\beta fN$."
+      },
+      {
+        "number": 2,
+        "text": "Maka bolehlah ia dilewati, dan yang tersisa adalah yang di ujungnya. Tak ada yang hilang karena kepergiannya.",
+        "gloss": "Kontraksi-$\\eta$: $\\lambda x.\\, Mx \\rightarrow_\\eta M$."
+      },
+      {
+        "number": 3,
+        "text": "Kecuali bila ia memakai apa yang ia terima untuk menata yang di ujungnya. Yang demikian bukan perantara; ia bagian dari pekerjaan.",
+        "gloss": "Syarat $x \\notin \\mathrm{FV}(M)$: $\\lambda x.\\, fxx$ tidak boleh disusutkan menjadi $fx$."
+      },
+      {
+        "number": 4,
+        "text": "Dan di mana pun ia bersembunyi, di dalam yang lain atau di samping yang lain, ia boleh dilewati tanpa membongkar yang lain.",
+        "gloss": "Kontraksi-$\\eta$ kompatibel: $g(\\lambda x.\\, hx) \\rightarrow_\\eta gh$ dan $\\lambda y.\\, (\\lambda x.\\, yx) \\rightarrow_\\eta \\lambda y.\\, y$."
+      },
+      {
+        "number": 5,
+        "text": "Catatan yang lama menulis keduanya di dua lembar, karena rupanya berbeda. Perlu satu baris baru supaya keduanya ditulis satu.",
+        "gloss": "Pengayaan: $\\lambda x.\\, fx \\neq_\\beta f$. Kesetaraan-$\\eta$ menambahkan aturan $\\lambda x.\\, fx = f$ pada $=_\\beta$."
+      },
+      {
+        "number": 6,
+        "text": "Ketahuilah bahwa dua yang berlainan rupa dianggap satu bila setiap yang diberikan kepada keduanya kembali dengan buah yang sama.",
+        "gloss": "Gagasan ekstensionalitas: dua term sama bila berperilaku sama untuk argumen yang sama."
+      },
+      {
+        "number": 7,
+        "text": "Namun ujilah keduanya dengan yang baru, yang belum dikenal oleh keduanya. Sebab yang telah menyiapkan jawabannya dapat tampak jujur di hadapan soal yang telah ia kenal.",
+        "gloss": "Aturan $(\\mathrm{ext})$: bila $Mx = Nx$ dengan $x \\notin \\mathrm{FV}(MN)$, maka $M = N$. Contoh $\\lambda y.\\, y$ dan $\\lambda y.\\, x$ menunjukkan mengapa $x$ harus baru."
+      },
+      {
+        "number": 8,
+        "text": "Dua aturan diturunkan, yang satu tentang melewati, yang lain tentang menguji. Lihatlah, keduanya menimbang dengan timbangan yang sama.",
+        "gloss": "Teorema: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$."
+      },
+      {
+        "number": 9,
+        "text": "Yang satu dapat meniru yang lain dengan memasang lalu melepas, dan yang lain dapat meniru yang satu dengan memberi yang baru. Tak ada yang lebih, tak ada yang kurang.",
+        "gloss": "Dua arah bukti: aturan abstraksi lalu $\\eta$ di kedua sisi; satu langkah-$\\beta$ lalu $(\\mathrm{ext})$."
+      }
+    ],
+    "closingReflection": "Banyak hal dalam hidup kita dinilai dari rupanya: dari mana ia datang, bagaimana ia disusun, siapa yang membuatnya. Topik ini mengajarkan cara menilai yang lain, yang lebih jujur terhadap apa yang sebenarnya dilakukan sesuatu. Perantara yang hanya meneruskan boleh dilewati, karena ia tak mengubah apa-apa. Dua mesin yang berbeda rupa boleh dianggap satu, asal keduanya memberi buah yang sama untuk setiap yang diberikan. Tetapi ukuran seperti itu menuntut kejujuran dalam menguji: ujilah dengan yang baru, bukan dengan yang sudah disiapkan. Dan ketika dua cara menilai yang kelihatannya berlainan ternyata menimbang dengan timbangan yang sama, kita boleh yakin bahwa yang ditimbang memang sesuatu yang nyata."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Dua Fungsi Itu Sama?",
+    "setting": "Di bangku kayu panjang di bawah pohon ketapang, di samping gerobak es tebu di depan bekas Pabrik Gula Colomadu, pada sore yang hangat sesudah pembeli mulai sepi. Di papan gerobak berdiri dua gelas air tebu yang sama penuh, sebilah talang bambu bersandar di roda gerobak, dan papan tulis kecil bertuliskan λx.Mx → M. Sokrates duduk bersila, dan seorang murid yang baru menamatkan topik reduksi-β duduk di hadapannya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihat term $\\lambda x.\\, fx$. Apa yang dilakukannya bila diberi sebuah argumen $N$?",
+        "choices": [
+          {
+            "label": "Ia menerapkan $f$ pada $N$: $(\\lambda x.\\, fx)N \\rightarrow_\\beta fN$.",
+            "nextId": "t2",
+            "insight": "Tepat. Satu langkah-$\\beta$ mengganti $x$ dengan $N$ di badan $fx$, dan hasilnya $fN$."
+          },
+          {
+            "label": "Ia mengembalikan $N$ tanpa perubahan.",
+            "nextId": "t2",
+            "insight": "Itu perilaku $\\lambda x.\\, x$. Term $\\lambda x.\\, fx$ menyerahkan argumennya kepada $f$, jadi hasilnya $fN$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dan bila kita memberikan $N$ langsung kepada $f$? Apa yang bisa kita katakan tentang $\\lambda x.\\, fx$ dan $f$ sebagai fungsi?",
+        "choices": [
+          {
+            "label": "Keduanya memberi $fN$ untuk setiap $N$, jadi sebagai fungsi keduanya sama.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah pengamatan yang membuka naskah. Pembungkus $\\lambda x.\\, (\\dots)x$ hanya meneruskan argumennya."
+          },
+          {
+            "label": "Keduanya berbeda, karena $\\lambda x.\\, fx$ lebih panjang.",
+            "nextId": "t3",
+            "insight": "Sebagai tulisan, memang berbeda. Tetapi sebagai fungsi, keduanya memberi $fN$ untuk setiap argumen $N$. Naskah ingin menangkap kesamaan perilaku ini."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah menetapkan kontraksi-$\\eta$: $\\lambda x.\\, Mx \\rightarrow_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$. Mengapa syarat itu perlu? Pikirkan $\\lambda x.\\, fxx$.",
+        "choices": [
+          {
+            "label": "Di $\\lambda x.\\, fxx$, badannya $Mx$ dengan $M \\equiv fx$, dan $x$ bebas di $M$. Membuang pembungkus akan memberi $fx$, yang berperilaku lain.",
+            "nextId": "t4",
+            "insight": "Tepat. Diberi $N$, term asal menjadi $fNN$, sedangkan $fx$ menjadi $fxN$. Pembungkusnya memakai argumen di dalam $M$, jadi ia bukan sekadar perantara."
+          },
+          {
+            "label": "Syarat itu tidak perlu; $\\lambda x.\\, fxx$ boleh disusutkan menjadi $fx$.",
+            "nextId": "t4",
+            "insight": "Coba berikan $N$. $(\\lambda x.\\, fxx)N \\rightarrow_\\beta fNN$, sedangkan $(fx)N$ tetap $fxN$. Keduanya berbeda, jadi syarat $x \\notin \\mathrm{FV}(M)$ memang perlu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Apakah $\\lambda x.\\, xf$ berbentuk $\\lambda x.\\, Mx$?",
+        "choices": [
+          {
+            "label": "Tidak. Badannya menerapkan $x$ pada $f$; argumen terakhirnya $f$, bukan $x$.",
+            "nextId": "t5",
+            "insight": "Benar. Pembungkus yang boleh dibuang harus berbentuk persis $\\lambda x.\\, Mx$, dengan $x$ sebagai argumen terakhir di badan."
+          },
+          {
+            "label": "Ya, dengan $M \\equiv x$.",
+            "nextId": "t5",
+            "insight": "Bila $M \\equiv x$, badannya akan $xx$, bukan $xf$. Term $\\lambda x.\\, xf$ menerapkan argumennya pada $f$; ia bukan perantara bagi fungsi mana pun."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kontraksi-$\\eta$ didefinisikan sebagai relasi kompatibel terkecil. Apa artinya bagi term $g(\\lambda x.\\, hx)$?",
+        "choices": [
+          {
+            "label": "Pembungkus di argumen boleh dibuang: $g(\\lambda x.\\, hx) \\rightarrow_\\eta gh$.",
+            "nextId": "t6",
+            "insight": "Tepat. Kompatibilitas membawa satu langkah kontraksi ke dalam abstraksi dan ke kedua sisi aplikasi."
+          },
+          {
+            "label": "Tidak ada kontraksi, karena term luarnya bukan abstraksi.",
+            "nextId": "t6",
+            "insight": "Term luarnya memang aplikasi, tetapi kontraksi-$\\eta$ kompatibel: pembungkus $\\lambda x.\\, hx$ di posisi argumen boleh dibuang, memberi $gh$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bukankah kontraksi-$\\eta$ sekadar singkatan dari beberapa langkah-$\\beta$?",
+        "choices": [
+          {
+            "label": "Tidak selalu. $\\lambda x.\\, fx$ tidak memuat redeks-$\\beta$, dan $\\lambda x.\\, fx$ serta $f$ adalah bentuk normal-$\\beta$ yang berbeda.",
+            "nextId": "t7",
+            "insight": "Benar. Dengan sifat Church–Rosser dari bab berikutnya, keduanya tidak setara-$\\beta$. Aturan $\\eta$ menambahkan kesamaan baru. Hanya bila $M$ abstraksi, satu langkah-$\\beta$ bisa menggantikan kontraksi-$\\eta$."
+          },
+          {
+            "label": "Ya, setiap kontraksi-$\\eta$ bisa diganti langkah-$\\beta$.",
+            "nextId": "t7",
+            "insight": "Untuk $\\lambda x.\\, fx$ dengan $f$ variabel, tidak ada redeks-$\\beta$ sama sekali. Jadi $\\beta$ saja tak bisa menyusutkannya menjadi $f$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah memperluas $=_\\beta$ dengan aturan $\\lambda x.\\, fx = f$ dan menyebut hasilnya $=_\\eta$. Lalu memperluas $=_\\beta$ dengan aturan lain, $(\\mathrm{ext})$. Apa isi aturan itu?",
+        "choices": [
+          {
+            "label": "Bila $Mx = Nx$ dan $x$ tidak bebas di $M$ maupun $N$, maka $M = N$.",
+            "nextId": "t8",
+            "insight": "Tepat. Dua term yang memberi hasil sama pada argumen baru dianggap sama. Itulah ekstensionalitas."
+          },
+          {
+            "label": "Bila $M = N$, maka $Mx = Nx$.",
+            "nextId": "t8",
+            "insight": "Itu arah sebaliknya, dan sudah diberikan oleh aturan kompatibilitas kesetaraan-$\\beta$. Aturan $(\\mathrm{ext})$ berjalan dari $Mx = Nx$ ke $M = N$, dengan syarat $x \\notin \\mathrm{FV}(MN)$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ambil $M \\equiv \\lambda y.\\, y$ dan $N \\equiv \\lambda y.\\, x$. Keduanya memberi $x$ bila diberi $x$. Bolehkah kita menyimpulkan $M = N$?",
+        "choices": [
+          {
+            "label": "Tidak, karena $x$ bebas di $N$. Argumen ujinya tidak baru, dan memang $M$ serta $N$ berperilaku berbeda pada argumen lain.",
+            "nextId": "t9",
+            "insight": "Benar. Diberi $z$, $M$ memberi $z$ dan $N$ memberi $x$. Syarat $x \\notin \\mathrm{FV}(MN)$ mencegah kesimpulan yang keliru."
+          },
+          {
+            "label": "Boleh, karena $Mx =_\\beta Nx$.",
+            "nextId": "t9",
+            "insight": "Syarat aturan $(\\mathrm{ext})$ tidak terpenuhi: $x \\in \\mathrm{FV}(N)$. Dan kesimpulannya memang salah, karena $M$ mengembalikan argumennya sedangkan $N$ selalu mengembalikan $x$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang teoremanya: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$. Untuk arah pertama, misalkan $Mx =_\\eta Nx$ dengan $x \\notin \\mathrm{FV}(MN)$. Bagaimana mendapatkan $M =_\\eta N$?",
+        "choices": [
+          {
+            "label": "Aturan abstraksi memberi $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$, lalu $\\eta$ di kedua sisi memberi $M =_\\eta N$.",
+            "nextId": "t10",
+            "insight": "Tepat. Syarat $x \\notin \\mathrm{FV}(MN)$ dipakai untuk kedua kontraksi-$\\eta$ itu. Jadi aturan $(\\mathrm{ext})$ tidak menambahkan apa pun pada $=_\\eta$."
+          },
+          {
+            "label": "Dengan mengganti $x$ dengan term apa saja di $Mx =_\\eta Nx$.",
+            "nextId": "t10",
+            "insight": "Itu memberi $MP =_\\eta NP$ untuk $P$ tertentu, tetapi belum $M =_\\eta N$. Caranya: bungkus kedua sisi dengan $\\lambda x$, lalu buang pembungkusnya dengan $\\eta$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan arah kedua: bagaimana aturan $(\\mathrm{ext})$ menghasilkan $\\lambda x.\\, Mx = M$ untuk $x \\notin \\mathrm{FV}(M)$?",
+        "choices": [
+          {
+            "label": "Aturan $\\beta$ memberi $(\\lambda x.\\, Mx)x = Mx$. Karena $x$ tidak bebas di $\\lambda x.\\, Mx$ maupun di $M$, aturan $(\\mathrm{ext})$ memberi $\\lambda x.\\, Mx = M$.",
+            "nextId": "t11",
+            "insight": "Benar. Jadi aturan $\\eta$ bisa diturunkan di $=_{\\mathrm{ext}}$, dan kedua relasi sama."
+          },
+          {
+            "label": "Tidak bisa; aturan $\\eta$ harus ditambahkan sendiri.",
+            "nextId": "t11",
+            "insight": "Bisa. Diberi argumen baru $x$, $\\lambda x.\\, Mx$ dan $M$ sama-sama memberi $Mx$, berkat satu langkah-$\\beta$. Aturan $(\\mathrm{ext})$ lalu menyimpulkan $\\lambda x.\\, Mx = M$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir. Apa arti teorema ini bagi cara kita memandang term lambda?",
+        "choices": [
+          {
+            "label": "Menambahkan aturan $\\eta$ sama dengan memutuskan untuk menilai term dari perilakunya sebagai fungsi, tidak lebih dan tidak kurang.",
+            "nextId": "t12",
+            "insight": "Tepat. Aturan yang kelihatannya hanya urusan tulisan ternyata persis prinsip ekstensionalitas."
+          },
+          {
+            "label": "Aturan $\\eta$ lebih kuat daripada ekstensionalitas.",
+            "nextId": "t12",
+            "insight": "Teorema mengatakan keduanya sama kuat: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$. Tidak ada yang lebih kuat."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi kita belajar bahwa perantara yang hanya meneruskan boleh dilewati, asalkan ia tidak memakai apa yang diteruskannya; dan bahwa dua fungsi yang memberi hasil sama pada argumen yang benar-benar baru boleh dianggap sama. Dua gagasan itu ternyata satu. Kita lanjutkan di bab berikutnya, ketika jalur-jalur reduksi yang berbeda terbukti selalu bertemu kembali."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Satrio · Perakit Si Kempit",
+    "authorHandle": "@satrio_kempit",
+    "authorBio": "Siswa SMK mekatronika di Karanganyar. Merakit robot pemeras tebu dari bambu dan kuningan untuk tugas akhir. Akhir pekan bantu gerobak es tebu budhe di depan De Tjolomadoe, sambil belajar kalkulus lambda dari buku pinjaman.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini sepupuku Anin (kelas 7) nanya: kalau talang cuma nerusin batang tebu ke gilingan, talangnya boleh dilepas nggak? Jawabannya ada di kalkulus lambda, namanya konversi-η. Utas",
+        "likes": "1,4 rb",
+        "reposts": "302"
+      },
+      {
+        "index": 2,
+        "text": "1/ Term λx.fx nerima argumen, terus langsung nyerahin ke f. Kasih N: (λx.fx)N → fN. Kasih N langsung ke f: fN. Sama. Jadi sebagai fungsi, λx.fx ya f itu sendiri.",
+        "formula": "(\\lambda x.\\, fx)N \\rightarrow_\\beta fN",
+        "likes": "611",
+        "reposts": "104"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kontraksi-η: λx.Mx →η M, ASAL x nggak bebas di M. Dan relasinya kompatibel, jadi pembungkus boleh dibuang di mana pun di dalam term. Di gerobak: talang boleh dilepas walaupun Si Kempit lagi dipasang di kereta dorong hotel.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\quad (x \\notin \\mathrm{FV}(M))",
+        "likes": "538",
+        "reposts": "87"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kenapa syaratnya penting? λx.fxx itu bukan talang biasa. Aku bikin Talang Penakar: ngukur batang, nyetel rol menurut batang itu, baru giling. Kalau dilepas jadi fx, rolnya disetel menurut batang yang mana? Kasih N: fNN lawan fxN. Beda.",
+        "formula": "(\\lambda x.\\, fxx)N \\rightarrow_\\beta fNN",
+        "likes": "702",
+        "reposts": "141",
+        "reply": {
+          "handle": "@anin_estebu",
+          "displayName": "Anin",
+          "time": "3 jam lalu",
+          "text": "Jadi Lik Paimo itu Talang Pengantar, kecuali kalau dia minta gelasnya ditulisi nama penumpang. Baru jadi Talang Penakar.",
+          "nestedReply": {
+            "handle": "@satrio_kempit",
+            "displayName": "Satrio",
+            "time": "3 jam lalu",
+            "text": "Contoh ini lebih bagus dari contohku sendiri"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Reduksi-βη: nol langkah atau lebih, tiap langkah boleh β atau η. Contoh: λx.(λy.fy)x bisa η dua kali, atau β sekali lalu η sekali. Dua-duanya sampai f. Kesetaraan-η: kesetaraan-β plus aturan λx.fx = f.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, fy)x \\twoheadrightarrow_{\\beta\\eta} f",
+        "likes": "423",
+        "reposts": "69"
+      },
+      {
+        "index": 6,
+        "text": "5/ Pengayaan: tanpa aturan η, λx.fx dan f TIDAK setara-β. Dua-duanya bentuk normal yang beda, dan Church–Rosser (bab depan) bilang dua bentuk normal-β yang beda nggak pernah setara. Jadi η nambah kesamaan baru, bukan cuma singkatan.",
+        "formula": "\\lambda x.\\, fx \\neq_\\beta f",
+        "likes": "389",
+        "reposts": "58"
+      },
+      {
+        "index": 7,
+        "text": "6/ Ekstensionalitas: kalau Mx = Nx untuk x yang BARU (nggak bebas di M maupun N), maka M = N. Mbahku nyebutnya uji batang baru. Hati-hati: λy.y dan λy.x sama-sama kasih x kalau dikasih x, padahal beda. Itu kayak gilingan curang yang udah nyiapin air dari batang pilihan.",
+        "formula": "\\dfrac{Mx = Nx}{M = N} \\quad x \\notin \\mathrm{FV}(MN)",
+        "likes": "566",
+        "reposts": "97"
+      },
+      {
+        "index": 8,
+        "text": "7/ Teoremanya cakep: M =ext N kalau dan hanya kalau M =η N. Arah satu: bungkus kedua sisi pakai λx, terus buang pakai η. Arah dua: (λx.Mx)x = Mx pakai β, terus ext. Aturan η = ekstensionalitas, persis. Sekarang mau bantu budhe nutup gerobak dulu.",
+        "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N",
+        "likes": "817",
+        "reposts": "176"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari gerobak es tebu di depan bekas Pabrik Gula Colomadu.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang hanya meneruskan boleh dilewati; yang tersisa adalah tujuannya.",
+        "resonance": "Kontraksi-$\\eta$: $\\lambda x.\\, Mx \\rightarrow_\\eta M$."
+      },
+      {
+        "number": "02",
+        "text": "Perantara yang memakai titipannya bukan lagi perantara.",
+        "resonance": "Bila $x \\in \\mathrm{FV}(M)$, seperti di $\\lambda x.\\, fxx$, pembungkusnya tak boleh dibuang."
+      },
+      {
+        "number": "03",
+        "text": "Tak setiap tangan yang menerima adalah tangan yang meneruskan.",
+        "resonance": "$\\lambda x.\\, xf$ dan $\\lambda x.\\, f(gx)$ tidak berbentuk $\\lambda x.\\, Mx$, jadi bukan redeks-$\\eta$."
+      },
+      {
+        "number": "04",
+        "text": "Nilailah mesin dari airnya, bukan dari baut-bautnya.",
+        "resonance": "Ekstensionalitas: dua term sama bila berperilaku sama untuk argumen yang sama."
+      },
+      {
+        "number": "05",
+        "text": "Ujilah dengan yang baru. Yang sudah dikenal bisa dijawab dengan hafalan.",
+        "resonance": "Syarat $x \\notin \\mathrm{FV}(MN)$ pada aturan $(\\mathrm{ext})$; contoh $\\lambda y.\\, y$ dan $\\lambda y.\\, x$."
+      },
+      {
+        "number": "06",
+        "text": "Catatan lama menulis dua kolom karena rupa; catatan baru menulis satu karena buah.",
+        "resonance": "$\\lambda x.\\, fx \\neq_\\beta f$, tetapi $\\lambda x.\\, fx =_\\eta f$."
+      },
+      {
+        "number": "07",
+        "text": "Pasang dulu, lalu lepaskan: kadang jalan terpendek melewati sesuatu yang kemudian dibuang.",
+        "resonance": "Bukti arah pertama: $M =_\\eta \\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx =_\\eta N$."
+      },
+      {
+        "number": "08",
+        "text": "Bila dua timbangan yang berlainan selalu sepakat, yang ditimbang pastilah nyata.",
+        "resonance": "Teorema: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Jepit, Putar, Alirkan",
+    "subtitle": "Catatan batin sebuah robot pemeras dari anyaman bambu di gerobak es tebu Colomadu, dari talang yang dipasang di siang hari sampai terpal yang ditarik menjelang magrib.",
+    "paragraphs": [
+      "Batang datang, jepit, putar, air mengalir ke pancuran, gelas penuh, batang datang lagi, kali ini lewat bilah bambu yang miring di depan dadaku, meluncur, jepit, putar, air mengalir, gelas penuh, dan aku tidak tahu bedanya, rolku tidak tahu bedanya, batang yang meluncur lewat talang dan batang yang dijepitkan tangan remaja itu langsung terasa sama di antara dua rolku, sama tebal, sama basah, sama manis katanya, dan anak berkaus hijau pupus itu mengangkat dua gelas ke arah matahari lama sekali, seolah mencari sesuatu yang tidak ada, lalu remaja itu melepas talangnya, dan batang berikutnya datang langsung, jepit, putar, air, dan aku tetap aku, talang itu tidak pernah menjadi bagian dariku, ia hanya jalan menuju aku.",
+      "Lalu talang yang lain, yang punya lengan kuningan dan tali ke baut celahku, dan setiap batang yang lewat disentuhnya dulu, dan tali itu menarik bautku, celahku melebar untuk batang gemuk, menyempit untuk batang kurus, dan aku suka talang ini karena rolku tidak pernah terlalu sesak atau terlalu longgar, dan anak itu mencoba melepasnya, tangannya berhenti di atas ikatan, dan aku mengerti kenapa, tanpa talang itu bautku tidak tahu harus ditarik sejauh apa, tanpa talang itu aku hanya mesin yang disetel untuk batang yang entah mana, dan aku mencatatnya di anyaman dadaku yang paling dalam: talang yang menyentuh batang bukan talang, ia bagian dari kerja.",
+      "Minggu pagi mereka mendorong gerobak ke halaman museum, dan dari pintu besar yang terbuka aku melihatnya untuk pertama kali, rol-rol besi yang tingginya melebihi dua rumah, roda gila yang diam seperti bulan yang berhenti berputar, dan kakek berpeci itu bilang mesin raksasa itu dan gilingan kecil di gerobak satu jenis, karena batang yang sama memberi air yang sama, dan aku ingin bertanya apakah aku juga satu jenis dengan mereka, aku yang dari bambu dan kuningan, aku yang rolnya sebesar lengan anak-anak, lalu anak itu memberiku sebatang tebu yang baru ditebang, yang belum pernah dilihat mesin mana pun, dan aku menjepit, memutar, mengalirkan, dan kakek itu mencicipi dan mengangguk, dan menjelang magrib terpal ditarik menutupi kepalaku, dan di bawah terpal aku berpikir, kalau aku bisa berpikir, bahwa yang penting memang airnya."
+    ]
+  },
+  "song": {
+    "title": "Talang Pengantar",
+    "artist": "Orkes Keroncong Cerobong Colomadu",
+    "album": "Almanak Kalkulus Lambda · Lagu Kedua Puluh Dua",
+    "tempo": "92 BPM · Irama keroncong yang berayun seperti engkol gilingan diputar",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/konversi-eta/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di depan cerobong tua yang merah bata,",
+          "gerobak hijau membuka pintunya,",
+          "sebilah talang, miring, setia,",
+          "menerima batang, lalu menyerahkannya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lewat talang atau langsung dijepit,",
+          "air yang mengalir sama sedikit-sedikit,",
+          "dua gelas hijau tak bisa dipilih,",
+          "yang meneruskan boleh pergi tanpa sedih."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lepaskan talang, tinggal gilingannya,",
+          "lambda x M x menjadi M saja,",
+          "asal batangnya tak dipakai di dalamnya,",
+          "yang hanya meneruskan, boleh dilupa."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada talang berlengan kuningan,",
+          "mengukur batang, menyetel gilingan,",
+          "yang ini jangan kau tinggalkan,",
+          "sebab batangnya ia pakai sendirian."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gilingan raksasa, gilingan gerobak,",
+          "beri batang baru, airnya tak berbeda,",
+          "jangan batang pilihan yang sudah disiapkan,",
+          "uji yang jujur, dua menjadi satu jenisnya."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua aturan di buku catatan,",
+          "yang satu melepas, yang satu menguji,",
+          "ternyata satu timbangan,",
+          "yang penting airnya, kata Mbah lagi."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebuah orkes keroncong kampung di Colomadu, dengan cak dan cuk yang bersahutan, cello yang dipetik seperti kendang, dan biola yang melengkung di atasnya, pada malam Minggu di halaman dekat gerobak-gerobak es tebu. Iramanya berayun seperti engkol gilingan yang diputar pelan. Bait pertama dan kedua adalah contoh pembuka naskah: λx.fx menerima argumen lalu meneruskannya kepada f, sehingga hasilnya sama. Reff adalah kontraksi-η, λx.Mx →η M, beserta syarat x ∉ FV(M). Bait ketiga adalah contoh λx.fxx, talang penakar yang memakai batangnya sendiri. Bridge adalah aturan ekstensionalitas dengan argumen baru, dan outro adalah teorema: aturan η dan aturan ekstensionalitas menimbang dengan timbangan yang sama."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Kebun Tebu ke Malam di Pulau Abstraksi",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan pelan melewati satu hari di Colomadu: dari subuh di sepetak kebun tebu, pagi di halaman museum gilingan, siang di gerobak es tebu, sore di bangku kayu, sampai malam di sebuah pulau khayalan. Tarik napas dalam-dalam, hembuskan pelan. Biarkan setiap gambar datang tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Kebun Tebu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pinggir sepetak kebun tebu pada subuh yang masih kelabu. Batang-batang tebu berdiri rapat, daunnya yang panjang bergesekan pelan tertiup angin. Di kejauhan, cerobong bata tua mulai tampak dari kabut. Setiap batang di depanmu menunggu: nanti siang ia akan diberikan kepada sebuah gilingan, dan dari gilingan itu akan keluar air. Kau belum tahu gilingan mana, tapi kau tahu batangnya sudah siap.",
+        "sensoryCue": "Dengarkan gemerisik daun tebu yang panjang, dan rasakan embun dingin di ujung jarimu ketika menyentuh batangnya.",
+        "image": "/images/konversi-eta/guided-1.webp",
+        "conceptAnchor": "Sebuah fungsi $f$ dan argumen-argumen yang akan diberikan kepadanya: $fN$ untuk setiap $N$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Gilingan di Pagi Hari",
+        "durationSeconds": 35,
+        "prompt": "Pagi datang. Kau berdiri di halaman museum, di depan pintu besar yang terbuka. Di dalam, rol-rol besi raksasa dan roda gila setinggi dua rumah. Di luar, di dekatmu, gerobak es tebu dengan gilingan baja kecil. Bentuk keduanya jauh berbeda. Bayangkan kau memberi keduanya sebatang tebu yang baru ditebang, yang belum pernah dilihat mesin mana pun, dan dari keduanya keluar air yang sama.",
+        "sensoryCue": "Cium bau besi tua dan minyak dari dalam ruang gilingan, bercampur dengan bau manis tebu dari gerobak.",
+        "image": "/images/konversi-eta/section-kembar.webp",
+        "conceptAnchor": "Aturan ekstensionalitas: bila $Mx = Nx$ dengan $x$ baru, maka $M = N$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Talang di Siang Hari",
+        "durationSeconds": 40,
+        "prompt": "Siang hari, di samping gerobak. Di depanmu berdiri robot dari anyaman bambu dengan dua rol kuningan di dadanya. Sebilah talang bambu miring menunjuk ke celah rolnya. Letakkan sebatang tebu di ujung atas talang. Perhatikan batang itu meluncur, dijepit, dan airnya mengalir ke gelas. Sekarang lepaskan talangnya, dan jepitkan batang yang sama langsung ke rol. Air yang sama. Talang itu tidak pernah menambah apa-apa.",
+        "sensoryCue": "Rasakan permukaan talang bambu yang halus dan licin di telapak tanganmu, dan dengarkan derit pelan rol kuningan yang berputar.",
+        "image": "/images/konversi-eta/section-talang.webp",
+        "conceptAnchor": "Kontraksi-$\\eta$: $\\lambda x.\\, fx \\rightarrow_\\eta f$, karena $(\\lambda x.\\, fx)N$ dan $fN$ tiba di $fN$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Talang yang Tak Boleh Dilepas",
+        "durationSeconds": 35,
+        "prompt": "Sore turun dan cahaya menjadi keemasan. Kini ada talang lain di depan robot itu, talang dengan lengan kuningan yang menyentuh setiap batang dan seutas tali yang tersambung ke baut celah rol. Letakkan tanganmu di atas ikatan talang itu, seolah hendak melepasnya. Lalu tahan. Tanpa talang ini, rol tak tahu harus disetel menurut batang yang mana. Biarkan tanganmu turun pelan.",
+        "sensoryCue": "Rasakan dinginnya lengan kuningan di bawah jarimu, dan dengarkan tali yang menegang setiap kali batang lewat.",
+        "image": "/images/konversi-eta/section-setel.webp",
+        "conceptAnchor": "Syarat $x \\notin \\mathrm{FV}(M)$: $\\lambda x.\\, fxx$ tidak boleh disusutkan menjadi $fx$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Gilingan Langit",
+        "durationSeconds": 40,
+        "prompt": "Malam. Kau berdiri di Pulau Abstraksi, dan di langit di atasmu gilingan-gilingan melayang, masing-masing menerima gilingan lain sebagai batangnya. Di antara mereka terbentang talang-talang bambu yang panjang. Ulurkan tanganmu dan lepaskan satu talang. Kedua gilingan di ujungnya bersentuhan tanpa celah, seolah talang itu tak pernah ada. Di bawah, air dari semua gilingan mengalir menjadi sungai yang berkilau emas dan nila. Tarik napas, dan biarkan sungai itu membawamu pulang.",
+        "sensoryCue": "Rasakan angin malam yang sejuk dan dengarkan gemericik sungai yang mengalir tanpa henti di bawah kakimu.",
+        "image": "/images/konversi-eta/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema: $M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$. Melepas talang dan menguji dengan batang baru ternyata satu timbangan."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh enam pertanyaan yang paling sering muncul tentang konversi-$\\eta$: arti kontraksi $\\lambda x.\\, Mx \\rightarrow_\\eta M$, syarat variabel bebasnya, bentuk-bentuk yang mirip tetapi bukan redeks-$\\eta$, reduksi-$\\beta\\eta$, kesetaraan-$\\eta$, aturan ekstensionalitas, dan bukti bahwa keduanya sama persis.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu kontraksi-$\\eta$?",
+        "answer": "Relasi kompatibel terkecil pada term yang memenuhi $\\lambda x.\\, Mx \\rightarrow_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$. Ia membuang pembungkus yang hanya meneruskan argumennya kepada $M$, di mana pun pembungkus itu berada di dalam term.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\quad (x \\notin \\mathrm{FV}(M))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa $\\lambda x.\\, fx$ dianggap sama dengan $f$?",
+        "answer": "Karena keduanya berperilaku sama sebagai fungsi. Untuk setiap argumen $N$, $(\\lambda x.\\, fx)N \\rightarrow_\\beta fN$, dan $fN$ memang $fN$. Pembungkus $\\lambda x.\\, (\\dots)x$ tidak menambahkan apa-apa."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu reduksi-$\\beta\\eta$?",
+        "answer": "Relasi refleksif dan transitif terkecil yang memuat kontraksi-$\\beta$ dan kontraksi-$\\eta$. Jadi $M \\twoheadrightarrow_{\\beta\\eta} N$ bila $M$ bisa diubah menjadi $N$ dengan nol langkah atau lebih, masing-masing kontraksi-$\\beta$ atau kontraksi-$\\eta$.",
+        "formula": "M \\twoheadrightarrow_{\\beta\\eta} N"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu kesetaraan-$\\eta$?",
+        "answer": "Relasi $=_\\eta$ yang diperoleh dengan menambahkan aturan konversi-$\\eta$, $\\lambda x.\\, fx = f$, pada tujuh aturan kesetaraan-$\\beta$. Aturannya dibaca untuk sembarang term $M$ dengan $x \\notin \\mathrm{FV}(M)$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu aturan ekstensionalitas?",
+        "answer": "Aturan $(\\mathrm{ext})$: bila $Mx = Nx$ dan $x \\notin \\mathrm{FV}(MN)$, maka $M = N$. Dua term yang memberi hasil sama pada argumen baru dianggap sama. Kesetaraan-$\\beta$ yang diperluas dengan aturan ini ditulis $=_{\\mathrm{ext}}$.",
+        "formula": "\\dfrac{Mx = Nx}{M = N} \\quad x \\notin \\mathrm{FV}(MN)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa isi teorema di bagian ini?",
+        "answer": "$M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$. Menambahkan aturan $\\eta$ atau aturan ekstensionalitas pada kesetaraan-$\\beta$ menghasilkan relasi yang sama. Naskah merangkumnya: aturan $\\eta$ memberikan persis ekstensionalitas, dan tidak ada yang lain.",
+        "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N"
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Apa beda reduksi-η dan perluasan-η?",
+        "answer": "Reduksi-$\\eta$ menyusutkan $\\lambda x.\\, Mx$ menjadi $M$. Perluasan-$\\eta$ berjalan sebaliknya: memekarkan $M$ menjadi $\\lambda x.\\, Mx$ dengan $x$ baru. Naskah menyebut keduanya; yang didefinisikan sebagai relasi adalah arah menyusut, sedangkan kesetaraan-$\\eta$ mengizinkan kedua arah."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\lambda x.\\, fxx$?",
+        "answer": "Aplikasi dibaca dari kiri, jadi $\\lambda x.\\, fxx$ berarti $\\lambda x.\\, ((fx)x)$. Badannya berbentuk $Mx$ dengan $M \\equiv fx$. Karena $x$ bebas di $fx$, term ini bukan redeks-$\\eta$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathrm{FV}(MN)$ dalam aturan ekstensionalitas?",
+        "answer": "Himpunan variabel bebas dari aplikasi $MN$, yaitu $\\mathrm{FV}(M) \\cup \\mathrm{FV}(N)$. Jadi syarat $x \\notin \\mathrm{FV}(MN)$ berarti $x$ tidak bebas di $M$ dan tidak bebas di $N$.",
+        "formula": "\\mathrm{FV}(MN) = \\mathrm{FV}(M) \\cup \\mathrm{FV}(N)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $=_X$ di naskah?",
+        "answer": "Di akhir topik reduksi-$\\beta$, naskah berjanji memperluas kesetaraan-$\\beta$ dengan aturan-aturan lain, dan menulis relasi yang diperluas dengan $=_X$, dengan $X$ nama aturan tambahannya. Di topik ini ada dua: $=_\\eta$ dan $=_{\\mathrm{ext}}$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis $\\lambda x.\\, fx = f$ dengan huruf $f$?",
+        "answer": "Naskah memakai $f$ seperti di contoh pembukanya. Yang dimaksud adalah sembarang term $M$ yang tidak memuat $x$ bebas, sama seperti di definisi kontraksi-$\\eta$. Tanpa syarat itu, aturannya akan memberi kesamaan keliru seperti $\\lambda x.\\, xx = x$.",
+        "formula": "\\lambda x.\\, Mx =_\\eta M \\quad (x \\notin \\mathrm{FV}(M))"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, xx$ bisa disusutkan menjadi $x$?",
+        "answer": "Tidak. Badannya $Mx$ dengan $M \\equiv x$, dan $x \\in \\mathrm{FV}(x)$. Syarat kontraksi-$\\eta$ dilanggar. Lagi pula $\\lambda x.\\, xx$ term tertutup, sedangkan $x$ variabel bebas; keduanya jelas berbeda."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, xf$ redeks-$\\eta$?",
+        "answer": "Bukan. Badannya menerapkan $x$ pada $f$, jadi argumen terakhirnya $f$, bukan $x$. Bentuknya bukan $\\lambda x.\\, Mx$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, f(gx)$ bisa disusutkan menjadi $fg$?",
+        "answer": "Tidak. Badannya $f$ diterapkan pada $gx$, bukan pada $x$. Term $\\lambda x.\\, f(gx)$ adalah komposisi \"kerjakan $g$, lalu $f$\", sedangkan $fg$ menerapkan $f$ pada $g$ sendiri. Tidak ada redeks-$\\eta$ di sini."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bukankah kontraksi-$\\eta$ bisa ditiru dengan reduksi-$\\beta$?",
+        "answer": "Hanya bila $M$ abstraksi. Untuk $M \\equiv \\lambda y.\\, N$, satu langkah-$\\beta$ memberi $\\lambda x.\\, N[x/y]$, satu kelas-$\\alpha$ dengan $\\lambda y.\\, N$. Tetapi bila $M$ variabel, seperti di $\\lambda x.\\, fx$, tidak ada redeks-$\\beta$, dan pengayaan: $\\lambda x.\\, fx \\neq_\\beta f$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Mengapa argumen uji di aturan $(\\mathrm{ext})$ harus baru?",
+        "answer": "Karena argumen yang tidak baru bisa menipu. $\\lambda y.\\, y$ dan $\\lambda y.\\, x$ sama-sama memberi $x$ bila diberi $x$, padahal yang pertama fungsi identitas dan yang kedua fungsi konstan $x$. Syarat $x \\notin \\mathrm{FV}(MN)$ mencegah kesimpulan keliru ini.",
+        "formula": "(\\lambda y.\\, y)x =_\\beta x =_\\beta (\\lambda y.\\, x)x"
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa hubungan talang bambu dengan konversi-η?",
+        "answer": "Talang Pengantar menerima sebatang tebu lalu meneruskannya ke rol gilingan. Air yang keluar sama dengan bila batang itu langsung dijepitkan. Talang adalah $\\lambda x.\\, fx$, gilingan adalah $f$, dan melepas talang adalah kontraksi-$\\eta$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa Talang Penakar tidak boleh dilepas?",
+        "answer": "Talang Penakar mengukur batang yang lewat lalu menyetel celah rol menurut batang itu. Batangnya dipakai di dalam mesin, bukan sekadar diteruskan. Itulah $\\lambda x.\\, fxx$: $x$ muncul bebas di $M \\equiv fx$, jadi pembungkusnya tak boleh dibuang."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa arti gilingan curang di pasar malam?",
+        "answer": "Gilingan yang selalu menuang air dari batang pilihan yang sudah disiapkan. Diuji dengan batang pilihan itu, ia tampak sama dengan gilingan jujur. Ia menggambarkan $\\lambda y.\\, x$, yang \"sudah menyiapkan\" $x$, dan mengapa argumen uji aturan $(\\mathrm{ext})$ harus baru."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa topik ini memakai latar gerobak es tebu di Colomadu?",
+        "answer": "Karena gilingan tebu adalah fungsi yang sangat nyata: batang masuk, air keluar. Di depan bekas Pabrik Gula Colomadu, gilingan raksasa yang kini disimpan di museum dan gilingan kecil di gerobak es tebu memberi gambaran konkret untuk ekstensionalitas: berbeda bentuk, sama air."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti arah pertama teorema, dari $=_{\\mathrm{ext}}$ ke $=_\\eta$?",
+        "answer": "Kita tunjukkan bahwa $=_\\eta$ tertutup terhadap $(\\mathrm{ext})$. Bila $Mx =_\\eta Nx$ dengan $x \\notin \\mathrm{FV}(MN)$, aturan abstraksi memberi $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$, lalu $\\eta$ di kedua sisi memberi $M =_\\eta N$. Dengan induksi pada penurunan, setiap kesamaan di $=_{\\mathrm{ext}}$ berlaku di $=_\\eta$.",
+        "formula": "M =_\\eta \\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx =_\\eta N"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti arah kedua, dari $=_\\eta$ ke $=_{\\mathrm{ext}}$?",
+        "answer": "Untuk $x \\notin \\mathrm{FV}(M)$, aturan $\\beta$ memberi $(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx$. Karena $x$ tidak bebas di $\\lambda x.\\, Mx$ maupun di $M$, aturan $(\\mathrm{ext})$ memberi $\\lambda x.\\, Mx =_{\\mathrm{ext}} M$. Jadi aturan $\\eta$ sudah bisa diturunkan di $=_{\\mathrm{ext}}$.",
+        "formula": "(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx \\Rightarrow \\lambda x.\\, Mx =_{\\mathrm{ext}} M"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apakah $\\lambda x.\\, fx =_\\beta f$?",
+        "answer": "Pengayaan: tidak. Keduanya bentuk normal-$\\beta$ yang berbeda, dan sifat Church–Rosser yang dibuktikan di bab berikutnya berakibat bahwa dua bentuk normal-$\\beta$ yang berbeda tidak setara-$\\beta$. Jadi aturan $\\eta$ sungguh menambahkan kesamaan baru."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah numeral satu sama dengan fungsi identitas?",
+        "answer": "Setara-$\\eta$, ya: $\\lambda x.\\, \\lambda y.\\, xy \\rightarrow_\\eta \\lambda x.\\, x$, karena $\\lambda y.\\, xy$ menyusut menjadi $x$. Pengayaan: keduanya tidak setara-$\\beta$, karena keduanya bentuk normal-$\\beta$ yang berbeda.",
+        "formula": "\\overline{1} \\equiv \\lambda x.\\, \\lambda y.\\, xy =_\\eta \\lambda x.\\, x"
+      },
+      {
+        "id": "faq-25",
+        "category": "Lanjutan",
+        "question": "Bila $M \\twoheadrightarrow_{\\beta\\eta} N$, apakah $M =_\\eta N$?",
+        "answer": "Ya. Setiap langkah kontraksi-$\\beta$ adalah aturan $\\beta$ dari kesetaraan-$\\beta$, setiap langkah kontraksi-$\\eta$ adalah aturan $(\\eta)$, keduanya dibawa ke dalam term oleh aturan kompatibilitas, dan rangkaian langkah disambung dengan transitivitas. Kebalikannya tidak berlaku: $f =_\\eta \\lambda x.\\, fx$, tetapi $f$ tidak tereduksi menjadi $\\lambda x.\\, fx$."
+      },
+      {
+        "id": "faq-26",
+        "category": "Lanjutan",
+        "question": "Apa kaitan ekstensionalitas di sini dengan ekstensionalitas di teori himpunan?",
+        "answer": "Pengayaan: gagasannya sama. Di teori himpunan, dua himpunan sama bila anggotanya sama, tak peduli cara mendeskripsikannya. Di sini, dua term sama bila hasilnya sama untuk setiap argumen, tak peduli cara menuliskannya. Dalam matematika biasa, dua fungsi $f, g \\colon A \\to B$ sama bila $f(a) = g(a)$ untuk setiap $a \\in A$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang konversi-η: pengamatan bahwa λx.fx fungsi yang sama dengan f, definisi kontraksi-η, reduksi-βη, kesetaraan-η, aturan ekstensionalitas, serta teorema dan buktinya bahwa M =ext N jika dan hanya jika M =η N. Sesudahnya ada catatan tambahan yang ditandai: definisi induktif kontraksi-η, mengapa syarat variabel bebas perlu, bentuk-bentuk yang bukan redeks-η, kapan β sudah cukup, rincian bukti, numeral satu, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Relasi Lain pada Term",
+        "body": "Ada satu relasi lagi pada term lambda. Di topik variabel bebas kita memakai contoh $\\lambda x.\\, (fx)$, yang menerima sebuah argumen lalu menerapkan $f$ padanya. Dengan kata lain, term itu fungsi yang sama dengan $f$: $(\\lambda x.\\, (fx))N$ dan $fN$ keduanya tereduksi menjadi $fN$. Kita memakai reduksi-$\\eta$ (dan perluasan-$\\eta$) untuk menangkap gagasan ini.",
+        "formula": "(\\lambda x.\\, (fx))N \\twoheadrightarrow_\\beta fN \\qquad fN \\twoheadrightarrow_\\beta fN"
+      },
+      {
+        "kind": "defn",
+        "title": "Kontraksi-$\\eta$, $\\rightarrow_\\eta$",
+        "body": "Kontraksi-$\\eta$ ($\\rightarrow_\\eta$) adalah relasi kompatibel terkecil pada term yang memenuhi syarat berikut:\n$\\lambda x.\\, Mx \\rightarrow_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\quad \\text{asalkan } x \\notin \\mathrm{FV}(M)"
+      },
+      {
+        "kind": "defn",
+        "title": "Reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$",
+        "body": "Reduksi-$\\beta\\eta$ ($\\twoheadrightarrow_{\\beta\\eta}$) adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$, yaitu aturan refleksivitas dan transitivitas ditambah dua aturan berikut:\n1. Bila $M \\rightarrow_\\beta N$, maka $M \\twoheadrightarrow_{\\beta\\eta} N$.\n2. Bila $M \\rightarrow_\\eta N$, maka $M \\twoheadrightarrow_{\\beta\\eta} N$.",
+        "formula": "\\dfrac{M \\rightarrow_\\beta N}{M \\twoheadrightarrow_{\\beta\\eta} N} \\qquad \\dfrac{M \\rightarrow_\\eta N}{M \\twoheadrightarrow_{\\beta\\eta} N}"
+      },
+      {
+        "kind": "defn",
+        "title": "Kesetaraan-$\\eta$, $=_\\eta$",
+        "body": "Kita memperluas relasi ekuivalensi $=_\\beta$ dengan aturan konversi-$\\eta$:\n$\\lambda x.\\, fx = f$,\ndan menulis relasi yang diperluas itu $=_\\eta$.",
+        "formula": "\\lambda x.\\, fx =_\\eta f"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Kaitan dengan Ekstensionalitas",
+        "body": "Kesetaraan-$\\eta$ penting karena berkaitan dengan ekstensionalitas term lambda."
+      },
+      {
+        "kind": "defn",
+        "title": "Ekstensionalitas",
+        "body": "Kita memperluas relasi ekuivalensi $=_\\beta$ dengan aturan $(\\mathrm{ext})$:\nbila $Mx = Nx$, maka $M = N$, asalkan $x \\notin \\mathrm{FV}(MN)$,\ndan menulis relasi yang diperluas itu $=_{\\mathrm{ext}}$.",
+        "formula": "\\dfrac{Mx = Nx}{M = N} \\quad x \\notin \\mathrm{FV}(MN)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Makna Aturan Itu",
+        "body": "Secara kasar, aturan itu menyatakan bahwa dua term, bila dilihat sebagai fungsi, sebaiknya dianggap sama bila keduanya berperilaku sama untuk argumen yang sama. Sekarang kita buktikan bahwa aturan $\\eta$ memberikan persis ekstensionalitas, dan tidak ada yang lain."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$M =_{\\mathrm{ext}} N$ jika dan hanya jika $M =_\\eta N$.\nBukti. Pertama kita buktikan bahwa $=_\\eta$ tertutup terhadap aturan ekstensionalitas, yaitu aturan $(\\mathrm{ext})$ tidak menambahkan apa pun pada $=_\\eta$. Dengan begitu $=_\\eta$ memuat $=_{\\mathrm{ext}}$, dan bila $M =_{\\mathrm{ext}} N$, maka $M =_\\eta N$.\nUntuk membuktikan bahwa $=_\\eta$ tertutup terhadap $(\\mathrm{ext})$, perhatikan bahwa untuk setiap $M = N$ yang diturunkan dengan aturan $(\\mathrm{ext})$, kita punya $Mx =_\\eta Nx$ sebagai premis. Maka $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$ menurut salah satu aturan $=_\\beta$, dan menerapkan $\\eta$ pada kedua sisi memberi $M =_\\eta N$.\nSerupa, kita buktikan bahwa aturan $\\eta$ termuat dalam $=_{\\mathrm{ext}}$. Untuk sembarang $\\lambda x.\\, Mx$ dan $M$ dengan $x \\notin \\mathrm{FV}(M)$, kita punya $(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx$, yang memberi $\\lambda x.\\, Mx =_{\\mathrm{ext}} M$ menurut aturan $(\\mathrm{ext})$.",
+        "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kontraksi-$\\eta$ sebagai Definisi Induktif",
+        "body": "Seperti perubahan variabel terikat di topik konversi-$\\alpha$, \"relasi kompatibel terkecil\" bisa dibuka menjadi empat aturan: (1) bila $x \\notin \\mathrm{FV}(M)$ maka $\\lambda x.\\, Mx \\rightarrow_\\eta M$; (2) bila $N \\rightarrow_\\eta N'$ maka $\\lambda y.\\, N \\rightarrow_\\eta \\lambda y.\\, N'$; (3) bila $P \\rightarrow_\\eta P'$ maka $PQ \\rightarrow_\\eta P'Q$; (4) bila $Q \\rightarrow_\\eta Q'$ maka $PQ \\rightarrow_\\eta PQ'$. Contoh: $\\lambda y.\\, (\\lambda x.\\, yx) \\rightarrow_\\eta \\lambda y.\\, y$ memakai aturan 1 lalu aturan 2.",
+        "formula": "\\dfrac{x \\notin \\mathrm{FV}(M)}{\\lambda x.\\, Mx \\rightarrow_\\eta M}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Syarat $x \\notin \\mathrm{FV}(M)$ Perlu",
+        "body": "Contoh tambahan: $\\lambda x.\\, fxx$, yaitu $\\lambda x.\\, ((fx)x)$, berbentuk $\\lambda x.\\, Mx$ dengan $M \\equiv fx$. Tetapi $x \\in \\mathrm{FV}(fx)$. Membuang pembungkusnya akan memberi $fx$, yang berperilaku lain: $(\\lambda x.\\, fxx)N \\rightarrow_\\beta fNN$, sedangkan $(fx)N \\equiv fxN$. Demikian pula $\\lambda x.\\, xx$ tidak boleh disusutkan menjadi $x$.",
+        "formula": "(\\lambda x.\\, fxx)N \\rightarrow_\\beta fNN \\qquad (fx)N \\equiv fxN"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bentuk yang Bukan Redeks-$\\eta$",
+        "body": "Pembungkus yang boleh dibuang harus berbentuk persis $\\lambda x.\\, Mx$, dengan $x$ sebagai argumen terakhir badan dan tidak bebas di $M$. Contoh tambahan yang bukan redeks-$\\eta$: $\\lambda x.\\, xf$ (argumennya $f$), $\\lambda x.\\, f(gx)$ (argumennya $gx$), dan $\\lambda f.\\, \\lambda x.\\, f(fx)$ (badan dalamnya $f$ diterapkan pada $fx$)."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kapan $\\beta$ Sudah Cukup",
+        "body": "Pengayaan: bila $M$ abstraksi $\\lambda y.\\, N$, badan $Mx$ adalah redeks, dan $\\lambda x.\\, (\\lambda y.\\, N)x \\rightarrow_\\beta \\lambda x.\\, N[x/y]$. Karena $x \\notin \\mathrm{FV}(\\lambda y.\\, N)$, term itu hanya berbeda nama variabel terikat dari $\\lambda y.\\, N$, jadi satu kelas-$\\alpha$. Kontraksi-$\\eta$ benar-benar dibutuhkan bila $M$ bukan abstraksi, misalnya $\\lambda x.\\, fx$ dengan $f$ variabel, yang tidak memuat redeks-$\\beta$. Dengan sifat Church–Rosser dari bab berikutnya, $\\lambda x.\\, fx \\neq_\\beta f$.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, N)x \\rightarrow_\\beta \\lambda x.\\, N[x/y] =_\\alpha \\lambda y.\\, N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Syarat pada Definisi $=_\\eta$",
+        "body": "Naskah menulis aturan konversi-$\\eta$ sebagai $\\lambda x.\\, fx = f$, tanpa mengulang syarat variabel bebasnya. Sesuai definisi kontraksi-$\\eta$ dan bukti teorema, aturan itu dibaca untuk sembarang term $M$: $\\lambda x.\\, Mx =_\\eta M$ asalkan $x \\notin \\mathrm{FV}(M)$. Tanpa syarat ini kita akan mendapat kesamaan keliru seperti $\\lambda x.\\, xx =_\\eta x$. Karena tujuh aturan kesetaraan-$\\beta$ ikut berlaku, $=_\\eta$ adalah relasi ekuivalensi yang kompatibel, dan bila $M \\twoheadrightarrow_{\\beta\\eta} N$ maka $M =_\\eta N$.",
+        "formula": "\\lambda x.\\, Mx =_\\eta M \\quad (x \\notin \\mathrm{FV}(M))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Syarat $x \\notin \\mathrm{FV}(MN)$ Perlu",
+        "body": "Contoh tambahan: $M \\equiv \\lambda y.\\, y$ dan $N \\equiv \\lambda y.\\, x$ memenuhi $Mx =_\\beta x =_\\beta Nx$. Tetapi $M$ fungsi identitas dan $N$ fungsi konstan $x$: diberi $z$, yang satu memberi $z$ dan yang lain $x$. Aturan $(\\mathrm{ext})$ tidak boleh dipakai, karena $x \\in \\mathrm{FV}(N)$. Argumen uji harus baru bagi kedua term.",
+        "formula": "(\\lambda y.\\, y)z =_\\beta z \\qquad (\\lambda y.\\, x)z =_\\beta x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Bukti Arah Pertama",
+        "body": "\"Menerapkan $\\eta$ pada kedua sisi\" berarti: $M =_\\eta \\lambda x.\\, Mx$ oleh aturan $(\\eta)$ dan simetri, sah karena $x \\notin \\mathrm{FV}(M)$; lalu $\\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx$ oleh aturan abstraksi; lalu $\\lambda x.\\, Nx =_\\eta N$ oleh $(\\eta)$, sah karena $x \\notin \\mathrm{FV}(N)$. Kedua syarat ini datang dari syarat $x \\notin \\mathrm{FV}(MN)$ aturan $(\\mathrm{ext})$. Secara formal, \"tertutup terhadap $(\\mathrm{ext})$\" dibuktikan dengan induksi pada panjang penurunan $M =_{\\mathrm{ext}} N$: baris yang memakai tujuh aturan lama juga sah di $=_\\eta$, dan baris yang memakai $(\\mathrm{ext})$ diganti tiga baris di atas.",
+        "formula": "M =_\\eta \\lambda x.\\, Mx =_\\eta \\lambda x.\\, Nx =_\\eta N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Bukti Arah Kedua",
+        "body": "Kesamaan $(\\lambda x.\\, Mx)x =_{\\mathrm{ext}} Mx$ adalah aturan 7 kesetaraan-$\\beta$: $(\\lambda x.\\, Mx)x =_\\beta (Mx)[x/x]$, dan mengganti $x$ dengan $x$ tidak mengubah apa-apa. Aturan $(\\mathrm{ext})$ lalu dipakai dengan $\\lambda x.\\, Mx$ di tempat $M$ dan $M$ di tempat $N$. Syaratnya terpenuhi karena $\\mathrm{FV}(\\lambda x.\\, Mx) = \\mathrm{FV}(M) \\setminus \\{x\\}$ dan $x \\notin \\mathrm{FV}(M)$. Dengan induksi pada penurunan, setiap $M =_\\eta N$ berlaku sebagai $M =_{\\mathrm{ext}} N$.",
+        "formula": "(\\lambda x.\\, Mx)x =_\\beta (Mx)[x/x] = Mx"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Numeral Satu dan Identitas",
+        "body": "Contoh tambahan: numeral Church untuk satu adalah $\\overline{1} \\equiv \\lambda x.\\, \\lambda y.\\, xy$. Subterm $\\lambda y.\\, xy$ menyusut menjadi $x$, jadi $\\overline{1} \\rightarrow_\\eta \\lambda x.\\, x$. Pengayaan: keduanya bentuk normal-$\\beta$ yang berbeda, jadi tidak setara-$\\beta$. Kesamaan $\\overline{1} =_\\eta \\lambda x.\\, x$ baru muncul setelah aturan $\\eta$ ditambahkan. Numeral dua, $\\lambda x.\\, \\lambda y.\\, x(xy)$, tidak memuat redeks-$\\eta$.",
+        "formula": "\\overline{1} \\equiv \\lambda x.\\, \\lambda y.\\, xy \\rightarrow_\\eta \\lambda x.\\, x"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Bentuk Normal-$\\beta\\eta$",
+        "body": "Cari bentuk normal-$\\beta\\eta$ dari $\\lambda x.\\, \\lambda y.\\, (\\lambda z.\\, z)xy$. Jawaban: jalan pertama, kontraksi-$\\beta$ pada $(\\lambda z.\\, z)x$ memberi $\\lambda x.\\, \\lambda y.\\, xy$, lalu kontraksi-$\\eta$ memberi $\\lambda x.\\, x$. Jalan kedua, badan dalam $((\\lambda z.\\, z)x)y$ berbentuk $My$ dengan $y \\notin \\mathrm{FV}(M)$, jadi $\\lambda y.\\, ((\\lambda z.\\, z)x)y \\rightarrow_\\eta (\\lambda z.\\, z)x$; lalu $\\lambda x.\\, (\\lambda z.\\, z)x \\rightarrow_\\eta \\lambda z.\\, z$. Kedua jalan tiba di fungsi identitas."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: $\\lambda x.\\, xf$ dan $\\lambda x.\\, (\\lambda y.\\, yx)f$",
+        "body": "Apakah kedua term memuat redeks-$\\eta$? Jawaban: $\\lambda x.\\, xf$ tidak, karena argumen terakhir badannya $f$. Term $\\lambda x.\\, (\\lambda y.\\, yx)f$ juga tidak berbentuk $\\lambda x.\\, Mx$, karena argumen terakhirnya $f$; subterm $\\lambda y.\\, yx$ juga bukan redeks-$\\eta$. Tetapi ada redeks-$\\beta$: $\\lambda x.\\, (\\lambda y.\\, yx)f \\rightarrow_\\beta \\lambda x.\\, fx$, dan sesudah itu $\\lambda x.\\, fx \\rightarrow_\\eta f$. Jadi $\\lambda x.\\, (\\lambda y.\\, yx)f \\twoheadrightarrow_{\\beta\\eta} f$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Numeral Dua",
+        "body": "Apakah $\\lambda f.\\, \\lambda x.\\, f(fx)$ bisa disusutkan dengan kontraksi-$\\eta$? Jawaban: tidak. Badan luarnya abstraksi, bukan aplikasi. Badan dalamnya $f(fx)$ adalah $f$ yang diterapkan pada $fx$, bukan pada $x$. Tidak ada subterm berbentuk $\\lambda x.\\, Mx$ dengan $x \\notin \\mathrm{FV}(M)$, dan tidak ada redeks-$\\beta$. Term ini sudah normal-$\\beta\\eta$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Numeral Satu dengan Aturan $(\\mathrm{ext})$",
+        "body": "Buktikan $\\lambda x.\\, \\lambda y.\\, xy =_{\\mathrm{ext}} \\lambda x.\\, x$ tanpa aturan $\\eta$. Jawaban: ambil $z$ baru. Aturan 7 memberi $(\\lambda x.\\, \\lambda y.\\, xy)z =_{\\mathrm{ext}} \\lambda y.\\, zy$ dan $(\\lambda x.\\, x)z =_{\\mathrm{ext}} z$. Untuk $\\lambda y.\\, zy =_{\\mathrm{ext}} z$: ambil $y$, yang tidak bebas di $\\lambda y.\\, zy$ maupun $z$; $(\\lambda y.\\, zy)y =_{\\mathrm{ext}} zy$, jadi $(\\mathrm{ext})$ memberi $\\lambda y.\\, zy =_{\\mathrm{ext}} z$. Dengan transitivitas, $(\\lambda x.\\, \\lambda y.\\, xy)z =_{\\mathrm{ext}} (\\lambda x.\\, x)z$, dan karena $z$ tidak bebas di kedua term tertutup itu, $(\\mathrm{ext})$ memberi kesamaan yang diminta."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Gerobak Es Tebu di Colomadu",
+        "body": "Si Kempit, robot pemeras berol kuningan, adalah term $f$. Talang Pengantar yang hanya meneruskan batang adalah $\\lambda x.\\, fx$, dan dua gelas yang sama penuh adalah $(\\lambda x.\\, fx)N \\rightarrow_\\beta fN$. Melepas talang adalah kontraksi-$\\eta$. Talang Penakar yang menyetel rol menurut batang yang lewat adalah $\\lambda x.\\, fxx$, yang tak boleh disusutkan karena $x \\in \\mathrm{FV}(fx)$. Dua talang bersambung yang dilepas dalam urutan berbeda adalah reduksi-$\\beta\\eta$, dan baris kedelapan di buku catatan gerobak adalah kesetaraan-$\\eta$. Gilingan raksasa di museum dan gilingan kecil di gerobak menggambarkan ekstensionalitas, uji Mbah Kasimin dengan batang baru adalah aturan $(\\mathrm{ext})$, dan gilingan curang di pasar malam adalah contoh $\\lambda y.\\, y$ dan $\\lambda y.\\, x$. Jawaban Mas Satrio, \"persis\", adalah teorema $M =_{\\mathrm{ext}} N \\iff M =_\\eta N$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{$\\eta$-conversion}\n\nThere is another relation on $\\lambda$ terms. In \\olref[fv]{sec} we\nused the example $\\lambd[x][(fx)]$, which accepts an argument and\napplies $f$ to it.  In other words, it is the same function as~$f$:\n$\\lambd[x][(fx)]N$ and $fN$ both reduce to~$fN$.  We use\n$\\eta$-reduction (and $\\eta$-extension) to capture this idea.\n\n\\begin{defn}[$\\eta$-contraction, $\\eredone$]\n  \\emph{$\\eta$-contraction} ($\\eredone$) is the smallest compatible relation\n  on terms satisfying the following condition:\n  \\[\n    \\lambd[x][M x] \\eredone M \\text{ provided } x \\notin FV(M)\n  \\]\n\\end{defn}\n\n\\begin{defn}[$\\beta\\eta$-reduction, $\\bered$]\n  \\emph{$\\beta\\eta$-reduction} ($\\bered$) is the smallest reflexive,\n  transitive relation on terms containing $\\bredone$ and $\\eredone$,\n  i.e., the rules of reflexivity and transitivity plus the following two\n  rules:\n  \\begin{enumerate}\n  \\item If $M \\bredone N$ then $M \\bered N$.\n  \\item If $M \\eredone N$ then $M \\bered N$.\n  \\end{enumerate}\n\\end{defn}\n\n\\begin{defn}\n  We extend the equivalence relation $\\equal$ with the $\\eta$-conversion rule:\n  \\[\n  \\lambd[x][f x] \\equal f\n  \\]\n  and denote the extended relation as $\\equal[\\eta]$.\n\\end{defn}\n\n$\\eta$-equivalence is important because it is related to extensionality\nof lambda terms:\n\n\\begin{defn}[Extensionality]\n  We extend the equivalence relation $\\equal$ with the (\\ext) rule:\n  \\begin{center}\n  If $Mx \\equal Nx$ then $M \\equal N$, provided $x \\notin FV(MN)$.\n  \\end{center}\n  and denote the extended relation as $\\equal[\\ext]$.\n\\end{defn}\n\nRoughly speaking, the rule states that two terms, viewed as functions,\nshould be considered equal if they behave the same for the same\nargument.\n\nWe now prove that the $\\eta$ rule provides exactly the extensionality,\nand nothing else.\n\n\\begin{thm}\n  $M \\equal[\\ext] N$ if and only if $M \\equal[\\eta] N$.\n\\end{thm}\n\n\\begin{proof}\n  First we prove that $\\equal[\\eta]$ is closed under the\n  extensionality rule. That is, $ext$ rule doesn't add anything to\n  $\\equal[\\eta]$. We then have $\\equal[\\eta]$ contains $\\equal[\\ext]$,\n  and if $M \\equal[\\ext] N$, then $M \\equal[\\eta] N$.\n\n  To prove $\\equal[\\eta]$ is closed under \\ext, note that for any $M\n  \\equal N$ derived by the \\ext{} rule, we have $Mx\n  \\equal[\\eta] Nx$ as premise. Then we have $\\lambd[x][Mx]\n  \\equal[\\eta] \\lambd[x][Nx]$ by a rule of $\\equal$, applying $\\eta$\n  on both sides gives us $M \\equal[\\eta] N$.\n\n  Similarly we prove that the $\\eta$ rule is contained in\n  $\\equal[ext]$. For any $\\lambd[x][Mx]$ and $M$ with $x \\notin\n  FV(M)$, we have that $(\\lambd[x][Mx])x \\equal[\\ext] Mx$,\n  giving us $\\lambd[x][Mx] \\equal[\\ext] M$ by the \\ext{} rule.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Motivating Example",
+        "text": "The term λx.(fx) accepts an argument and applies f to it, so it is the same function as f: applied to N, both reduce to fN.",
+        "formula": "(\\lambda x.\\, fx)N \\rightarrow_\\beta fN"
+      },
+      {
+        "heading": "Eta-Contraction",
+        "text": "The smallest compatible relation on terms with λx.Mx contracting to M, provided x is not free in M.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\quad (x \\notin \\mathrm{FV}(M))"
+      },
+      {
+        "heading": "Extensionality",
+        "text": "Beta-equivalence extended with the rule: if Mx = Nx then M = N, provided x is not free in MN.",
+        "formula": "\\dfrac{Mx = Nx}{M = N} \\quad x \\notin \\mathrm{FV}(MN)"
+      },
+      {
+        "heading": "The Theorem",
+        "text": "The eta rule provides exactly extensionality and nothing else: M is ext-equal to N if and only if M is eta-equal to N.",
+        "formula": "M =_{\\mathrm{ext}} N \\iff M =_\\eta N"
+      }
+    ]
+  }
+}

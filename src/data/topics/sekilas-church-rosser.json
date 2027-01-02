@@ -1,0 +1,1594 @@
+{
+  "sectionId": "lam-int-cr",
+  "slug": "sekilas-church-rosser",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Dua Alur Selalu Bertemu Lagi",
+  "originalTitle": "The Church–Rosser Property",
+  "texPath": "content/lambda-calculus/introduction/church-rosser.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/church-rosser.tex",
+  "concepts": [
+    {
+      "id": "cr-recall-reduction",
+      "kind": "Penjelasan",
+      "label": "Mengingat Reduksi: $\\to_\\beta$ dan $\\twoheadrightarrow_\\beta$",
+      "formula": "(\\lambda x.\\, M)N \\;\\to_\\beta\\; M[N/x]",
+      "summary": "Sebuah redeks adalah term berbentuk $(\\lambda x.\\, M)N$; mengganti redeks itu dengan kontraktumnya $M[N/x]$ disebut kontraksi-$\\beta$. Bila $P$ menjadi $P'$ dengan mengontraksi satu subterm, ditulis $P \\to_\\beta P'$ (reduksi satu langkah). Bila $P'$ dicapai dari $P$ lewat sejumlah langkah, boleh juga nol langkah, ditulis $P \\twoheadrightarrow_\\beta P'$. Term yang tak bisa direduksi lagi disebut term dalam bentuk normal.",
+      "connectionNote": "Setiap jeram di Serayu adalah satu langkah: perahu turun dari satu kedung ke kedung berikutnya. Mengarungi seluruh ruas, berapa pun jeramnya, adalah $\\twoheadrightarrow_\\beta$."
+    },
+    {
+      "id": "cr-two-redexes",
+      "kind": "Contoh",
+      "label": "Satu Term, Dua Redeks",
+      "formula": "(\\lambda x.\\, xx)\\big((\\lambda y.\\, y)z\\big)",
+      "summary": "Term $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ memuat dua redeks: seluruh term itu sendiri, dan subterm $(\\lambda y.\\, y)z$ di dalamnya. Kita bebas memilih redeks mana yang dikontraksi lebih dulu, jadi term ini bisa disederhanakan lewat dua jalur yang berbeda.",
+      "connectionNote": "Watu Lawang, batu besar di tengah Serayu, membelah arus menjadi alur kiri dan alur kanan. Perahu bebas mengambil yang mana pun."
+    },
+    {
+      "id": "cr-two-paths",
+      "kind": "Contoh",
+      "label": "Jalur Panjang dan Jalur Pendek, Satu Tujuan",
+      "formula": "\\begin{aligned} &(\\lambda x.\\, xx)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta \\big((\\lambda y.\\, y)z\\big)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta z\\big((\\lambda y.\\, y)z\\big) \\to_\\beta zz \\\\ &(\\lambda x.\\, xx)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta (\\lambda x.\\, xx)z \\to_\\beta zz \\end{aligned}",
+      "summary": "Mengontraksi redeks luar lebih dulu menggandakan redeks dalam, sehingga butuh tiga langkah untuk tiba di $zz$. Mengontraksi redeks dalam lebih dulu hanya butuh dua langkah. Panjang jalurnya berbeda, tetapi keduanya tiba di term yang sama, $zz$.",
+      "connectionNote": "Alur kiri Watu Lawang punya tiga jeram, alur kanan hanya dua. Perahu Carini dan perahu Mas Aryo tiba pada waktu yang berbeda, tetapi di kedung yang sama."
+    },
+    {
+      "id": "cr-erase",
+      "kind": "Contoh",
+      "label": "Redeks yang Dibuang",
+      "formula": "(\\lambda x.\\, z)\\big((\\lambda y.\\, y)w\\big) \\to_\\beta z",
+      "summary": "Satu langkah reduksi bisa membuang pekerjaan: kontraksi redeks luar $(\\lambda x.\\, z)((\\lambda y.\\, y)w)$ langsung memberi $z$, sedangkan jalur redeks dalam dulu butuh dua langkah, $\\to_\\beta (\\lambda x.\\, z)w \\to_\\beta z$. Reduksi bisa menyalin dan bisa membuang, sehingga ketakbergantungan hasil pada urutan bukan hal yang jelas dengan sendirinya.",
+      "connectionNote": "Celah sempit di bawah Watu Lawang melompati dua jeram sekaligus, tetapi tetap berakhir di Kedung Temu."
+    },
+    {
+      "id": "cr-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Church–Rosser",
+      "formula": "M \\twoheadrightarrow_\\beta N_1 \\text{ dan } M \\twoheadrightarrow_\\beta N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P \\text{ dan } N_2 \\twoheadrightarrow_\\beta P",
+      "summary": "Misalkan $M$, $N_1$, dan $N_2$ term sehingga $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$. Maka ada term $P$ sehingga $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Dengan kata lain, dua jalur reduksi yang berpisah dari term yang sama selalu bisa dipertemukan lagi. Naskah pengantar menyatakan teorema ini tanpa bukti; buktinya ada di bab Sifat Church–Rosser.",
+      "connectionNote": "Lik Tarsono berkata: dari batu mana pun perahu berpisah, selalu ada kedung di hilir tempat keduanya bisa bertemu lagi."
+    },
+    {
+      "id": "cr-diamond",
+      "kind": "Penjelasan",
+      "label": "Gambar Berlian",
+      "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow\\!\\!\\swarrow & & \\searrow\\!\\!\\searrow \\\\ N_1 & & N_2 \\\\ \\searrow\\!\\!\\searrow & & \\swarrow\\!\\!\\swarrow \\\\ & P & \\end{array}",
+      "summary": "Teorema Church–Rosser sering digambar sebagai berlian: $M$ di puncak, $N_1$ dan $N_2$ di kiri dan kanan, $P$ di dasar. Dua sisi atas diketahui, dua sisi bawah dijamin ada. Setiap sisi adalah reduksi dengan nol atau lebih langkah, jadi sisi yang berhadapan tidak harus sama panjang.",
+      "connectionNote": "Di Papan Alur koperasi pemandu, setiap batu pembelah digambar dengan dua garis yang menyebar lalu menyatu lagi di sebuah kedung, seperti belah ketupat."
+    },
+    {
+      "id": "cr-normal-form",
+      "kind": "Definisi",
+      "label": "Bentuk Normal",
+      "formula": "N \\text{ dalam bentuk normal} \\iff \\text{tak ada } N' \\text{ dengan } N \\to_\\beta N'",
+      "summary": "Term yang tak bisa direduksi-$\\beta$ lagi, yaitu yang tak memuat redeks satu pun, disebut term tak tereduksi-$\\beta$ atau term dalam bentuk normal-$\\beta$. Contohnya $zz$, $\\lambda x.\\, x$, dan $\\lambda x.\\, \\lambda y.\\, x$. Dari term dalam bentuk normal, satu-satunya reduksi yang mungkin adalah reduksi nol langkah.",
+      "connectionNote": "Muara adalah tempat air berhenti mengalir turun. Tak ada jeram lagi sesudahnya."
+    },
+    {
+      "id": "cr-corollary",
+      "kind": "Proposisi",
+      "label": "Akibat: Bentuk Normal Itu Tunggal",
+      "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2,\\; N_1, N_2 \\text{ normal} \\;\\Longrightarrow\\; N_1 \\equiv N_2",
+      "summary": "Misalkan $M$ bisa direduksi ke bentuk normal. Maka bentuk normal itu tunggal. Buktinya: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, teorema memberi $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Bila $N_1$ dan $N_2$ keduanya dalam bentuk normal, hal itu hanya mungkin bila $N_1 \\equiv P \\equiv N_2$.",
+      "connectionNote": "Serayu hanya punya satu muara. Perahu yang sampai ke muara, lewat alur mana pun, sampai di muara yang sama."
+    },
+    {
+      "id": "cr-alpha",
+      "kind": "Penjelasan",
+      "label": "Arti $\\equiv$: Sama Sampai Penggantian Nama Variabel Terikat",
+      "formula": "\\lambda x.\\, x \\;\\equiv\\; \\lambda y.\\, y",
+      "summary": "Tanda $\\equiv$ berarti kesamaan sintaksis. Sejak topik sintaks, dua term yang hanya berbeda pada nama variabel terikatnya, yaitu term yang setara-$\\alpha$ ($\\lambda x.\\, x =_\\alpha \\lambda y.\\, y$), dianggap term yang sama. Jadi ketunggalan bentuk normal berarti tunggal sampai penggantian nama variabel terikat: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dihitung satu bentuk normal, bukan dua.",
+      "connectionNote": "Kedung Temu disebut Kedung Ageng oleh orang desa seberang. Dua nama, satu kedung."
+    },
+    {
+      "id": "cr-omega",
+      "kind": "Contoh",
+      "label": "Term Tanpa Bentuk Normal: $\\Omega$",
+      "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\;\\to_\\beta\\; (\\lambda x.\\, xx)(\\lambda x.\\, xx)",
+      "summary": "Term $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$, sering disingkat $\\Omega$, hanya punya satu redeks, dan mengontraksinya menghasilkan term itu lagi. Ia tak pernah mencapai bentuk normal. Akibat tadi diawali kata \"misalkan $M$ bisa direduksi ke bentuk normal\"; untuk $\\Omega$ akibat itu tidak menjanjikan apa pun.",
+      "connectionNote": "Kedung Puter adalah pusaran yang tak punya jalan keluar: perahu yang masuk hanya berputar di tempat, tak pernah tiba di muara."
+    },
+    {
+      "id": "cr-not-every-path",
+      "kind": "Contoh",
+      "label": "Pengayaan: Jalur yang Tak Pernah Tiba",
+      "formula": "(\\lambda x.\\, y)\\Omega \\;\\to_\\beta\\; y \\qquad (\\lambda x.\\, y)\\Omega \\;\\to_\\beta\\; (\\lambda x.\\, y)\\Omega",
+      "summary": "Pengayaan di luar naskah. Term $(\\lambda x.\\, y)\\Omega$ punya bentuk normal $y$: kontraksi redeks luar langsung membuang $\\Omega$. Tetapi bila kita terus mengontraksi $\\Omega$ di dalamnya, term itu tak pernah berubah dan kita tak pernah tiba. Sifat Church–Rosser tetap berlaku (dari kedua hasil, $y$ selalu bisa dicapai), tetapi ia tidak menjamin bahwa setiap jalur pasti tiba di bentuk normal.",
+      "connectionNote": "Perahu yang tersangkut di pusaran kecil di tepi alur masih bisa didayung keluar dan tiba di muara. Tetapi kalau pendayungnya diam saja, perahu itu berputar selamanya."
+    },
+    {
+      "id": "cr-beta-eq",
+      "kind": "Definisi",
+      "label": "Kesetaraan-$\\beta$: $M =_\\beta N$",
+      "formula": "M =_\\beta N \\iff \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P \\text{ dan } N \\twoheadrightarrow_\\beta P",
+      "summary": "Dua term $M$ dan $N$ disebut setara-$\\beta$ (ekuivalen-$\\beta$), atau cukup setara, bila keduanya tereduksi ke satu term yang sama: ada $P$ sehingga $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Ditulis $M =_\\beta N$. Naskah menulisnya dengan huruf $\\beta$ di atas tanda sama dengan.",
+      "connectionNote": "Dua anak sungai disebut sekerabat bila keduanya mengalir ke kedung yang sama, walau tak satu pun mengalir ke yang lain."
+    },
+    {
+      "id": "cr-beta-eq-example",
+      "kind": "Contoh",
+      "label": "Setara Tanpa Saling Mereduksi",
+      "formula": "(\\lambda x.\\, xx)z \\;\\to_\\beta\\; zz \\;\\leftarrow_\\beta\\; z\\big((\\lambda y.\\, y)z\\big)",
+      "summary": "Term $(\\lambda x.\\, xx)z$ dan $z((\\lambda y.\\, y)z)$ tak saling mereduksi: yang pertama hanya bisa menjadi $zz$, yang kedua juga hanya bisa menjadi $zz$. Justru karena itu keduanya setara-$\\beta$, dengan $P \\equiv zz$.",
+      "connectionNote": "Alur kiri dan alur kanan Watu Lawang tak pernah mengalir satu ke yang lain, tetapi keduanya berakhir di Kedung Temu."
+    },
+    {
+      "id": "cr-test-normal",
+      "kind": "Penjelasan",
+      "label": "Menguji Kesetaraan lewat Bentuk Normal",
+      "formula": "M =_\\beta N \\iff M^{*} \\equiv N^{*}",
+      "summary": "Pengayaan yang menyusul dari akibat naskah. Bila $M$ dan $N$ punya bentuk normal $M^{*}$ dan $N^{*}$, maka $M =_\\beta N$ tepat bila $M^{*} \\equiv N^{*}$. Jadi untuk menguji kesetaraan dua term seperti itu, cukup reduksi keduanya sampai normal, lewat jalur mana pun, lalu bandingkan.",
+      "connectionNote": "Untuk tahu dua anak sungai sekerabat atau tidak, Lik Tarsono cukup mengikuti masing-masing sampai muara."
+    },
+    {
+      "id": "cr-equivalence",
+      "kind": "Proposisi",
+      "label": "$=_\\beta$ Adalah Relasi Ekuivalensi",
+      "formula": "M =_\\beta M, \\qquad M =_\\beta N \\Rightarrow N =_\\beta M, \\qquad M =_\\beta N,\\; N =_\\beta K \\Rightarrow M =_\\beta K",
+      "summary": "Dengan teorema Church–Rosser dapat diperiksa bahwa $=_\\beta$ refleksif, simetris, dan transitif, jadi sebuah relasi ekuivalensi. Selain itu, untuk setiap $M$ dan $N$, bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M =_\\beta N$. Naskah menambahkan, tanpa bukti, bahwa $=_\\beta$ adalah relasi ekuivalensi terkecil yang punya sifat ini.",
+      "connectionNote": "Aturan \"sekerabat\" di Papan Alur bisa dirangkai: bila alur A sekerabat dengan B dan B sekerabat dengan C, maka A sekerabat dengan C. Rangkaian itu sah hanya karena setiap dua kedung di hilir B selalu bertemu lagi."
+    },
+    {
+      "id": "cr-transitivity",
+      "kind": "Penjelasan",
+      "label": "Di Mana Church–Rosser Dipakai: Transitivitas",
+      "formula": "N \\twoheadrightarrow_\\beta P,\\; N \\twoheadrightarrow_\\beta Q \\;\\Longrightarrow\\; \\text{ada } R \\text{ dengan } P \\twoheadrightarrow_\\beta R,\\; Q \\twoheadrightarrow_\\beta R",
+      "summary": "Refleksif dan simetris langsung dari definisi. Untuk transitif: dari $M =_\\beta N$ ada $P$ dengan $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$; dari $N =_\\beta K$ ada $Q$ dengan $N \\twoheadrightarrow_\\beta Q$ dan $K \\twoheadrightarrow_\\beta Q$. Teorema Church–Rosser yang diterapkan pada $N$ memberi $R$ dengan $P \\twoheadrightarrow_\\beta R$ dan $Q \\twoheadrightarrow_\\beta R$. Maka $M \\twoheadrightarrow_\\beta R$ dan $K \\twoheadrightarrow_\\beta R$, jadi $M =_\\beta K$.",
+      "connectionNote": "Tanpa jaminan bahwa dua kedung di hilir alur tengah selalu bertemu lagi, dua kerabat dari dua sisi bisa saja tak pernah punya kedung bersama."
+    },
+    {
+      "id": "cr-smallest",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Relasi Ekuivalensi Terkecil",
+      "formula": "M \\twoheadrightarrow_\\beta P,\\; N \\twoheadrightarrow_\\beta P \\;\\Longrightarrow\\; M \\mathrel{E} P,\\; P \\mathrel{E} N \\;\\Longrightarrow\\; M \\mathrel{E} N",
+      "summary": "Naskah hanya menyebut bahwa $=_\\beta$ adalah relasi ekuivalensi terkecil yang memuat reduksi. Argumennya pendek (pengayaan): ambil sembarang relasi ekuivalensi $E$ yang memenuhi \"bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M \\; E \\; N$\". Bila $M =_\\beta N$ lewat $P$, maka $M \\; E \\; P$ dan $N \\; E \\; P$; dengan simetri dan transitivitas $E$, $M \\; E \\; N$. Jadi setiap pasangan yang setara-$\\beta$ juga berelasi $E$.",
+      "connectionNote": "Aturan kekerabatan apa pun yang adil dan menganggap hulu-hilir sekerabat pasti juga menganggap sekerabat setiap dua alur yang berbagi kedung."
+    },
+    {
+      "id": "cr-distinct-normal",
+      "kind": "Contoh",
+      "label": "Pengayaan: Kalkulus yang Tak Runtuh",
+      "formula": "\\lambda x.\\, \\lambda y.\\, x \\;\\neq_\\beta\\; \\lambda x.\\, \\lambda y.\\, y",
+      "summary": "Pengayaan. Dua term dalam bentuk normal yang berbeda, misalnya $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda x.\\, \\lambda y.\\, y$, tak mungkin setara-$\\beta$: bila setara, ada $P$ yang dicapai dari keduanya, dan karena keduanya normal, keduanya $\\equiv P$, padahal keduanya berbeda. Jadi tidak semua term setara satu sama lain; kesetaraan-$\\beta$ tidak runtuh menjadi \"semua sama\".",
+      "connectionNote": "Serayu dan Kali Progo tak pernah disebut sekerabat: muara keduanya berbeda, dan muara tak bisa mengalir ke mana-mana lagi."
+    },
+    {
+      "id": "cr-exercise",
+      "kind": "Latihan",
+      "label": "Latihan dari Naskah: Periksa Sifat Ekuivalensi",
+      "formula": "=_\\beta \\text{ refleksif, simetris, transitif}",
+      "summary": "Naskah berkata \"dengan teorema Church–Rosser, kamu bisa memeriksa bahwa $=_\\beta$ adalah relasi ekuivalensi\". Tuliskan sendiri ketiga pemeriksaannya, tandai di langkah mana teorema itu benar-benar dibutuhkan, lalu tunjukkan bahwa $M \\twoheadrightarrow_\\beta N$ mengakibatkan $M =_\\beta N$.",
+      "connectionNote": "Mas Aryo menuliskan ketiga pemeriksaan itu di buku catatan kecilnya, di bangku dekat gerobak dawet Mbah Sanikem."
+    },
+    {
+      "id": "cr-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Sifat Ini Penting",
+      "formula": "\\text{urutan kontraksi bebas} \\;\\Longrightarrow\\; \\text{hasil akhir tetap satu}",
+      "summary": "Kalkulus lambda dipakai sebagai model komputasi: menyederhanakan term sama dengan menghitung. Sifat Church–Rosser menjamin bahwa urutan kita memilih redeks tidak mengubah hasil akhir. Bila sebuah perhitungan selesai dengan jawaban dalam bentuk normal, jawaban itu tidak bergantung pada jalur yang diambil. Inilah yang membuat bab-bab berikutnya boleh berbicara tentang \"nilai\" sebuah term.",
+      "connectionNote": "Lik Tarsono tak pernah memaksa tamu memilih alur tertentu. Ia hanya memastikan semua tamu tiba di tempat yang sama."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 04",
+    "headline": "Dua Jalan Reduksi Selalu Bisa Dipertemukan Lagi",
+    "subheadline": "Sebuah term lambda sering memuat lebih dari satu redeks, jadi ia bisa disederhanakan lewat jalur yang berbeda. Sifat Church–Rosser menjamin: bila M ↠β N₁ dan M ↠β N₂, selalu ada term P yang dicapai dari keduanya. Akibatnya, bentuk normal sebuah term, bila ada, hanya satu, dan kesetaraan-β menjadi relasi ekuivalensi yang sah. Di topik ini kamu belajar membaca teorema itu, memakai akibatnya, dan menguji apakah dua term setara, sambil mengarungi Sungai Serayu di Banjarnegara bersama dua perahu yang berpisah di sebuah batu besar.",
+    "heroImage": "/images/sekilas-church-rosser/hero.webp",
+    "takeaways": [
+      {
+        "title": "Satu term, banyak jalur",
+        "detail": "Term seperti $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ memuat dua redeks. Memilih redeks yang berbeda memberi jalur reduksi yang berbeda, bahkan dengan panjang yang berbeda."
+      },
+      {
+        "title": "Sifat Church–Rosser",
+        "detail": "Bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Dua jalur yang berpisah selalu bisa dipertemukan."
+      },
+      {
+        "title": "Bentuk normal itu tunggal",
+        "detail": "Bila $M$ bisa direduksi ke bentuk normal, bentuk normal itu tunggal sampai penggantian nama variabel terikat, apa pun urutan kontraksinya."
+      },
+      {
+        "title": "Perhatikan kata \"bila\"",
+        "detail": "$\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tak punya bentuk normal. Sifat Church–Rosser juga tak menjanjikan bahwa setiap jalur pasti tiba: $(\\lambda x.\\, y)\\Omega$ bisa berputar selamanya bila kita salah memilih redeks."
+      },
+      {
+        "title": "Kesetaraan-β",
+        "detail": "$M =_\\beta N$ berarti ada $P$ yang dicapai dari keduanya. Berkat teorema Church–Rosser, $=_\\beta$ adalah relasi ekuivalensi, dan yang terkecil yang memuat reduksi."
+      },
+      {
+        "title": "Dinyatakan sekarang, dibuktikan nanti",
+        "detail": "Naskah pengantar hanya menyatakan teoremanya. Bukti lengkapnya, lewat reduksi paralel, ada di bab Sifat Church–Rosser."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Dua Cara Menghitung, Satu Jawaban",
+      "body": "Dua murid diberi soal $(2 + 3) \\times (4 + 1)$. Murid pertama menghitung kurung kiri dulu: $5 \\times (4 + 1)$, lalu $5 \\times 5$, lalu $25$. Murid kedua mulai dari kurung kanan: $(2 + 3) \\times 5$, lalu $5 \\times 5$, lalu $25$. Tak ada yang heran jawabannya sama. Sejak sekolah dasar kita percaya bahwa urutan menghitung tidak mengubah hasil.\nDi kalkulus lambda, kepercayaan itu tidak gratis. Satu langkah penyederhanaan bisa menyalin bagian term yang belum dihitung, sehingga satu jalur harus menghitung bagian yang sama dua kali. Langkah lain bisa membuang bagian term begitu saja, termasuk bagian yang tak pernah selesai dihitung. Dengan semua kemungkinan itu, apakah hasil akhirnya masih selalu sama?\nJawabannya ya, dan itu sebuah teorema, bukan kebiasaan. Namanya sifat Church–Rosser, dari Alonzo Church dan muridnya J. Barkley Rosser."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sungai yang Bercabang",
+        "title": "Pagi di Tepi Serayu",
+        "analogy": "Kabut masih rendah di atas Sungai Serayu ketika Lik Tarsono menarik perahu karet jingga ke tepian berbatu. Di belakangnya, tebing rumpun bambu dan kebun salak menurun ke air. Carini, keponakannya, mengencangkan tali helm putihnya. \"Lik, nanti kita lewat kiri atau kanan Watu Lawang?\" tanyanya. Lik Tarsono tertawa. \"Terserah arus. Kiri atau kanan, kita ketemu lagi di Kedung Temu.\"",
+        "explanation": "Topik sebelumnya memperkenalkan reduksi: cara menyederhanakan term lambda dengan mengontraksi redeks $(\\lambda x.\\, M)N$ menjadi $M[N/x]$. Di akhir topik itu ada satu pengamatan: sebuah term bisa direduksi dengan lebih dari satu cara, tetapi dalam contoh di sana, kedua jalur akhirnya tiba di term yang sama. Naskah menyebut hal itu bukan kebetulan.\nTopik ini membahas mengapa. Kita akan membaca sifat Church–Rosser: bila sebuah term $M$ bisa direduksi dengan dua cara menjadi $N_1$ dan $N_2$, maka $N_1$ dan $N_2$ keduanya bisa direduksi ke satu term yang sama. Dari situ kita mendapat dua hal yang akan dipakai sepanjang tahap ini: bentuk normal sebuah term, bila ada, hanya satu; dan kesetaraan-$\\beta$ adalah relasi ekuivalensi.\nKarena Bab 41 adalah sekilas seluruh tahap, teorema itu di sini dinyatakan tanpa bukti. Buktinya menyusul di bab Sifat Church–Rosser.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\;\\; M \\twoheadrightarrow_\\beta N_2 \\;\\;\\Longrightarrow\\;\\; N_1 \\twoheadrightarrow_\\beta P,\\;\\; N_2 \\twoheadrightarrow_\\beta P \\;\\text{ untuk suatu } P",
+        "formulaCaption": "Sifat Church–Rosser dalam satu baris: dua jalur yang berpisah selalu punya titik temu.",
+        "image": "/images/sekilas-church-rosser/hero.webp",
+        "imageCaption": "Pagi di tepi Sungai Serayu, Banjarnegara: Lik Tarsono menarik perahu karet jingga ke tepian berbatu, Carini mengencangkan helm, Mas Aryo membawa dayung, dan Si Gethek, robot rakit bambu koperasi, menunggu di air dangkal dengan lentera kuningannya."
+      },
+      {
+        "id": "sec-recall-terms",
+        "badge": "Pengingat · Term Lambda",
+        "title": "Abstraksi, Aplikasi, dan Nama yang Bisa Diganti",
+        "analogy": "Di gubuk koperasi pemandu, Mas Aryo menulis di balik kertas pesanan. \"Di kuliahku, semuanya fungsi,\" katanya kepada Carini. \"Bahkan dayung ini, kalau ditulis di kalkulus lambda, adalah fungsi yang menunggu perahu.\" Carini mengernyit. \"Lalu perahunya?\" \"Fungsi juga.\"",
+        "explanation": "Term lambda dibentuk dari variabel $x, y, z, \\dots$ dengan dua cara. Aplikasi $(MN)$ berarti \"terapkan $M$ pada $N$\". Abstraksi $(\\lambda x.\\, M)$ berarti \"fungsi yang membawa $x$ ke $M$\". Aplikasi dibaca dari kiri: $MNP$ berarti $((MN)P)$. Abstraksi menjangkau sejauh mungkin: $\\lambda x.\\, MN$ berarti $\\lambda x.\\, (MN)$.\nVariabel dalam jangkauan sebuah $\\lambda$ disebut terikat; yang lain bebas. Dua term yang hanya berbeda pada nama variabel terikatnya, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$, dianggap term yang sama. Kesepakatan ini penting nanti, saat kita berkata bahwa bentuk normal \"tunggal\": tunggal berarti tunggal sampai penggantian nama variabel terikat.",
+        "formula": "\\lambda x.\\, MN \\;\\text{ dibaca }\\; (\\lambda x.\\, (MN)), \\qquad \\lambda x.\\, x \\;\\equiv\\; \\lambda y.\\, y",
+        "formulaCaption": "Dua kesepakatan penulisan yang dipakai di seluruh topik ini."
+      },
+      {
+        "id": "sec-recall-reduction",
+        "badge": "Pengingat · Satu Langkah Reduksi",
+        "title": "Satu Jeram, Satu Langkah",
+        "analogy": "Lik Tarsono menghitung jeram dengan jari. \"Dari sini ke Kedung Temu, lewat kanan ada dua jeram. Setiap jeram, perahu turun satu tingkat. Sampai di kedung, air tenang. Tak ada yang perlu didayung keras lagi.\"",
+        "explanation": "Term berbentuk $(\\lambda x.\\, M)N$ disebut redeks, dan $M[N/x]$, hasil mengganti setiap kemunculan bebas $x$ di $M$ dengan $N$, disebut kontraktumnya. Mengganti redeks dengan kontraktumnya disebut kontraksi-$\\beta$.\nBila $P$ berubah menjadi $P'$ dengan mengontraksi satu subterm, kita tulis $P \\to_\\beta P'$ dan berkata $P$ tereduksi-$\\beta$ ke $P'$ dalam satu langkah. Bila $P'$ dicapai dari $P$ lewat sejumlah langkah satu-satu, mungkin nol langkah, kita tulis $P \\twoheadrightarrow_\\beta P'$. Term yang tak bisa direduksi lagi disebut tak tereduksi-$\\beta$, atau dalam bentuk normal.\nKarena nol langkah diperbolehkan, setiap term tereduksi ke dirinya sendiri: $M \\twoheadrightarrow_\\beta M$. Dan reduksi bisa disambung: bila $M \\twoheadrightarrow_\\beta N$ dan $N \\twoheadrightarrow_\\beta K$, maka $M \\twoheadrightarrow_\\beta K$. Dua fakta kecil ini akan dipakai berkali-kali.",
+        "formula": "(\\lambda x.\\, M)N \\to_\\beta M[N/x], \\qquad M \\twoheadrightarrow_\\beta M, \\qquad M \\twoheadrightarrow_\\beta N \\twoheadrightarrow_\\beta K \\;\\Rightarrow\\; M \\twoheadrightarrow_\\beta K",
+        "formulaCaption": "Kontraksi-β, reduksi nol langkah, dan penyambungan reduksi."
+      },
+      {
+        "id": "sec-two-redexes",
+        "badge": "Masalah · Dua Redeks dalam Satu Term",
+        "title": "Batu di Tengah Arus",
+        "analogy": "Watu Lawang tampak dari jauh: batu hitam sebesar rumah, berdiri tepat di tengah Serayu. Arus menabraknya dan terbelah dua. Alur kiri sempit dan berkelok, alur kanan lebar dan lurus. \"Perahu kita bisa ambil yang mana saja,\" kata Lik Tarsono. \"Dua-duanya sah.\"",
+        "explanation": "Perhatikan term\n$M \\equiv (\\lambda x.\\, xx)((\\lambda y.\\, y)z)$.\nTerm ini memuat dua redeks. Yang pertama adalah $M$ sendiri: abstraksi $\\lambda x.\\, xx$ diterapkan pada argumen $(\\lambda y.\\, y)z$. Yang kedua adalah argumen itu: abstraksi $\\lambda y.\\, y$ diterapkan pada $z$.\nAturan reduksi tidak menyuruh kita mendahulukan salah satu. Kontraksi-$\\beta$ boleh dilakukan pada subterm mana pun yang berupa redeks. Jadi dari $M$ ada dua langkah pertama yang sama-sama sah, dan dua jalur yang berbeda mulai berpisah di sini.\nDi topik sebelumnya ada contoh serupa: $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ tereduksi ke $(\\lambda y.\\, yv)z$ atau ke $(\\lambda x.\\, zx)v$, dan keduanya tiba di $zv$. Contoh kita kali ini sedikit lebih nakal, karena salah satu jalurnya menyalin redeks.",
+        "formula": "\\underbrace{(\\lambda x.\\, xx)\\big(\\underbrace{(\\lambda y.\\, y)z}_{\\text{redeks dalam}}\\big)}_{\\text{redeks luar}}",
+        "formulaCaption": "Satu term, dua redeks: yang luar dan yang dalam.",
+        "image": "/images/sekilas-church-rosser/section-batu.webp",
+        "imageCaption": "Watu Lawang membelah Serayu: batu hitam besar di tengah sungai, alur kiri yang sempit dan berkelok, alur kanan yang lebar, dan dua perahu karet jingga yang mengambil sisi berbeda."
+      },
+      {
+        "id": "sec-path-left",
+        "badge": "Contoh · Jalur Kiri",
+        "title": "Redeks Luar Dulu: Tiga Jeram",
+        "analogy": "Perahu Carini masuk alur kiri. Di jeram pertama, arus memecah jadi dua pancuran kecil yang sama persis, dan perahu harus melewati keduanya satu per satu. \"Kok jeramnya jadi dua, Lik?\" teriak Carini. \"Alur kiri memang begitu. Lebih panjang, tapi sampai juga.\"",
+        "explanation": "Kontraksikan redeks luar lebih dulu. Abstraksinya $\\lambda x.\\, xx$, argumennya $(\\lambda y.\\, y)z$. Setiap $x$ di badan $xx$ diganti argumen itu, sehingga argumennya muncul dua kali:\n$(\\lambda x.\\, xx)((\\lambda y.\\, y)z) \\to_\\beta ((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$.\nSekarang ada dua salinan redeks $(\\lambda y.\\, y)z$. Kontraksikan yang kiri:\n$((\\lambda y.\\, y)z)((\\lambda y.\\, y)z) \\to_\\beta z((\\lambda y.\\, y)z)$.\nLalu yang tersisa:\n$z((\\lambda y.\\, y)z) \\to_\\beta zz$.\nTerm $zz$ tak memuat redeks lagi, jadi ia dalam bentuk normal. Jalur kiri butuh tiga langkah, karena langkah pertama menyalin pekerjaan yang belum selesai.",
+        "formula": "(\\lambda x.\\, xx)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta \\big((\\lambda y.\\, y)z\\big)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta z\\big((\\lambda y.\\, y)z\\big) \\to_\\beta zz",
+        "formulaCaption": "Jalur kiri: redeks luar menyalin redeks dalam, jadi ada tiga langkah."
+      },
+      {
+        "id": "sec-path-right",
+        "badge": "Contoh · Jalur Kanan",
+        "title": "Redeks Dalam Dulu: Dua Jeram",
+        "analogy": "Perahu Mas Aryo masuk alur kanan bersama pemandu lain. Hanya ada satu jeram pendek, lalu satu lagi di ujung. Mereka tiba lebih dulu dan menunggu sambil memegang dayung di atas kepala, tanda aman.",
+        "explanation": "Sekarang kontraksikan redeks dalam lebih dulu. Subterm $(\\lambda y.\\, y)z$ menjadi $z$:\n$(\\lambda x.\\, xx)((\\lambda y.\\, y)z) \\to_\\beta (\\lambda x.\\, xx)z$.\nTinggal satu redeks, dan mengontraksinya memberi\n$(\\lambda x.\\, xx)z \\to_\\beta zz$.\nJalur kanan hanya butuh dua langkah, karena argumennya sudah disederhanakan sebelum disalin.\nBandingkan kedua jalur. Langkah pertamanya berbeda, term di tengah jalannya berbeda, banyaknya langkah berbeda. Tetapi keduanya tiba di term yang sama, $zz$. Dalam bahasa teorema nanti: dari $M$ kita punya $N_1 \\equiv ((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$ dan $N_2 \\equiv (\\lambda x.\\, xx)z$, dan $P \\equiv zz$ dicapai dari keduanya.",
+        "formula": "(\\lambda x.\\, xx)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta (\\lambda x.\\, xx)z \\to_\\beta zz",
+        "formulaCaption": "Jalur kanan: redeks dalam lebih dulu, hanya dua langkah, ke term yang sama."
+      },
+      {
+        "id": "sec-erase",
+        "badge": "Contoh · Redeks yang Dibuang",
+        "title": "Alur yang Melompati Pekerjaan",
+        "analogy": "Di bawah Watu Lawang ada satu celah sempit yang hanya bisa dilewati saat air tinggi. \"Lewat celah itu,\" kata Lik Tarsono, \"kita melompati dua jeram sekaligus. Jeram-jeram itu tetap ada di alur sebelah, tapi kita tak perlu melewatinya.\" Carini bertanya apakah celah itu berakhir di tempat lain. \"Tidak. Kedung Temu juga.\"",
+        "explanation": "Satu langkah reduksi bisa menyalin pekerjaan, seperti tadi. Satu langkah juga bisa membuangnya. Perhatikan\n$(\\lambda x.\\, z)((\\lambda y.\\, y)w)$.\nAbstraksi $\\lambda x.\\, z$ mengabaikan masukannya, karena $x$ tak muncul di badan $z$.\nJalur redeks luar dulu: $(\\lambda x.\\, z)((\\lambda y.\\, y)w) \\to_\\beta z$. Satu langkah, dan redeks dalam ikut terbuang tanpa pernah dikontraksi.\nJalur redeks dalam dulu: $(\\lambda x.\\, z)((\\lambda y.\\, y)w) \\to_\\beta (\\lambda x.\\, z)w \\to_\\beta z$. Dua langkah, dan satu di antaranya ternyata sia-sia.\nLagi-lagi keduanya tiba di $z$. Jadi reduksi bisa menggandakan pekerjaan dan bisa membuang pekerjaan, dan justru karena dua kemungkinan inilah tidak jelas dari awal bahwa hasilnya selalu sama. Sifat Church–Rosser adalah jaminan bahwa semua itu tetap berakhir di tempat yang sama.",
+        "formula": "(\\lambda x.\\, z)\\big((\\lambda y.\\, y)w\\big) \\to_\\beta z \\qquad (\\lambda x.\\, z)\\big((\\lambda y.\\, y)w\\big) \\to_\\beta (\\lambda x.\\, z)w \\to_\\beta z",
+        "formulaCaption": "Redeks luar membuang redeks dalam: satu langkah lawan dua langkah, hasil yang sama."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Contoh · Tiga Redeks, Enam Urutan",
+        "title": "Tiga Batu Berjajar",
+        "analogy": "Lebih ke hilir, tiga batu kecil berjajar di sungai, masing-masing membelah arus sedikit. Si Gethek pernah mencoba semua urutan: batu pertama dulu, batu kedua dulu, batu ketiga dulu, lalu sisanya dengan urutan mana pun. Setiap kali, lenteranya menyala di kedung yang sama.",
+        "explanation": "Term bisa memuat lebih dari dua redeks. Perhatikan\n$(\\lambda x.\\, x)((\\lambda y.\\, y)((\\lambda u.\\, u)v))$.\nAda tiga redeks: yang luar (seluruh term), yang tengah $(\\lambda y.\\, y)((\\lambda u.\\, u)v)$, dan yang dalam $(\\lambda u.\\, u)v$. Setiap abstraksi di sini adalah fungsi identitas, jadi setiap kontraksi menghapus tepat satu redeks tanpa menyalin atau membuang yang lain.\nAkibatnya kita bebas memilih urutan: ada $3 \\times 2 \\times 1 = 6$ urutan kontraksi, masing-masing tepat tiga langkah, dan semuanya tiba di $v$. Misalnya, dalam dulu: $\\to_\\beta (\\lambda x.\\, x)((\\lambda y.\\, y)v) \\to_\\beta (\\lambda x.\\, x)v \\to_\\beta v$. Luar dulu: $\\to_\\beta (\\lambda y.\\, y)((\\lambda u.\\, u)v) \\to_\\beta (\\lambda u.\\, u)v \\to_\\beta v$.\nTeorema Church–Rosser menjamin hal serupa untuk term apa pun, berapa pun redeksnya, termasuk yang redeksnya saling menyalin dan membuang.",
+        "formula": "(\\lambda x.\\, x)\\big((\\lambda y.\\, y)((\\lambda u.\\, u)v)\\big) \\;\\twoheadrightarrow_\\beta\\; v \\quad \\text{lewat keenam urutan}",
+        "formulaCaption": "Tiga redeks, enam urutan kontraksi, satu bentuk normal."
+      },
+      {
+        "id": "sec-worry",
+        "badge": "Pertanyaan · Bolehkah Hasilnya Berbeda?",
+        "title": "Kalau Alurnya Menuju Sungai Lain",
+        "analogy": "Sambil menunggu, Carini membayangkan hal yang menakutkan: bagaimana kalau alur kiri ternyata berbelok ke sungai lain, dan perahunya tak pernah bertemu perahu Mas Aryo lagi? Ia menoleh ke Lik Tarsono. \"Lik, pernah ada alur yang nyasar?\" \"Di ruas ini tidak pernah,\" jawabnya. \"Tapi itu karena aku sudah menyusuri semua alurnya.\"",
+        "explanation": "Satu contoh yang tiba di tempat yang sama belum membuktikan apa-apa. Bayangkan sebuah term yang, bila diambil jalur kiri, tiba di bentuk normal $N_1$, dan bila diambil jalur kanan, tiba di bentuk normal lain $N_2$ yang tak bisa direduksi lagi. Kedua hasil itu tak akan pernah bertemu.\nBila hal seperti itu bisa terjadi, kalkulus lambda akan buruk sebagai model perhitungan: \"hasil\" sebuah perhitungan akan bergantung pada siapa yang menghitung dan urutan apa yang ia pilih. Kita tak bisa berbicara tentang nilai sebuah term.\nMemeriksa semua jalur satu per satu juga tidak mungkin: banyak term punya jalur yang sangat banyak, bahkan jalur yang tak pernah berakhir. Yang kita butuhkan adalah jaminan umum, untuk setiap term dan setiap pasangan jalur.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\;\\; M \\twoheadrightarrow_\\beta N_2,\\;\\; N_1 \\not\\equiv N_2 \\text{ keduanya normal?}",
+        "formulaCaption": "Keadaan yang kita takutkan. Teorema Church–Rosser menunjukkan bahwa ini tak pernah terjadi."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Sifat Church–Rosser",
+        "title": "Selalu Ada Kedung di Hilir",
+        "analogy": "Perahu Carini keluar dari jeram terakhir alur kiri, dan di depannya air melebar menjadi kolam hijau yang tenang. Perahu Mas Aryo sudah di sana. Di tepi, gerobak dawet Mbah Sanikem berdiri di bawah pohon. \"Kedung Temu,\" kata Lik Tarsono. \"Semua alur di bawah Watu Lawang tumpah ke sini.\"",
+        "explanation": "Naskah menyatakannya begini. Misalkan $M$, $N_1$, dan $N_2$ term sehingga $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$. Maka ada term $P$ sehingga $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$.\nDalam kalimat biasa: bila sebuah term bisa direduksi dengan dua cara, hasil kedua cara itu selalu bisa direduksi lebih lanjut ke satu term yang sama. Dua jalur yang berpisah tak pernah berpisah selamanya; selalu ada titik temu di hilir.\nPerhatikan bahwa teorema ini berbicara tentang $\\twoheadrightarrow_\\beta$, reduksi dengan banyak langkah, bukan hanya satu langkah. $N_1$ dan $N_2$ boleh dicapai dengan banyak langkah yang berbeda, dan jalan dari $N_1$ dan $N_2$ ke $P$ juga boleh berbeda panjangnya.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1 \\;\\text{ dan }\\; M \\twoheadrightarrow_\\beta N_2 \\;\\;\\Longrightarrow\\;\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P \\;\\text{ dan }\\; N_2 \\twoheadrightarrow_\\beta P",
+        "formulaCaption": "Teorema Church–Rosser, sebagaimana dinyatakan naskah.",
+        "image": "/images/sekilas-church-rosser/section-kedung.webp",
+        "imageCaption": "Kedung Temu: dua alur yang berpisah di Watu Lawang menyatu kembali di kolam hijau yang tenang, dua perahu karet bertemu, dan gerobak dawet ayu berdiri di tepi di bawah pohon."
+      },
+      {
+        "id": "sec-reading",
+        "badge": "Makna · Membaca Teoremanya",
+        "title": "Siapa Memilih Apa",
+        "analogy": "\"Jadi siapa yang menentukan kedungnya?\" tanya Carini. Mas Aryo berpikir sebentar. \"Kita yang memilih alur, dua-duanya terserah kita. Sungainya yang menjamin kedungnya ada. Kita tak perlu tahu kedungnya di mana sebelum berangkat.\"",
+        "explanation": "Membaca teorema ini dengan teliti membantu. Ada tiga hal yang bebas dan satu hal yang dijamin.\nBebas: term $M$ boleh apa saja. Reduksi $M \\twoheadrightarrow_\\beta N_1$ boleh memakai urutan kontraksi apa saja. Reduksi $M \\twoheadrightarrow_\\beta N_2$ juga. Dijamin: ada suatu term $P$ yang dicapai dari $N_1$ dan dari $N_2$.\nTeorema tidak berkata bahwa $P$ mudah ditemukan, atau bahwa $P$ harus bentuk normal, atau bahwa $P$ berbeda dari $N_1$ dan $N_2$. Bisa saja $P \\equiv N_1$, misalnya bila $N_2$ tereduksi ke $N_1$. Teorema juga tidak berkata apa pun tentang berapa langkah yang dibutuhkan.\nKasus nol langkah juga tercakup. Bila $N_1 \\equiv M$, cukup ambil $P \\equiv N_2$: $M \\twoheadrightarrow_\\beta N_2$ sudah diketahui, dan $N_2 \\twoheadrightarrow_\\beta N_2$ dengan nol langkah.",
+        "formula": "N_1 \\equiv M \\;\\Longrightarrow\\; P \\equiv N_2 \\text{ memenuhi } N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P",
+        "formulaCaption": "Kasus termudah: bila salah satu jalur belum bergerak, titik temunya adalah ujung jalur yang lain."
+      },
+      {
+        "id": "sec-diamond",
+        "badge": "Gambar · Berlian Reduksi",
+        "title": "Belah Ketupat di Papan Alur",
+        "analogy": "Di dinding gubuk koperasi tergantung Papan Alur, papan kayu tempat para pemandu menggambar ruas Serayu dengan kapur. Setiap batu pembelah digambar sebagai dua garis yang menyebar lalu menyatu lagi. \"Kayak belah ketupat,\" kata Carini. \"Memang,\" kata Lik Tarsono. \"Orang sini menyebutnya ketupat alur.\"",
+        "explanation": "Teorema Church–Rosser sering digambar sebagai berlian atau belah ketupat. Term $M$ di puncak. Dua panah ganda turun ke $N_1$ dan $N_2$: itu yang diketahui. Dua panah ganda turun lagi dari $N_1$ dan $N_2$ ke $P$: itu yang dijamin teorema.\nKarena setiap panah adalah $\\twoheadrightarrow_\\beta$, sisi-sisi berlian ini boleh tidak seimbang. Pada contoh kita, sisi kiri atas satu langkah (ke $N_1$), sisi kanan atas satu langkah (ke $N_2$), sisi kanan bawah satu langkah ($(\\lambda x.\\, xx)z \\to_\\beta zz$), tetapi sisi kiri bawah dua langkah, karena redeks yang tersalin harus dikontraksi dua kali.\nKetidakseimbangan ini adalah petunjuk penting. Versi \"satu langkah\" dari berlian, yaitu bila $M \\to_\\beta N_1$ dan $M \\to_\\beta N_2$ maka ada $P$ dengan $N_1 \\to_\\beta P$ dan $N_2 \\to_\\beta P$, ternyata tidak berlaku. Contoh kita menunjukkannya: dari $N_1$, satu langkah tidak cukup untuk tiba di $zz$, dan tak ada titik temu lain yang bisa dicapai dari $N_1$ dan $N_2$ masing-masing dalam satu langkah. Itulah sebabnya bukti teorema ini tidak sesederhana menempelkan berlian kecil satu per satu.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow\\!\\!\\swarrow & & \\searrow\\!\\!\\searrow \\\\ N_1 & & N_2 \\\\ \\searrow\\!\\!\\searrow & & \\swarrow\\!\\!\\swarrow \\\\ & P & \\end{array}",
+        "formulaCaption": "Berlian Church–Rosser: sisi atas diketahui, sisi bawah dijamin. Setiap sisi adalah reduksi banyak langkah."
+      },
+      {
+        "id": "sec-proof-later",
+        "badge": "Catatan · Bukti Menyusul",
+        "title": "Janji yang Ditepati di Bab Lain",
+        "analogy": "\"Lik, kok yakin semua alur ketemu lagi?\" tanya Carini. \"Karena setiap habis banjir aku dan Si Gethek menyusuri ulang semuanya,\" jawab Lik Tarsono. Mas Aryo tersenyum. \"Di matematika, menyusuri ulang semuanya tidak cukup. Harus ada bukti yang berlaku untuk semua term sekaligus. Itu bab lain.\"",
+        "explanation": "Naskah pengantar ini sengaja menyatakan teorema Church–Rosser tanpa bukti. Alasannya sederhana: buktinya panjang dan cukup halus, sedangkan Bab 41 bertugas memberi gambaran besar seluruh tahap.\nBab Sifat Church–Rosser nanti membuktikannya. Idenya (pengayaan, sebagai bekal): karena berlian satu langkah gagal, orang memakai jenis reduksi lain, reduksi paralel, yang boleh mengontraksi banyak redeks sekaligus dalam satu langkah. Untuk reduksi paralel, berlian satu langkah berlaku, dan dengan menempelkan berlian-berlian kecil itu, berlian besar untuk $\\twoheadrightarrow_\\beta$ didapat.\nUntuk sekarang, yang penting adalah memahami apa yang dikatakan teorema itu dan memakai akibatnya. Dua akibat itulah isi sisa topik ini.",
+        "formula": "\\text{Bab 41: dinyatakan} \\qquad \\text{Bab 43: dibuktikan lewat reduksi paralel}",
+        "formulaCaption": "Pembagian kerja antarbab di tahap ini."
+      },
+      {
+        "id": "sec-normal-form",
+        "badge": "Definisi · Bentuk Normal",
+        "title": "Tempat Air Berhenti Turun",
+        "analogy": "Mas Aryo menunjuk ke arah selatan. \"Serayu terus turun sampai ke laut di pesisir Cilacap. Di muara, air tak bisa turun lagi. Sudah habis jeramnya.\" Carini mengangguk. \"Berarti muara itu akhir perjalanan.\"",
+        "explanation": "Term yang tak bisa direduksi-$\\beta$ lagi disebut tak tereduksi-$\\beta$, atau term dalam bentuk normal-$\\beta$. Kita cukup berkata \"bentuk normal\" bila konteksnya jelas. Sebuah term dalam bentuk normal tepat bila ia tidak memuat redeks satu pun, di posisi mana pun.\nContoh: $zz$, $\\lambda x.\\, x$, $\\lambda x.\\, \\lambda y.\\, x$, dan $x(\\lambda y.\\, y)$ semuanya dalam bentuk normal. Bukan contoh: $(\\lambda x.\\, x)z$, dan juga $\\lambda w.\\, (\\lambda x.\\, x)w$, karena ada redeks di dalam badan abstraksinya.\nKalau $N$ dalam bentuk normal dan $N \\twoheadrightarrow_\\beta P$, reduksi itu pasti nol langkah, karena langkah pertama pun tak bisa dimulai. Jadi $P \\equiv N$. Fakta kecil ini adalah kunci bukti akibat berikutnya.\nKita berkata $M$ punya bentuk normal $N$ bila $M \\twoheadrightarrow_\\beta N$ dan $N$ dalam bentuk normal.",
+        "formula": "N \\text{ normal dan } N \\twoheadrightarrow_\\beta P \\;\\Longrightarrow\\; P \\equiv N",
+        "formulaCaption": "Dari bentuk normal, reduksi apa pun hanya bisa nol langkah."
+      },
+      {
+        "id": "sec-corollary",
+        "badge": "Akibat · Bentuk Normal Tunggal",
+        "title": "Satu Sungai, Satu Muara",
+        "analogy": "Sore itu, dari bukit di atas desa, Mas Aryo menunjukkan kepada Carini alur-alur Serayu yang berkilau. Ada yang bercabang di batu, ada yang menyatu di kedung, tetapi semuanya akhirnya masuk ke satu sungai besar yang mengalir ke selatan. \"Tak ada dua muara,\" katanya. \"Siapa pun yang sampai, sampai di tempat yang sama.\"",
+        "explanation": "Akibat pertama teorema Church–Rosser, menurut naskah: misalkan $M$ bisa direduksi ke bentuk normal. Maka bentuk normal itu tunggal.\nArtinya, apa pun urutan kontraksi yang kita pilih, bila kita tiba di bentuk normal, kita tiba di bentuk normal yang sama. Tak mungkin satu jalur berakhir di $N_1$ dan jalur lain berakhir di bentuk normal lain $N_2 \\not\\equiv N_1$. Keadaan menakutkan di bagian \"Bolehkah Hasilnya Berbeda?\" tak pernah terjadi.\nInilah yang membuat kita boleh berkata \"bentuk normal dari $M$\", dengan kata sandang tertentu, bukan \"salah satu bentuk normal dari $M$\". Dan bila kalkulus lambda dipakai untuk menghitung, bentuk normal itu adalah jawabannya: jawaban yang sama bagi siapa pun yang menghitung.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\;\\; M \\twoheadrightarrow_\\beta N_2,\\;\\; N_1, N_2 \\text{ normal} \\;\\;\\Longrightarrow\\;\\; N_1 \\equiv N_2",
+        "formulaCaption": "Bentuk normal itu tunggal, sampai penggantian nama variabel terikat.",
+        "image": "/images/sekilas-church-rosser/section-muara.webp",
+        "imageCaption": "Senja dari bukit di atas desa: alur-alur sungai berkilau emas, bercabang di batu dan menyatu di kedung, lalu semuanya masuk ke satu sungai besar yang mengalir menuju satu muara."
+      },
+      {
+        "id": "sec-corollary-proof",
+        "badge": "Bukti · Mengapa Tunggal",
+        "title": "Dua Muara yang Harus Sama",
+        "analogy": "\"Misalkan ada dua muara,\" kata Mas Aryo sambil menggambar di tanah dengan ranting. \"Muara kiri dan muara kanan. Sungai ini menjamin ada tempat yang bisa dicapai dari keduanya. Tapi dari muara, air tak bisa ke mana-mana. Jadi tempat itu harus muara kiri itu sendiri, dan juga muara kanan itu sendiri.\" Carini tertawa. \"Berarti dua muaranya cuma satu.\"",
+        "explanation": "Bukti dari naskah, diuraikan per langkah.\nMisalkan $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, dengan $N_1$ dan $N_2$ keduanya dalam bentuk normal.\nMenurut teorema Church–Rosser, ada term $P$ sehingga $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$.\nKarena $N_1$ dalam bentuk normal, reduksi $N_1 \\twoheadrightarrow_\\beta P$ hanya bisa nol langkah, jadi $N_1 \\equiv P$. Dengan alasan yang sama, $N_2 \\equiv P$.\nMaka $N_1 \\equiv P \\equiv N_2$. Bentuk normal itu tunggal.\nPerhatikan bahwa bukti ini tidak perlu tahu apa $P$ itu, atau bagaimana menemukannya. Cukup tahu bahwa $P$ ada, lalu sifat bentuk normal menyelesaikan sisanya.",
+        "formula": "N_1 \\twoheadrightarrow_\\beta P \\;\\&\\; N_1 \\text{ normal} \\Rightarrow N_1 \\equiv P; \\qquad N_2 \\twoheadrightarrow_\\beta P \\;\\&\\; N_2 \\text{ normal} \\Rightarrow N_2 \\equiv P",
+        "formulaCaption": "Dua baris yang menutup bukti: keduanya harus sama dengan titik temunya."
+      },
+      {
+        "id": "sec-answer",
+        "badge": "Makna · Bentuk Normal sebagai Jawaban",
+        "title": "Jawaban yang Sama bagi Setiap Pendayung",
+        "analogy": "Setiap sore, Mbah Sanikem menghitung gelas dawet yang terjual. Kadang ia mulai dari gelas di rak kiri, kadang dari rak kanan. \"Angkanya tetap sama,\" katanya. Mas Aryo menambahkan, \"Di kalkulus lambda, Mbah, itu tidak bisa dianggap biasa. Itu harus dibuktikan dulu.\"",
+        "explanation": "Tahap ini nanti memakai term lambda untuk menyatakan bilangan (numeral Church) dan fungsi aritmetika. Menghitung $f(n)$ berarti menerapkan term untuk $f$ pada numeral untuk $n$, lalu mereduksi sampai tak ada redeks lagi. Bentuk normal yang didapat adalah jawabannya.\nTanpa ketunggalan bentuk normal, cara ini tidak masuk akal: dua orang yang mereduksi term yang sama dengan urutan berbeda bisa mendapat dua numeral berbeda, dan kita tak tahu mana \"nilai\" fungsi itu. Akibat teorema Church–Rosser menutup kemungkinan itu. Bila reduksi berakhir, jawabannya sama bagi siapa pun.\nMasih ada satu hal yang tidak dijamin: reduksi tidak selalu berakhir, seperti $\\Omega$. Di tahap komputabilitas kita sudah mengenal gejala serupa pada fungsi rekursif parsial, yang bisa tak terdefinisi pada suatu masukan. Kaitan ini dibahas di topik-topik akhir bab ini.",
+        "formula": "F\\,\\overline{n} \\;\\twoheadrightarrow_\\beta\\; \\overline{m} \\text{ normal} \\quad\\Longrightarrow\\quad \\overline{m} \\text{ tunggal}",
+        "formulaCaption": "Bila reduksi berakhir, jawabannya tunggal. Ini yang membuat term lambda bisa dipakai untuk menghitung."
+      },
+      {
+        "id": "sec-alpha",
+        "badge": "Catatan · Sama Sampai Nama Variabel",
+        "title": "Kedung dengan Dua Nama",
+        "analogy": "Orang desa seberang menyebut Kedung Temu dengan nama lain, Kedung Ageng. Carini sempat bingung mengira ada dua kedung. \"Satu kedung, dua nama,\" kata Mbah Sanikem sambil menuang santan. \"Yang penting airnya yang itu-itu juga.\"",
+        "explanation": "Tanda $\\equiv$ dalam bukti tadi berarti kesamaan sintaksis: dua term ditulis sama persis. Tetapi sejak topik sintaks, kita sepakat bahwa dua term yang hanya berbeda pada nama variabel terikatnya dianggap term yang sama, seperti $\\lambda x.\\, x$ dan $\\lambda y.\\, y$.\nJadi ketunggalan bentuk normal harus dibaca \"tunggal sampai penggantian nama variabel terikat\". Misalnya, sebuah term bisa tereduksi ke $\\lambda u.\\, u$ lewat satu jalur dan ke $\\lambda w.\\, w$ lewat jalur lain, bila substitusi di sepanjang jalan perlu mengganti nama variabel terikat supaya tak bertabrakan dengan variabel bebas. Dua hasil itu dihitung sebagai satu bentuk normal.\nKesepakatan ini bukan celah. Mengganti nama variabel terikat tidak mengubah fungsi yang dinyatakan term itu, sama seperti $f(x) = x + 3$ dan $f(y) = y + 3$ adalah fungsi yang sama.",
+        "formula": "\\lambda u.\\, u \\;\\equiv\\; \\lambda w.\\, w \\qquad \\lambda x.\\, \\lambda y.\\, x \\;\\equiv\\; \\lambda a.\\, \\lambda b.\\, a",
+        "formulaCaption": "Pasangan-pasangan yang dihitung sebagai term yang sama."
+      },
+      {
+        "id": "sec-omega",
+        "badge": "Jebakan · Kata \"Bila\" di Akibat",
+        "title": "Pusaran Tanpa Jalan Keluar",
+        "analogy": "Di hulu Watu Lawang ada Kedung Puter, pusaran kecil yang dihindari semua pemandu. \"Perahu yang masuk situ cuma muter-muter,\" kata Lik Tarsono. \"Bukan karena ada muara lain. Karena dia tak pernah sampai ke muara mana pun.\"",
+        "explanation": "Akibat tadi diawali dengan syarat: misalkan $M$ bisa direduksi ke bentuk normal. Syarat ini tidak bisa dibuang, karena tidak setiap term punya bentuk normal.\nContoh dari topik sebelumnya:\n$\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx)$.\nTerm ini hanya punya satu redeks, yaitu dirinya sendiri. Mengontraksinya mengganti setiap $x$ di $xx$ dengan $\\lambda x.\\, xx$, dan hasilnya adalah $\\Omega$ lagi. Jadi $\\Omega \\to_\\beta \\Omega \\to_\\beta \\Omega \\to_\\beta \\cdots$, tanpa akhir, dan $\\Omega$ tak pernah tiba di bentuk normal.\nUntuk $\\Omega$, akibat tadi tidak menjanjikan apa pun, dan itu bukan kelemahan. Akibat itu berkata \"paling banyak satu bentuk normal\", bukan \"tepat satu\". Sifat Church–Rosser sendiri tetap berlaku untuk $\\Omega$: semua reduknya adalah $\\Omega$, dan $\\Omega$ adalah titik temunya.",
+        "formula": "(\\lambda x.\\, xx)(\\lambda x.\\, xx) \\;\\to_\\beta\\; (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\;\\to_\\beta\\; \\cdots",
+        "formulaCaption": "Ω tereduksi ke dirinya sendiri, selamanya. Ia tak punya bentuk normal."
+      },
+      {
+        "id": "sec-grow",
+        "badge": "Jebakan · Menyederhanakan Bisa Memanjangkan",
+        "title": "Arus yang Makin Deras",
+        "analogy": "Musim hujan, kata Lik Tarsono, ada alur yang makin ke hilir makin lebar dan makin deras, menampung anak-anak sungai baru di setiap tikungan. \"Orang kira makin jauh makin tenang. Tidak selalu.\"",
+        "explanation": "Kata \"menyederhanakan\" bisa menyesatkan. Naskah reduksi memberi contoh term yang makin panjang setiap kali direduksi:\n$(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\to_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\to_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)yy \\to_\\beta \\cdots$\nSetiap langkah menambah satu $y$ di belakang. Term ini, seperti $\\Omega$, tak pernah tiba di bentuk normal; bedanya, ia tidak berputar di tempat, melainkan tumbuh terus.\nSifat Church–Rosser tetap berlaku untuk term seperti ini, karena ia hanya berbicara tentang titik temu, bukan tentang kedatangan di bentuk normal. Yang tidak berlaku adalah anggapan bahwa setiap reduksi membuat term lebih pendek. Bentuk normal adalah term tanpa redeks, bukan term terpendek.",
+        "formula": "(\\lambda x.\\, xxy)(\\lambda x.\\, xxy) \\to_\\beta (\\lambda x.\\, xxy)(\\lambda x.\\, xxy)y \\to_\\beta \\cdots",
+        "formulaCaption": "Term yang makin panjang setiap langkah: tak punya bentuk normal, tetapi tetap tunduk pada Church–Rosser."
+      },
+      {
+        "id": "sec-path-trap",
+        "badge": "Pengayaan · Jalur yang Tak Pernah Tiba",
+        "title": "Perahu yang Tersangkut di Pusaran Kecil",
+        "analogy": "Dekat Kedung Temu ada pusaran kecil di tepi alur. Sebuah perahu tamu sempat tersangkut dan berputar-putar. Lik Tarsono berteriak, \"Dayung kanan, keras!\" Perahu itu keluar dari pusaran dan meluncur ke kedung. \"Pusaran kecil bisa ditinggal,\" katanya. \"Asal pendayungnya mau mendayung keluar.\"",
+        "explanation": "Bagian ini pengayaan di luar naskah, untuk mencegah salah paham yang sering muncul.\nPerhatikan $K \\equiv (\\lambda x.\\, y)\\Omega$. Ada dua redeks. Mengontraksi redeks luar mengganti $x$ di badan $y$ dengan $\\Omega$; karena $x$ tak muncul di $y$, hasilnya langsung $y$, bentuk normal. Sebaliknya, mengontraksi $\\Omega$ di dalam memberi $(\\lambda x.\\, y)\\Omega$ lagi, persis term semula.\nJadi $K$ punya bentuk normal $y$, tetapi ada jalur yang tak pernah tiba: jalur yang terus-menerus mengontraksi $\\Omega$. Sifat Church–Rosser tidak dilanggar: dari kedua hasil ($y$ dan $K$ sendiri), $y$ selalu bisa dicapai. Namun sifat itu tidak menjanjikan bahwa setiap jalur pasti tiba di bentuk normal.\nTeorema lain, yang tidak dibahas di naskah ini, menunjukkan bahwa strategi yang selalu mengontraksi redeks paling kiri-luar lebih dulu pasti tiba di bentuk normal bila bentuk normal itu ada.",
+        "formula": "(\\lambda x.\\, y)\\Omega \\to_\\beta y \\qquad\\qquad (\\lambda x.\\, y)\\Omega \\to_\\beta (\\lambda x.\\, y)\\Omega \\to_\\beta \\cdots",
+        "formulaCaption": "Satu term, satu bentuk normal, tetapi ada jalur yang berputar selamanya."
+      },
+      {
+        "id": "sec-beta-eq",
+        "badge": "Definisi · Kesetaraan-β",
+        "title": "Dua Alur yang Sekerabat",
+        "analogy": "Di Papan Alur, Lik Tarsono menarik garis kapur dari dua anak sungai kecil ke Kedung Temu. \"Dua anak sungai ini tak pernah saling mengalir. Tapi karena sama-sama masuk ke kedung ini, kami sebut sekerabat. Kalau satu meluap, yang lain ikut diawasi.\"",
+        "explanation": "Naskah lalu mendefinisikan: dua term $M$ dan $N$ setara-$\\beta$ (ekuivalen-$\\beta$), atau cukup setara, bila keduanya tereduksi ke satu term yang sama; dengan kata lain, bila ada $P$ sehingga $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Ditulis $M =_\\beta N$. Naskah menulis tanda ini dengan huruf $\\beta$ di atas tanda sama dengan; artinya sama.\nDefinisi ini tidak meminta $M$ tereduksi ke $N$, atau sebaliknya. Yang diminta hanya titik temu. Hubungan \"bertemu di hilir\" ini lebih luas daripada \"yang satu mengalir ke yang lain\", dan justru itulah yang kita mau: dua term yang menyatakan perhitungan yang sama, walau ditulis berbeda, semestinya dianggap setara.",
+        "formula": "M =_\\beta N \\;\\iff\\; \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P \\;\\text{ dan }\\; N \\twoheadrightarrow_\\beta P",
+        "formulaCaption": "Kesetaraan-β: setara berarti punya titik temu."
+      },
+      {
+        "id": "sec-beta-eq-example",
+        "badge": "Contoh · Setara Tanpa Saling Mereduksi",
+        "title": "Bertemu Tanpa Saling Menyusul",
+        "analogy": "Carini mencoba sendiri di Papan Alur. Ia menggambar alur kiri dan alur kanan Watu Lawang sesudah jeram pertama. \"Yang kiri tak pernah masuk ke yang kanan,\" katanya, \"tapi dua-duanya berakhir di kedung. Berarti sekerabat.\" Lik Tarsono mengacungkan jempol.",
+        "explanation": "Ambil dua term dari perjalanan tadi:\n$A \\equiv (\\lambda x.\\, xx)z$ dan $B \\equiv z((\\lambda y.\\, y)z)$.\n$A$ hanya punya satu redeks, dan $A \\to_\\beta zz$. $B$ juga hanya punya satu redeks, yaitu $(\\lambda y.\\, y)z$, dan $B \\to_\\beta zz$. Jadi $A =_\\beta B$, dengan $P \\equiv zz$.\nTetapi $A$ tidak tereduksi ke $B$: semua reduk $A$ hanyalah $A$ dan $zz$. Begitu juga $B$ tidak tereduksi ke $A$. Kedua term ini setara tanpa saling menyusul.\nContoh lain: setiap term yang punya bentuk normal setara dengan bentuk normalnya. Misalnya $(\\lambda x.\\, xx)((\\lambda y.\\, y)z) =_\\beta zz$, karena term kiri tereduksi ke $zz$ dan $zz \\twoheadrightarrow_\\beta zz$ dengan nol langkah.",
+        "formula": "(\\lambda x.\\, xx)z \\;\\twoheadrightarrow_\\beta\\; zz \\;\\twoheadleftarrow_\\beta\\; z\\big((\\lambda y.\\, y)z\\big)",
+        "formulaCaption": "Dua term yang setara-β karena bertemu di zz, walau tak satu pun tereduksi ke yang lain."
+      },
+      {
+        "id": "sec-test-normal",
+        "badge": "Cara Kerja · Menguji Kesetaraan",
+        "title": "Bandingkan Muaranya Saja",
+        "analogy": "Untuk tahu apakah dua anak sungai sekerabat, Lik Tarsono tak pernah menyusuri semua alurnya. \"Ikuti saja masing-masing sampai muara,\" katanya. \"Kalau muaranya sama, sekerabat. Kalau muaranya beda, bukan.\"",
+        "explanation": "Sifat Church–Rosser memberi cara praktis untuk menguji kesetaraan, asalkan kedua term punya bentuk normal (ini pengayaan yang menyusul langsung dari naskah).\nMisalkan $M$ punya bentuk normal $M^{*}$ dan $N$ punya bentuk normal $N^{*}$. Maka $M =_\\beta N$ tepat bila $M^{*} \\equiv N^{*}$.\nSatu arah mudah: bila $M^{*} \\equiv N^{*}$, term itu sendiri adalah titik temu $M$ dan $N$.\nArah lain: misalkan $M =_\\beta N$ lewat $P$. Dari $M \\twoheadrightarrow_\\beta M^{*}$ dan $M \\twoheadrightarrow_\\beta P$, teorema memberi titik temu $M^{*}$ dan $P$; karena $M^{*}$ normal, titik temu itu adalah $M^{*}$ sendiri, jadi $P \\twoheadrightarrow_\\beta M^{*}$. Maka $N \\twoheadrightarrow_\\beta P \\twoheadrightarrow_\\beta M^{*}$, sehingga $M^{*}$ adalah bentuk normal dari $N$ juga. Karena bentuk normal tunggal, $N^{*} \\equiv M^{*}$.\nJadi, untuk term yang punya bentuk normal: reduksi keduanya sampai normal, lalu bandingkan. Jalur mana pun boleh dipakai.",
+        "formula": "M \\twoheadrightarrow_\\beta M^{*},\\;\\; N \\twoheadrightarrow_\\beta N^{*} \\text{ normal} \\;\\Longrightarrow\\; \\big(M =_\\beta N \\iff M^{*} \\equiv N^{*}\\big)",
+        "formulaCaption": "Menguji kesetaraan dua term yang punya bentuk normal: bandingkan bentuk normalnya."
+      },
+      {
+        "id": "sec-equivalence",
+        "badge": "Proposisi · Relasi Ekuivalensi",
+        "title": "Aturan Kekerabatan yang Bisa Dirangkai",
+        "analogy": "Aturan sekerabat di koperasi punya tiga bagian. Setiap alur sekerabat dengan dirinya sendiri. Kalau A sekerabat dengan B, B sekerabat dengan A. Dan kalau A sekerabat dengan B, B sekerabat dengan C, maka A sekerabat dengan C. \"Bagian ketiga itu,\" kata Mas Aryo, \"tidak semudah kelihatannya.\"",
+        "explanation": "Naskah berkata: dengan teorema Church–Rosser, kamu bisa memeriksa bahwa $=_\\beta$ adalah relasi ekuivalensi, yaitu refleksif, simetris, dan transitif, seperti yang dikenal dari Teori Himpunan Naif. Selain itu, $=_\\beta$ punya sifat tambahan: untuk setiap $M$ dan $N$, bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M =_\\beta N$.\nRefleksif: $M \\twoheadrightarrow_\\beta M$ dengan nol langkah, jadi $P \\equiv M$ menjadi titik temu $M$ dengan dirinya sendiri.\nSimetris: definisi $M =_\\beta N$ tidak membedakan kedua sisi. Titik temu yang sama berlaku untuk $N =_\\beta M$.\nSifat tambahan: bila $M \\twoheadrightarrow_\\beta N$, ambil $P \\equiv N$, karena $N \\twoheadrightarrow_\\beta N$ dengan nol langkah. Bila $N \\twoheadrightarrow_\\beta M$, ambil $P \\equiv M$.\nTersisa transitivitas, dan di situlah teorema Church–Rosser bekerja.",
+        "formula": "M =_\\beta M \\qquad M =_\\beta N \\Rightarrow N =_\\beta M \\qquad M =_\\beta N,\\; N =_\\beta K \\Rightarrow M =_\\beta K",
+        "formulaCaption": "Tiga syarat relasi ekuivalensi. Dua yang pertama langsung, yang ketiga butuh Church–Rosser."
+      },
+      {
+        "id": "sec-transitive",
+        "badge": "Bukti · Di Sinilah Church–Rosser Bekerja",
+        "title": "Dua Kedung di Hilir Alur Tengah",
+        "analogy": "Mas Aryo menggambar tiga alur: kiri, tengah, kanan. Alur kiri dan tengah bertemu di kedung P. Alur tengah dan kanan bertemu di kedung Q. \"Nah, P dan Q dua-duanya di hilir alur tengah. Sungai menjamin ada kedung R di hilir P dan Q. Alur kiri sampai ke R lewat P, alur kanan sampai ke R lewat Q.\"",
+        "explanation": "Misalkan $M =_\\beta N$ dan $N =_\\beta K$. Dari yang pertama ada $P$ dengan $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Dari yang kedua ada $Q$ dengan $N \\twoheadrightarrow_\\beta Q$ dan $K \\twoheadrightarrow_\\beta Q$.\nKita belum tahu apakah $M$ dan $K$ punya titik temu. Yang kita tahu: $P$ dan $Q$ keduanya dicapai dari $N$. Inilah persis bentuk yang dibutuhkan teorema Church–Rosser, dengan $N$ sebagai term awal. Teorema memberi $R$ dengan $P \\twoheadrightarrow_\\beta R$ dan $Q \\twoheadrightarrow_\\beta R$.\nSekarang sambung reduksinya: $M \\twoheadrightarrow_\\beta P \\twoheadrightarrow_\\beta R$ dan $K \\twoheadrightarrow_\\beta Q \\twoheadrightarrow_\\beta R$. Jadi $R$ adalah titik temu $M$ dan $K$, dan $M =_\\beta K$.\nTanpa teorema Church–Rosser, langkah ini macet: $P$ dan $Q$ bisa saja dua ujung yang tak pernah bertemu, dan \"setara\" tidak akan bisa dirangkai.",
+        "formula": "\\begin{array}{ccccc} M & & N & & K \\\\ & \\searrow\\!\\!\\searrow \\;\\; \\swarrow\\!\\!\\swarrow & & \\searrow\\!\\!\\searrow \\;\\; \\swarrow\\!\\!\\swarrow & \\\\ & P & & Q & \\\\ & & \\searrow\\!\\!\\searrow \\;\\; \\swarrow\\!\\!\\swarrow & & \\\\ & & R & & \\end{array}",
+        "formulaCaption": "Transitivitas: teorema Church–Rosser diterapkan pada N memberi R di bawah P dan Q."
+      },
+      {
+        "id": "sec-smallest",
+        "badge": "Pengayaan · Relasi Terkecil",
+        "title": "Aturan Paling Hemat",
+        "analogy": "\"Kenapa aturan sekerabat kita seperti ini, bukan yang lain?\" tanya Carini. Lik Tarsono menjawab, \"Karena ini yang paling sedikit. Aturan yang adil, yang menganggap hulu dan hilir sekerabat, pasti juga menganggap sekerabat semua yang kita anggap sekerabat. Tak bisa lebih hemat lagi.\"",
+        "explanation": "Naskah menambahkan dalam kurung: dapat ditunjukkan bahwa $=_\\beta$ adalah relasi ekuivalensi terkecil yang punya sifat \"bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M =_\\beta N$\". Naskah tidak menuliskan buktinya. Argumennya pendek, jadi kita tulis di sini sebagai pengayaan.\nAmbil sembarang relasi ekuivalensi $E$ pada term yang punya sifat itu: bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M \\; E \\; N$. Kita tunjukkan bahwa setiap pasangan yang setara-$\\beta$ juga berelasi $E$.\nMisalkan $M =_\\beta N$, jadi ada $P$ dengan $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Sifat $E$ memberi $M \\; E \\; P$ dan $N \\; E \\; P$. Karena $E$ simetris, $P \\; E \\; N$. Karena $E$ transitif, $M \\; E \\; N$.\nJadi $=_\\beta$ termuat di setiap relasi seperti itu. Bersama fakta bahwa $=_\\beta$ sendiri relasi ekuivalensi yang punya sifat itu (berkat Church–Rosser), $=_\\beta$ adalah yang terkecil.",
+        "formula": "M =_\\beta N \\;\\Longrightarrow\\; M \\mathrel{E} N \\quad \\text{untuk setiap relasi ekuivalensi } E \\text{ yang memuat } \\twoheadrightarrow_\\beta",
+        "formulaCaption": "Kesetaraan-β termuat di setiap relasi ekuivalensi yang memuat reduksi."
+      },
+      {
+        "id": "sec-distinct",
+        "badge": "Pengayaan · Kalkulus yang Tak Runtuh",
+        "title": "Dua Sungai dengan Muara Berbeda",
+        "analogy": "\"Kalau semua alur di Serayu sekerabat, apa Serayu juga sekerabat dengan Kali Progo?\" tanya Carini. Mas Aryo menggeleng. \"Muaranya lain. Dan muara tak bisa mengalir ke mana-mana lagi. Jadi dua muara yang berbeda tak akan pernah punya kedung bersama.\"",
+        "explanation": "Pengayaan: satu akibat lagi dari ketunggalan bentuk normal, yang tidak ditulis naskah pengantar tetapi sangat berguna.\nDua term berbeda yang keduanya dalam bentuk normal tak pernah setara-$\\beta$. Misalkan $N_1$ dan $N_2$ dalam bentuk normal dan $N_1 =_\\beta N_2$. Maka ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Karena keduanya normal, $N_1 \\equiv P$ dan $N_2 \\equiv P$, jadi $N_1 \\equiv N_2$.\nContoh: $\\lambda x.\\, \\lambda y.\\, x$ (ambil masukan pertama) dan $\\lambda x.\\, \\lambda y.\\, y$ (ambil masukan kedua) keduanya dalam bentuk normal, dan keduanya berbeda: tak ada penggantian nama variabel terikat yang membuat yang satu menjadi yang lain. Jadi keduanya tidak setara-$\\beta$.\nMengapa ini penting? Karena tanpa jaminan ini, bisa saja semua term setara satu sama lain, dan kesetaraan-$\\beta$ tak bisa membedakan apa pun. Sifat Church–Rosser memastikan kalkulus lambda tidak runtuh.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\;\\neq_\\beta\\; \\lambda x.\\, \\lambda y.\\, y",
+        "formulaCaption": "Dua bentuk normal yang berbeda tak pernah setara. Kesetaraan-β tidak runtuh."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Church dan Rosser",
+        "title": "Dari Sebuah Makalah Tahun 1936",
+        "analogy": "Mas Aryo bercerita bahwa dosennya suka menyebut nama teorema ini dengan bangga, seperti menyebut nama jeram terkenal. \"Church itu guru, Rosser muridnya. Mereka membuktikannya bersama, waktu kalkulus lambda masih sangat muda.\"",
+        "explanation": "Pengayaan sejarah. Kalkulus lambda dirancang Alonzo Church pada awal 1930-an, seperti diceritakan di topik sekilas kalkulus lambda. Sifat yang kita pelajari dibuktikan Church bersama J. Barkley Rosser, yang menulis disertasinya di bawah bimbingan Church, dalam makalah \"Some Properties of Conversion\" yang terbit di Transactions of the American Mathematical Society pada 1936.\nNama Rosser sudah pernah kita temui di tahap ketaklengkapan, pada teorema Rosser yang memperkuat teorema ketaklengkapan pertama Gödel. Itu orang yang sama.\nSejak itu, sifat serupa dipelajari untuk banyak sistem penulisan ulang lain, dan orang sering menyebutnya konfluensi: aliran yang bercabang selalu bisa bertemu lagi. Nama \"Church–Rosser\" tetap dipakai untuk menghormati makalah pertama itu.",
+        "formula": "\\text{Church dan Rosser, 1936: konfluensi reduksi dalam kalkulus lambda}",
+        "formulaCaption": "Catatan sejarah, pengayaan di luar naskah."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal dari Papan Alur",
+        "analogy": "Sebelum pulang, Lik Tarsono menghapus Papan Alur dan menulis lima soal untuk Carini. \"Kerjakan di rumah. Besok kita periksa di kedung.\"",
+        "explanation": "1. Tunjukkan dua jalur reduksi yang berbeda dari $(\\lambda x.\\, x)((\\lambda y.\\, y)z)$ dan periksa bahwa keduanya tiba di bentuk normal yang sama. Berapa langkah tiap jalur?\n2. Dari $(\\lambda x.\\, xxx)((\\lambda y.\\, y)z)$, berapa langkah jalur \"redeks luar dulu\" dan berapa langkah jalur \"redeks dalam dulu\" menuju bentuk normal?\n3. (Dari naskah) Tuliskan pemeriksaan lengkap bahwa $=_\\beta$ refleksif, simetris, dan transitif. Di langkah mana teorema Church–Rosser dipakai?\n4. Tunjukkan bahwa $(\\lambda x.\\, y)\\Omega =_\\beta y$, dan jelaskan mengapa hal ini tidak bertentangan dengan fakta bahwa ada jalur dari $(\\lambda x.\\, y)\\Omega$ yang tak pernah tiba di bentuk normal.\n5. Apakah $\\lambda x.\\, x =_\\beta \\lambda y.\\, (\\lambda z.\\, z)y$? Apakah $\\lambda x.\\, \\lambda y.\\, x =_\\beta \\lambda x.\\, \\lambda y.\\, y$? Jelaskan dengan akibat teorema Church–Rosser.",
+        "formula": "(\\lambda x.\\, xxx)\\big((\\lambda y.\\, y)z\\big) \\;\\twoheadrightarrow_\\beta\\; ?",
+        "formulaCaption": "Soal kedua: hitung langkah tiap jalur, lalu bandingkan hasilnya."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dijamin",
+        "title": "Dua Jalur, Satu Titik Temu, Satu Muara",
+        "analogy": "Carini menulis tiga baris di buku tulisnya sebelum tidur: batu membelah arus; selalu ada kedung di hilir; sungai hanya punya satu muara.",
+        "explanation": "Sebuah term bisa memuat beberapa redeks, jadi bisa direduksi lewat jalur yang berbeda, dengan term di tengah jalan dan banyak langkah yang berbeda.\nTeorema Church–Rosser: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Naskah pengantar menyatakannya tanpa bukti.\nAkibat: bila $M$ punya bentuk normal, bentuk normal itu tunggal, sampai penggantian nama variabel terikat. Tetapi tidak setiap term punya bentuk normal ($\\Omega$), dan tidak setiap jalur pasti tiba ($(\\lambda x.\\, y)\\Omega$).\nKesetaraan-$\\beta$: $M =_\\beta N$ bila ada $P$ yang dicapai dari keduanya. Berkat teorema Church–Rosser, $=_\\beta$ adalah relasi ekuivalensi yang memuat reduksi, dan yang terkecil di antara relasi seperti itu.",
+        "formula": "M \\twoheadrightarrow_\\beta N_i \\;(i = 1, 2) \\;\\Rightarrow\\; \\text{ada } P \\text{ dengan } N_i \\twoheadrightarrow_\\beta P \\;(i = 1, 2)",
+        "formulaCaption": "Satu teorema yang menopang seluruh tahap kalkulus lambda."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Fungsi yang Menerima Masukan Satu per Satu",
+        "analogy": "Di perjalanan pulang, Mas Aryo bertanya kepada Carini, \"Kalau kalkulus lambda cuma punya fungsi satu masukan, bagaimana menulis penjumlahan yang butuh dua bilangan?\" Carini menggeleng. \"Itu cerita besok,\" kata Mas Aryo.",
+        "explanation": "Dengan sifat Church–Rosser di tangan, kita tahu bahwa menyederhanakan term adalah cara menghitung yang jujur: hasilnya, bila ada, tidak bergantung pada urutan. Itu penting untuk topik-topik berikutnya, yang memakai term lambda untuk menyatakan bilangan dan fungsi aritmetika.\nTopik berikutnya membahas currying: bagaimana fungsi dengan beberapa masukan ditulis dengan abstraksi yang masing-masing hanya menerima satu masukan. Setelah itu kita akan melihat fungsi aritmetika yang terdefinisi-$\\lambda$, dan kaitannya dengan fungsi terhitung yang sudah dikenal dari tahap komputabilitas.\nDi bab Sifat Church–Rosser nanti, teorema yang hari ini hanya dinyatakan akan dibuktikan penuh, lewat reduksi paralel.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, M \\qquad \\text{(fungsi dua masukan, satu per satu)}",
+        "formulaCaption": "Sekilas topik berikutnya: currying."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Ketupat Alur di Bawah Watu Lawang",
+    "subtitle": "Sebuah cerpen tentang seorang anak, pamannya yang memandu perahu karet, sepupunya yang kuliah informatika, seorang nenek penjual dawet ayu, dan sebuah robot rakit bambu, di Sungai Serayu, tempat dua perahu yang berpisah di sebuah batu besar selalu bertemu lagi di kedung yang sama",
+    "setting": "Sungai Serayu, Kabupaten Banjarnegara, Jawa Tengah, pada libur akhir tahun: ruas arung jeram berbatu di antara tebing rumpun bambu dan kebun salak pondoh, gubuk koperasi pemandu dengan Papan Alur di dindingnya, batu besar Watu Lawang yang membelah arus, kolam tenang Kedung Temu tempat semua alur berkumpul, pusaran Kedung Puter yang dihindari pemandu, pikulan dawet ayu berhias dua tokoh wayang kecil, bunyi calung dari kampung, dan, pada suatu malam, Sungai Reduksi Beta dari Pulau Abstraksi yang menyala di permukaan air",
+    "backgroundImage": "/images/sekilas-church-rosser/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Serayu, pagi datang dari arah air. Kabut tipis naik dari permukaan sungai, menggantung di antara rumpun bambu, lalu hilang begitu matahari melewati punggung bukit. Carini, yang baru naik ke kelas tujuh, sudah duduk di batu besar dekat tempat pemberangkatan sebelum kabut itu habis. Helm putihnya tergantung di lutut, rompi pelampung jingganya sudah terkancing. Pamannya, Lik Tarsono, menarik perahu karet jingga ke tepian. Ia berhelm dan berompi hijau tua, peluit berkalung tali jingga di lehernya, dan dayung kayu berpegangan anyaman rotan di tangannya. Di air dangkal di sampingnya mengapung Si Gethek: robot setinggi lutut berupa rakit kecil dari tujuh batang bambu yang diikat rotan, dengan dua lengan kuningan ramping yang masing-masing memegang dayung kayu mungil, tiang bambu pendek berkepala anyaman rotan bundar dengan satu mata lensa kaca, dan lentera kuningan kecil yang tergantung di tiangnya.",
+      "Mas Aryo, sepupu Carini, datang berjalan kaki dari rumah Mbah Sanikem dengan kaus kuning mustard dan kacamata hitam persegi yang selalu melorot. Ia kuliah informatika di Purwokerto dan pulang untuk libur akhir tahun. Di belakangnya, Mbah Sanikem memanggul pikulan dawet ayunya: dua gentong tanah liat, satu berisi cendol hijau dalam santan, satu berisi air gula kelapa, dan di kedua ujung pikulan berdiri dua tokoh wayang kayu kecil, yang satu berperut bulat dan yang satu bertubuh kurus. \"Mbah duluan ke Kedung Temu,\" katanya. \"Kalian pasti haus waktu sampai.\" Setiap musim arung jeram, Mbah Sanikem berjualan di bawah pohon di tepi kedung itu, tempat semua perahu berhenti.",
+      "Sebelum berangkat, Lik Tarsono mengajak mereka ke gubuk koperasi. Di dindingnya tergantung Papan Alur, papan kayu lebar tempat para pemandu menggambar ruas Serayu dengan kapur. Di tengahnya ada lingkaran besar: Watu Lawang, batu hitam sebesar rumah yang berdiri di tengah sungai. Dari situ dua garis menyebar, satu berkelok ke kiri, satu lurus ke kanan, lalu keduanya menyatu lagi di sebuah lingkaran biru: Kedung Temu. \"Orang sini menyebutnya ketupat alur,\" kata Lik Tarsono. \"Setiap kali habis banjir, dasar sungai berubah. Aku dan Si Gethek menyusuri ulang setiap alur, dan Si Gethek menyalakan lenteranya di setiap tempat dua alur bertemu. Sampai sekarang, semua alur di bawah Watu Lawang tumpah ke Kedung Temu.\" Mas Aryo memandangi papan itu lama sekali. \"Ini persis gambar di buku kuliahku,\" gumamnya.",
+      "Mereka berangkat dengan dua perahu. Carini duduk di perahu Lik Tarsono, Mas Aryo di perahu kedua bersama dua tamu dari Semarang dan seorang pemandu muda. Si Gethek mendayung di depan, kepala rotannya berputar ke kiri dan ke kanan membaca arus. Air Serayu berwarna cokelat muda sehabis hujan semalam, dan suara jeram pertama terdengar sebelum jeramnya tampak. Perahu melonjak, air memercik ke helm, dan Carini berteriak senang.",
+      "Lalu Watu Lawang muncul di tikungan. Dari dekat batu itu lebih besar daripada di papan, hitam mengilap, dan arus menabraknya dengan bunyi seperti tepuk tangan yang tak berhenti. Perahu Lik Tarsono terdorong ke alur kiri. Perahu Mas Aryo terbawa ke kanan. Dalam sekejap batu itu berdiri di antara mereka, dan Carini tak bisa melihat perahu sepupunya lagi. \"Lik! Mas Aryo hilang!\" \"Tidak hilang,\" jawab Lik Tarsono sambil mendayung. \"Dia cuma lewat jalan lain.\"",
+      "Alur kiri sempit dan berkelok. Di jeram pertamanya, arus memecah menjadi dua pancuran kecil yang rupanya sama persis, satu di belakang yang lain, dan perahu harus melewati keduanya satu per satu. \"Kok jeramnya jadi dua, Lik?\" \"Alur kiri memang begitu. Arusnya terbelah dulu, jadi kerjanya dobel. Lebih panjang, tapi sampai juga.\" Carini menghitung: satu jeram di depan batu, dua pancuran kembar, lalu satu jeram lagi. Di tengah hitungannya, ia sempat membayangkan hal yang menakutkan: bagaimana kalau alur ini berbelok ke sungai lain, dan mereka tak pernah bertemu lagi?",
+      "Jeram terakhir melempar perahu ke kolam hijau yang tenang. Airnya melebar, arus melambat, dan di ujung kolam sana, perahu Mas Aryo sudah menunggu, para penumpangnya mengangkat dayung di atas kepala sebagai tanda aman. Di tepi, di bawah pohon, pikulan dawet Mbah Sanikem sudah berdiri. \"Kedung Temu,\" kata Lik Tarsono. \"Kiri atau kanan, semua sampai di sini.\" Mas Aryo melambai. \"Aku cuma lewat dua jeram,\" katanya. \"Kamu?\" \"Tiga!\" seru Carini. \"Tapi sampainya sama.\"",
+      "Mereka minum dawet di bangku bambu. Mbah Sanikem menuang santan, lalu cendol, lalu gula. \"Ada pembeli yang minta gula dulu, ada yang santan dulu,\" katanya. \"Yang diminum tetap dawet.\" Mas Aryo tersenyum. \"Di kuliahku ada yang mirip, Mbah, tapi lebih susah. Di sana, satu langkah bisa menyalin pekerjaan yang belum selesai, seperti pancuran kembar tadi, dan langkah lain bisa membuang pekerjaan begitu saja. Jadi tidak jelas dari awal bahwa hasilnya selalu sama.\" Ia mengeluarkan buku catatan kecil hitam dan menulis sesuatu yang penuh huruf lambda.",
+      "\"Ini term,\" katanya kepada Carini, menunjuk tulisan (λx.xx)((λy.y)z). \"Di dalamnya ada dua redeks, dua tempat yang bisa disederhanakan. Yang luar, dan yang dalam. Itu Watu Lawang.\" Ia menggambar dua panah. \"Kalau yang luar dulu, bagian dalamnya tersalin dua kali, jadi perlu tiga langkah. Itu alurmu. Kalau yang dalam dulu, cukup dua langkah. Itu alurku. Dua-duanya berakhir di zz, yang tak bisa disederhanakan lagi.\" Carini memiringkan kepala. \"Jadi zz itu Kedung Temu?\" \"Untuk term ini, iya. Dan zz sudah tak punya jeram lagi. Itu namanya bentuk normal.\"",
+      "\"Tapi itu cuma satu batu,\" kata Carini. \"Lik Tarsono menyusuri semua alur habis banjir. Mas juga menyusuri semua term?\" Mas Aryo tertawa. \"Tidak bisa. Termnya tak terhingga banyaknya. Yang ada adalah teorema, namanya sifat Church–Rosser: kalau sebuah term bisa disederhanakan dengan dua cara, hasil kedua cara itu selalu bisa disederhanakan lagi sampai ke term yang sama. Selalu ada kedung di hilir. Untuk semua term sekaligus, bukan hanya yang sudah diperiksa.\" \"Buktinya?\" \"Bab lain semester ini. Panjang. Untuk sekarang, percaya dulu sama teoremanya, seperti kamu percaya sama Lik.\"",
+      "Lik Tarsono, yang sejak tadi mendengarkan sambil mengikat tali perahu, menunjuk ke hulu. \"Di atas Watu Lawang ada Kedung Puter. Pusaran. Perahu yang masuk situ cuma berputar di tempat, tak pernah ke mana-mana.\" Mas Aryo menjentikkan jari. \"Itu Ω! Term yang kalau disederhanakan jadi dirinya sendiri lagi. Tak pernah sampai ke bentuk normal mana pun.\" Lalu Lik Tarsono bercerita tentang perahu tamu yang pernah tersangkut di pusaran kecil dekat kedung ini dan baru keluar setelah semua penumpangnya mendayung kanan keras-keras. Mas Aryo menulis lagi: (λx.y)Ω. \"Term ini punya bentuk normal, y. Tapi kalau kita terus menyederhanakan Ω di dalamnya, kita berputar selamanya. Sifat Church–Rosser menjamin kedungnya ada. Tidak menjamin semua pendayung mau keluar dari pusaran.\"",
+      "Sore harinya mereka naik ke bukit di atas desa. Dari sana, Serayu tampak seperti rambut yang dikepang lalu diurai: alur-alur berkilau bercabang di batu-batu dan menyatu di kedung-kedung, tetapi semuanya akhirnya masuk ke satu sungai besar yang mengalir ke selatan, ke laut di pesisir Cilacap. \"Sungai ini hanya punya satu muara,\" kata Mas Aryo. Ia mengambil ranting dan menggambar di tanah. \"Misalkan ada dua muara. Sungai menjamin ada tempat yang bisa dicapai dari keduanya. Tapi dari muara, air tak bisa turun ke mana-mana lagi. Jadi tempat itu harus muara pertama itu sendiri, dan juga muara kedua itu sendiri.\" Carini tertawa. \"Berarti dua muaranya cuma satu.\" \"Itu buktinya. Bentuk normal, kalau ada, cuma satu.\"",
+      "Di gubuk koperasi, Carini menemukan satu aturan lagi di pojok Papan Alur: dua alur disebut sekerabat kalau keduanya masuk ke kedung yang sama. \"Kalau alur kiri sekerabat dengan alur tengah, dan alur tengah sekerabat dengan alur kanan, apa alur kiri sekerabat dengan alur kanan?\" tanyanya. Mas Aryo menggambar tiga alur dan dua kedung, P dan Q. \"Dua kedung ini sama-sama di hilir alur tengah. Sifat Church–Rosser menjamin ada kedung R di bawah keduanya. Alur kiri sampai ke R lewat P, alur kanan lewat Q. Jadi, iya, sekerabat.\" Ia menulis di buku catatannya: M =β N, N =β K, maka M =β K. \"Tanpa teorema itu, aturan sekerabat tidak bisa dirangkai.\"",
+      "Malam itu Carini tidak bisa tidur. Ia keluar ke tepi sungai, dan Si Gethek sedang berjaga di air dangkal dengan lenteranya menyala. Ketika robot itu mengangkat lenteranya tinggi-tinggi, permukaan Serayu berubah. Alur-alur menyala seperti benang cahaya, setiap batu bersinar emas seperti redeks yang menunggu dikontraksi, dan setiap cabang, betapapun jauh berkelok, menyatu lagi dengan cahaya lain di hilir. Jauh di selatan, semua cahaya itu berkumpul di satu titik terang: Muara Tunggal. Hanya di hulu ada satu lingkaran cahaya yang terus berputar tanpa pintu keluar, Kedung Puter. Carini pernah mendengar Mas Aryo menyebut nama tempat semacam itu: Sungai Reduksi Beta di Pulau Abstraksi, tempat segala sesuatu adalah fungsi. Ketika lentera diturunkan, sungai kembali cokelat dan biasa, dan hanya bunyi calung dari kampung yang tersisa.",
+      "Pagi berikutnya Mas Aryo kembali ke Purwokerto. Sebelum naik bus, ia memberi Carini selembar kertas dari buku catatannya, berisi lima soal dan satu gambar belah ketupat dengan M di puncak dan P di dasar. Carini menempelkannya di sudut Papan Alur, di samping gambar Watu Lawang. Di bawahnya, dengan kapur, ia menulis tiga baris: batu membelah arus; selalu ada kedung di hilir; sungai hanya punya satu muara. Lik Tarsono membacanya, mengangguk, lalu mengajak Si Gethek turun ke air. Masih ada tamu yang harus diantar, dan apa pun alur yang nanti mereka ambil, mereka semua akan sampai di Kedung Temu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 2,
+        "image": "/images/sekilas-church-rosser/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di gubuk koperasi pemandu: Lik Tarsono menunjuk Papan Alur berisi gambar kapur ketupat alur di bawah Watu Lawang, Carini memegang helm putihnya, dan Mas Aryo memandangi papan itu sambil membetulkan kacamatanya.",
+        "quote": "Kiri atau kanan, semua alur di bawah Watu Lawang tumpah ke Kedung Temu."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/sekilas-church-rosser/cerpen-intermezzo-2.webp",
+        "caption": "Malam di tepi Serayu: Si Gethek mengangkat lentera kuningannya, dan permukaan sungai menyala menjadi alur-alur cahaya yang bercabang di batu-batu emas lalu menyatu lagi, sementara Carini berdiri di tepian memandanginya.",
+        "quote": "Setiap cabang, betapapun jauh berkelok, menyatu lagi di hilir."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Satu langkah perahu menuruni satu jeram",
+        "texConcept": "Reduksi satu langkah",
+        "formula": "P \\to_\\beta P'",
+        "explanation": "Mengontraksi satu redeks di dalam term: satu jeram, satu langkah."
+      },
+      {
+        "storyElement": "Seluruh perjalanan dari tempat pemberangkatan ke kedung",
+        "texConcept": "Reduksi banyak langkah",
+        "formula": "P \\twoheadrightarrow_\\beta P'",
+        "explanation": "Sejumlah langkah satu-satu, boleh nol langkah. Perahu yang belum berangkat pun sudah 'sampai' di tempatnya sendiri."
+      },
+      {
+        "storyElement": "Watu Lawang yang membelah arus",
+        "texConcept": "Term dengan dua redeks",
+        "formula": "(\\lambda x.\\, xx)\\big((\\lambda y.\\, y)z\\big)",
+        "explanation": "Redeks luar dan redeks dalam; memilih yang mana lebih dulu menentukan alur yang diambil."
+      },
+      {
+        "storyElement": "Dua pancuran kembar di alur kiri",
+        "texConcept": "Redeks yang tersalin",
+        "formula": "\\big((\\lambda y.\\, y)z\\big)\\big((\\lambda y.\\, y)z\\big)",
+        "explanation": "Mengontraksi redeks luar lebih dulu menyalin argumen (λy.y)z, jadi ada dua redeks yang harus dikerjakan."
+      },
+      {
+        "storyElement": "Alur kiri tiga jeram, alur kanan dua jeram",
+        "texConcept": "Panjang jalur boleh berbeda",
+        "explanation": "Jalur redeks luar butuh tiga langkah, jalur redeks dalam dua langkah, menuju term yang sama."
+      },
+      {
+        "storyElement": "Kedung Temu",
+        "texConcept": "Titik temu P dalam teorema Church–Rosser",
+        "formula": "N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P",
+        "explanation": "Term yang dicapai dari kedua hasil reduksi. Teorema menjamin ia selalu ada."
+      },
+      {
+        "storyElement": "Lik Tarsono dan Si Gethek menyusuri ulang semua alur habis banjir",
+        "texConcept": "Memeriksa contoh bukan bukti",
+        "explanation": "Memeriksa satu per satu tak mungkin untuk tak terhingga banyaknya term; dibutuhkan teorema yang berlaku umum."
+      },
+      {
+        "storyElement": "Janji Mas Aryo: buktinya di bab lain",
+        "texConcept": "Teorema dinyatakan tanpa bukti di pengantar",
+        "explanation": "Bukti lengkap sifat Church–Rosser, lewat reduksi paralel, ada di bab Sifat Church–Rosser."
+      },
+      {
+        "storyElement": "Ketupat alur di Papan Alur",
+        "texConcept": "Gambar berlian",
+        "explanation": "M di puncak, N₁ dan N₂ di kiri-kanan, P di dasar; sisi atas diketahui, sisi bawah dijamin."
+      },
+      {
+        "storyElement": "Air di muara yang tak bisa turun lagi",
+        "texConcept": "Bentuk normal",
+        "explanation": "Term tanpa redeks; dari sana hanya ada reduksi nol langkah."
+      },
+      {
+        "storyElement": "Serayu hanya punya satu muara",
+        "texConcept": "Akibat: bentuk normal tunggal",
+        "formula": "N_1 \\equiv P \\equiv N_2",
+        "explanation": "Bila dua jalur sama-sama tiba di bentuk normal, keduanya tiba di bentuk normal yang sama."
+      },
+      {
+        "storyElement": "Kedung Temu yang juga disebut Kedung Ageng",
+        "texConcept": "Sama sampai penggantian nama variabel terikat",
+        "formula": "\\lambda x.\\, x \\equiv \\lambda y.\\, y",
+        "explanation": "Satu kedung, dua nama: term yang hanya berbeda nama variabel terikatnya dihitung sama."
+      },
+      {
+        "storyElement": "Kedung Puter, pusaran tanpa jalan keluar",
+        "texConcept": "Term tanpa bentuk normal",
+        "formula": "\\Omega \\to_\\beta \\Omega",
+        "explanation": "Ω tereduksi ke dirinya sendiri selamanya; akibat ketunggalan tidak menjanjikan apa pun untuknya."
+      },
+      {
+        "storyElement": "Perahu tamu yang tersangkut di pusaran kecil lalu didayung keluar",
+        "texConcept": "Jalur yang tak pernah tiba (pengayaan)",
+        "formula": "(\\lambda x.\\, y)\\Omega",
+        "explanation": "Term ini punya bentuk normal y, tetapi jalur yang terus mengontraksi Ω tak pernah tiba."
+      },
+      {
+        "storyElement": "Aturan sekerabat di pojok Papan Alur",
+        "texConcept": "Kesetaraan-β",
+        "formula": "M =_\\beta N",
+        "explanation": "Dua term setara bila keduanya tereduksi ke satu term yang sama."
+      },
+      {
+        "storyElement": "Tiga alur, kedung P, kedung Q, dan kedung R di bawahnya",
+        "texConcept": "Transitivitas kesetaraan-β",
+        "formula": "M =_\\beta N,\\; N =_\\beta K \\Rightarrow M =_\\beta K",
+        "explanation": "Teorema Church–Rosser diterapkan pada N memberi R di bawah P dan Q."
+      },
+      {
+        "storyElement": "Dawet Mbah Sanikem: gula dulu atau santan dulu",
+        "texConcept": "Urutan tak mengubah hasil, tetapi tak gratis",
+        "explanation": "Di kalkulus lambda, langkah bisa menyalin atau membuang bagian term, jadi ketakbergantungan pada urutan adalah teorema, bukan kebiasaan."
+      },
+      {
+        "storyElement": "Sungai Reduksi Beta dan Muara Tunggal",
+        "texConcept": "Gambaran seluruh sifat Church–Rosser",
+        "explanation": "Setiap cabang menyatu lagi di hilir, dan bila ada muara, muaranya satu."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Nilem, Si Uceng, dan Batu Besar di Tengah Sungai",
+    "subtitle": "Dongeng ceria tentang dua ikan kecil yang terpisah oleh sebuah batu besar, sehelai daun yang berputar di pusaran, dan seekor ikan gabus tua yang tahu bahwa semua aliran di sungai itu berkumpul di kedungnya",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Undangan dari Kedung",
+        "text": "Di Sungai Serayu hiduplah dua sahabat kecil. Si Nilem, ikan perak kehijauan dengan bintik hitam bulat di dekat ekornya, dan Si Uceng, ikan cokelat pasir yang ramping, berbelang gelap, dan berkumis mungil. Suatu pagi, kabar datang dari hilir: \"Mbah Kuthuk mengundang semua ikan kecil ke kedungnya nanti senja, untuk menonton kunang-kunang!\" Si Nilem dan Si Uceng bersorak, lalu berenang berdampingan mengikuti arus.",
+        "image": "/images/sekilas-church-rosser/fabel-1.webp",
+        "parentTip": "Nilem dan Uceng berangkat dari tempat yang sama menuju tempat yang sama. Tanyakan kepada anak: kalau kita berangkat bersama teman, apakah kita harus selalu berjalan di jalan yang sama supaya sampai bersama?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Batu Besar Membelah Arus",
+        "text": "Tiba-tiba di depan mereka ada batu hitam yang sangat besar. Arus menabraknya dan terbelah dua. Whuuus! Si Nilem terbawa ke kiri. Si Uceng terbawa ke kanan. \"Nilem! Aku tidak bisa melihatmu!\" teriak Si Uceng. \"Uceng! Bagaimana kalau kita tidak bertemu lagi?\" balas Si Nilem. Batu besar itu diam saja di tengah sungai.",
+        "image": "/images/sekilas-church-rosser/fabel-2.webp",
+        "parentTip": "Batu itu membuat dua jalan. Ajak anak menunjuk jalan kiri dan jalan kanan di gambar. Tanyakan: menurutmu ke mana kedua jalan air itu pergi?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jalan Kiri yang Berliku",
+        "text": "Jalan Si Nilem sempit dan berkelok. Ia melewati satu air terjun kecil, lalu dua pancuran kembar, lalu satu air terjun lagi. \"Jalanku panjang sekali,\" keluhnya. Jalan Si Uceng lebar dan pendek, hanya dua air terjun kecil. Tapi keduanya tidak berhenti. Mereka terus berenang mengikuti air yang turun, karena air selalu tahu jalan pulang ke kedung.",
+        "image": "/images/sekilas-church-rosser/fabel-3.webp",
+        "parentTip": "Jalan Nilem lebih panjang daripada jalan Uceng. Tanyakan kepada anak: apakah jalan yang lebih panjang berarti tempat tujuannya berbeda?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Daun yang Berputar",
+        "text": "Di tepi jalannya, Si Uceng melihat sehelai daun kering berputar-putar di pusaran kecil. Berputar, berputar, dan berputar lagi, tidak maju sedikit pun. \"Daun, kenapa kamu tidak ikut arus?\" tanya Si Uceng. Daun itu tentu tidak menjawab; ia hanya terus berputar. Si Uceng berenang hati-hati menjauhi pusaran itu, lalu meluncur lagi bersama arus.",
+        "image": "/images/sekilas-church-rosser/fabel-4.webp",
+        "parentTip": "Daun itu tidak tersesat ke tempat lain, ia hanya tidak pernah sampai karena terus berputar. Ajak anak membedakan: sampai di tempat yang salah, atau tidak pernah sampai sama sekali?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Bertemu di Kedung",
+        "text": "Senja tiba. Si Uceng keluar dari air terjun terakhir ke sebuah kolam yang tenang. Sebentar kemudian, Si Nilem juga keluar dari jalan kiri, ke kolam yang sama! Mereka berpelukan sirip. Mbah Kuthuk, ikan gabus tua yang tenang, tersenyum dari dasar kolam. \"Air yang berpisah di batu selalu berkumpul lagi di sini,\" katanya. \"Di ujung sungai ini hanya ada satu kedung. Siapa pun yang sampai, sampai di kedung yang sama.\" Lalu kunang-kunang pun menyala di atas air.",
+        "image": "/images/sekilas-church-rosser/fabel-5.webp",
+        "parentTip": "Nilem dan Uceng lewat jalan berbeda tetapi bertemu di kedung yang sama. Tanyakan kepada anak: bisakah kamu ingat dua jalan berbeda menuju rumahmu yang berakhir di pintu yang sama?"
+      }
+    ],
+    "moral": "Jalan boleh berpisah, boleh panjang atau pendek, tetapi air yang terus mengalir selalu berkumpul lagi di tempat yang sama. Yang tak pernah sampai hanyalah yang terus berputar di tempatnya."
+  },
+  "poem": {
+    "title": "Pantun Ketupat Alur",
+    "subtitle": "Sepuluh bait pantun bersampiran dari Sungai Serayu, tentang batu yang membelah arus, jalur panjang dan jalur pendek, kedung tempat semua bertemu, pusaran tanpa pintu, dan satu muara di selatan",
+    "image": "/images/sekilas-church-rosser/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut naik di rumpun bambu,",
+          "salak merah di keranjang rotan;",
+          "satu term, dua redeks bertemu,",
+          "boleh dipilih, tak ada larangan."
+        ]
+      },
+      {
+        "lines": [
+          "Watu Lawang hitam berkilat,",
+          "arus terbelah menjadi dua;",
+          "kiri berkelok, kanan pun sempat,",
+          "dua alur sah semuanya."
+        ]
+      },
+      {
+        "lines": [
+          "Pancuran kembar di alur kiri,",
+          "air memercik di helm putih;",
+          "redeks tersalin, kerja sendiri,",
+          "langkahnya tiga, tak jadi letih."
+        ]
+      },
+      {
+        "lines": [
+          "Alur kanan lebar dan lurus,",
+          "dua jeram lalu berhenti;",
+          "redeks dalam dikerjakan terus,",
+          "jalannya pendek, tujuan pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Dawet ayu di bawah pohon,",
+          "santan dituang, cendol menyusul;",
+          "di hilir kedung selalu menampung,",
+          "dua alur pasti berkumpul."
+        ]
+      },
+      {
+        "lines": [
+          "Calung berbunyi di kampung seberang,",
+          "lengger menari di halaman;",
+          "Church dan Rosser berkata terang:",
+          "dua jalan punya pertemuan."
+        ]
+      },
+      {
+        "lines": [
+          "Serayu turun ke laut selatan,",
+          "tak ada jeram sesudah muara;",
+          "bentuk normal tak bercabang jalan,",
+          "bila sampai, satu saja."
+        ]
+      },
+      {
+        "lines": [
+          "Kedung Puter berputar-putar,",
+          "perahu masuk tak pernah tiba;",
+          "omega pun begitu, terus berputar,",
+          "tak ada muara untuknya."
+        ]
+      },
+      {
+        "lines": [
+          "Dua anak sungai sekerabat,",
+          "sebab bertemu di kedung sama;",
+          "dirangkai tiga tetap terikat,",
+          "karena kedung menjamin bersama."
+        ]
+      },
+      {
+        "lines": [
+          "Lentera Gethek menyala malam,",
+          "alur cahaya menyatu lagi;",
+          "jalan apa pun, terang atau kelam,",
+          "muaranya satu, esok dan kini."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk pantun empat baris dengan rima silang yang longgar: dua baris sampiran dari Sungai Serayu di Banjarnegara (rumpun bambu, salak pondoh, Watu Lawang, dawet ayu, calung dan lengger Banyumasan, lentera Si Gethek), lalu dua baris isi tentang sifat Church–Rosser. Bait pertama dan kedua memperkenalkan term dengan dua redeks dan kebebasan memilih redeks. Bait ketiga dan keempat mengikuti dua jalur contoh $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$: tiga langkah karena redeks tersalin, dan dua langkah. Bait kelima dan keenam menyatakan teoremanya: selalu ada titik temu. Bait ketujuh adalah akibat ketunggalan bentuk normal, bait kedelapan mengingatkan bahwa $\\Omega$ tak punya bentuk normal. Bait kesembilan tentang kesetaraan-$\\beta$ dan transitivitasnya. Bait terakhir kembali ke malam dan Sungai Reduksi Beta. Rima dibiarkan longgar seperti pantun lisan yang dilantunkan di tepi sungai, bukan pantun tulis yang tertib."
+  },
+  "verse": {
+    "surahTitle": "Kedung di Hilir",
+    "subtitle": "Sembilan ayat alegoris tentang arus yang terbelah, jalan yang panjang dan pendek, kedung yang selalu menanti, pusaran yang tak berpintu, dan muara yang hanya satu",
+    "invocation": "Dengan kesabaran seorang pemandu yang menyusuri ulang setiap alur sesudah banjir, dan keberanian seorang anak yang bertanya apakah alur yang berkelok itu akan bertemu lagi.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah arus yang menabrak batu besar di tengah sungai. Ia terbelah dua, dan tak satu pun belahannya salah jalan.",
+        "gloss": "Sebuah term bisa memuat lebih dari satu redeks, misalnya $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$. Mengontraksi yang mana pun adalah langkah reduksi yang sah."
+      },
+      {
+        "number": 2,
+        "text": "Ada belahan yang berkelok dan mengerjakan pekerjaannya dua kali, dan ada belahan yang lurus dan mengerjakannya sekali saja.",
+        "gloss": "Kontraksi redeks luar menyalin argumen, sehingga jalur itu butuh tiga langkah; kontraksi redeks dalam lebih dulu hanya butuh dua."
+      },
+      {
+        "number": 3,
+        "text": "Dan keduanya tidak tahu di mana mereka akan bertemu. Yang mereka tahu hanyalah terus mengalir ke bawah.",
+        "gloss": "Teorema Church–Rosser tidak menyebut di mana titik temu $P$ berada atau berapa langkah menuju ke sana; ia hanya menjamin $P$ ada."
+      },
+      {
+        "number": 4,
+        "text": "Sesungguhnya bagi setiap dua belahan yang berasal dari satu arus, tersedia sebuah kedung di hilir yang menampung keduanya.",
+        "gloss": "Bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, ada $P$ sehingga $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$."
+      },
+      {
+        "number": 5,
+        "text": "Dan air yang telah sampai di muara tidak turun lagi ke mana pun. Maka bila dua arus sampai di dua muara, kedua muara itu adalah satu.",
+        "gloss": "Dari bentuk normal hanya ada reduksi nol langkah. Bila $N_1$ dan $N_2$ normal dan bertemu di $P$, maka $N_1 \\equiv P \\equiv N_2$: bentuk normal itu tunggal."
+      },
+      {
+        "number": 6,
+        "text": "Satu kedung boleh punya dua nama di dua desa, dan airnya tetap air yang sama.",
+        "gloss": "Ketunggalan berlaku sampai penggantian nama variabel terikat: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dihitung satu bentuk normal."
+      },
+      {
+        "number": 7,
+        "text": "Adapun pusaran yang tak berpintu, ia berputar di tempatnya selamanya. Ia tidak sampai ke muara yang salah; ia tidak sampai ke mana pun.",
+        "gloss": "$\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi ke dirinya sendiri dan tak punya bentuk normal; akibat ketunggalan hanya berbicara tentang term yang punya bentuk normal."
+      },
+      {
+        "number": 8,
+        "text": "Dan perahu yang tersangkut di pusaran kecil masih bisa keluar bila ia mendayung. Kedung menanti, tetapi tidak menarik yang enggan bergerak.",
+        "gloss": "$(\\lambda x.\\, y)\\Omega$ punya bentuk normal $y$, tetapi jalur yang terus mengontraksi $\\Omega$ tak pernah tiba. Sifat Church–Rosser tidak menjamin setiap jalur tiba (pengayaan)."
+      },
+      {
+        "number": 9,
+        "text": "Dua anak sungai yang bertemu di satu kedung adalah kerabat, dan kerabat dari kerabat adalah kerabat pula, sebab kedung-kedung di hilir pun bertemu.",
+        "gloss": "$M =_\\beta N$ bila ada titik temu. Transitivitas $=_\\beta$ memakai teorema Church–Rosser pada term tengah, sehingga $=_\\beta$ adalah relasi ekuivalensi."
+      }
+    ],
+    "closingReflection": "Ada kalanya kita berpisah jalan dengan orang yang berangkat bersama kita, dan jalan kita lebih panjang, lebih berkelok, lebih banyak rintangannya. Rasa takut yang datang saat itu bukan takut lelah, melainkan takut tak bertemu lagi. Sungai Serayu mengajarkan hal yang sederhana: di hilir selalu ada kedung, dan sungai hanya punya satu muara. Kita tak perlu tahu di mana kedung itu sebelum berangkat; cukup terus mengalir. Yang tak pernah sampai bukanlah yang mengambil jalan lain, melainkan yang berhenti dan berputar di tempatnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Dua Jalan Berakhir di Dua Tempat?",
+    "setting": "Di bangku bambu di tepi Kedung Temu, Sungai Serayu, pada siang yang teduh, ketika dua perahu karet jingga ditambatkan berdampingan, gelas dawet ayu berembun di atas meja kayu, Papan Alur kecil bergambar ketupat alur disandarkan di batang pohon, dan robot rakit bambu mengapung diam di air dangkal",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, term $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ memuat berapa redeks?",
+        "choices": [
+          {
+            "label": "Dua: seluruh term itu, dan subterm $(\\lambda y.\\, y)z$ di dalamnya.",
+            "nextId": "t2",
+            "insight": "Tepat. Redeks luar adalah abstraksi $\\lambda x.\\, xx$ yang diterapkan pada $(\\lambda y.\\, y)z$; redeks dalam adalah $(\\lambda y.\\, y)z$ sendiri."
+          },
+          {
+            "label": "Satu saja, karena hanya boleh mengontraksi yang paling luar.",
+            "nextId": "t2",
+            "insight": "Aturan reduksi membolehkan kontraksi pada subterm mana pun yang berupa redeks. Term ini punya dua: yang luar dan $(\\lambda y.\\, y)z$ di dalam."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila kita mengontraksi redeks luar lebih dulu, apa yang terjadi pada redeks dalam?",
+        "choices": [
+          {
+            "label": "Ia tersalin dua kali: hasilnya $((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$.",
+            "nextId": "t3",
+            "insight": "Benar. Setiap $x$ di badan $xx$ diganti argumen, jadi argumen yang berupa redeks muncul dua kali dan harus dikontraksi dua kali."
+          },
+          {
+            "label": "Ia hilang, karena redeks luar sudah dikerjakan.",
+            "nextId": "t3",
+            "insight": "Tidak hilang, justru berlipat. Badan $xx$ memuat dua $x$, dan keduanya diganti $(\\lambda y.\\, y)z$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Jadi jalur redeks luar butuh tiga langkah menuju zz, dan jalur redeks dalam hanya dua. Apakah perbedaan panjang itu mengkhawatirkan?",
+        "choices": [
+          {
+            "label": "Tidak, yang penting keduanya tiba di term yang sama.",
+            "nextId": "t4",
+            "insight": "Tepat. Reduksi $\\twoheadrightarrow_\\beta$ boleh terdiri dari berapa pun langkah. Yang kita pedulikan adalah tempat tiba, bukan jumlah jeramnya."
+          },
+          {
+            "label": "Ya, jalur yang lebih panjang pasti memberi hasil lain.",
+            "nextId": "t4",
+            "insight": "Pada contoh ini keduanya tiba di $zz$. Panjang jalur bisa berbeda tanpa mengubah tujuan."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Satu contoh yang tiba di tempat yang sama. Apakah itu membuktikan bahwa setiap term selalu begitu?",
+        "choices": [
+          {
+            "label": "Tidak. Kita butuh teorema yang berlaku untuk semua term.",
+            "nextId": "t5",
+            "insight": "Benar. Term tak terhingga banyaknya, dan jalurnya bisa sangat banyak. Jaminan umum itulah teorema Church–Rosser."
+          },
+          {
+            "label": "Ya, satu contoh sudah cukup.",
+            "nextId": "t5",
+            "insight": "Satu contoh hanya menunjukkan satu kasus. Untuk semua term sekaligus, kita butuh teorema."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Teorema itu berkata: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, maka ... apa?",
+        "choices": [
+          {
+            "label": "Ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$.",
+            "nextId": "t6",
+            "insight": "Tepat. Dua jalur yang berpisah dari term yang sama selalu bisa dipertemukan lagi di suatu term P."
+          },
+          {
+            "label": "$N_1 \\equiv N_2$.",
+            "nextId": "t6",
+            "insight": "Terlalu kuat. Di tengah jalan, $N_1$ dan $N_2$ bisa berbeda, seperti $((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$ dan $(\\lambda x.\\, xx)z$. Teorema hanya menjamin keduanya punya titik temu."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang, apa arti term dalam bentuk normal, dan bila $N$ normal serta $N \\twoheadrightarrow_\\beta P$, apa yang kau tahu tentang $P$?",
+        "choices": [
+          {
+            "label": "Term tanpa redeks; reduksi dari sana hanya nol langkah, jadi $P \\equiv N$.",
+            "nextId": "t7",
+            "insight": "Benar. Dari bentuk normal, langkah pertama pun tak bisa dimulai."
+          },
+          {
+            "label": "Term yang pendek; $P$ bisa lebih pendek lagi.",
+            "nextId": "t7",
+            "insight": "Bentuk normal bukan soal panjang. Ia term yang tak memuat redeks. Karena tak ada redeks, $N \\twoheadrightarrow_\\beta P$ hanya mungkin dengan nol langkah, jadi $P \\equiv N$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Misalkan $M$ tereduksi ke dua bentuk normal $N_1$ dan $N_2$. Dengan dua fakta tadi, apa kesimpulanmu?",
+        "choices": [
+          {
+            "label": "Teorema memberi $P$ di bawah keduanya; karena keduanya normal, $N_1 \\equiv P \\equiv N_2$.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah bukti naskah: bentuk normal, bila ada, tunggal."
+          },
+          {
+            "label": "Kita tak bisa menyimpulkan apa-apa tanpa menghitung P.",
+            "nextId": "t8",
+            "insight": "Kita tak perlu tahu $P$. Cukup tahu $P$ ada, lalu sifat bentuk normal memaksa $N_1 \\equiv P$ dan $N_2 \\equiv P$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Apakah setiap term punya bentuk normal? Pikirkan $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$.",
+        "choices": [
+          {
+            "label": "Tidak. Term itu tereduksi ke dirinya sendiri selamanya.",
+            "nextId": "t9",
+            "insight": "Benar. $\\Omega$ tak punya bentuk normal, dan itu sebabnya akibat tadi diawali \"misalkan $M$ bisa direduksi ke bentuk normal\"."
+          },
+          {
+            "label": "Ya, setiap term akhirnya berhenti.",
+            "nextId": "t9",
+            "insight": "Tidak. $\\Omega$ hanya punya satu redeks, dan mengontraksinya menghasilkan $\\Omega$ lagi. Ia tak pernah berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Term $(\\lambda x.\\, y)\\Omega$ punya bentuk normal $y$. Apakah itu berarti setiap jalur dari term itu pasti tiba di $y$?",
+        "choices": [
+          {
+            "label": "Tidak. Jalur yang terus mengontraksi $\\Omega$ di dalam tak pernah tiba.",
+            "nextId": "t10",
+            "insight": "Tepat. Sifat Church–Rosser menjamin titik temu selalu bisa dicapai, tetapi tidak memaksa setiap jalur untuk mencapainya. Ini pengayaan di luar naskah."
+          },
+          {
+            "label": "Ya, karena bentuk normalnya tunggal.",
+            "nextId": "t10",
+            "insight": "Ketunggalan berkata: bila tiba, tibanya di $y$. Tetapi jalur yang terus mengontraksi $\\Omega$ tak pernah tiba sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah mendefinisikan $M =_\\beta N$ bila ada $P$ dengan $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Apakah $(\\lambda x.\\, xx)z =_\\beta z((\\lambda y.\\, y)z)$?",
+        "choices": [
+          {
+            "label": "Ya, keduanya tereduksi ke $zz$, walau tak satu pun tereduksi ke yang lain.",
+            "nextId": "t11",
+            "insight": "Benar. Kesetaraan-β hanya meminta titik temu, bukan bahwa yang satu mengalir ke yang lain."
+          },
+          {
+            "label": "Tidak, karena yang satu tidak tereduksi ke yang lain.",
+            "nextId": "t11",
+            "insight": "Definisinya tidak meminta itu. Yang diminta hanya $P$ yang dicapai dari keduanya, dan $zz$ memenuhinya."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Untuk membuktikan bahwa $=_\\beta$ transitif, dari $M =_\\beta N$ lewat $P$ dan $N =_\\beta K$ lewat $Q$, di mana teorema Church–Rosser dipakai?",
+        "choices": [
+          {
+            "label": "Pada $N$: karena $N \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta Q$, ada $R$ di bawah $P$ dan $Q$; maka $M$ dan $K$ bertemu di $R$.",
+            "nextId": "t12",
+            "insight": "Tepat. Tanpa teorema itu, P dan Q bisa tak pernah bertemu, dan kesetaraan tak bisa dirangkai."
+          },
+          {
+            "label": "Tidak perlu; transitivitas langsung dari definisi.",
+            "nextId": "t12",
+            "insight": "Refleksif dan simetris memang langsung. Transitif tidak: kita perlu titik temu $P$ dan $Q$, dan itu diberikan teorema Church–Rosser yang diterapkan pada $N$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita sepakat, sahabatku. Sebuah term boleh disederhanakan lewat jalan mana pun; dua jalan yang berpisah selalu punya titik temu; bila ada bentuk normal, ia hanya satu; dan kesetaraan-$\\beta$ adalah relasi ekuivalensi yang bisa dirangkai dengan aman. Yang belum kita punya hanyalah bukti teoremanya sendiri, dan itu menunggu kita di bab Sifat Church–Rosser."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Aryo · Arus Serayu",
+    "authorHandle": "@aryo_serayu",
+    "authorBio": "Mahasiswa informatika di Purwokerto, semester lima. Tiap libur pulang ke Banjarnegara, bantu Mbah jualan dawet ayu di tepi kedung. Suka kalkulus lambda, takut jeram.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Libur akhir tahun pulang ke Serayu, niatnya cuma ikut arung jeram sama sepupu. Malah nemu materi kuliah kalkulus lambda di papan kapur koperasi pemandu. Utas soal SIFAT CHURCH–ROSSER, versi sungai:",
+        "likes": "934",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Term lambda bisa punya lebih dari satu redeks. Contoh: (λx.xx)((λy.y)z). Redeks luar = seluruh term. Redeks dalam = (λy.y)z. Boleh kontraksi yang mana dulu. Kayak Watu Lawang, batu besar di tengah Serayu: arus kebelah, perahu bebas ambil kiri atau kanan.",
+        "formula": "\\underbrace{(\\lambda x.\\, xx)\\big(\\underbrace{(\\lambda y.\\, y)z}_{\\text{dalam}}\\big)}_{\\text{luar}}",
+        "likes": "402",
+        "reposts": "77",
+        "reply": {
+          "handle": "@carini_kedung",
+          "displayName": "Carini",
+          "time": "4 jam lalu",
+          "text": "Aku lewat kiri!! Mas Aryo lewat kanan"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Redeks luar dulu: argumennya KESALIN dua kali → ((λy.y)z)((λy.y)z) → z((λy.y)z) → zz. Tiga langkah. Redeks dalam dulu: (λx.xx)z → zz. Dua langkah. Jalurnya beda, panjangnya beda, tujuannya sama: zz.",
+        "formula": "\\begin{aligned} &\\to_\\beta \\big((\\lambda y.\\, y)z\\big)\\big((\\lambda y.\\, y)z\\big) \\to_\\beta z\\big((\\lambda y.\\, y)z\\big) \\to_\\beta zz \\\\ &\\to_\\beta (\\lambda x.\\, xx)z \\to_\\beta zz \\end{aligned}",
+        "likes": "388",
+        "reposts": "64"
+      },
+      {
+        "index": 4,
+        "text": "3/ Teoremanya: kalau M ↠β N₁ dan M ↠β N₂, selalu ada P dengan N₁ ↠β P dan N₂ ↠β P. Dua jalur yang pisah SELALU bisa ketemu lagi. Di Serayu namanya Kedung Temu. Di buku namanya berlian Church–Rosser.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Rightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P",
+        "likes": "611",
+        "reposts": "143",
+        "reply": {
+          "handle": "@tarsono_pemandu",
+          "displayName": "Lik Tarsono",
+          "time": "4 jam lalu",
+          "text": "Kedung Temu kok jadi teorema. Ya sudah, asal tamunya tetap bayar",
+          "nestedReply": {
+            "handle": "@aryo_serayu",
+            "displayName": "Aryo · Arus Serayu",
+            "time": "3 jam lalu",
+            "text": "Teoremanya gratis, Lik. Dawetnya yang bayar"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Akibatnya: bentuk normal (term tanpa redeks), kalau ada, cuma SATU. Buktinya pendek: dua bentuk normal N₁, N₂ punya titik temu P. Dari bentuk normal nggak bisa jalan ke mana-mana, jadi N₁ ≡ P ≡ N₂. Serayu cuma punya satu muara.",
+        "likes": "497",
+        "reposts": "102"
+      },
+      {
+        "index": 6,
+        "text": "5/ Jebakan: nggak semua term punya bentuk normal. Ω = (λx.xx)(λx.xx) → Ω → Ω → ... selamanya. Di Serayu ada Kedung Puter, pusaran yang bikin perahu muter di tempat. Bukan nyasar ke muara lain, tapi nggak pernah nyampe mana-mana.",
+        "formula": "\\Omega \\to_\\beta \\Omega \\to_\\beta \\Omega \\to_\\beta \\cdots",
+        "likes": "356",
+        "reposts": "58"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan kedua (ini bukan dari naskah, bonus dari dosen): (λx.y)Ω punya bentuk normal y, tapi kalau kamu ngotot ngontraksi Ω di dalamnya, kamu muter selamanya. Church–Rosser jamin kedungnya ada, nggak jamin kamu mau keluar dari pusaran.",
+        "likes": "289",
+        "reposts": "47"
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir: M =β N artinya M dan N punya titik temu. Church–Rosser bikin relasi ini transitif, jadi beneran relasi ekuivalensi. Buktinya nanti di bab sendiri, lewat reduksi paralel. Sekarang aku mau ngabisin dawet dulu. /selesai",
+        "formula": "M =_\\beta N \\iff \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P,\\; N \\twoheadrightarrow_\\beta P",
+        "likes": "521",
+        "reposts": "118",
+        "reply": {
+          "handle": "@carini_kedung",
+          "displayName": "Carini",
+          "time": "2 jam lalu",
+          "text": "Dawetnya udah aku habisin duluan"
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Kedung Temu di Sungai Serayu.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Batu yang membelah arus tidak memisahkan air selamanya.",
+        "resonance": "Bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, selalu ada $P$ yang dicapai dari keduanya."
+      },
+      {
+        "number": "02",
+        "text": "Jalan yang lebih panjang tidak berarti tujuan yang lain.",
+        "resonance": "Jalur redeks luar dari $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ butuh tiga langkah, jalur redeks dalam dua, dan keduanya tiba di $zz$."
+      },
+      {
+        "number": "03",
+        "text": "Kita memilih jalan; kedungnya dijamin oleh sungai.",
+        "resonance": "Urutan kontraksi bebas dipilih; titik temu P diberikan teorema Church–Rosser, tanpa kita perlu tahu di mana letaknya."
+      },
+      {
+        "number": "04",
+        "text": "Air yang sudah di muara tidak punya jalan lain selain tetap di muara.",
+        "resonance": "Dari bentuk normal hanya ada reduksi nol langkah: bila $N$ normal dan $N \\twoheadrightarrow_\\beta P$, maka $P \\equiv N$."
+      },
+      {
+        "number": "05",
+        "text": "Dua muara yang bisa saling bertemu sebenarnya satu muara.",
+        "resonance": "Dua bentuk normal dengan titik temu bersama pasti sama: $N_1 \\equiv P \\equiv N_2$. Bentuk normal itu tunggal."
+      },
+      {
+        "number": "06",
+        "text": "Yang berputar di tempatnya tidak salah tujuan; ia tidak punya tujuan.",
+        "resonance": "$\\Omega$ tak punya bentuk normal. Akibat ketunggalan hanya berbicara tentang term yang punya bentuk normal."
+      },
+      {
+        "number": "07",
+        "text": "Kedung menanti setiap perahu, tetapi tidak menarik yang enggan mendayung.",
+        "resonance": "$(\\lambda x.\\, y)\\Omega$ punya bentuk normal $y$, tetapi jalur yang terus mengontraksi $\\Omega$ tak pernah tiba (pengayaan)."
+      },
+      {
+        "number": "08",
+        "text": "Kerabat dari kerabat tetap kerabat, asalkan kedung-kedung di hilir pun bertemu.",
+        "resonance": "Transitivitas $=_\\beta$ membutuhkan teorema Church–Rosser yang diterapkan pada term tengah."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Kiri, Kanan, Kedung",
+    "subtitle": "Catatan batin Lik Tarsono, pemandu arung jeram di Serayu, dari pagi berkabut di tempat pemberangkatan sampai malam ketika lentera Si Gethek menyala di atas air",
+    "paragraphs": [
+      "Kabut lagi, selalu kabut dulu sebelum matahari, tali perahu basah, tangan sudah hafal simpulnya, Carini sudah duduk di batu itu sejak subuh, anak itu tak pernah sabar, sama seperti aku dulu waktu ikut bapak mencari pasir di sungai ini, sebelum ada perahu karet, sebelum ada koperasi, sebelum ada Si Gethek yang sekarang mengapung di situ dengan matanya yang satu dan lenteranya yang belum dinyalakan, dan Aryo datang dengan kacamatanya yang melorot, anak kota sekarang, anak Purwokerto, katanya di kampusnya semuanya fungsi, dayung fungsi, perahu fungsi, aku cuma tahu dayung itu kayu dan perahu itu karet dan sungai itu Serayu yang sudah kususuri dua puluh tahun, jeram demi jeram, banjir demi banjir.",
+      "Watu Lawang, selalu Watu Lawang, batu yang sama sejak aku kecil, arus yang sama menabraknya dan terbelah, kiri sempit kanan lebar, kiri tiga jeram kanan dua, pancuran kembar di kiri itu yang bikin tamu kaget, kerjanya dobel kataku, dan Carini berteriak Mas Aryo hilang, tidak hilang, tidak pernah ada yang hilang di bawah Watu Lawang, setiap habis banjir aku turun dengan Si Gethek, menyusuri setiap alur, kiri, kanan, alur kecil di balik rumpun bambu, dan setiap kali dua alur bertemu Si Gethek menyalakan lenteranya, dan setiap kali, setiap kali, semuanya tumpah ke Kedung Temu, tapi Aryo bilang itu bukan bukti, menyusuri semua itu bukan bukti kalau alurnya tak terhingga, aku tak pernah berpikir alur bisa tak terhingga, di kepalanya mungkin bisa, di kepalanya ada teorema yang menjamin kedungnya selalu ada untuk semua alur sekaligus, aku menjaminnya dengan kakiku, dia dengan buku catatannya, mungkin dua-duanya perlu.",
+      "Malam, kampung sudah sepi, calung di balai kampung sudah berhenti, aku lihat Carini di tepi sungai memandangi Si Gethek yang mengangkat lenteranya, dan permukaan air menyala, alur-alur cahaya, batu-batu emas, semua menyatu lagi di hilir, aku sudah sering melihatnya, tak pernah kuceritakan kepada siapa pun, orang akan bilang aku kebanyakan kena air, tapi sekarang ada namanya, kata Aryo, Sungai Reduksi Beta, muaranya satu, pusarannya satu yang tak berpintu, Kedung Puter, aku selalu menghindarinya, bukan karena takut tersesat ke tempat lain, tapi karena di sana orang tak pernah sampai ke mana pun, dan itu lebih buruk daripada tersesat, besok ada tamu lagi dari Cilacap, mereka akan bertanya kiri atau kanan, dan aku akan menjawab seperti biasa, terserah arus, kita ketemu lagi di kedung."
+    ]
+  },
+  "song": {
+    "title": "Ketemu Maning neng Kedung",
+    "artist": "Grup Calung Kedung Temu",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Keempat",
+    "tempo": "96 BPM · Irama calung Banyumasan yang mengalir",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/sekilas-church-rosser/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut pagi di Serayu,",
+          "perahu jingga siap melaju,",
+          "satu term dua redeks di dalam,",
+          "boleh dipilih siang dan malam."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Watu Lawang membelah arus,",
+          "kiri berkelok, kanan lurus,",
+          "kiri tiga, kanan dua,",
+          "jeramnya lain, tujuannya sama."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ketemu maning neng kedung,",
+          "kiri kanan pada nyambung,",
+          "M ke N satu, M ke N dua,",
+          "selalu ada P untuk semua."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Serayu turun ke laut selatan,",
+          "di muara habis jeram dan jalan,",
+          "bentuk normal kalau ada,",
+          "cuma satu, tak ada dua."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kedung Puter muter terus,",
+          "omega tak pernah putus,",
+          "dayung keluar dari pusaran,",
+          "kedung menanti di depan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Ketemu maning neng kedung,", "setara-beta, rukun sekampung."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan calung, alat musik bambu Banyumasan yang dipukul, bersama kendang dan gong bumbung, seperti yang sering mengiringi lengger di kampung-kampung sepanjang Serayu. Judulnya memakai dialek Banyumasan: \"ketemu maning neng kedung\" berarti \"bertemu lagi di kedung\". Bait pertama memperkenalkan term dengan dua redeks, bait kedua mengikuti dua jalur contoh dengan tiga dan dua langkah. Reff menyatakan sifat Church–Rosser: dari dua hasil reduksi M, selalu ada P. Bait ketiga adalah akibat ketunggalan bentuk normal. Bridge mengingatkan Ω yang tak punya bentuk normal, dan term seperti (λx.y)Ω yang masih bisa tiba bila kita keluar dari pusaran. Outro menutup dengan kesetaraan-β yang membuat semua alur sekerabat. Tempo sedang dipilih supaya terasa seperti arus yang tenang sesudah jeram."
+  },
+  "guidedImagery": {
+    "title": "Dari Tepi Sungai ke Muara Tunggal",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Tarik napas pelan, hembuskan lebih pelan lagi. Kita akan menyusuri sebuah sungai dari subuh sampai malam: dari tepi berbatu, ke batu besar yang membelah arus, ke kolam tempat dua alur bertemu, ke muara di kejauhan, dan akhirnya ke sungai cahaya. Tak ada yang perlu dihitung. Cukup ikuti airnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Tepi Berbatu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di sebuah batu di tepi Sungai Serayu pada subuh yang sangat dini. Kabut tipis naik dari permukaan air dan menggantung di antara rumpun bambu. Air mengalir cokelat muda di depanmu, tidak tergesa, tidak berhenti. Di air dangkal, sebuah rakit bambu kecil mengapung diam dengan lentera yang belum menyala. Perhatikan arah air: ia selalu turun, selalu ke hilir.",
+        "sensoryCue": "Rasakan batu yang dingin dan sedikit basah di bawahmu, dan dengarkan gemericik air di sela batu-batu kecil.",
+        "image": "/images/sekilas-church-rosser/guided-1.webp",
+        "conceptAnchor": "Reduksi selalu bergerak satu arah: dari term ke term yang dihasilkan kontraksi, $M \\to_\\beta M'$. Pertanyaan topik: apa yang terjadi bila ada lebih dari satu arah turun?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Batu yang Membelah Arus",
+        "durationSeconds": 40,
+        "prompt": "Matahari naik dan kabut menghilang. Kamu kini mengapung pelan di atas perahu, mengikuti arus. Di depanmu berdiri batu hitam sebesar rumah, tepat di tengah sungai. Arus menabraknya dan terbelah: satu alur berkelok ke kiri, satu alur lurus ke kanan. Kamu tak perlu memilih dengan cemas. Kedua alur sama-sama sah. Bayangkan sebagian dirimu mengambil kiri, sebagian lagi mengambil kanan, dan kedua bagian itu tetap tenang.",
+        "sensoryCue": "Rasakan percik air dingin di lenganmu dan dengarkan bunyi arus yang menabrak batu seperti tepuk tangan yang panjang.",
+        "image": "/images/sekilas-church-rosser/section-batu.webp",
+        "conceptAnchor": "Sebuah term bisa memuat beberapa redeks, seperti $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$. Memilih redeks yang berbeda memberi jalur reduksi yang berbeda."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kolam Tempat Alur Bertemu",
+        "durationSeconds": 40,
+        "prompt": "Alur kiri lebih panjang, ada beberapa jeram kecil yang membuat perahu melonjak. Alur kanan lebih pendek. Tapi kini keduanya keluar ke sebuah kolam hijau yang lebar dan tenang. Kedua bagian dirimu bertemu lagi di sini, di kolam yang sama. Air melambat. Di tepi, di bawah pohon, ada gerobak kecil dengan gelas-gelas berembun. Biarkan dirimu merasa lega: jalan yang berpisah tadi memang selalu akan bertemu.",
+        "sensoryCue": "Rasakan perahu berhenti bergoyang, dan hirup aroma santan dan gula kelapa yang terbawa angin dari tepi kolam.",
+        "image": "/images/sekilas-church-rosser/section-kedung.webp",
+        "conceptAnchor": "Teorema Church–Rosser: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Senja dan Muara di Kejauhan",
+        "durationSeconds": 40,
+        "prompt": "Waktu bergeser ke senja. Kamu kini berdiri di puncak bukit kecil di atas desa. Di bawahmu, alur-alur sungai berkilau emas: bercabang di batu-batu, menyatu di kolam-kolam, bercabang lagi, menyatu lagi. Ikuti semuanya dengan matamu ke arah selatan. Perhatikan bahwa semua alur akhirnya masuk ke satu sungai besar, dan sungai besar itu menuju satu muara. Tak ada muara kedua. Di muara, air tak bisa turun lagi; ia sudah sampai.",
+        "sensoryCue": "Rasakan angin senja yang hangat di wajahmu dan cahaya jingga keemasan yang menyentuh pipi.",
+        "image": "/images/sekilas-church-rosser/section-muara.webp",
+        "conceptAnchor": "Akibat teorema: bila $M$ punya bentuk normal, bentuk normal itu tunggal. Dari bentuk normal hanya ada reduksi nol langkah, jadi dua bentuk normal yang bertemu pasti sama."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai Cahaya di Malam Hari",
+        "durationSeconds": 35,
+        "prompt": "Malam tiba. Kamu kembali ke tepi sungai. Rakit bambu kecil tadi kini mengangkat lenteranya tinggi-tinggi, dan permukaan air menyala menjadi benang-benang cahaya. Setiap cabang cahaya, sejauh apa pun berkelok, menyatu lagi dengan cahaya lain di hilir. Hanya di satu sudut ada lingkaran cahaya yang berputar di tempatnya, tanpa pintu keluar; kamu cukup memperhatikannya dari jauh, lalu kembali mengikuti cahaya yang mengalir. Tarik napas panjang, dan bawa pulang satu kalimat: jalan boleh berpisah, titik temunya selalu ada.",
+        "sensoryCue": "Rasakan udara malam yang sejuk dan dengarkan bunyi calung yang samar dari kampung di seberang.",
+        "image": "/images/sekilas-church-rosser/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Seluruh gambaran sifat Church–Rosser: setiap dua jalur punya titik temu, bentuk normal bila ada hanya satu, dan $\\Omega$ adalah pusaran yang tak pernah tiba di bentuk normal mana pun."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang sifat Church–Rosser: apa yang dijamin teoremanya, arti bentuk normal dan ketunggalannya, jebakan $\\Omega$ dan jalur yang tak pernah tiba, kesetaraan-$\\beta$ dan transitivitasnya, serta di mana buktinya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dikatakan sifat Church–Rosser, dalam satu kalimat?",
+        "answer": "Bila sebuah term $M$ bisa direduksi dengan dua cara menjadi $N_1$ dan $N_2$, maka $N_1$ dan $N_2$ keduanya bisa direduksi ke satu term yang sama $P$.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Rightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa sebuah term bisa direduksi dengan lebih dari satu cara?",
+        "answer": "Karena term bisa memuat beberapa redeks, dan aturan reduksi membolehkan kontraksi pada redeks mana pun. Misalnya $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ memuat redeks luar (seluruh term) dan redeks dalam $(\\lambda y.\\, y)z$."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu bentuk normal?",
+        "answer": "Term yang tak bisa direduksi-$\\beta$ lagi, yaitu yang tidak memuat redeks satu pun. Contohnya $zz$, $\\lambda x.\\, x$, dan $\\lambda x.\\, \\lambda y.\\, x$. Naskah juga menyebutnya tak tereduksi-$\\beta$ atau normal-$\\beta$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa akibat terpenting sifat Church–Rosser?",
+        "answer": "Bentuk normal sebuah term, bila ada, hanya satu. Apa pun urutan kontraksi yang dipilih, bila tiba di bentuk normal, tibanya di bentuk normal yang sama."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah naskah pengantar membuktikan teorema Church–Rosser?",
+        "answer": "Tidak. Naskah pengantar hanya menyatakan teoremanya dan membuktikan akibatnya. Bukti teoremanya sendiri ada di bab Sifat Church–Rosser, lewat reduksi paralel."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\to_\\beta$ dan $\\twoheadrightarrow_\\beta$?",
+        "answer": "$P \\to_\\beta P'$ berarti $P'$ didapat dari $P$ dengan mengontraksi tepat satu redeks. $P \\twoheadrightarrow_\\beta P'$ berarti $P'$ didapat lewat sejumlah langkah seperti itu, termasuk nol langkah. Naskah menulis keduanya tanpa indeks $\\beta$ bila konteksnya jelas."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $M =_\\beta N$?",
+        "answer": "$M$ dan $N$ setara-$\\beta$: ada term $P$ sehingga $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Naskah menulisnya dengan $\\beta$ di atas tanda sama dengan.",
+        "formula": "M =_\\beta N \\iff \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P,\\; N \\twoheadrightarrow_\\beta P"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda $\\equiv$ dalam bukti ketunggalan?",
+        "answer": "Kesamaan sintaksis: dua term ditulis sama. Dengan kesepakatan dari topik sintaks, term yang hanya berbeda nama variabel terikatnya dianggap sama, jadi $\\lambda x.\\, x \\equiv \\lambda y.\\, y$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\Omega$?",
+        "answer": "Singkatan yang lazim untuk term $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Ia hanya punya satu redeks, dan mengontraksinya menghasilkan term itu lagi, jadi ia tak punya bentuk normal.",
+        "formula": "\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\to_\\beta \\Omega"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa jalur \"redeks luar dulu\" dari $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ lebih panjang?",
+        "answer": "Karena badan $xx$ memuat dua $x$, sehingga argumen $(\\lambda y.\\, y)z$ tersalin dua kali dan harus dikontraksi dua kali. Totalnya tiga langkah, sedangkan jalur \"redeks dalam dulu\" hanya dua."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah sifat Church–Rosser berkata setiap term punya bentuk normal?",
+        "answer": "Tidak. $\\Omega$ tak punya bentuk normal. Akibatnya hanya berkata: bila ada bentuk normal, bentuk normal itu tunggal. \"Paling banyak satu\", bukan \"tepat satu\"."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila sebuah term punya bentuk normal, apakah setiap jalur pasti tiba di sana?",
+        "answer": "Tidak (pengayaan). $(\\lambda x.\\, y)\\Omega$ punya bentuk normal $y$, tetapi jalur yang terus mengontraksi $\\Omega$ di dalamnya tak pernah tiba. Sifat Church–Rosser hanya menjamin titik temu selalu bisa dicapai, bukan bahwa setiap jalur mencapainya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $N_1$ dan $N_2$ dalam teorema harus sama?",
+        "answer": "Tidak. $N_1$ dan $N_2$ bisa berbeda, misalnya $((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$ dan $(\\lambda x.\\, xx)z$. Teorema hanya menjamin keduanya punya titik temu $P$, di sini $zz$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $M =_\\beta N$ berarti $M$ tereduksi ke $N$?",
+        "answer": "Tidak harus. $(\\lambda x.\\, xx)z$ dan $z((\\lambda y.\\, y)z)$ setara-$\\beta$ (keduanya tereduksi ke $zz$), tetapi tak satu pun tereduksi ke yang lain. Sebaliknya, bila $M \\twoheadrightarrow_\\beta N$, memang $M =_\\beta N$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa sungai cocok sebagai gambaran sifat Church–Rosser?",
+        "answer": "Air selalu turun, seperti reduksi yang selalu bergerak satu arah. Batu membelah arus seperti term dengan dua redeks. Kedung di hilir seperti titik temu $P$. Muara, tempat air tak bisa turun lagi, seperti bentuk normal."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Di mana analogi sungai tidak tepat?",
+        "answer": "Sungai sungguhan bisa punya anak sungai yang tak pernah bertemu, atau delta dengan banyak muara. Di kalkulus lambda, pertemuan itu adalah teorema, bukan sifat alam. Dan di sungai kita bisa menyusuri semua alur; di kalkulus lambda term tak terhingga banyaknya, jadi jaminannya harus dibuktikan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa $=_\\beta$ transitif?",
+        "answer": "Dari $M =_\\beta N$ lewat $P$ dan $N =_\\beta K$ lewat $Q$: karena $N \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta Q$, teorema Church–Rosser memberi $R$ dengan $P \\twoheadrightarrow_\\beta R$ dan $Q \\twoheadrightarrow_\\beta R$. Maka $M \\twoheadrightarrow_\\beta R$ dan $K \\twoheadrightarrow_\\beta R$, jadi $M =_\\beta K$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa $=_\\beta$ disebut relasi ekuivalensi terkecil yang memuat reduksi?",
+        "answer": "Karena setiap relasi ekuivalensi $E$ yang memuat reduksi (bila $M \\twoheadrightarrow_\\beta N$ maka $M \\; E \\; N$) juga memuat $=_\\beta$: dari $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$ didapat $M \\; E \\; P$ dan $P \\; E \\; N$, jadi $M \\; E \\; N$. Naskah menyebut fakta ini tanpa bukti; argumen ini pengayaan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah berlian satu langkah juga berlaku?",
+        "answer": "Tidak. Dari $M \\equiv (\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ kita punya $M \\to_\\beta ((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$ dan $M \\to_\\beta (\\lambda x.\\, xx)z$, tetapi tak ada term yang dicapai dari keduanya masing-masing dalam tepat satu langkah. Itulah sebabnya bukti lengkapnya memakai reduksi paralel."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa sifat ini penting untuk bab-bab berikutnya?",
+        "answer": "Tahap ini memakai term lambda untuk menyatakan bilangan dan fungsi, lalu menyederhanakan term untuk menghitung. Sifat Church–Rosser menjamin hasil perhitungan, bila ada, tidak bergantung pada urutan kontraksi, jadi kita boleh berbicara tentang \"nilai\" sebuah term."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda x.\\, \\lambda y.\\, y$ bisa setara-$\\beta$?",
+        "answer": "Tidak (pengayaan). Keduanya dalam bentuk normal dan berbeda. Bila setara, titik temunya $P$ harus sama dengan keduanya, sehingga keduanya sama, padahal tidak. Jadi kesetaraan-$\\beta$ tidak runtuh menjadi \"semua term sama\"."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Siapa Church dan Rosser?",
+        "answer": "Alonzo Church merancang kalkulus lambda pada awal 1930-an. J. Barkley Rosser menulis disertasinya di bawah bimbingan Church. Keduanya membuktikan sifat ini dalam makalah \"Some Properties of Conversion\" (1936). Rosser juga dikenal dari teorema Rosser di tahap ketaklengkapan. Catatan ini pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Bagaimana menguji apakah dua term setara-β?",
+        "answer": "Bila keduanya punya bentuk normal, reduksi masing-masing sampai normal lewat jalur mana pun, lalu bandingkan: setara tepat bila kedua bentuk normal itu sama (sampai penggantian nama variabel terikat). Ini pengayaan yang menyusul dari ketunggalan bentuk normal. Bila salah satunya tak punya bentuk normal, cara ini tidak bisa dipakai."
+      },
+      {
+        "id": "faq-24",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap langkah reduksi membuat term lebih pendek?",
+        "answer": "Tidak. Langkah bisa menyalin bagian term, dan ada term yang makin panjang setiap langkah, seperti $(\\lambda x.\\, xxy)(\\lambda x.\\, xxy)$ yang menambah satu $y$ tiap kali. Bentuk normal adalah term tanpa redeks, bukan term terpendek."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang sifat Church–Rosser dalam pengantar kalkulus lambda: pernyataan sifatnya, teorema Church–Rosser, akibatnya bahwa bentuk normal itu tunggal beserta buktinya, definisi kesetaraan-β, dan klaim bahwa kesetaraan-β adalah relasi ekuivalensi terkecil yang memuat reduksi. Sesudahnya ada catatan tambahan yang ditandai: pengingat reduksi, contoh dua jalur, gambar berlian, arti kesamaan sintaksis, jebakan Ω, jalur yang tak pernah tiba, penyelesaian pemeriksaan ekuivalensi, relasi terkecil, dua bentuk normal yang berbeda, catatan sejarah, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Sifat Church–Rosser",
+        "body": "Sifat Church–Rosser berkata bahwa bila sebuah term $M$ bisa direduksi dengan dua cara menjadi $N_1$ dan $N_2$, maka $N_1$ dan $N_2$ keduanya tereduksi ke satu term yang sama. Sifat ini punya akibat penting: sebuah term punya paling banyak satu bentuk normal."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Misalkan $M$, $N_1$, dan $N_2$ term sehingga $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$. Maka ada term $P$ sehingga $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat",
+        "body": "Misalkan $M$ bisa direduksi ke bentuk normal. Maka bentuk normal ini tunggal."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Akibat",
+        "body": "Bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, menurut teorema sebelumnya ada term $P$ sehingga $N_1$ dan $N_2$ keduanya tereduksi ke $P$. Bila $N_1$ dan $N_2$ keduanya dalam bentuk normal, hal ini hanya mungkin bila $N_1 \\equiv P \\equiv N_2$.",
+        "formula": "N_1 \\equiv P \\equiv N_2"
+      },
+      {
+        "kind": "defn",
+        "title": "Kesetaraan-$\\beta$",
+        "body": "Akhirnya, kita katakan dua term $M$ dan $N$ setara-$\\beta$, atau cukup setara, bila keduanya tereduksi ke satu term yang sama; dengan kata lain, bila ada $P$ sehingga $M \\twoheadrightarrow_\\beta P$ dan $N \\twoheadrightarrow_\\beta P$. Ini ditulis $M =_\\beta N$.",
+        "formula": "M =_\\beta N \\iff \\text{ada } P \\text{ dengan } M \\twoheadrightarrow_\\beta P \\text{ dan } N \\twoheadrightarrow_\\beta P"
+      },
+      {
+        "kind": "explain",
+        "title": "Relasi Ekuivalensi",
+        "body": "Dengan teorema di atas, kamu bisa memeriksa bahwa $=_\\beta$ adalah relasi ekuivalensi, dengan sifat tambahan bahwa untuk setiap $M$ dan $N$, bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M =_\\beta N$. (Bahkan dapat ditunjukkan bahwa $=_\\beta$ adalah relasi ekuivalensi terkecil yang punya sifat ini.)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengingat Reduksi",
+        "body": "Redeks adalah term berbentuk $(\\lambda x.\\, M)N$, dan kontraktumnya $M[N/x]$. Bila $P$ berubah menjadi $P'$ dengan mengontraksi satu subterm, ditulis $P \\to_\\beta P'$. Bila $P'$ dicapai dari $P$ lewat sejumlah langkah seperti itu, mungkin nol langkah, ditulis $P \\twoheadrightarrow_\\beta P'$. Dua fakta yang dipakai terus: $M \\twoheadrightarrow_\\beta M$ (nol langkah), dan reduksi bisa disambung. Naskah menulis $\\to$ dan $\\twoheadrightarrow$ tanpa indeks $\\beta$; di sini indeksnya ditulis supaya jelas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Jalur dari Satu Term",
+        "body": "Term $(\\lambda x.\\, xx)((\\lambda y.\\, y)z)$ punya dua redeks. Jalur redeks luar dulu: $\\to_\\beta ((\\lambda y.\\, y)z)((\\lambda y.\\, y)z) \\to_\\beta z((\\lambda y.\\, y)z) \\to_\\beta zz$, tiga langkah, karena argumennya tersalin. Jalur redeks dalam dulu: $\\to_\\beta (\\lambda x.\\, xx)z \\to_\\beta zz$, dua langkah. Keduanya tiba di $zz$, bentuk normal. Contoh ini sengaja berbeda dari contoh $(\\lambda x.\\, (\\lambda y.\\, yx)z)v$ di topik reduksi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Redeks yang Dibuang",
+        "body": "Reduksi juga bisa membuang pekerjaan. Dari $(\\lambda x.\\, z)((\\lambda y.\\, y)w)$, kontraksi redeks luar langsung memberi $z$ dan redeks dalam tak pernah dikontraksi; jalur redeks dalam dulu butuh dua langkah, $\\to_\\beta (\\lambda x.\\, z)w \\to_\\beta z$. Karena reduksi bisa menyalin dan membuang, ketakbergantungan hasil pada urutan perlu teorema."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Gambar Berlian dan Mengapa Satu Langkah Tak Cukup",
+        "body": "Teorema ini sering digambar sebagai berlian: $M$ di puncak, $N_1$ dan $N_2$ di samping, $P$ di dasar. Versi satu langkah (bila $M \\to_\\beta N_1$ dan $M \\to_\\beta N_2$ maka ada $P$ yang dicapai dari masing-masing dalam satu langkah) tidak berlaku: dari $N_1 \\equiv ((\\lambda y.\\, y)z)((\\lambda y.\\, y)z)$ dan $N_2 \\equiv (\\lambda x.\\, xx)z$, satu-satunya reduk satu langkah dari $N_2$ adalah $zz$, sedangkan dari $N_1$ butuh dua langkah untuk tiba di $zz$. Bab Sifat Church–Rosser mengatasinya dengan reduksi paralel, yang mengontraksi banyak redeks sekaligus."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arti $\\equiv$",
+        "body": "$\\equiv$ adalah kesamaan sintaksis. Menurut kesepakatan di topik sintaks, term yang hanya berbeda nama variabel terikatnya dianggap sama. Jadi \"bentuk normal itu tunggal\" berarti tunggal sampai penggantian nama variabel terikat: $\\lambda x.\\, x$ dan $\\lambda y.\\, y$ dihitung satu bentuk normal."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: $\\Omega$ dan Kata \"Misalkan\"",
+        "body": "Akibat tadi diawali \"misalkan $M$ bisa direduksi ke bentuk normal\". Tidak setiap term bisa: $\\Omega \\equiv (\\lambda x.\\, xx)(\\lambda x.\\, xx)$ hanya punya satu redeks, dan mengontraksinya menghasilkan $\\Omega$ lagi. Untuk $\\Omega$, akibat itu tidak menjanjikan apa pun. Sifat Church–Rosser sendiri tetap berlaku: semua reduk $\\Omega$ adalah $\\Omega$, dan $\\Omega$ adalah titik temunya.",
+        "formula": "\\Omega \\to_\\beta \\Omega \\to_\\beta \\cdots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jalur yang Tak Pernah Tiba",
+        "body": "Pengayaan di luar naskah. $(\\lambda x.\\, y)\\Omega$ punya bentuk normal $y$ (kontraksi redeks luar membuang $\\Omega$), tetapi jalur yang terus mengontraksi $\\Omega$ di dalamnya tak pernah berubah dan tak pernah tiba. Sifat Church–Rosser menjamin $y$ selalu bisa dicapai dari setiap reduk, tidak menjamin setiap jalur mencapainya. Teorema lain, yang tidak dibahas di sini, menunjukkan bahwa strategi yang selalu mengontraksi redeks paling kiri-luar pasti tiba di bentuk normal bila bentuk normal itu ada."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penyelesaian Pemeriksaan Ekuivalensi",
+        "body": "Refleksif: $M \\twoheadrightarrow_\\beta M$, jadi $P \\equiv M$. Simetris: definisi tidak membedakan kedua sisi. Transitif: dari $M =_\\beta N$ lewat $P$ dan $N =_\\beta K$ lewat $Q$, teorema Church–Rosser pada $N$ memberi $R$ dengan $P \\twoheadrightarrow_\\beta R$ dan $Q \\twoheadrightarrow_\\beta R$; maka $M \\twoheadrightarrow_\\beta R$ dan $K \\twoheadrightarrow_\\beta R$. Sifat tambahan: bila $M \\twoheadrightarrow_\\beta N$, ambil $P \\equiv N$; bila $N \\twoheadrightarrow_\\beta M$, ambil $P \\equiv M$. Hanya transitivitas yang membutuhkan teorema."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Relasi Ekuivalensi Terkecil",
+        "body": "Naskah menyebut fakta ini tanpa bukti; argumen berikut pengayaan. Misalkan $E$ relasi ekuivalensi dengan sifat: bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M \\; E \\; N$. Bila $M =_\\beta N$ lewat $P$, maka $M \\; E \\; P$ dan $N \\; E \\; P$; dengan simetri $P \\; E \\; N$, dengan transitivitas $M \\; E \\; N$. Jadi $=_\\beta$ termuat di setiap relasi seperti itu, dan karena $=_\\beta$ sendiri salah satunya, ia yang terkecil."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Bentuk Normal yang Berbeda",
+        "body": "Pengayaan. Bila $N_1$ dan $N_2$ dalam bentuk normal dan $N_1 =_\\beta N_2$, titik temunya $P$ memenuhi $N_1 \\equiv P \\equiv N_2$. Jadi dua bentuk normal yang berbeda, seperti $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda x.\\, \\lambda y.\\, y$, tidak setara-$\\beta$. Kesetaraan-$\\beta$ tidak runtuh menjadi \"semua term sama\".",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x \\neq_\\beta \\lambda x.\\, \\lambda y.\\, y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menguji Kesetaraan lewat Bentuk Normal",
+        "body": "Pengayaan. Bila $M \\twoheadrightarrow_\\beta M^{*}$ dan $N \\twoheadrightarrow_\\beta N^{*}$ dengan keduanya normal, maka $M =_\\beta N$ tepat bila $M^{*} \\equiv N^{*}$. Arah sulit: dari titik temu $P$ dan $M \\twoheadrightarrow_\\beta M^{*}$, teorema Church–Rosser dan kenormalan $M^{*}$ memberi $P \\twoheadrightarrow_\\beta M^{*}$; jadi $N \\twoheadrightarrow_\\beta M^{*}$, dan ketunggalan bentuk normal memberi $N^{*} \\equiv M^{*}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sejarah",
+        "body": "Pengayaan di luar naskah. Alonzo Church dan J. Barkley Rosser membuktikan sifat ini dalam makalah \"Some Properties of Conversion\", Transactions of the American Mathematical Society, 1936. Rosser menulis disertasinya di bawah bimbingan Church, dan namanya juga melekat pada teorema Rosser di tahap ketaklengkapan. Sifat serupa untuk sistem penulisan ulang lain sering disebut konfluensi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan dari Naskah",
+        "body": "Dengan teorema Church–Rosser, periksa bahwa $=_\\beta$ adalah relasi ekuivalensi, dan bahwa untuk setiap $M$ dan $N$, bila $M \\twoheadrightarrow_\\beta N$ atau $N \\twoheadrightarrow_\\beta M$, maka $M =_\\beta N$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1 dan 2: Menghitung Jalur",
+        "body": "1. Tunjukkan dua jalur reduksi yang berbeda dari $(\\lambda x.\\, x)((\\lambda y.\\, y)z)$ dan periksa bahwa keduanya tiba di bentuk normal yang sama. 2. Dari $(\\lambda x.\\, xxx)((\\lambda y.\\, y)z)$, berapa langkah jalur \"redeks luar dulu\" dan jalur \"redeks dalam dulu\" menuju bentuk normal? Apa bentuk normalnya?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3 sampai 5",
+        "body": "3. Tunjukkan bahwa $(\\lambda x.\\, y)\\Omega =_\\beta y$, dan jelaskan mengapa ini tidak bertentangan dengan adanya jalur yang tak pernah tiba. 4. Apakah $\\lambda x.\\, x =_\\beta \\lambda y.\\, (\\lambda z.\\, z)y$? 5. Apakah $\\lambda x.\\, \\lambda y.\\, x =_\\beta \\lambda x.\\, \\lambda y.\\, y$? Jelaskan dengan akibat teorema Church–Rosser."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Kedung Temu di Serayu",
+        "body": "Di sepanjang topik ini, Sungai Serayu di Banjarnegara menjadi gambaran: setiap jeram adalah satu langkah $\\to_\\beta$; Watu Lawang, batu yang membelah arus, adalah term dengan dua redeks; alur kiri yang punya pancuran kembar adalah jalur yang menyalin redeks; Kedung Temu adalah titik temu $P$; muara adalah bentuk normal; Kedung Puter adalah $\\Omega$; dan aturan \"sekerabat\" di Papan Alur adalah kesetaraan-$\\beta$. Gambaran ini membantu intuisi, tetapi jaminannya tetap datang dari teorema, bukan dari sungai."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Church--Rosser Property}\n\nThe Church--Rosser property says that if a term~$M$ can be reduced in\ntwo ways to $N_1$ and~$N_2$, then $N_1$ and~$N_2$ both reduce to a\nsingle term. It has an important consequence: a term has at most\none normal form.\n\n\\begin{thm}\n\\ollabel{thm:church-rosser}\nLet $M$, $N_1$, and $N_2$ be terms, such that $M \\red N_1$ and $M \\red\nN_2$. Then there is a term $P$ such that $N_1 \\red P$ and $N_2 \\red P$.\n\\end{thm}\n\n\\begin{cor}\nSuppose $M$ can be reduced to normal form. Then this normal form is\nunique.\n\\end{cor}\n\n[...]\n\nFinally, we will say that two terms $M$ and~$N$ are\n\\emph{$\\beta$-equivalent}, or just \\emph{equivalent}, if they reduce\nto a common term; [...] This is written $M \\equal[\\beta] N$. [...]",
+    "sourceExcerpts": [
+      {
+        "heading": "Two Ways, One Meeting Point",
+        "text": "If a term can be reduced in two ways, the two results can always be reduced further to a single common term. As a consequence, a term has at most one normal form.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Rightarrow\\; N_1 \\twoheadrightarrow_\\beta P,\\; N_2 \\twoheadrightarrow_\\beta P"
+      },
+      {
+        "heading": "Uniqueness of Normal Forms",
+        "text": "If a term reduces to two normal forms, the theorem gives a common reduct of both; since neither can be reduced further, both are identical to that reduct, and hence to each other.",
+        "formula": "N_1 \\equiv P \\equiv N_2"
+      },
+      {
+        "heading": "Beta-Equivalence",
+        "text": "Two terms are called beta-equivalent, or simply equivalent, when they reduce to a common term.",
+        "formula": "M =_\\beta N"
+      },
+      {
+        "heading": "An Equivalence Relation",
+        "text": "Using the theorem, one checks that beta-equivalence is an equivalence relation that contains reduction in both directions; it is in fact the smallest such relation.",
+        "formula": "M \\twoheadrightarrow_\\beta N \\;\\Rightarrow\\; M =_\\beta N"
+      }
+    ]
+  }
+}

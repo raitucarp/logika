@@ -1,0 +1,1622 @@
+{
+  "sectionId": "lam-cr-pbe",
+  "slug": "reduksi-beta-eta-paralel",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sifat-church-rosser",
+  "title": "Satu Putaran, Ajir pun Ikut Dicabut",
+  "originalTitle": "Parallel βη-reduction",
+  "texPath": "content/lambda-calculus/church-rosser/parallel-beta-eta-reduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/church-rosser/parallel-beta-eta-reduction.tex",
+  "concepts": [
+    {
+      "id": "pbe-recall-eta",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Kontraksi-$\\eta$ dan Reduksi-$\\beta\\eta$",
+      "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\;\\; (x \\notin \\mathrm{FV}(M)) \\qquad \\twoheadrightarrow_{\\beta\\eta}\\ =\\ \\text{nol langkah atau lebih, tiap langkah } \\rightarrow_\\beta \\text{ atau } \\rightarrow_\\eta",
+      "summary": "Dari topik konversi-$\\eta$: kontraksi-$\\eta$ membuang pembungkus $\\lambda x.\\, Mx$ yang hanya meneruskan argumennya kepada $M$, asalkan $x \\notin \\mathrm{FV}(M)$. Reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$, adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$. Topik ini memberi reduksi-$\\beta\\eta$ sebuah versi \"serentak\", sebagaimana reduksi-$\\beta$ sudah punya reduksi-$\\beta$ paralel.",
+      "connectionNote": "Di ladang Nini Iyam ada dua jenis pekerjaan: mewiwil tunas ketiak tomat, dan mencabut ajir yang tak lagi menyangga apa-apa. Reduksi-$\\beta\\eta$ mengerjakannya satu per satu, berganti-ganti sesukanya."
+    },
+    {
+      "id": "pbe-recall-pb",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Reduksi-$\\beta$ Paralel",
+      "formula": "x \\Rightarrow_\\beta x \\qquad \\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'} \\qquad \\dfrac{P \\Rightarrow_\\beta P' \\;\\; Q \\Rightarrow_\\beta Q'}{PQ \\Rightarrow_\\beta P'Q'} \\qquad \\dfrac{N \\Rightarrow_\\beta N' \\;\\; Q \\Rightarrow_\\beta Q'}{(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]}",
+      "summary": "Dari topik reduksi-$\\beta$ paralel: $\\Rightarrow_\\beta$ didefinisikan secara induktif oleh empat aturan, dan dalam satu langkah ia boleh mengontraksi redeks sebanyak apa pun, asal redeks itu sudah ada di term semula. Perkembangan lengkap-$\\beta$ $M^{*}$ mengontraksi semua redeks itu sekaligus, dan dari lema $M \\Rightarrow_\\beta M' \\implies M' \\Rightarrow_\\beta M^{*}$ diperoleh sifat Church–Rosser untuk $\\Rightarrow_\\beta$. Topik ini mengulang susunan yang sama dengan satu aturan tambahan untuk $\\eta$.",
+      "connectionNote": "Kang Rifki sudah lebih dulu mengajari Si Bareng satu jenis putaran: memangkas tunas. Pagi ini ia menambahkan satu keahlian lagi, mencabut ajir, tanpa membongkar empat aturan lama."
+    },
+    {
+      "id": "pbe-why-parallel",
+      "kind": "Penjelasan",
+      "label": "Mengapa Perlu Langkah Serentak",
+      "formula": "(\\lambda x.\\, fxx)\\big((\\lambda y.\\, y)a\\big) \\rightarrow_\\beta f\\big((\\lambda y.\\, y)a\\big)\\big((\\lambda y.\\, y)a\\big) \\qquad (\\lambda x.\\, fxx)\\big((\\lambda y.\\, y)a\\big) \\rightarrow_\\beta (\\lambda x.\\, fxx)a",
+      "summary": "Pengayaan: reduksi satu langkah tidak bisa langsung dipakai untuk membuktikan sifat Church–Rosser, karena dua cabang satu langkah tidak selalu bertemu lagi dalam satu langkah. Di contoh ini, cabang kiri menggandakan redeks $(\\lambda y.\\, y)a$, sehingga perlu dua langkah untuk tiba di $faa$, sedangkan cabang kanan cukup satu. Langkah serentak menghapus masalah itu: $f((\\lambda y.\\, y)a)((\\lambda y.\\, y)a) \\Rightarrow_{\\beta\\eta} faa$ dalam sekali jalan.",
+      "connectionNote": "Dua tunas kembar di satu batang tomat: kalau Si Bareng hanya boleh mewiwil satu tunas sekali jalan, ia harus bolak-balik. Dengan putaran serentak, kedua tunas beres dalam satu kali lewat."
+    },
+    {
+      "id": "pbe-defn",
+      "kind": "Definisi",
+      "label": "Reduksi-$\\beta\\eta$ Paralel, $\\Rightarrow_{\\beta\\eta}$",
+      "formula": "\\begin{aligned} &1.\\; x \\Rightarrow_{\\beta\\eta} x \\\\ &2.\\; N \\Rightarrow_{\\beta\\eta} N' \\implies \\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N' \\\\ &3.\\; P \\Rightarrow_{\\beta\\eta} P',\\ Q \\Rightarrow_{\\beta\\eta} Q' \\implies PQ \\Rightarrow_{\\beta\\eta} P'Q' \\\\ &4.\\; N \\Rightarrow_{\\beta\\eta} N',\\ Q \\Rightarrow_{\\beta\\eta} Q' \\implies (\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x] \\\\ &5.\\; N \\Rightarrow_{\\beta\\eta} N',\\ x \\notin \\mathrm{FV}(N) \\implies \\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N' \\end{aligned}",
+      "summary": "Reduksi-$\\beta\\eta$ paralel ($\\Rightarrow_{\\beta\\eta}$) pada term didefinisikan secara induktif oleh lima aturan. Empat aturan pertama sama bentuknya dengan aturan reduksi-$\\beta$ paralel. Aturan kelima baru: bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$. Inilah padanan paralel dari reduksi-$\\beta\\eta$.",
+      "connectionNote": "Lima baris yang ditulis Teh Rosita di papan saung: biarkan batang apa adanya; garap di dalam ajir; garap dua bagian tanaman sekaligus; wiwil tunas sambil menggarap isinya; cabut ajir yang tak terbelit sambil menggarap tanamannya."
+    },
+    {
+      "id": "pbe-rule-five",
+      "kind": "Penjelasan",
+      "label": "Aturan Kelima: Membuang Pembungkus sambil Menggarap Isinya",
+      "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\qquad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}",
+      "summary": "Aturan kelima menggabungkan dua hal dalam satu langkah. Pembungkus $\\lambda x.\\, (\\dots)x$ dibuang seperti pada kontraksi-$\\eta$, dan sekaligus isinya $N$ digarap secara paralel menjadi $N'$. Bila $N' \\equiv N$ (lewat teorema refleksivitas di bawah), aturan ini memberi kontraksi-$\\eta$ biasa: $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$.",
+      "connectionNote": "Si Bareng mencabut ajir dari samping sebatang tomat yang sudah tegak sendiri, dan dengan lengan yang lain mewiwil tunas di batang itu, dalam satu kali lewat."
+    },
+    {
+      "id": "pbe-rule-two-reading",
+      "kind": "Penjelasan",
+      "label": "Cara Membaca Aturan Kedua",
+      "formula": "\\text{naskah: } N \\rightarrow_\\beta N' \\qquad \\text{dibaca: } N \\Rightarrow_{\\beta\\eta} N'",
+      "summary": "Pengayaan: di naskah, premis aturan kedua tertulis $N \\rightarrow_\\beta N'$, persis seperti pada aturan kedua reduksi-$\\beta$ paralel. Tetapi semua bukti di naskah memakai aturan ini dengan premis $N \\Rightarrow_{\\beta\\eta} N'$ (misalnya \"menyusul dari aturan kedua dan hipotesis induksi\"), dan tanpa pembacaan itu teorema $M \\Rightarrow_{\\beta\\eta} M$ pun gagal untuk $\\lambda x.\\, x$. Jadi di topik ini aturan kedua dibaca: bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$.",
+      "connectionNote": "Di papan saung, Teh Rosita sempat menulis \"tunas dipangkas\" pada baris kedua, lalu menggantinya dengan \"tanaman digarap\", karena yang dimaksud adalah putaran yang sama di bagian dalam ajir."
+    },
+    {
+      "id": "pbe-example-four",
+      "kind": "Contoh",
+      "label": "Contoh: Empat Hasil dari $\\lambda x.\\, ((\\lambda y.\\, y)f)x$",
+      "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\;\\Rightarrow_{\\beta\\eta}\\; \\lambda x.\\, ((\\lambda y.\\, y)f)x,\\quad \\lambda x.\\, fx,\\quad (\\lambda y.\\, y)f,\\quad f",
+      "summary": "Contoh tambahan: term ini memuat satu redeks-$\\beta$, $(\\lambda y.\\, y)f$, dan satu pembungkus-$\\eta$ di luar, karena $x \\notin \\mathrm{FV}((\\lambda y.\\, y)f) = \\{f\\}$. Satu langkah paralel boleh tidak mengerjakan apa-apa, mengerjakan redeksnya saja ($\\lambda x.\\, fx$), membuang pembungkusnya saja ($(\\lambda y.\\, y)f$), atau keduanya sekaligus lewat aturan kelima ($f$).",
+      "connectionNote": "Satu batang tomat dengan satu tunas ketiak dan satu ajir yang tak terbelit: dalam satu putaran, Si Bareng boleh mewiwil, mencabut, mengerjakan keduanya, atau melewatinya saja."
+    },
+    {
+      "id": "pbe-side-condition",
+      "kind": "Contoh",
+      "label": "Syarat $x \\notin \\mathrm{FV}(N)$ Tetap Berlaku",
+      "formula": "\\lambda x.\\, xx \\Rightarrow_{\\beta\\eta} N \\iff N \\equiv \\lambda x.\\, xx",
+      "summary": "Contoh tambahan: badan $\\lambda x.\\, xx$ berbentuk $Nx$ dengan $N \\equiv x$, tetapi $x \\in \\mathrm{FV}(N)$, jadi aturan kelima tak boleh dipakai. Term ini juga tak memuat redeks-$\\beta$. Satu-satunya hasil langkah paralelnya adalah dirinya sendiri, lewat aturan kedua dan ketiga.",
+      "connectionNote": "Ajir yang dibelit sulur buncis tidak boleh dicabut, walau tanaman di sampingnya kelihatan tegak: sulurnya sendiri yang memegang ajir itu."
+    },
+    {
+      "id": "pbe-new-redex",
+      "kind": "Contoh",
+      "label": "Redeks Baru Harus Menunggu Langkah Berikutnya",
+      "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y) \\;\\Rightarrow_{\\beta\\eta}\\; \\lambda x.\\, (\\lambda y.\\, y)x \\;\\Rightarrow_{\\beta\\eta}\\; \\lambda y.\\, y",
+      "summary": "Contoh tambahan: bila redeks luar dikontraksi tanpa menyentuh badannya, substitusi memunculkan redeks baru $(\\lambda y.\\, y)x$. Redeks itu tidak ada di term semula, jadi harus menunggu langkah berikutnya. Tetapi langkah paralel lain bisa langsung tiba: dengan membuang pembungkus $\\lambda x.\\, fx$ lebih dulu di dalam aturan keempat, $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y) \\Rightarrow_{\\beta\\eta} f[\\lambda y.\\, y/f] \\equiv \\lambda y.\\, y$.",
+      "connectionNote": "Tunas yang baru tampak setelah Si Bareng menyibak daun di satu putaran tidak ikut diwiwil di putaran itu. Ia menunggu putaran besok, sesuai Lembar Putaran."
+    },
+    {
+      "id": "pbe-refl",
+      "kind": "Proposisi",
+      "label": "Teorema: $M \\Rightarrow_{\\beta\\eta} M$",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M \\quad \\text{untuk setiap term } M",
+      "summary": "Setiap term tereduksi-$\\beta\\eta$ paralel menjadi dirinya sendiri. Naskah menjadikannya latihan. Buktinya dengan induksi pada pembentukan $M$: variabel memakai aturan pertama, abstraksi $\\lambda x.\\, N$ memakai aturan kedua dengan hipotesis $N \\Rightarrow_{\\beta\\eta} N$, dan aplikasi $PQ$ memakai aturan ketiga.",
+      "connectionNote": "Putaran tanpa satu pun wiwilan atau cabutan tetap sah disebut putaran. Bedengan yang dilewati begitu saja tetap bedengan yang sama."
+    },
+    {
+      "id": "pbe-sandwich",
+      "kind": "Penjelasan",
+      "label": "Di Antara $\\rightarrow_{\\beta\\eta}$ dan $\\twoheadrightarrow_{\\beta\\eta}$",
+      "formula": "M \\rightarrow_\\beta M' \\text{ atau } M \\rightarrow_\\eta M' \\;\\implies\\; M \\Rightarrow_{\\beta\\eta} M' \\;\\implies\\; M \\twoheadrightarrow_{\\beta\\eta} M'",
+      "summary": "Pengayaan dan pratinjau: setiap kontraksi-$\\beta$ atau kontraksi-$\\eta$ tunggal adalah langkah paralel (lewat teorema refleksivitas), dan setiap langkah paralel bisa diurai menjadi deretan kontraksi tunggal. Topik berikutnya membuktikan kedua fakta ini dan menyimpulkan bahwa $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$. Karena itulah sifat Church–Rosser untuk $\\Rightarrow_{\\beta\\eta}$ cukup untuk reduksi-$\\beta\\eta$ biasa.",
+      "connectionNote": "Satu wiwilan adalah putaran yang kebetulan kecil, dan satu putaran bisa diurai menjadi wiwilan dan cabutan satu per satu."
+    },
+    {
+      "id": "pbe-cd-defn",
+      "kind": "Definisi",
+      "label": "Perkembangan Lengkap-$\\beta\\eta$, $M^{*\\beta\\eta}$",
+      "formula": "\\begin{aligned} x^{*\\beta\\eta} &= x \\\\ (\\lambda x.\\, N)^{*\\beta\\eta} &= \\lambda x.\\, N^{*\\beta\\eta} \\\\ (PQ)^{*\\beta\\eta} &= P^{*\\beta\\eta} Q^{*\\beta\\eta} && \\text{bila } P \\text{ bukan abstraksi} \\\\ ((\\lambda x.\\, N)Q)^{*\\beta\\eta} &= N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x] \\\\ (\\lambda x.\\, Nx)^{*\\beta\\eta} &= N^{*\\beta\\eta} && \\text{bila } x \\notin \\mathrm{FV}(N) \\end{aligned}",
+      "summary": "Perkembangan lengkap-$\\beta\\eta$ dari $M$, ditulis $M^{*\\beta\\eta}$, didefinisikan oleh lima persamaan. Empat persamaan pertama sama dengan perkembangan lengkap-$\\beta$; persamaan kelima membuang setiap pembungkus-$\\eta$ yang sudah ada di term. Perkembangan lengkap tidak memberi pilihan: semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ di term semula dikerjakan.",
+      "connectionNote": "Putaran tuntas Si Bareng: setiap tunas ketiak yang tampak pagi itu diwiwil, dan setiap ajir yang tak terbelit dicabut, tanpa kecuali."
+    },
+    {
+      "id": "pbe-cd-overlap",
+      "kind": "Penjelasan",
+      "label": "Bila Dua Persamaan Sama-sama Cocok",
+      "formula": "(\\lambda x.\\, fx)^{*\\beta\\eta} = f^{*\\beta\\eta} = f \\qquad \\text{bukan } \\lambda x.\\, (fx)^{*\\beta\\eta} = \\lambda x.\\, fx",
+      "summary": "Pengayaan: term $\\lambda x.\\, Nx$ dengan $x \\notin \\mathrm{FV}(N)$ cocok dengan persamaan kedua (ia abstraksi) dan juga persamaan kelima. Naskah tidak menyebut urutannya, tetapi bukti lema di bawah memakai $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$. Jadi persamaan kelima didahulukan: persamaan kedua berlaku untuk abstraksi yang bukan pembungkus-$\\eta$. Itu sejalan dengan gagasan \"semua yang ada dikerjakan\".",
+      "connectionNote": "Ajir yang tak terbelit selalu dicabut di putaran tuntas, tidak hanya \"digarap di dalamnya\". Kalau dibiarkan, putaran itu belum tuntas."
+    },
+    {
+      "id": "pbe-cd-example",
+      "kind": "Contoh",
+      "label": "Perkembangan Lengkap Tidak Mengejar Pembungkus Baru",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} = \\lambda x.\\, (zx)^{*\\beta\\eta} = \\lambda x.\\, zx \\;\\Rightarrow_{\\beta\\eta}\\; z",
+      "summary": "Contoh tambahan: di $\\lambda x.\\, \\lambda y.\\, zxy$ hanya $\\lambda y.\\, (zx)y$ yang pembungkus-$\\eta$; badan abstraksi luar adalah abstraksi, bukan aplikasi berbentuk $Nx$. Perkembangan lengkapnya membuang pembungkus dalam dan menghasilkan $\\lambda x.\\, zx$. Pembungkus baru ini baru muncul setelah langkah itu, jadi harus menunggu langkah berikutnya untuk menjadi $z$.",
+      "connectionNote": "Setelah ajir kecil di dalam dicabut, barulah ajir besar di luar tampak tak menyangga apa-apa. Ia dicabut di putaran besok."
+    },
+    {
+      "id": "pbe-lemma-comp",
+      "kind": "Proposisi",
+      "label": "Lema Substitusi",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M' \\;\\text{dan}\\; R \\Rightarrow_{\\beta\\eta} R' \\;\\implies\\; M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]",
+      "summary": "Bila $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$, maka $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$. Menggarap term dan term sisipannya secara terpisah lalu menyubstitusi memberi hasil yang juga bisa dicapai dalam satu langkah paralel dari term yang sudah disubstitusi. Buktinya dengan induksi pada derivasi $M \\Rightarrow_{\\beta\\eta} M'$; empat kasus pertama persis seperti lema yang sama untuk $\\Rightarrow_\\beta$.",
+      "connectionNote": "Nini Iyam mewiwil bibit di persemaian sementara Nurlaela menggarap bedengan, lalu bibit disulamkan ke lubang kosong. Hasilnya bisa dicapai juga dengan menyulam dulu, lalu menggarap seluruh bedengan dalam satu putaran."
+    },
+    {
+      "id": "pbe-lemma-comp-case5",
+      "kind": "Proposisi",
+      "label": "Lema Substitusi, Kasus Aturan Kelima",
+      "formula": "(\\lambda x.\\, Nx)[R/y] \\equiv \\lambda x.\\, (N[R/y])x \\;\\Rightarrow_{\\beta\\eta}\\; N'[R'/y]",
+      "summary": "Bila langkah terakhir memakai aturan kelima, maka $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$ dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$. Kita ingin $(\\lambda x.\\, Nx)[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$, yaitu $\\lambda x.\\, (N[R/y])x \\Rightarrow_{\\beta\\eta} N'[R'/y]$. Hipotesis induksi memberi $N[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$, lalu aturan kelima menyelesaikannya.",
+      "connectionNote": "Ajir yang tak terbelit tetap tak terbelit setelah bibit baru disulamkan di sekitarnya, asalkan bibit itu tidak ditanam merambati ajir tersebut."
+    },
+    {
+      "id": "pbe-lemma-cont",
+      "kind": "Proposisi",
+      "label": "Lema: $M \\Rightarrow_{\\beta\\eta} M'$ Berarti $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M' \\;\\implies\\; M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+      "summary": "Apa pun pilihan yang diambil dalam satu langkah paralel dari $M$, hasilnya masih bisa dibawa ke perkembangan lengkap $M^{*\\beta\\eta}$ dalam satu langkah paralel lagi. Buktinya dengan induksi pada derivasi $M \\Rightarrow_{\\beta\\eta} M'$. Empat kasus pertama seperti pada lema yang sama untuk $\\Rightarrow_\\beta$; kasus aturan kelima langsung dari hipotesis induksi.",
+      "connectionNote": "Putaran Nurlaela yang hanya mewiwil sebagian tunas tetap bisa disusul satu putaran lagi, dan sesudahnya bedengan itu persis seperti bila Si Bareng mengerjakan putaran tuntas sejak pagi."
+    },
+    {
+      "id": "pbe-lemma-cont-case5",
+      "kind": "Proposisi",
+      "label": "Lema Perkembangan Lengkap, Kasus Aturan Kelima",
+      "formula": "N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta} = (\\lambda x.\\, Nx)^{*\\beta\\eta}",
+      "summary": "Bila langkah terakhir memakai aturan kelima, maka $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$ dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$. Kita ingin $N' \\Rightarrow_{\\beta\\eta} (\\lambda x.\\, Nx)^{*\\beta\\eta}$, yaitu $N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$ menurut persamaan kelima. Itu tepat hipotesis induksi.",
+      "connectionNote": "Ajir sudah dicabut di putaran pertama, jadi yang tersisa tinggal tanamannya. Putaran susulan cukup menuntaskan tanaman itu."
+    },
+    {
+      "id": "pbe-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: $\\Rightarrow_{\\beta\\eta}$ Bersifat Church–Rosser",
+      "formula": "M \\Rightarrow_{\\beta\\eta} P,\\; M \\Rightarrow_{\\beta\\eta} Q \\;\\implies\\; P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta} \\;\\text{dan}\\; Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+      "summary": "Reduksi-$\\beta\\eta$ paralel bersifat Church–Rosser. Naskah menyebutnya langsung dari lema perkembangan lengkap: bila $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, lema itu memberi $P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$ dan $Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Titik temunya bahkan bisa ditunjuk: $N \\equiv M^{*\\beta\\eta}$.",
+      "connectionNote": "Dua bedengan kembar, dua putaran berbeda pagi itu. Sore harinya, satu putaran lagi di masing-masing bedengan, dan keduanya tiba di keadaan yang sama: keadaan putaran tuntas."
+    },
+    {
+      "id": "pbe-careful",
+      "kind": "Penjelasan",
+      "label": "Catatan untuk Pembaca Teliti",
+      "formula": "\\lambda x.\\, Sx \\Rightarrow_{\\beta\\eta} S' \\qquad \\text{hasilnya belum tentu abstraksi}",
+      "summary": "Pengayaan: naskah menyebut empat kasus pertama kedua lema \"seperti\" pada reduksi-$\\beta$ paralel. Untuk lema perkembangan lengkap, dua kasus itu perlu sedikit tambalan. Di kasus aplikasi $PQ$ dengan $P$ abstraksi, hasil $P'$ tidak wajib abstraksi lagi, karena aturan kelima bisa mengubah $\\lambda x.\\, Sx$ menjadi $S'$. Di kasus abstraksi $\\lambda x.\\, N$, term itu bisa saja pembungkus-$\\eta$, sehingga perkembangan lengkapnya mengikuti persamaan kelima. Kedua subkasus diselesaikan dengan hipotesis induksi pada derivasi yang lebih kecil dan fakta bahwa langkah paralel tidak menambah variabel bebas; teoremanya tetap benar.",
+      "connectionNote": "Seperti menambal jala: empat petak lama dipakai ulang, tetapi dua simpul di tepinya perlu dieratkan supaya tambalan petak kelima tak menarik jala yang lain."
+    },
+    {
+      "id": "pbe-practice",
+      "kind": "Latihan",
+      "label": "Latihan Reduksi-$\\beta\\eta$ Paralel",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M \\qquad (\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} \\qquad (\\lambda x.\\, x)(\\lambda y.\\, gy) \\qquad \\lambda x.\\, (\\lambda y.\\, yx)x",
+      "summary": "Latihan dari naskah: buktikan $M \\Rightarrow_{\\beta\\eta} M$. Latihan tambahan: hitung perkembangan lengkap-$\\beta\\eta$ dari beberapa term, daftarkan semua hasil satu langkah paralel dari term kecil, periksa lema substitusi pada contoh konkret, dan buktikan $M \\Rightarrow_\\beta M' \\implies M \\Rightarrow_{\\beta\\eta} M'$. Jawabannya di Materi Lengkap.",
+      "connectionNote": "Lima soal yang diselipkan Kang Rifki di bawah Lembar Putaran untuk dikerjakan Nurlaela di saung sambil menunggu hujan reda."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 43 · Topik 04",
+    "headline": "Pangkas dan Cabut, Sekali Jalan",
+    "subheadline": "Reduksi-β paralel boleh mengerjakan banyak redeks dalam satu langkah. Topik ini menambahkan satu keahlian: dalam langkah yang sama, pembungkus λx.Nx yang hanya meneruskan argumennya boleh dibuang, asalkan x tidak bebas di N. Hasilnya reduksi-βη paralel, ⇒βη, dengan lima aturan. Kita membuktikan bahwa setiap term tereduksi paralel menjadi dirinya sendiri, mendefinisikan perkembangan lengkap-βη yang mengerjakan semua redeks dan semua pembungkus sekaligus, lalu membuktikan bahwa ⇒βη bersifat Church–Rosser: dua langkah paralel dari term yang sama selalu bertemu lagi di perkembangan lengkapnya. Kita mempelajarinya di ladang sayur berundak di Sukatani, Pacet, Cianjur, di lereng Gunung Gede–Pangrango, tempat sebuah robot bambu menggarap bedengan tomat dalam satu kali lewat.",
+    "heroImage": "/images/reduksi-beta-eta-paralel/hero.webp",
+    "takeaways": [
+      {
+        "title": "Lima aturan, satu langkah",
+        "detail": "Reduksi-$\\beta\\eta$ paralel $\\Rightarrow_{\\beta\\eta}$ memakai empat aturan reduksi-$\\beta$ paralel ditambah aturan kelima: bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$. Dalam satu langkah, sebanyak apa pun redeks-$\\beta$ dan pembungkus-$\\eta$ boleh dikerjakan, asal sudah ada di term semula."
+      },
+      {
+        "title": "Diam pun sah",
+        "detail": "Setiap term memenuhi $M \\Rightarrow_{\\beta\\eta} M$. Buktinya induksi pada pembentukan term, memakai aturan pertama sampai ketiga. Akibatnya setiap kontraksi-$\\beta$ dan kontraksi-$\\eta$ tunggal juga satu langkah paralel."
+      },
+      {
+        "title": "Perkembangan lengkap-$\\beta\\eta$",
+        "detail": "$M^{*\\beta\\eta}$ mengerjakan semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ yang ada di $M$, tanpa pilihan. Persamaan barunya: $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$ bila $x \\notin \\mathrm{FV}(N)$. Redeks atau pembungkus yang baru muncul menunggu langkah berikutnya."
+      },
+      {
+        "title": "Dua lema",
+        "detail": "Lema substitusi: $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$ memberi $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$. Lema perkembangan lengkap: $M \\Rightarrow_{\\beta\\eta} M'$ memberi $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Masing-masing cukup ditambah satu kasus untuk aturan kelima."
+      },
+      {
+        "title": "Teoremanya",
+        "detail": "$\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser. Bila $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, keduanya bertemu lagi di $M^{*\\beta\\eta}$ dalam satu langkah paralel masing-masing. Topik berikutnya mewariskan sifat ini ke reduksi-$\\beta\\eta$ biasa."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa mengerjakan banyak penyederhanaan sekaligus dalam satu langkah, termasuk membuang pembungkus fungsi yang hanya meneruskan masukan; menghitung hasil langkah yang mengerjakan semuanya; dan membuktikan bahwa dua langkah serentak yang berbeda dari term yang sama selalu bisa dipertemukan lagi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sekali Jalan di Sepanjang Bedengan",
+      "body": "Bayangkan kamu berjalan sekali di sepanjang sebaris tanaman tomat, pagi-pagi, dengan gunting kecil di tangan kanan. Setiap kali kamu melihat tunas kecil yang tumbuh di ketiak daun, kamu boleh memotongnya. Setiap kali kamu melihat ajir bambu yang tak lagi menyangga apa-apa, karena tanaman di sampingnya sudah tegak sendiri, kamu boleh mencabutnya. Kamu juga boleh melewatkan sebagian. Tetapi satu hal tidak boleh: tunas yang baru terlihat karena kamu menyibak daun di ujung baris tidak ikut dipotong hari ini. Ia menunggu jalan berikutnya.\nSekarang bayangkan dua orang melakukan hal itu di dua baris yang persis kembar, dengan pilihan yang berbeda. Sore harinya, baris mereka tidak sama. Apakah satu kali jalan lagi cukup untuk membuat keduanya sama?\nKalkulus lambda punya pertanyaan yang persis seperti itu. Tunas adalah redeks-$\\beta$, ajir yang tak menyangga adalah pembungkus-$\\eta$ $\\lambda x.\\, Nx$, dan \"sekali jalan\" adalah reduksi-$\\beta\\eta$ paralel. Topik ini menjawab pertanyaannya: ya, satu langkah lagi cukup, dan tujuan bersamanya bisa ditunjuk dengan tepat."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Ladang Sukatani",
+        "title": "Pagi Berkabut di Lereng Gede–Pangrango",
+        "analogy": "Di Desa Sukatani, Kecamatan Pacet, Cianjur, ladang sayur berundak menuruni lereng utara Gunung Gede–Pangrango. Bedengan-bedengan panjang berselimut mulsa plastik perak-hitam, tomat muda berdiri bersandar pada ajir bambu yang dipasang menyilang, dan buncis merambati tiang-tiang yang lebih tinggi. Nurlaela, anak kelas delapan, membantu neneknya, Nini Iyam, setiap Sabtu. Pagi ini tetangga mereka, Kang Rifki, mahasiswa sekolah tinggi pertanian, datang membawa robot buatannya: Si Bareng, kereta bambu beroda empat dengan enam lengan kuningan. Teh Rosita, penyuluh pertanian dari koperasi, menyusul membawa seikat bilah bambu bertali merah.",
+        "explanation": "Topik sebelumnya di bab ini membuktikan sifat Church–Rosser untuk reduksi-$\\beta$, lewat reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$ dan perkembangan lengkap $M^{*}$. Topik ini mengulang jalan yang sama untuk reduksi-$\\beta\\eta$, yang juga boleh membuang pembungkus $\\lambda x.\\, Nx$.\nRencananya: definisikan reduksi-$\\beta\\eta$ paralel $\\Rightarrow_{\\beta\\eta}$ dengan satu aturan tambahan, tunjukkan bahwa setiap term tereduksi paralel menjadi dirinya sendiri, definisikan perkembangan lengkap-$\\beta\\eta$, buktikan dua lema, lalu simpulkan bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser.\nHampir semua pekerjaan sudah dilakukan untuk $\\Rightarrow_\\beta$. Di setiap tahap kita cukup menambah satu kasus.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} P,\\; M \\Rightarrow_{\\beta\\eta} Q \\;\\implies\\; P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta} \\;\\text{dan}\\; Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "formulaCaption": "Tujuan topik ini: dua langkah paralel selalu bertemu lagi di perkembangan lengkapnya.",
+        "image": "/images/reduksi-beta-eta-paralel/hero.webp",
+        "imageCaption": "Pagi berkabut di ladang berundak Sukatani: seorang nenek bertopi caping bambu dan cucunya berjaket kuning mustar berdiri di ujung bedengan tomat berajir bambu, sementara seorang pemuda berkacamata menurunkan robot kereta bambu berlengan enam ke alur tanah."
+      },
+      {
+        "id": "sec-recall-eta",
+        "badge": "Pengingat · Konversi-η",
+        "title": "Ajir yang Hanya Menemani",
+        "analogy": "Nini Iyam menunjuk sebatang tomat yang batangnya sudah gemuk. Ajir kecil di sampingnya masih terikat tali rafia, tetapi tali itu sudah kendur. \"Yang begini sudah tidak menyangga apa-apa,\" katanya. \"Dicabut pun tomatnya tetap berdiri.\" Lalu ia menunjuk ajir lain yang dibelit sulur buncis. \"Yang itu jangan. Sulurnya yang memegang ajir.\"",
+        "explanation": "Dari topik konversi-$\\eta$: kontraksi-$\\eta$ adalah relasi kompatibel terkecil dengan $\\lambda x.\\, Mx \\rightarrow_\\eta M$, asalkan $x \\notin \\mathrm{FV}(M)$. Pembungkus $\\lambda x.\\, (\\dots)x$ hanya meneruskan argumennya kepada $M$, jadi boleh dibuang di mana pun ia muncul.\nSyaratnya penting: di $\\lambda x.\\, xx$, badannya berbentuk $Mx$ dengan $M \\equiv x$, tetapi $x$ bebas di $M$, jadi pembungkusnya tak boleh dibuang.\nReduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$, adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$: nol langkah atau lebih, masing-masing kontraksi-$\\beta$ atau kontraksi-$\\eta$.",
+        "formula": "\\lambda x.\\, Mx \\rightarrow_\\eta M \\quad (x \\notin \\mathrm{FV}(M)) \\qquad \\lambda x.\\, xx \\not\\rightarrow_\\eta x",
+        "formulaCaption": "Kontraksi-η dan syarat variabel bebasnya."
+      },
+      {
+        "id": "sec-recall-pb",
+        "badge": "Pengingat · Reduksi-β Paralel",
+        "title": "Putaran yang Hanya Memangkas",
+        "analogy": "Bulan lalu Kang Rifki sudah mengajari Si Bareng satu jenis putaran: lewat sekali di sepanjang bedengan dan mewiwil tunas ketiak yang dipilih. Tunas yang baru terlihat di tengah jalan, misalnya setelah daun disibak, harus menunggu putaran berikutnya. \"Aturan itu yang membuat putarannya rapi,\" kata Kang Rifki. \"Yang dikerjakan hanya yang sudah kelihatan sejak awal.\"",
+        "explanation": "Dari topik reduksi-$\\beta$ paralel: $\\Rightarrow_\\beta$ didefinisikan oleh empat aturan. Variabel tetap; abstraksi dan aplikasi digarap di dalamnya; dan redeks $(\\lambda x.\\, N)Q$ boleh dikontraksi menjadi $N'[Q'/x]$ sambil $N$ dan $Q$ digarap paralel.\nPerkembangan lengkap-$\\beta$, $M^{*}$, mengontraksi semua redeks di $M$. Dua lema, lema substitusi dan lema $M \\Rightarrow_\\beta M' \\implies M' \\Rightarrow_\\beta M^{*}$, memberi sifat Church–Rosser untuk $\\Rightarrow_\\beta$, lalu untuk $\\twoheadrightarrow_\\beta$.\nTopik ini memakai susunan yang sama persis, dengan $\\beta\\eta$ di tempat $\\beta$.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\implies\\; M' \\Rightarrow_\\beta M^{*}",
+        "formulaCaption": "Lema kunci dari topik reduksi-β paralel."
+      },
+      {
+        "id": "sec-why-parallel",
+        "badge": "Pengayaan · Mengapa Serentak",
+        "title": "Dua Tunas Kembar di Satu Batang",
+        "analogy": "Nurlaela menemukan sebatang tomat yang punya dua tunas kembar di dua ketiak daun. \"Kalau Si Bareng cuma boleh mewiwil satu tunas sekali lewat, ia harus bolak-balik,\" katanya. Kang Rifki tertawa. \"Itu sebabnya putarannya serentak. Semua tunas yang kelihatan boleh dikerjakan sekaligus.\"",
+        "explanation": "Pengayaan. Mengapa tidak langsung membuktikan sifat Church–Rosser untuk reduksi satu langkah? Karena dua cabang satu langkah tidak selalu bertemu lagi dalam satu langkah.\nAmbil $M \\equiv (\\lambda x.\\, fxx)((\\lambda y.\\, y)a)$. Mengontraksi redeks luar memberi $f((\\lambda y.\\, y)a)((\\lambda y.\\, y)a)$, yang memuat dua salinan redeks dalam. Mengontraksi redeks dalam memberi $(\\lambda x.\\, fxx)a$. Dari cabang kedua, satu langkah cukup untuk tiba di $faa$; dari cabang pertama perlu dua langkah.\nDengan langkah paralel, kedua salinan dikerjakan sekaligus: $f((\\lambda y.\\, y)a)((\\lambda y.\\, y)a) \\Rightarrow_{\\beta\\eta} faa$ lewat aturan ketiga dan keempat. Jadi kedua cabang bertemu dalam satu langkah paralel.",
+        "formula": "f\\big((\\lambda y.\\, y)a\\big)\\big((\\lambda y.\\, y)a\\big) \\;\\Rightarrow_{\\beta\\eta}\\; faa \\;\\Leftarrow_{\\beta\\eta}\\; (\\lambda x.\\, fxx)a",
+        "formulaCaption": "Dua cabang satu langkah bertemu dalam satu langkah paralel."
+      },
+      {
+        "id": "sec-round",
+        "badge": "Gagasan · Satu Putaran",
+        "title": "Sekali Lewat, Banyak Pekerjaan",
+        "analogy": "Si Bareng menggelinding pelan di alur tanah di antara dua bedengan. Tiga lengan kuningan di sisi kirinya bergerak bersamaan: satu mewiwil tunas, satu mencabut ajir yang tali rafianya sudah kendur, satu lagi menyibak daun. Kang Rifki berjalan di belakangnya sambil membaca Lembar Putaran, lima bilah bambu bertali merah yang bertakik. \"Satu putaran,\" katanya, \"boleh sebanyak apa pun pekerjaan, asal semuanya sudah kelihatan waktu putaran dimulai.\"",
+        "explanation": "Reduksi-$\\beta\\eta$ paralel memperluas gagasan yang sama ke dua jenis pekerjaan. Dalam satu langkah $M \\Rightarrow_{\\beta\\eta} M'$ kita boleh mengerjakan sebanyak apa pun redeks-$\\beta$ dan sebanyak apa pun pembungkus-$\\eta$ yang sudah ada di $M$, termasuk tidak mengerjakan apa-apa.\nYang tidak boleh: mengerjakan redeks atau pembungkus yang baru muncul akibat pekerjaan di langkah itu sendiri. Itu urusan langkah berikutnya.\nSeperti pada $\\Rightarrow_\\beta$, gagasan informal ini dijadikan tepat lewat definisi induktif.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\quad\\text{: sekali jalan, sebagian atau semua redeks-}\\beta\\text{ dan pembungkus-}\\eta\\text{ semula}",
+        "formulaCaption": "Arti informal satu langkah paralel.",
+        "image": "/images/reduksi-beta-eta-paralel/section-putaran.webp",
+        "imageCaption": "Pagi di alur tanah Sukatani: robot kereta bambu beroda empat menggelinding di antara dua bedengan tomat, tiga lengan kuningannya bekerja bersamaan, dan seorang pemuda berkacamata berjalan di belakangnya memegang seikat bilah bambu bertali merah."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Lima Aturan",
+        "title": "Lima Baris di Papan Saung",
+        "analogy": "Teh Rosita menulis lima baris di papan tulis kecil yang tergantung di tiang saung. Empat baris pertama sudah dikenal Si Bareng sejak bulan lalu. Baris kelima ia garis bawahi dua kali: cabut ajir yang tak terbelit, sambil menggarap tanamannya.",
+        "explanation": "Naskah mendefinisikan reduksi-$\\beta\\eta$ paralel ($\\Rightarrow_{\\beta\\eta}$) pada term secara induktif:\n1. $x \\Rightarrow_{\\beta\\eta} x$.\n2. Bila $N \\Rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$.\n3. Bila $P \\Rightarrow_{\\beta\\eta} P'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $PQ \\Rightarrow_{\\beta\\eta} P'Q'$.\n4. Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]$.\n5. Bila $N \\Rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$, asalkan $x \\notin \\mathrm{FV}(N)$.\n\"Secara induktif\" berarti: $M \\Rightarrow_{\\beta\\eta} M'$ berlaku tepat bila pasangan itu bisa diperoleh dengan memakai kelima aturan ini berulang kali sebanyak berhingga. Susunan pemakaian aturan itu disebut derivasi.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad Q \\Rightarrow_{\\beta\\eta} Q'}{(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]} \\qquad \\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}",
+        "formulaCaption": "Aturan keempat (kontraksi-β) dan aturan kelima (pembuangan pembungkus-η), dalam bentuk aturan inferensi."
+      },
+      {
+        "id": "sec-rule-by-rule",
+        "badge": "Rincian · Membaca Aturan",
+        "title": "Apa Kata Setiap Baris",
+        "analogy": "Nurlaela membaca papan itu keras-keras, lalu menerjemahkannya sendiri. \"Satu: batang biarkan saja. Dua: yang di dalam ajir boleh digarap. Tiga: dua bagian tanaman boleh digarap sekaligus. Empat: wiwil tunasnya sambil menggarap isinya. Lima: cabut ajirnya sambil menggarap tanamannya.\" Teh Rosita mengangguk. \"Dan semua itu dalam satu kali lewat.\"",
+        "explanation": "Aturan 1 mengatakan variabel tak punya apa pun untuk dikerjakan.\nAturan 2 dan 3 mengizinkan pekerjaan di dalam abstraksi dan di kedua sisi aplikasi, secara serentak. Inilah yang membuat langkahnya \"paralel\": kedua sisi $PQ$ digarap dalam satu langkah, bukan bergantian.\nAturan 4 mengontraksi sebuah redeks $(\\lambda x.\\, N)Q$ yang sudah ada. Perhatikan bahwa yang disubstitusi adalah hasil garapan $N'$ dan $Q'$, bukan $N$ dan $Q$. Redeks baru yang muncul karena substitusi itu tidak dikerjakan di langkah ini.\nAturan 5 membuang pembungkus $\\lambda x.\\, Nx$ yang sudah ada, sambil menggarap isinya menjadi $N'$. Syarat $x \\notin \\mathrm{FV}(N)$ diambil dari kontraksi-$\\eta$.",
+        "formula": "x \\qquad \\lambda x.\\, \\square \\qquad \\square\\,\\square \\qquad (\\lambda x.\\, \\square)\\square \\qquad \\lambda x.\\, \\square\\, x",
+        "formulaCaption": "Lima bentuk term yang ditangani kelima aturan, berurutan."
+      },
+      {
+        "id": "sec-rule-five",
+        "badge": "Rincian · Aturan Kelima",
+        "title": "Mencabut Ajir sambil Mewiwil",
+        "analogy": "Si Bareng berhenti di depan sebatang tomat yang sudah tegak sendiri. Lengan kiri depannya menjepit ajir kecil dan menariknya dari tanah, sementara lengan kiri tengahnya mewiwil tunas di ketiak daun tomat itu. Dua pekerjaan, satu tanaman, satu kali berhenti. Di seberang alur, sebatang ajir lain dibelit sulur buncis yang melingkar tiga kali. Si Bareng melewatinya.",
+        "explanation": "Aturan kelima adalah satu-satunya aturan baru, jadi layak dibaca pelan-pelan.\nPremisnya dua: $N \\Rightarrow_{\\beta\\eta} N'$, dan $x \\notin \\mathrm{FV}(N)$. Kesimpulannya: $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$. Pembungkus dibuang, dan isinya tidak hanya dibiarkan, tetapi juga digarap paralel.\nBila kita memilih $N' \\equiv N$ (yang sah, karena nanti terbukti $N \\Rightarrow_{\\beta\\eta} N$), aturan ini memberi kontraksi-$\\eta$ biasa: $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$.\nSyaratnya tetap: di $\\lambda x.\\, (fx)x$, isinya $N \\equiv fx$ memuat $x$ bebas, jadi aturan kelima tidak berlaku.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\qquad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}",
+        "formulaCaption": "Aturan kelima: buang pembungkusnya, garap isinya.",
+        "image": "/images/reduksi-beta-eta-paralel/section-ajir.webp",
+        "imageCaption": "Siang di bedengan: lengan kuningan robot bambu mencabut sebatang ajir kecil dari samping tomat yang sudah tegak, lengan lain mewiwil tunas, sementara di seberang alur sebatang ajir yang dibelit sulur buncis dibiarkan berdiri."
+      },
+      {
+        "id": "sec-rule-two",
+        "badge": "Catatan · Aturan Kedua",
+        "title": "Satu Huruf yang Perlu Dibaca Ulang",
+        "analogy": "Nurlaela mengerutkan dahi. \"Teh, baris kedua tadi ditulis tunas dipangkas. Kok sekarang diganti tanaman digarap?\" Teh Rosita tersenyum. \"Karena yang dimaksud putaran yang sama, cuma di bagian dalam ajir. Kalau hanya boleh satu pangkasan, putarannya jadi lain.\"",
+        "explanation": "Pengayaan. Di naskah, aturan kedua tertulis: bila $N \\rightarrow_\\beta N'$ maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$. Premisnya kontraksi-$\\beta$ satu langkah, bukan langkah paralel. Hal yang sama tertulis pada aturan kedua reduksi-$\\beta$ paralel.\nNamun semua bukti memakai aturan ini dengan premis $N \\Rightarrow_{\\beta\\eta} N'$, misalnya pada kasus abstraksi di lema substitusi. Lagi pula, dengan premis $\\rightarrow_\\beta$, teorema $M \\Rightarrow_{\\beta\\eta} M$ akan gagal untuk $\\lambda x.\\, x$, karena $x$ tak bisa dikontraksi sama sekali.\nJadi topik ini membaca aturan kedua sebagai: bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N'}{\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'}",
+        "formulaCaption": "Aturan kedua seperti dipakai di seluruh bukti."
+      },
+      {
+        "id": "sec-example-four",
+        "badge": "Contoh Tambahan · Empat Hasil",
+        "title": "Satu Tomat, Satu Tunas, Satu Ajir",
+        "analogy": "Di ujung bedengan ada sebatang tomat dengan satu tunas ketiak dan satu ajir yang tak terbelit. Kang Rifki bertanya kepada Nurlaela: \"Dalam satu putaran, apa saja yang bisa terjadi pada tanaman ini?\" Nurlaela menghitung dengan jari. Dibiarkan. Diwiwil saja. Dicabut ajirnya saja. Atau dua-duanya. \"Empat,\" katanya.",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv \\lambda x.\\, ((\\lambda y.\\, y)f)x$. Ia memuat satu redeks-$\\beta$, yaitu $(\\lambda y.\\, y)f$, dan satu pembungkus-$\\eta$ di luar, karena $x \\notin \\mathrm{FV}((\\lambda y.\\, y)f) = \\{f\\}$.\nHasil satu langkah paralel dari $M$ ada empat:\n1. $M$ sendiri (tidak mengerjakan apa-apa).\n2. $\\lambda x.\\, fx$ (redeks dikerjakan lewat aturan kedua, ketiga, dan keempat; pembungkus dibiarkan).\n3. $(\\lambda y.\\, y)f$ (pembungkus dibuang lewat aturan kelima dengan $N' \\equiv N$; redeks dibiarkan).\n4. $f$ (keduanya, lewat aturan kelima dengan $(\\lambda y.\\, y)f \\Rightarrow_{\\beta\\eta} f$).",
+        "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\;\\Rightarrow_{\\beta\\eta}\\; \\lambda x.\\, ((\\lambda y.\\, y)f)x,\\;\\; \\lambda x.\\, fx,\\;\\; (\\lambda y.\\, y)f,\\;\\; f",
+        "formulaCaption": "Empat hasil satu langkah paralel dari term yang sama."
+      },
+      {
+        "id": "sec-example-derivation",
+        "badge": "Contoh Tambahan · Derivasinya",
+        "title": "Lembar Putaran untuk Hasil Keempat",
+        "analogy": "Kang Rifki menunjukkan Lembar Putaran untuk tomat di ujung bedengan. Bilah paling bawah bertakik dua: tanaman dan tunas dibiarkan apa adanya. Bilah di atasnya bertakik satu: tunas diwiwil. Bilah paling atas bertakik lima: ajir dicabut. \"Dibaca dari bawah ke atas,\" katanya. \"Setiap bilah memakai bilah di bawahnya.\"",
+        "explanation": "Contoh tambahan. Derivasi untuk $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f$:\nPertama, $y \\Rightarrow_{\\beta\\eta} y$ dan $f \\Rightarrow_{\\beta\\eta} f$ oleh aturan 1.\nKedua, aturan 4 memberi $(\\lambda y.\\, y)f \\Rightarrow_{\\beta\\eta} y[f/y] \\equiv f$.\nKetiga, karena $x \\notin \\mathrm{FV}((\\lambda y.\\, y)f)$, aturan 5 memberi $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f$.\nDerivasi ini punya bentuk pohon: setiap kesimpulan bertumpu pada premis di atasnya. Bukti kedua lema nanti memakai induksi pada pohon seperti ini.",
+        "formula": "\\dfrac{\\dfrac{y \\Rightarrow_{\\beta\\eta} y \\quad f \\Rightarrow_{\\beta\\eta} f}{(\\lambda y.\\, y)f \\Rightarrow_{\\beta\\eta} f}\\;\\text{(4)} \\qquad x \\notin \\mathrm{FV}((\\lambda y.\\, y)f)}{\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f}\\;\\text{(5)}",
+        "formulaCaption": "Pohon derivasi: aturan 1 di daun, aturan 4 di tengah, aturan 5 di akar."
+      },
+      {
+        "id": "sec-side-condition",
+        "badge": "Jebakan · Ajir yang Terbelit",
+        "title": "Tegak Bukan Berarti Bebas",
+        "analogy": "Nurlaela hampir mencabut ajir buncis yang kelihatan tak menyangga apa-apa. Nini Iyam menahan tangannya. \"Lihat sulurnya,\" kata Nini. Sulur buncis itu melingkar tiga kali di ajir, lalu kembali ke batangnya sendiri. Kalau ajirnya ditarik, sulur itu ikut putus.",
+        "explanation": "Contoh tambahan. Aturan kelima menuntut $x \\notin \\mathrm{FV}(N)$, dan syarat ini mudah terlewat.\nDi $\\lambda x.\\, xx$, badannya $Nx$ dengan $N \\equiv x$, jadi $x \\in \\mathrm{FV}(N)$. Aturan kelima tak berlaku, term ini juga tak memuat redeks, dan satu-satunya hasil langkah paralelnya adalah $\\lambda x.\\, xx$ sendiri.\nDi $\\lambda x.\\, (\\lambda y.\\, yx)x$, badannya $Nx$ dengan $N \\equiv \\lambda y.\\, yx$, dan lagi-lagi $x \\in \\mathrm{FV}(N)$. Aturan kelima tak berlaku, tetapi ada redeks $(\\lambda y.\\, yx)x$. Hasil langkah paralelnya: dirinya sendiri, atau $\\lambda x.\\, xx$ lewat aturan kedua dan keempat.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, yx)x \\;\\Rightarrow_{\\beta\\eta}\\; \\lambda x.\\, xx \\qquad \\text{tetapi bukan } \\lambda y.\\, yx",
+        "formulaCaption": "Pembungkus yang memakai argumennya di dalam isinya tak boleh dibuang."
+      },
+      {
+        "id": "sec-new-redex",
+        "badge": "Contoh Tambahan · Redeks Baru",
+        "title": "Tunas yang Baru Terlihat",
+        "analogy": "Di tengah putaran, Si Bareng menyibak serumpun daun dan memperlihatkan satu tunas kecil yang tadi tersembunyi. Lengan kuningannya sudah terangkat, lalu turun lagi. Kang Rifki membaca Lembar Putaran. \"Tunas itu tidak ada di daftar pagi ini,\" katanya. \"Besok.\"",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv (\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)$. Redeksnya hanya satu, redeks luar; badannya $\\lambda x.\\, fx$ adalah pembungkus-$\\eta$.\nBila redeks luar dikontraksi dan badannya dibiarkan (aturan 4 dengan $N' \\equiv N$), hasilnya $\\lambda x.\\, (\\lambda y.\\, y)x$. Di situ muncul redeks baru $(\\lambda y.\\, y)x$, yang harus menunggu langkah berikutnya.\nBila pembungkus di badan dibuang dulu di dalam aturan 4 ($\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$), hasilnya $f[\\lambda y.\\, y/f] \\equiv \\lambda y.\\, y$, langsung dalam satu langkah.\nBila hanya pembungkusnya yang dibuang (aturan 3), hasilnya $(\\lambda f.\\, f)(\\lambda y.\\, y)$, redeks yang juga menunggu.",
+        "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y) \\;\\Rightarrow_{\\beta\\eta}\\; M,\\;\\; \\lambda x.\\, (\\lambda y.\\, y)x,\\;\\; (\\lambda f.\\, f)(\\lambda y.\\, y),\\;\\; \\lambda y.\\, y",
+        "formulaCaption": "Empat hasil satu langkah paralel; dua di antaranya memuat redeks baru."
+      },
+      {
+        "id": "sec-refl",
+        "badge": "Teorema · Putaran Kosong",
+        "title": "Melewati Tanpa Menyentuh",
+        "analogy": "Sebelum putaran dimulai, Kang Rifki menjalankan Si Bareng di bedengan yang baru ditanami, tanpa satu tunas pun. Robot itu menggelinding dari ujung ke ujung, lengannya tetap terlipat. \"Itu juga putaran,\" kata Kang Rifki. \"Putaran yang sah, walau tak ada yang berubah.\"",
+        "explanation": "Teorema naskah: $M \\Rightarrow_{\\beta\\eta} M$ untuk setiap term $M$. Naskah menjadikannya latihan; berikut buktinya.\nInduksi pada pembentukan $M$.\nBila $M$ variabel $x$: aturan 1 memberi $x \\Rightarrow_{\\beta\\eta} x$.\nBila $M \\equiv \\lambda x.\\, N$: hipotesis induksi memberi $N \\Rightarrow_{\\beta\\eta} N$, lalu aturan 2 memberi $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N$.\nBila $M \\equiv PQ$: hipotesis induksi memberi $P \\Rightarrow_{\\beta\\eta} P$ dan $Q \\Rightarrow_{\\beta\\eta} Q$, lalu aturan 3 memberi $PQ \\Rightarrow_{\\beta\\eta} PQ$.\nAturan 4 dan 5 tak diperlukan sama sekali.",
+        "formula": "\\dfrac{}{x \\Rightarrow_{\\beta\\eta} x} \\qquad \\dfrac{N \\Rightarrow_{\\beta\\eta} N}{\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N} \\qquad \\dfrac{P \\Rightarrow_{\\beta\\eta} P \\quad Q \\Rightarrow_{\\beta\\eta} Q}{PQ \\Rightarrow_{\\beta\\eta} PQ}",
+        "formulaCaption": "Tiga kasus induksi untuk M ⇒βη M."
+      },
+      {
+        "id": "sec-sandwich",
+        "badge": "Pengayaan · Di Antara Dua Reduksi",
+        "title": "Satu Wiwilan Adalah Putaran Kecil",
+        "analogy": "\"Kalau aku cuma mewiwil satu tunas, itu putaran juga?\" tanya Nurlaela. \"Juga,\" jawab Kang Rifki. \"Putaran yang kebetulan kecil. Dan putaran yang besar bisa kamu urai jadi wiwilan dan cabutan satu per satu.\"",
+        "explanation": "Pengayaan dan pratinjau topik berikutnya. Teorema refleksivitas punya akibat penting: setiap kontraksi tunggal adalah langkah paralel.\nBila $M \\rightarrow_\\eta M'$ di puncak, yaitu $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N$, maka $N \\Rightarrow_{\\beta\\eta} N$ dan aturan 5 memberi $M \\Rightarrow_{\\beta\\eta} N$. Kontraksi-$\\beta$ di puncak ditangani aturan 4 dengan cara serupa, dan kontraksi di dalam term ditangani aturan 2 dan 3 bersama refleksivitas.\nSebaliknya, setiap langkah paralel bisa diurai menjadi deretan kontraksi tunggal, jadi $\\Rightarrow_{\\beta\\eta}$ termuat dalam $\\twoheadrightarrow_{\\beta\\eta}$. Akibatnya $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$. Topik berikutnya membuktikan semua ini.",
+        "formula": "\\rightarrow_\\beta \\;\\cup\\; \\rightarrow_\\eta \\;\\subseteq\\; \\Rightarrow_{\\beta\\eta} \\;\\subseteq\\; \\twoheadrightarrow_{\\beta\\eta}",
+        "formulaCaption": "Langkah paralel terjepit di antara kontraksi tunggal dan reduksi-βη."
+      },
+      {
+        "id": "sec-beta-inside",
+        "badge": "Pengayaan · β di Dalam βη",
+        "title": "Keahlian Lama Tetap Terpakai",
+        "analogy": "Kang Rifki membuka papan pengendali Si Bareng. Program putaran bulan lalu masih ada, tak diubah sedikit pun. Ia hanya menambahkan satu berkas kecil untuk ajir. \"Putaran lama tetap bisa dijalankan,\" katanya. \"Hanya saja sekarang robotnya bisa lebih.\"",
+        "explanation": "Pengayaan. Setiap langkah reduksi-$\\beta$ paralel juga langkah reduksi-$\\beta\\eta$ paralel: bila $M \\Rightarrow_\\beta M'$, maka $M \\Rightarrow_{\\beta\\eta} M'$.\nBuktinya induksi pada derivasi $M \\Rightarrow_\\beta M'$. Setiap aturan $\\Rightarrow_\\beta$ punya kembaran dengan bentuk sama di antara empat aturan pertama $\\Rightarrow_{\\beta\\eta}$, jadi setiap langkah derivasi bisa disalin apa adanya.\nKebalikannya tidak berlaku: $\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$, tetapi $\\lambda x.\\, fx$ tak memuat redeks-$\\beta$, jadi satu-satunya hasil $\\Rightarrow_\\beta$-nya adalah dirinya sendiri.",
+        "formula": "M \\Rightarrow_\\beta M' \\implies M \\Rightarrow_{\\beta\\eta} M' \\qquad \\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f,\\;\\; \\lambda x.\\, fx \\not\\Rightarrow_\\beta f",
+        "formulaCaption": "Reduksi-β paralel termuat dalam reduksi-βη paralel, tidak sebaliknya."
+      },
+      {
+        "id": "sec-cd-idea",
+        "badge": "Gagasan · Putaran Tuntas",
+        "title": "Kalau Semua yang Kelihatan Dikerjakan",
+        "analogy": "Teh Rosita menjelaskan satu istilah koperasi: putaran tuntas. \"Putaran biasa boleh memilih. Putaran tuntas tidak. Setiap tunas yang kelihatan pagi itu diwiwil, setiap ajir yang tak terbelit dicabut. Kalau ada yang dilewatkan, belum tuntas namanya.\"",
+        "explanation": "Sebuah langkah paralel memberi banyak pilihan. Di antara semua pilihan itu ada satu yang istimewa: mengerjakan semuanya.\nUntuk reduksi-$\\beta$ paralel, pilihan itu adalah perkembangan lengkap-$\\beta$, $M^{*}$. Untuk reduksi-$\\beta\\eta$ paralel, naskah mendefinisikan perkembangan lengkap-$\\beta\\eta$, $M^{*\\beta\\eta}$, yang mengerjakan semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ yang ada di $M$.\nSeperti sebelumnya, \"semua yang ada\" tidak mencakup yang baru muncul. Perkembangan lengkap tetap satu langkah paralel, bukan reduksi sampai bentuk normal.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "formulaCaption": "Perkembangan lengkap adalah salah satu hasil langkah paralel: yang mengerjakan semuanya."
+      },
+      {
+        "id": "sec-cd-defn",
+        "badge": "Definisi · Perkembangan Lengkap-βη",
+        "title": "Lima Persamaan Putaran Tuntas",
+        "analogy": "Di balik papan saung, Teh Rosita menulis lima baris lagi, kali ini tanpa kata boleh. Batang tetap batang. Yang di dalam ajir dituntaskan. Dua bagian tanaman dituntaskan. Tunas diwiwil dan isinya dituntaskan. Ajir yang tak terbelit dicabut dan tanamannya dituntaskan.",
+        "explanation": "Naskah mendefinisikan perkembangan lengkap-$\\beta\\eta$ $M^{*\\beta\\eta}$ dari $M$ sebagai berikut:\n$x^{*\\beta\\eta} = x$;\n$(\\lambda x.\\, N)^{*\\beta\\eta} = \\lambda x.\\, N^{*\\beta\\eta}$;\n$(PQ)^{*\\beta\\eta} = P^{*\\beta\\eta} Q^{*\\beta\\eta}$, bila $P$ bukan abstraksi;\n$((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$;\n$(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$, bila $x \\notin \\mathrm{FV}(N)$.\nEmpat persamaan pertama persis seperti perkembangan lengkap-$\\beta$. Persamaan kelima adalah padanan aturan kelima: pembungkus dibuang, isinya dituntaskan.",
+        "formula": "(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta} \\quad (x \\notin \\mathrm{FV}(N)) \\qquad ((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]",
+        "formulaCaption": "Dua persamaan yang benar-benar mengerjakan sesuatu: kontraksi-β dan pembuangan pembungkus-η."
+      },
+      {
+        "id": "sec-cd-overlap",
+        "badge": "Rincian · Persamaan Mana",
+        "title": "Bila Dua Baris Sama-sama Cocok",
+        "analogy": "Nurlaela menemukan soal kecil. \"Tomat dengan ajir tak terbelit itu cocok dengan baris dua, karena ada ajirnya, dan juga baris lima. Pakai yang mana?\" Teh Rosita menjawab tanpa ragu. \"Baris lima. Putaran tuntas tidak melewatkan ajir yang boleh dicabut.\"",
+        "explanation": "Pengayaan. Term $\\lambda x.\\, Nx$ dengan $x \\notin \\mathrm{FV}(N)$ adalah abstraksi, jadi ia cocok dengan persamaan kedua, dan juga dengan persamaan kelima. Kedua persamaan memberi hasil berbeda: untuk $\\lambda x.\\, fx$, persamaan kedua memberi $\\lambda x.\\, fx$ dan persamaan kelima memberi $f$.\nNaskah tidak menyebut urutan, tetapi bukti lema perkembangan lengkap memakai $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$. Jadi persamaan kelima didahulukan, dan persamaan kedua berlaku untuk abstraksi yang bukan pembungkus-$\\eta$.\nPersamaan ketiga dan keempat tidak bertabrakan, karena syarat \"$P$ bukan abstraksi\" sudah memisahkannya.",
+        "formula": "(\\lambda x.\\, fx)^{*\\beta\\eta} = f \\qquad (\\lambda x.\\, xx)^{*\\beta\\eta} = \\lambda x.\\, xx",
+        "formulaCaption": "Pembungkus-η selalu dibuang; abstraksi lain diperlakukan oleh persamaan kedua."
+      },
+      {
+        "id": "sec-cd-examples",
+        "badge": "Contoh Tambahan · Menghitung",
+        "title": "Tiga Putaran Tuntas di Atas Kertas",
+        "analogy": "Nurlaela menggambar tiga tanaman di buku catatannya dan mengerjakan putaran tuntas untuk masing-masing, baris demi baris. Untuk tanaman ketiga ia sempat menulis ajir besar ikut dicabut, lalu mencoretnya. Ajir besar itu baru tampak tak menyangga setelah ajir kecil di dalamnya dicabut.",
+        "explanation": "Contoh tambahan.\nUntuk $\\lambda x.\\, ((\\lambda y.\\, y)f)x$: persamaan kelima memberi $((\\lambda y.\\, y)f)^{*\\beta\\eta}$, lalu persamaan keempat memberi $y[f/y] \\equiv f$.\nUntuk $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)$, yang berbentuk redeks: persamaan keempat memberi $(\\lambda x.\\, fx)^{*\\beta\\eta}[(\\lambda y.\\, y)^{*\\beta\\eta}/f]$; persamaan kelima memberi $f$ untuk bagian pertama, dan persamaan kedua memberi $\\lambda y.\\, y$ untuk bagian kedua. Hasilnya $\\lambda y.\\, y$.\nUntuk $\\lambda x.\\, \\lambda y.\\, zxy$: badan abstraksi luar adalah abstraksi, bukan aplikasi, jadi persamaan kedua berlaku: $\\lambda x.\\, (\\lambda y.\\, (zx)y)^{*\\beta\\eta}$. Bagian dalam adalah pembungkus-$\\eta$, jadi hasilnya $\\lambda x.\\, zx$. Pembungkus baru $\\lambda x.\\, zx$ menunggu langkah berikutnya.",
+        "formula": "\\big((\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)\\big)^{*\\beta\\eta} = \\lambda y.\\, y \\qquad (\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} = \\lambda x.\\, zx",
+        "formulaCaption": "Perkembangan lengkap tak mengejar pembungkus yang baru muncul."
+      },
+      {
+        "id": "sec-lemma-comp",
+        "badge": "Lema · Substitusi",
+        "title": "Menyulam Bibit ke Lubang Kosong",
+        "analogy": "Sore itu, beberapa lubang tanam di bedengan kosong karena bibitnya mati kena hujan deras. Nini Iyam mengambil bibit pengganti dari persemaian di bawah jaring peneduh dan mewiwil tunas-tunasnya dulu, sementara Nurlaela menggarap bedengan. Lalu bibit itu disulamkan ke setiap lubang kosong. \"Sama saja kalau disulam dulu, baru seluruh bedengan digarap sekali lewat,\" kata Nini.",
+        "explanation": "Lema substitusi naskah: bila $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$, maka $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$.\nArtinya: menggarap $M$ dan $R$ secara terpisah, lalu menyisipkan $R'$ ke setiap kemunculan bebas $y$ di $M'$, memberi hasil yang juga bisa dicapai dari $M[R/y]$ dalam satu langkah paralel.\nLema ini dibutuhkan di kasus aturan keempat pada lema berikutnya, ketika substitusi $N'[Q'/x]$ harus dibawa ke $N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$.\nBuktinya induksi pada derivasi $M \\Rightarrow_{\\beta\\eta} M'$. Empat kasus pertama persis seperti lema yang sama untuk $\\Rightarrow_\\beta$; hanya kasus aturan kelima yang baru.",
+        "formula": "\\dfrac{M \\Rightarrow_{\\beta\\eta} M' \\qquad R \\Rightarrow_{\\beta\\eta} R'}{M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]}",
+        "formulaCaption": "Lema substitusi untuk reduksi-βη paralel.",
+        "image": "/images/reduksi-beta-eta-paralel/section-sulam.webp",
+        "imageCaption": "Sore di bedengan: seorang nenek bertopi caping bambu menyerahkan bibit tomat dari persemaian berjaring peneduh kepada cucunya, yang berjongkok menyulamkannya ke lubang tanam kosong di mulsa plastik."
+      },
+      {
+        "id": "sec-lemma-comp-old",
+        "badge": "Rincian · Empat Kasus Lama",
+        "title": "Yang Tinggal Disalin",
+        "analogy": "Kang Rifki membuka buku catatannya dari bulan lalu, tempat ia dulu membuktikan bahwa menyulam dan memangkas bisa ditukar urutannya. Empat halaman pertama ia salin ke halaman baru tanpa mengubah sepatah kata pun, hanya mengganti tanda β dengan βη.",
+        "explanation": "Rincian empat kasus pertama, disalin dari lema substitusi untuk $\\Rightarrow_\\beta$. Dengan penamaan ulang variabel terikat, kita anggap variabel terikat $x$ berbeda dari $y$ dan tidak bebas di $R$ maupun $R'$.\nAturan 1: $M \\equiv M' \\equiv x$. Bila $x \\equiv y$, kedua sisi menjadi $R$ dan $R'$, dan $R \\Rightarrow_{\\beta\\eta} R'$. Bila tidak, kedua sisi $x$, dan $x \\Rightarrow_{\\beta\\eta} x$.\nAturan 2: $(\\lambda x.\\, N)[R/y] \\equiv \\lambda x.\\, N[R/y]$, dan hipotesis induksi bersama aturan 2 memberi $\\lambda x.\\, N[R/y] \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'[R'/y]$.\nAturan 3: $(PQ)[R/y] \\equiv P[R/y]\\, Q[R/y]$; hipotesis induksi dua kali dan aturan 3.\nAturan 4: $((\\lambda x.\\, N)Q)[R/y] \\equiv (\\lambda x.\\, N[R/y])\\, Q[R/y]$. Aturan 4 dan hipotesis induksi memberi hasil $N'[R'/y][Q'[R'/y]/x]$, yang sama dengan $N'[Q'/x][R'/y]$ karena $x \\neq y$ dan $x \\notin \\mathrm{FV}(R')$.",
+        "formula": "N'[Q'/x][R'/y] \\equiv N'[R'/y]\\big[Q'[R'/y]/x\\big] \\quad (x \\not\\equiv y,\\; x \\notin \\mathrm{FV}(R'))",
+        "formulaCaption": "Sifat substitusi yang dipakai di kasus aturan keempat."
+      },
+      {
+        "id": "sec-lemma-comp-five",
+        "badge": "Bukti · Kasus Kelima",
+        "title": "Ajir Tetap Tak Terbelit Setelah Disulam",
+        "analogy": "\"Kalau bibit baru disulam di dekat tomat yang ajirnya mau dicabut, ajirnya masih boleh dicabut?\" tanya Nurlaela. Nini Iyam mengangguk. \"Boleh, asal bibitnya tidak ditanam merambati ajir itu. Bibit ditanam di lubangnya sendiri.\"",
+        "explanation": "Kasus baru: langkah terakhir derivasi memakai aturan kelima. Maka $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$, dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$.\nKita ingin $(\\lambda x.\\, Nx)[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$. Karena $x \\not\\equiv y$ dan $x \\notin \\mathrm{FV}(R)$, substitusi masuk ke dalam: $(\\lambda x.\\, Nx)[R/y] \\equiv \\lambda x.\\, (N[R/y])x$.\nHipotesis induksi memberi $N[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$. Variabel $x$ tidak bebas di $N$ dan tidak bebas di $R$, jadi tidak bebas di $N[R/y]$. Maka aturan kelima memberi $\\lambda x.\\, (N[R/y])x \\Rightarrow_{\\beta\\eta} N'[R'/y]$.",
+        "formula": "\\dfrac{N[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y] \\qquad x \\notin \\mathrm{FV}(N[R/y])}{\\lambda x.\\, (N[R/y])x \\Rightarrow_{\\beta\\eta} N'[R'/y]}\\;\\text{(5)}",
+        "formulaCaption": "Kasus aturan kelima: hipotesis induksi lalu aturan kelima."
+      },
+      {
+        "id": "sec-lemma-comp-example",
+        "badge": "Contoh Tambahan · Memeriksa Lema",
+        "title": "Satu Sulaman yang Dicoba",
+        "analogy": "Nurlaela ingin melihat sendiri. Ia memilih satu lubang kosong di samping ajir tak terbelit, dan satu bibit yang punya satu tunas. Ia mencoba dua urutan: garap dulu baru sulam, lalu sulam dulu baru garap. Hasilnya sama.",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv \\lambda x.\\, yx$ dan $M' \\equiv y$ (aturan 5, karena $x \\notin \\mathrm{FV}(y)$). Ambil $R \\equiv (\\lambda z.\\, z)g$ dan $R' \\equiv g$ (aturan 4).\nGarap dulu, baru sulam: $M'[R'/y] \\equiv g$.\nSulam dulu: $M[R/y] \\equiv \\lambda x.\\, ((\\lambda z.\\, z)g)x$. Dari sini, satu langkah paralel lewat aturan 5 (dengan $(\\lambda z.\\, z)g \\Rightarrow_{\\beta\\eta} g$ lewat aturan 4) memberi $g$.\nKedua urutan tiba di $g$, sesuai lema substitusi.",
+        "formula": "(\\lambda x.\\, yx)[(\\lambda z.\\, z)g/y] \\equiv \\lambda x.\\, ((\\lambda z.\\, z)g)x \\;\\Rightarrow_{\\beta\\eta}\\; g \\equiv y[g/y]",
+        "formulaCaption": "Lema substitusi pada satu contoh konkret."
+      },
+      {
+        "id": "sec-lemma-cont",
+        "badge": "Lema · Menuju Perkembangan Lengkap",
+        "title": "Setiap Putaran Bisa Disusul",
+        "analogy": "Nurlaela mengerjakan putaran di bedengan kedua dengan tangannya sendiri, tetapi hanya mewiwil sebagian tunas dan mencabut satu ajir. Kang Rifki tidak menegurnya. \"Tidak apa-apa,\" katanya. \"Apa pun yang kamu kerjakan tadi, satu putaran lagi sudah cukup untuk membawa bedengan ini ke keadaan putaran tuntas.\"",
+        "explanation": "Lema naskah: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$.\nApa pun pilihan yang diambil dalam langkah pertama, sisa pekerjaannya, yaitu redeks dan pembungkus yang tadi dilewatkan, masih bisa dikerjakan dalam satu langkah paralel, dan hasilnya tepat perkembangan lengkap.\nBuktinya induksi pada derivasi $M \\Rightarrow_{\\beta\\eta} M'$. Empat kasus pertama seperti lema yang sama untuk $\\Rightarrow_\\beta$: variabel tak berubah; abstraksi dan aplikasi memakai hipotesis induksi dengan aturan 2 dan 3, atau aturan 4 bila bagian kirinya abstraksi; dan kasus aturan 4 memakai lema substitusi.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\;\\implies\\; M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "formulaCaption": "Lema perkembangan lengkap untuk reduksi-βη paralel."
+      },
+      {
+        "id": "sec-lemma-cont-five",
+        "badge": "Bukti · Kasus Kelima",
+        "title": "Ajir Sudah Tercabut, Tinggal Tanamannya",
+        "analogy": "Di tomat yang ajirnya sudah dicabut Nurlaela, putaran susulan tidak perlu mencari ajir lagi. Yang tersisa tinggal tanamannya, dan menuntaskan tanaman itu sama dengan menuntaskan tanaman berajir di putaran tuntas, karena putaran tuntas juga mencabut ajirnya.",
+        "explanation": "Kasus baru: langkah terakhir memakai aturan kelima. Maka $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$, dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$.\nKita ingin $N' \\Rightarrow_{\\beta\\eta} (\\lambda x.\\, Nx)^{*\\beta\\eta}$. Menurut persamaan kelima, $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$, jadi yang kita ingin adalah $N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$.\nItu tepat hipotesis induksi untuk derivasi $N \\Rightarrow_{\\beta\\eta} N'$, yang lebih kecil. Selesai.",
+        "formula": "\\underbrace{N \\Rightarrow_{\\beta\\eta} N'}_{\\text{premis}} \\;\\xRightarrow{\\text{hipotesis induksi}}\\; N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta} = (\\lambda x.\\, Nx)^{*\\beta\\eta}",
+        "formulaCaption": "Kasus aturan kelima langsung dari hipotesis induksi."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Church–Rosser",
+        "title": "Dua Bedengan Kembar Bertemu Lagi",
+        "analogy": "Dua bedengan itu ditanam di hari yang sama dari bibit yang sama. Pagi ini Nurlaela menggarap yang satu dengan tangannya, Si Bareng menggarap yang lain dengan pilihan berbeda. Siang hari keduanya tak sama. Sore hari, satu putaran lagi di masing-masing bedengan, dan Nini Iyam berjalan di antara keduanya sambil mengangguk: sama persis.",
+        "explanation": "Teorema naskah: $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser. Naskah menyebut buktinya langsung dari lema perkembangan lengkap.\nRinciannya: misalkan $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$. Lema memberi $P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$ dan $Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Jadi $N \\equiv M^{*\\beta\\eta}$ memenuhi syarat sifat Church–Rosser: $P \\Rightarrow_{\\beta\\eta} N$ dan $Q \\Rightarrow_{\\beta\\eta} N$.\nPerhatikan bahwa titik temunya tidak bergantung pada $P$ maupun $Q$. Ia hanya bergantung pada $M$.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow & & \\searrow \\\\ P & & Q \\\\ \\searrow & & \\swarrow \\\\ & M^{*\\beta\\eta} & \\end{array}",
+        "formulaCaption": "Berlian Church–Rosser untuk ⇒βη: semua panah adalah langkah paralel, titik bawahnya perkembangan lengkap."
+      },
+      {
+        "id": "sec-theorem-example",
+        "badge": "Contoh Tambahan · Satu Berlian",
+        "title": "Empat Jalan ke Satu Tomat",
+        "analogy": "Nurlaela kembali ke tomat di ujung bedengan, yang punya satu tunas dan satu ajir. Empat kemungkinan putaran pertama, tadi sudah ia hitung. Kini ia memeriksa: dari masing-masing kemungkinan, satu putaran lagi membawa tanaman itu ke keadaan yang sama, tomat tanpa tunas dan tanpa ajir.",
+        "explanation": "Contoh tambahan. Untuk $M \\equiv \\lambda x.\\, ((\\lambda y.\\, y)f)x$, perkembangan lengkapnya $M^{*\\beta\\eta} = f$.\nDari keempat hasil satu langkah paralel, masing-masing mencapai $f$ dalam satu langkah lagi:\n$M \\Rightarrow_{\\beta\\eta} f$, seperti derivasi di atas;\n$\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$ lewat aturan 5, karena $x \\notin \\mathrm{FV}(f)$;\n$(\\lambda y.\\, y)f \\Rightarrow_{\\beta\\eta} f$ lewat aturan 4;\n$f \\Rightarrow_{\\beta\\eta} f$ lewat aturan 1.\nJadi pasangan mana pun dari keempat hasil itu bertemu di $f$.",
+        "formula": "\\lambda x.\\, fx \\;\\Rightarrow_{\\beta\\eta}\\; f \\;\\Leftarrow_{\\beta\\eta}\\; (\\lambda y.\\, y)f",
+        "formulaCaption": "Dua cabang berbeda bertemu di perkembangan lengkap f."
+      },
+      {
+        "id": "sec-careful",
+        "badge": "Pengayaan · Tambalan Kecil",
+        "title": "Dua Simpul yang Perlu Dieratkan",
+        "analogy": "Sore itu Nini Iyam menambal jaring peneduh persemaian yang robek di satu petak. Ia tidak merajut ulang seluruh jaring; ia hanya menyambung petak yang robek. Tetapi sebelum selesai, ia mengeratkan dua simpul di tepi petak lama. \"Kalau tidak,\" katanya, \"tambalan baru menarik petak di sebelahnya.\"",
+        "explanation": "Pengayaan untuk pembaca teliti. Naskah menyebut empat kasus pertama lema perkembangan lengkap \"seperti\" pada reduksi-$\\beta$ paralel. Dua kasus perlu sedikit tambalan karena aturan kelima dan persamaan kelima.\nKasus aplikasi $PQ$ dengan $P$ abstraksi: di bukti versi $\\beta$, $P'$ pasti abstraksi lagi. Di versi $\\beta\\eta$, $P \\equiv \\lambda x.\\, Sx$ bisa menjadi $P' \\equiv S'$ lewat aturan kelima, dan $S'$ belum tentu abstraksi.\nKasus abstraksi $\\lambda x.\\, N$ lewat aturan kedua: bila $\\lambda x.\\, N$ ternyata pembungkus-$\\eta$, perkembangan lengkapnya mengikuti persamaan kelima, bukan kedua.\nKedua subkasus bisa diselesaikan dengan induksi pada ukuran derivasi (banyaknya pemakaian aturan) dan fakta kecil bahwa langkah paralel tak menambah variabel bebas: bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\mathrm{FV}(N') \\subseteq \\mathrm{FV}(N)$. Rinciannya ada di Materi Lengkap. Teoremanya tetap benar.",
+        "formula": "(\\lambda x.\\, Sx)Q \\Rightarrow_{\\beta\\eta} S'Q' \\qquad N \\Rightarrow_{\\beta\\eta} N' \\implies \\mathrm{FV}(N') \\subseteq \\mathrm{FV}(N)",
+        "formulaCaption": "Subkasus yang perlu perhatian, dan fakta yang menolongnya."
+      },
+      {
+        "id": "sec-traps",
+        "badge": "Jebakan · Salah Kaprah",
+        "title": "Empat Hal yang Sering Tertukar",
+        "analogy": "Di buku catatan Nurlaela ada kolom kecil berjudul jangan tertukar. Isinya empat baris, dan di samping setiap baris ia menggambar satu tomat kecil.",
+        "explanation": "Pertama: $M^{*\\beta\\eta}$ bukan bentuk normal. Ia hanya satu langkah paralel; redeks dan pembungkus baru bisa tersisa, seperti $(\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} = \\lambda x.\\, zx$.\nKedua: $\\Rightarrow_{\\beta\\eta}$ bukan $\\twoheadrightarrow_{\\beta\\eta}$. Dari $\\lambda x.\\, \\lambda y.\\, zxy$ ke $z$ perlu dua langkah paralel, padahal satu reduksi-$\\beta\\eta$ saja sudah cukup.\nKetiga: aturan kelima tetap menuntut $x \\notin \\mathrm{FV}(N)$. $\\lambda x.\\, xx$ dan $\\lambda x.\\, (\\lambda y.\\, yx)x$ tidak boleh kehilangan pembungkusnya.\nKeempat: teorema ini belum sifat Church–Rosser untuk $\\twoheadrightarrow_{\\beta\\eta}$. Itu baru diperoleh di topik berikutnya, lewat teorema penutupan transitif dan fakta bahwa $\\twoheadrightarrow_{\\beta\\eta}$ penutupan transitif terkecil dari $\\Rightarrow_{\\beta\\eta}$.",
+        "formula": "M^{*\\beta\\eta} \\neq \\text{bentuk normal} \\qquad \\Rightarrow_{\\beta\\eta}\\ \\neq\\ \\twoheadrightarrow_{\\beta\\eta}",
+        "formulaCaption": "Dua pembedaan yang paling sering terlupa."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Bawah Lembar Putaran",
+        "analogy": "Hujan sore turun dari arah Pangrango. Sambil menunggu reda di saung, Kang Rifki menyelipkan selembar kertas di bawah Lembar Putaran. \"Kerjakan sambil menunggu,\" katanya kepada Nurlaela. \"Kalau ragu, bayangkan Si Bareng lewat sekali.\"",
+        "explanation": "Latihan 1 berasal dari naskah; latihan 2 sampai 5 tambahan. Jawabannya di Materi Lengkap.\n1. Buktikan $M \\Rightarrow_{\\beta\\eta} M$ untuk setiap term $M$.\n2. Hitung $M^{*\\beta\\eta}$ untuk (a) $\\lambda x.\\, \\lambda y.\\, zxy$, (b) $(\\lambda x.\\, x)(\\lambda y.\\, gy)$, dan (c) $\\lambda x.\\, (\\lambda y.\\, yx)x$.\n3. Daftarkan semua $N$ dengan $(\\lambda x.\\, x)(\\lambda y.\\, gy) \\Rightarrow_{\\beta\\eta} N$.\n4. Periksa lema substitusi untuk $M \\equiv \\lambda x.\\, yx$, $M' \\equiv y$, $R \\equiv \\lambda u.\\, hu$, $R' \\equiv h$.\n5. Buktikan: bila $M \\Rightarrow_\\beta M'$ maka $M \\Rightarrow_{\\beta\\eta} M'$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} \\qquad (\\lambda x.\\, x)(\\lambda y.\\, gy) \\qquad \\lambda x.\\, (\\lambda y.\\, yx)x",
+        "formulaCaption": "Tiga term untuk dicoba sendiri."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal dari Sukatani",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Di halaman terakhir buku catatannya, Nurlaela menulis besar-besar: sekali lewat, boleh banyak, asal sudah kelihatan. Di bawahnya, dengan huruf kecil, ia menambahkan kata-kata Nini Iyam: ajir yang dibelit jangan dicabut.",
+        "explanation": "Sekarang kamu bisa membaca dan memakai kelima aturan reduksi-$\\beta\\eta$ paralel, termasuk aturan kelima yang membuang pembungkus $\\lambda x.\\, Nx$ sambil menggarap isinya.\nSekarang kamu bisa mendaftar hasil satu langkah paralel dari term kecil, dan menjelaskan mengapa redeks atau pembungkus yang baru muncul harus menunggu.\nSekarang kamu bisa menghitung perkembangan lengkap-$\\beta\\eta$, dengan persamaan kelima didahulukan untuk pembungkus-$\\eta$.\nSekarang kamu bisa membuktikan $M \\Rightarrow_{\\beta\\eta} M$, melengkapi lema substitusi dan lema perkembangan lengkap dengan kasus aturan kelima, dan menyimpulkan bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} P,\\; M \\Rightarrow_{\\beta\\eta} Q \\;\\implies\\; P, Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "formulaCaption": "Yang dikunci topik ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Ke Muara Reduksi-βη",
+        "analogy": "Malam turun di Sukatani. Si Bareng diparkir di bawah atap saung, lengannya terlipat. Nurlaela bermimpi tentang bedengan-bedengan yang terangkat dari lereng dan melayang, tanaman-tanamannya mengalir seperti anak sungai, semuanya menuju satu muara yang berkilau emas dan nila.",
+        "explanation": "Topik ini menyiapkan langkah terakhir bab Sifat Church–Rosser. Kita sekarang tahu bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser.\nTopik berikutnya menunjukkan bahwa $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$: setiap kontraksi tunggal adalah langkah paralel, dan setiap langkah paralel bisa diurai menjadi kontraksi tunggal. Bersama teorema dari topik pembuka bab, yang mewariskan sifat Church–Rosser ke penutupan transitif, diperoleh sifat Church–Rosser untuk reduksi-$\\beta\\eta$.\nAkibatnya sama seperti untuk $\\beta$: bila sebuah term punya bentuk normal-$\\beta\\eta$, bentuk normal itu tunggal.",
+        "formula": "\\Rightarrow_{\\beta\\eta} \\text{ bersifat CR} \\;\\;+\\;\\; \\twoheadrightarrow_{\\beta\\eta} = \\text{penutupan transitif terkecil dari } \\Rightarrow_{\\beta\\eta} \\;\\;\\implies\\;\\; \\twoheadrightarrow_{\\beta\\eta} \\text{ bersifat CR}",
+        "formulaCaption": "Rencana topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Dua Bedengan Kembar di Sukatani",
+    "subtitle": "Sebuah cerpen tentang seorang anak kelas delapan, neneknya yang berladang tomat di lereng Gede–Pangrango, robot bambu yang menggarap bedengan sekali lewat, dan satu putaran yang selalu cukup untuk mempertemukan dua bedengan.",
+    "setting": "Desa Sukatani, Kecamatan Pacet, Kabupaten Cianjur, Jawa Barat, di lereng utara Gunung Gede–Pangrango, pada satu Sabtu dan Minggu di musim hujan",
+    "backgroundImage": "/images/reduksi-beta-eta-paralel/cerpen-latar.webp",
+    "paragraphs": [
+      "Subuh di Sukatani selalu datang dengan kabut. Angkot-angkot sayur sudah turun ke Pasar Cipanas membawa karung kol dan keranjang tomat, lampunya kuning redup di jalan desa yang basah. Nurlaela menarik tudung jaket kuning mustarnya dan mengikuti langkah Nini Iyam menuruni jalan setapak di antara ladang berundak. Dari sini bedengan-bedengan tampak seperti pita panjang berkilau perak, karena tertutup mulsa plastik yang basah embun. Di atasnya tomat muda berdiri bersandar pada ajir bambu yang dipasang menyilang, dan di petak sebelah buncis merambati tiang-tiang yang lebih tinggi. Puncak Gede dan Pangrango masih tersembunyi di balik awan.",
+      "Nini Iyam selalu menanam dua bedengan kembar. Bibitnya diambil dari satu persemaian, ditanam di hari yang sama, dengan jarak yang sama. \"Biar kelihatan mana yang salah urus,\" katanya setiap kali ditanya. Pagi ini kedua bedengan itu masih persis sama: di setiap batang ada tunas-tunas kecil di ketiak daun yang menunggu diwiwil, dan di beberapa tomat yang batangnya sudah gemuk, ajir kecil bekas masa semai masih tertancap dengan tali rafia yang kendur. \"Ajir yang begitu sudah tidak menyangga apa-apa,\" kata Nini sambil menyentuh satu. \"Dicabut pun tomatnya tetap berdiri.\" Lalu ia menunjuk ajir di pinggir petak buncis, yang dibelit sulur tiga kali. \"Yang itu jangan. Sulurnya sendiri yang memegang ajir.\"",
+      "Matahari baru sepenggalah ketika Kang Rifki datang mendorong gerobak kayu. Di atasnya terbaring Si Bareng, robot buatannya untuk tugas akhir di sekolah tinggi pertanian: badannya kereta rendah dari anyaman bambu yang beroda empat, di kedua sisinya masing-masing tiga lengan kuningan tipis yang bisa ditekuk, ujungnya gunting kecil atau penjepit kayu, di punggungnya keranjang rotan, dan kepalanya topi caping bambu kecil di atas satu lensa kaca bulat. Bulan lalu Si Bareng sudah belajar satu jenis putaran: menggelinding sekali di sepanjang alur tanah dan mewiwil tunas yang dipilih. \"Satu kali lewat, banyak tunas,\" kata Kang Rifki bangga, \"tapi hanya yang sudah kelihatan waktu putaran dimulai.\"",
+      "Teh Rosita, penyuluh pertanian dari koperasi, menyusul tak lama kemudian. Di tangannya ada seikat bilah bambu bertali merah, setiap bilah bertakik-takik. \"Lembar Putaran,\" katanya sambil menyerahkan ikatan itu kepada Kang Rifki. \"Setiap bilah mencatat satu pekerjaan, dan setiap bilah bertumpu pada bilah di bawahnya.\" Lalu ia menulis lima baris di papan tulis kecil yang tergantung di tiang saung. Empat baris pertama sudah dikenal Si Bareng: biarkan batang apa adanya, garap bagian dalam ajir, garap dua bagian tanaman sekaligus, wiwil tunas sambil menggarap isinya. Baris kedua sempat ia tulis tunas dipangkas, lalu ia hapus dan ganti, karena yang dimaksud adalah putaran yang sama di bagian dalam ajir, bukan satu pangkasan saja. Baris kelima baru, dan ia menggarisbawahinya dua kali: cabut ajir yang tak terbelit, sambil menggarap tanamannya.",
+      "\"Aku mau menggarap bedengan kiri pakai tangan,\" kata Nurlaela. \"Si Bareng yang kanan.\" Kang Rifki setuju, tetapi menyetel Si Bareng supaya memilih pekerjaannya sendiri, tidak semuanya. Maka mereka berjalan berdampingan, satu di setiap alur. Nurlaela mewiwil tunas di batang pertama dan ketiga, tetapi melewatkan batang kedua karena tunasnya terlalu kecil untuk dijepit kuku. Si Bareng justru mewiwil batang kedua dan mencabut ajir kendur di batang pertama dengan lengan kiri depannya, sementara lengan kiri tengahnya mewiwil tunas di batang yang sama. Dua pekerjaan, satu tanaman, satu kali berhenti. Nurlaela hampir menarik ajir buncis di ujung petak, yang kelihatan tak menyangga apa-apa, tetapi Nini Iyam menahan tangannya. \"Lihat sulurnya,\" kata Nini pelan. Sulur itu melingkar tiga kali di ajir, lalu kembali ke batangnya sendiri.",
+      "Di tengah bedengan, Si Bareng menyibak serumpun daun dan memperlihatkan satu tunas kecil yang tadi tersembunyi. Lengan kuningannya sudah terangkat, lalu turun lagi. Kang Rifki membaca Lembar Putaran dan tersenyum. \"Tunas itu tidak ada di daftar pagi ini. Besok.\" Tak jauh dari situ hal serupa terjadi di bedengan Nurlaela. Ia mencabut ajir kecil dari sebatang tomat, dan baru setelah itu tampak bahwa ajir besar di luarnya pun sebenarnya sudah tak menyangga apa-apa. Ia hendak mencabutnya juga, tetapi ingat kata Teh Rosita: yang dikerjakan hanya yang kelihatan waktu putaran dimulai. Ajir besar itu menunggu.",
+      "Menjelang tengah hari, kedua bedengan sudah tidak kembar lagi. Di bedengan kiri, batang kedua masih bertunas dan batang pertama masih berajir. Di bedengan kanan, batang ketiga masih bertunas dan beberapa ajir yang sudah dicabut Nurlaela masih berdiri. Nurlaela memandangi keduanya lama sekali. \"Nini, apa mereka tidak akan pernah sama lagi?\" tanyanya. Nini Iyam tertawa kecil. \"Tadi pagi mereka kembar. Kembar itu tidak hilang hanya karena dua orang memilih pekerjaan yang berbeda.\"",
+      "Teh Rosita mengajak mereka berteduh di saung. Di balik papan tulis ia menulis lima baris lagi, kali ini tanpa kata boleh. \"Ini putaran tuntas,\" katanya. \"Setiap tunas yang kelihatan pagi ini diwiwil, setiap ajir yang tak terbelit dicabut, tanpa kecuali. Kalau ada yang dilewatkan, belum tuntas namanya.\" Nurlaela mencoba menghitungnya untuk tomat di ujung bedengan, yang punya satu tunas dan satu ajir kendur. Putaran tuntasnya jelas: tomat tanpa tunas dan tanpa ajir. Lalu ia menghitung untuk tomat yang ajir besarnya baru tampak tak berguna. Ia sempat menulis ajir besar ikut dicabut, lalu mencoretnya. Putaran tuntas pun hanya mengerjakan yang kelihatan sejak pagi.",
+      "\"Sekarang dengar baik-baik,\" kata Kang Rifki. \"Apa pun yang kamu kerjakan tadi di bedengan kiri, dan apa pun yang dikerjakan Si Bareng di bedengan kanan, satu putaran lagi sudah cukup untuk membawa masing-masing bedengan ke keadaan putaran tuntas. Keadaan yang sama, karena tadi pagi bedengannya kembar.\" Nurlaela mengernyit. \"Kok bisa yakin?\" \"Karena sisa pekerjaannya selalu masih kelihatan,\" jawab Kang Rifki. \"Tunas yang kamu lewatkan masih ada. Ajir yang kamu lewatkan masih berdiri. Dan yang sudah kamu kerjakan tidak perlu dikerjakan lagi. Tinggal satu jenis ajir yang perlu dipikirkan baik-baik: yang sudah kamu cabut. Di situ yang tersisa tinggal tanamannya, dan putaran tuntas pun akan mencabut ajir itu. Jadi tinggal menuntaskan tanamannya.\"",
+      "Awan hujan mulai turun dari arah Pangrango. Sebelum hujan datang, Nini Iyam teringat beberapa lubang tanam yang kosong karena bibitnya mati kena hujan deras minggu lalu. Ia mengambil bibit pengganti dari persemaian di bawah jaring peneduh hitam, lalu mewiwil tunas-tunasnya dulu, sementara Nurlaela menggarap sisa bedengan. Setelah itu bibit disulamkan ke setiap lubang kosong. \"Sama saja kalau disulam dulu, baru seluruh bedengan digarap sekali lewat,\" kata Nini. \"Kalau ajir di samping lubang itu tak terbelit, ia tetap tak terbelit setelah bibitnya disulam, asal bibitnya tidak ditanam merambati ajir itu.\"",
+      "Hujan turun deras selama satu jam. Mereka duduk berempat di saung, Si Bareng diparkir di bawah atap, dan Teh Rosita menggambar dua berlian di buku catatan Nurlaela. Di puncak setiap berlian ada bedengan pagi, di dua sisinya dua putaran yang berbeda, dan di dasarnya putaran tuntas. \"Inilah yang mau kita buktikan sore ini,\" katanya. \"Bukan cuma untuk bedengan Nini. Untuk bedengan mana pun.\"",
+      "Begitu hujan reda, Nurlaela menggarap bedengan kiri sekali lagi, kali ini mengerjakan semua yang tadi ia lewatkan. Si Bareng menggarap bedengan kanan sekali lagi dengan setelan putaran tuntas dari sisa pekerjaannya. Nini Iyam berjalan pelan di alur tengah, menoleh ke kiri dan ke kanan, memeriksa batang demi batang. Tunas di tempat yang sama sudah diwiwil di kedua bedengan. Ajir yang sama sudah dicabut. Ajir besar yang menunggu masih menunggu di kedua bedengan. \"Sama persis,\" kata Nini akhirnya. \"Seperti tadi pagi, hanya lebih rapi.\"",
+      "Sebelum pulang, Nini Iyam menambal jaring peneduh persemaian yang robek di satu petak. Ia tidak merajut ulang seluruh jaring. Ia hanya menyambung petak yang robek dengan benang nilon. Tetapi sebelum selesai, ia mengeratkan dua simpul di tepi petak lama. \"Kalau tidak,\" katanya sambil menggigit putus benang, \"tambalan baru menarik petak di sebelahnya.\" Kang Rifki tertawa. \"Itu persis yang terjadi di buktiku. Empat kasus lama tinggal disalin, satu kasus baru ditambal, dan dua kasus lama perlu dieratkan sedikit.\"",
+      "Malam itu Nurlaela bermimpi. Bedengan-bedengan Sukatani terangkat dari lereng dan melayang di langit ungu, seperti pulau-pulau panjang berkilau perak. Tanaman-tanaman di atasnya bergoyang, dan dari setiap bedengan mengalir anak sungai cahaya. Anak-anak sungai itu mengambil jalur yang berbeda-beda, ada yang berbelok ke kiri, ada yang menuruni undakan, ada yang berputar di sekeliling beringin raksasa, tetapi semuanya tiba di satu muara yang berkilau emas dan nila. Di tepi muara itu, ajir-ajir yang tak terbelit tercabut sendiri dan melayang pergi seperti bangau kecil, sedangkan ajir yang dibelit sulur tetap berdiri.",
+      "Minggu pagi, Nurlaela kembali ke ladang sebelum angkot pertama turun ke Cipanas. Tunas yang kemarin tersembunyi di balik daun kini diwiwil di putaran baru. Ajir besar yang kemarin menunggu kini dicabut. Di halaman terakhir buku catatannya ia menulis besar-besar: sekali lewat, boleh banyak, asal sudah kelihatan. Di bawahnya, dengan huruf kecil, ia menambahkan kata-kata Nini Iyam: ajir yang dibelit jangan dicabut. Dan di pojok halaman, hampir tak terbaca, ia menulis kalimat Kang Rifki: apa pun putarannya, satu putaran lagi selalu cukup."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/reduksi-beta-eta-paralel/cerpen-intermezzo-1.webp",
+        "caption": "Siang di saung bambu beratap ijuk: seorang penyuluh berkerudung merah muda memegang seikat bilah bambu bertali merah, seorang pemuda berkacamata bersandar pada robot kereta bambu, dan seorang anak berjaket kuning mustar mendengarkan sambil memeluk buku catatan.",
+        "quote": "Apa pun yang kamu kerjakan tadi, satu putaran lagi sudah cukup."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/reduksi-beta-eta-paralel/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi di Pulau Abstraksi: bedengan-bedengan perak melayang di langit malam, anak-anak sungai cahaya mengalir dari masing-masing lewat jalur berbeda menuju satu muara emas dan nila, dan ajir-ajir bambu terbang pergi seperti bangau kecil.",
+        "quote": "Jalurnya berbeda-beda, tetapi semuanya tiba di satu muara."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Bedengan tomat pada pagi hari, sebelum putaran dimulai",
+        "texConcept": "Term M",
+        "formula": "M",
+        "explanation": "Keadaan awal yang akan digarap. Semua pekerjaan yang boleh dikerjakan dalam satu putaran sudah kelihatan di sini."
+      },
+      {
+        "storyElement": "Tunas ketiak yang siap diwiwil",
+        "texConcept": "Redeks-β (λx.N)Q",
+        "formula": "(\\lambda x.\\, N)Q",
+        "explanation": "Pekerjaan jenis pertama. Mewiwilnya sepadan dengan mengontraksi redeks menjadi N'[Q'/x] lewat aturan keempat."
+      },
+      {
+        "storyElement": "Ajir kecil dengan tali kendur di samping tomat yang sudah tegak sendiri",
+        "texConcept": "Pembungkus-η λx.Nx dengan x ∉ FV(N)",
+        "formula": "\\lambda x.\\, Nx \\quad (x \\notin \\mathrm{FV}(N))",
+        "explanation": "Pekerjaan jenis kedua. Ajir itu hanya menemani, tak menyangga; mencabutnya sepadan dengan membuang pembungkus lewat aturan kelima."
+      },
+      {
+        "storyElement": "Ajir yang dibelit sulur buncis tiga kali",
+        "texConcept": "Pembungkus yang isinya memuat x bebas, misalnya λx.xx",
+        "formula": "\\lambda x.\\, xx \\quad (x \\in \\mathrm{FV}(x))",
+        "explanation": "Syarat x ∉ FV(N) gagal, jadi aturan kelima tak boleh dipakai. Sulurnya sendiri yang memegang ajir."
+      },
+      {
+        "storyElement": "Satu putaran pilihan Nurlaela di bedengan kiri",
+        "texConcept": "Satu langkah paralel M ⇒βη P",
+        "formula": "M \\Rightarrow_{\\beta\\eta} P",
+        "explanation": "Sebagian redeks dan sebagian pembungkus dikerjakan, sisanya dilewatkan, dalam satu kali lewat."
+      },
+      {
+        "storyElement": "Satu putaran pilihan Si Bareng di bedengan kanan",
+        "texConcept": "Langkah paralel lain M ⇒βη Q",
+        "formula": "M \\Rightarrow_{\\beta\\eta} Q",
+        "explanation": "Dari keadaan awal yang sama, pilihan lain menghasilkan term yang berbeda."
+      },
+      {
+        "storyElement": "Lembar Putaran, bilah bambu bertakik yang bertumpu pada bilah di bawahnya",
+        "texConcept": "Derivasi langkah paralel",
+        "formula": "\\dfrac{\\dots}{M \\Rightarrow_{\\beta\\eta} M'}",
+        "explanation": "Setiap bilah adalah pemakaian satu aturan. Bukti kedua lema memakai induksi pada susunan bilah ini."
+      },
+      {
+        "storyElement": "Lima baris di papan saung",
+        "texConcept": "Lima aturan definisi ⇒βη",
+        "formula": "1,\\ 2,\\ 3,\\ 4,\\ 5",
+        "explanation": "Empat baris lama dari reduksi-β paralel, ditambah baris kelima untuk pembungkus-η."
+      },
+      {
+        "storyElement": "Baris kedua yang sempat ditulis tunas dipangkas lalu diganti tanaman digarap",
+        "texConcept": "Premis aturan kedua dibaca N ⇒βη N'",
+        "formula": "N \\Rightarrow_{\\beta\\eta} N'",
+        "explanation": "Naskah menulis N →β N', tetapi semua bukti memakai langkah paralel di dalam abstraksi."
+      },
+      {
+        "storyElement": "Lengan kiri depan mencabut ajir sementara lengan kiri tengah mewiwil tunas di batang yang sama",
+        "texConcept": "Aturan kelima dengan N ⇒βη N' yang tidak sepele",
+        "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f",
+        "explanation": "Pembungkus dibuang dan isinya digarap sekaligus, dalam satu langkah."
+      },
+      {
+        "storyElement": "Tunas yang baru terlihat setelah Si Bareng menyibak daun",
+        "texConcept": "Redeks baru yang muncul di tengah langkah",
+        "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y) \\Rightarrow_{\\beta\\eta} \\lambda x.\\, (\\lambda y.\\, y)x",
+        "explanation": "Redeks (λy.y)x tidak ada di term semula, jadi menunggu langkah berikutnya."
+      },
+      {
+        "storyElement": "Ajir besar yang baru tampak tak berguna setelah ajir kecil di dalamnya dicabut",
+        "texConcept": "Pembungkus-η baru, seperti λx.zx dari λx.λy.zxy",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} = \\lambda x.\\, zx",
+        "explanation": "Bahkan perkembangan lengkap tidak mengejar pembungkus yang baru muncul."
+      },
+      {
+        "storyElement": "Putaran kosong di bedengan yang baru ditanami",
+        "texConcept": "Teorema M ⇒βη M",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M",
+        "explanation": "Langkah paralel yang tidak mengerjakan apa-apa tetap sah."
+      },
+      {
+        "storyElement": "Putaran tuntas: semua tunas yang kelihatan diwiwil, semua ajir tak terbelit dicabut",
+        "texConcept": "Perkembangan lengkap-βη M*βη",
+        "formula": "M^{*\\beta\\eta}",
+        "explanation": "Satu langkah paralel tanpa pilihan: semua redeks-β dan semua pembungkus-η semula dikerjakan."
+      },
+      {
+        "storyElement": "Bibit dari persemaian diwiwil dulu lalu disulamkan ke lubang kosong",
+        "texConcept": "Lema substitusi",
+        "formula": "M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]",
+        "explanation": "Lubang kosong adalah kemunculan bebas y, bibit adalah R. Menggarap lalu menyulam sama dengan menyulam lalu menggarap sekali lewat."
+      },
+      {
+        "storyElement": "Putaran susulan yang selalu cukup",
+        "texConcept": "Lema M ⇒βη M' berarti M' ⇒βη M*βη",
+        "formula": "M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "explanation": "Sisa pekerjaan selalu masih kelihatan dan bisa dituntaskan dalam satu langkah paralel."
+      },
+      {
+        "storyElement": "Dua bedengan kembar yang sama persis lagi di sore hari",
+        "texConcept": "Sifat Church–Rosser untuk ⇒βη",
+        "formula": "P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta} \\Leftarrow_{\\beta\\eta} Q",
+        "explanation": "Titik temunya tidak bergantung pada pilihan kedua putaran, hanya pada bedengan pagi."
+      },
+      {
+        "storyElement": "Nini Iyam menambal satu petak jaring dan mengeratkan dua simpul di tepinya",
+        "texConcept": "Bukti: empat kasus lama, satu kasus baru, dua subkasus yang perlu tambalan",
+        "formula": "(\\lambda x.\\, Sx)Q \\Rightarrow_{\\beta\\eta} S'Q'",
+        "explanation": "Di lema perkembangan lengkap, kasus aplikasi dan abstraksi perlu perhatian tambahan karena aturan dan persamaan kelima."
+      },
+      {
+        "storyElement": "Mimpi bedengan melayang dengan anak sungai menuju satu muara",
+        "texConcept": "Pratinjau: sifat Church–Rosser untuk reduksi-βη",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\text{ bersifat CR}",
+        "explanation": "Topik berikutnya mewariskan titik temu dari langkah paralel ke reduksi-βη biasa."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Simeut dan Satu Kali Lompat",
+    "subtitle": "Dongeng ceria tentang seekor belalang kecil di ladang tomat yang belajar merapikan kebun sekali jalan, menunggu yang baru muncul, dan tidak mencabut tongkat yang dipeluk sulur.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kebun yang Berantakan",
+        "text": "Di ladang tomat di lereng gunung, tinggal seekor belalang hijau kecil bernama Si Simeut. Setiap pagi, kebun itu penuh pekerjaan kecil. Ada daun kering yang jatuh di atas tomat. Ada tongkat-tongkat bambu kecil yang tidak dipakai lagi, berdiri di samping tomat yang sudah kuat. \"Aku mau membantu!\" seru Si Simeut. Ia melompat ke sana, melompat ke sini, bolak-balik, sampai kakinya pegal. Tapi kebunnya tetap berantakan.",
+        "image": "/images/reduksi-beta-eta-paralel/fabel-1.webp",
+        "parentTip": "Si Simeut ingin membantu tetapi melompat tanpa aturan. Tanyakan kepada anak: apa yang sebaiknya dilakukan Si Simeut supaya tidak kelelahan?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Kali Lompat",
+        "text": "Nini Bangbara, kumbang kayu tua yang sayapnya berkilau biru ungu, terbang mendekat. \"Simeut, coba begini,\" katanya. \"Berjalanlah satu kali saja dari ujung ke ujung. Lihat dulu semua pekerjaan yang ada pagi ini. Lalu rapikan yang kamu mau, sambil jalan. Daun yang jatuh waktu kamu berjalan, biarkan untuk besok.\" Si Simeut mencoba. Satu kali lompat, dari ujung ke ujung. Ia menyingkirkan tiga daun kering dan merobohkan satu tongkat yang tak dipakai. Kebun jadi lebih rapi, dan kakinya tidak pegal.",
+        "image": "/images/reduksi-beta-eta-paralel/fabel-2.webp",
+        "parentTip": "Satu kali jalan boleh mengerjakan banyak hal sekaligus, asal pekerjaannya sudah kelihatan di awal. Dalam matematika, ini disebut langkah paralel."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dua Kebun Kembar",
+        "text": "Besoknya Ceu Kukupu, kupu-kupu kuning yang periang, ikut membantu. Ada dua petak tomat yang kembar, sama persis. Si Simeut merapikan petak kiri, Ceu Kukupu merapikan petak kanan, masing-masing satu kali jalan. Tapi Si Simeut suka menyingkirkan daun, sedangkan Ceu Kukupu suka merobohkan tongkat. Siang harinya, petak kiri dan petak kanan tidak sama lagi. \"Aduh,\" kata Ceu Kukupu sedih. \"Kebun kita tidak kembar lagi.\"",
+        "image": "/images/reduksi-beta-eta-paralel/fabel-3.webp",
+        "parentTip": "Dua teman memulai dari kebun yang sama tetapi memilih pekerjaan yang berbeda. Tanyakan kepada anak: apakah kedua kebun bisa sama lagi?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Satu Kali Jalan Lagi",
+        "text": "Nini Bangbara tersenyum. \"Jangan sedih. Coba kalian bertukar cerita. Simeut, apa yang belum kamu kerjakan?\" \"Tongkat-tongkat,\" jawab Si Simeut. \"Kukupu, apa yang belum kamu kerjakan?\" \"Daun-daun,\" jawab Ceu Kukupu. \"Nah, satu kali jalan lagi, kerjakan sisanya.\" Mereka berjalan sekali lagi. Sore harinya, petak kiri dan petak kanan kembali sama persis, rapi tanpa daun kering dan tanpa tongkat yang tak dipakai. Ceu Kukupu menari di udara.",
+        "image": "/images/reduksi-beta-eta-paralel/fabel-4.webp",
+        "parentTip": "Apa pun yang dipilih tadi, satu kali jalan lagi cukup untuk membuat kedua kebun sama. Dalam matematika, ini sifat Church–Rosser untuk langkah paralel."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tongkat yang Dipeluk Sulur",
+        "text": "Di ujung kebun, Si Simeut melihat satu tongkat lagi. Tanaman buncis di sampingnya sudah tinggi. \"Tongkat ini juga tak dipakai, ya?\" tanyanya sambil bersiap merobohkannya. \"Tunggu!\" seru Nini Bangbara. \"Lihat sulurnya.\" Sulur buncis memeluk tongkat itu erat-erat, berputar tiga kali. \"Kalau tongkatnya dirobohkan, buncisnya ikut jatuh.\" Si Simeut mengangguk. Tongkat yang dipeluk sulur dibiarkan berdiri, dan buncis itu tumbuh makin tinggi.",
+        "image": "/images/reduksi-beta-eta-paralel/fabel-5.webp",
+        "parentTip": "Tongkat yang sudah tak dipakai boleh disingkirkan, tetapi tongkat yang dipeluk sulur tidak. Dalam matematika, pembungkus λx.Nx hanya boleh dibuang bila x tidak muncul di dalam N."
+      }
+    ],
+    "moral": "Satu kali jalan boleh mengerjakan banyak hal, asal semuanya sudah kelihatan di awal; yang baru muncul ditunggu besok. Dua teman yang memilih pekerjaan berbeda selalu bisa membuat kebunnya sama lagi dengan satu kali jalan. Dan tongkat yang dipeluk sulur jangan dirobohkan."
+  },
+  "poem": {
+    "title": "Satu Putaran di Lereng Gede",
+    "subtitle": "Sepuluh bait empat baris tentang bedengan tomat berajir bambu di Sukatani, robot yang lewat sekali, tunas yang menunggu esok, dan dua bedengan kembar yang bertemu lagi.",
+    "image": "/images/reduksi-beta-eta-paralel/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun dari Pangrango,",
+          "angkot sayur menuruni jalan;",
+          "bedengan perak berbaris rapi,",
+          "tomat bersandar pada bambu pilihan."
+        ]
+      },
+      {
+        "lines": [
+          "Di ketiak daun, tunas menanti,",
+          "di samping batang, ajir menemani;",
+          "yang satu diwiwil, yang lain dicabuti,",
+          "asal sudah tampak sejak pagi."
+        ]
+      },
+      {
+        "lines": [
+          "Sekali lewat, banyak kerja,",
+          "roda bambu di alur tanah;",
+          "enam lengan kuningan bekerja,",
+          "tak satu pun bolak-balik arah."
+        ]
+      },
+      {
+        "lines": [
+          "Ajir kendur di tomat yang tegak",
+          "dicabut sambil tunasnya dipetik;",
+          "satu berhenti, dua yang beranjak:",
+          "pembungkus pergi, isinya diusik."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi ajir yang dibelit sulur,",
+          "tiga putaran, kembali ke batang,",
+          "biarkan berdiri, jangan diatur:",
+          "sulur sendiri yang memegang."
+        ]
+      },
+      {
+        "lines": [
+          "Daun disibak, tunas terlihat,",
+          "lengan terangkat, lalu diturunkan;",
+          "yang lahir di tengah perjalanan singkat",
+          "menunggu esok, tak ikut dikerjakan."
+        ]
+      },
+      {
+        "lines": [
+          "Dua bedengan, bibit sekandung,",
+          "dua tangan memilih berlainan;",
+          "siang hari tak lagi serupa,",
+          "seolah kembar tinggal kenangan."
+        ]
+      },
+      {
+        "lines": [
+          "Putaran tuntas, tanpa pilihan,",
+          "semua yang tampak dikerjakan;",
+          "dari mana pun, satu putaran",
+          "cukup untuk sampai ke sana, perlahan."
+        ]
+      },
+      {
+        "lines": [
+          "Nenek menambal jaring peneduh,",
+          "satu petak, dua simpul dieratkan;",
+          "empat bukti lama tetap utuh,",
+          "satu kasus baru disambungkan."
+        ]
+      },
+      {
+        "lines": [
+          "Sore reda, dua bedengan",
+          "kembali sama seperti pagi;",
+          "di buku cucu tertulis pesan:",
+          "sekali lewat boleh banyak, asal tampak sedari dini."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang kadang tertib dan kadang hanya bergema, memakai citra dari ladang sayur berundak di Sukatani, Pacet: kabut Pangrango, mulsa perak, ajir bambu, tunas ketiak tomat, sulur buncis, dan jaring peneduh persemaian. Bait pertama menyiapkan latar. Bait kedua memperkenalkan dua jenis pekerjaan, redeks-β dan pembungkus-η, dengan syarat bahwa keduanya sudah ada di term semula. Bait ketiga adalah gagasan langkah paralel: banyak pekerjaan dalam satu langkah. Bait keempat adalah aturan kelima, λx.Nx ⇒βη N' yang membuang pembungkus sambil menggarap isinya. Bait kelima adalah syarat x ∉ FV(N), dengan ajir yang dibelit sulur. Bait keenam adalah redeks baru yang menunggu langkah berikutnya. Bait ketujuh adalah dua langkah paralel berbeda dari term yang sama. Bait kedelapan adalah perkembangan lengkap-βη dan lema bahwa setiap hasil langkah paralel bisa dibawa ke sana dalam satu langkah lagi. Bait kesembilan adalah susunan bukti: kasus-kasus lama dari reduksi-β paralel dan satu kasus baru. Bait terakhir adalah sifat Church–Rosser untuk ⇒βη."
+  },
+  "verse": {
+    "surahTitle": "Sekali Lewat",
+    "subtitle": "Sembilan ayat alegoris tentang pekerjaan yang dikerjakan serentak, yang menunggu giliran, pembungkus yang boleh ditanggalkan, dan dua jalan yang dipertemukan kembali.",
+    "invocation": "Dengan kesabaran seorang nenek yang menanam dua bedengan kembar supaya tahu mana yang salah urus, dan dengan ketelitian robot bambu yang tak mewiwil tunas yang belum tampak.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang berjalan sekali dari ujung ke ujung. Ia mengerjakan banyak hal dalam satu perjalanan, dan tak satu pun pekerjaan itu menunggu pekerjaan yang lain.",
+        "gloss": "Satu langkah paralel $M \\Rightarrow_{\\beta\\eta} M'$ boleh mengerjakan sebanyak apa pun redeks-$\\beta$ dan pembungkus-$\\eta$ sekaligus."
+      },
+      {
+        "number": 2,
+        "text": "Namun ia hanya mengerjakan apa yang telah tampak ketika ia berangkat. Yang lahir di tengah perjalanan, ditinggalkannya untuk perjalanan esok.",
+        "gloss": "Redeks yang muncul akibat substitusi, seperti $(\\lambda y.\\, y)x$ dari $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)$, tidak dikontraksi di langkah yang sama."
+      },
+      {
+        "number": 3,
+        "text": "Dan bila ia tak mengerjakan apa pun, perjalanannya tetap sah. Tak ada perjalanan yang sia-sia hanya karena ia tak mengubah apa-apa.",
+        "gloss": "Teorema refleksivitas: $M \\Rightarrow_{\\beta\\eta} M$ untuk setiap term $M$."
+      },
+      {
+        "number": 4,
+        "text": "Penopang yang tak lagi menopang boleh ditanggalkan, sambil yang dahulu ditopangnya dirawat pada saat yang sama.",
+        "gloss": "Aturan kelima: bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "number": 5,
+        "text": "Tetapi penopang yang dipeluk oleh yang ditopangnya, janganlah ditanggalkan. Pelukan itu telah menjadikannya bagian dari dirinya.",
+        "gloss": "Bila $x \\in \\mathrm{FV}(N)$, seperti di $\\lambda x.\\, xx$, aturan kelima tak berlaku."
+      },
+      {
+        "number": 6,
+        "text": "Ada pula perjalanan yang tak memilih: ia mengerjakan segala yang tampak, tanpa kecuali. Itulah ukuran bagi semua perjalanan yang lain.",
+        "gloss": "Perkembangan lengkap-$\\beta\\eta$ $M^{*\\beta\\eta}$ mengerjakan semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ yang ada di $M$."
+      },
+      {
+        "number": 7,
+        "text": "Siapa pun yang berangkat lebih dahulu dan memilih sebagian, sisa pekerjaannya masih menunggunya. Satu perjalanan lagi, dan ia tiba di tempat yang sama dengan yang tak memilih.",
+        "gloss": "Lema: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$."
+      },
+      {
+        "number": 8,
+        "text": "Yang dirawat terpisah lalu disatukan, sama dengan yang disatukan lalu dirawat bersama, asalkan yang disisipkan tidak memeluk penopang yang hendak ditanggalkan.",
+        "gloss": "Lema substitusi: bila $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$, maka $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$."
+      },
+      {
+        "number": 9,
+        "text": "Maka dua saudara kembar yang dirawat dengan pilihan berbeda tidaklah kehilangan kembarnya. Satu perjalanan lagi, dan mereka bertemu kembali.",
+        "gloss": "$\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser: dari $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, keduanya bertemu di $M^{*\\beta\\eta}$."
+      }
+    ],
+    "closingReflection": "Kita sering cemas ketika dua orang mengambil jalan berbeda dari titik yang sama, seolah perbedaan pilihan pasti menjauhkan mereka selamanya. Topik ini mengajarkan sesuatu yang lebih tenang. Bila setiap pilihan hanya mengerjakan apa yang memang sudah ada, tanpa merusak dan tanpa mengarang, maka sisa pekerjaan selalu masih menunggu, dan satu langkah lagi cukup untuk mempertemukan keduanya. Tetapi ketenangan itu punya syarat: yang ditanggalkan harus benar-benar tak lagi diperlukan. Penopang yang sudah dipeluk oleh yang ditopangnya bukan beban, melainkan bagian dari kehidupannya. Kebijaksanaan yang sama dipakai nenek di ladang dan para pembukti di atas kertas: kerjakan yang tampak, tunggu yang baru lahir, dan jangan mencabut yang dipeluk."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Banyak Pekerjaan dalam Satu Langkah?",
+    "setting": "Di saung bambu beratap ijuk di tepi ladang tomat Sukatani, saat hujan sore turun dari arah Pangrango dan robot bambu diparkir di bawah atap.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita sudah punya reduksi-$\\beta$ paralel, yang boleh mengontraksi banyak redeks sekaligus. Sekarang kita juga ingin membuang pembungkus $\\lambda x.\\, Nx$. Apa yang perlu ditambahkan?",
+        "choices": [
+          {
+            "label": "Satu aturan: bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$.",
+            "nextId": "t2",
+            "insight": "Tepat. Empat aturan lama tetap, dan aturan kelima membuang pembungkus sambil menggarap isinya."
+          },
+          {
+            "label": "Aturan yang sama dengan kontraksi-$\\eta$: $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$, tanpa menggarap $N$.",
+            "nextId": "t2",
+            "insight": "Itu kasus khusus. Naskah membolehkan $N$ digarap paralel menjadi $N'$ pada langkah yang sama; dengan $N' \\equiv N$ kita memperoleh kontraksi-$\\eta$ biasa."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Ambil $\\lambda x.\\, ((\\lambda y.\\, y)f)x$. Apa saja hasil satu langkah paralelnya?",
+        "choices": [
+          {
+            "label": "Empat: dirinya sendiri, $\\lambda x.\\, fx$, $(\\lambda y.\\, y)f$, dan $f$.",
+            "nextId": "t3",
+            "insight": "Benar. Redeks dan pembungkus masing-masing boleh dikerjakan atau dilewatkan, dan keduanya boleh dikerjakan sekaligus lewat aturan kelima."
+          },
+          {
+            "label": "Hanya $f$, karena langkah paralel wajib mengerjakan semuanya.",
+            "nextId": "t3",
+            "insight": "Yang wajib mengerjakan semuanya adalah perkembangan lengkap. Langkah paralel boleh memilih, termasuk tidak mengerjakan apa pun. Ada empat hasil."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $\\lambda x.\\, xx$? Badannya berbentuk $Nx$ dengan $N \\equiv x$.",
+        "choices": [
+          {
+            "label": "Aturan kelima tak berlaku karena $x \\in \\mathrm{FV}(x)$. Hasil satu-satunya adalah $\\lambda x.\\, xx$.",
+            "nextId": "t4",
+            "insight": "Tepat. Syarat kontraksi-$\\eta$ terbawa ke aturan kelima. Pembungkus yang memakai argumennya di dalam isinya bukan sekadar perantara."
+          },
+          {
+            "label": "Ia menjadi $x$ lewat aturan kelima.",
+            "nextId": "t4",
+            "insight": "Aturan kelima menuntut $x \\notin \\mathrm{FV}(N)$. Di sini $N \\equiv x$, jadi syaratnya gagal. Term ini juga tak memuat redeks, jadi hasilnya hanya dirinya sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Dari $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)$, bolehkah kita tiba di $\\lambda y.\\, y$ dalam satu langkah paralel, lewat $\\lambda x.\\, (\\lambda y.\\, y)x$?",
+        "choices": [
+          {
+            "label": "Tidak lewat jalan itu: redeks $(\\lambda y.\\, y)x$ baru muncul setelah substitusi. Tetapi membuang pembungkus di badan lebih dulu, di dalam aturan keempat, langsung memberi $\\lambda y.\\, y$.",
+            "nextId": "t5",
+            "insight": "Benar. Redeks baru menunggu langkah berikutnya, tetapi pilihan lain di langkah yang sama bisa tiba lebih cepat."
+          },
+          {
+            "label": "Boleh, karena semuanya terjadi dalam satu langkah.",
+            "nextId": "t5",
+            "insight": "Langkah paralel hanya mengerjakan redeks dan pembungkus yang ada di term semula. $(\\lambda y.\\, y)x$ lahir dari substitusi, jadi ia menunggu. Namun jalur lain, lewat $\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$ di dalam aturan keempat, memang tiba di $\\lambda y.\\, y$ dalam satu langkah."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mengapa $M \\Rightarrow_{\\beta\\eta} M$ berlaku untuk setiap term?",
+        "choices": [
+          {
+            "label": "Induksi pada pembentukan $M$: aturan 1 untuk variabel, aturan 2 untuk abstraksi, aturan 3 untuk aplikasi.",
+            "nextId": "t6",
+            "insight": "Tepat. Aturan 4 dan 5 tidak diperlukan. Perhatikan bahwa aturan 2 harus dibaca dengan premis $N \\Rightarrow_{\\beta\\eta} N'$, bukan $N \\rightarrow_\\beta N'$ seperti tertulis di naskah."
+          },
+          {
+            "label": "Karena setiap term memuat redeks yang bisa dikontraksi.",
+            "nextId": "t6",
+            "insight": "Tidak setiap term memuat redeks, misalnya $x$. Refleksivitas justru dibuktikan tanpa mengontraksi apa pun: induksi pada pembentukan term dengan aturan 1, 2, dan 3."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apa beda perkembangan lengkap $M^{*\\beta\\eta}$ dengan hasil langkah paralel biasa?",
+        "choices": [
+          {
+            "label": "Perkembangan lengkap tidak memilih: semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ semula dikerjakan. Ia salah satu hasil langkah paralel.",
+            "nextId": "t7",
+            "insight": "Benar. $M \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$, dan di antara semua hasil langkah paralel, ia yang mengerjakan semuanya."
+          },
+          {
+            "label": "Perkembangan lengkap adalah bentuk normal-$\\beta\\eta$ dari $M$.",
+            "nextId": "t7",
+            "insight": "Bukan. $(\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} = \\lambda x.\\, zx$, yang masih memuat pembungkus-$\\eta$. Perkembangan lengkap hanya satu langkah paralel."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Term $\\lambda x.\\, fx$ cocok dengan persamaan kedua dan persamaan kelima definisi $M^{*\\beta\\eta}$. Mana yang dipakai?",
+        "choices": [
+          {
+            "label": "Persamaan kelima, sehingga $(\\lambda x.\\, fx)^{*\\beta\\eta} = f$. Bukti lema memakai persamaan itu.",
+            "nextId": "t8",
+            "insight": "Tepat. Naskah tak menyebut urutannya, tetapi bukti lema perkembangan lengkap memakai $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$. Perkembangan lengkap tidak melewatkan pembungkus."
+          },
+          {
+            "label": "Persamaan kedua, sehingga hasilnya $\\lambda x.\\, fx$.",
+            "nextId": "t8",
+            "insight": "Bila persamaan kedua yang dipakai, pembungkus $\\lambda x.\\, fx$ terlewat, dan perkembangan lengkap tidak lagi mengerjakan semuanya. Persamaan kelima didahulukan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lema substitusi mengatakan $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$. Pada kasus aturan kelima, mengapa $\\lambda x.\\, (N[R/y])x$ masih boleh kehilangan pembungkusnya?",
+        "choices": [
+          {
+            "label": "Karena $x$ tidak bebas di $N$ dan, setelah penamaan ulang, tidak bebas di $R$; jadi $x \\notin \\mathrm{FV}(N[R/y])$.",
+            "nextId": "t9",
+            "insight": "Benar. Dengan hipotesis induksi $N[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$, aturan kelima langsung berlaku."
+          },
+          {
+            "label": "Karena substitusi selalu menghapus variabel bebas.",
+            "nextId": "t9",
+            "insight": "Substitusi justru bisa memasukkan variabel bebas baru dari $R$. Yang menolong adalah penamaan ulang: variabel terikat $x$ dipilih supaya tidak bebas di $R$, sehingga $x \\notin \\mathrm{FV}(N[R/y])$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Pada lema perkembangan lengkap, kasus aturan kelima: $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$. Apa yang harus ditunjukkan, dan dari mana?",
+        "choices": [
+          {
+            "label": "$N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$, karena $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$; dan itu tepat hipotesis induksi.",
+            "nextId": "t10",
+            "insight": "Tepat. Kasus baru ini yang paling mudah: pembungkus sudah dibuang di langkah pertama dan juga dibuang di perkembangan lengkap."
+          },
+          {
+            "label": "$\\lambda x.\\, N'x \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$, lewat aturan kelima.",
+            "nextId": "t10",
+            "insight": "Yang harus dibawa ke perkembangan lengkap adalah $M' \\equiv N'$, bukan $\\lambda x.\\, N'x$. Pembungkusnya sudah hilang di langkah pertama, jadi cukup $N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$, yaitu hipotesis induksi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang, bila $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, di mana keduanya bertemu?",
+        "choices": [
+          {
+            "label": "Di $M^{*\\beta\\eta}$: lema memberi $P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$ dan $Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$.",
+            "nextId": "t11",
+            "insight": "Benar. Itulah sifat Church–Rosser untuk $\\Rightarrow_{\\beta\\eta}$, dan titik temunya hanya bergantung pada $M$."
+          },
+          {
+            "label": "Bergantung pada $P$ dan $Q$; kita harus mencarinya setiap kali.",
+            "nextId": "t11",
+            "insight": "Untungnya tidak perlu. Lema perkembangan lengkap menunjuk titik temu yang sama untuk semua pasangan: $M^{*\\beta\\eta}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apakah teorema ini sudah memberi sifat Church–Rosser untuk reduksi-$\\beta\\eta$ biasa, $\\twoheadrightarrow_{\\beta\\eta}$?",
+        "choices": [
+          {
+            "label": "Belum. Perlu ditunjukkan bahwa $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$, lalu dipakai teorema penutupan transitif dari awal bab.",
+            "nextId": "t12",
+            "insight": "Tepat. Itulah pekerjaan topik berikutnya, persis seperti untuk reduksi-$\\beta$."
+          },
+          {
+            "label": "Sudah, karena $\\Rightarrow_{\\beta\\eta}$ dan $\\twoheadrightarrow_{\\beta\\eta}$ sama.",
+            "nextId": "t12",
+            "insight": "Keduanya berbeda: $\\lambda x.\\, \\lambda y.\\, zxy \\twoheadrightarrow_{\\beta\\eta} z$, tetapi tidak dalam satu langkah paralel. Masih perlu satu jembatan, yang dibangun di topik berikutnya."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi kita belajar bahwa satu langkah boleh mengerjakan banyak hal, termasuk membuang pembungkus yang tak terbelit, asal semuanya sudah ada sejak awal; bahwa ada satu langkah istimewa yang mengerjakan semuanya; dan bahwa setiap langkah lain selalu bisa disusul ke sana. Hujan sudah reda. Besok kita lihat bagaimana titik temu ini diwariskan ke reduksi-$\\beta\\eta$ biasa."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rifki · Pembuat Si Bareng",
+    "authorHandle": "@rifki_bareng",
+    "authorBio": "Mahasiswa sekolah tinggi pertanian, anak petani sayur di Pacet, Cianjur. Merakit robot penggarap bedengan dari bambu dan kuningan. Kadang belajar kalkulus lambda di saung kalau hujan.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tadi siang tetanggaku Nurlaela (kelas 8) nanya: kalau dua orang ngegarap dua bedengan kembar dengan pilihan beda, apa bisa sama lagi? Jawabannya ada di kalkulus lambda: reduksi-βη paralel. Utas",
+        "likes": "1,2 rb",
+        "reposts": "264"
+      },
+      {
+        "index": 2,
+        "text": "1/ Reduksi-β paralel udah kita kenal: sekali jalan, boleh ngontraksi banyak redeks sekaligus, asal redeksnya udah ada dari awal. Sekarang tambah satu keahlian: buang pembungkus λx.Nx yang cuma neruskan argumen. Kayak Si Bareng yang sekarang bisa nyabut ajir, bukan cuma wiwil tunas.",
+        "formula": "\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N' \\quad (N \\Rightarrow_{\\beta\\eta} N',\\ x \\notin \\mathrm{FV}(N))",
+        "likes": "534",
+        "reposts": "91"
+      },
+      {
+        "index": 3,
+        "text": "2/ Definisinya lima aturan: variabel tetap; garap di dalam abstraksi; garap dua sisi aplikasi; kontraksi redeks sambil garap isinya; buang pembungkus sambil garap isinya. Empat yang pertama persis kayak versi β. Yang kelima baru.",
+        "formula": "(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x] \\qquad \\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'",
+        "likes": "471",
+        "reposts": "78"
+      },
+      {
+        "index": 4,
+        "text": "3/ Contoh: λx.((λy.y)f)x punya satu redeks dan satu pembungkus. Satu langkah paralel bisa kasih 4 hasil: dirinya, λx.fx, (λy.y)f, atau langsung f. Tapi λx.xx nggak boleh dibuang pembungkusnya: x-nya bebas di dalam. Kayak ajir yang dibelit sulur buncis.",
+        "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f",
+        "likes": "612",
+        "reposts": "117",
+        "reply": {
+          "handle": "@nurlaela_sukatani",
+          "displayName": "Nurlaela",
+          "time": "4 jam lalu",
+          "text": "Jadi ajir buncis yang Nini larang dicabut itu λx.xx ya, Kang. Sulurnya balik lagi ke batangnya sendiri.",
+          "nestedReply": {
+            "handle": "@rifki_bareng",
+            "displayName": "Rifki",
+            "time": "4 jam lalu",
+            "text": "Persis. Nini ngerti syarat x ∉ FV(N) jauh sebelum aku kuliah"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Satu hal penting: redeks yang BARU lahir di tengah langkah nggak ikut dikerjain. Dari (λf.λx.fx)(λy.y), kalau redeks luar aja yang dikerjain, muncul redeks baru (λy.y)x. Itu nunggu langkah besok. Si Bareng juga gitu: tunas yang baru keliatan habis daunnya disibak, nunggu putaran besok.",
+        "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y) \\Rightarrow_{\\beta\\eta} \\lambda x.\\, (\\lambda y.\\, y)x",
+        "likes": "498",
+        "reposts": "83"
+      },
+      {
+        "index": 6,
+        "text": "5/ Perkembangan lengkap M*βη = putaran tuntas: semua redeks dan semua pembungkus yang ada dikerjain, tanpa pilih-pilih. Tapi hati-hati, ini bukan bentuk normal. (λx.λy.zxy)* = λx.zx, pembungkus barunya nunggu.",
+        "formula": "(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta} \\quad (x \\notin \\mathrm{FV}(N))",
+        "likes": "556",
+        "reposts": "102"
+      },
+      {
+        "index": 7,
+        "text": "6/ Lema kuncinya: kalau M ⇒ M', maka M' ⇒ M*βη. Apa pun pilihanmu tadi, sisa kerjaannya masih keliatan, dan satu putaran lagi nyampe ke putaran tuntas. Kasus barunya (aturan 5) malah paling gampang: pembungkusnya udah dibuang, tinggal isinya, dan itu hipotesis induksi.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\implies M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "likes": "689",
+        "reposts": "133"
+      },
+      {
+        "index": 8,
+        "text": "7/ Hasilnya: ⇒βη bersifat Church–Rosser. Dua langkah paralel dari M selalu ketemu lagi di M*βη. Dua bedengan Nini Iyam sore tadi sama persis lagi. Topik berikutnya tinggal nurunin ini ke reduksi-βη biasa. Sekarang mau bantu Nini nambal jaring peneduh dulu.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} P,\\ M \\Rightarrow_{\\beta\\eta} Q \\implies P, Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "likes": "874",
+        "reposts": "181"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari ladang tomat berundak di Sukatani, masing-masing dengan gema matematisnya.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sekali lewat boleh mengerjakan banyak hal, asal semuanya sudah tampak ketika berangkat.",
+        "resonance": "Satu langkah paralel $M \\Rightarrow_{\\beta\\eta} M'$ hanya mengerjakan redeks dan pembungkus yang ada di $M$."
+      },
+      {
+        "number": "02",
+        "text": "Yang lahir di tengah jalan menunggu jalan berikutnya.",
+        "resonance": "$(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y) \\Rightarrow_{\\beta\\eta} \\lambda x.\\, (\\lambda y.\\, y)x$; redeks barunya menunggu."
+      },
+      {
+        "number": "03",
+        "text": "Penopang yang tak lagi menopang boleh dicabut sambil merawat yang ditopangnya.",
+        "resonance": "Aturan kelima: $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$ bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$."
+      },
+      {
+        "number": "04",
+        "text": "Penopang yang dipeluk sulur bukan lagi penopang, melainkan bagian tanaman.",
+        "resonance": "Bila $x \\in \\mathrm{FV}(N)$, seperti di $\\lambda x.\\, xx$, pembungkusnya tak boleh dibuang."
+      },
+      {
+        "number": "05",
+        "text": "Diam pun termasuk langkah.",
+        "resonance": "$M \\Rightarrow_{\\beta\\eta} M$ untuk setiap term $M$."
+      },
+      {
+        "number": "06",
+        "text": "Putaran tuntas tidak memilih; justru karena itu ia menjadi tujuan semua putaran yang memilih.",
+        "resonance": "$M \\Rightarrow_{\\beta\\eta} M'$ berarti $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$."
+      },
+      {
+        "number": "07",
+        "text": "Dua saudara kembar yang berpisah jalan hanya terpaut satu langkah dari pertemuan.",
+        "resonance": "$\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser, dengan titik temu $M^{*\\beta\\eta}$."
+      },
+      {
+        "number": "08",
+        "text": "Menambal tidak sama dengan merajut ulang; cukup satu petak baru dan dua simpul yang dieratkan.",
+        "resonance": "Bukti versi $\\beta\\eta$ memakai ulang kasus-kasus versi $\\beta$ dan menambah satu kasus untuk aturan kelima."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Gelinding, Wiwil, Cabut",
+    "subtitle": "Catatan batin sebuah robot penggarap dari anyaman bambu dan kuningan di ladang tomat Sukatani, pada putaran pertamanya dengan lengan pencabut ajir.",
+    "paragraphs": [
+      "Roda kayu menyentuh tanah basah, alur di antara dua bedengan, mulsa perak berkilat di kiri dan kanan, dan lensaku membaca daftar yang dibisikkan pemuda berkacamata dari bilah-bilah bambu bertali merah, tunas di batang kedua, ajir di batang pertama, tunas di batang pertama juga, satu berhenti, dua lengan, lengan kiri depan menjepit ajir kecil yang talinya kendur, tarik, tanah berderai sedikit, lengan kiri tengah mewiwil tunas di ketiak daun, jepit, putus, masuk keranjang rotan di punggungku, tomat itu tetap berdiri, tidak goyah, ia memang sudah tidak butuh ajir itu sejak minggu lalu, dan aku menggelinding lagi, gelinding, berhenti, wiwil, gelinding, dan di seberang alur ada ajir yang dibelit sulur buncis tiga putaran, lensaku menghitung lilitannya, satu, dua, tiga, lalu kembali ke batang, daftarku tidak menyebutnya, dan kalaupun menyebut, baris kelima papan saung melarangnya, sulurnya sendiri yang memegang ajir, jadi aku lewat.",
+      "Daun serumpun menutupi batang ketujuh dan lengan kanan belakangku menyibaknya pelan, dan di balik daun itu ada tunas kecil yang tadi tidak terbaca, hijau muda, selebar kuku anak itu, lengan kanan depanku sudah terangkat, guntingnya terbuka, lalu daftar, daftar tidak menyebutnya, tunas itu lahir di tengah putaranku, lahir karena aku sendiri menyibak daun, dan putaran hanya mengerjakan yang tampak sejak berangkat, maka lenganku turun lagi, guntingku menutup tanpa memotong apa-apa, besok, kata pemuda itu, besok, dan aku suka kata itu, besok berarti ada putaran lagi, dan di bedengan sebelah anak berjaket kuning mencabut ajir dengan tangannya sendiri, memilih yang lain dari yang kupilih, melewatkan yang kuwiwil, mewiwil yang kulewatkan, dan siang nanti bedengannya akan berbeda dari bedenganku, sedikit, beberapa tunas, beberapa ajir.",
+      "Hujan, atap ijuk, rodaku diam di bawah saung, dan aku mendengar perempuan berkerudung merah muda menggambar berlian di buku anak itu, pagi di puncak, dua putaran di kiri dan kanan, putaran tuntas di dasar, dan aku tahu putaran tuntas, itu putaran tanpa pilihan, semua tunas yang tampak, semua ajir yang tak terbelit, dan aku tahu sesuatu yang lebih sederhana, apa pun yang kupilih pagi tadi, sisanya masih ada, tunas yang kulewatkan masih di ketiaknya, ajir yang kulewatkan masih di tanahnya, dan yang sudah kucabut tak perlu dicabut lagi, tinggal tomatnya yang dituntaskan, jadi satu putaran lagi, hanya satu, dan bedenganku akan sama dengan bedengan anak itu, sama dengan putaran tuntas, hujan reda, pemuda itu menepuk caping kecil di kepalaku, rodaku menyentuh tanah lagi, gelinding."
+    ]
+  },
+  "song": {
+    "title": "Sakali Liwat",
+    "artist": "Grup Pop Sunda Saung Sukatani",
+    "album": "Almanak Kalkulus Lambda · Lagu Keempat Puluh Tiga",
+    "tempo": "88 BPM · Pop Sunda berayun dengan kacapi dan suling, seperti langkah pelan di alur bedengan",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/reduksi-beta-eta-paralel/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kabut turun dari Pangrango,",
+          "bedengan perak menunggu pagi,",
+          "roda bambu pelan melaju,",
+          "sekali lewat, tak kembali lagi."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tunas di ketiak boleh diwiwil,",
+          "ajir yang kendur boleh dicabut,",
+          "asal tampak sejak awal,",
+          "yang baru lahir jangan direbut."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Sakali liwat, loba nu dipigawé,",
+          "sekali lewat, banyak dikerjakan,",
+          "pilih sebagian atau semuanya rampé,",
+          "satu putaran lagi, kita dipertemukan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ajir yang dibelit sulur buncis,",
+          "tiga putaran, kembali ke batang,",
+          "biarkan berdiri, jangan ditepis,",
+          "sulur sendiri yang memegang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Nini menambal jaring peneduh,",
+          "satu petak, dua simpul diikat,",
+          "empat kasus lama tetap utuh,",
+          "satu yang baru, kini lengkap."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua bedengan sekandung bibit,",
+          "pagi berpisah, sore bertemu,",
+          "putaran tuntas di ujung langit,",
+          "sakali liwat, urang panggih deui, kitu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan grup pop Sunda kampung di Pacet, dengan kacapi yang dipetik berayun, suling bambu yang melengkung di atasnya, dan kendang yang menjaga langkah, pada malam Minggu di saung koperasi. Beberapa baris memakai bahasa Sunda: sakali liwat berarti sekali lewat, loba nu dipigawé berarti banyak yang dikerjakan, rampé berarti beres, dan urang panggih deui berarti kita bertemu lagi. Bait pertama adalah gagasan langkah paralel. Bait kedua adalah dua jenis pekerjaan, redeks-β dan pembungkus-η, dengan syarat sudah ada sejak awal. Reff adalah lema perkembangan lengkap dan sifat Church–Rosser untuk ⇒βη. Bait ketiga adalah syarat x ∉ FV(N). Bridge adalah susunan bukti: kasus lama dari reduksi-β paralel dan satu kasus baru untuk aturan kelima. Outro adalah dua langkah paralel dari term yang sama yang bertemu di perkembangan lengkapnya."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Lereng Pangrango ke Malam di Pulau Abstraksi",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan pelan melewati satu hari di Sukatani: dari subuh berkabut di ladang berundak, pagi di alur bedengan, siang di samping tomat dan ajir, sore di persemaian, sampai malam di sebuah pulau khayalan. Tarik napas dalam-dalam, hembuskan pelan. Biarkan setiap gambar datang tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Ladang Berundak",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ujung jalan setapak di lereng gunung, pada subuh yang masih kelabu kebiruan. Di bawahmu, bedengan-bedengan panjang berbaris menuruni undakan, berkilau perak karena mulsa plastiknya basah embun. Tomat muda berdiri bersandar pada ajir bambu. Semua tunas, semua ajir, sudah ada di sana sejak semalam, menunggu dikerjakan.",
+        "sensoryCue": "Rasakan udara dingin di pipimu, dan dengarkan deru pelan angkot sayur yang turun ke pasar di kejauhan.",
+        "image": "/images/reduksi-beta-eta-paralel/guided-1.webp",
+        "conceptAnchor": "Sebuah term $M$ dengan semua redeks-$\\beta$ dan pembungkus-$\\eta$-nya: semua pekerjaan satu langkah paralel sudah tampak sebelum langkah dimulai."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Sekali Lewat di Pagi Hari",
+        "durationSeconds": 40,
+        "prompt": "Matahari naik. Sebuah kereta kecil dari anyaman bambu menggelinding di alur tanah di sampingmu, enam lengan kuningannya bergerak bersamaan. Ia mewiwil tunas di sini, mencabut ajir di sana, melewatkan yang lain, semuanya dalam satu kali lewat. Ikuti ia dengan matamu sampai ke ujung bedengan. Ia tidak berbalik.",
+        "sensoryCue": "Dengarkan bunyi kecil gunting kuningan yang menutup, dan rasakan kehangatan pertama matahari di punggung tanganmu.",
+        "image": "/images/reduksi-beta-eta-paralel/section-putaran.webp",
+        "conceptAnchor": "Satu langkah paralel $M \\Rightarrow_{\\beta\\eta} M'$: banyak redeks dan pembungkus dikerjakan sekaligus, tanpa bolak-balik."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Ajir di Siang Hari",
+        "durationSeconds": 40,
+        "prompt": "Siang terang. Kamu berjongkok di samping sebatang tomat yang sudah tegak sendiri. Ajir kecil di sampingnya hanya menemani; talinya kendur. Cabut pelan, dan tomat itu tetap berdiri. Lalu lihat ke seberang alur: ada ajir lain yang dibelit sulur buncis tiga kali. Tanganmu berhenti. Kamu biarkan ia berdiri.",
+        "sensoryCue": "Rasakan bambu yang kasar dan sedikit lembap di telapak tanganmu, lalu kelembutan sulur buncis yang melingkar.",
+        "image": "/images/reduksi-beta-eta-paralel/section-ajir.webp",
+        "conceptAnchor": "Aturan kelima: $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$ bila $x \\notin \\mathrm{FV}(N)$; tetapi $\\lambda x.\\, xx$ tak boleh kehilangan pembungkusnya."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Menyulam di Sore Hari",
+        "durationSeconds": 35,
+        "prompt": "Sore turun, cahaya menjadi keemasan. Seorang nenek menyerahkan bibit tomat kecil dari persemaian di bawah jaring peneduh. Ia sudah mewiwil tunas bibit itu. Kamu menyulamkannya ke lubang kosong di bedengan. Perhatikan: hasilnya sama, entah bibit dirawat dulu lalu disulam, atau disulam dulu lalu seluruh bedengan dirawat sekali lewat.",
+        "sensoryCue": "Rasakan tanah gembur yang sejuk di sela jarimu, dan cium bau daun tomat yang tajam ketika kamu menekan tanah di sekeliling bibit.",
+        "image": "/images/reduksi-beta-eta-paralel/section-sulam.webp",
+        "conceptAnchor": "Lema substitusi: $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$ memberi $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Muara di Pulau Abstraksi",
+        "durationSeconds": 45,
+        "prompt": "Malam. Bedengan-bedengan terangkat dari lereng dan melayang di langit ungu seperti pulau-pulau panjang berkilau perak. Dari setiap bedengan mengalir anak sungai cahaya, lewat jalur yang berbeda-beda, tetapi semuanya bertemu di satu muara emas dan nila. Ajir-ajir yang tak terbelit terbang pergi seperti bangau kecil. Biarkan dirimu melayang di atas muara itu, tenang. Lalu tarik napas, dan perlahan kembali.",
+        "sensoryCue": "Dengarkan gemericik banyak anak sungai yang makin lama makin menyatu menjadi satu bunyi.",
+        "image": "/images/reduksi-beta-eta-paralel/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Sifat Church–Rosser untuk $\\Rightarrow_{\\beta\\eta}$: dua langkah paralel dari $M$ bertemu di $M^{*\\beta\\eta}$, dan topik berikutnya mewariskannya ke $\\twoheadrightarrow_{\\beta\\eta}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang reduksi-$\\beta\\eta$ paralel: arti kelima aturannya, perkembangan lengkap-$\\beta\\eta$, kedua lema, teoremanya, dan jebakan-jebakan kecil di sekitarnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu reduksi-$\\beta\\eta$ paralel?",
+        "answer": "Relasi $\\Rightarrow_{\\beta\\eta}$ pada term yang didefinisikan secara induktif oleh lima aturan. Dalam satu langkah ia boleh mengontraksi sebanyak apa pun redeks-$\\beta$ dan membuang sebanyak apa pun pembungkus-$\\eta$ yang sudah ada di term semula, termasuk tidak mengerjakan apa pun.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M'"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa saja kelima aturannya?",
+        "answer": "(1) $x \\Rightarrow_{\\beta\\eta} x$. (2) Bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$. (3) Bila $P \\Rightarrow_{\\beta\\eta} P'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$ maka $PQ \\Rightarrow_{\\beta\\eta} P'Q'$. (4) Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$ maka $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]$. (5) Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$ maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan reduksi-$\\beta$ paralel?",
+        "answer": "Hanya aturan kelima. Empat aturan pertama sama bentuknya. Akibatnya setiap langkah $\\Rightarrow_\\beta$ juga langkah $\\Rightarrow_{\\beta\\eta}$, tetapi tidak sebaliknya: $\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$, padahal $\\lambda x.\\, fx$ tak memuat redeks-$\\beta$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang dilakukan aturan kelima?",
+        "answer": "Membuang pembungkus $\\lambda x.\\, (\\dots)x$ seperti kontraksi-$\\eta$, sekaligus menggarap isinya $N$ secara paralel menjadi $N'$. Dengan $N' \\equiv N$ ia memberi kontraksi-$\\eta$ biasa.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu perkembangan lengkap-$\\beta\\eta$?",
+        "answer": "Term $M^{*\\beta\\eta}$ yang diperoleh dengan mengerjakan semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ yang ada di $M$, tanpa pilihan. Ia didefinisikan oleh lima persamaan, dan $M \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa isi teorema utama topik ini?",
+        "answer": "$\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser: bila $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, ada $N$ dengan $P \\Rightarrow_{\\beta\\eta} N$ dan $Q \\Rightarrow_{\\beta\\eta} N$. Titik temunya $N \\equiv M^{*\\beta\\eta}$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa lambangnya $\\Rightarrow_{\\beta\\eta}$ dan bukan $\\rightarrow_{\\beta\\eta}$?",
+        "answer": "Panah berganda membedakan langkah paralel dari kontraksi tunggal. Di naskah lambangnya panah ganda panjang berindeks $\\beta\\eta$. Panah $\\rightarrow$ dipakai untuk satu kontraksi, dan panah berkepala dua $\\twoheadrightarrow$ untuk reduksi, yaitu nol langkah atau lebih."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $M^{*\\beta\\eta}$?",
+        "answer": "\"Perkembangan lengkap-$\\beta\\eta$ dari $M$.\" Bintang menandai perkembangan lengkap, dan indeks $\\beta\\eta$ membedakannya dari $M^{*}$, perkembangan lengkap-$\\beta$ di topik reduksi-$\\beta$ paralel."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $N'[Q'/x]$ di aturan keempat?",
+        "answer": "Hasil menyubstitusi $Q'$ untuk setiap kemunculan bebas $x$ di $N'$, seperti di topik substitusi. Yang disubstitusi adalah hasil garapan $N'$ dan $Q'$, bukan $N$ dan $Q$.",
+        "formula": "(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis aturan kedua dengan panah tunggal beta?",
+        "answer": "Di naskah, premis aturan kedua tertulis $N \\rightarrow_\\beta N'$, seperti pada aturan kedua reduksi-$\\beta$ paralel. Tetapi semua bukti memakainya dengan premis $N \\Rightarrow_{\\beta\\eta} N'$, dan tanpa pembacaan itu $\\lambda x.\\, x \\Rightarrow_{\\beta\\eta} \\lambda x.\\, x$ pun tak bisa diturunkan. Topik ini membaca premisnya $N \\Rightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Persamaan mana yang dipakai untuk $(\\lambda x.\\, fx)^{*\\beta\\eta}$?",
+        "answer": "Persamaan kelima, sehingga hasilnya $f$. Term ini juga abstraksi, jadi cocok dengan persamaan kedua, tetapi bukti lema perkembangan lengkap memakai persamaan kelima untuk setiap pembungkus-$\\eta$.",
+        "formula": "(\\lambda x.\\, fx)^{*\\beta\\eta} = f"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $M^{*\\beta\\eta}$ sama dengan bentuk normal-$\\beta\\eta$?",
+        "answer": "Tidak. Perkembangan lengkap hanya satu langkah paralel. $(\\lambda x.\\, \\lambda y.\\, zxy)^{*\\beta\\eta} = \\lambda x.\\, zx$, yang masih memuat pembungkus-$\\eta$; bentuk normalnya $z$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, xx \\Rightarrow_{\\beta\\eta} x$?",
+        "answer": "Tidak. Badannya berbentuk $Nx$ dengan $N \\equiv x$, tetapi $x \\in \\mathrm{FV}(N)$, jadi aturan kelima tak berlaku. Satu-satunya hasil langkah paralelnya adalah $\\lambda x.\\, xx$ sendiri."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah redeks yang muncul di tengah langkah ikut dikontraksi?",
+        "answer": "Tidak di langkah yang sama. Dari $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)$, mengontraksi redeks luar memberi $\\lambda x.\\, (\\lambda y.\\, y)x$; redeks $(\\lambda y.\\, y)x$ baru muncul dan menunggu langkah berikutnya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\Rightarrow_{\\beta\\eta}$ transitif?",
+        "answer": "Tidak. $\\lambda x.\\, \\lambda y.\\, zxy \\Rightarrow_{\\beta\\eta} \\lambda x.\\, zx$ dan $\\lambda x.\\, zx \\Rightarrow_{\\beta\\eta} z$, tetapi langkah $\\lambda x.\\, \\lambda y.\\, zxy \\Rightarrow_{\\beta\\eta} z$ tidak berlaku, karena pembungkus luar baru muncul setelah pembungkus dalam dibuang. Penutupan transitifnya adalah $\\twoheadrightarrow_{\\beta\\eta}$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini sudah sifat Church–Rosser untuk $\\twoheadrightarrow_{\\beta\\eta}$?",
+        "answer": "Belum. Perlu ditunjukkan bahwa $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$, lalu dipakai teorema penutupan transitif dari topik definisi sifat Church–Rosser. Itu pekerjaan topik berikutnya."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa padanan langkah paralel di ladang Sukatani?",
+        "answer": "Satu putaran Si Bareng di sepanjang bedengan: banyak tunas diwiwil dan banyak ajir dicabut dalam satu kali lewat, asal semuanya tampak sejak putaran dimulai."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa ajir yang dibelit sulur tidak boleh dicabut?",
+        "answer": "Karena sulur itu bagian dari tanaman yang memegang ajir. Dalam term, pembungkus $\\lambda x.\\, Nx$ hanya boleh dibuang bila $x$ tidak bebas di $N$; di $\\lambda x.\\, xx$, variabel $x$ muncul di dalam isinya."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa padanan menyulam bibit?",
+        "answer": "Substitusi. Lubang kosong adalah kemunculan bebas $y$, bibit adalah $R$. Lema substitusi mengatakan bahwa merawat bedengan dan bibit terpisah lalu menyulam bisa dicapai juga dengan menyulam dulu lalu merawat sekali lewat."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa dua bedengan kembar bisa sama lagi?",
+        "answer": "Karena apa pun pilihan putaran pertama, sisa pekerjaannya masih tampak dan bisa dituntaskan dalam satu putaran lagi, dan hasilnya adalah putaran tuntas yang sama untuk kedua bedengan. Itulah lema $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$ dan teorema Church–Rosser."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan lema substitusi untuk kasus aturan kelima?",
+        "answer": "$M \\equiv \\lambda x.\\, Nx$, $M' \\equiv N'$. Dengan penamaan ulang, $x \\not\\equiv y$ dan $x \\notin \\mathrm{FV}(R)$, sehingga $(\\lambda x.\\, Nx)[R/y] \\equiv \\lambda x.\\, (N[R/y])x$ dan $x \\notin \\mathrm{FV}(N[R/y])$. Hipotesis induksi memberi $N[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$, lalu aturan kelima."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan lema perkembangan lengkap untuk kasus aturan kelima?",
+        "answer": "$M \\equiv \\lambda x.\\, Nx$, $M' \\equiv N'$. Yang harus ditunjukkan $N' \\Rightarrow_{\\beta\\eta} (\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$, dan itu tepat hipotesis induksi untuk $N \\Rightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apakah empat kasus lama benar-benar bisa disalin dari versi $\\beta$?",
+        "answer": "Di lema substitusi, ya. Di lema perkembangan lengkap, dua kasus perlu tambalan: pada aplikasi $PQ$ dengan $P$ abstraksi, $P'$ bisa bukan abstraksi lagi karena aturan kelima; dan pada abstraksi yang ternyata pembungkus-$\\eta$, perkembangan lengkapnya mengikuti persamaan kelima. Keduanya selesai dengan induksi pada ukuran derivasi dan fakta $\\mathrm{FV}(N') \\subseteq \\mathrm{FV}(N)$ bila $N \\Rightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa gunanya semua ini?",
+        "answer": "Sifat Church–Rosser untuk reduksi-$\\beta\\eta$, yang diperoleh di topik berikutnya, menjamin bahwa bentuk normal-$\\beta\\eta$, bila ada, tunggal. Jadi menambahkan aturan $\\eta$ tidak membuat satu perhitungan bisa berakhir di dua hasil berbeda."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang reduksi-βη paralel: definisi dengan lima aturan, teorema refleksivitas, perkembangan lengkap-βη, lema substitusi, lema perkembangan lengkap, dan teorema bahwa ⇒βη bersifat Church–Rosser. Sesudahnya ada catatan tambahan yang ditandai: cara membaca aturan kedua, urutan persamaan perkembangan lengkap, rincian empat kasus lama, tambalan untuk dua subkasus, contoh, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengantar Bagian",
+        "body": "Di bagian ini kita membuktikan sifat Church–Rosser untuk reduksi-$\\beta\\eta$ paralel, yaitu pengertian reduksi paralel yang sepadan dengan reduksi-$\\beta\\eta$."
+      },
+      {
+        "kind": "defn",
+        "title": "Reduksi-$\\beta\\eta$ Paralel, $\\Rightarrow_{\\beta\\eta}$",
+        "body": "Reduksi-$\\beta\\eta$ paralel ($\\Rightarrow_{\\beta\\eta}$) pada term didefinisikan secara induktif sebagai berikut:\n1. $x \\Rightarrow_{\\beta\\eta} x$.\n2. Bila $N \\Rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$. (Naskah menulis premis $N \\rightarrow_\\beta N'$; lihat catatan di bawah.)\n3. Bila $P \\Rightarrow_{\\beta\\eta} P'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $PQ \\Rightarrow_{\\beta\\eta} P'Q'$.\n4. Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]$.\n5. Bila $N \\Rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$, asalkan $x \\notin \\mathrm{FV}(N)$.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$M \\Rightarrow_{\\beta\\eta} M$.\nBukti. Latihan.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan dari Naskah",
+        "body": "Buktikan teorema di atas: $M \\Rightarrow_{\\beta\\eta} M$ untuk setiap term $M$."
+      },
+      {
+        "kind": "defn",
+        "title": "Perkembangan Lengkap-$\\beta\\eta$",
+        "body": "Perkembangan lengkap-$\\beta\\eta$ $M^{*\\beta\\eta}$ dari $M$ didefinisikan sebagai berikut:\n$x^{*\\beta\\eta} = x$;\n$(\\lambda x.\\, N)^{*\\beta\\eta} = \\lambda x.\\, N^{*\\beta\\eta}$;\n$(PQ)^{*\\beta\\eta} = P^{*\\beta\\eta} Q^{*\\beta\\eta}$, bila $P$ bukan abstraksi-$\\lambda$;\n$((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$;\n$(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$, bila $x \\notin \\mathrm{FV}(N)$.",
+        "formula": "\\begin{aligned} x^{*\\beta\\eta} &= x & (\\lambda x.\\, N)^{*\\beta\\eta} &= \\lambda x.\\, N^{*\\beta\\eta} \\\\ (PQ)^{*\\beta\\eta} &= P^{*\\beta\\eta} Q^{*\\beta\\eta} & ((\\lambda x.\\, N)Q)^{*\\beta\\eta} &= N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x] \\\\ (\\lambda x.\\, Nx)^{*\\beta\\eta} &= N^{*\\beta\\eta} \\end{aligned}"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema Substitusi",
+        "body": "Bila $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$, maka $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$.\nBukti. Dengan induksi pada derivasi $M \\Rightarrow_{\\beta\\eta} M'$.\nEmpat kasus pertama persis seperti pada lema yang sama untuk reduksi-$\\beta$ paralel. Bila aturan terakhir adalah aturan 5, maka $M$ adalah $\\lambda x.\\, Nx$ dan $M'$ adalah $N'$ untuk suatu $x$ dan $N'$ dengan $x \\notin \\mathrm{FV}(N)$, dan $N \\Rightarrow_{\\beta\\eta} N'$. Kita ingin menunjukkan $(\\lambda x.\\, Nx)[R/y] \\Rightarrow_{\\beta\\eta} N'[R'/y]$, yaitu $\\lambda x.\\, (N[R/y])x \\Rightarrow_{\\beta\\eta} N'[R'/y]$. Ini menyusul dari aturan 5 definisi dan hipotesis induksi.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M',\\; R \\Rightarrow_{\\beta\\eta} R' \\implies M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema Perkembangan Lengkap",
+        "body": "Bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$.\nBukti. Dengan induksi pada derivasi $M \\Rightarrow_{\\beta\\eta} M'$.\nEmpat kasus pertama seperti pada lema yang sama untuk reduksi-$\\beta$ paralel. Bila aturan terakhir adalah aturan 5, maka $M$ adalah $\\lambda x.\\, Nx$ dan $M'$ adalah $N'$ untuk suatu $x$, $N$, $N'$ dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$. Kita ingin menunjukkan $N' \\Rightarrow_{\\beta\\eta} (\\lambda x.\\, Nx)^{*\\beta\\eta}$, yaitu $N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$, dan ini langsung dari hipotesis induksi.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\implies M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser.\nBukti. Langsung dari lema perkembangan lengkap.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} P,\\; M \\Rightarrow_{\\beta\\eta} Q \\implies P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta},\\; Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Membaca Aturan Kedua",
+        "body": "Di naskah, aturan kedua tertulis \"bila $N \\rightarrow_\\beta N'$ maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$\", dengan premis kontraksi-$\\beta$ satu langkah. Hal yang sama tertulis di definisi reduksi-$\\beta$ paralel. Pembacaan harfiah itu bermasalah: teorema $M \\Rightarrow_{\\beta\\eta} M$ tak bisa dibuktikan untuk $\\lambda x.\\, x$, karena $x$ tak bisa dikontraksi-$\\beta$; dan bukti lema substitusi untuk $\\Rightarrow_\\beta$ menyebut \"aturan kedua dan hipotesis induksi\" dengan hipotesis induksi berupa langkah paralel. Karena itu premis aturan kedua dibaca $N \\Rightarrow_{\\beta\\eta} N'$. Dengan pembacaan ini, kelima aturan membentuk definisi induktif yang biasa dipakai dalam literatur."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bukti Teorema Refleksivitas",
+        "body": "Induksi pada pembentukan term $M$. Bila $M$ variabel $x$, aturan 1 memberi $x \\Rightarrow_{\\beta\\eta} x$. Bila $M \\equiv \\lambda x.\\, N$, hipotesis induksi memberi $N \\Rightarrow_{\\beta\\eta} N$, dan aturan 2 memberi $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N$. Bila $M \\equiv PQ$, hipotesis induksi memberi $P \\Rightarrow_{\\beta\\eta} P$ dan $Q \\Rightarrow_{\\beta\\eta} Q$, dan aturan 3 memberi $PQ \\Rightarrow_{\\beta\\eta} PQ$. Akibat langsung: dengan memilih $N' \\equiv N$ di aturan 5, setiap pembungkus $\\lambda x.\\, Nx$ dengan $x \\notin \\mathrm{FV}(N)$ memenuhi $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$, dan dengan cara serupa setiap kontraksi-$\\beta$ atau kontraksi-$\\eta$ tunggal adalah satu langkah paralel."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Persamaan Mana yang Didahulukan",
+        "body": "Term $\\lambda x.\\, Nx$ dengan $x \\notin \\mathrm{FV}(N)$ cocok dengan persamaan kedua dan kelima definisi perkembangan lengkap, dan keduanya memberi hasil berbeda: untuk $\\lambda x.\\, fx$, persamaan kedua memberi $\\lambda x.\\, fx$, persamaan kelima memberi $f$. Bukti lema perkembangan lengkap memakai $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$, jadi persamaan kelima didahulukan: persamaan kedua berlaku untuk abstraksi yang bukan pembungkus-$\\eta$. Persamaan ketiga dan keempat tidak bertabrakan karena syarat \"$P$ bukan abstraksi\". Di bagian reduksi-$\\beta$ paralel, naskah mencatat bahwa cara mendefinisikan fungsi secara rekursif pada term belum diperkenalkan; definisi seperti ini dibaca sebagai rekursi pada pembentukan term."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Empat Kasus Lama pada Lema Substitusi",
+        "body": "Dengan penamaan ulang variabel terikat (topik term sebagai kelas-$\\alpha$), kita anggap setiap variabel terikat $x$ berbeda dari $y$ dan tidak bebas di $R$ maupun $R'$.\nAturan 1: $M \\equiv M' \\equiv x$. Bila $x \\equiv y$, kedua sisi adalah $R$ dan $R'$, dan $R \\Rightarrow_{\\beta\\eta} R'$ diketahui. Bila tidak, kedua sisi $x$.\nAturan 2: $(\\lambda x.\\, N)[R/y] \\equiv \\lambda x.\\, N[R/y]$; hipotesis induksi dan aturan 2 memberi $\\lambda x.\\, N[R/y] \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'[R'/y]$.\nAturan 3: $(PQ)[R/y] \\equiv P[R/y]\\, Q[R/y]$; hipotesis induksi dua kali dan aturan 3.\nAturan 4: $((\\lambda x.\\, N)Q)[R/y] \\equiv (\\lambda x.\\, N[R/y])\\, Q[R/y]$. Aturan 4 dengan hipotesis induksi memberi $N'[R'/y][Q'[R'/y]/x]$. Karena $x \\not\\equiv y$ dan $x \\notin \\mathrm{FV}(R')$, term ini sama dengan $N'[Q'/x][R'/y]$, yaitu $M'[R'/y]$.\nKasus aturan 5 juga memerlukan $x \\notin \\mathrm{FV}(N[R/y])$, yang benar karena $x$ tidak bebas di $N$ maupun di $R$.",
+        "formula": "N'[Q'/x][R'/y] \\equiv N'[R'/y]\\big[Q'[R'/y]/x\\big]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Empat Kasus Lama pada Lema Perkembangan Lengkap",
+        "body": "Aturan 1: $M \\equiv M' \\equiv x$ dan $x^{*\\beta\\eta} = x$; aturan 1 memberi $x \\Rightarrow_{\\beta\\eta} x$.\nAturan 2: $M \\equiv \\lambda x.\\, N$, $M' \\equiv \\lambda x.\\, N'$. Bila $M$ bukan pembungkus-$\\eta$, $M^{*\\beta\\eta} = \\lambda x.\\, N^{*\\beta\\eta}$, dan hipotesis induksi dengan aturan 2 menyelesaikannya.\nAturan 3: $M \\equiv PQ$, $M' \\equiv P'Q'$, dengan $P' \\Rightarrow_{\\beta\\eta} P^{*\\beta\\eta}$ dan $Q' \\Rightarrow_{\\beta\\eta} Q^{*\\beta\\eta}$ dari hipotesis induksi. Bila $P$ bukan abstraksi, aturan 3 memberi $P'Q' \\Rightarrow_{\\beta\\eta} P^{*\\beta\\eta} Q^{*\\beta\\eta} = (PQ)^{*\\beta\\eta}$. Bila $P \\equiv \\lambda x.\\, N$ dan $P' \\equiv \\lambda x.\\, N'$ dengan $N \\Rightarrow_{\\beta\\eta} N'$, aturan 4 memberi $(\\lambda x.\\, N')Q' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$.\nAturan 4: $M \\equiv (\\lambda x.\\, N)Q$, $M' \\equiv N'[Q'/x]$. Hipotesis induksi memberi $N' \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}$ dan $Q' \\Rightarrow_{\\beta\\eta} Q^{*\\beta\\eta}$, dan lema substitusi memberi $N'[Q'/x] \\Rightarrow_{\\beta\\eta} N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x] = M^{*\\beta\\eta}$.\nDua subkasus yang tidak muncul pada versi $\\beta$ dibahas di catatan berikut."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tambalan untuk Dua Subkasus",
+        "body": "Pengayaan di luar naskah. Pakai induksi pada ukuran derivasi (banyaknya pemakaian aturan), dan fakta kecil berikut, yang mudah dibuktikan dengan induksi: bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\mathrm{FV}(N') \\subseteq \\mathrm{FV}(N)$.\nSubkasus A, aturan 2 dengan $M \\equiv \\lambda x.\\, Sx$ dan $x \\notin \\mathrm{FV}(S)$, sehingga $M^{*\\beta\\eta} = S^{*\\beta\\eta}$. Premisnya $Sx \\Rightarrow_{\\beta\\eta} N'$. Bila premis itu dari aturan 3, maka $N' \\equiv S'x$ dengan $S \\Rightarrow_{\\beta\\eta} S'$; hipotesis induksi memberi $S' \\Rightarrow_{\\beta\\eta} S^{*\\beta\\eta}$, dan karena $x \\notin \\mathrm{FV}(S')$, aturan 5 memberi $\\lambda x.\\, S'x \\Rightarrow_{\\beta\\eta} S^{*\\beta\\eta}$. Bila premis itu dari aturan 4, maka $S \\equiv \\lambda z.\\, T$ dan $M' \\equiv \\lambda x.\\, T'[x/z]$, yang sama dengan $\\lambda z.\\, T'$ sampai penamaan ulang; derivasi $\\lambda z.\\, T \\Rightarrow_{\\beta\\eta} \\lambda z.\\, T'$ lebih kecil, jadi hipotesis induksi memberi $\\lambda z.\\, T' \\Rightarrow_{\\beta\\eta} S^{*\\beta\\eta}$.\nSubkasus B, aturan 3 dengan $P \\equiv \\lambda x.\\, Sx$ ($x \\notin \\mathrm{FV}(S)$) dan $P' \\equiv S'$ lewat aturan 5, sehingga $M' \\equiv S'Q'$ dan $M^{*\\beta\\eta} = (Sx)^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$. Bila $S$ bukan abstraksi, $M^{*\\beta\\eta} = S^{*\\beta\\eta} Q^{*\\beta\\eta}$, dan aturan 3 dengan hipotesis induksi menyelesaikannya. Bila $S \\equiv \\lambda z.\\, T$, maka $M^{*\\beta\\eta} = T^{*\\beta\\eta}[Q^{*\\beta\\eta}/z] = ((\\lambda z.\\, T)Q)^{*\\beta\\eta}$; derivasi $(\\lambda z.\\, T)Q \\Rightarrow_{\\beta\\eta} S'Q'$ lewat aturan 3 lebih kecil satu langkah, jadi hipotesis induksi memberi $S'Q' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$.",
+        "formula": "N \\Rightarrow_{\\beta\\eta} N' \\implies \\mathrm{FV}(N') \\subseteq \\mathrm{FV}(N)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Perlu Langkah Paralel",
+        "body": "Reduksi satu langkah tidak punya sifat \"bertemu lagi dalam satu langkah\". Dari $(\\lambda x.\\, fxx)((\\lambda y.\\, y)a)$, mengontraksi redeks luar memberi $f((\\lambda y.\\, y)a)((\\lambda y.\\, y)a)$ dan mengontraksi redeks dalam memberi $(\\lambda x.\\, fxx)a$. Dari yang kedua, satu langkah cukup untuk $faa$; dari yang pertama perlu dua. Dengan langkah paralel, kedua salinan redeks dikontraksi sekaligus, sehingga kedua cabang bertemu di $faa$ dalam satu langkah paralel. Itulah sebabnya sifat Church–Rosser dibuktikan dulu untuk langkah paralel, lalu diwariskan.",
+        "formula": "f\\big((\\lambda y.\\, y)a\\big)\\big((\\lambda y.\\, y)a\\big) \\Rightarrow_{\\beta\\eta} faa"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh Berlian Lengkap",
+        "body": "Untuk $M \\equiv \\lambda x.\\, ((\\lambda y.\\, y)f)x$: hasil satu langkah paralelnya $M$, $\\lambda x.\\, fx$, $(\\lambda y.\\, y)f$, dan $f$. Perkembangan lengkapnya $M^{*\\beta\\eta} = ((\\lambda y.\\, y)f)^{*\\beta\\eta} = f$. Masing-masing hasil mencapai $f$ dalam satu langkah: lewat aturan 5 (dengan aturan 4 di dalam), aturan 5, aturan 4, dan aturan 1. Untuk $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, y)$: hasilnya dirinya, $\\lambda x.\\, (\\lambda y.\\, y)x$, $(\\lambda f.\\, f)(\\lambda y.\\, y)$, dan $\\lambda y.\\, y$; perkembangan lengkapnya $\\lambda y.\\, y$, dan setiap hasil mencapainya dalam satu langkah, misalnya $\\lambda x.\\, (\\lambda y.\\, y)x \\Rightarrow_{\\beta\\eta} \\lambda y.\\, y$ lewat aturan 5 karena $x \\notin \\mathrm{FV}(\\lambda y.\\, y)$.",
+        "formula": "\\lambda x.\\, (\\lambda y.\\, y)x \\Rightarrow_{\\beta\\eta} \\lambda y.\\, y \\;\\Leftarrow_{\\beta\\eta}\\; (\\lambda f.\\, f)(\\lambda y.\\, y)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Menghitung $M^{*\\beta\\eta}$",
+        "body": "Hitung perkembangan lengkap-$\\beta\\eta$ dari (a) $\\lambda x.\\, \\lambda y.\\, zxy$, (b) $(\\lambda x.\\, x)(\\lambda y.\\, gy)$, (c) $\\lambda x.\\, (\\lambda y.\\, yx)x$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Semua Hasil Satu Langkah",
+        "body": "Daftarkan semua $N$ dengan $(\\lambda x.\\, x)(\\lambda y.\\, gy) \\Rightarrow_{\\beta\\eta} N$, dan periksa bahwa masing-masing mencapai perkembangan lengkapnya dalam satu langkah paralel."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Memeriksa Lema Substitusi",
+        "body": "Ambil $M \\equiv \\lambda x.\\, yx$, $M' \\equiv y$, $R \\equiv \\lambda u.\\, hu$, $R' \\equiv h$. Tunjukkan $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$ dengan menuliskan derivasinya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: $\\Rightarrow_\\beta$ Termuat di $\\Rightarrow_{\\beta\\eta}$",
+        "body": "Buktikan: bila $M \\Rightarrow_\\beta M'$ maka $M \\Rightarrow_{\\beta\\eta} M'$. Tunjukkan juga bahwa kebalikannya tidak berlaku."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan Tambahan",
+        "body": "Latihan 2. (a) $\\lambda x.\\, zx$: badan luar adalah abstraksi, jadi persamaan kedua; bagian dalam $\\lambda y.\\, (zx)y$ pembungkus-$\\eta$, jadi persamaan kelima memberi $(zx)^{*\\beta\\eta} = zx$. (b) $g$: persamaan keempat memberi $x[(\\lambda y.\\, gy)^{*\\beta\\eta}/x] = (\\lambda y.\\, gy)^{*\\beta\\eta} = g$. (c) $\\lambda x.\\, xx$: bukan pembungkus-$\\eta$ karena $x \\in \\mathrm{FV}(\\lambda y.\\, yx)$, jadi persamaan kedua lalu keempat memberi $\\lambda x.\\, (yx)[x/y] = \\lambda x.\\, xx$.\nLatihan 3. Empat hasil: dirinya sendiri; $(\\lambda x.\\, x)g$ (aturan 3 dengan aturan 5 di argumen); $\\lambda y.\\, gy$ (aturan 4 dengan argumen tetap); $g$ (aturan 4 dengan $\\lambda y.\\, gy \\Rightarrow_{\\beta\\eta} g$). Perkembangan lengkapnya $g$, dan $(\\lambda x.\\, x)g \\Rightarrow_{\\beta\\eta} g$, $\\lambda y.\\, gy \\Rightarrow_{\\beta\\eta} g$, $g \\Rightarrow_{\\beta\\eta} g$.\nLatihan 4. $M[R/y] \\equiv \\lambda x.\\, (\\lambda u.\\, hu)x$ dan $M'[R'/y] \\equiv h$. Aturan 5 di dalam ($\\lambda u.\\, hu \\Rightarrow_{\\beta\\eta} h$, karena $u \\notin \\mathrm{FV}(h)$), lalu aturan 5 di luar ($x \\notin \\mathrm{FV}(\\lambda u.\\, hu)$), memberi $\\lambda x.\\, (\\lambda u.\\, hu)x \\Rightarrow_{\\beta\\eta} h$.\nLatihan 5. Induksi pada derivasi $M \\Rightarrow_\\beta M'$: setiap aturan $\\Rightarrow_\\beta$ punya kembaran berbentuk sama di antara aturan 1 sampai 4 untuk $\\Rightarrow_{\\beta\\eta}$. Kebalikannya gagal: $\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$, tetapi $\\lambda x.\\, fx$ tak memuat redeks-$\\beta$, jadi hasil $\\Rightarrow_\\beta$-nya hanya dirinya sendiri."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Ladang Tomat di Sukatani",
+        "body": "Bedengan pagi adalah term $M$. Tunas ketiak adalah redeks-$\\beta$, ajir yang tak menyangga adalah pembungkus-$\\eta$, dan ajir yang dibelit sulur adalah pembungkus yang isinya memuat $x$ bebas, seperti $\\lambda x.\\, xx$. Satu putaran Si Bareng atau Nurlaela adalah satu langkah $M \\Rightarrow_{\\beta\\eta} M'$, dan Lembar Putaran adalah derivasinya. Tunas yang baru tampak di tengah putaran adalah redeks baru yang menunggu. Putaran tuntas adalah $M^{*\\beta\\eta}$. Menyulam bibit adalah substitusi, dan kesamaan dua urutan kerja adalah lema substitusi. Putaran susulan yang selalu cukup adalah lema perkembangan lengkap, dan dua bedengan kembar yang sama lagi di sore hari adalah sifat Church–Rosser untuk $\\Rightarrow_{\\beta\\eta}$."
+      }
+    ],
+    "rawLatexSnippet": "% Part: lambda-calculus\n% Chapter: church-rosser\n% Section: parallel-beta-eta-reduction\n\n\\documentclass[../../../include/open-logic-section]{subfiles}\n\n\\begin{document}\n\n\\olfileid{lam}{cr}{pbe}\n\n\\olsection{Parallel $\\beta\\eta$-reduction}\n\nIn this section we prove the Church-Rosser property for parallel\n$\\beta\\eta$-reduction, the parallel reduction notion corresponding to\n$\\beta\\eta$-reduction. \n\n\\begin{defn}[Parallel $\\beta\\eta$-reduction, $\\beredpar$] \\ollabel{defn:beredpar}\n  \\emph{Parallel $\\beta\\eta$-reduction} ($\\beredpar$) on terms is\n  inductively defined as follows:\n  \\begin{enumerate}\n    \\item \\ollabel{defn:beredpar1} $x \\beredpar x$.\n    \\item \\ollabel{defn:beredpar2} If $N \\xrightarrow{\\beta} N'$ then $\\lambd[x][N] \\beredpar\n      \\lambd[x][N']$.\n    \\item \\ollabel{defn:beredpar3} If $P \\beredpar P'$ and $Q \\beredpar Q'$ then $PQ \\beredpar\n      P'Q'$.\n    \\item \\ollabel{defn:beredpar4} If $N \\beredpar N'$ and $Q \\beredpar Q'$ then\n      $(\\lambd[x][N])Q \\beredpar \\Subst{N'}{Q'}{x}$.\n    \\item \\ollabel{defn:beredpar5} If $N \\beredpar N'$ then $\\lambd[x][Nx]\n      \\beredpar N'$, provided $x \\notin FV(N)$.\n  \\end{enumerate}\n\\end{defn}\n\n\\begin{thm}\\ollabel{thm:refl}\n  $M \\beredpar M$.\n\\end{thm}\n\n\\begin{proof}\n  Exercise.\n\\end{proof}\n\n\\begin{prob}\n  Prove \\olref[lam][cr][pbe]{thm:refl}.\n\\end{prob}\n\n\\begin{defn}[$\\beta\\eta$-complete development]\\ollabel{defn:becd}\n  The \\emph{$\\beta\\eta$-complete development}~$\\becd{M}$ of~$M$ is defined\n  as follows:\n  \\begin{align}\n    \\becd{x} &= x \\ollabel{defn:becd1} \\\\\n    \\becd{(\\lambd[x][N])} &= \\lambd[x][\\becd{N}] \\ollabel{defn:becd2}\\\\\n    \\becd{(PQ)} &= \\becd{P}\\becd{Q} && \\text{if $P$ is not a $\\lambd$-abstract} \n    \\ollabel{defn:becd3} \\\\\n    \\becd{((\\lambd[x][N])Q)} &= \\Subst{\\becd{N}}{\\becd{Q}}{x}\n                             \\ollabel{defn:becd4} \\\\\n    \\becd{(\\lambd[x][Nx])} &= \\becd{N} \\ollabel{defn:becd5} & \\text{if $x\n                                                      \\notin FV(N)$}\n  \\end{align}\n\\end{defn}\n\n\\begin{lem}\\ollabel{lem:comp}\n  If $M \\beredpar M'$ and $R \\beredpar R'$, then $\\Subst{M}{R}{y}\n  \\beredpar \\Subst{M'}{R'}{y}$.\n\\end{lem}\n\n\\begin{proof}\n  By induction on the !!{derivation} of $M \\beredpar M'$.\n\n  The first four cases are exactly like those in \\olref[pb]{lem:comp}.\n  If the last rule is \\olref{defn:beredpar5}, then $M$ is\n  $\\lambd[x][Nx]$, $M'$ is $N'$ for some $x$ and~$N'$ where $x \\notin\n  FV(N)$, and $N \\beredpar N'$. We want to show that\n  $\\Subst{(\\lambd[x][Nx])}{R}{y} \\beredpar \\Subst{N'}{R'}{y}$, i.e.,\n  $\\lambd[x][\\Subst{N}{R}{y} x] \\beredpar \\Subst{N'}{R'}{y}$. It\n  follows by \\olref{defn:beredpar}\\olref{defn:beredpar5} and the\n  induction hypothesis.\n\\end{proof}\n\n\\begin{lem}\\ollabel{lem:cont}\n  If $M \\beredpar M'$ then $M' \\beredpar \\becd{M}$.\n\\end{lem}\n\n\\begin{proof}\n  By induction on the !!{derivation} of $M \\beredpar M'$.\n\n  The first four cases are like those in \\olref[pb]{lem:cont}. If the\n  last rule is \\olref{defn:beredpar5}, then $M$ is $\\lambd[x][Nx]$ and\n  $M'$ is $N'$ for some $x$, $N$, $N'$ where $x \\notin FV(N)$ and $N\n  \\beredpar N'$. We want to show that $N' \\beredpar\n  \\becd{(\\lambd[x][Nx])}$, i.e., $N' \\beredpar \\becd{N}$, which is\n  immediate by induction hypothesis.\n\\end{proof}\n\n\\begin{thm}\\ollabel{thm:cr}\n  $\\beredpar$ has the Church-Rosser property.\n\\end{thm}\n\n\\begin{proof}\n  Immediate from \\olref{lem:cont}.\n\\end{proof}\n\n\\end{document}",
+    "sourceExcerpts": [
+      {
+        "heading": "Parallel Beta-Eta Reduction",
+        "text": "Defined inductively by five rules: variables reduce to themselves, reduction passes inside abstractions and into both sides of an application, a redex (λx.N)Q reduces to N'[Q'/x], and λx.Nx reduces to N' when x is not free in N.",
+        "formula": "\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N' \\quad (x \\notin \\mathrm{FV}(N))"
+      },
+      {
+        "heading": "Reflexivity",
+        "text": "Every term parallel beta-eta-reduces to itself; the proof is left as an exercise.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M"
+      },
+      {
+        "heading": "Beta-Eta Complete Development",
+        "text": "The complete development contracts every beta-redex and removes every eta-wrapper present in the term; its new clause sends λx.Nx to the development of N when x is not free in N.",
+        "formula": "(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}"
+      },
+      {
+        "heading": "The Church–Rosser Property",
+        "text": "If M parallel-reduces to M', then M' parallel-reduces to the complete development of M; hence parallel beta-eta reduction has the Church–Rosser property.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\implies M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}"
+      }
+    ]
+  }
+}

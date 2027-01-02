@@ -1,0 +1,1725 @@
+{
+  "sectionId": "lam-cr-be",
+  "slug": "church-rosser-reduksi-beta-eta",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sifat-church-rosser",
+  "title": "Jalan Pintas yang Tak Memisahkan",
+  "originalTitle": "βη-reduction",
+  "texPath": "content/lambda-calculus/church-rosser/beta-eta-reduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/church-rosser/beta-eta-reduction.tex",
+  "concepts": [
+    {
+      "id": "crbe-goal",
+      "kind": "Penjelasan",
+      "label": "Tujuan Bagian: Sifat Church–Rosser untuk $\\twoheadrightarrow_{\\beta\\eta}$",
+      "formula": "M \\twoheadrightarrow_{\\beta\\eta} P \\text{ dan } M \\twoheadrightarrow_{\\beta\\eta} Q \\;\\Longrightarrow\\; \\text{ada } N \\text{ dengan } P \\twoheadrightarrow_{\\beta\\eta} N \\text{ dan } Q \\twoheadrightarrow_{\\beta\\eta} N",
+      "summary": "Naskah membuka bagian ini dengan satu kalimat: sifat Church–Rosser juga berlaku untuk reduksi-$\\beta\\eta$ ($\\twoheadrightarrow_{\\beta\\eta}$). Jadi bila sebuah term bisa disederhanakan ke dua arah dengan langkah-langkah kontraksi-$\\beta$ dan kontraksi-$\\eta$ yang bercampur, kedua hasilnya selalu bisa dipertemukan lagi. Buktinya memakai susunan yang sama persis dengan bukti untuk reduksi-$\\beta$ di bagian sebelumnya, ditambah satu kasus baru untuk pembungkus yang dibuang.",
+      "connectionNote": "Tiga jalan membelah Alas Roban: tanjakan lama, jalan lingkar, dan jalan tol. Truk mana pun yang berangkat dari Batang, lewat jalan mana pun, bisa bertemu lagi di Weleri."
+    },
+    {
+      "id": "crbe-recall-eta",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Kontraksi-$\\eta$",
+      "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\qquad \\text{asalkan } x \\notin \\mathrm{FV}(N)",
+      "summary": "Dari topik konversi-$\\eta$: kontraksi-$\\eta$ adalah relasi kompatibel terkecil pada term dengan $\\lambda x.\\, Nx \\rightarrow_\\eta N$, asalkan $x$ tidak bebas di $N$. Term $\\lambda x.\\, Nx$ hanya menerima argumen lalu meneruskannya kepada $N$, jadi sebagai fungsi ia sama dengan $N$. Karena relasinya kompatibel, pembungkus seperti itu boleh dibuang di mana pun ia berada di dalam term.",
+      "connectionNote": "Gudang transit di Gringsing hanya memindahkan muatan dari satu truk ke truk berikutnya tanpa membuka karungnya. Bila truk kedua langsung menjemput, muatan yang tiba di Weleri sama persis."
+    },
+    {
+      "id": "crbe-one-step",
+      "kind": "Definisi",
+      "label": "Satu Langkah $\\rightarrow_{\\beta\\eta}$",
+      "formula": "M \\rightarrow_{\\beta\\eta} M' \\iff M \\rightarrow_\\beta M' \\text{ atau } M \\rightarrow_\\eta M'",
+      "summary": "Satu langkah reduksi-$\\beta\\eta$, ditulis $M \\rightarrow_{\\beta\\eta} M'$, adalah satu kontraksi-$\\beta$ atau satu kontraksi-$\\eta$, di mana pun letaknya di dalam term. Bila dibuka secara induktif, ada lima aturan: kontraksi-$\\beta$ di puncak, $(\\lambda x.\\, N)Q \\rightarrow_{\\beta\\eta} N[Q/x]$; kontraksi-$\\eta$ di puncak, $\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N$ dengan $x \\notin \\mathrm{FV}(N)$; dan tiga aturan kompatibilitas yang membawa satu langkah masuk ke badan abstraksi, ke fungsi, atau ke argumen sebuah aplikasi.",
+      "connectionNote": "Si Rambu punya dua gerak untuk Kartu Rute: Isi, yang menaruh muatan ke rute yang menunggunya, dan Pintas, yang mencabut gudang transit yang hanya meneruskan. Satu gerak, satu langkah."
+    },
+    {
+      "id": "crbe-reduction",
+      "kind": "Definisi",
+      "label": "Reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$",
+      "formula": "M \\equiv M_1 \\rightarrow_{\\beta\\eta} M_2 \\rightarrow_{\\beta\\eta} \\cdots \\rightarrow_{\\beta\\eta} M_k \\equiv M' \\quad (k \\ge 1)",
+      "summary": "Dari topik konversi-$\\eta$: reduksi-$\\beta\\eta$ adalah relasi refleksif dan transitif terkecil pada term yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$. Artinya $M \\twoheadrightarrow_{\\beta\\eta} M'$ tepat bila $M$ bisa diubah menjadi $M'$ dengan nol langkah atau lebih, masing-masing satu langkah $\\rightarrow_{\\beta\\eta}$. Bila $k = 1$, barisannya tak punya langkah dan $M \\equiv M'$.",
+      "connectionNote": "Perjalanan dari Batang ke Weleri adalah deretan gerak: nol gerak bila truknya tak berangkat, atau beberapa gerak berurutan."
+    },
+    {
+      "id": "crbe-recall-cr",
+      "kind": "Definisi",
+      "label": "Pengingat: Sifat Church–Rosser",
+      "formula": "M \\to P,\\; M \\to Q \\;\\Longrightarrow\\; \\text{ada } N \\text{ dengan } P \\to N,\\; Q \\to N",
+      "summary": "Dari topik definisi sifat Church–Rosser: sebuah relasi $\\to$ pada term bersifat Church–Rosser bila setiap kali $M \\to P$ dan $M \\to Q$, ada term $N$ dengan $P \\to N$ dan $Q \\to N$. Relasi yang sama dipakai di keempat sisi gambar. Akibatnya, untuk reduksi yang bersifat Church–Rosser, bentuk normal sebuah term, bila ada, hanya satu.",
+      "connectionNote": "Dua truk yang berpisah di simpang Banyuputih selalu punya satu tempat singgah yang bisa dicapai keduanya."
+    },
+    {
+      "id": "crbe-grid",
+      "kind": "Proposisi",
+      "label": "Pengingat: Sifat Church–Rosser Menular ke Tutupan Transitif",
+      "formula": "\\to \\text{ bersifat CR} \\;\\Longrightarrow\\; \\to^{+} \\text{ bersifat CR}",
+      "summary": "Dari topik definisi sifat Church–Rosser: bila $\\to$ bersifat Church–Rosser dan $\\to^{+}$ adalah relasi transitif terkecil yang memuat $\\to$ (tutupan transitifnya), maka $\\to^{+}$ juga bersifat Church–Rosser. Buktinya menyusun kisi term $N_{i,j}$ berukuran $(m+1) \\times (n+1)$, petak demi petak, dengan titik temu satu langkah, sampai sudut $N_{m,n}$ mempertemukan kedua deretan.",
+      "connectionNote": "Dinding gedek warung Bu Karsinah adalah anyaman bambu: setiap bilah menyilang bilah lain, petak demi petak, sampai sudut seberang."
+    },
+    {
+      "id": "crbe-parallel",
+      "kind": "Definisi",
+      "label": "Pengingat: Reduksi-$\\beta\\eta$ Paralel, $\\Rightarrow_{\\beta\\eta}$",
+      "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}",
+      "summary": "Dari topik reduksi-$\\beta\\eta$ paralel: $\\Rightarrow_{\\beta\\eta}$ didefinisikan secara induktif oleh lima aturan. (1) $x \\Rightarrow_{\\beta\\eta} x$. (2) Bila $N \\Rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$. (3) Bila $P \\Rightarrow_{\\beta\\eta} P'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $PQ \\Rightarrow_{\\beta\\eta} P'Q'$. (4) Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]$. (5) Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$. Satu langkah paralel boleh mengerjakan banyak redeks yang sudah ada sekaligus.",
+      "connectionNote": "Sekali sapuan, Si Rambu boleh mengerjakan beberapa Isi dan Pintas yang sudah tampak di kartu, atau membiarkan sebagian. Yang baru muncul sesudah sapuan menunggu sapuan berikutnya."
+    },
+    {
+      "id": "crbe-refl",
+      "kind": "Proposisi",
+      "label": "Pengingat: $M \\Rightarrow_{\\beta\\eta} M$",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M \\quad \\text{untuk setiap term } M",
+      "summary": "Dari topik reduksi-$\\beta\\eta$ paralel (naskah menjadikannya latihan): setiap term tereduksi paralel menjadi dirinya sendiri. Buktinya induksi pada pembentukan $M$: variabel memakai aturan 1, abstraksi $\\lambda x.\\, N$ memakai aturan 2 dengan hipotesis $N \\Rightarrow_{\\beta\\eta} N$, dan aplikasi $PQ$ memakai aturan 3 dengan hipotesis $P \\Rightarrow_{\\beta\\eta} P$ dan $Q \\Rightarrow_{\\beta\\eta} Q$. Fakta kecil ini dipakai di bagian ini untuk kasus kontraksi-$\\eta$.",
+      "connectionNote": "Sapuan yang tidak mencoret apa-apa tetap sapuan yang sah."
+    },
+    {
+      "id": "crbe-development",
+      "kind": "Definisi",
+      "label": "Pengingat: Perkembangan Lengkap-$\\beta\\eta$, $M^{*\\beta\\eta}$",
+      "formula": "(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta} \\quad (x \\notin \\mathrm{FV}(N)) \\qquad ((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]",
+      "summary": "Dari topik reduksi-$\\beta\\eta$ paralel: perkembangan lengkap-$\\beta\\eta$ $M^{*\\beta\\eta}$ mengerjakan semua redeks yang ada di $M$ tanpa kecuali. Lima klausanya: $x^{*\\beta\\eta} = x$; $(\\lambda x.\\, N)^{*\\beta\\eta} = \\lambda x.\\, N^{*\\beta\\eta}$; $(PQ)^{*\\beta\\eta} = P^{*\\beta\\eta} Q^{*\\beta\\eta}$ bila $P$ bukan abstraksi; $((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$; dan $(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$ bila $x \\notin \\mathrm{FV}(N)$.",
+      "connectionNote": "Sapuan Tuntas: Si Rambu mengerjakan setiap Isi dan setiap Pintas yang tampak di kartu, tak satu pun dilewatkan."
+    },
+    {
+      "id": "crbe-parallel-cr",
+      "kind": "Proposisi",
+      "label": "Pengingat: $\\Rightarrow_{\\beta\\eta}$ Bersifat Church–Rosser",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M' \\;\\Longrightarrow\\; M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+      "summary": "Dari topik reduksi-$\\beta\\eta$ paralel: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Akibatnya, bila $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, keduanya bertemu di $M^{*\\beta\\eta}$: $P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$ dan $Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Jadi $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser.",
+      "connectionNote": "Sapuan mana pun yang dipilih dari kartu yang sama, hasilnya masih bisa disapu sekali lagi menuju hasil Sapuan Tuntas."
+    },
+    {
+      "id": "crbe-lemma-one",
+      "kind": "Proposisi",
+      "label": "Lema 1: Satu Langkah Adalah Satu Langkah Paralel",
+      "formula": "M \\rightarrow_{\\beta\\eta} M' \\;\\Longrightarrow\\; M \\Rightarrow_{\\beta\\eta} M'",
+      "summary": "Lema naskah: bila $M \\rightarrow_{\\beta\\eta} M'$, maka $M \\Rightarrow_{\\beta\\eta} M'$. Buktinya induksi pada penurunan $M \\rightarrow_{\\beta\\eta} M'$. Kasus baru hanya satu: bila langkahnya kontraksi-$\\eta$ di puncak, $\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N$, kita pakai $N \\Rightarrow_{\\beta\\eta} N$ dan aturan 5. Kasus-kasus lain seperti di bagian reduksi-$\\beta$.",
+      "connectionNote": "Satu gerak Si Rambu adalah sapuan yang hanya mencoret satu tempat."
+    },
+    {
+      "id": "crbe-lemma-one-eta",
+      "kind": "Penjelasan",
+      "label": "Kasus Baru di Lema 1: Pembungkus di Puncak",
+      "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N}",
+      "summary": "Bila $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N$ dengan $x \\notin \\mathrm{FV}(N)$, langkah paralelnya dibangun dari dua bahan: $N \\Rightarrow_{\\beta\\eta} N$, yang berlaku untuk term apa pun, dan aturan 5 reduksi paralel. Naskah hanya menyebut yang pertama; aturan 5 adalah yang menyambungkannya. Contoh: $\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$ karena $f \\Rightarrow_{\\beta\\eta} f$ dan $x \\notin \\mathrm{FV}(f)$.",
+      "connectionNote": "Mencabut satu gudang transit adalah sapuan yang mencabut gudang itu dan membiarkan sisa kartunya apa adanya."
+    },
+    {
+      "id": "crbe-lemma-two",
+      "kind": "Proposisi",
+      "label": "Lema 2: Satu Langkah Paralel Bisa Diurai",
+      "formula": "M \\Rightarrow_{\\beta\\eta} M' \\;\\Longrightarrow\\; M \\twoheadrightarrow_{\\beta\\eta} M'",
+      "summary": "Lema naskah: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M \\twoheadrightarrow_{\\beta\\eta} M'$. Buktinya induksi pada penurunan $M \\Rightarrow_{\\beta\\eta} M'$. Empat aturan pertama ditangani seperti di bagian reduksi-$\\beta$. Untuk aturan 5, $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$ dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$: buang dulu pembungkusnya dengan satu kontraksi-$\\eta$, lalu jalankan deretan langkah yang menunjukkan $N \\twoheadrightarrow_{\\beta\\eta} N'$, yang ada menurut hipotesis induksi.",
+      "connectionNote": "Satu sapuan Si Rambu selalu bisa ditulis ulang sebagai beberapa gerak satu per satu."
+    },
+    {
+      "id": "crbe-lemma-two-eta",
+      "kind": "Penjelasan",
+      "label": "Kasus Aturan 5 di Lema 2: Cabut Dulu, Lalu Lanjutkan",
+      "formula": "\\lambda x.\\, Nx \\;\\rightarrow_\\eta\\; N \\;\\twoheadrightarrow_{\\beta\\eta}\\; N'",
+      "summary": "Urutannya penting untuk kerapian bukti: kontraksi-$\\eta$ dikerjakan lebih dulu, selagi badan abstraksi masih persis $Nx$ dengan $x \\notin \\mathrm{FV}(N)$. Sesudah itu yang tersisa adalah $N$ sendiri, dan hipotesis induksi memberi deretan langkah dari $N$ ke $N'$. Contoh: $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f$ diurai menjadi $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\rightarrow_\\eta (\\lambda y.\\, y)f \\rightarrow_\\beta f$.",
+      "connectionNote": "Gudang transit dicabut lebih dulu, baru rute yang tersisa dirapikan."
+    },
+    {
+      "id": "crbe-lemma-three",
+      "kind": "Proposisi",
+      "label": "Lema 3: $\\twoheadrightarrow_{\\beta\\eta}$ Adalah Tutupan Transitif $\\Rightarrow_{\\beta\\eta}$",
+      "formula": "\\twoheadrightarrow_{\\beta\\eta} \\;=\\; (\\Rightarrow_{\\beta\\eta})^{+}",
+      "summary": "Lema naskah: $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$. Buktinya seperti di bagian reduksi-$\\beta$, dengan dua inklusi. Deretan langkah tunggal adalah deretan langkah paralel menurut Lema 1. Deretan langkah paralel adalah deretan reduksi menurut Lema 2, dan $\\twoheadrightarrow_{\\beta\\eta}$ transitif.",
+      "connectionNote": "Perjalanan gerak demi gerak dan perjalanan sapuan demi sapuan menjangkau kartu-kartu yang sama."
+    },
+    {
+      "id": "crbe-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: $\\twoheadrightarrow_{\\beta\\eta}$ Bersifat Church–Rosser",
+      "formula": "\\Rightarrow_{\\beta\\eta} \\text{ CR} \\;\\text{ dan }\\; \\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+} \\;\\Longrightarrow\\; \\twoheadrightarrow_{\\beta\\eta} \\text{ CR}",
+      "summary": "Teorema naskah: $\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser. Buktinya menyambung tiga potong: teorema kisi (sifat Church–Rosser menular ke tutupan transitif), teorema bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser, dan Lema 3. Tutupan transitif $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser, dan tutupan itu tak lain adalah $\\twoheadrightarrow_{\\beta\\eta}$.",
+      "connectionNote": "Tiga potong jembatan yang sama dengan jembatan reduksi-β, hanya satu papan yang ditambahkan untuk gudang transit."
+    },
+    {
+      "id": "crbe-example-wrapper",
+      "kind": "Contoh",
+      "label": "Contoh: Dua Jalan dari $\\lambda x.\\, ((\\lambda y.\\, y)f)x$",
+      "formula": "\\begin{aligned} &\\lambda x.\\, ((\\lambda y.\\, y)f)x \\rightarrow_\\eta (\\lambda y.\\, y)f \\rightarrow_\\beta f \\\\ &\\lambda x.\\, ((\\lambda y.\\, y)f)x \\rightarrow_\\beta \\lambda x.\\, fx \\rightarrow_\\eta f \\end{aligned}",
+      "summary": "Contoh tambahan. Term $\\lambda x.\\, ((\\lambda y.\\, y)f)x$ punya dua redeks: pembungkus-$\\eta$ di puncak (karena $x \\notin \\mathrm{FV}((\\lambda y.\\, y)f)$) dan redeks-$\\beta$ $(\\lambda y.\\, y)f$ di dalamnya. Mendahulukan $\\eta$ atau mendahulukan $\\beta$, keduanya tiba di $f$ setelah dua langkah. Dengan satu langkah paralel, aturan 5 dan aturan 4 sekaligus memberi $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f$.",
+      "connectionNote": "Satu kartu, dua urutan gerak, satu kartu akhir yang sama."
+    },
+    {
+      "id": "crbe-example-three-roads",
+      "kind": "Contoh",
+      "label": "Contoh: Tiga Jalan dari $(\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y)$",
+      "formula": "\\begin{aligned} &(\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y) \\rightarrow_\\beta \\lambda z.\\, (\\lambda y.\\, y)z \\rightarrow_\\eta \\lambda y.\\, y \\\\ &(\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y) \\rightarrow_\\beta \\lambda z.\\, (\\lambda y.\\, y)z \\rightarrow_\\beta \\lambda z.\\, z \\\\ &(\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y) \\rightarrow_\\eta (\\lambda x.\\, x)(\\lambda y.\\, y) \\rightarrow_\\beta \\lambda y.\\, y \\end{aligned}",
+      "summary": "Contoh tambahan. Pembungkus $\\lambda z.\\, xz$ di dalam fungsi boleh dibuang lebih dulu ($z \\notin \\mathrm{FV}(x)$), atau redeks di puncak dikerjakan lebih dulu. Ketiga jalan tiba di fungsi identitas; $\\lambda z.\\, z$ dan $\\lambda y.\\, y$ hanya berbeda nama variabel terikat, jadi keduanya term yang sama. Satu langkah paralel bahkan langsung memberi $\\lambda y.\\, y$.",
+      "connectionNote": "Tanjakan lama, jalan lingkar, dan jalan tol: tiga jalan, satu Weleri."
+    },
+    {
+      "id": "crbe-example-not-diamond",
+      "kind": "Contoh",
+      "label": "Contoh: Mengapa Tidak Langsung dengan $\\rightarrow_{\\beta\\eta}$",
+      "formula": "(\\lambda x.\\, fxx)R \\rightarrow_\\beta fRR \\qquad (\\lambda x.\\, fxx)R \\rightarrow_\\beta (\\lambda x.\\, fxx)z \\qquad R \\equiv (\\lambda y.\\, y)z",
+      "summary": "Contoh tambahan. Satu langkah $\\rightarrow_{\\beta\\eta}$ sendiri tidak bersifat Church–Rosser. Dari $(\\lambda x.\\, fxx)R$ dengan $R \\equiv (\\lambda y.\\, y)z$, satu jalan memberi $fRR$ dan jalan lain memberi $(\\lambda x.\\, fxx)z$. Yang kedua hanya bisa melangkah ke $fzz$, sedangkan $fRR$ perlu dua langkah untuk sampai ke sana, karena redeks $R$ tergandakan. Tidak ada titik temu yang dicapai keduanya dalam tepat satu langkah. Karena itu bukti harus memutar lewat reduksi paralel: sekali sapuan, $fRR \\Rightarrow_{\\beta\\eta} fzz$.",
+      "connectionNote": "Muatan yang disalin ke dua truk harus diturunkan di dua tempat. Satu gerak tidak cukup; satu sapuan cukup."
+    },
+    {
+      "id": "crbe-example-created",
+      "kind": "Contoh",
+      "label": "Contoh: Pembungkus yang Baru Muncul Sesudah Langkah-$\\beta$",
+      "formula": "\\lambda x.\\, (\\lambda z.\\, z)(fx) \\Rightarrow_{\\beta\\eta} \\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f",
+      "summary": "Contoh tambahan. Badan $\\lambda x.\\, (\\lambda z.\\, z)(fx)$ bukan berbentuk $Nx$, jadi belum ada pembungkus-$\\eta$. Kontraksi-$\\beta$ di dalam menghasilkan $\\lambda x.\\, fx$, dan baru sekarang pembungkusnya muncul. Satu langkah paralel hanya boleh mengerjakan redeks yang sudah ada, jadi perlu dua sapuan untuk tiba di $f$. Perkembangan lengkapnya pun $\\lambda x.\\, fx$, bukan $f$.",
+      "connectionNote": "Gudang transit yang baru berdiri sesudah sapuan pertama harus menunggu sapuan kedua untuk dicabut."
+    },
+    {
+      "id": "crbe-normal-form",
+      "kind": "Proposisi",
+      "label": "Akibat: Bentuk Normal-$\\beta\\eta$ Itu Tunggal",
+      "formula": "M \\twoheadrightarrow_{\\beta\\eta} P,\\; M \\twoheadrightarrow_{\\beta\\eta} Q,\\; P, Q \\text{ normal-}\\beta\\eta \\;\\Longrightarrow\\; P \\equiv Q",
+      "summary": "Tambahan, memakai alasan yang sama dengan naskah untuk reduksi-$\\beta$. Sebut term normal-$\\beta\\eta$ bila tak ada langkah $\\rightarrow_{\\beta\\eta}$ darinya. Bila $M$ tereduksi-$\\beta\\eta$ ke dua bentuk normal $P$ dan $Q$, teorema memberi $N$ dengan $P \\twoheadrightarrow_{\\beta\\eta} N$ dan $Q \\twoheadrightarrow_{\\beta\\eta} N$. Dari term normal hanya ada reduksi nol langkah, jadi $P \\equiv N \\equiv Q$. Kita boleh berkata \"bentuk normal-$\\beta\\eta$ dari $M$\".",
+      "connectionNote": "Kartu yang sudah tak bisa disentuh Isi maupun Pintas adalah kartu akhir, dan untuk satu kartu awal hanya ada satu kartu akhir."
+    },
+    {
+      "id": "crbe-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Pertemukan Sendiri",
+      "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy) \\;\\twoheadrightarrow_{\\beta\\eta}\\; ?",
+      "summary": "Latihan tambahan. (a) Temukan semua langkah $\\rightarrow_{\\beta\\eta}$ yang mungkin dari $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy)$, lalu tunjukkan bahwa semua jalan tiba di $g$. (b) Tunjukkan satu langkah paralel dari term itu langsung ke $g$. (c) Di mana di bukti Lema 2 syarat $x \\notin \\mathrm{FV}(N)$ dipakai? Jawabannya ada di bagian Materi Lengkap.",
+      "connectionNote": "Kartu latihan yang ditinggalkan Mas Haikal di Papan Rute."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 43 · Topik 5",
+    "headline": "Dua Jenis Langkah, Tetap Satu Titik Temu",
+    "subheadline": "Reduksi-βη mencampur dua jenis langkah: kontraksi-β, yang menjalankan sebuah fungsi pada argumennya, dan kontraksi-η, yang membuang pembungkus λx.Nx bila x tidak bebas di N. Bagian penutup bab ini membuktikan bahwa campuran itu tetap bersifat Church–Rosser: dua jalan penyederhanaan dari term yang sama selalu bisa dipertemukan lagi. Buktinya mewarisi susunan bukti untuk reduksi-β: satu langkah adalah satu langkah paralel, satu langkah paralel bisa diurai menjadi deretan langkah, jadi ↠βη adalah tutupan transitif ⇒βη, dan teorema kisi menyelesaikan sisanya. Kita mempelajarinya di sebuah warung makan di tepi Jalan Lingkar Alas Roban, Kabupaten Batang, tempat tiga jalan menembus hutan jati menuju Weleri.",
+    "heroImage": "/images/church-rosser-reduksi-beta-eta/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dua jenis langkah",
+        "detail": "Satu langkah $\\rightarrow_{\\beta\\eta}$ adalah satu kontraksi-$\\beta$, $(\\lambda x.\\, N)Q \\rightarrow N[Q/x]$, atau satu kontraksi-$\\eta$, $\\lambda x.\\, Nx \\rightarrow N$ dengan $x \\notin \\mathrm{FV}(N)$, di mana pun letaknya di dalam term. Reduksi $\\twoheadrightarrow_{\\beta\\eta}$ adalah nol langkah atau lebih."
+      },
+      {
+        "title": "Teoremanya",
+        "detail": "Bila $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $M \\twoheadrightarrow_{\\beta\\eta} Q$, ada $N$ dengan $P \\twoheadrightarrow_{\\beta\\eta} N$ dan $Q \\twoheadrightarrow_{\\beta\\eta} N$. Akibatnya, bentuk normal-$\\beta\\eta$ sebuah term, bila ada, hanya satu."
+      },
+      {
+        "title": "Lema 1: satu langkah adalah langkah paralel",
+        "detail": "$M \\rightarrow_{\\beta\\eta} M'$ menjamin $M \\Rightarrow_{\\beta\\eta} M'$. Kasus barunya kontraksi-$\\eta$ di puncak: dari $N \\Rightarrow_{\\beta\\eta} N$ dan aturan 5, $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$."
+      },
+      {
+        "title": "Lema 2: langkah paralel bisa diurai",
+        "detail": "$M \\Rightarrow_{\\beta\\eta} M'$ menjamin $M \\twoheadrightarrow_{\\beta\\eta} M'$. Kasus barunya aturan 5: buang dulu pembungkus dengan satu kontraksi-$\\eta$, lalu jalankan deretan langkah dari hipotesis induksi."
+      },
+      {
+        "title": "Lema 3 dan penutup",
+        "detail": "Kedua lema menjepit $\\Rightarrow_{\\beta\\eta}$ di antara $\\rightarrow_{\\beta\\eta}$ dan $\\twoheadrightarrow_{\\beta\\eta}$, sehingga $\\twoheadrightarrow_{\\beta\\eta}$ adalah tutupan transitif $\\Rightarrow_{\\beta\\eta}$. Karena $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser dan sifat itu menular ke tutupan transitif, teorema terbukti."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa menunjukkan bahwa dua cara menyederhanakan term lambda, yang sama-sama boleh menjalankan fungsi dan membuang pembungkus yang hanya meneruskan, selalu bisa dipertemukan lagi; kamu bisa memakai ulang susunan bukti yang sudah ada dan hanya menambal kasus yang baru; dan kamu bisa menyimpulkan bahwa hasil akhir penyederhanaan seperti itu paling banyak satu."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Resep Lama, Satu Bahan Baru",
+      "body": "Pernahkah kamu melihat seseorang memasak dari resep yang sudah ia hafal, lalu suatu hari menambahkan satu bahan baru? Ia tidak menulis ulang seluruh resep. Ia membaca langkah demi langkah seperti biasa, dan di satu tempat saja ia berhenti: \"Di sini bahan baru masuk. Apakah langkah ini masih berjalan?\" Bila di setiap langkah jawabannya ya, masakan jadi seperti biasanya.\nMatematikawan sering bekerja dengan cara yang sama. Di bagian sebelumnya kita sudah punya bukti yang lengkap bahwa reduksi-β bersifat Church–Rosser. Bukti itu tersusun dari tiga potong: satu langkah adalah satu langkah paralel, satu langkah paralel bisa diurai menjadi langkah-langkah biasa, dan teorema kisi yang meneruskan titik temu ke deretan langkah.\nSekarang ada bahan baru: kontraksi-η, langkah yang membuang pembungkus yang hanya meneruskan. Bagian ini sangat pendek di naskah aslinya, karena hampir semua pekerjaannya sudah selesai. Yang perlu kita lakukan hanyalah membaca ulang bukti lama langkah demi langkah dan berhenti di tempat bahan baru masuk. Ternyata hanya ada dua tempat seperti itu, dan di keduanya buktinya tetap berjalan."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Warung Tepi Hutan Jati",
+        "title": "Sore di Tepi Jalan Lingkar",
+        "analogy": "Di Kabupaten Batang, antara Gringsing dan Weleri, hutan jati Alas Roban dibelah tiga jalan: tanjakan dan tikungan jalan lama peninggalan Jalan Raya Pos, Jalan Lingkar Alas Roban yang lebih landai, dan jalan tol Batang–Semarang. Di tepi jalan lingkar, Bu Karsinah membuka warung makan berdinding gedek, anyaman bambu, yang menjual nasi megono dan kopi tubruk untuk sopir truk. Anaknya, Nadhira, yang dipanggil Dhira, duduk di kelas delapan. Kakeknya, Mbah Sutarjo, dulu sopir truk Pantura selama tiga puluh tahun. Sore ini sepupu Dhira, Mas Haikal, siswa SMK jurusan otomotif, datang membawa robot buatannya, Si Rambu.",
+        "explanation": "Bab ini membuktikan sifat Church–Rosser: bila sebuah term bisa disederhanakan ke dua arah, kedua hasilnya selalu bisa dipertemukan lagi. Topik-topik sebelumnya di bab ini menetapkan definisi sifat itu, memperkenalkan reduksi paralel, dan membuktikan teorema untuk reduksi-$\\beta$ dan untuk reduksi-$\\beta\\eta$ paralel.\nTopik ini, penutup bab, menyelesaikan kasus terakhir: reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$, yang mencampur kontraksi-$\\beta$ dengan kontraksi-$\\eta$.\nIsinya empat pernyataan: dua lema yang menghubungkan langkah tunggal dengan langkah paralel, satu lema yang menyamakan $\\twoheadrightarrow_{\\beta\\eta}$ dengan tutupan transitif langkah paralel, dan teorema utamanya.",
+        "formula": "M \\twoheadrightarrow_{\\beta\\eta} P,\\; M \\twoheadrightarrow_{\\beta\\eta} Q \\;\\Longrightarrow\\; \\text{ada } N:\\; P \\twoheadrightarrow_{\\beta\\eta} N,\\; Q \\twoheadrightarrow_{\\beta\\eta} N",
+        "formulaCaption": "Teorema yang dibuktikan topik ini: sifat Church–Rosser untuk reduksi-βη.",
+        "image": "/images/church-rosser-reduksi-beta-eta/hero.webp",
+        "imageCaption": "Sore di tepi Jalan Lingkar Alas Roban: warung berdinding gedek di bawah pohon jati, seorang ibu berkerudung merah jambu menuang kopi, seorang kakek bertopi pet hijau zaitun duduk di bangku panjang, seorang anak berkerudung biru muda dan seorang remaja berkacamata berdiri di samping robot bambu berkepala lampu kuningan."
+      },
+      {
+        "id": "sec-recall-terms",
+        "badge": "Pengingat · Term dan Substitusi",
+        "title": "Kartu-Kartu di Papan Rute",
+        "analogy": "Di dinding gedek warung, Mas Haikal memasang Papan Rute: pasak-pasak kuningan berbaris rapi, tempat menggantung Kartu Rute dari bilah bambu. Setiap kartu menggambarkan sebuah rencana perjalanan. Ada kartu yang berbunyi \"rute yang menunggu muatan\", dengan lubang kosong di beberapa tempat. Ada kartu muatan yang bisa diselipkan ke lubang itu. \"Si Rambu membaca kartu-kartu ini seperti kita membaca term lambda,\" kata Mas Haikal.",
+        "explanation": "Dari bab sebelumnya: term lambda dibentuk dari variabel, abstraksi $\\lambda x.\\, N$, dan aplikasi $PQ$. Abstraksi adalah fungsi yang menunggu argumen; $x$ adalah tempat argumen itu nanti masuk.\nSubstitusi $N[Q/x]$ mengganti setiap kemunculan bebas $x$ di $N$ dengan $Q$, dengan penggantian nama variabel terikat bila perlu agar variabel bebas $Q$ tidak tertangkap.\nVariabel bebas dihitung oleh $\\mathrm{FV}$: $\\mathrm{FV}(x) = \\{x\\}$, $\\mathrm{FV}(\\lambda x.\\, N) = \\mathrm{FV}(N) \\setminus \\{x\\}$, dan $\\mathrm{FV}(PQ) = \\mathrm{FV}(P) \\cup \\mathrm{FV}(Q)$.\nSeperti di seluruh bab, term yang hanya berbeda nama variabel terikat dianggap term yang sama, dan kesamaan term ditulis $\\equiv$.",
+        "formula": "\\mathrm{FV}(\\lambda x.\\, ((\\lambda y.\\, y)f)x) = \\{f\\}",
+        "formulaCaption": "Contoh hitungan variabel bebas yang akan dipakai lagi nanti."
+      },
+      {
+        "id": "sec-recall-beta",
+        "badge": "Pengingat · Kontraksi-β",
+        "title": "Gerak Pertama: Isi",
+        "analogy": "Si Rambu mengangkat lengan berpapan merah soga. \"Ini gerak Isi,\" kata Mas Haikal. \"Kalau ada rute yang menunggu muatan, dan kartu muatan sudah diselipkan di sampingnya, Si Rambu menaruh muatan itu ke setiap lubang, lalu mencabut bingkai rutenya.\" Dhira memperhatikan kartu muatan disalin ke tiga lubang sekaligus.",
+        "explanation": "Dari topik reduksi-$\\beta$: term berbentuk $(\\lambda x.\\, N)Q$ disebut redeks, dan kontraksi-$\\beta$ adalah relasi kompatibel terkecil dengan $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$.\nKompatibel berarti satu langkah boleh dikerjakan di mana pun di dalam term: di badan abstraksi, di fungsi, atau di argumen sebuah aplikasi.\nPerhatikan bahwa $N[Q/x]$ bisa memuat banyak salinan $Q$, satu untuk setiap kemunculan bebas $x$ di $N$. Bila $Q$ sendiri memuat redeks, redeks itu ikut tersalin. Fakta ini akan penting ketika kita melihat mengapa bukti harus memutar lewat reduksi paralel.",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]",
+        "formulaCaption": "Kontraksi-β: fungsi dijalankan pada argumennya."
+      },
+      {
+        "id": "sec-recall-eta",
+        "badge": "Pengingat · Kontraksi-η",
+        "title": "Gerak Kedua: Pintas",
+        "analogy": "Lengan Si Rambu yang berpapan nila terangkat. \"Ini gerak Pintas,\" kata Mas Haikal. \"Perusahaan ekspedisi kadang memasang gudang transit di rute: truk pertama menurunkan muatan, truk kedua mengangkutnya tanpa membuka karungnya. Gudang seperti itu hanya meneruskan. Si Rambu boleh mencabutnya dari kartu, dan muatan yang tiba di Weleri tetap sama.\"",
+        "explanation": "Dari topik konversi-$\\eta$: kontraksi-$\\eta$ adalah relasi kompatibel terkecil dengan $\\lambda x.\\, Nx \\rightarrow_\\eta N$, asalkan $x \\notin \\mathrm{FV}(N)$.\nTerm $\\lambda x.\\, Nx$ menerima argumen lalu langsung menyerahkannya kepada $N$. Untuk setiap argumen $Q$, $(\\lambda x.\\, Nx)Q \\rightarrow_\\beta NQ$, persis seperti $N$ sendiri yang diberi $Q$. Jadi sebagai fungsi, pembungkus itu tidak menambah apa-apa.\nSyarat $x \\notin \\mathrm{FV}(N)$ memastikan bahwa $N$ tidak bergantung pada argumen yang sedang lewat. Tanpa syarat itu, $\\lambda x.\\, (fx)x$ akan disusutkan menjadi $fx$, term yang berperilaku lain.",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\qquad (x \\notin \\mathrm{FV}(N))",
+        "formulaCaption": "Kontraksi-η: pembungkus yang hanya meneruskan dibuang."
+      },
+      {
+        "id": "sec-one-step",
+        "badge": "Definisi · Satu Langkah βη",
+        "title": "Satu Gerak, Isi atau Pintas",
+        "analogy": "\"Jadi setiap kali Si Rambu bergerak,\" kata Dhira, \"ia memilih salah satu: Isi atau Pintas. Dan ia boleh memilih tempat di mana saja di kartu, walaupun tempat itu terselip jauh di dalam.\" Mas Haikal mengangguk. \"Satu gerak, satu tempat.\"",
+        "explanation": "Naskah menulis $\\rightarrow_{\\beta\\eta}$ untuk satu langkah reduksi-$\\beta\\eta$: satu kontraksi-$\\beta$ atau satu kontraksi-$\\eta$.\nKarena kedua kontraksi kompatibel, gabungannya juga kompatibel, dan kita bisa membukanya menjadi lima aturan induktif:\n(1) $(\\lambda x.\\, N)Q \\rightarrow_{\\beta\\eta} N[Q/x]$;\n(2) $\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N$, asalkan $x \\notin \\mathrm{FV}(N)$;\n(3) bila $N \\rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, N \\rightarrow_{\\beta\\eta} \\lambda x.\\, N'$;\n(4) bila $P \\rightarrow_{\\beta\\eta} P'$, maka $PQ \\rightarrow_{\\beta\\eta} P'Q$;\n(5) bila $Q \\rightarrow_{\\beta\\eta} Q'$, maka $PQ \\rightarrow_{\\beta\\eta} PQ'$.\nBukti Lema 1 nanti adalah induksi pada penurunan dengan kelima aturan ini.",
+        "formula": "\\dfrac{}{(\\lambda x.\\, N)Q \\rightarrow_{\\beta\\eta} N[Q/x]} \\qquad \\dfrac{x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N}",
+        "formulaCaption": "Dua aturan pangkal satu langkah βη; tiga aturan lain membawanya masuk ke dalam term."
+      },
+      {
+        "id": "sec-reduction",
+        "badge": "Definisi · Reduksi βη",
+        "title": "Deretan Gerak dari Batang ke Weleri",
+        "analogy": "Mbah Sutarjo, yang sejak tadi mendengarkan dari bangku panjang, menyela. \"Perjalanan itu deretan belokan. Dari Batang ke Weleri, aku dulu menghitung: sekian tikungan, sekian tanjakan. Kalau truknya tak berangkat, deretannya kosong, tapi itu juga perjalanan, perjalanan nol belokan.\"",
+        "explanation": "Dari topik konversi-$\\eta$: reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$, adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$ dan $\\rightarrow_\\eta$.\nDengan kata lain, $M \\twoheadrightarrow_{\\beta\\eta} M'$ tepat bila ada barisan $M \\equiv M_1 \\rightarrow_{\\beta\\eta} M_2 \\rightarrow_{\\beta\\eta} \\cdots \\rightarrow_{\\beta\\eta} M_k \\equiv M'$ dengan $k \\ge 1$. Bila $k = 1$, barisan itu tak punya langkah dan $M \\equiv M'$.\nDua sifat yang sering dipakai: $\\twoheadrightarrow_{\\beta\\eta}$ transitif, karena dua barisan bisa disambung; dan $\\twoheadrightarrow_{\\beta\\eta}$ kompatibel, karena setiap langkah di dalam $N$ juga langkah di dalam $\\lambda x.\\, N$, di dalam $NQ$, dan di dalam $PN$.",
+        "formula": "M \\equiv M_1 \\rightarrow_{\\beta\\eta} M_2 \\rightarrow_{\\beta\\eta} \\cdots \\rightarrow_{\\beta\\eta} M_k \\equiv M'",
+        "formulaCaption": "Reduksi-βη: nol langkah atau lebih, tiap langkah β atau η."
+      },
+      {
+        "id": "sec-recall-cr",
+        "badge": "Pengingat · Sifat Church–Rosser",
+        "title": "Simpang yang Selalu Bertemu Lagi",
+        "analogy": "\"Dari simpang Banyuputih,\" lanjut Mbah Sutarjo, \"truk bisa naik ke tanjakan lama, bisa ambil jalan lingkar. Dulu sopir-sopir bertaruh siapa yang lebih cepat. Tapi tak ada yang pernah bertanya apakah keduanya bertemu lagi. Tentu bertemu. Semuanya turun ke Weleri.\"",
+        "explanation": "Dari topik definisi sifat Church–Rosser: relasi $\\to$ pada term bersifat Church–Rosser bila setiap kali $M \\to P$ dan $M \\to Q$, ada $N$ dengan $P \\to N$ dan $Q \\to N$.\nYang penting: relasi yang sama dipakai di keempat sisi. Untuk $\\twoheadrightarrow_{\\beta\\eta}$, artinya dua deretan penyederhanaan dari $M$ bisa diteruskan dengan deretan lagi sampai bertemu.\nNaskah memberi tafsiran komputasinya. Term dalam bentuk normal adalah \"nilai\", dan relasi reduksi adalah \"aturan hitung\". Sifat Church–Rosser berkata bahwa bila ada lebih dari satu cara melanjutkan hitungan, nilai ungkapan itu tetap hanya satu.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow & & \\searrow \\\\ P & & Q \\\\ \\searrow & & \\swarrow \\\\ & N & \\end{array}",
+        "formulaCaption": "Gambar berlian: dua cabang dari M bertemu lagi di N."
+      },
+      {
+        "id": "sec-recall-grid",
+        "badge": "Pengingat · Teorema Kisi",
+        "title": "Anyaman Gedek, Petak demi Petak",
+        "analogy": "Dhira mengetuk dinding gedek warung. Bilah-bilah bambu di dinding itu dianyam menyilang: bilah mendatar lewat di atas lalu di bawah bilah tegak, petak demi petak, dari sudut kiri atas sampai sudut kanan bawah. \"Begini cara teorema kisi bekerja,\" kata Mas Haikal. \"Setiap petak cukup disambung dengan petak di atasnya dan petak di kirinya.\"",
+        "explanation": "Dari topik definisi sifat Church–Rosser: bila $\\to$ bersifat Church–Rosser dan $\\to^{+}$ adalah relasi transitif terkecil yang memuat $\\to$, maka $\\to^{+}$ juga bersifat Church–Rosser.\nMisalkan $M \\to P_1 \\to \\cdots \\to P_m$ dan $M \\to Q_1 \\to \\cdots \\to Q_n$. Susun kisi term $N_{i,j}$ dengan $N_{0,0} = M$, tepi kiri $N_{i,0} = P_i$, dan tepi atas $N_{0,j} = Q_j$.\nPetak lain diisi satu per satu: $N_{i,j}$ adalah term $R$ dengan $N_{i-1,j} \\to R$ dan $N_{i,j-1} \\to R$. Term seperti itu selalu ada karena $\\to$ bersifat Church–Rosser.\nDi akhir, $N_{m,0} \\to \\cdots \\to N_{m,n}$ dan $N_{0,n} \\to \\cdots \\to N_{m,n}$. Sudut $N_{m,n}$ adalah titik temu kedua deretan.",
+        "formula": "\\begin{array}{ccc} N_{i-1,j-1} & \\to & N_{i-1,j} \\\\ \\downarrow & & \\downarrow \\\\ N_{i,j-1} & \\to & N_{i,j} \\end{array}",
+        "formulaCaption": "Satu petak kisi: titik temu satu langkah, diulang sampai sudut terakhir.",
+        "image": "/images/church-rosser-reduksi-beta-eta/section-gedek.webp",
+        "imageCaption": "Dinding gedek anyaman bambu di warung, bilah mendatar dan tegak saling menyilang; dua deretan pasak kuningan berjalan dari satu pasak di sudut kiri atas, satu menurun dan satu mendatar, dan seutas benang emas menyambung keduanya di sudut kanan bawah."
+      },
+      {
+        "id": "sec-recall-parallel",
+        "badge": "Pengingat · Reduksi Paralel βη",
+        "title": "Sapuan: Banyak Gerak Sekaligus",
+        "analogy": "Mas Haikal memutar engkol di punggung Si Rambu. Robot itu tidak lagi bergerak satu per satu. Ia menyapukan kedua lengannya dari ujung kiri kartu ke ujung kanan, dan dalam satu sapuan beberapa Isi dan beberapa Pintas dikerjakan sekaligus. \"Sapuan,\" kata Mas Haikal. \"Si Rambu boleh mengerjakan tempat mana pun yang sudah tampak di kartu, boleh juga membiarkannya.\"",
+        "explanation": "Dari topik reduksi-$\\beta\\eta$ paralel: $\\Rightarrow_{\\beta\\eta}$ didefinisikan oleh lima aturan.\n(1) $x \\Rightarrow_{\\beta\\eta} x$.\n(2) Bila $N \\Rightarrow_{\\beta\\eta} N'$, maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$.\n(3) Bila $P \\Rightarrow_{\\beta\\eta} P'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $PQ \\Rightarrow_{\\beta\\eta} P'Q'$.\n(4) Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]$.\n(5) Bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $x \\notin \\mathrm{FV}(N)$, maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$.\nSatu langkah paralel boleh mengerjakan banyak redeks sekaligus, tetapi hanya redeks yang sudah ada di term asal. Redeks yang baru muncul karena langkah itu menunggu langkah berikutnya.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad Q \\Rightarrow_{\\beta\\eta} Q'}{(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]} \\qquad \\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}",
+        "formulaCaption": "Aturan 4 dan aturan 5 reduksi paralel: dua jenis gerak, dikerjakan bersamaan dengan gerak di dalamnya.",
+        "image": "/images/church-rosser-reduksi-beta-eta/section-sapuan.webp",
+        "imageCaption": "Robot bambu berkepala lampu kuningan menyapukan dua lengannya, berpapan merah soga dan nila, di atas sederet bilah bambu di meja warung; beberapa bilah sedang terangkat sekaligus, sebagian lain dibiarkan."
+      },
+      {
+        "id": "sec-rule-two-note",
+        "badge": "Catatan · Aturan 2",
+        "title": "Satu Salah Tulis di Aturan Kedua",
+        "analogy": "Dhira membaca salinan naskah yang dicetak Mas Haikal dan mengernyit. \"Di aturan kedua tertulis panah β biasa, bukan panah sapuan.\" Mas Haikal tersenyum. \"Mata yang teliti. Lihat bagaimana aturan itu dipakai di semua bukti. Yang dipakai selalu panah sapuan.\"",
+        "explanation": "Naskah asli menulis aturan 2 reduksi paralel sebagai \"bila $N \\rightarrow_\\beta N'$, maka $\\lambda x.\\, N \\Rightarrow \\lambda x.\\, N'$\", baik untuk reduksi-$\\beta$ paralel maupun untuk reduksi-$\\beta\\eta$ paralel.\nSemua bukti di naskah memakai aturan itu dengan hipotesis induksi berbentuk $N \\Rightarrow N'$, misalnya di bukti bahwa langkah paralel bisa diurai dan di bukti lema perkembangan lengkap. Bacaan yang membuat bukti-bukti itu berjalan adalah \"bila $N \\Rightarrow_{\\beta\\eta} N'$\".\nDi topik ini kita memakai bacaan itu. Dengan bacaan harfiah, beberapa langkah bukti macet. Misalnya $\\lambda z.\\, \\lambda x.\\, fx \\rightarrow_{\\beta\\eta} \\lambda z.\\, f$ tidak lagi menjadi satu langkah paralel, karena $\\lambda x.\\, fx \\rightarrow_\\beta f$ tidak berlaku. Teoremanya sendiri tetap benar.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N'}{\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'}",
+        "formulaCaption": "Aturan 2 seperti yang dipakai di seluruh bukti."
+      },
+      {
+        "id": "sec-recall-refl",
+        "badge": "Pengingat · Sapuan Kosong",
+        "title": "Sapuan yang Tak Mencoret Apa-Apa",
+        "analogy": "\"Kalau Si Rambu menyapu tanpa mengerjakan apa pun?\" tanya Dhira. \"Itu tetap sapuan,\" jawab Mas Haikal. \"Kartunya keluar sama seperti masuk.\" Sapuan kosong itu kelihatan remeh, tetapi nanti justru ia yang menolong di kasus Pintas.",
+        "explanation": "Dari topik reduksi-$\\beta\\eta$ paralel: $M \\Rightarrow_{\\beta\\eta} M$ untuk setiap term $M$. Naskah menjadikannya latihan.\nBuktinya induksi pada pembentukan $M$. Bila $M$ variabel $x$, aturan 1 memberi $x \\Rightarrow_{\\beta\\eta} x$. Bila $M \\equiv \\lambda x.\\, N$, hipotesis induksi memberi $N \\Rightarrow_{\\beta\\eta} N$, dan aturan 2 memberi $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N$. Bila $M \\equiv PQ$, hipotesis induksi memberi $P \\Rightarrow_{\\beta\\eta} P$ dan $Q \\Rightarrow_{\\beta\\eta} Q$, dan aturan 3 memberi $PQ \\Rightarrow_{\\beta\\eta} PQ$.\nAturan 4 dan 5 tidak diperlukan sama sekali.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M",
+        "formulaCaption": "Setiap term tereduksi paralel menjadi dirinya sendiri."
+      },
+      {
+        "id": "sec-recall-development",
+        "badge": "Pengingat · Sapuan Tuntas",
+        "title": "Mengerjakan Semua yang Tampak",
+        "analogy": "Mas Haikal menekan tombol kuningan ketiga di dada Si Rambu. \"Sapuan Tuntas,\" katanya. \"Sekarang Si Rambu tak boleh memilih. Setiap Isi dan setiap Pintas yang tampak di kartu harus dikerjakan.\"",
+        "explanation": "Dari topik reduksi-$\\beta\\eta$ paralel: perkembangan lengkap-$\\beta\\eta$ $M^{*\\beta\\eta}$ didefinisikan dengan lima klausa:\n$x^{*\\beta\\eta} = x$;\n$(\\lambda x.\\, N)^{*\\beta\\eta} = \\lambda x.\\, N^{*\\beta\\eta}$;\n$(PQ)^{*\\beta\\eta} = P^{*\\beta\\eta} Q^{*\\beta\\eta}$ bila $P$ bukan abstraksi;\n$((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]$;\n$(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta}$ bila $x \\notin \\mathrm{FV}(N)$.\nKlausa kedua dan kelima sama-sama cocok untuk term berbentuk $\\lambda x.\\, Nx$ dengan $x \\notin \\mathrm{FV}(N)$. Sesuai namanya, yang dimaksud adalah klausa kelima: pembungkus itu redeks, jadi ikut dikerjakan.",
+        "formula": "(\\lambda x.\\, ((\\lambda y.\\, y)f)x)^{*\\beta\\eta} = ((\\lambda y.\\, y)f)^{*\\beta\\eta} = f",
+        "formulaCaption": "Contoh perkembangan lengkap: pembungkus dan redeks di dalamnya sama-sama dikerjakan."
+      },
+      {
+        "id": "sec-recall-pbe-cr",
+        "badge": "Pengingat · Sapuan Bersifat Church–Rosser",
+        "title": "Semua Sapuan Menuju Sapuan Tuntas",
+        "analogy": "\"Apa pun yang kamu kerjakan dalam satu sapuan,\" kata Mas Haikal, \"hasilnya masih bisa disapu sekali lagi sampai sama dengan hasil Sapuan Tuntas. Jadi dua sapuan yang berbeda dari kartu yang sama selalu bisa bertemu di sana.\"",
+        "explanation": "Dari topik reduksi-$\\beta\\eta$ paralel: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Buktinya induksi pada penurunan $M \\Rightarrow_{\\beta\\eta} M'$, memakai lema substitusi: bila $M \\Rightarrow_{\\beta\\eta} M'$ dan $R \\Rightarrow_{\\beta\\eta} R'$, maka $M[R/y] \\Rightarrow_{\\beta\\eta} M'[R'/y]$.\nDari situ, sifat Church–Rosser untuk $\\Rightarrow_{\\beta\\eta}$ langsung mengikuti: bila $M \\Rightarrow_{\\beta\\eta} P$ dan $M \\Rightarrow_{\\beta\\eta} Q$, maka $P \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$ dan $Q \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$.\nInilah potong pertama yang kita warisi. Bagian ini tidak membuktikannya ulang; ia memakainya.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow\\!\\!\\!\\swarrow & & \\searrow\\!\\!\\!\\searrow \\\\ P & & Q \\\\ \\searrow\\!\\!\\!\\searrow & & \\swarrow\\!\\!\\!\\swarrow \\\\ & M^{*\\beta\\eta} & \\end{array}",
+        "formulaCaption": "Dua langkah paralel dari M bertemu di perkembangan lengkapnya (panah ganda melambangkan ⇒βη)."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Rencana · Tiga Potong Warisan",
+        "title": "Jembatan yang Sama, Satu Papan Baru",
+        "analogy": "Mbah Sutarjo bercerita tentang jembatan-jembatan kecil di jalan lama. \"Waktu jalan diperlebar, jembatan lama tak dibongkar. Mandornya memeriksa tiap tiang. Yang masih kuat dibiarkan, yang perlu ditambal ditambal. Hanya di dua tempat mereka menambah papan.\"",
+        "explanation": "Naskah membuktikan teorema untuk $\\twoheadrightarrow_{\\beta\\eta}$ dengan susunan yang sama persis dengan bukti untuk $\\twoheadrightarrow_\\beta$ di bagian sebelumnya:\nLema 1: bila $M \\rightarrow_{\\beta\\eta} M'$, maka $M \\Rightarrow_{\\beta\\eta} M'$.\nLema 2: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M \\twoheadrightarrow_{\\beta\\eta} M'$.\nLema 3: $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$.\nTeorema: $\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser.\nBahan baru, kontraksi-$\\eta$, hanya menambah satu kasus di Lema 1 dan satu kasus di Lema 2. Lema 3 dan teorema tidak berubah sama sekali.",
+        "formula": "\\rightarrow_{\\beta\\eta} \\;\\subseteq\\; \\Rightarrow_{\\beta\\eta} \\;\\subseteq\\; \\twoheadrightarrow_{\\beta\\eta}",
+        "formulaCaption": "Inti Lema 1 dan Lema 2: langkah paralel terjepit di antara satu langkah dan deretan langkah."
+      },
+      {
+        "id": "sec-lemma-one",
+        "badge": "Lema 1 · Pernyataan",
+        "title": "Satu Gerak Adalah Satu Sapuan",
+        "analogy": "\"Kalau Si Rambu hanya mengerjakan satu Isi atau satu Pintas,\" kata Dhira pelan, \"itu sama saja dengan sapuan yang hanya mengerjakan satu tempat dan membiarkan yang lain.\" Mas Haikal mengacungkan jempol. \"Itu Lema 1.\"",
+        "explanation": "Lema naskah: bila $M \\rightarrow_{\\beta\\eta} M'$, maka $M \\Rightarrow_{\\beta\\eta} M'$.\nBuktinya induksi pada penurunan $M \\rightarrow_{\\beta\\eta} M'$ dengan lima aturan satu langkah. Naskah menulis: bila langkahnya kontraksi-$\\eta$, pakai teorema $M \\Rightarrow_{\\beta\\eta} M$; kasus-kasus lain seperti di bagian reduksi-$\\beta$.\nTiga bagian berikut merinci setiap kasus: kasus baru kontraksi-$\\eta$ di puncak, kasus kontraksi-$\\beta$ di puncak, dan tiga kasus kompatibilitas.",
+        "formula": "M \\rightarrow_{\\beta\\eta} M' \\;\\Longrightarrow\\; M \\Rightarrow_{\\beta\\eta} M'",
+        "formulaCaption": "Lema 1."
+      },
+      {
+        "id": "sec-lemma-one-eta",
+        "badge": "Lema 1 · Kasus Baru",
+        "title": "Mencabut Satu Gudang Transit",
+        "analogy": "Pak Casmadi, sopir truk ekspedisi langganan warung, menunjukkan surat jalannya: muatan dari Pekalongan diturunkan di gudang transit Gringsing lalu dinaikkan ke truk lain menuju Semarang, tanpa karung dibuka. Si Rambu menggerakkan papan nila sekali, dan gudang itu hilang dari kartu. \"Satu Pintas,\" kata Mas Haikal. \"Dan itu juga satu sapuan: sapuan yang mencabut gudang itu dan tidak menyentuh apa pun di rute sisanya.\"",
+        "explanation": "Kasus: langkahnya kontraksi-$\\eta$ di puncak, jadi $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N$ dengan $x \\notin \\mathrm{FV}(N)$.\nMenurut teorema sapuan kosong, $N \\Rightarrow_{\\beta\\eta} N$.\nAturan 5 reduksi paralel, dengan hipotesis $N \\Rightarrow_{\\beta\\eta} N$ dan syarat $x \\notin \\mathrm{FV}(N)$, memberi $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$. Itulah $M \\Rightarrow_{\\beta\\eta} M'$.\nNaskah hanya menyebut teorema sapuan kosong; aturan 5 adalah bahan kedua yang menyambungkannya. Contoh: $\\lambda x.\\, gx \\rightarrow_\\eta g$, dan memang $\\lambda x.\\, gx \\Rightarrow_{\\beta\\eta} g$ karena $g \\Rightarrow_{\\beta\\eta} g$ oleh aturan 1.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N}",
+        "formulaCaption": "Kasus baru Lema 1: sapuan kosong di dalam, aturan 5 di luar.",
+        "image": "/images/church-rosser-reduksi-beta-eta/section-pintas.webp",
+        "imageCaption": "Di meja warung, robot bambu mencabut satu bilah bambu kecil bergambar gudang beratap seng dari tengah deretan bilah, dan dua bilah di kiri-kanannya langsung bersentuhan; seorang sopir berkumis tebal memegang lembar surat jalan kosong."
+      },
+      {
+        "id": "sec-lemma-one-beta",
+        "badge": "Lema 1 · Kasus Lama",
+        "title": "Satu Isi, Dua Sapuan Kosong",
+        "analogy": "\"Gerak Isi juga satu sapuan,\" lanjut Mas Haikal. \"Si Rambu menaruh muatan ke lubang-lubangnya, dan di dalam rute maupun di dalam muatan ia tidak mengubah apa-apa.\"",
+        "explanation": "Kasus: langkahnya kontraksi-$\\beta$ di puncak, jadi $M \\equiv (\\lambda x.\\, N)Q$ dan $M' \\equiv N[Q/x]$.\nMenurut teorema sapuan kosong, $N \\Rightarrow_{\\beta\\eta} N$ dan $Q \\Rightarrow_{\\beta\\eta} Q$.\nAturan 4 reduksi paralel memberi $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N[Q/x]$.\nIni persis bukti naskah untuk reduksi-$\\beta$, hanya panahnya kini $\\Rightarrow_{\\beta\\eta}$. Aturan 4 reduksi-$\\beta\\eta$ paralel sama bentuknya dengan aturan 4 reduksi-$\\beta$ paralel, jadi tidak ada yang perlu diubah.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N \\quad Q \\Rightarrow_{\\beta\\eta} Q}{(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N[Q/x]}",
+        "formulaCaption": "Kasus kontraksi-β di puncak."
+      },
+      {
+        "id": "sec-lemma-one-inner",
+        "badge": "Lema 1 · Kasus di Dalam",
+        "title": "Gerak yang Terselip Jauh di Dalam",
+        "analogy": "Kadang gudang transit tersembunyi di tengah rute panjang, di dalam kartu yang terselip di kartu lain. Si Rambu tetap bisa menjangkaunya. \"Sapuannya mengerjakan tempat itu,\" kata Mas Haikal, \"dan di bagian lain kartu ia menyapu kosong.\"",
+        "explanation": "Naskah hanya merinci kasus puncak; tiga kasus kompatibilitas ditambahkan di sini agar induksinya lengkap.\nBila $\\lambda x.\\, N \\rightarrow_{\\beta\\eta} \\lambda x.\\, N'$ karena $N \\rightarrow_{\\beta\\eta} N'$: hipotesis induksi memberi $N \\Rightarrow_{\\beta\\eta} N'$, dan aturan 2 memberi $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$.\nBila $PQ \\rightarrow_{\\beta\\eta} P'Q$ karena $P \\rightarrow_{\\beta\\eta} P'$: hipotesis induksi memberi $P \\Rightarrow_{\\beta\\eta} P'$, sapuan kosong memberi $Q \\Rightarrow_{\\beta\\eta} Q$, dan aturan 3 memberi $PQ \\Rightarrow_{\\beta\\eta} P'Q$.\nBila $PQ \\rightarrow_{\\beta\\eta} PQ'$ karena $Q \\rightarrow_{\\beta\\eta} Q'$: simetris, dengan $P \\Rightarrow_{\\beta\\eta} P$.",
+        "formula": "\\dfrac{P \\Rightarrow_{\\beta\\eta} P' \\quad Q \\Rightarrow_{\\beta\\eta} Q}{PQ \\Rightarrow_{\\beta\\eta} P'Q}",
+        "formulaCaption": "Kasus langkah di fungsi sebuah aplikasi."
+      },
+      {
+        "id": "sec-lemma-one-example",
+        "badge": "Contoh · Lema 1",
+        "title": "Pintas di Dalam Muatan",
+        "analogy": "Mas Haikal menyusun kartu: sebuah rute yang menunggu muatan, dan kartu muatan yang di dalamnya ada gudang transit. Si Rambu mencabut gudang di dalam muatan itu saja. Dhira menghitung: satu gerak, dan itu satu sapuan yang menyapu kosong di rute luarnya.",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv (\\lambda f.\\, fz)(\\lambda y.\\, gy)$. Pembungkus $\\lambda y.\\, gy$ di argumen boleh dibuang karena $y \\notin \\mathrm{FV}(g)$, jadi $M \\rightarrow_{\\beta\\eta} (\\lambda f.\\, fz)g$: aturan satu langkah nomor 2 (pembungkus di puncak) dipakai di dalam argumen lewat aturan nomor 5.\nLema 1 menjamin langkah paralelnya: $\\lambda y.\\, gy \\Rightarrow_{\\beta\\eta} g$ oleh aturan 5 (dengan $g \\Rightarrow_{\\beta\\eta} g$), dan $\\lambda f.\\, fz \\Rightarrow_{\\beta\\eta} \\lambda f.\\, fz$ oleh sapuan kosong. Aturan 3 menyambung keduanya.\nPerhatikan bahwa $\\lambda f.\\, fz$ bukan pembungkus-$\\eta$: argumen terakhir di badannya $z$, bukan $f$.",
+        "formula": "(\\lambda f.\\, fz)(\\lambda y.\\, gy) \\Rightarrow_{\\beta\\eta} (\\lambda f.\\, fz)g",
+        "formulaCaption": "Satu langkah η di argumen adalah satu langkah paralel."
+      },
+      {
+        "id": "sec-lemma-two",
+        "badge": "Lema 2 · Pernyataan",
+        "title": "Satu Sapuan, Diurai Gerak demi Gerak",
+        "analogy": "\"Sekarang kebalikannya,\" kata Mas Haikal. \"Setiap sapuan bisa ditulis ulang sebagai beberapa gerak satu per satu. Kalau Si Rambu mengerjakan tiga tempat sekaligus, aku bisa mengerjakannya dengan tangan, satu tempat demi satu tempat, dan hasilnya sama.\"",
+        "explanation": "Lema naskah: bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M \\twoheadrightarrow_{\\beta\\eta} M'$.\nBuktinya induksi pada penurunan $M \\Rightarrow_{\\beta\\eta} M'$ dengan lima aturan reduksi paralel. Naskah merinci hanya aturan 5, yang baru. Empat aturan lain ditangani seperti di bagian reduksi-$\\beta$, dengan $\\twoheadrightarrow_{\\beta\\eta}$ menggantikan $\\twoheadrightarrow_\\beta$.\nDua bagian berikut merinci kasus aturan 5 dan keempat kasus lama.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\;\\Longrightarrow\\; M \\twoheadrightarrow_{\\beta\\eta} M'",
+        "formulaCaption": "Lema 2."
+      },
+      {
+        "id": "sec-lemma-two-eta",
+        "badge": "Lema 2 · Kasus Baru",
+        "title": "Cabut Gudangnya Dulu",
+        "analogy": "Dhira mencoba mengurai satu sapuan dengan tangan. Kartunya: sebuah gudang transit, dan di dalam rute sesudah gudang itu ada satu Isi yang belum dikerjakan. \"Cabut gudangnya dulu,\" saran Mbah Sutarjo, yang biasa memecah perjalanan panjang menjadi potongan. \"Selagi gudang itu masih utuh, kamu tahu pasti ia cuma meneruskan. Sesudah itu rute sisanya tinggal dirapikan.\"",
+        "explanation": "Kasus: aturan terakhir adalah aturan 5. Maka $M \\equiv \\lambda x.\\, Nx$ dan $M' \\equiv N'$ untuk suatu $x$, $N$, $N'$ dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$.\nPertama, buang pembungkusnya dengan satu kontraksi-$\\eta$: $\\lambda x.\\, Nx \\rightarrow_\\eta N$. Langkah ini sah karena badannya masih persis $Nx$ dan $x \\notin \\mathrm{FV}(N)$.\nKedua, hipotesis induksi untuk $N \\Rightarrow_{\\beta\\eta} N'$ memberi $N \\twoheadrightarrow_{\\beta\\eta} N'$, yaitu sebuah deretan langkah $\\rightarrow_{\\beta\\eta}$ dari $N$ ke $N'$.\nSambungkan keduanya: $\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N \\twoheadrightarrow_{\\beta\\eta} N'$, jadi $M \\twoheadrightarrow_{\\beta\\eta} M'$.",
+        "formula": "\\lambda x.\\, Nx \\;\\rightarrow_\\eta\\; N \\;\\twoheadrightarrow_{\\beta\\eta}\\; N'",
+        "formulaCaption": "Kasus aturan 5: satu kontraksi-η, lalu deretan dari hipotesis induksi."
+      },
+      {
+        "id": "sec-lemma-two-old",
+        "badge": "Lema 2 · Kasus Lama",
+        "title": "Empat Tiang yang Masih Kuat",
+        "analogy": "\"Empat tiang lama tak perlu dibongkar,\" kata Mbah Sutarjo, mengulang cerita mandor jembatan. \"Tinggal diperiksa satu per satu: apakah tiang ini masih kuat kalau lalu lintasnya bertambah? Masih.\"",
+        "explanation": "Aturan 1: $M$ dan $M'$ sama-sama $x$, dan $x \\twoheadrightarrow_{\\beta\\eta} x$ dengan nol langkah.\nAturan 2: $M \\equiv \\lambda x.\\, N$, $M' \\equiv \\lambda x.\\, N'$, dengan $N \\Rightarrow_{\\beta\\eta} N'$. Hipotesis induksi memberi $N \\twoheadrightarrow_{\\beta\\eta} N'$, dan deretan yang sama, dikerjakan di dalam badan, memberi $\\lambda x.\\, N \\twoheadrightarrow_{\\beta\\eta} \\lambda x.\\, N'$.\nAturan 3: $M \\equiv PQ$, $M' \\equiv P'Q'$. Hipotesis induksi memberi $P \\twoheadrightarrow_{\\beta\\eta} P'$ dan $Q \\twoheadrightarrow_{\\beta\\eta} Q'$. Kerjakan deretan untuk $P$ lalu deretan untuk $Q$: $PQ \\twoheadrightarrow_{\\beta\\eta} P'Q \\twoheadrightarrow_{\\beta\\eta} P'Q'$.\nAturan 4: $M \\equiv (\\lambda x.\\, N)Q$, $M' \\equiv N'[Q'/x]$. Kerjakan $N \\twoheadrightarrow_{\\beta\\eta} N'$, lalu $Q \\twoheadrightarrow_{\\beta\\eta} Q'$, lalu satu kontraksi-$\\beta$: $(\\lambda x.\\, N')Q' \\rightarrow_\\beta N'[Q'/x]$.",
+        "formula": "(\\lambda x.\\, N)Q \\twoheadrightarrow_{\\beta\\eta} (\\lambda x.\\, N')Q \\twoheadrightarrow_{\\beta\\eta} (\\lambda x.\\, N')Q' \\rightarrow_\\beta N'[Q'/x]",
+        "formulaCaption": "Kasus aturan 4: rapikan bagian dalam dulu, baru jalankan fungsinya."
+      },
+      {
+        "id": "sec-lemma-two-example",
+        "badge": "Contoh · Lema 2",
+        "title": "Satu Sapuan Menjadi Dua Gerak",
+        "analogy": "Si Rambu menyapu sekali, dan kartu panjang berisi gudang transit dengan Isi di dalamnya langsung menjadi kartu pendek. Dhira mengulangnya dengan tangan: cabut gudang, lalu kerjakan Isi. Dua gerak, kartu yang sama.",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv \\lambda x.\\, ((\\lambda y.\\, y)f)x$. Karena $x \\notin \\mathrm{FV}((\\lambda y.\\, y)f) = \\{f\\}$, aturan 5 boleh dipakai dengan $N \\equiv (\\lambda y.\\, y)f$.\nDi dalam, $(\\lambda y.\\, y)f \\Rightarrow_{\\beta\\eta} f$ oleh aturan 4 (dengan $y \\Rightarrow_{\\beta\\eta} y$ dan $f \\Rightarrow_{\\beta\\eta} f$), karena $y[f/y] \\equiv f$. Maka aturan 5 memberi $M \\Rightarrow_{\\beta\\eta} f$ dalam satu sapuan.\nLema 2 mengurainya persis seperti resep buktinya: $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\rightarrow_\\eta (\\lambda y.\\, y)f \\rightarrow_\\beta f$.",
+        "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\;\\rightarrow_\\eta\\; (\\lambda y.\\, y)f \\;\\rightarrow_\\beta\\; f",
+        "formulaCaption": "Satu langkah paralel diurai menjadi satu langkah η dan satu langkah β."
+      },
+      {
+        "id": "sec-sandwich",
+        "badge": "Rangkuman Lema · Terjepit",
+        "title": "Sapuan di Antara Gerak dan Perjalanan",
+        "analogy": "Mbah Sutarjo menggambar tiga lingkaran di papan tulis warung, satu di dalam yang lain. \"Yang paling kecil: satu belokan. Yang tengah: satu kali jalan tanpa berhenti. Yang paling besar: seluruh perjalanan.\" Setiap belokan adalah jalan tanpa berhenti, dan setiap jalan tanpa berhenti adalah bagian dari perjalanan.",
+        "explanation": "Lema 1 dan Lema 2 bersama-sama menjepit reduksi paralel: $\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta}$.\nJepitan ini yang membuat reduksi paralel berguna. Ia cukup kecil sehingga satu langkahnya masih bisa diurai menjadi langkah biasa, tetapi cukup besar sehingga ia bersifat Church–Rosser dalam satu langkah, sesuatu yang tidak dimiliki $\\rightarrow_{\\beta\\eta}$.\nDengan jepitan ini, setiap deretan langkah biasa adalah deretan langkah paralel, dan setiap deretan langkah paralel adalah reduksi biasa. Itu isi Lema 3.",
+        "formula": "\\rightarrow_{\\beta\\eta} \\;\\subseteq\\; \\Rightarrow_{\\beta\\eta} \\;\\subseteq\\; \\twoheadrightarrow_{\\beta\\eta}",
+        "formulaCaption": "Lema 1 di kiri, Lema 2 di kanan."
+      },
+      {
+        "id": "sec-lemma-three",
+        "badge": "Lema 3 · Tutupan Transitif",
+        "title": "Gerak demi Gerak atau Sapuan demi Sapuan",
+        "analogy": "\"Jadi,\" kata Dhira, \"kalau aku bisa sampai ke sebuah kartu dengan gerak demi gerak, aku juga bisa sampai ke sana dengan sapuan demi sapuan. Dan sebaliknya.\" Mas Haikal menulis dua panah di papan tulis dan melingkari keduanya. \"Dua cara menempuh jalan yang sama.\"",
+        "explanation": "Lema naskah: $\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$. Sebut relasi itu $(\\Rightarrow_{\\beta\\eta})^{+}$, tutupan transitif $\\Rightarrow_{\\beta\\eta}$. Naskah berkata buktinya seperti di bagian reduksi-$\\beta$; ini rinciannya.\n$\\twoheadrightarrow_{\\beta\\eta} \\subseteq (\\Rightarrow_{\\beta\\eta})^{+}$: misalkan $M \\equiv M_1 \\rightarrow_{\\beta\\eta} \\cdots \\rightarrow_{\\beta\\eta} M_k \\equiv M'$. Menurut Lema 1, $M_1 \\Rightarrow_{\\beta\\eta} \\cdots \\Rightarrow_{\\beta\\eta} M_k$. Karena $(\\Rightarrow_{\\beta\\eta})^{+}$ memuat $\\Rightarrow_{\\beta\\eta}$ dan transitif, $M \\; (\\Rightarrow_{\\beta\\eta})^{+} \\; M'$.\n$(\\Rightarrow_{\\beta\\eta})^{+} \\subseteq \\twoheadrightarrow_{\\beta\\eta}$: misalkan $M \\equiv M_1 \\Rightarrow_{\\beta\\eta} \\cdots \\Rightarrow_{\\beta\\eta} M_k \\equiv M'$. Menurut Lema 2, setiap $M_i \\twoheadrightarrow_{\\beta\\eta} M_{i+1}$. Karena $\\twoheadrightarrow_{\\beta\\eta}$ transitif, $M \\twoheadrightarrow_{\\beta\\eta} M'$.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\;=\\; (\\Rightarrow_{\\beta\\eta})^{+}",
+        "formulaCaption": "Lema 3: reduksi-βη adalah tutupan transitif reduksi-βη paralel."
+      },
+      {
+        "id": "sec-zero-steps",
+        "badge": "Rincian · Nol Langkah",
+        "title": "Perjalanan Nol Belokan",
+        "analogy": "Dhira teringat kata-kata kakeknya: truk yang tak berangkat juga menempuh perjalanan, perjalanan nol belokan. \"Kalau deretan geraknya kosong,\" tanyanya, \"apakah itu juga deretan sapuan?\" Mas Haikal mengangguk. \"Satu sapuan kosong. Ingat, itu sah.\"",
+        "explanation": "Satu rincian yang dilewati naskah: reduksi $\\twoheadrightarrow_{\\beta\\eta}$ refleksif, jadi $M \\twoheadrightarrow_{\\beta\\eta} M$ dengan nol langkah. Agar inklusi pertama Lema 3 berlaku juga untuk kasus ini, kita perlu $M \\; (\\Rightarrow_{\\beta\\eta})^{+} \\; M$.\nTeorema sapuan kosong menolong: $M \\Rightarrow_{\\beta\\eta} M$, jadi pasangan $(M, M)$ sudah termuat dalam $\\Rightarrow_{\\beta\\eta}$, dan karena itu dalam tutupan transitifnya.\nJadi tutupan transitif $\\Rightarrow_{\\beta\\eta}$ sudah refleksif dengan sendirinya. Tidak perlu membedakan \"tutupan transitif\" dari \"tutupan refleksif-transitif\" di sini.",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M \\;\\Longrightarrow\\; M \\mathrel{(\\Rightarrow_{\\beta\\eta})^{+}} M",
+        "formulaCaption": "Sapuan kosong membuat tutupan transitif sudah refleksif."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Sifat Church–Rosser",
+        "title": "Tiga Potong Disambung",
+        "analogy": "Menjelang magrib, Mas Haikal memasang tiga bilah bambu berurutan di Papan Rute: bilah pertama bertanda sapuan yang selalu bertemu, bilah kedua bertanda anyaman gedek, bilah ketiga bertanda gerak sama dengan sapuan. \"Tiga potong,\" katanya. \"Sama seperti minggu lalu untuk gerak Isi saja. Hari ini gerak Pintas ikut menyeberang.\"",
+        "explanation": "Teorema naskah: $\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser.\nBukti naskah: dari teorema kisi, teorema bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser, dan Lema 3.\nRinciannya. Reduksi paralel $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser. Menurut teorema kisi, relasi transitif terkecil yang memuatnya juga bersifat Church–Rosser. Menurut Lema 3, relasi itu adalah $\\twoheadrightarrow_{\\beta\\eta}$.\nJadi bila $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $M \\twoheadrightarrow_{\\beta\\eta} Q$, ada $N$ dengan $P \\twoheadrightarrow_{\\beta\\eta} N$ dan $Q \\twoheadrightarrow_{\\beta\\eta} N$.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+} \\text{ dan } \\Rightarrow_{\\beta\\eta} \\text{ CR} \\;\\Longrightarrow\\; \\twoheadrightarrow_{\\beta\\eta} \\text{ CR}",
+        "formulaCaption": "Bukti teorema: tiga potong warisan disambung."
+      },
+      {
+        "id": "sec-theorem-picture",
+        "badge": "Gambaran · Kisi Sapuan",
+        "title": "Dari Dua Perjalanan Menjadi Satu Kisi",
+        "analogy": "Dhira menggambar di belakang lembar menu: dua deretan gerak dari satu kartu, satu ke bawah dan satu ke kanan. Ia mengganti setiap gerak dengan sapuan, lalu mengisi petak-petaknya dengan hasil Sapuan Tuntas, seperti menganyam gedek. Sudut terakhirnya adalah kartu yang bisa dicapai dari kedua ujung.",
+        "explanation": "Cara lain membayangkan bukti lengkapnya. Mulai dari $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $M \\twoheadrightarrow_{\\beta\\eta} Q$.\nDengan Lema 1, ubah kedua deretan langkah biasa menjadi deretan langkah paralel: $M \\Rightarrow_{\\beta\\eta} P_1 \\Rightarrow_{\\beta\\eta} \\cdots \\Rightarrow_{\\beta\\eta} P_m \\equiv P$ dan $M \\Rightarrow_{\\beta\\eta} Q_1 \\Rightarrow_{\\beta\\eta} \\cdots \\Rightarrow_{\\beta\\eta} Q_n \\equiv Q$.\nIsi kisi seperti di teorema kisi. Setiap petak bisa diisi dengan perkembangan lengkap petak di kiri atasnya: bila $N_{i-1,j-1} \\Rightarrow_{\\beta\\eta} N_{i-1,j}$ dan $N_{i-1,j-1} \\Rightarrow_{\\beta\\eta} N_{i,j-1}$, pilih $N_{i,j} = (N_{i-1,j-1})^{*\\beta\\eta}$.\nSudut $N_{m,n}$ tercapai dari $P$ dan dari $Q$ dengan deretan langkah paralel, dan Lema 2 mengubahnya kembali menjadi deretan langkah biasa.",
+        "formula": "N_{i,j} = (N_{i-1,j-1})^{*\\beta\\eta}",
+        "formulaCaption": "Satu cara mengisi kisi: setiap petak adalah perkembangan lengkap petak di kiri atasnya."
+      },
+      {
+        "id": "sec-example-wrapper",
+        "badge": "Contoh · Dua Urutan",
+        "title": "Gudang Dulu atau Isi Dulu",
+        "analogy": "Pak Casmadi menantang Dhira dengan satu kartu: gudang transit yang di dalamnya ada satu Isi. \"Kamu cabut gudangnya, aku kerjakan Isinya. Siapa yang sampai duluan?\" Keduanya bergerak dua kali, dan kartu di tangan mereka sama.",
+        "explanation": "Contoh tambahan. Dari $\\lambda x.\\, ((\\lambda y.\\, y)f)x$ ada dua langkah pertama.\nMendahulukan $\\eta$: $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\rightarrow_\\eta (\\lambda y.\\, y)f \\rightarrow_\\beta f$.\nMendahulukan $\\beta$: redeks $(\\lambda y.\\, y)f$ di dalam dikontraksi menjadi $f$, jadi $\\lambda x.\\, ((\\lambda y.\\, y)f)x \\rightarrow_\\beta \\lambda x.\\, fx$, lalu $\\lambda x.\\, fx \\rightarrow_\\eta f$.\nKeduanya tiba di $f$, term yang sudah normal-$\\beta\\eta$. Perhatikan bahwa langkah-$\\beta$ tidak merusak pembungkus: sesudahnya badan abstraksi masih berbentuk $Nx$, kini dengan $N \\equiv f$, dan syarat $x \\notin \\mathrm{FV}(f)$ tetap berlaku.",
+        "formula": "\\begin{array}{ccc} & \\lambda x.\\, ((\\lambda y.\\, y)f)x & \\\\ \\swarrow_{\\eta} & & \\searrow_{\\beta} \\\\ (\\lambda y.\\, y)f & & \\lambda x.\\, fx \\\\ \\searrow_{\\beta} & & \\swarrow_{\\eta} \\\\ & f & \\end{array}",
+        "formulaCaption": "Dua urutan, satu titik temu."
+      },
+      {
+        "id": "sec-example-three-roads",
+        "badge": "Contoh · Tiga Jalan",
+        "title": "Tanjakan Lama, Jalan Lingkar, Jalan Tol",
+        "analogy": "Mbah Sutarjo tertawa melihat kartu berikutnya. \"Ini seperti Alas Roban. Tiga jalan, dan tak satu pun berakhir di tempat lain selain Weleri.\"",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv (\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y)$. Fungsinya memuat pembungkus $\\lambda z.\\, xz$, dengan $z \\notin \\mathrm{FV}(x)$.\nJalan pertama: kontraksi-$\\beta$ di puncak memberi $\\lambda z.\\, (\\lambda y.\\, y)z$, lalu kontraksi-$\\eta$ di puncak memberi $\\lambda y.\\, y$.\nJalan kedua: dari $\\lambda z.\\, (\\lambda y.\\, y)z$, kontraksi-$\\beta$ di dalam memberi $\\lambda z.\\, z$.\nJalan ketiga: buang dulu pembungkus di dalam fungsi, $M \\rightarrow_\\eta (\\lambda x.\\, x)(\\lambda y.\\, y)$, lalu $\\rightarrow_\\beta \\lambda y.\\, y$.\nKetiganya tiba di fungsi identitas, karena $\\lambda z.\\, z \\equiv \\lambda y.\\, y$. Satu langkah paralel memakai aturan 4 dengan $\\lambda z.\\, xz \\Rightarrow_{\\beta\\eta} x$ dan langsung memberi $x[\\lambda y.\\, y / x] \\equiv \\lambda y.\\, y$.",
+        "formula": "(\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y) \\Rightarrow_{\\beta\\eta} \\lambda y.\\, y",
+        "formulaCaption": "Tiga jalan biasa, satu sapuan."
+      },
+      {
+        "id": "sec-example-not-diamond",
+        "badge": "Mengapa Memutar · Satu Langkah Tak Cukup",
+        "title": "Muatan yang Tersalin ke Dua Truk",
+        "analogy": "\"Kenapa harus repot dengan sapuan?\" tanya Dhira. Mas Haikal menyusun kartu: sebuah rute yang menyalin muatannya ke dua truk, dan muatannya sendiri masih berisi satu Isi. Kalau rute dijalankan dulu, Isi itu ikut tersalin ke dua truk, dan harus dikerjakan dua kali. Kalau Isi dikerjakan dulu, satu gerak cukup. \"Satu gerak di satu sisi, dua gerak di sisi lain. Mereka tak bisa bertemu dalam satu gerak.\"",
+        "explanation": "Contoh tambahan yang menjelaskan mengapa bukti memutar lewat reduksi paralel. Ambil $R \\equiv (\\lambda y.\\, y)z$ dan $M \\equiv (\\lambda x.\\, fxx)R$.\nSatu jalan: $M \\rightarrow_\\beta fRR$. Jalan lain: $M \\rightarrow_\\beta (\\lambda x.\\, fxx)z$.\nDari $(\\lambda x.\\, fxx)z$ hanya ada satu langkah, ke $fzz$. Dari $fRR$, satu langkah hanya mengerjakan satu salinan $R$: hasilnya $fzR$ atau $fRz$. Tak ada term yang dicapai kedua sisi dalam tepat satu langkah, dan tak ada redeks-$\\eta$ di mana pun. Jadi $\\rightarrow_{\\beta\\eta}$ sendiri tidak bersifat Church–Rosser.\nReduksi paralel memperbaikinya: $fRR \\Rightarrow_{\\beta\\eta} fzz$ dalam satu sapuan, dan $(\\lambda x.\\, fxx)z \\Rightarrow_{\\beta\\eta} fzz$ juga.",
+        "formula": "fRR \\Rightarrow_{\\beta\\eta} fzz \\;\\Leftarrow_{\\beta\\eta}\\; (\\lambda x.\\, fxx)z \\qquad R \\equiv (\\lambda y.\\, y)z",
+        "formulaCaption": "Satu sapuan mengerjakan kedua salinan sekaligus."
+      },
+      {
+        "id": "sec-example-created",
+        "badge": "Contoh · Pembungkus Baru",
+        "title": "Gudang yang Baru Berdiri",
+        "analogy": "Kartu terakhir Mas Haikal tampak tak berisi gudang transit sama sekali. Tetapi begitu Si Rambu mengerjakan satu Isi di dalamnya, sebuah gudang transit muncul. \"Sapuan pertama tak boleh mencabutnya,\" kata Mas Haikal, \"karena waktu sapuan dimulai, gudang itu belum ada.\"",
+        "explanation": "Contoh tambahan. Ambil $M \\equiv \\lambda x.\\, (\\lambda z.\\, z)(fx)$. Badannya aplikasi dengan argumen $fx$, bukan $x$, jadi $M$ bukan pembungkus-$\\eta$.\nKontraksi-$\\beta$ di dalam memberi $\\lambda x.\\, fx$, dan baru sekarang muncul pembungkus-$\\eta$, yang kontraksinya memberi $f$.\nSatu langkah paralel dari $M$ hanya boleh mengerjakan redeks yang sudah ada, jadi $M \\Rightarrow_{\\beta\\eta} \\lambda x.\\, fx$ tetapi tidak $M \\Rightarrow_{\\beta\\eta} f$. Perkembangan lengkapnya pun $M^{*\\beta\\eta} = \\lambda x.\\, fx$. Perlu dua sapuan: $M \\Rightarrow_{\\beta\\eta} \\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$. Ini tidak mengganggu bukti, karena Lema 3 mengizinkan sebanyak mungkin sapuan.",
+        "formula": "\\lambda x.\\, (\\lambda z.\\, z)(fx) \\Rightarrow_{\\beta\\eta} \\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f",
+        "formulaCaption": "Redeks-η yang lahir dari langkah-β menunggu sapuan berikutnya."
+      },
+      {
+        "id": "sec-example-condition",
+        "badge": "Jebakan · Gudang Sortir",
+        "title": "Gudang yang Membuka Karung",
+        "analogy": "Pak Casmadi menambahkan cerita. \"Tak semua gudang boleh dicabut. Di gudang sortir, karung dibuka, isinya dipilah, dan truk berikutnya berangkat menurut isi karung itu. Kalau gudang itu dicabut, truk berikutnya tak tahu harus ke mana.\" Si Rambu mengangkat papan nilanya, lalu menurunkannya lagi tanpa bergerak.",
+        "explanation": "Kontraksi-$\\eta$ dan aturan 5 reduksi paralel sama-sama menuntut $x \\notin \\mathrm{FV}(N)$. Bila syarat itu dilanggar, tidak ada langkah.\nContoh: $\\lambda x.\\, (fx)x$ berbentuk $\\lambda x.\\, Nx$ dengan $N \\equiv fx$, tetapi $x \\in \\mathrm{FV}(fx)$. Term ini normal-$\\beta\\eta$: tidak ada redeks-$\\beta$, dan satu-satunya calon redeks-$\\eta$ gagal memenuhi syarat.\nDi bukti Lema 2, syarat ini dipakai tepat satu kali: untuk memastikan bahwa langkah pertama $\\lambda x.\\, Nx \\rightarrow_\\eta N$ sah. Tanpa syarat itu, aturan 5 akan mengizinkan langkah paralel yang tak bisa diurai menjadi langkah biasa.",
+        "formula": "\\lambda x.\\, (fx)x \\;\\not\\rightarrow_\\eta\\; fx \\qquad x \\in \\mathrm{FV}(fx)",
+        "formulaCaption": "Pembungkus yang memakai argumennya sendiri tidak boleh dibuang."
+      },
+      {
+        "id": "sec-normal-form",
+        "badge": "Akibat · Bentuk Normal Tunggal",
+        "title": "Satu Kartu Akhir untuk Satu Kartu Awal",
+        "analogy": "\"Kalau sebuah kartu sudah tak bisa disentuh Isi maupun Pintas,\" kata Dhira, \"itu kartu akhir. Dan sekarang aku tahu: dari satu kartu awal, kartu akhirnya cuma satu, tak peduli siapa yang merapikan dan bagaimana urutannya.\"",
+        "explanation": "Tambahan yang memakai alasan naskah untuk reduksi-$\\beta$. Sebut $P$ normal-$\\beta\\eta$ bila tak ada $P'$ dengan $P \\rightarrow_{\\beta\\eta} P'$, dan sebut $P$ bentuk normal-$\\beta\\eta$ dari $M$ bila $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $P$ normal-$\\beta\\eta$.\nMisalkan $P$ dan $Q$ keduanya bentuk normal-$\\beta\\eta$ dari $M$. Teorema memberi $N$ dengan $P \\twoheadrightarrow_{\\beta\\eta} N$ dan $Q \\twoheadrightarrow_{\\beta\\eta} N$. Dari term normal hanya ada reduksi nol langkah, jadi $P \\equiv N$ dan $Q \\equiv N$.\nMaka bentuk normal-$\\beta\\eta$ sebuah term, bila ada, tunggal. Tetapi tidak setiap term punya bentuk normal: $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ hanya tereduksi menjadi dirinya sendiri.",
+        "formula": "P \\twoheadleftarrow_{\\beta\\eta} M \\twoheadrightarrow_{\\beta\\eta} Q,\\; P, Q \\text{ normal-}\\beta\\eta \\;\\Longrightarrow\\; P \\equiv Q",
+        "formulaCaption": "Akibat teorema: bentuk normal-βη tunggal."
+      },
+      {
+        "id": "sec-equivalence",
+        "badge": "Pengayaan · Kesetaraan-η",
+        "title": "Setara Berarti Bisa Bertemu",
+        "analogy": "Mbah Sutarjo punya ukuran sendiri untuk dua rute. \"Dua rute itu sama kalau truk dari keduanya bisa bertemu di satu tempat singgah.\" Mas Haikal mengangguk. \"Dengan teorema hari ini, ukuran Mbah tepat.\"",
+        "explanation": "Pengayaan, di luar naskah bagian ini. Di topik konversi-$\\eta$ kita bertemu kesetaraan-$\\eta$, $=_\\eta$: kesetaraan-$\\beta$ ditambah aturan $\\lambda x.\\, fx = f$.\nDengan teorema Church–Rosser untuk $\\twoheadrightarrow_{\\beta\\eta}$, kita bisa membuktikan: $M =_\\eta N$ jika dan hanya jika ada $P$ dengan $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $N \\twoheadrightarrow_{\\beta\\eta} P$. Arah \"jika\" mudah. Arah \"hanya jika\" adalah induksi pada penurunan $M =_\\eta N$, dan teorema dipakai di kasus transitivitas.\nAkibatnya, dua bentuk normal-$\\beta\\eta$ yang berbeda tidak pernah setara-$\\eta$. Misalnya $\\lambda x.\\, \\lambda y.\\, x \\neq_\\eta \\lambda x.\\, \\lambda y.\\, y$, jadi menambahkan aturan $\\eta$ tidak meruntuhkan kalkulus lambda menjadi kalkulus tempat semua term sama.",
+        "formula": "M =_\\eta N \\iff \\text{ada } P:\\; M \\twoheadrightarrow_{\\beta\\eta} P \\twoheadleftarrow_{\\beta\\eta} N",
+        "formulaCaption": "Pengayaan: kesetaraan-η dicirikan oleh titik temu bersama."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah Singkat",
+        "title": "Dari Church dan Rosser sampai Perkembangan Lengkap",
+        "analogy": "Di bawah lampu neon warung, Mas Haikal bercerita bahwa bukti yang mereka baca bukan bukti pertama. \"Jalan lama Alas Roban dibangun lebih dulu. Jalan lingkar dan jalan tol datang belakangan, lebih landai. Bukti-bukti matematika juga begitu.\"",
+        "explanation": "Pengayaan, di luar naskah. Alonzo Church dan J. Barkley Rosser membuktikan sifat yang kini menyandang nama mereka dalam makalah \"Some Properties of Conversion\" tahun 1936, dengan argumen yang panjang.\nGagasan reduksi paralel, mengerjakan banyak redeks dalam satu langkah, berasal dari William Tait dan Per Martin-Löf. Cara yang dipakai naskah, memakai perkembangan lengkap $M^*$ sebagai titik temu yang pasti, dipopulerkan oleh Masako Takahashi.\nUntuk reduksi-$\\beta\\eta$, cara yang sama berjalan dengan satu aturan tambahan, seperti yang kita lihat di bagian ini dan bagian sebelumnya.",
+        "formula": "M \\Rightarrow P \\;\\Longrightarrow\\; P \\Rightarrow M^*",
+        "formulaCaption": "Sifat segitiga: inti cara perkembangan lengkap."
+      },
+      {
+        "id": "sec-traps",
+        "badge": "Jebakan Umum",
+        "title": "Lima Salah Kaprah",
+        "analogy": "Sebelum pulang, Mas Haikal menuliskan lima peringatan kecil di bilah bambu terakhir dan menggantungnya di pasak paling ujung.",
+        "explanation": "Satu: sifat Church–Rosser tidak berkata setiap term punya bentuk normal; ia hanya berkata bentuk normal, bila ada, tunggal.\nDua: sifat Church–Rosser untuk $\\twoheadrightarrow_{\\beta\\eta}$ tidak sama dengan sifat untuk $\\rightarrow_{\\beta\\eta}$. Yang kedua salah, seperti contoh $(\\lambda x.\\, fxx)((\\lambda y.\\, y)z)$.\nTiga: satu langkah paralel hanya mengerjakan redeks yang sudah ada, bukan redeks yang baru muncul.\nEmpat: syarat $x \\notin \\mathrm{FV}(N)$ tak boleh dilupakan, baik di kontraksi-$\\eta$ maupun di aturan 5.\nLima: Lema 3 memakai tutupan transitif, bukan tutupan refleksif-transitif; keduanya sama di sini karena $M \\Rightarrow_{\\beta\\eta} M$.",
+        "formula": "\\rightarrow_{\\beta\\eta} \\text{ tidak CR} \\qquad \\twoheadrightarrow_{\\beta\\eta} \\text{ CR}",
+        "formulaCaption": "Sifat Church–Rosser milik reduksi, bukan milik satu langkah."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan",
+        "title": "Kartu yang Ditinggalkan di Papan",
+        "analogy": "Di pasak paling ujung Papan Rute, Mas Haikal menggantung satu kartu latihan untuk Dhira. Kartu itu berisi rute yang menunggu muatan, dengan gudang transit di dalamnya, dan kartu muatan yang juga berisi gudang transit.",
+        "explanation": "(a) Temukan semua langkah $\\rightarrow_{\\beta\\eta}$ dari $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy)$ dan tunjukkan bahwa semua jalan tiba di $g$.\n(b) Tunjukkan satu langkah paralel dari term itu langsung ke $g$.\n(c) Tunjukkan bahwa $\\lambda x.\\, (\\lambda z.\\, z)(fx)$ tidak tereduksi paralel ke $f$ dalam satu langkah.\n(d) Di mana bukti Lema 2 memakai syarat $x \\notin \\mathrm{FV}(N)$?\n(e) Tuliskan bukti Lema 1 untuk kasus $PQ \\rightarrow_{\\beta\\eta} PQ'$.\nJawaban ada di bagian Materi Lengkap.",
+        "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy) \\twoheadrightarrow_{\\beta\\eta} g",
+        "formulaCaption": "Latihan utama."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan",
+        "title": "Yang Kita Bawa Pulang dari Alas Roban",
+        "analogy": "Malam turun. Truk-truk menyalakan lampu dan berangkat, sebagian ke jalan tol, sebagian ke jalan lingkar, satu-dua nekat naik tanjakan lama. Dhira tahu mereka semua akan turun di Weleri.",
+        "explanation": "Reduksi-$\\beta\\eta$ mencampur dua jenis langkah, dan tetap bersifat Church–Rosser.\nLema 1: satu langkah $\\rightarrow_{\\beta\\eta}$ adalah satu langkah paralel; kasus barunya memakai $N \\Rightarrow_{\\beta\\eta} N$ dan aturan 5.\nLema 2: satu langkah paralel bisa diurai menjadi deretan langkah; kasus barunya membuang pembungkus dulu, lalu menjalankan hipotesis induksi.\nLema 3: $\\twoheadrightarrow_{\\beta\\eta}$ adalah tutupan transitif $\\Rightarrow_{\\beta\\eta}$.\nTeorema: karena $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser dan sifat itu menular ke tutupan transitif, $\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser. Akibatnya, bentuk normal-$\\beta\\eta$ tunggal.",
+        "formula": "\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+}",
+        "formulaCaption": "Seluruh bagian ini dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Berikutnya · Bab 44",
+        "title": "Dari Titik Temu ke Hitungan",
+        "analogy": "Sebelum tidur, Dhira membayangkan jalan-jalan di Alas Roban menjadi aliran cahaya yang bermuara di satu teluk. Besok, kata Mas Haikal, Si Rambu akan belajar menghitung.",
+        "explanation": "Bab ini selesai: reduksi-$\\beta$, reduksi-$\\beta$ paralel, reduksi-$\\beta\\eta$ paralel, dan reduksi-$\\beta\\eta$ semuanya bersifat Church–Rosser.\nBab berikutnya, Keterdefinisian Lambda, memakai kalkulus lambda sebagai model komputasi. Bilangan asli ditulis sebagai numeral Church, fungsi-fungsi dasar dan operasi rekursi ditulis sebagai term lambda, dan fungsi yang terhitung ternyata tepat fungsi yang terdefinisi lambda.\nDi sana sifat Church–Rosser menjamin sesuatu yang penting: hasil hitungan sebuah term, yaitu bentuk normalnya, tidak bergantung pada urutan kita mengerjakan redeks-redeksnya.",
+        "formula": "\\text{bentuk normal tunggal} \\;\\Longrightarrow\\; \\text{hasil hitungan tunggal}",
+        "formulaCaption": "Mengapa sifat Church–Rosser penting bagi bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Sapuan Terakhir di Alas Roban",
+    "subtitle": "Sebuah cerpen tentang seorang anak kelas delapan di warung makan tepi hutan jati, kakeknya yang tiga puluh tahun menyetir truk di Pantura, seorang siswa SMK yang merakit robot pengatur rute dari bambu, seorang sopir ekspedisi dengan surat jalan yang memuat gudang transit, dan sebuah pertanyaan: bila ada dua jenis langkah, apakah semua jalan masih bertemu?",
+    "setting": "Tepi Jalan Lingkar Alas Roban, antara Gringsing dan Weleri, Kabupaten Batang, Jawa Tengah, pada Sabtu sore sampai Minggu pagi di musim kemarau: warung makan keluarga berdinding gedek anyaman bambu dan beratap seng dengan terpal biru, nasi megono dan kopi tubruk, pohon-pohon jati yang menggugurkan daun lebar, monyet ekor panjang di tepi jalan, truk-truk Pantura yang berhenti untuk makan, lampu jalan tol di balik bukit, tanjakan dan tikungan jalan lama yang tampak dari bukit di belakang warung dengan laut Jawa di kejauhan, dan, dalam mimpi seorang anak, jalan-jalan cahaya di Pulau Abstraksi yang mengalir seperti Sungai Reduksi Beta menuju Teluk Kembali",
+    "backgroundImage": "/images/church-rosser-reduksi-beta-eta/cerpen-latar.webp",
+    "paragraphs": [
+      "Di musim kemarau, hutan jati Alas Roban menggugurkan daunnya yang selebar piring, dan setiap truk yang lewat di Jalan Lingkar menerbangkan daun-daun kering itu ke teras warung Bu Karsinah. Dhira menyapunya dengan sapu lidi setiap setengah jam, walau ia tahu sebentar lagi daun baru akan datang. Di seberang jalan, tiga ekor monyet ekor panjang duduk di pembatas jalan, menunggu siapa pun yang mau melemparkan pisang. Ibunya melarang Dhira memberi mereka makan. \"Nanti mereka turun ke aspal,\" katanya, dan Dhira menurut.",
+      "Mbah Sutarjo duduk di bangku panjang di ujung teras, topi pet hijau zaitunnya miring sedikit. Tiga puluh tahun ia menyetir truk di Pantura, dan ia masih bisa menebak muatan sebuah truk dari bunyi mesinnya ketika menanjak. \"Yang itu semen,\" katanya tanpa menoleh, dan biasanya ia benar. Ia hafal setiap tikungan jalan lama Alas Roban, jalan yang dulu dibangun sebagai bagian Jalan Raya Pos dua abad lalu, dengan tanjakan yang dulu membuat truk-truk bermuatan berat merayap seperti siput.",
+      "Menjelang pukul tiga, Mas Haikal datang dengan sepeda motornya. Sepupu Dhira itu siswa SMK jurusan otomotif di Batang, dan di jok belakangnya terikat Si Rambu. Robot itu setinggi dada orang dewasa, badannya tiang segi delapan dari anyaman bambu, berdiri di atas dua kaki bambu bersendi lutut kuningan. Kedua lengannya dibalut rotan dan masing-masing berujung papan bundar kecil: yang kanan dicat merah soga, yang kiri nila. Kepalanya rumah lampu kuningan dengan satu kaca kuning, dan di dadanya berbaris tiga pasak kuningan yang bisa ditekan.",
+      "Minggu lalu Mas Haikal sudah memasang Papan Rute di dinding gedek warung: deretan pasak kuningan tempat menggantung Kartu Rute dari bilah bambu. Setiap kartu menggambarkan rencana perjalanan, dan Si Rambu bisa merapikannya. Waktu itu Si Rambu baru kenal satu gerak, Isi: bila ada rute yang menunggu muatan dan kartu muatannya sudah diselipkan di sampingnya, muatan itu ditaruh ke setiap lubang di rute, lalu bingkai rutenya dicabut. Sepanjang sore mereka membuktikan bahwa dua cara merapikan kartu yang sama, asal hanya memakai Isi, selalu bisa dipertemukan lagi. \"Hari ini,\" kata Mas Haikal sambil mengangkat lengan nila Si Rambu, \"ada gerak kedua.\"",
+      "Pertanyaannya datang sendiri bersama Pak Casmadi, sopir truk ekspedisi yang selalu makan megono di warung itu setiap Sabtu. Ia meletakkan surat jalannya di meja. Muatan dari Pekalongan akan diturunkan di gudang transit di Gringsing, lalu dinaikkan ke truk lain menuju Semarang, tanpa satu karung pun dibuka. \"Buat apa gudang itu?\" gerutunya. \"Isinya tak berubah, cuma pindah truk.\" Mas Haikal menyusun kartu yang sama di Papan Rute, dan Si Rambu mengayunkan papan nilanya sekali. Gudang transit itu hilang dari kartu, dan muatan yang tiba di Semarang tetap sama. \"Pintas,\" kata Mas Haikal. \"Gudang yang cuma meneruskan boleh dicabut.\"",
+      "Dhira memandangi Papan Rute lama sekali. \"Minggu lalu kita membuktikan semua jalan bertemu kalau geraknya cuma Isi,\" katanya. \"Sekarang ada Isi dan ada Pintas. Bagaimana kalau satu orang mendahulukan Pintas, dan orang lain mendahulukan Isi? Apa mereka masih pasti bertemu?\" Mas Haikal tersenyum, senyum orang yang memang menunggu pertanyaan itu. \"Itu pekerjaan kita hari ini.\"",
+      "Pak Casmadi, yang tak mau kalah, menantang Dhira dengan satu kartu: sebuah gudang transit yang di dalam rute sesudahnya masih ada satu Isi yang belum dikerjakan. \"Kamu cabut gudangnya, aku kerjakan Isinya.\" Mereka bergerak bergantian dengan tangan. Dhira mencabut gudang lebih dulu, lalu mengerjakan Isi yang tersisa. Pak Casmadi mengerjakan Isi lebih dulu, lalu mendapati gudangnya masih utuh, masih hanya meneruskan, dan mencabutnya. Dua gerak masing-masing, dan kartu di tangan mereka sama persis. Pak Casmadi tertawa dan memesan kopi kedua.",
+      "\"Satu contoh belum bukti,\" kata Mas Haikal. Ia memutar engkol di punggung Si Rambu, dan robot itu tidak lagi bergerak satu per satu. Kedua lengannya menyapu kartu dari ujung kiri ke ujung kanan, dan dalam satu sapuan beberapa Isi dan beberapa Pintas dikerjakan sekaligus. \"Sapuan,\" katanya. \"Si Rambu boleh mengerjakan tempat mana saja yang sudah tampak, boleh juga membiarkannya. Yang baru muncul sesudah sapuan menunggu sapuan berikutnya.\" Ia menekan pasak kuningan ketiga. \"Dan ini Sapuan Tuntas: semua yang tampak wajib dikerjakan. Kawan-kawanku di bengkel sekolah sudah membuktikan bahwa dua sapuan dari kartu yang sama selalu bisa disapu lagi sampai sama dengan hasil Sapuan Tuntas. Jadi sapuan selalu bertemu.\"",
+      "Lalu Mas Haikal membuka buku catatan minggu lalu. \"Kita tidak menulis bukti baru. Kita baca bukti lama, dan berhenti di setiap tempat Pintas masuk.\" Mbah Sutarjo mengangguk dari bangkunya dan bercerita tentang jembatan-jembatan kecil di jalan lama. Waktu jalan diperlebar, jembatan lama tak dibongkar. Mandornya memeriksa setiap tiang, membiarkan yang masih kuat, dan hanya di dua tempat menambah papan. Ternyata bukti mereka juga begitu. Di tempat pertama, satu Pintas harus diakui sebagai satu sapuan, dan itu mudah: sapuan yang mencabut gudang itu dan menyapu kosong di sisa kartu. Di tempat kedua, sapuan yang memuat Pintas harus bisa diurai menjadi gerak satu per satu, dan Mbah Sutarjo sendiri yang memberi jalannya: \"Cabut gudangnya dulu. Selagi masih utuh, kamu tahu pasti ia cuma meneruskan.\"",
+      "Pak Casmadi mengangkat tangan sebelum pergi. \"Tapi jangan semua gudang dicabut. Di gudang sortir, karung dibuka, isinya dipilah, dan truk berikutnya berangkat menurut isi karung itu.\" Mas Haikal menyusun kartu gudang sortir. Si Rambu mengangkat papan nilanya, lampu kuningnya berkedip dua kali, lalu papan itu turun lagi tanpa bergerak. \"Gudang yang memakai muatannya sendiri bukan sekadar perantara,\" kata Mas Haikal. \"Si Rambu tahu itu. Syarat itu yang membuat langkah pertama tadi sah.\"",
+      "Menjelang magrib, Mbah Sutarjo mengajak Dhira mendaki jalan setapak di belakang warung sampai ke sebuah batu besar di antara pohon jati. Dari sana ketiga jalan tampak sekaligus: lampu-lampu truk yang merayap di tanjakan lama, aliran lampu yang lebih lancar di jalan lingkar, dan garis lampu jalan tol yang lurus di balik bukit. Di ujung sana, laut Jawa mulai gelap. \"Dulu truk bisa mogok dua jam di tanjakan itu,\" kata Mbah. \"Tapi sopir yang mogok pun akhirnya turun ke Weleri. Jalan boleh bercabang. Sampainya tetap di situ.\" Dhira teringat dinding gedek warung, bilah-bilahnya yang saling menyilang petak demi petak sampai sudut seberang.",
+      "Sesudah magrib, Mas Haikal memasang tiga bilah bambu berurutan di Papan Rute. Bilah pertama: sapuan selalu bertemu. Bilah kedua: yang bertemu dalam satu langkah, bertemu juga dalam banyak langkah, seperti anyaman gedek. Bilah ketiga: berjalan gerak demi gerak sama dengan berjalan sapuan demi sapuan. \"Tiga potong yang sama seperti minggu lalu,\" katanya. Dhira bertanya mengapa mereka harus memutar lewat sapuan. Mas Haikal menyusun satu kartu lagi: rute yang menyalin muatannya ke dua truk, dengan satu Isi di dalam muatan itu. Bila rute dijalankan dulu, Isi itu ikut tersalin dan harus dikerjakan dua kali; bila Isi dikerjakan dulu, satu gerak cukup. \"Satu gerak di satu sisi, dua gerak di sisi lain. Dengan gerak satu per satu, keduanya tak bisa bertemu dalam satu langkah. Dengan sapuan, bisa.\"",
+      "Malam itu Dhira tertidur di bangku panjang warung, berselimut sarung kakeknya, dan bermimpi. Ia berdiri di sebuah pulau yang pohon jatinya setinggi menara, dan jalan-jalan di antara pohon itu terbuat dari cahaya emas dan nila yang mengalir seperti sungai. Jalan-jalan itu bercabang, saling menyilang seperti bilah gedek, dan setiap kali bercabang, cabangnya bertemu lagi lebih jauh di hilir. Di beberapa tempat berdiri gudang-gudang kecil beratap seng yang melayang, dan setiap kali cahaya lewat, gudang itu memudar seolah tak pernah ada, sedangkan cahayanya terus mengalir tanpa berubah. Si Rambu, kini setinggi pohon, menyapukan kedua lengannya di atas sungai-sungai cahaya itu. Semua aliran akhirnya turun ke sebuah teluk yang tenang, dan Dhira tahu, seperti orang tahu dalam mimpi, bahwa teluk itu bernama Teluk Kembali.",
+      "Minggu pagi, truk-truk yang menginap di halaman warung menyalakan mesin satu per satu. Pak Casmadi memilih jalan tol, truk sayur dari dataran tinggi Bandar memilih jalan lingkar, dan seorang sopir tua yang mengaku rindu tanjakan memilih jalan lama. Dhira menggantung satu bilah bambu terakhir di pasak paling ujung Papan Rute. Mbah Sutarjo memandangi truk-truk itu menghilang di balik pohon jati. \"Yang penting sampai,\" katanya. Dhira menambahkan pelan, \"Dan kalau sampai, sampainya di tempat yang sama.\" Kakeknya menoleh, lalu tersenyum, seolah baru mendengar bunyi mesin yang ia kenal."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/church-rosser-reduksi-beta-eta/cerpen-intermezzo-1.webp",
+        "caption": "Senja di atas batu besar di antara pohon jati: seorang kakek bertopi pet hijau zaitun menunjuk ke bawah, seorang anak berkerudung biru muda di sampingnya, dan di lembah tampak tiga garis lampu jalan yang berkelok, melengkung, dan lurus, semuanya menuju satu kota kecil di tepi laut yang mulai gelap.",
+        "quote": "Jalan boleh bercabang. Sampainya tetap di situ."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/church-rosser-reduksi-beta-eta/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi di Pulau Abstraksi: jalan-jalan cahaya emas dan nila mengalir di antara pohon jati setinggi menara, bercabang dan bertemu lagi seperti anyaman, gudang-gudang kecil melayang memudar, dan semua aliran turun ke satu teluk tenang di bawah langit malam.",
+        "quote": "Setiap kali cahaya lewat, gudang itu memudar seolah tak pernah ada."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kartu Rute dari bilah bambu di Papan Rute",
+        "texConcept": "Term lambda",
+        "formula": "M,\\; N,\\; PQ,\\; \\lambda x.\\, N",
+        "explanation": "Setiap kartu adalah sebuah term. Rute yang menunggu muatan adalah abstraksi; menyelipkan kartu muatan adalah aplikasi."
+      },
+      {
+        "storyElement": "Gerak Isi, lengan merah soga Si Rambu",
+        "texConcept": "Kontraksi-β",
+        "formula": "(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]",
+        "explanation": "Muatan ditaruh ke setiap lubang rute, lalu bingkai rutenya dicabut."
+      },
+      {
+        "storyElement": "Gerak Pintas, lengan nila Si Rambu",
+        "texConcept": "Kontraksi-η",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N",
+        "explanation": "Gudang transit yang hanya meneruskan muatan dicabut dari kartu."
+      },
+      {
+        "storyElement": "Gudang transit Gringsing di surat jalan Pak Casmadi",
+        "texConcept": "Pembungkus-η",
+        "formula": "\\lambda x.\\, Nx \\quad (x \\notin \\mathrm{FV}(N))",
+        "explanation": "Menerima muatan lalu menyerahkannya ke truk berikutnya tanpa membuka karung."
+      },
+      {
+        "storyElement": "Gudang sortir yang membuka karung",
+        "texConcept": "Syarat variabel bebas",
+        "formula": "\\lambda x.\\, (fx)x \\;\\not\\rightarrow_\\eta\\; fx",
+        "explanation": "Bila N memakai argumen yang sedang lewat, pembungkus tak boleh dibuang."
+      },
+      {
+        "storyElement": "Satu gerak Si Rambu, Isi atau Pintas",
+        "texConcept": "Satu langkah reduksi-βη",
+        "formula": "M \\rightarrow_{\\beta\\eta} M'",
+        "explanation": "Satu kontraksi-β atau satu kontraksi-η, di mana pun di dalam term."
+      },
+      {
+        "storyElement": "Perjalanan nol belokan atau lebih",
+        "texConcept": "Reduksi-βη",
+        "formula": "M \\twoheadrightarrow_{\\beta\\eta} M'",
+        "explanation": "Nol langkah atau lebih; truk yang tak berangkat juga menempuh perjalanan kosong."
+      },
+      {
+        "storyElement": "Sapuan Si Rambu",
+        "texConcept": "Reduksi-βη paralel",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M'",
+        "explanation": "Banyak redeks yang sudah ada dikerjakan sekaligus; sebagian boleh dibiarkan."
+      },
+      {
+        "storyElement": "Sapuan yang tak mencoret apa-apa",
+        "texConcept": "Refleksivitas reduksi paralel",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M",
+        "explanation": "Setiap term tereduksi paralel menjadi dirinya sendiri."
+      },
+      {
+        "storyElement": "Sapuan Tuntas, pasak kuningan ketiga",
+        "texConcept": "Perkembangan lengkap-βη",
+        "formula": "M^{*\\beta\\eta}",
+        "explanation": "Semua redeks yang tampak di M dikerjakan tanpa kecuali."
+      },
+      {
+        "storyElement": "Bukti kawan-kawan di bengkel sekolah",
+        "texConcept": "Reduksi paralel bersifat Church–Rosser",
+        "formula": "M \\Rightarrow_{\\beta\\eta} M' \\Longrightarrow M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}",
+        "explanation": "Potong pertama yang diwarisi dari topik sebelumnya."
+      },
+      {
+        "storyElement": "Satu Pintas diakui sebagai satu sapuan",
+        "texConcept": "Lema 1, kasus η",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N}",
+        "explanation": "Sapuan kosong di dalam dan aturan 5 di luar."
+      },
+      {
+        "storyElement": "Cabut gudangnya dulu, kata Mbah Sutarjo",
+        "texConcept": "Lema 2, kasus aturan 5",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'",
+        "explanation": "Satu kontraksi-η dulu, lalu deretan langkah dari hipotesis induksi."
+      },
+      {
+        "storyElement": "Mandor yang hanya menambah papan di dua tempat",
+        "texConcept": "Bukti yang diwarisi",
+        "formula": "\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta}",
+        "explanation": "Susunan bukti reduksi-β dipakai ulang; kontraksi-η menambah satu kasus di Lema 1 dan satu di Lema 2."
+      },
+      {
+        "storyElement": "Bilah ketiga: gerak demi gerak sama dengan sapuan demi sapuan",
+        "texConcept": "Lema 3",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+}",
+        "explanation": "Reduksi-βη adalah tutupan transitif reduksi-βη paralel."
+      },
+      {
+        "storyElement": "Dinding gedek, petak demi petak",
+        "texConcept": "Teorema kisi",
+        "formula": "\\to \\text{ CR} \\Longrightarrow \\to^{+} \\text{ CR}",
+        "explanation": "Sifat Church–Rosser menular dari satu langkah ke tutupan transitifnya."
+      },
+      {
+        "storyElement": "Tiga bilah bambu berurutan di Papan Rute",
+        "texConcept": "Teorema Church–Rosser untuk reduksi-βη",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\text{ bersifat CR}",
+        "explanation": "Tiga potong disambung: sapuan bertemu, kisi, dan Lema 3."
+      },
+      {
+        "storyElement": "Rute yang menyalin muatan ke dua truk",
+        "texConcept": "Satu langkah biasa tidak bersifat CR",
+        "formula": "(\\lambda x.\\, fxx)((\\lambda y.\\, y)z)",
+        "explanation": "Redeks yang tergandakan perlu dua langkah biasa, tetapi cukup satu sapuan."
+      },
+      {
+        "storyElement": "Teluk Kembali dalam mimpi Dhira",
+        "texConcept": "Bentuk normal tunggal",
+        "formula": "P \\equiv Q",
+        "explanation": "Bila dua jalan sama-sama tiba di kartu akhir, kartu akhirnya sama."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cengkir dan Jalan ke Jati Sepuh",
+    "subtitle": "Dongeng ceria tentang seekor monyet kecil di hutan jati yang ingin mengantar buah kersen, seekor burung puyuh tua yang tahu semua jalan, dan seekor kodok yang suka meminta bagian.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kersen untuk Nyi Puyuh",
+        "text": "Di hutan jati Alas Roban tinggal seekor monyet kecil berekor panjang bernama Cengkir. Suatu pagi ia menemukan pohon kersen yang penuh buah merah. \"Aku mau membawa kersen ini untuk Nyi Puyuh!\" serunya. Nyi Puyuh adalah burung puyuh tua yang bersarang di bawah pohon jati paling besar, Jati Sepuh. Cengkir membungkus kersen dengan daun jati yang lebar, lalu bersiap berangkat.",
+        "image": "/images/church-rosser-reduksi-beta-eta/fabel-1.webp",
+        "parentTip": "Cengkir punya tujuan: pohon Jati Sepuh. Tanyakan kepada anak: kalau kita mau ke rumah nenek, apakah jalannya cuma satu?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lewat Bukit atau Lewat Sungai",
+        "text": "Ada dua jalan ke Jati Sepuh. Jalan pertama naik ke bukit, jalan kedua menyusuri sungai kecil yang airnya tinggal sedikit. Hari Senin, Cengkir lewat bukit. Hari Selasa, ia lewat sungai. Dua-duanya sampai di Jati Sepuh, dan Nyi Puyuh selalu menyambutnya di sana. \"Jalanmu boleh berbeda,\" kata Nyi Puyuh, \"tapi rumahku tetap di sini.\"",
+        "image": "/images/church-rosser-reduksi-beta-eta/fabel-2.webp",
+        "parentTip": "Dua jalan yang berbeda sampai di tempat yang sama. Dalam matematika, ini mirip sifat Church–Rosser: dua cara menyederhanakan selalu bisa bertemu lagi."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Batang Jati yang Tumbang",
+        "text": "Di jalan sungai ada batang jati tumbang yang melintang seperti jembatan. Cengkir bisa meniti batang itu, bisa juga melompati batu-batu di sungai. \"Kalau aku meniti batang, apa kersenku berubah?\" tanya Cengkir. Ia mencoba dua-duanya. Kersen yang sampai di Jati Sepuh tetap sama banyaknya, sama merahnya. Batang jati itu hanya mengantarkan, tidak mengambil apa-apa.",
+        "image": "/images/church-rosser-reduksi-beta-eta/fabel-3.webp",
+        "parentTip": "Batang jati hanya meneruskan Cengkir ke seberang tanpa mengubah kersennya, jadi meniti atau tidak, hasilnya sama. Dalam matematika, perantara seperti ini boleh dilewati."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kubangan Pak Kodok",
+        "text": "Di jalan bukit ada kubangan kecil, dan di situ duduk Pak Kodok Buduk. \"Siapa yang lewat kubanganku harus memberiku satu kersen yang paling merah!\" katanya. Cengkir berpikir. Kalau lewat kubangan, kersen yang sampai akan berkurang, dan yang paling merah hilang. \"Kubangan ini tidak sama dengan jalan biasa,\" kata Cengkir, lalu memutar lewat akar-akar jati. Kersennya sampai utuh.",
+        "image": "/images/church-rosser-reduksi-beta-eta/fabel-4.webp",
+        "parentTip": "Pak Kodok memakai apa yang dibawa Cengkir, jadi melewatinya mengubah hasil. Perantara yang mengambil dari titipan tidak boleh dianggap sama dengan jalan biasa."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Semua Bertemu di Jati Sepuh",
+        "text": "Sore itu teman-teman Cengkir ikut membawa kersen. Ada yang membawa satu per satu, bolak-balik. Ada yang membawa banyak sekaligus dalam bungkus daun. Ada yang lewat bukit, ada yang lewat sungai, ada yang meniti batang jati. Semuanya bertemu di bawah Jati Sepuh. Pak Kodok Buduk datang juga, malu-malu, membawa sebutir kersen yang tadi ia minta. \"Ini untuk Nyi Puyuh,\" katanya. Mereka makan kersen bersama sampai matahari tenggelam.",
+        "image": "/images/church-rosser-reduksi-beta-eta/fabel-5.webp",
+        "parentTip": "Satu per satu atau banyak sekaligus, lewat jalan mana pun, semua sampai di tempat yang sama. Dalam matematika, langkah satu per satu dan langkah serentak menjangkau hasil yang sama."
+      }
+    ],
+    "moral": "Jalan menuju rumah sahabat boleh bermacam-macam, lewat bukit atau lewat sungai, satu per satu atau sekaligus, dan semuanya bertemu di tempat yang sama. Jembatan yang hanya mengantar boleh dilewati atau tidak, hasilnya sama. Tetapi yang mengambil dari titipan kita bukan sekadar jalan."
+  },
+  "poem": {
+    "title": "Tiga Jalan Menembus Jati",
+    "subtitle": "Sepuluh bait empat baris tentang warung tepi hutan jati, dua lengan robot bambu, gudang transit yang boleh dicabut, gudang sortir yang tak boleh, sapuan, anyaman gedek, dan tiga jalan yang turun ke satu kota.",
+    "image": "/images/church-rosser-reduksi-beta-eta/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Daun jati selebar piring",
+          "gugur di teras warung gedek;",
+          "truk berhenti, mesin berdenting,",
+          "kopi tubruk dan megono di dekat."
+        ]
+      },
+      {
+        "lines": [
+          "Robot bambu berlengan dua,",
+          "satu merah soga, satu nila;",
+          "yang merah mengisi rute yang menunggu,",
+          "yang nila mencabut yang cuma meneruskan."
+        ]
+      },
+      {
+        "lines": [
+          "Gudang di Gringsing tak membuka karung,",
+          "hanya memindah dari truk ke truk;",
+          "cabut dia dari kartu yang panjang,",
+          "muatan tiba, tak satu pun susut."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi gudang sortir membuka isinya,",
+          "truk berikut berangkat menurut muatan;",
+          "yang memakai titipannya sendiri",
+          "bukan perantara, jangan dicabut."
+        ]
+      },
+      {
+        "lines": [
+          "Seorang mendahulukan yang nila,",
+          "seorang lagi yang merah lebih dulu;",
+          "dua gerak di dua tangan,",
+          "dua kartu, satu wajah yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu robot menyapu sekali,",
+          "banyak tempat sekaligus dikerjakan;",
+          "yang baru lahir sesudah sapuan",
+          "menunggu sapuan berikutnya datang."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap gerak adalah sapuan kecil,",
+          "setiap sapuan dapat diurai;",
+          "cabut dulu gudang selagi utuh,",
+          "sisanya rapikan perlahan."
+        ]
+      },
+      {
+        "lines": [
+          "Dinding gedek menganyam petak,",
+          "bilah menyilang bilah sampai ujung;",
+          "begitu titik temu merambat,",
+          "dari satu langkah ke seribu langkah."
+        ]
+      },
+      {
+        "lines": [
+          "Dari batu besar di antara jati,",
+          "tiga garis lampu turun ke lembah:",
+          "tanjakan lama, jalan melingkar, jalan lurus,",
+          "semua berhenti di kota yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Pagi, truk berangkat bercabang arah,",
+          "kakek berkata: yang penting sampai;",
+          "dan cucunya menjawab pelan,",
+          "sampainya di tempat yang sama."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang kadang tertib dan kadang hanya bergema, memakai citra dari warung makan di tepi Jalan Lingkar Alas Roban: daun jati, dinding gedek, truk Pantura, dan robot bambu berlengan dua. Bait pertama menyiapkan latar. Bait kedua memperkenalkan dua jenis langkah: kontraksi-β (lengan merah soga) dan kontraksi-η (lengan nila). Bait ketiga adalah pembungkus λx.Nx yang hanya meneruskan, dan bait keempat syarat x ∉ FV(N). Bait kelima adalah contoh dua urutan yang bertemu. Bait keenam adalah reduksi paralel ⇒βη, yang hanya mengerjakan redeks yang sudah ada. Bait ketujuh adalah Lema 1 dan Lema 2, termasuk resep \"cabut dulu\" untuk aturan 5. Bait kedelapan adalah teorema kisi. Bait kesembilan adalah teorema Church–Rosser untuk ↠βη, dengan tiga jalan Alas Roban sebagai gambarnya. Bait terakhir adalah akibatnya: bentuk normal, bila ada, tunggal."
+  },
+  "verse": {
+    "surahTitle": "Yang Bercabang dan Bertemu Kembali",
+    "subtitle": "Sembilan ayat alegoris tentang dua jenis langkah, perantara yang boleh dilewati, langkah yang dikerjakan serentak, dan jalan-jalan yang kembali ke satu muara.",
+    "invocation": "Dengan kesabaran seorang sopir tua yang hafal setiap tikungan, dan ketelitian seorang mandor yang memeriksa tiang jembatan satu per satu sebelum menambah papan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dua jenis langkah: yang satu menjalankan, yang lain melepaskan. Yang menjalankan memberikan sesuatu kepada yang menantinya; yang melepaskan membuang perantara yang tak menambah apa-apa.",
+        "gloss": "Satu langkah $\\rightarrow_{\\beta\\eta}$ adalah kontraksi-$\\beta$, $(\\lambda x.\\, N)Q \\rightarrow N[Q/x]$, atau kontraksi-$\\eta$, $\\lambda x.\\, Nx \\rightarrow N$."
+      },
+      {
+        "number": 2,
+        "text": "Dan yang dilepaskan hanyalah yang tak memakai titipannya. Yang membuka titipan dan memilah isinya, ia bukan perantara, dan ia tak boleh dilepas.",
+        "gloss": "Syarat $x \\notin \\mathrm{FV}(N)$: $\\lambda x.\\, (fx)x$ tidak tereduksi-$\\eta$."
+      },
+      {
+        "number": 3,
+        "text": "Bila dua orang berangkat dari satu tempat, yang satu mendahulukan melepas dan yang lain mendahulukan menjalankan, mereka akan bertemu di satu tempat singgah.",
+        "gloss": "Teorema: $\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser."
+      },
+      {
+        "number": 4,
+        "text": "Sesungguhnya satu langkah adalah langkah serentak yang kecil; ia mengerjakan satu tempat dan membiarkan yang lain dalam diamnya.",
+        "gloss": "Lema 1: bila $M \\rightarrow_{\\beta\\eta} M'$ maka $M \\Rightarrow_{\\beta\\eta} M'$; kasus $\\eta$ memakai $N \\Rightarrow_{\\beta\\eta} N$ dan aturan 5."
+      },
+      {
+        "number": 5,
+        "text": "Dan setiap langkah serentak dapat diurai menjadi langkah-langkah kecil. Lepaskan dahulu perantara selagi ia utuh, lalu kerjakan sisanya satu demi satu.",
+        "gloss": "Lema 2: bila $M \\Rightarrow_{\\beta\\eta} M'$ maka $M \\twoheadrightarrow_{\\beta\\eta} M'$; untuk aturan 5, $\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "number": 6,
+        "text": "Maka berjalan langkah demi langkah dan berjalan serentak demi serentak menjangkau tempat-tempat yang sama, tak kurang dan tak lebih.",
+        "gloss": "Lema 3: $\\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+}$."
+      },
+      {
+        "number": 7,
+        "text": "Lihatlah anyaman bambu di dinding rumahmu: bilah menyilang bilah, petak demi petak, sampai sudut yang jauh mempertemukan kedua tepinya.",
+        "gloss": "Teorema kisi: bila $\\to$ bersifat Church–Rosser, tutupan transitifnya $\\to^{+}$ juga."
+      },
+      {
+        "number": 8,
+        "text": "Bukankah mereka yang membangun jembatan tak membongkar tiang yang masih kuat? Mereka memeriksa, lalu menambah papan hanya di tempat yang perlu.",
+        "gloss": "Bukti untuk $\\twoheadrightarrow_{\\beta\\eta}$ mewarisi bukti untuk $\\twoheadrightarrow_\\beta$: hanya satu kasus baru di Lema 1 dan satu di Lema 2."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila dua perjalanan sama-sama tiba di tempat yang tak dapat dilampaui lagi, ketahuilah bahwa tempat itu satu adanya.",
+        "gloss": "Akibat: bentuk normal-$\\beta\\eta$, bila ada, tunggal."
+      }
+    ],
+    "closingReflection": "Kita sering cemas bahwa pilihan kecil di awal akan menentukan segalanya: jalan mana yang diambil, urutan mana yang didahulukan. Bagian ini mengajarkan bahwa ada dunia tempat kecemasan itu tak perlu. Bila setiap langkah jujur, yang menjalankan memberikan apa yang dinanti dan yang melepaskan hanya melepas yang tak menambah apa-apa, maka jalan-jalan yang bercabang akan bertemu kembali. Tetapi kejujuran itu punya syarat: perantara yang memakai titipannya tak boleh diperlakukan sebagai perantara biasa. Dan ada pelajaran lain yang lebih tenang. Ketika bahan baru datang, kita tak selalu harus membangun dari awal. Periksalah yang sudah ada, tiang demi tiang, dan tambahkan papan hanya di tempat yang membutuhkannya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bila Langkahnya Dua Jenis, Apakah Jalan Tetap Bertemu?",
+    "setting": "Di bangku panjang di teras warung berdinding gedek di tepi Jalan Lingkar Alas Roban, pada sore kemarau ketika daun jati berguguran dan truk-truk berhenti untuk makan. Di dinding tergantung Papan Rute berpasak kuningan, dan di sampingnya berdiri robot bambu berlengan merah soga dan nila. Sokrates duduk dengan secangkir kopi tubruk, dan seorang murid yang baru menamatkan bukti sifat Church–Rosser untuk reduksi-β duduk di hadapannya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kemarin kita membuktikan bahwa $\\twoheadrightarrow_\\beta$ bersifat Church–Rosser. Hari ini kita menambahkan kontraksi-$\\eta$. Apa yang berubah pada satu langkah?",
+        "choices": [
+          {
+            "label": "Satu langkah $\\rightarrow_{\\beta\\eta}$ kini boleh berupa kontraksi-$\\beta$ atau kontraksi-$\\eta$, di mana pun di dalam term.",
+            "nextId": "t2",
+            "insight": "Tepat. Ada lima aturan satu langkah: dua aturan pangkal ($\\beta$ dan $\\eta$ di puncak) dan tiga aturan yang membawa langkah masuk ke dalam term."
+          },
+          {
+            "label": "Kontraksi-$\\eta$ menggantikan kontraksi-$\\beta$.",
+            "nextId": "t2",
+            "insight": "Bukan menggantikan, tetapi menambah. Reduksi-$\\beta\\eta$ memuat kedua jenis langkah; setiap langkah boleh memilih salah satunya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dari $\\lambda x.\\, ((\\lambda y.\\, y)f)x$, langkah mana saja yang mungkin?",
+        "choices": [
+          {
+            "label": "Kontraksi-$\\eta$ di puncak, memberi $(\\lambda y.\\, y)f$; atau kontraksi-$\\beta$ di dalam, memberi $\\lambda x.\\, fx$.",
+            "nextId": "t3",
+            "insight": "Benar. Pembungkusnya sah karena $x \\notin \\mathrm{FV}((\\lambda y.\\, y)f)$. Kedua jalan lalu tiba di $f$ dalam satu langkah lagi."
+          },
+          {
+            "label": "Hanya kontraksi-$\\beta$, karena kontraksi-$\\eta$ butuh badan berbentuk $fx$.",
+            "nextId": "t3",
+            "insight": "Kontraksi-$\\eta$ butuh badan berbentuk $Nx$ untuk sembarang term $N$ dengan $x \\notin \\mathrm{FV}(N)$. Di sini $N \\equiv (\\lambda y.\\, y)f$, jadi pembungkusnya boleh dibuang."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Haruskah kita menulis bukti Church–Rosser yang baru dari awal?",
+        "choices": [
+          {
+            "label": "Tidak. Susunan bukti untuk reduksi-$\\beta$ dipakai ulang, dan kita hanya memeriksa tempat-tempat di mana kontraksi-$\\eta$ masuk.",
+            "nextId": "t4",
+            "insight": "Itulah cara naskah. Lema 1, Lema 2, Lema 3, lalu teorema, persis seperti di bagian reduksi-$\\beta$."
+          },
+          {
+            "label": "Ya, karena kontraksi-$\\eta$ mengubah segalanya.",
+            "nextId": "t4",
+            "insight": "Ternyata tidak. Hanya dua kasus yang baru: kontraksi-$\\eta$ di puncak pada Lema 1, dan aturan 5 reduksi paralel pada Lema 2. Sisanya tak berubah."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Lema 1 berkata bahwa satu langkah $\\rightarrow_{\\beta\\eta}$ adalah satu langkah paralel. Bagaimana kita menangani $\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N$?",
+        "choices": [
+          {
+            "label": "Kita punya $N \\Rightarrow_{\\beta\\eta} N$, dan aturan 5 memberi $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N$ karena $x \\notin \\mathrm{FV}(N)$.",
+            "nextId": "t5",
+            "insight": "Tepat. Naskah hanya menyebut teorema $M \\Rightarrow_{\\beta\\eta} M$; aturan 5 yang menyambungkannya."
+          },
+          {
+            "label": "Kita pakai aturan 4, karena itu aturan redeks.",
+            "nextId": "t5",
+            "insight": "Aturan 4 untuk redeks-$\\beta$ berbentuk $(\\lambda x.\\, N)Q$. Untuk pembungkus-$\\eta$, aturannya aturan 5, dengan hipotesis $N \\Rightarrow_{\\beta\\eta} N$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Dan bila langkahnya terjadi di dalam, misalnya $PQ \\rightarrow_{\\beta\\eta} P'Q$ karena $P \\rightarrow_{\\beta\\eta} P'$?",
+        "choices": [
+          {
+            "label": "Hipotesis induksi memberi $P \\Rightarrow_{\\beta\\eta} P'$, sapuan kosong memberi $Q \\Rightarrow_{\\beta\\eta} Q$, dan aturan 3 menyambung keduanya.",
+            "nextId": "t6",
+            "insight": "Benar. Tiga kasus kompatibilitas ditangani dengan cara yang sama, memakai aturan 2 atau aturan 3."
+          },
+          {
+            "label": "Kasus ini tidak perlu, karena langkah selalu terjadi di puncak.",
+            "nextId": "t6",
+            "insight": "Langkah boleh terjadi di mana pun di dalam term, karena relasinya kompatibel. Induksinya harus mencakup kasus di dalam, dan aturan 2 serta aturan 3 reduksi paralel menanganinya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Lema 2 berjalan ke arah sebaliknya: satu langkah paralel harus diurai menjadi deretan langkah. Bagaimana dengan aturan 5, $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$ dari $N \\Rightarrow_{\\beta\\eta} N'$?",
+        "choices": [
+          {
+            "label": "Buang dulu pembungkusnya: $\\lambda x.\\, Nx \\rightarrow_\\eta N$. Lalu hipotesis induksi memberi $N \\twoheadrightarrow_{\\beta\\eta} N'$.",
+            "nextId": "t7",
+            "insight": "Tepat. Urutan ini rapi, karena selagi badannya masih persis $Nx$, syarat $x \\notin \\mathrm{FV}(N)$ menjamin langkah-$\\eta$ itu sah."
+          },
+          {
+            "label": "Kerjakan dulu $N \\twoheadrightarrow_{\\beta\\eta} N'$ di dalam, baru buang pembungkusnya.",
+            "nextId": "t7",
+            "insight": "Itu juga bisa, asal kita memeriksa bahwa $x$ tetap tidak bebas di $N'$. Naskah memilih urutan yang tidak perlu pemeriksaan tambahan: buang pembungkus dulu, baru lanjutkan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Di manakah syarat $x \\notin \\mathrm{FV}(N)$ dipakai dalam bukti Lema 2?",
+        "choices": [
+          {
+            "label": "Tepat di langkah pertama kasus aturan 5: tanpa syarat itu, $\\lambda x.\\, Nx \\rightarrow_\\eta N$ tidak sah.",
+            "nextId": "t8",
+            "insight": "Benar. Aturan 5 reduksi paralel memuat syarat yang sama dengan kontraksi-$\\eta$, dan justru karena itu langkah paralelnya bisa diurai."
+          },
+          {
+            "label": "Tidak dipakai; syarat itu hanya hiasan.",
+            "nextId": "t8",
+            "insight": "Ia dipakai. Bila syarat itu dibuang, aturan 5 akan mengizinkan $\\lambda x.\\, (fx)x \\Rightarrow fx$, padahal tak ada deretan langkah biasa dari $\\lambda x.\\, (fx)x$ ke $fx$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dari dua lema itu, apa yang kita peroleh tentang hubungan $\\rightarrow_{\\beta\\eta}$, $\\Rightarrow_{\\beta\\eta}$, dan $\\twoheadrightarrow_{\\beta\\eta}$?",
+        "choices": [
+          {
+            "label": "$\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta}$, dan karena itu $\\twoheadrightarrow_{\\beta\\eta}$ adalah tutupan transitif $\\Rightarrow_{\\beta\\eta}$.",
+            "nextId": "t9",
+            "insight": "Itulah Lema 3. Deretan langkah biasa adalah deretan langkah paralel, dan deretan langkah paralel adalah reduksi biasa."
+          },
+          {
+            "label": "Ketiganya relasi yang sama.",
+            "nextId": "t9",
+            "insight": "Tidak sama. Dari $fRR$ dengan $R \\equiv (\\lambda y.\\, y)z$, satu langkah paralel memberi $fzz$, tetapi satu langkah biasa tidak. Yang sama adalah $\\twoheadrightarrow_{\\beta\\eta}$ dan tutupan transitif $\\Rightarrow_{\\beta\\eta}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang sambungkan potong-potongnya. Mengapa $\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser?",
+        "choices": [
+          {
+            "label": "$\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser; menurut teorema kisi, tutupan transitifnya juga; dan menurut Lema 3, tutupan itu adalah $\\twoheadrightarrow_{\\beta\\eta}$.",
+            "nextId": "t10",
+            "insight": "Tepat. Tiga potong, disambung persis seperti untuk reduksi-$\\beta$."
+          },
+          {
+            "label": "Karena setiap term punya bentuk normal.",
+            "nextId": "t10",
+            "insight": "Tidak setiap term punya bentuk normal; $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tidak. Teorema ini dibuktikan lewat reduksi paralel, teorema kisi, dan Lema 3."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa kita tidak menerapkan teorema kisi langsung pada $\\rightarrow_{\\beta\\eta}$?",
+        "choices": [
+          {
+            "label": "Karena $\\rightarrow_{\\beta\\eta}$ sendiri tidak bersifat Church–Rosser: dari $(\\lambda x.\\, fxx)((\\lambda y.\\, y)z)$, satu sisi perlu dua langkah untuk menyusul sisi lain.",
+            "nextId": "t11",
+            "insight": "Benar. Redeks yang tergandakan oleh substitusi tak bisa dikerjakan dalam satu langkah biasa, tetapi bisa dalam satu langkah paralel."
+          },
+          {
+            "label": "Bisa saja; reduksi paralel hanya cara yang lebih cepat.",
+            "nextId": "t11",
+            "insight": "Teorema kisi butuh relasi yang bersifat Church–Rosser dalam satu langkah. $\\rightarrow_{\\beta\\eta}$ tidak memenuhinya, jadi jalan memutar lewat $\\Rightarrow_{\\beta\\eta}$ memang perlu."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir. Apa akibat teorema ini bagi bentuk normal?",
+        "choices": [
+          {
+            "label": "Bentuk normal-$\\beta\\eta$ sebuah term, bila ada, tunggal: dua bentuk normal harus bertemu, dan dari bentuk normal hanya ada reduksi nol langkah.",
+            "nextId": "t12",
+            "insight": "Tepat. Alasan yang sama dengan naskah untuk reduksi-$\\beta$, kini untuk reduksi-$\\beta\\eta$."
+          },
+          {
+            "label": "Setiap term sekarang pasti mencapai bentuk normal.",
+            "nextId": "t12",
+            "insight": "Teorema tidak menjamin keberadaan bentuk normal, hanya ketunggalannya. Term yang berputar-putar tetap berputar-putar."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi kita belajar dua hal. Pertama, campuran dua jenis langkah, yang menjalankan fungsi dan yang membuang pembungkus, tetap membawa setiap percabangan kembali ke satu titik temu. Kedua, ketika bahan baru datang, bukti lama tidak dibongkar: kita memeriksanya tiang demi tiang dan menambah papan hanya di dua tempat. Bab ini selesai; di bab berikutnya titik temu itu akan menjamin bahwa hasil sebuah hitungan lambda hanya satu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Haikal · Pembuat Si Rambu",
+    "authorHandle": "@haikal_rambu",
+    "authorBio": "Siswa SMK otomotif di Batang. Merakit robot pengatur rute dari bambu, rotan, dan kuningan. Akhir pekan bantu warung budhe di tepi Jalan Lingkar Alas Roban sambil belajar kalkulus lambda.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu lalu aku dan sepupuku Dhira (kelas 8) membuktikan: merapikan term lambda pakai reduksi-β, dua jalan mana pun selalu bisa dipertemukan. Hari ini ada gerak kedua, kontraksi-η. Pertanyaannya: masih bertemu? Jawabannya ya. Utas",
+        "likes": "1,2 rb",
+        "reposts": "241"
+      },
+      {
+        "index": 2,
+        "text": "1/ Satu langkah βη = satu kontraksi-β ATAU satu kontraksi-η, di mana pun di dalam term. Kontraksi-η buang pembungkus λx.Nx jadi N, asal x nggak bebas di N. Kayak gudang transit yang cuma mindahin muatan dari truk ke truk.",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\quad (x \\notin \\mathrm{FV}(N))",
+        "likes": "503",
+        "reposts": "88"
+      },
+      {
+        "index": 3,
+        "text": "2/ Contoh: λx.((λy.y)f)x. Cabut pembungkus dulu → (λy.y)f → f. Atau kerjakan β di dalam dulu → λx.fx → f. Sama-sama f. Dhira vs sopir langganan warung, seri.",
+        "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\twoheadrightarrow_{\\beta\\eta} f",
+        "likes": "447",
+        "reposts": "71"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kuncinya: nggak nulis bukti baru. Bukti lama punya 3 potong: (a) langkah paralel selalu bertemu, (b) teorema kisi, (c) reduksi = tutupan transitif langkah paralel. Tinggal cek di mana η masuk. Ternyata cuma di 2 tempat.",
+        "formula": "\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta}",
+        "likes": "612",
+        "reposts": "130"
+      },
+      {
+        "index": 5,
+        "text": "4/ Tempat pertama (Lema 1): satu langkah η = satu langkah paralel. Dari N ⇒ N (sapuan kosong, selalu sah) plus aturan 5 paralel, dapat λx.Nx ⇒ N. Selesai.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N}",
+        "likes": "389",
+        "reposts": "52"
+      },
+      {
+        "index": 6,
+        "text": "5/ Tempat kedua (Lema 2): langkah paralel yang pakai aturan 5 harus bisa diurai. Resep kakekku, mantan sopir Pantura: cabut gudangnya dulu selagi utuh. λx.Nx →η N, lalu sisanya dari hipotesis induksi.",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'",
+        "likes": "421",
+        "reposts": "64",
+        "reply": {
+          "handle": "@dhira_megono",
+          "displayName": "Dhira",
+          "time": "2 jam lalu",
+          "text": "Dan syarat x ∉ FV(N) dipakai persis di langkah pertama itu. Gudang sortir yang buka karung nggak boleh dicabut!",
+          "nestedReply": {
+            "handle": "@haikal_rambu",
+            "displayName": "Haikal · Pembuat Si Rambu",
+            "time": "2 jam lalu",
+            "text": "Betul. Tanpa syarat itu, λx.(fx)x bakal 'tereduksi paralel' ke fx padahal nggak ada deretan langkah biasa ke sana."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Kenapa harus lewat langkah paralel? Karena satu langkah biasa nggak bersifat Church–Rosser. (λx.fxx)((λy.y)z): satu sisi jadi (λx.fxx)z → fzz, sisi lain jadi f R R dengan R tergandakan, butuh 2 langkah. Satu sapuan cukup.",
+        "formula": "fRR \\Rightarrow_{\\beta\\eta} fzz \\qquad R \\equiv (\\lambda y.\\, y)z",
+        "likes": "356",
+        "reposts": "49"
+      },
+      {
+        "index": 8,
+        "text": "7/ Akibatnya: bentuk normal-βη, kalau ada, cuma satu. Bab Church–Rosser tamat. Alas Roban punya 3 jalan ke Weleri: tanjakan lama, jalan lingkar, tol. Kalkulus lambda juga: jalan boleh bercabang, sampainya di tempat yang sama.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\text{ bersifat Church–Rosser}",
+        "likes": "934",
+        "reposts": "205"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari warung di tepi Jalan Lingkar Alas Roban.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Dua jenis langkah tidak berarti dua tujuan.",
+        "resonance": "$\\twoheadrightarrow_{\\beta\\eta}$ bersifat Church–Rosser walau mencampur kontraksi-$\\beta$ dan kontraksi-$\\eta$."
+      },
+      {
+        "number": "02",
+        "text": "Perantara yang tak membuka titipan boleh dilewati; yang membukanya tidak.",
+        "resonance": "Kontraksi-$\\eta$ $\\lambda x.\\, Nx \\rightarrow N$ hanya bila $x \\notin \\mathrm{FV}(N)$."
+      },
+      {
+        "number": "03",
+        "text": "Satu langkah adalah langkah serentak yang rendah hati.",
+        "resonance": "Lema 1: $\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta}$."
+      },
+      {
+        "number": "04",
+        "text": "Setiap langkah serentak bisa dibongkar menjadi langkah kecil; mulailah dari perantara yang masih utuh.",
+        "resonance": "Lema 2, kasus aturan 5: $\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'$."
+      },
+      {
+        "number": "05",
+        "text": "Yang tak bertemu dalam satu langkah mungkin bertemu dalam satu sapuan.",
+        "resonance": "$\\rightarrow_{\\beta\\eta}$ tidak bersifat Church–Rosser, tetapi $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser."
+      },
+      {
+        "number": "06",
+        "text": "Anyaman yang rapat dimulai dari satu petak yang jujur.",
+        "resonance": "Teorema kisi: sifat Church–Rosser menular dari $\\to$ ke $\\to^{+}$."
+      },
+      {
+        "number": "07",
+        "text": "Bukti yang baik diwariskan, bukan dibangun ulang.",
+        "resonance": "Bukti untuk $\\twoheadrightarrow_{\\beta\\eta}$ memakai susunan bukti untuk $\\twoheadrightarrow_\\beta$, dengan dua kasus baru."
+      },
+      {
+        "number": "08",
+        "text": "Bila dua perjalanan berakhir, keduanya berakhir di tempat yang sama.",
+        "resonance": "Bentuk normal-$\\beta\\eta$, bila ada, tunggal."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Isi, Pintas, Sapu",
+    "subtitle": "Catatan batin sebuah robot pengatur rute dari anyaman bambu di warung tepi hutan jati Alas Roban, dari kartu pertama sore itu sampai sapuan terakhir menjelang pagi.",
+    "paragraphs": [
+      "Kartu datang, lubang kosong di tiga tempat, muatan terselip di samping, lengan merah terangkat, Isi, muatan turun ke lubang pertama, kedua, ketiga, bingkai kucabut, kartu memendek, kartu datang lagi, kali ini ada gudang kecil beratap seng di tengahnya, gudang yang menerima muatan dan menyerahkannya ke truk sesudahnya tanpa membuka karung, lengan nila terangkat, Pintas, gudang itu lepas dari kartu dan dua bilah di kiri-kanannya bersentuhan, seperti dua tangan yang tadinya dipisahkan sesuatu yang tak penting, dan anak berkerudung biru muda itu mengangguk pelan, seolah aku baru saja mengatakan sesuatu yang benar.",
+      "Lalu kartu gudang sortir, gudang yang membuka karung dan memilah isinya dan menyuruh truk berikutnya berangkat menurut isi itu, lengan nilaku terangkat, berhenti, lampuku berkedip dua kali, tidak, ini bukan perantara, ini bagian dari pekerjaan, lengan turun, dan remaja berkacamata itu tersenyum, katanya syarat itu yang membuat langkah pertama sah, aku tidak tahu kata sah, aku hanya tahu bahwa gudang yang memakai titipannya sendiri tidak boleh kusentuh, lalu engkol di punggungku diputar dan aku tidak lagi bergerak satu-satu, kedua lenganku menyapu dari kiri ke kanan, Isi di sini, Pintas di sana, yang itu kubiarkan, yang baru muncul sesudah sapuan kubiarkan juga, nanti, sapuan berikutnya, tak ada yang tertinggal selamanya.",
+      "Malam, lampu truk melintas di dinding gedek, bilah-bilahnya menyilang petak demi petak dan di setiap petak aku melihat dua kartu yang bertemu, anak itu tidur di bangku panjang berselimut sarung, kakeknya mendengkur pelan, dan aku masih berdiri di samping Papan Rute, tiga bilah bambu berurutan di pasak, sapuan selalu bertemu, anyaman membawa pertemuan itu jauh, gerak demi gerak sama dengan sapuan demi sapuan, dan menjelang pagi, ketika mesin-mesin truk menyala satu per satu dan berangkat ke jalan yang berbeda, aku tahu, seperti bambu tahu arah angin, bahwa semua kartu yang pernah kurapikan, bila akhirnya selesai, selesai di kartu yang sama."
+    ]
+  },
+  "song": {
+    "title": "Tiga Jalan ke Weleri",
+    "artist": "Orkes Dangdut Pantura Gringsing",
+    "album": "Almanak Kalkulus Lambda · Lagu Kedua Puluh Tujuh",
+    "tempo": "104 BPM · Irama dangdut koplo yang mengayun seperti truk menuruni tikungan",
+    "keySignature": "A Minor",
+    "coverImage": "/images/church-rosser-reduksi-beta-eta/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Daun jati gugur di teras warung,",
+          "truk berhenti, sopir duduk termenung,",
+          "robot bambu lengannya dua,",
+          "yang merah mengisi, yang nila melepasnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gudang transit cuma memindah karung,",
+          "cabut saja, muatan tak berkurang,",
+          "tapi gudang sortir membuka isinya,",
+          "yang itu jangan, dia bagian kerjanya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lewat tanjakan, lewat lingkaran, lewat tol,",
+          "jalan bercabang jangan kau bingung, jangan kau dongkol,",
+          "isi dan pintas, dua langkahnya,",
+          "ujung-ujungnya bertemu jua."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu langkah itu sapuan kecil,",
+          "sapuan besar bisa diurai satu-satu,",
+          "cabut gudangnya dulu selagi utuh,",
+          "sisanya rapikan, pelan tapi tentu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Anyaman gedek petak demi petak,",
+          "bilah menyilang sampai ujung tak retak,",
+          "jembatan lama tak usah dibongkar,",
+          "tambah dua papan, menyeberang lancar."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi berangkat ke arah berbeda,",
+          "kakek bilang yang penting tiba,",
+          "cucu menjawab sambil tertawa,",
+          "tibanya di tempat yang sama."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan orkes dangdut kampung di Gringsing pada malam Minggu, di panggung kecil dekat warung-warung tepi jalan, dengan kendang koplo yang mengayun, suling yang melengking di atas, dan gitar melodi yang meliuk seperti tikungan jalan lama. Bait pertama memperkenalkan dua jenis langkah: kontraksi-β dan kontraksi-η. Bait kedua adalah pembungkus λx.Nx dan syarat x ∉ FV(N). Reff adalah teorema: ↠βη bersifat Church–Rosser, dengan tiga jalan Alas Roban sebagai gambarnya. Bait ketiga adalah Lema 1 dan Lema 2. Bridge adalah teorema kisi dan gagasan mewarisi bukti lama. Outro adalah akibatnya: bentuk normal, bila ada, tunggal."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Hutan Jati ke Malam di Teluk Kembali",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan pelan melewati satu hari di Alas Roban: subuh di hutan jati, siang di depan dinding gedek, sore di meja warung, senja di atas batu besar, dan malam di sebuah pulau khayalan. Tarik napas dalam-dalam, hembuskan pelan. Biarkan setiap gambar datang tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Hutan Jati",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi jalan yang masih sepi pada subuh kemarau. Pohon-pohon jati menjulang di kiri dan kanan, daunnya yang lebar bergesekan pelan. Di depanmu jalan bercabang: satu naik ke tanjakan yang berkelok, satu melengkung landai di antara pohon. Kau belum memilih. Kau hanya tahu bahwa di ujung sana, di balik bukit, ada satu kota tempat semua jalan turun.",
+        "sensoryCue": "Rasakan udara pagi yang sejuk dan kering, dan dengarkan daun jati kering yang berderak di bawah kakimu.",
+        "image": "/images/church-rosser-reduksi-beta-eta/guided-1.webp",
+        "conceptAnchor": "Satu term $M$ dengan beberapa langkah $\\rightarrow_{\\beta\\eta}$ yang mungkin, dan janji bahwa semua jalan bisa bertemu."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Siang di Depan Dinding Gedek",
+        "durationSeconds": 35,
+        "prompt": "Siang datang. Kau berdiri di depan dinding warung yang terbuat dari anyaman bambu. Ikuti satu bilah mendatar dengan matamu, lewat di atas, lewat di bawah, lewat di atas lagi. Lalu ikuti satu bilah tegak. Di setiap persilangan, dua bilah bertemu dan saling mengunci. Bayangkan seluruh dinding itu dianyam petak demi petak dari satu sudut, sampai sudut yang paling jauh mempertemukan kedua tepinya.",
+        "sensoryCue": "Usapkan ujung jarimu di permukaan bambu yang halus dan sedikit berdebu, dan rasakan naik-turunnya anyaman.",
+        "image": "/images/church-rosser-reduksi-beta-eta/section-gedek.webp",
+        "conceptAnchor": "Teorema kisi: titik temu satu langkah, diulang petak demi petak, memberi titik temu untuk deretan langkah."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Sore di Meja Warung",
+        "durationSeconds": 35,
+        "prompt": "Sore. Di meja warung, sebuah robot dari anyaman bambu mengangkat kedua lengannya, satu merah, satu biru tua. Di depannya berjajar bilah-bilah bambu kecil. Robot itu menyapukan lengannya sekali, dan beberapa bilah terangkat sekaligus, sebagian dibiarkan di tempatnya. Perhatikan bahwa bilah yang baru muncul sesudah sapuan tetap menunggu. Tak ada yang tertinggal selamanya; sapuan berikutnya akan datang.",
+        "sensoryCue": "Dengarkan bunyi kayu yang beradu pelan ketika bilah-bilah terangkat, dan cium aroma kopi tubruk dari dapur.",
+        "image": "/images/church-rosser-reduksi-beta-eta/section-sapuan.webp",
+        "conceptAnchor": "Reduksi paralel $\\Rightarrow_{\\beta\\eta}$: banyak redeks yang sudah ada dikerjakan sekaligus."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Senja di Atas Batu Besar",
+        "durationSeconds": 40,
+        "prompt": "Senja. Kau mendaki jalan setapak di antara pohon jati sampai ke sebuah batu besar. Dari sana tiga garis lampu tampak di lembah: satu berkelok-kelok di tanjakan, satu melengkung lancar, satu lurus di balik bukit. Ikuti ketiganya dengan matamu. Mereka berpisah, menjauh, lalu perlahan mendekat lagi, dan turun bersama ke kota kecil di tepi laut yang mulai gelap.",
+        "sensoryCue": "Rasakan permukaan batu yang masih hangat oleh matahari siang, dan angin sore yang membawa bau laut dari jauh.",
+        "image": "/images/church-rosser-reduksi-beta-eta/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Teorema: bila $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $M \\twoheadrightarrow_{\\beta\\eta} Q$, ada $N$ yang dicapai keduanya."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam di Teluk Kembali",
+        "durationSeconds": 45,
+        "prompt": "Malam. Kau terlelap dan tiba di sebuah pulau tempat pohon jati setinggi menara. Jalan-jalan di antaranya terbuat dari cahaya emas dan biru tua yang mengalir seperti sungai. Mereka bercabang dan bertemu lagi, seperti anyaman. Di beberapa tempat, gudang-gudang kecil melayang dan memudar ketika cahaya melewatinya, dan cahaya itu terus mengalir tanpa berubah. Semua aliran turun ke satu teluk yang tenang. Duduklah di tepinya. Apa pun jalan yang kau pilih pagi tadi, di sinilah ia berakhir.",
+        "sensoryCue": "Dengarkan gemericik cahaya yang mengalir, dan rasakan ketenangan air teluk yang nyaris tak bergerak.",
+        "image": "/images/church-rosser-reduksi-beta-eta/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Bentuk normal-$\\beta\\eta$ yang tunggal: semua jalan penyederhanaan yang selesai, selesai di term yang sama."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang sifat Church–Rosser untuk reduksi-$\\beta\\eta$: arti satu langkah $\\rightarrow_{\\beta\\eta}$, hubungannya dengan reduksi paralel, tiga lema, bukti teorema, contoh-contoh jalan yang bertemu, jebakan syarat variabel bebas, dan akibatnya bagi bentuk normal.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bahwa reduksi-$\\beta\\eta$, $\\twoheadrightarrow_{\\beta\\eta}$, bersifat Church–Rosser: bila $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $M \\twoheadrightarrow_{\\beta\\eta} Q$, ada $N$ dengan $P \\twoheadrightarrow_{\\beta\\eta} N$ dan $Q \\twoheadrightarrow_{\\beta\\eta} N$. Dua jalan penyederhanaan yang mencampur kontraksi-$\\beta$ dan kontraksi-$\\eta$ selalu bisa dipertemukan lagi.",
+        "formula": "P \\twoheadleftarrow_{\\beta\\eta} M \\twoheadrightarrow_{\\beta\\eta} Q \\;\\Longrightarrow\\; \\text{ada } N:\\; P \\twoheadrightarrow_{\\beta\\eta} N \\twoheadleftarrow_{\\beta\\eta} Q"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $M \\rightarrow_{\\beta\\eta} M'$?",
+        "answer": "Satu langkah reduksi-$\\beta\\eta$: $M'$ diperoleh dari $M$ dengan tepat satu kontraksi-$\\beta$ atau tepat satu kontraksi-$\\eta$, di mana pun letaknya di dalam $M$. Naskah memakai lambang ini di kedua lema pertama."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa beda bagian ini dengan bagian tentang reduksi-β?",
+        "answer": "Teoremanya sama bentuknya, tetapi relasinya lebih besar: kini setiap langkah boleh juga berupa kontraksi-$\\eta$. Buktinya memakai susunan yang sama persis (Lema 1, Lema 2, Lema 3, teorema), dan hanya dua kasus yang baru."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa isi Lema 1?",
+        "answer": "Bila $M \\rightarrow_{\\beta\\eta} M'$, maka $M \\Rightarrow_{\\beta\\eta} M'$. Satu langkah biasa adalah satu langkah paralel yang kebetulan hanya mengerjakan satu redeks.",
+        "formula": "\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa isi Lema 2?",
+        "answer": "Bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M \\twoheadrightarrow_{\\beta\\eta} M'$. Satu langkah paralel selalu bisa diurai menjadi deretan langkah biasa.",
+        "formula": "\\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa isi Lema 3?",
+        "answer": "$\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$, yaitu tutupan transitif $\\Rightarrow_{\\beta\\eta}$. Ia mengikuti dari Lema 1 dan Lema 2.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\rightarrow_{\\beta\\eta}$, $\\Rightarrow_{\\beta\\eta}$, dan $\\twoheadrightarrow_{\\beta\\eta}$?",
+        "answer": "$\\rightarrow_{\\beta\\eta}$ adalah satu langkah: satu redeks dikerjakan. $\\Rightarrow_{\\beta\\eta}$ adalah satu langkah paralel: sejumlah redeks yang sudah ada dikerjakan sekaligus, boleh nol. $\\twoheadrightarrow_{\\beta\\eta}$ adalah reduksi: nol langkah biasa atau lebih. Lema 1 dan Lema 2 berkata $\\rightarrow_{\\beta\\eta} \\subseteq \\Rightarrow_{\\beta\\eta} \\subseteq \\twoheadrightarrow_{\\beta\\eta}$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $(\\Rightarrow_{\\beta\\eta})^{+}$?",
+        "answer": "Tutupan transitif $\\Rightarrow_{\\beta\\eta}$: $M \\; (\\Rightarrow_{\\beta\\eta})^{+} \\; M'$ bila ada barisan $M \\equiv M_1 \\Rightarrow_{\\beta\\eta} M_2 \\Rightarrow_{\\beta\\eta} \\cdots \\Rightarrow_{\\beta\\eta} M_k \\equiv M'$ dengan paling sedikit satu langkah. Ini relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $M^{*\\beta\\eta}$ di bagian ini?",
+        "answer": "Perkembangan lengkap-$\\beta\\eta$ dari $M$: term yang diperoleh dengan mengerjakan semua redeks-$\\beta$ dan semua pembungkus-$\\eta$ yang ada di $M$ sekaligus. Ia dipakai untuk membuktikan bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser, yang diwarisi bagian ini.",
+        "formula": "(\\lambda x.\\, Nx)^{*\\beta\\eta} = N^{*\\beta\\eta} \\qquad ((\\lambda x.\\, N)Q)^{*\\beta\\eta} = N^{*\\beta\\eta}[Q^{*\\beta\\eta}/x]"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis aturan 2 reduksi paralel dengan panah β biasa?",
+        "answer": "Kemungkinan besar salah tulis. Semua bukti memakai aturan itu dengan hipotesis $N \\Rightarrow_{\\beta\\eta} N'$. Dengan bacaan harfiah \"$N \\rightarrow_\\beta N'$\", langkah-$\\eta$ di dalam abstraksi, misalnya $\\lambda z.\\, \\lambda x.\\, fx \\rightarrow_{\\beta\\eta} \\lambda z.\\, f$, tak lagi menjadi satu langkah paralel, dan Lema 1 macet."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\rightarrow_{\\beta\\eta}$ sendiri bersifat Church–Rosser?",
+        "answer": "Tidak. Dari $(\\lambda x.\\, fxx)R$ dengan $R \\equiv (\\lambda y.\\, y)z$, satu langkah memberi $fRR$ atau $(\\lambda x.\\, fxx)z$. Yang kedua hanya melangkah ke $fzz$, sedangkan $fRR$ perlu dua langkah untuk sampai ke sana. Tak ada titik temu dalam tepat satu langkah. Karena itu bukti memutar lewat $\\Rightarrow_{\\beta\\eta}$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti setiap term punya bentuk normal?",
+        "answer": "Tidak. Teorema hanya menjamin bahwa bentuk normal, bila ada, tunggal. Term $(\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tidak punya bentuk normal: satu-satunya langkahnya mengembalikan term yang sama, dan tidak ada pembungkus-$\\eta$ di dalamnya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah satu langkah paralel mengerjakan pembungkus-$\\eta$ yang baru muncul?",
+        "answer": "Tidak. Dari $\\lambda x.\\, (\\lambda z.\\, z)(fx)$, satu langkah paralel memberi $\\lambda x.\\, fx$, tetapi tidak $f$, karena pembungkus $\\lambda x.\\, fx$ baru muncul sesudah kontraksi-$\\beta$. Perlu dua langkah paralel.",
+        "formula": "\\lambda x.\\, (\\lambda z.\\, z)(fx) \\Rightarrow_{\\beta\\eta} \\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, (fx)x$ tereduksi ke $fx$?",
+        "answer": "Tidak. Badannya $Nx$ dengan $N \\equiv fx$, tetapi $x \\in \\mathrm{FV}(fx)$. Syarat kontraksi-$\\eta$ dan aturan 5 dilanggar. Term ini normal-$\\beta\\eta$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Mengapa Lema 3 tidak perlu menyebut refleksivitas?",
+        "answer": "Karena $\\Rightarrow_{\\beta\\eta}$ sudah refleksif: $M \\Rightarrow_{\\beta\\eta} M$ untuk setiap $M$. Jadi tutupan transitifnya juga refleksif, dan reduksi nol langkah $M \\twoheadrightarrow_{\\beta\\eta} M$ sudah tercakup."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa hubungan tiga jalan di Alas Roban dengan teorema?",
+        "answer": "Tanjakan lama, jalan lingkar, dan jalan tol berpisah di hutan jati tetapi semuanya turun ke Weleri. Begitu pula dua jalan penyederhanaan dari satu term: mereka boleh berpisah, tetapi selalu bisa dipertemukan lagi."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan gerak Isi dan gerak Pintas Si Rambu?",
+        "answer": "Isi adalah kontraksi-$\\beta$: muatan ditaruh ke setiap lubang rute yang menunggunya, $(\\lambda x.\\, N)Q \\rightarrow N[Q/x]$. Pintas adalah kontraksi-$\\eta$: gudang transit yang hanya meneruskan muatan dicabut, $\\lambda x.\\, Nx \\rightarrow N$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa gudang sortir tidak boleh dicabut?",
+        "answer": "Karena ia membuka karung dan menentukan truk berikutnya menurut isinya. Dalam term, itu berarti $x$ bebas di $N$, seperti $\\lambda x.\\, (fx)x$. Pembungkus seperti itu bukan sekadar perantara."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa arti nasihat Mbah Sutarjo, \"cabut gudangnya dulu\"?",
+        "answer": "Itu kasus aturan 5 di bukti Lema 2. Selagi badan abstraksi masih persis $Nx$ dengan $x \\notin \\mathrm{FV}(N)$, langkah $\\lambda x.\\, Nx \\rightarrow_\\eta N$ pasti sah. Sesudah itu sisa penyederhanaan, $N \\twoheadrightarrow_{\\beta\\eta} N'$, diberikan hipotesis induksi."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa buktinya bisa diwarisi begitu saja dari reduksi-β?",
+        "answer": "Karena ketiga potongnya bergantung pada sifat umum, bukan pada jenis langkahnya. Teorema kisi berlaku untuk relasi apa pun. Lema 3 hanya memakai Lema 1 dan Lema 2. Yang spesifik hanyalah kasus-kasus induksi di Lema 1 dan Lema 2, dan di situ kontraksi-$\\eta$ hanya menambah satu kasus masing-masing."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa akibat teorema ini bagi bentuk normal?",
+        "answer": "Bentuk normal-$\\beta\\eta$ sebuah term, bila ada, tunggal. Bila $M$ tereduksi ke dua term normal $P$ dan $Q$, teorema memberi $N$ yang dicapai keduanya; dari term normal hanya ada reduksi nol langkah, jadi $P \\equiv N \\equiv Q$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bagaimana teorema ini menjelaskan kesetaraan-$\\eta$?",
+        "answer": "Pengayaan: dengan teorema ini bisa dibuktikan bahwa $M =_\\eta N$ jika dan hanya jika $M$ dan $N$ punya reduk bersama, yaitu ada $P$ dengan $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $N \\twoheadrightarrow_{\\beta\\eta} P$. Akibatnya dua bentuk normal-$\\beta\\eta$ yang berbeda, seperti $\\lambda x.\\, \\lambda y.\\, x$ dan $\\lambda x.\\, \\lambda y.\\, y$, tidak setara-$\\eta$."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apakah bukti lama bisa juga dijalankan dengan mengerjakan bagian dalam dulu di kasus aturan 5?",
+        "answer": "Bisa: $\\lambda x.\\, Nx \\twoheadrightarrow_{\\beta\\eta} \\lambda x.\\, N'x \\rightarrow_\\eta N'$. Tetapi langkah terakhir menuntut $x \\notin \\mathrm{FV}(N')$, jadi kita perlu fakta tambahan bahwa reduksi tidak menambah variabel bebas. Urutan naskah, membuang pembungkus dulu, tidak memerlukan fakta itu."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Mengapa sifat ini penting untuk bab berikutnya?",
+        "answer": "Bab Keterdefinisian Lambda memakai term lambda untuk menghitung fungsi pada bilangan asli. Hasil hitungan adalah bentuk normal sebuah term, dan sifat Church–Rosser menjamin hasil itu tidak bergantung pada urutan kita mengerjakan redeks-redeksnya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang reduksi-βη di bab Sifat Church–Rosser: pernyataan bahwa sifat Church–Rosser berlaku untuk ↠βη, dua lema yang menghubungkan satu langkah dengan satu langkah paralel, lema tutupan transitif, dan teorema beserta buktinya. Sesudahnya ada catatan tambahan yang ditandai: definisi induktif satu langkah βη, pengingat reduksi paralel dan teorema kisi, rincian semua kasus kedua lema, contoh jalan-jalan yang bertemu, mengapa satu langkah biasa tidak cukup, ketunggalan bentuk normal, pengayaan, dan latihan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Reduksi-$\\beta\\eta$",
+        "body": "Sifat Church–Rosser berlaku untuk reduksi-$\\beta\\eta$ ($\\twoheadrightarrow_{\\beta\\eta}$).",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\text{ bersifat Church–Rosser}"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 1",
+        "body": "Bila $M \\rightarrow_{\\beta\\eta} M'$, maka $M \\Rightarrow_{\\beta\\eta} M'$.\nBukti. Dengan induksi pada penurunan $M \\rightarrow_{\\beta\\eta} M'$. Bila $M \\rightarrow M'$ karena konversi-$\\eta$ (yaitu menurut definisi kontraksi-$\\eta$), kita memakai teorema $M \\Rightarrow_{\\beta\\eta} M$ dari bagian reduksi-$\\beta\\eta$ paralel. Kasus-kasus lain seperti di lema yang sama pada bagian reduksi-$\\beta$.",
+        "formula": "M \\rightarrow_{\\beta\\eta} M' \\;\\Longrightarrow\\; M \\Rightarrow_{\\beta\\eta} M'"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 2",
+        "body": "Bila $M \\Rightarrow_{\\beta\\eta} M'$, maka $M \\twoheadrightarrow_{\\beta\\eta} M'$.\nBukti. Induksi pada penurunan $M \\Rightarrow_{\\beta\\eta} M'$.\nBila aturan terakhir adalah aturan 5 reduksi-$\\beta\\eta$ paralel, maka $M$ adalah $\\lambda x.\\, Nx$ dan $M'$ adalah $N'$ untuk suatu $x$, $N$, $N'$ dengan $x \\notin \\mathrm{FV}(N)$ dan $N \\Rightarrow_{\\beta\\eta} N'$. Jadi kita bisa lebih dulu mereduksi $\\lambda x.\\, Nx$ menjadi $N$ dengan konversi-$\\eta$, diikuti deretan langkah $\\rightarrow_{\\beta\\eta}$ yang menunjukkan $N \\twoheadrightarrow_{\\beta\\eta} N'$, yang berlaku menurut hipotesis induksi.",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 3",
+        "body": "$\\twoheadrightarrow_{\\beta\\eta}$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$.\nBukti. Seperti di lema yang sama pada bagian reduksi-$\\beta$.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$\\twoheadrightarrow_{\\beta\\eta}$ memenuhi sifat Church–Rosser.\nBukti. Menurut teorema kisi dari bagian definisi dan sifat-sifat, teorema bahwa $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser dari bagian reduksi-$\\beta\\eta$ paralel, dan Lema 3.",
+        "formula": "M \\twoheadrightarrow_{\\beta\\eta} P,\\; M \\twoheadrightarrow_{\\beta\\eta} Q \\;\\Longrightarrow\\; \\text{ada } N:\\; P \\twoheadrightarrow_{\\beta\\eta} N,\\; Q \\twoheadrightarrow_{\\beta\\eta} N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu Langkah $\\rightarrow_{\\beta\\eta}$ sebagai Definisi Induktif",
+        "body": "Satu langkah reduksi-$\\beta\\eta$ adalah satu kontraksi-$\\beta$ atau satu kontraksi-$\\eta$. Karena keduanya relasi kompatibel, gabungannya bisa dibuka menjadi lima aturan: (1) $(\\lambda x.\\, N)Q \\rightarrow_{\\beta\\eta} N[Q/x]$; (2) $\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N$ bila $x \\notin \\mathrm{FV}(N)$; (3) bila $N \\rightarrow_{\\beta\\eta} N'$ maka $\\lambda x.\\, N \\rightarrow_{\\beta\\eta} \\lambda x.\\, N'$; (4) bila $P \\rightarrow_{\\beta\\eta} P'$ maka $PQ \\rightarrow_{\\beta\\eta} P'Q$; (5) bila $Q \\rightarrow_{\\beta\\eta} Q'$ maka $PQ \\rightarrow_{\\beta\\eta} PQ'$. \"Penurunan $M \\rightarrow_{\\beta\\eta} M'$\" di Lema 1 adalah penurunan dengan kelima aturan ini.",
+        "formula": "\\dfrac{x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\rightarrow_{\\beta\\eta} N} \\qquad \\dfrac{N \\rightarrow_{\\beta\\eta} N'}{\\lambda x.\\, N \\rightarrow_{\\beta\\eta} \\lambda x.\\, N'}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Lima Aturan Reduksi-$\\beta\\eta$ Paralel",
+        "body": "Dari bagian sebelumnya: (1) $x \\Rightarrow_{\\beta\\eta} x$; (2) bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\lambda x.\\, N \\Rightarrow_{\\beta\\eta} \\lambda x.\\, N'$; (3) bila $P \\Rightarrow_{\\beta\\eta} P'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$ maka $PQ \\Rightarrow_{\\beta\\eta} P'Q'$; (4) bila $N \\Rightarrow_{\\beta\\eta} N'$ dan $Q \\Rightarrow_{\\beta\\eta} Q'$ maka $(\\lambda x.\\, N)Q \\Rightarrow_{\\beta\\eta} N'[Q'/x]$; (5) bila $N \\Rightarrow_{\\beta\\eta} N'$ maka $\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'$, asalkan $x \\notin \\mathrm{FV}(N)$. Naskah menulis hipotesis aturan 2 sebagai $N \\rightarrow_\\beta N'$; semua bukti memakainya dalam bentuk $N \\Rightarrow_{\\beta\\eta} N'$, jadi bentuk itulah yang kita pakai.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N' \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N'}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Potong yang Diwarisi",
+        "body": "Bukti teorema memakai tiga hasil dari bagian-bagian sebelumnya. Pertama, teorema kisi: bila $\\to$ bersifat Church–Rosser, relasi transitif terkecil yang memuatnya juga. Kedua, $\\Rightarrow_{\\beta\\eta}$ bersifat Church–Rosser, karena bila $M \\Rightarrow_{\\beta\\eta} M'$ maka $M' \\Rightarrow_{\\beta\\eta} M^{*\\beta\\eta}$. Ketiga, Lema 3 bagian ini. Potong pertama dan kedua tidak dibuktikan ulang di sini.",
+        "formula": "\\to \\text{ CR} \\Longrightarrow \\to^{+} \\text{ CR}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Semua Kasus Lema 1",
+        "body": "Induksi pada penurunan $M \\rightarrow_{\\beta\\eta} M'$. Kasus $\\beta$ di puncak: $M \\equiv (\\lambda x.\\, N)Q$, $M' \\equiv N[Q/x]$; dari $N \\Rightarrow_{\\beta\\eta} N$ dan $Q \\Rightarrow_{\\beta\\eta} Q$, aturan 4 memberi $M \\Rightarrow_{\\beta\\eta} M'$. Kasus $\\eta$ di puncak: $M \\equiv \\lambda x.\\, Nx$, $M' \\equiv N$, $x \\notin \\mathrm{FV}(N)$; dari $N \\Rightarrow_{\\beta\\eta} N$, aturan 5 memberi $M \\Rightarrow_{\\beta\\eta} M'$. Kasus di badan abstraksi: hipotesis induksi dan aturan 2. Kasus di fungsi atau di argumen aplikasi: hipotesis induksi untuk bagian yang berubah, $P \\Rightarrow_{\\beta\\eta} P$ atau $Q \\Rightarrow_{\\beta\\eta} Q$ untuk bagian yang tetap, dan aturan 3. Naskah menyebut teorema $M \\Rightarrow_{\\beta\\eta} M$ untuk kasus $\\eta$; aturan 5 yang menyelesaikannya.",
+        "formula": "\\dfrac{N \\Rightarrow_{\\beta\\eta} N \\quad x \\notin \\mathrm{FV}(N)}{\\lambda x.\\, Nx \\Rightarrow_{\\beta\\eta} N}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Semua Kasus Lema 2",
+        "body": "Induksi pada penurunan $M \\Rightarrow_{\\beta\\eta} M'$. Aturan 1: $x \\twoheadrightarrow_{\\beta\\eta} x$ dengan nol langkah. Aturan 2: dari $N \\twoheadrightarrow_{\\beta\\eta} N'$, deretan yang sama di dalam badan memberi $\\lambda x.\\, N \\twoheadrightarrow_{\\beta\\eta} \\lambda x.\\, N'$. Aturan 3: $PQ \\twoheadrightarrow_{\\beta\\eta} P'Q \\twoheadrightarrow_{\\beta\\eta} P'Q'$. Aturan 4: $(\\lambda x.\\, N)Q \\twoheadrightarrow_{\\beta\\eta} (\\lambda x.\\, N')Q' \\rightarrow_\\beta N'[Q'/x]$. Aturan 5: $\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'$. Syarat $x \\notin \\mathrm{FV}(N)$ dipakai tepat di langkah-$\\eta$ pertama kasus terakhir.",
+        "formula": "(\\lambda x.\\, N)Q \\twoheadrightarrow_{\\beta\\eta} (\\lambda x.\\, N')Q' \\rightarrow_\\beta N'[Q'/x]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Lema 3",
+        "body": "Sebut $(\\Rightarrow_{\\beta\\eta})^{+}$ relasi transitif terkecil yang memuat $\\Rightarrow_{\\beta\\eta}$. Bila $M \\equiv M_1 \\rightarrow_{\\beta\\eta} \\cdots \\rightarrow_{\\beta\\eta} M_k \\equiv M'$, Lema 1 mengubah setiap langkah menjadi langkah paralel, dan transitivitas memberi $M \\; (\\Rightarrow_{\\beta\\eta})^{+} \\; M'$; untuk $k = 1$ (nol langkah) pakai $M \\Rightarrow_{\\beta\\eta} M$. Sebaliknya, bila $M \\equiv M_1 \\Rightarrow_{\\beta\\eta} \\cdots \\Rightarrow_{\\beta\\eta} M_k \\equiv M'$, Lema 2 mengubah setiap langkah paralel menjadi reduksi, dan transitivitas $\\twoheadrightarrow_{\\beta\\eta}$ memberi $M \\twoheadrightarrow_{\\beta\\eta} M'$.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\subseteq (\\Rightarrow_{\\beta\\eta})^{+} \\subseteq \\twoheadrightarrow_{\\beta\\eta}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh Dua Urutan",
+        "body": "Contoh tambahan. Dari $\\lambda x.\\, ((\\lambda y.\\, y)f)x$: mendahulukan $\\eta$ memberi $(\\lambda y.\\, y)f \\rightarrow_\\beta f$; mendahulukan $\\beta$ memberi $\\lambda x.\\, fx \\rightarrow_\\eta f$. Keduanya tiba di $f$. Satu langkah paralel memakai aturan 5 di luar dan aturan 4 di dalam, dan langsung memberi $f$. Lema 2 mengurai langkah paralel itu menjadi $\\rightarrow_\\eta$ lalu $\\rightarrow_\\beta$.",
+        "formula": "\\lambda x.\\, ((\\lambda y.\\, y)f)x \\Rightarrow_{\\beta\\eta} f"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh Tiga Jalan",
+        "body": "Contoh tambahan. Dari $(\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y)$: (i) $\\rightarrow_\\beta \\lambda z.\\, (\\lambda y.\\, y)z \\rightarrow_\\eta \\lambda y.\\, y$; (ii) $\\rightarrow_\\beta \\lambda z.\\, (\\lambda y.\\, y)z \\rightarrow_\\beta \\lambda z.\\, z$; (iii) $\\rightarrow_\\eta (\\lambda x.\\, x)(\\lambda y.\\, y) \\rightarrow_\\beta \\lambda y.\\, y$. Karena $\\lambda z.\\, z \\equiv \\lambda y.\\, y$, ketiganya bertemu. Perkembangan lengkapnya memakai klausa pembungkus untuk $\\lambda z.\\, xz$ dan memberi $x[\\lambda y.\\, y/x] \\equiv \\lambda y.\\, y$.",
+        "formula": "((\\lambda x.\\, \\lambda z.\\, xz)(\\lambda y.\\, y))^{*\\beta\\eta} = \\lambda y.\\, y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Tidak Langsung dengan Satu Langkah",
+        "body": "Contoh tambahan. Teorema kisi butuh relasi yang bersifat Church–Rosser. $\\rightarrow_{\\beta\\eta}$ tidak: dari $(\\lambda x.\\, fxx)R$ dengan $R \\equiv (\\lambda y.\\, y)z$, satu langkah memberi $fRR$ atau $(\\lambda x.\\, fxx)z$. Yang kedua hanya melangkah ke $fzz$; dari $fRR$ satu langkah memberi $fzR$ atau $fRz$. Tak ada titik temu satu langkah. Reduksi paralel mengatasinya, karena $fRR \\Rightarrow_{\\beta\\eta} fzz$ dalam satu langkah. Itulah sebabnya bukti memutar lewat $\\Rightarrow_{\\beta\\eta}$ dan Lema 3.",
+        "formula": "fRR \\Rightarrow_{\\beta\\eta} fzz \\Leftarrow_{\\beta\\eta} (\\lambda x.\\, fxx)z"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pembungkus yang Lahir dari Langkah-$\\beta$",
+        "body": "Contoh tambahan. $\\lambda x.\\, (\\lambda z.\\, z)(fx)$ bukan pembungkus-$\\eta$, karena argumen terakhir badannya $fx$. Kontraksi-$\\beta$ menghasilkan $\\lambda x.\\, fx$, dan baru kemudian pembungkusnya bisa dibuang. Perkembangan lengkapnya $\\lambda x.\\, fx$, dan perlu dua langkah paralel untuk tiba di $f$. Hal ini tidak mengganggu teorema, karena Lema 3 mengizinkan berapa pun banyaknya langkah paralel.",
+        "formula": "(\\lambda x.\\, (\\lambda z.\\, z)(fx))^{*\\beta\\eta} = \\lambda x.\\, fx"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Ketunggalan Bentuk Normal-$\\beta\\eta$",
+        "body": "Tambahan, memakai alasan naskah untuk reduksi-$\\beta$. Sebut term normal-$\\beta\\eta$ bila tak ada langkah $\\rightarrow_{\\beta\\eta}$ darinya. Bila $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $M \\twoheadrightarrow_{\\beta\\eta} Q$ dengan $P$ dan $Q$ normal-$\\beta\\eta$, teorema memberi $N$ dengan $P \\twoheadrightarrow_{\\beta\\eta} N$ dan $Q \\twoheadrightarrow_{\\beta\\eta} N$. Dari term normal hanya ada reduksi nol langkah, jadi $P \\equiv N \\equiv Q$.",
+        "formula": "P \\equiv Q"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Kesetaraan-$\\eta$ dan Reduk Bersama",
+        "body": "Di luar naskah bagian ini. Dengan teorema ini bisa dibuktikan bahwa $M =_\\eta N$ jika dan hanya jika ada $P$ dengan $M \\twoheadrightarrow_{\\beta\\eta} P$ dan $N \\twoheadrightarrow_{\\beta\\eta} P$. Teorema dipakai di kasus transitivitas: bila $M$ dan $K$ punya reduk bersama $P_1$, dan $K$ dan $N$ punya reduk bersama $P_2$, maka $P_1$ dan $P_2$ sama-sama reduk dari $K$, dan teorema mempertemukan keduanya. Akibatnya $\\lambda x.\\, \\lambda y.\\, x \\neq_\\eta \\lambda x.\\, \\lambda y.\\, y$.",
+        "formula": "M =_\\eta N \\iff \\text{ada } P:\\; M \\twoheadrightarrow_{\\beta\\eta} P \\twoheadleftarrow_{\\beta\\eta} N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Sejarah Singkat",
+        "body": "Di luar naskah. Alonzo Church dan J. Barkley Rosser membuktikan sifat ini pada 1936 dalam makalah \"Some Properties of Conversion\". Gagasan reduksi paralel berasal dari William Tait dan Per Martin-Löf, dan cara memakai perkembangan lengkap $M^*$ sebagai titik temu yang pasti dipopulerkan oleh Masako Takahashi. Naskah Open Logic mengikuti cara terakhir ini.",
+        "formula": "M \\Rightarrow M' \\Longrightarrow M' \\Rightarrow M^*"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Naskah: Dua Salah Tulis Kecil",
+        "body": "Di bukti Lema 1, naskah menulis \"bila $M \\rightarrow_\\beta M'$ karena konversi-$\\eta$\"; yang dimaksud jelas $M \\rightarrow_{\\beta\\eta} M'$. Di definisi reduksi paralel, hipotesis aturan 2 ditulis $N \\rightarrow_\\beta N'$; semua bukti memakainya sebagai $N \\Rightarrow_{\\beta\\eta} N'$. Kedua bacaan perbaikan ini dipakai di seluruh topik."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Semua Jalan ke $g$",
+        "body": "Temukan semua jalan dari $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy)$ dan tunjukkan bahwa semuanya tiba di $g$. Jawaban: $\\beta$ di puncak memberi $\\lambda x.\\, (\\lambda y.\\, gy)x$, lalu $\\eta$ di puncak memberi $\\lambda y.\\, gy \\rightarrow_\\eta g$, atau $\\beta$ di dalam memberi $\\lambda x.\\, gx \\rightarrow_\\eta g$. $\\eta$ di fungsi memberi $(\\lambda f.\\, f)(\\lambda y.\\, gy) \\rightarrow_\\beta \\lambda y.\\, gy \\rightarrow_\\eta g$. $\\eta$ di argumen memberi $(\\lambda f.\\, \\lambda x.\\, fx)g \\rightarrow_\\beta \\lambda x.\\, gx \\rightarrow_\\eta g$. Semua jalan tiba di $g$, yang normal-$\\beta\\eta$.",
+        "formula": "(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy) \\twoheadrightarrow_{\\beta\\eta} g"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Satu Langkah Paralel ke $g$",
+        "body": "Tunjukkan $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy) \\Rightarrow_{\\beta\\eta} g$. Jawaban: $\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f$ oleh aturan 5 (dengan $f \\Rightarrow_{\\beta\\eta} f$, dan $x \\notin \\mathrm{FV}(f)$), dan $\\lambda y.\\, gy \\Rightarrow_{\\beta\\eta} g$ oleh aturan 5. Aturan 4 lalu memberi $(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy) \\Rightarrow_{\\beta\\eta} f[g/f] \\equiv g$.",
+        "formula": "\\dfrac{\\lambda x.\\, fx \\Rightarrow_{\\beta\\eta} f \\quad \\lambda y.\\, gy \\Rightarrow_{\\beta\\eta} g}{(\\lambda f.\\, \\lambda x.\\, fx)(\\lambda y.\\, gy) \\Rightarrow_{\\beta\\eta} g}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Pembungkus yang Belum Ada",
+        "body": "Tunjukkan bahwa tidak benar $\\lambda x.\\, (\\lambda z.\\, z)(fx) \\Rightarrow_{\\beta\\eta} f$. Jawaban: term itu abstraksi yang badannya aplikasi dengan argumen $fx$, bukan $x$, jadi aturan 5 tidak berlaku. Satu-satunya aturan yang bisa menjadi aturan terakhir adalah aturan 2, yang menghasilkan abstraksi $\\lambda x.\\, (\\dots)$. Term $f$ bukan abstraksi, jadi tidak mungkin dicapai."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Di Mana Syaratnya Dipakai",
+        "body": "Di mana bukti Lema 2 memakai syarat $x \\notin \\mathrm{FV}(N)$? Jawaban: di kasus aturan 5, untuk langkah pertama $\\lambda x.\\, Nx \\rightarrow_\\eta N$. Kontraksi-$\\eta$ hanya sah bila $x$ tidak bebas di $N$, dan aturan 5 reduksi paralel menjamin syarat itu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Kasus Argumen di Lema 1",
+        "body": "Tuliskan bukti Lema 1 untuk kasus $PQ \\rightarrow_{\\beta\\eta} PQ'$ karena $Q \\rightarrow_{\\beta\\eta} Q'$. Jawaban: hipotesis induksi memberi $Q \\Rightarrow_{\\beta\\eta} Q'$. Teorema sapuan kosong memberi $P \\Rightarrow_{\\beta\\eta} P$. Aturan 3 memberi $PQ \\Rightarrow_{\\beta\\eta} PQ'$.",
+        "formula": "\\dfrac{P \\Rightarrow_{\\beta\\eta} P \\quad Q \\Rightarrow_{\\beta\\eta} Q'}{PQ \\Rightarrow_{\\beta\\eta} PQ'}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Warung di Tepi Jalan Lingkar Alas Roban",
+        "body": "Kartu Rute di Papan Rute adalah term. Gerak Isi Si Rambu adalah kontraksi-$\\beta$, dan gerak Pintas adalah kontraksi-$\\eta$: gudang transit di Gringsing yang hanya memindahkan muatan adalah pembungkus $\\lambda x.\\, Nx$, dan gudang sortir yang membuka karung adalah pembungkus yang melanggar $x \\notin \\mathrm{FV}(N)$. Sapuan adalah $\\Rightarrow_{\\beta\\eta}$, sapuan kosong adalah $M \\Rightarrow_{\\beta\\eta} M$, dan Sapuan Tuntas adalah $M^{*\\beta\\eta}$. \"Satu Pintas adalah satu sapuan\" adalah Lema 1; nasihat Mbah Sutarjo, \"cabut gudangnya dulu\", adalah kasus aturan 5 di Lema 2. Dinding gedek adalah teorema kisi, tiga bilah bambu berurutan adalah bukti teorema, dan tiga jalan Alas Roban yang turun ke Weleri adalah sifat Church–Rosser untuk $\\twoheadrightarrow_{\\beta\\eta}$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{$\\beta\\eta$-reduction}\n\nThe Church--Rosser property holds for\n$\\beta\\eta$-reduction ($\\bered$).\n\n\\begin{lem}\\ollabel{lem:one-par}\n  If $M \\beredone M'$, then $M \\beredpar M'$.\n\\end{lem}\n\n\\begin{proof}\n  By induction on the !!{derivation} of $M \\beredone M'$. If $M \\bredone\n  M'$ by $\\eta$-conversion (i.e., \\olref[syn][eta]{defn:beredone}), we\n  use \\olref[pbe]{thm:refl}. The other cases are as in\n  \\olref[b]{lem:one-par}.\n\\end{proof}\n\n\\begin{lem}\\ollabel{lem:par-red}\n  If $M \\beredpar M'$, then $M \\bered M'$.\n\\end{lem}\n\n\\begin{proof} Induction on the !!{derivation} of $M \\beredpar M'$.\n\n  If the last rule is \\olref[pbe]{defn:beredpar5}, then $M$ is\n  $\\lambd[x][Nx]$ and $M'$ is $N'$ for some $x$, $N$, $N'$ where $x\n  \\notin FV(N)$ and $N \\beredpar N'$. Thus we can first reduce\n  $\\lambd[x][Nx]$ to $N$ by $\\eta$-conversion, followed\n  by the series of $\\beredone$ steps that show that $N \\bered N'$,\n  which  holds by induction hypothesis.\n\\end{proof}\n\n\\begin{lem}\\ollabel{lem:str}\n  $\\bered$ is the smallest transitive relation containing $\\beredpar$.\n\\end{lem}\n\n\\begin{proof}\n  As in \\olref[b]{lem:str}\n\\end{proof}\n\n\\begin{thm}\\ollabel{thm:cr}\n  $\\bered$ satisfies the Church--Rosser property.\n\\end{thm}\n\n\\begin{proof}\n  By \\olref[dap]{thm:str}, \\olref[pbe]{thm:cr} and \\olref{lem:str}.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Statement",
+        "text": "The Church–Rosser property holds for beta-eta reduction.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} \\text{ CR}"
+      },
+      {
+        "heading": "One Step Is One Parallel Step",
+        "text": "A single beta-eta step is a parallel beta-eta step; the eta case uses reflexivity of parallel reduction.",
+        "formula": "M \\rightarrow_{\\beta\\eta} M' \\Longrightarrow M \\Rightarrow_{\\beta\\eta} M'"
+      },
+      {
+        "heading": "A Parallel Step Unfolds",
+        "text": "For the new rule, first remove the wrapper by eta-conversion, then follow the steps given by the induction hypothesis.",
+        "formula": "\\lambda x.\\, Nx \\rightarrow_\\eta N \\twoheadrightarrow_{\\beta\\eta} N'"
+      },
+      {
+        "heading": "The Theorem",
+        "text": "Beta-eta reduction is the smallest transitive relation containing parallel beta-eta reduction, so it inherits the Church–Rosser property.",
+        "formula": "\\twoheadrightarrow_{\\beta\\eta} = (\\Rightarrow_{\\beta\\eta})^{+}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1657 @@
+{
+  "sectionId": "lam-cr-pb",
+  "slug": "reduksi-beta-paralel",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "sifat-church-rosser",
+  "title": "Langkah Serentak, Limbai Seayun",
+  "originalTitle": "Parallel β-reduction",
+  "texPath": "content/lambda-calculus/church-rosser/parallel-beta-reduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/church-rosser/parallel-beta-reduction.tex",
+  "concepts": [
+    {
+      "id": "pb-recall-cr",
+      "kind": "Penjelasan",
+      "label": "Mengingat Sifat Church–Rosser",
+      "formula": "M \\to P \\;\\text{ dan }\\; M \\to Q \\;\\Longrightarrow\\; \\text{ada } N \\text{ dengan } P \\to N \\text{ dan } Q \\to N",
+      "summary": "Dari topik sebelumnya: sebuah relasi $\\to$ pada term bersifat Church–Rosser bila dua cabang yang keluar dari term yang sama selalu bisa dipertemukan lagi di satu term $N$, masing-masing dengan satu langkah relasi itu sendiri. Topik ini membuktikan sifat tersebut untuk satu relasi tertentu, reduksi-$\\beta$ paralel.",
+      "connectionNote": "Di los koperasi karet tepi Batang Bungo, Kak Yusra menggambar dua cabang di papan tulis kecil: dua cara mengerjakan Papan Serentak yang berbeda, lalu satu tempat keduanya bertemu lagi."
+    },
+    {
+      "id": "pb-idea",
+      "kind": "Penjelasan",
+      "label": "Banyak Redeks dalam Satu Langkah",
+      "formula": "(\\lambda x.\\, N)Q \\;\\Rightarrow_\\beta\\; N'[Q'/x] \\qquad N \\Rightarrow_\\beta N',\\; Q \\Rightarrow_\\beta Q'",
+      "summary": "Reduksi-$\\beta$ paralel membolehkan kita mengontraksi sebanyak mungkin redeks dalam satu langkah, termasuk tidak satu pun. Syaratnya: hanya redeks yang sudah ada di term asal. Redeks yang baru muncul karena langkah itu harus menunggu langkah berikutnya.",
+      "connectionNote": "Setiap kali gong kecil di punggung Si Takik dipukul, Kak Yusra mengikat pita merah pada semua pekerjaan yang siap saat itu. Dalam satu langkah hanya pekerjaan berpita yang boleh dikerjakan, berapa pun banyaknya."
+    },
+    {
+      "id": "pb-def",
+      "kind": "Definisi",
+      "label": "Reduksi-$\\beta$ Paralel, $\\Rightarrow_\\beta$",
+      "formula": "x \\Rightarrow_\\beta x \\qquad \\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'} \\qquad \\dfrac{P \\Rightarrow_\\beta P' \\quad Q \\Rightarrow_\\beta Q'}{PQ \\Rightarrow_\\beta P'Q'} \\qquad \\dfrac{N \\Rightarrow_\\beta N' \\quad Q \\Rightarrow_\\beta Q'}{(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]}",
+      "summary": "Relasi $\\Rightarrow_\\beta$ didefinisikan secara induktif oleh empat aturan: variabel tereduksi paralel ke dirinya sendiri; langkah di badan abstraksi dibawa ke abstraksinya; fungsi dan argumen sebuah aplikasi dikerjakan serentak; dan sebuah redeks boleh dikontraksi sambil badan serta argumennya juga dikerjakan.",
+      "connectionNote": "Empat aturan itu ditulis Diah di balik sampul buku tulisnya, satu baris untuk setiap cara Papan Serentak boleh berubah dalam satu pukulan gong."
+    },
+    {
+      "id": "pb-rule2-note",
+      "kind": "Penjelasan",
+      "label": "Aturan Kedua: Premisnya $N \\Rightarrow_\\beta N'$",
+      "formula": "\\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'}",
+      "summary": "Naskah menulis premis aturan kedua sebagai $N \\xrightarrow{\\beta} N'$. Semua bukti di naskah memakai premis $N \\Rightarrow_\\beta N'$, dan dengan premis $\\rightarrow_\\beta$ teorema $M \\Rightarrow_\\beta M$ bahkan gagal untuk $\\lambda x.\\, x$. Jadi yang dimaksud adalah $N \\Rightarrow_\\beta N'$; catatan ini tambahan kami.",
+      "connectionNote": "Kak Yusra membetulkan satu huruf di papan tulis kecil: \"Di dalam bungkusan juga berlaku aturan papan yang sama, bukan aturan satu pekerjaan saja.\""
+    },
+    {
+      "id": "pb-example",
+      "kind": "Contoh",
+      "label": "$(\\lambda f.\\, fx)(\\lambda y.\\, y)$ dalam Satu Langkah",
+      "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\;\\Rightarrow_\\beta\\; (\\lambda y.\\, y)x \\;\\Rightarrow_\\beta\\; x",
+      "summary": "Contoh naskah: term ini hanya bisa direduksi paralel ke dirinya sendiri atau ke $(\\lambda y.\\, y)x$, tidak langsung ke $x$, walaupun ia tereduksi-$\\beta$ ke $x$. Redeks $(\\lambda y.\\, y)x$ baru muncul sesudah satu langkah paralel. Langkah paralel kedua menghasilkan $x$.",
+      "connectionNote": "Mengantar gilingan ke pondok Tuk Jamin memunculkan pekerjaan baru, \"giling lempeng di pondok\". Pekerjaan itu lahir di tengah langkah, jadi tak berpita, dan baru dikerjakan pada pukulan gong berikutnya."
+    },
+    {
+      "id": "pb-refl",
+      "kind": "Proposisi",
+      "label": "Teorema: $M \\Rightarrow_\\beta M$",
+      "formula": "M \\Rightarrow_\\beta M \\quad \\text{untuk setiap term } M",
+      "summary": "Setiap term tereduksi paralel ke dirinya sendiri. Naskah menjadikannya latihan; buktinya induksi pada pembentukan $M$: variabel dengan aturan pertama, abstraksi dengan aturan kedua, aplikasi dengan aturan ketiga.",
+      "connectionNote": "Pagi hujan di kebun karet: gong tetap dipukul, tetapi tak seorang pun menyadap. Papan Serentak sesudahnya sama persis dengan sebelumnya, dan Tuk Jamin tetap menghitungnya sebagai satu langkah."
+    },
+    {
+      "id": "pb-nested",
+      "kind": "Contoh",
+      "label": "Empat Hasil dari $(\\lambda x.\\, (\\lambda y.\\, y)x)z$",
+      "formula": "(\\lambda x.\\, (\\lambda y.\\, y)x)z \\;\\Rightarrow_\\beta\\; (\\lambda x.\\, (\\lambda y.\\, y)x)z,\\;\\; (\\lambda x.\\, x)z,\\;\\; (\\lambda y.\\, y)z,\\;\\; z",
+      "summary": "Term ini punya dua redeks: redeks luar dan redeks $(\\lambda y.\\, y)x$ di badannya. Dalam satu langkah paralel kita boleh memilih tak satu pun, hanya yang dalam, hanya yang luar, atau keduanya, sehingga ada empat hasil. Perkembangan lengkapnya $z$.",
+      "connectionNote": "Pekerjaan \"tuang cuka ke bak\" yang di dalamnya terselip pekerjaan \"encerkan cuka\": Diah boleh mengerjakan yang luar, yang dalam, keduanya, atau membiarkan keduanya sampai gong berikutnya."
+    },
+    {
+      "id": "pb-copies",
+      "kind": "Contoh",
+      "label": "Salinan Redeks Dikerjakan Bersama",
+      "formula": "\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big) \\;\\Rightarrow_\\beta\\; w\\,y\\,w",
+      "summary": "Dari $(\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, mengontraksi redeks luar saja menghasilkan dua salinan redeks dalam. Reduksi-$\\beta$ biasa butuh dua langkah untuk menghabiskan keduanya, sedangkan satu langkah paralel cukup, karena keduanya berasal dari redeks yang sudah ada sejak awal.",
+      "connectionNote": "Ketika Tuk Jamin menuang seember cuka ke dua bak, pita pada pekerjaan \"encerkan\" ikut tersalin ke kedua bak. Dua pekerjaan berpita itu boleh dikerjakan bersama dalam satu pukulan gong."
+    },
+    {
+      "id": "pb-cd-def",
+      "kind": "Definisi",
+      "label": "Perkembangan Lengkap-$\\beta$, $M^{*}$",
+      "formula": "x^{*} = x \\qquad (\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*} \\qquad (PQ)^{*} = P^{*}Q^{*} \\;\\;(P \\text{ bukan abstraksi}) \\qquad ((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]",
+      "summary": "Perkembangan lengkap sebuah term adalah \"reduksi paralel yang tuntas\": setiap redeks yang ada dikontraksi, tanpa pilihan untuk membiarkannya. Didefinisikan secara induktif dengan empat klausa, dan klausa aplikasi biasa hanya berlaku bila fungsinya bukan abstraksi.",
+      "connectionNote": "Langkah Tuntas ala Tuk Jamin: pada satu pukulan gong, semua pekerjaan berpita dikerjakan tanpa kecuali. Diah belajar meramal rupa Papan Serentak sesudah Langkah Tuntas sebelum siapa pun bergerak."
+    },
+    {
+      "id": "pb-cd-example",
+      "kind": "Contoh",
+      "label": "$\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x$",
+      "formula": "\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (fx)^{*}\\big[(\\lambda y.\\, y)^{*}/f\\big] = (fx)[\\lambda y.\\, y/f] = (\\lambda y.\\, y)x",
+      "summary": "Perkembangan lengkap contoh naskah adalah $(\\lambda y.\\, y)x$, bukan term itu sendiri, karena redeks yang ada wajib dikontraksi. Tetapi juga bukan $x$: redeks yang baru muncul tidak termasuk. Jadi $M^{*}$ belum tentu bentuk normal.",
+      "connectionNote": "Sesudah Langkah Tuntas, pekerjaan \"giling lempeng di pondok\" masih tergantung di papan tanpa pita. Langkah Tuntas mengerjakan semua yang siap di awal, bukan semua yang akan pernah ada."
+    },
+    {
+      "id": "pb-cd-editorial",
+      "kind": "Penjelasan",
+      "label": "Catatan Penyunting: Definisi Rekursif pada Term",
+      "formula": "(\\,\\cdot\\,)^{*} : \\text{term} \\to \\text{term}",
+      "summary": "Naskah mengakui bahwa definisi $M^{*}$ memakai cara mendefinisikan fungsi pada term secara rekursif, padahal cara itu belum diperkenalkan, dan berjanji membetulkannya kelak. Yang menjamin definisi ini bermakna adalah keterbacaan tunggal: setiap term punya tepat satu langkah pembentukan terakhir.",
+      "connectionNote": "Kak Yusra bisa meramal papan sesudah Langkah Tuntas karena setiap bungkusan di papan hanya bisa dibuka dengan satu cara: dari kulit terluar ke dalam."
+    },
+    {
+      "id": "pb-lem-comp",
+      "kind": "Proposisi",
+      "label": "Lema Substitusi untuk $\\Rightarrow_\\beta$",
+      "formula": "M \\Rightarrow_\\beta M' \\;\\text{ dan }\\; R \\Rightarrow_\\beta R' \\;\\Longrightarrow\\; M[R/y] \\Rightarrow_\\beta M'[R'/y]",
+      "summary": "Bila $M$ tereduksi paralel ke $M'$ dan $R$ ke $R'$, maka hasil menyubstitusi $R$ ke $M$ tereduksi paralel ke hasil menyubstitusi $R'$ ke $M'$. Pekerjaan di dalam cetakan dan pekerjaan di dalam isinya bisa dikerjakan bersama dalam satu langkah, sesudah isi ditaruh.",
+      "connectionNote": "Cuka yang belum diencerkan dituang ke beberapa bak, lalu pada pukulan gong yang sama setiap salinan diencerkan dan setiap bak dikerjakan. Hasilnya sama dengan mengencerkan dulu lalu menuang."
+    },
+    {
+      "id": "pb-lem-comp-case4",
+      "kind": "Penjelasan",
+      "label": "Kasus Redeks dalam Lema Substitusi",
+      "formula": "\\big((\\lambda x.\\, N)Q\\big)[R/y] = (\\lambda x.\\, N[R/y])\\,Q[R/y] \\;\\Rightarrow_\\beta\\; N'[R'/y]\\big[Q'[R'/y]/x\\big] = N'[Q'/x][R'/y]",
+      "summary": "Kasus tersulit bukti lema substitusi: langkah terakhirnya aturan keempat. Naskah memakai aturan keempat dan hipotesis induksi, lalu diam-diam memakai kesamaan dua substitusi berurutan, yang berlaku karena $x \\neq y$ dan $x$ tidak bebas di $R'$.",
+      "connectionNote": "Dua urutan menuang, cuka dulu ke cetakan lalu cetakan ke bak, atau sebaliknya, menghasilkan bak yang sama asalkan tanda pada cetakan tidak tertukar dengan tanda pada bak."
+    },
+    {
+      "id": "pb-var-convention",
+      "kind": "Penjelasan",
+      "label": "Konvensi Variabel di Balik Bukti",
+      "formula": "(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y] \\qquad x \\neq y,\\; x \\notin \\mathrm{FV}(R)",
+      "summary": "Karena term dipandang sampai kesetaraan-$\\alpha$, kita selalu boleh memilih variabel terikat $x$ yang berbeda dari $y$ dan tidak bebas di $R$ maupun $R'$. Naskah memakai pilihan ini tanpa menyebutnya pada kasus abstraksi dan kasus redeks.",
+      "connectionNote": "Sebelum menuang apa pun, Kak Yusra memastikan tanda pita pada bungkusan tidak sama dengan tanda pada isinya. Kalau sama, ia mengganti tanda pita dulu."
+    },
+    {
+      "id": "pb-lem-cont",
+      "kind": "Proposisi",
+      "label": "Lema: $M \\Rightarrow_\\beta M'$ maka $M' \\Rightarrow_\\beta M^{*}$",
+      "formula": "M \\Rightarrow_\\beta M' \\;\\Longrightarrow\\; M' \\Rightarrow_\\beta M^{*}",
+      "summary": "Apa pun pilihan redeks dalam satu langkah paralel dari $M$, hasilnya masih bisa dibawa ke perkembangan lengkap $M^{*}$ dengan satu langkah paralel lagi. Buktinya induksi pada turunan $M \\Rightarrow_\\beta M'$, dan kasus redeks memakai lema substitusi.",
+      "connectionNote": "Langkah Susulan: sesudah langkah apa pun, kerjakan hanya pekerjaan yang masih memakai pita sisa. Papan sesudahnya selalu sama dengan papan sesudah Langkah Tuntas."
+    },
+    {
+      "id": "pb-lem-cont-case3",
+      "kind": "Penjelasan",
+      "label": "Kasus Aplikasi: Abstraksi atau Bukan",
+      "formula": "P \\equiv \\lambda x.\\, N:\\; (\\lambda x.\\, N')Q' \\Rightarrow_\\beta N^{*}[Q^{*}/x] \\qquad P \\text{ bukan abstraksi}:\\; P'Q' \\Rightarrow_\\beta P^{*}Q^{*}",
+      "summary": "Bila langkah terakhir aturan ketiga, bukti bercabang dua. Jika $P$ abstraksi $\\lambda x.\\, N$, maka $P'$ pasti $\\lambda x.\\, N'$, dan aturan keempat membawa $(\\lambda x.\\, N')Q'$ ke $((\\lambda x.\\, N)Q)^{*}$. Jika bukan, aturan ketiga membawa $P'Q'$ ke $P^{*}Q^{*} = (PQ)^{*}$.",
+      "connectionNote": "Redeks yang sengaja dibiarkan Diah masih memakai pita sisa, jadi Langkah Susulan boleh mengerjakannya. Pekerjaan yang lahir di tengah langkah tak punya pita dan tetap dibiarkan."
+    },
+    {
+      "id": "pb-thm-cr",
+      "kind": "Proposisi",
+      "label": "Teorema: $\\Rightarrow_\\beta$ Bersifat Church–Rosser",
+      "formula": "M \\Rightarrow_\\beta P \\;\\text{ dan }\\; M \\Rightarrow_\\beta Q \\;\\Longrightarrow\\; P \\Rightarrow_\\beta M^{*} \\;\\text{ dan }\\; Q \\Rightarrow_\\beta M^{*}",
+      "summary": "Naskah menyebutnya langsung dari lema sebelumnya: bila $M$ bercabang ke $P$ dan $Q$ dengan langkah paralel, keduanya tereduksi paralel ke $M^{*}$. Titik temunya bukan sekadar ada, tetapi bisa ditunjuk: perkembangan lengkap term asal.",
+      "connectionNote": "Dua papan tulis kecil, satu dikerjakan Diah dan satu dikerjakan Tuk Jamin dengan pilihan berbeda. Sesudah Langkah Susulan masing-masing, kedua papan menunjukkan gambar yang sama, yaitu papan Langkah Tuntas."
+    },
+    {
+      "id": "pb-m-mstar",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: $M \\Rightarrow_\\beta M^{*}$",
+      "formula": "M \\Rightarrow_\\beta M \\;\\Longrightarrow\\; M \\Rightarrow_\\beta M^{*}",
+      "summary": "Pengayaan di luar naskah: karena $M \\Rightarrow_\\beta M$, lema sebelumnya dengan $M' = M$ memberi $M \\Rightarrow_\\beta M^{*}$. Jadi perkembangan lengkap sendiri dicapai dengan satu langkah paralel, yaitu langkah yang memilih semua redeks.",
+      "connectionNote": "Langkah Tuntas bukan cara kerja istimewa. Ia hanya satu pilihan di antara banyak pilihan langkah serentak: pilihan yang mengerjakan semua pita."
+    },
+    {
+      "id": "pb-onestep-fails",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Bukan $\\rightarrow_\\beta$ Langsung",
+      "formula": "(\\lambda x.\\, y)z \\rightarrow_\\beta y \\qquad \\text{tetapi tak ada } N \\text{ dengan } y \\rightarrow_\\beta N",
+      "summary": "Pengayaan di luar naskah: kontraksi-$\\beta$ satu langkah tidak bersifat Church–Rosser dalam arti naskah. Bentuk normal tak punya langkah lanjutan, dan redeks yang tersalin kadang butuh lebih dari satu langkah untuk disusul. Reduksi paralel memperbaiki keduanya.",
+      "connectionNote": "Kalau aturan papan hanya membolehkan satu pekerjaan per gong, dua pekerja yang memilih berbeda kadang tak bisa bertemu dalam satu gong lagi. Itu sebabnya koperasi berhitung dengan langkah serentak."
+    },
+    {
+      "id": "pb-problems",
+      "kind": "Latihan",
+      "label": "Tiga Latihan Naskah",
+      "formula": "M \\Rightarrow_\\beta M \\qquad M[R/y] \\Rightarrow_\\beta M'[R'/y] \\qquad M' \\Rightarrow_\\beta M^{*}",
+      "summary": "Naskah meminta tiga bukti: teorema $M \\Rightarrow_\\beta M$, kasus yang belum dikerjakan dalam lema substitusi (aturan pertama dan ketiga), dan kasus aturan pertama dalam lema perkembangan lengkap. Jawaban lengkapnya ada di bagian Materi Lengkap.",
+      "connectionNote": "Tiga soal yang ditinggalkan Kak Yusra di papan tulis kecil untuk Diah, dengan janji: \"Kalau tiga ini beres, kau boleh memukul gong besok pagi.\""
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 43 · Topik 02",
+    "headline": "Satu Pukulan Gong, Banyak Pekerjaan, dan Satu Titik Temu yang Bisa Ditunjuk",
+    "subheadline": "Reduksi-β paralel mengontraksi sebanyak mungkin redeks dalam satu langkah, asalkan redeks itu sudah ada sejak awal. Dari definisinya yang berisi empat aturan, kita membuktikan bahwa setiap term tereduksi paralel ke dirinya sendiri, mendefinisikan perkembangan lengkap M* yang mengontraksi semua redeks sekaligus, membuktikan lema substitusi, lalu menunjukkan bahwa setiap langkah paralel dari M bisa disusul ke M*. Hasilnya: ⇒β bersifat Church–Rosser, dengan titik temu yang bisa ditunjuk. Di kebun karet rakyat Kabupaten Bungo, Jambi, seorang anak, kakeknya yang penyadap karet, seorang pengurus koperasi, dan sebuah robot penyadap dari bambu belajar bekerja dengan semboyan daerah mereka: langkah serentak, limbai seayun.",
+    "heroImage": "/images/reduksi-beta-paralel/hero.webp",
+    "takeaways": [
+      {
+        "title": "Reduksi-β paralel: empat aturan induktif",
+        "detail": "$x \\Rightarrow_\\beta x$; langkah di badan dibawa ke abstraksi; fungsi dan argumen dikerjakan serentak; dan $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]$ bila $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$. Satu langkah boleh mengontraksi banyak redeks, atau tidak satu pun."
+      },
+      {
+        "title": "Hanya redeks yang sudah ada",
+        "detail": "$(\\lambda f.\\, fx)(\\lambda y.\\, y)$ hanya bisa tereduksi paralel ke dirinya sendiri atau ke $(\\lambda y.\\, y)x$, tidak langsung ke $x$. Redeks yang baru muncul menunggu langkah berikutnya."
+      },
+      {
+        "title": "Setiap term tereduksi paralel ke dirinya",
+        "detail": "Teorema $M \\Rightarrow_\\beta M$, dibuktikan dengan induksi pada pembentukan $M$. Karena itu langkah \"tanpa berbuat apa-apa\" juga sebuah langkah paralel."
+      },
+      {
+        "title": "Perkembangan lengkap M*",
+        "detail": "Empat klausa rekursif yang mengontraksi semua redeks yang ada: $x^{*} = x$, $(\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*}$, $(PQ)^{*} = P^{*}Q^{*}$ bila $P$ bukan abstraksi, $((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]$."
+      },
+      {
+        "title": "Dua lema kunci",
+        "detail": "Lema substitusi: $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$ memberi $M[R/y] \\Rightarrow_\\beta M'[R'/y]$. Lema susulan: $M \\Rightarrow_\\beta M'$ memberi $M' \\Rightarrow_\\beta M^{*}$."
+      },
+      {
+        "title": "⇒β bersifat Church–Rosser",
+        "detail": "Bila $M \\Rightarrow_\\beta P$ dan $M \\Rightarrow_\\beta Q$, maka $P$ dan $Q$ sama-sama tereduksi paralel ke $M^{*}$. Bagian berikutnya memakai hasil ini untuk reduksi-$\\beta$ biasa."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pekerjaan yang Lahir di Tengah Jalan",
+      "body": "Bayangkan sebuah dapur hajatan dengan banyak juru masak. Setiap kali kepala dapur menepuk tangan, semua orang boleh mengerjakan pekerjaan yang sudah siap saat itu: satu orang mengulek sambal, satu orang menggoreng bawang, satu orang menanak nasi, serentak. Ada yang memilih istirahat, dan itu pun boleh. Tetapi ketika bawang selesai digoreng, muncul pekerjaan baru: menaburkannya ke atas nasi. Pekerjaan itu tidak ada ketika tangan ditepuk, jadi ia menunggu tepukan berikutnya.\nKalkulus lambda punya cara menghitung yang persis seperti itu. Sebuah term bisa memuat banyak redeks sekaligus, dan satu langkah paralel boleh mengontraksi sebanyak mungkin di antaranya. Redeks yang baru lahir karena langkah itu harus menunggu.\nMengapa repot menghitung dengan cara begini? Karena dengan langkah serentak kita bisa membuktikan sesuatu yang sulit dibuktikan dengan langkah satu per satu: dua cara mengerjakan term yang sama selalu bisa dipertemukan kembali. Bahkan tempat pertemuannya bisa ditunjuk sebelum siapa pun mulai bekerja."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kebun Karet Bungo",
+        "title": "Subuh Pertama Musim Sadap",
+        "analogy": "Pukul empat lewat sedikit, kebun karet di pinggir Muara Bungo masih gelap. Lampu kepala Tuk Jamin bergoyang di antara batang-batang karet yang lurus. Pisau sadapnya mengiris kulit batang mengikuti alur miring, dan getah putih mulai menetes lewat talang seng ke mangkuk tempurung. Mardiah, cucunya yang kelas lima, berjalan di belakang membawa ember. Di ujung jalan setapak berdiri Si Takik, robot penyadap setinggi anak-anak dari bambu dan rotan yang dirakit Kak Yusra bersama siswa SMK. Di punggungnya tergantung gong kuningan kecil.",
+        "explanation": "Topik pertama bab ini mendefinisikan sifat Church–Rosser dan membuktikan bahwa sifat itu menjalar dari sebuah relasi ke penutupan transitifnya. Tujuan bab ini adalah membuktikan bahwa reduksi-$\\beta$ $\\twoheadrightarrow_\\beta$ bersifat Church–Rosser.\nTopik ini memperkenalkan alat utamanya: reduksi-$\\beta$ paralel $\\Rightarrow_\\beta$, dan membuktikan bahwa relasi ini bersifat Church–Rosser. Urutannya mengikuti naskah: definisi dengan empat aturan, contoh, teorema $M \\Rightarrow_\\beta M$, perkembangan lengkap $M^{*}$, lema substitusi, lema bahwa setiap langkah paralel bisa disusul ke $M^{*}$, lalu teoremanya.\nTopik berikutnya akan menunjukkan bahwa $\\twoheadrightarrow_\\beta$ adalah penutupan transitif terkecil dari $\\Rightarrow_\\beta$, sehingga hasil topik ini menjalar ke reduksi-$\\beta$ biasa.",
+        "formula": "M \\Rightarrow_\\beta P,\\;\\; M \\Rightarrow_\\beta Q \\;\\;\\Longrightarrow\\;\\; P \\Rightarrow_\\beta M^{*},\\;\\; Q \\Rightarrow_\\beta M^{*}",
+        "formulaCaption": "Tujuan topik ini: dua cabang langkah paralel bertemu di perkembangan lengkap.",
+        "image": "/images/reduksi-beta-paralel/hero.webp",
+        "imageCaption": "Subuh di kebun karet rakyat Bungo: batang-batang karet beralur sadap miring, mangkuk tempurung menampung getah putih, seorang kakek berlampu kepala mengiris kulit batang, seorang anak membawa ember, dan robot penyadap dari bambu dengan gong kuningan kecil di punggungnya menunggu di ujung jalan setapak."
+      },
+      {
+        "id": "sec-recall-beta",
+        "badge": "Pengingat · Reduksi-β",
+        "title": "Satu Kontraksi, Nol Langkah atau Lebih",
+        "analogy": "Tuk Jamin sudah menyadap sejak muda, dan ia tahu satu hal: setiap irisan hanya mengerjakan satu batang. Mau menyadap seratus batang, ya seratus irisan, satu demi satu.",
+        "explanation": "Dari Bab 42: redeks adalah term berbentuk $(\\lambda x.\\, N)Q$. Kontraksi-$\\beta$ $\\rightarrow_\\beta$ adalah relasi kompatibel terkecil yang memenuhi $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$, jadi satu langkah mengganti tepat satu redeks di mana pun letaknya.\nReduksi-$\\beta$ $\\twoheadrightarrow_\\beta$ adalah relasi refleksif dan transitif terkecil yang memuat $\\rightarrow_\\beta$: nol langkah kontraksi atau lebih. Term tanpa redeks disebut normal-$\\beta$.\nTerm dipandang sampai kesetaraan-$\\alpha$, sehingga substitusi $N[Q/x]$ selalu terdefinisi: variabel terikat boleh diganti nama supaya tidak menangkap variabel bebas $Q$.",
+        "formula": "(\\lambda x.\\, N)Q \\;\\rightarrow_\\beta\\; N[Q/x] \\qquad M \\twoheadrightarrow_\\beta M \\qquad M \\twoheadrightarrow_\\beta K \\twoheadrightarrow_\\beta L \\;\\Rightarrow\\; M \\twoheadrightarrow_\\beta L",
+        "formulaCaption": "Kontraksi satu redeks, dan reduksi sebagai rangkaian kontraksi."
+      },
+      {
+        "id": "sec-recall-cr",
+        "badge": "Pengingat · Sifat Church–Rosser",
+        "title": "Dua Cabang, Satu Tempat Bertemu",
+        "analogy": "Kak Yusra menggambar di papan tulis kecil sebuah titik di atas, dua garis turun ke kiri dan ke kanan, lalu dua garis yang bertemu lagi di bawah. \"Dua orang mulai dari papan kerja yang sama, memilih pekerjaan berbeda,\" katanya. \"Pertanyaannya: apakah mereka selalu bisa sampai ke papan yang sama lagi?\"",
+        "explanation": "Dari topik sebelumnya: relasi $\\to$ pada term bersifat Church–Rosser (disingkat CR) bila setiap kali $M \\to P$ dan $M \\to Q$, ada $N$ dengan $P \\to N$ dan $Q \\to N$.\nPerhatikan bahwa kedua sisi bawah memakai relasi yang sama, $\\to$, dan masing-masing tepat satu langkah relasi itu. Bila $\\to$ sendiri sudah berupa \"banyak langkah\", seperti $\\twoheadrightarrow_\\beta$, syarat ini berarti kedua cabang bisa dipertemukan dengan rangkaian langkah.\nTopik sebelumnya juga membuktikan teorema penting: bila $\\to$ bersifat CR, maka penutupan transitif terkecilnya juga bersifat CR. Bukti itu menganyam kisi petak demi petak. Teorema itu akan kita pakai nanti, dan relasi yang akan kita masukkan ke dalamnya adalah $\\Rightarrow_\\beta$.",
+        "formula": "M \\to P \\;\\text{ dan }\\; M \\to Q \\;\\Longrightarrow\\; \\text{ada } N \\text{ dengan } P \\to N \\text{ dan } Q \\to N",
+        "formulaCaption": "Definisi sifat Church–Rosser untuk sebuah relasi pada term."
+      },
+      {
+        "id": "sec-why-parallel",
+        "badge": "Pengayaan · Mengapa Paralel",
+        "title": "Satu Irisan Sekali Jalan Tidak Cukup",
+        "analogy": "Suatu pagi Tuk Jamin menuang seember cuka para ke dua bak pembeku sekaligus, padahal cukanya belum diencerkan. Kini ada dua bak yang masing-masing perlu diencerkan. Diah, yang tadi memilih mengencerkan cuka di ember lebih dulu, tinggal menuang sekali. Kalau aturannya satu pekerjaan per gong, Diah selesai dalam satu gong lagi, sedangkan Tuk Jamin butuh dua.",
+        "explanation": "Catatan pengayaan, bukan isi naskah. Mengapa tidak membuktikan sifat CR langsung untuk $\\rightarrow_\\beta$? Karena $\\rightarrow_\\beta$ tidak bersifat CR dalam arti definisi tadi, karena dua alasan.\nPertama, bentuk normal tak punya langkah lanjutan: $(\\lambda x.\\, y)z \\rightarrow_\\beta y$ pada kedua cabang, tetapi tak ada $N$ dengan $y \\rightarrow_\\beta N$. Kedua, redeks bisa tersalin. Dari $M = (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, cabang kiri mengontraksi redeks luar dan mendapat dua salinan redeks dalam; cabang kanan mengontraksi redeks dalam dan mendapat $(\\lambda x.\\, xyx)w$. Cabang kanan sampai di $wyw$ dalam satu langkah, cabang kiri butuh dua.\nReduksi paralel memperbaiki keduanya: ia refleksif, sehingga bentuk normal punya langkah ke dirinya sendiri, dan satu langkahnya boleh menghabiskan semua salinan sekaligus.",
+        "formula": "\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big) \\;\\xleftarrow{\\;\\beta\\;}\\; (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big) \\;\\xrightarrow{\\;\\beta\\;}\\; (\\lambda x.\\, xyx)w",
+        "formulaCaption": "Cabang kiri memuat dua salinan redeks dalam; satu kontraksi tidak cukup untuk menyusul cabang kanan."
+      },
+      {
+        "id": "sec-def",
+        "badge": "Definisi · Reduksi-β Paralel",
+        "title": "Papan Serentak dan Pita Merah",
+        "analogy": "Di los koperasi karet tepi Batang Bungo tergantung Papan Serentak, papan kayu berderet pasak. Setiap pekerjaan ditulis di kartu bilah bambu dan digantung di satu pasak; ada kartu yang berupa bungkusan berisi kartu lain. Setiap kali Si Takik memukul gong di punggungnya, Kak Yusra mengikat pita merah pada setiap kartu yang siap saat itu. \"Sampai gong berikutnya, kerjakan kartu berpita mana saja, sebanyak kalian mau, serentak,\" katanya. \"Kartu yang muncul sesudah gong tidak berpita. Ia menunggu.\"",
+        "explanation": "Definisi naskah. Reduksi-$\\beta$ paralel ($\\Rightarrow_\\beta$) pada term didefinisikan secara induktif oleh empat aturan:\n1. $x \\Rightarrow_\\beta x$.\n2. Jika $N \\Rightarrow_\\beta N'$, maka $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'$.\n3. Jika $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$, maka $PQ \\Rightarrow_\\beta P'Q'$.\n4. Jika $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]$.\n\"Secara induktif\" berarti $M \\Rightarrow_\\beta M'$ berlaku tepat bila pernyataan itu bisa diturunkan dari keempat aturan dalam berhingga banyak penerapan. Karena itu bukti tentang $\\Rightarrow_\\beta$ bisa dilakukan dengan induksi pada turunannya.\nNaskah menulis premis aturan kedua sebagai $N \\xrightarrow{\\beta} N'$; seperti kita lihat sebentar lagi, yang dimaksud adalah $N \\Rightarrow_\\beta N'$.",
+        "formula": "x \\Rightarrow_\\beta x \\qquad \\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'} \\qquad \\dfrac{P \\Rightarrow_\\beta P' \\quad Q \\Rightarrow_\\beta Q'}{PQ \\Rightarrow_\\beta P'Q'} \\qquad \\dfrac{N \\Rightarrow_\\beta N' \\quad Q \\Rightarrow_\\beta Q'}{(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]}",
+        "formulaCaption": "Empat aturan reduksi-β paralel, ditulis sebagai aturan inferensi: premis di atas garis, kesimpulan di bawah.",
+        "image": "/images/reduksi-beta-paralel/section-pita.webp",
+        "imageCaption": "Pagi di los koperasi karet: papan kayu berderet pasak dengan kartu-kartu bilah bambu tanpa tulisan terbaca, seorang pengurus koperasi berkerudung kuning mustard mengikat pita merah pada kartu-kartu yang siap, dan robot bambu memukul gong kuningan kecil di punggungnya."
+      },
+      {
+        "id": "sec-rule1",
+        "badge": "Aturan 1 · Variabel",
+        "title": "Kartu Kosong Tetap Kartu Kosong",
+        "analogy": "Ada kartu di papan yang hanya bertuliskan nama sebuah lempeng karet yang sudah jadi, tanpa pekerjaan apa pun. Tak ada yang bisa dikerjakan padanya. Sesudah gong, kartu itu tetap tergantung di pasaknya, sama seperti sebelumnya.",
+        "explanation": "Aturan pertama: $x \\Rightarrow_\\beta x$. Sebuah variabel tidak memuat redeks, jadi satu-satunya langkah paralel darinya adalah tetap menjadi dirinya sendiri.\nAturan ini adalah satu-satunya aturan tanpa premis, sehingga setiap turunan $M \\Rightarrow_\\beta M'$ berakhir di daun-daun yang semuanya berbentuk $x \\Rightarrow_\\beta x$. Karena itu induksi pada turunan selalu punya kasus dasar ini.\nPerhatikan bedanya dengan kontraksi-$\\beta$: tidak ada $M'$ dengan $x \\rightarrow_\\beta M'$, sedangkan $x \\Rightarrow_\\beta x$ berlaku. Reduksi paralel boleh \"tidak berbuat apa-apa\".",
+        "formula": "x \\Rightarrow_\\beta x",
+        "formulaCaption": "Kasus dasar: variabel tereduksi paralel ke dirinya sendiri."
+      },
+      {
+        "id": "sec-rule2",
+        "badge": "Aturan 2 · Abstraksi",
+        "title": "Bekerja di Dalam Bungkusan",
+        "analogy": "Sebuah kartu bungkusan bertuliskan \"apa pun lempeng yang datang, lakukan ini padanya\", dan di dalamnya terselip kartu pekerjaan yang sudah siap. Kak Yusra membolehkan kartu dalam itu dikerjakan sekarang, tanpa menunggu lempeng datang. \"Di dalam bungkusan juga berlaku aturan papan yang sama,\" katanya.",
+        "explanation": "Aturan kedua: jika $N \\Rightarrow_\\beta N'$, maka $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'$. Langkah paralel di badan sebuah abstraksi dibawa naik ke abstraksinya. Contoh: karena $(\\lambda b.\\, bb)a \\Rightarrow_\\beta aa$, kita dapat $\\lambda a.\\, (\\lambda b.\\, bb)a \\Rightarrow_\\beta \\lambda a.\\, aa$.\nNaskah menulis premis aturan ini sebagai $N \\xrightarrow{\\beta} N'$, yaitu kontraksi-$\\beta$ satu langkah. Itu hampir pasti salah ketik. Dengan premis $\\rightarrow_\\beta$, term $\\lambda x.\\, x$ tidak tereduksi paralel ke apa pun, karena $x$ tidak punya kontraksi, sehingga teorema $M \\Rightarrow_\\beta M$ gagal. Selain itu semua bukti di naskah, termasuk lema substitusi dan lema perkembangan lengkap, memakai premis $N \\Rightarrow_\\beta N'$.\nKita mengikuti bukti-bukti naskah dan memakai $N \\Rightarrow_\\beta N'$. Catatan ini tambahan kami.",
+        "formula": "\\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'} \\qquad \\text{contoh: } \\lambda a.\\, (\\lambda b.\\, bb)a \\;\\Rightarrow_\\beta\\; \\lambda a.\\, aa",
+        "formulaCaption": "Aturan abstraksi, dengan premis reduksi paralel seperti yang dipakai bukti-bukti naskah."
+      },
+      {
+        "id": "sec-rule3",
+        "badge": "Aturan 3 · Aplikasi",
+        "title": "Dua Tangan, Dua Kartu, Satu Gong",
+        "analogy": "Kartu \"pakai alat ini pada lempeng itu\" punya dua bagian: kartu alat dan kartu lempeng. Pada satu pukulan gong, Diah boleh mengerjakan sesuatu di kartu alat sementara Si Takik mengerjakan sesuatu di kartu lempeng. Keduanya terjadi serentak, dan hasilnya dipasang kembali berdampingan.",
+        "explanation": "Aturan ketiga: jika $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$, maka $PQ \\Rightarrow_\\beta P'Q'$. Fungsi dan argumen sebuah aplikasi dikerjakan sekaligus dalam satu langkah, masing-masing dengan langkah paralelnya sendiri.\nBandingkan dengan kontraksi-$\\beta$, yang hanya boleh mengubah salah satu sisi: $PQ \\rightarrow_\\beta P'Q$ atau $PQ \\rightarrow_\\beta PQ'$. Di sini kedua sisi boleh berubah bersamaan, dan karena $P \\Rightarrow_\\beta P$ selalu berlaku, satu sisi boleh juga dibiarkan.\nAturan ini berlaku untuk setiap aplikasi, termasuk bila $P$ sebuah abstraksi. Dalam kasus itu aturan ketiga berarti redeks $PQ$ sendiri tidak dikontraksi, sedangkan bagian-bagiannya boleh dikerjakan.",
+        "formula": "\\dfrac{P \\Rightarrow_\\beta P' \\quad Q \\Rightarrow_\\beta Q'}{PQ \\Rightarrow_\\beta P'Q'}",
+        "formulaCaption": "Aturan aplikasi: kedua sisi serentak."
+      },
+      {
+        "id": "sec-rule4",
+        "badge": "Aturan 4 · Redeks",
+        "title": "Mengerjakan Bungkusan Sambil Mengerjakan Isinya",
+        "analogy": "Kartu bungkusan yang sudah diberi lempeng adalah kartu yang siap dibuka. Pada satu pukulan gong, Kak Yusra membuka bungkusan itu dan memasang lempeng di setiap tempat yang ditandai, sementara pada gong yang sama kartu-kartu siap di dalam bungkusan dan di dalam lempeng juga dikerjakan. Hasilnya dipasang di papan sekaligus.",
+        "explanation": "Aturan keempat: jika $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]$. Redeks $(\\lambda x.\\, N)Q$ dikontraksi, dan pada langkah yang sama badan $N$ serta argumen $Q$ juga dikerjakan. Hasilnya adalah badan yang sudah dikerjakan, dengan argumen yang sudah dikerjakan disubstitusikan untuk $x$.\nInilah aturan yang membuat satu langkah paralel bisa mengontraksi banyak redeks sekaligus: redeks luar lewat aturan ini, dan redeks-redeks di dalam $N$ dan $Q$ lewat premisnya.\nPerhatikan urutannya: $N'$ dan $Q'$ dibentuk dari redeks yang ada di $N$ dan $Q$, baru kemudian substitusi dilakukan. Redeks yang baru tercipta karena substitusi, misalnya karena $Q'$ sebuah abstraksi yang jatuh ke posisi fungsi di $N'$, tidak ikut dikontraksi.",
+        "formula": "\\dfrac{N \\Rightarrow_\\beta N' \\quad Q \\Rightarrow_\\beta Q'}{(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]}",
+        "formulaCaption": "Aturan redeks: kontraksi luar, ditambah pekerjaan di badan dan argumen."
+      },
+      {
+        "id": "sec-derivation",
+        "badge": "Contoh · Turunan Sebuah Langkah",
+        "title": "Pohon Alasan di Balik Satu Pukulan Gong",
+        "analogy": "Diah bertanya bagaimana ia bisa yakin sebuah perubahan papan sah. Kak Yusra menggambar pohon terbalik: di bawah, perubahan yang ditanyakan; di atasnya, alasan-alasan kecil; di puncak, kartu-kartu kosong yang tak berubah. \"Setiap perubahan sah punya pohon seperti ini,\" katanya.",
+        "explanation": "Contoh tambahan. Kita turunkan $(\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big) \\Rightarrow_\\beta wyw$. Ingat $xyx$ dibaca $(xy)x$.\nLangkah terakhirnya aturan keempat dengan $N = xyx$, $N' = xyx$, $Q = (\\lambda v.\\, v)w$, $Q' = w$, karena $(xyx)[w/x] = wyw$.\nPremis kiri, $xyx \\Rightarrow_\\beta xyx$, diturunkan dengan aturan ketiga dua kali dari $x \\Rightarrow_\\beta x$ dan $y \\Rightarrow_\\beta y$. Premis kanan, $(\\lambda v.\\, v)w \\Rightarrow_\\beta w$, diturunkan dengan aturan keempat dari $v \\Rightarrow_\\beta v$ dan $w \\Rightarrow_\\beta w$, karena $v[w/v] = w$.\nSatu langkah paralel ini mengontraksi dua redeks sekaligus: redeks luar dan redeks $(\\lambda v.\\, v)w$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{x \\Rightarrow_\\beta x \\quad y \\Rightarrow_\\beta y}{xy \\Rightarrow_\\beta xy} \\quad x \\Rightarrow_\\beta x}{xyx \\Rightarrow_\\beta xyx} \\qquad \\dfrac{v \\Rightarrow_\\beta v \\quad w \\Rightarrow_\\beta w}{(\\lambda v.\\, v)w \\Rightarrow_\\beta w}}{(\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big) \\Rightarrow_\\beta wyw}",
+        "formulaCaption": "Turunan lengkap: daun-daunnya aturan pertama, langkah terakhirnya aturan keempat."
+      },
+      {
+        "id": "sec-naskah-example",
+        "badge": "Contoh Naskah · Redeks Lama Saja",
+        "title": "Gilingan yang Diantar ke Pondok",
+        "analogy": "Di Papan Serentak ada kartu bungkusan milik pondok Tuk Jamin: \"apa pun alat yang datang, pakailah pada lempeng yang menunggu di pondok ini\". Di sebelahnya tergantung kartu gilingan. Saat gong, kartu itu berpita. Si Takik mengantar gilingan ke pondok, dan seketika muncul kartu baru di papan: \"giling lempeng di pondok\". Diah sudah mengulurkan tangan, tetapi Kak Yusra menggeleng. \"Kartu itu lahir sesudah gong. Belum berpita.\"",
+        "explanation": "Naskah: reduksi-$\\beta$ paralel membolehkan kita mereduksi berapa pun banyak redeks dalam sebuah term dalam satu langkah. Bedanya dengan reduksi-$\\beta$: kita hanya boleh mengontraksi redeks yang ada di term asal, bukan redeks yang muncul akibat langkah paralel itu.\nContoh naskah: $(\\lambda f.\\, fx)(\\lambda y.\\, y)$ hanya bisa direduksi paralel ke dirinya sendiri atau ke $(\\lambda y.\\, y)x$, tidak lebih jauh ke $x$, walaupun term itu tereduksi-$\\beta$ ke $x$. Alasannya, redeks $(\\lambda y.\\, y)x$ baru muncul sesudah satu langkah reduksi paralel.\nPeriksa dengan aturan: term ini sebuah redeks dengan $N = fx$ dan $Q = \\lambda y.\\, y$. Satu-satunya $N'$ dengan $fx \\Rightarrow_\\beta N'$ adalah $fx$, dan satu-satunya $Q'$ adalah $\\lambda y.\\, y$. Aturan keempat memberi $(fx)[\\lambda y.\\, y/f] = (\\lambda y.\\, y)x$, dan aturan ketiga memberi term itu sendiri.",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\;\\Rightarrow_\\beta\\; (\\lambda y.\\, y)x \\qquad (\\lambda f.\\, fx)(\\lambda y.\\, y) \\;\\not\\Rightarrow_\\beta\\; x",
+        "formulaCaption": "Satu langkah paralel hanya sampai di (λy.y)x: redeks barunya belum boleh disentuh."
+      },
+      {
+        "id": "sec-created",
+        "badge": "Contoh Naskah · Langkah Kedua",
+        "title": "Pada Gong Berikutnya, Lempeng Digiling",
+        "analogy": "Gong kedua berbunyi. Kak Yusra mengikat pita pada kartu \"giling lempeng di pondok\", dan Diah memutar engkol gilingan sampai lempeng karet keluar tipis di sisi lain. \"Dua gong untuk satu lempeng,\" gerutunya. Tuk Jamin tertawa. \"Dua gong, tetapi tak ada yang curang.\"",
+        "explanation": "Naskah melanjutkan: langkah reduksi paralel kedua menghasilkan $x$. Memang, $(\\lambda y.\\, y)x$ adalah redeks dengan $N = y$ dan $Q = x$, dan aturan keempat memberi $y[x/y] = x$.\nJadi $(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x \\Rightarrow_\\beta x$: dua langkah paralel, sama seperti dua langkah kontraksi biasa. Reduksi paralel tidak selalu lebih cepat. Keunggulannya bukan kecepatan, tetapi keteraturan: setiap langkah hanya mengerjakan yang sudah ada.\nPengamatan yang sama berlaku umum. Sebuah redeks bisa tercipta dengan tiga cara: abstraksi yang disubstitusikan jatuh ke posisi fungsi, seperti di sini; kontraksi di posisi fungsi yang menghasilkan abstraksi dari argumennya, seperti $((\\lambda x.\\, x)(\\lambda y.\\, y))z$ yang menjadi $(\\lambda y.\\, y)z$; atau kontraksi di posisi fungsi yang menghasilkan abstraksi dari badannya, seperti $((\\lambda x.\\, \\lambda y.\\, x)u)v$ yang menjadi $(\\lambda y.\\, u)v$. Semuanya menunggu langkah berikutnya.",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\;\\Rightarrow_\\beta\\; (\\lambda y.\\, y)x \\;\\Rightarrow_\\beta\\; x",
+        "formulaCaption": "Dua langkah paralel, satu redeks per langkah."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Contoh · Empat Pilihan",
+        "title": "Bungkusan Cuka dan Kartu di Dalamnya",
+        "analogy": "Kartu bungkusan \"tuang cuka ini ke bak\" diberi cuka yang belum diencerkan, dan di dalam bungkusan itu sendiri terselip kartu siap \"encerkan yang dituang\". Saat gong, Diah menghitung pilihannya dengan jari: kerjakan tak satu pun, kerjakan kartu dalam saja, kerjakan kartu luar saja, atau kerjakan keduanya. \"Empat,\" katanya.",
+        "explanation": "Contoh tambahan. Term $(\\lambda x.\\, (\\lambda y.\\, y)x)z$ memuat dua redeks: redeks luar, dan $(\\lambda y.\\, y)x$ di badannya. Satu langkah paralel boleh memilih himpunan bagian mana pun dari keduanya:\n- tak satu pun: term itu sendiri (aturan ketiga);\n- hanya yang dalam: $(\\lambda x.\\, x)z$ (aturan ketiga, dengan aturan kedua di kiri);\n- hanya yang luar: $((\\lambda y.\\, y)x)[z/x] = (\\lambda y.\\, y)z$ (aturan keempat dengan $N' = N$);\n- keduanya: $x[z/x] = z$ (aturan keempat dengan $N' = x$).\nHasil ketiga memuat redeks $(\\lambda y.\\, y)z$, yaitu salinan redeks dalam sesudah substitusi. Redeks ini bukan redeks baru; ia turunan redeks yang sudah ada, dan aturan keempat membolehkannya ikut dikerjakan, seperti pada hasil keempat.",
+        "formula": "(\\lambda x.\\, (\\lambda y.\\, y)x)z \\;\\Rightarrow_\\beta\\; \\begin{cases} (\\lambda x.\\, (\\lambda y.\\, y)x)z \\\\ (\\lambda x.\\, x)z \\\\ (\\lambda y.\\, y)z \\\\ z \\end{cases}",
+        "formulaCaption": "Dua redeks, empat pilihan, empat hasil langkah paralel."
+      },
+      {
+        "id": "sec-copies",
+        "badge": "Contoh · Salinan yang Berpita",
+        "title": "Seember Cuka untuk Dua Bak",
+        "analogy": "Tuk Jamin menuang cuka yang belum diencerkan ke dua bak sekaligus. Kak Yusra memperhatikan sesuatu: pita pada kartu \"encerkan\" ikut tersalin, satu untuk setiap bak. \"Dua pekerjaan ini bukan pekerjaan baru,\" katanya. \"Mereka pekerjaan lama yang kini ada dua. Pitanya ikut.\"",
+        "explanation": "Contoh tambahan. Dari $M = (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, langkah paralel yang hanya mengontraksi redeks luar memberi $\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big)$, dengan dua salinan redeks dalam.\nDari term itu, satu langkah paralel menghabiskan kedua salinan sekaligus dengan aturan ketiga, sehingga sampai di $wyw$. Kontraksi-$\\beta$ biasa butuh dua langkah untuk hal yang sama.\nLangsung dari $M$, aturan keempat dengan $Q' = w$ juga memberi $wyw$ dalam satu langkah, seperti pada pohon turunan tadi. Inilah kekuatan aturan keempat: pekerjaan di dalam argumen dikerjakan sebelum argumen disalin, sehingga setiap salinan sudah selesai.",
+        "formula": "\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big) \\;\\Rightarrow_\\beta\\; wyw \\;\\Leftarrow_\\beta\\; (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)",
+        "formulaCaption": "Dua salinan redeks habis dalam satu langkah paralel."
+      },
+      {
+        "id": "sec-erase",
+        "badge": "Contoh · Pekerjaan yang Dibuang",
+        "title": "Bungkusan yang Tak Memakai Isinya",
+        "analogy": "Ada kartu bungkusan yang bunyinya aneh: \"apa pun yang datang, kembalikan lempeng nomor tiga\". Ia diberi ember getah yang di dalamnya masih ada kartu siap \"aduk getah\". Kalau bungkusan itu dibuka, ember dan kartunya dibuang. Diah bertanya apakah kartu aduk itu perlu dikerjakan dulu. \"Boleh, boleh tidak,\" jawab Kak Yusra. \"Hasil akhirnya sama-sama lempeng nomor tiga.\"",
+        "explanation": "Contoh tambahan. Term $(\\lambda x.\\, y)\\big((\\lambda v.\\, vv)w\\big)$ memuat redeks luar yang badannya tidak memakai $x$, dan redeks dalam di argumennya. Langkah paralel darinya:\n- tak satu pun: term itu sendiri;\n- hanya yang dalam: $(\\lambda x.\\, y)(ww)$;\n- yang luar, dengan atau tanpa yang dalam: $y$, karena $y[Q'/x] = y$ untuk $Q'$ apa pun.\nPekerjaan di argumen boleh dikerjakan lalu dibuang, tanpa mengubah hasil. Dari $(\\lambda x.\\, y)(ww)$, satu langkah paralel lagi memberi $y$, jadi semua cabang bertemu di $y$.",
+        "formula": "(\\lambda x.\\, y)\\big((\\lambda v.\\, vv)w\\big) \\;\\Rightarrow_\\beta\\; y \\qquad (\\lambda x.\\, y)(ww) \\;\\Rightarrow_\\beta\\; y",
+        "formulaCaption": "Redeks di dalam argumen yang dibuang boleh dikerjakan atau tidak."
+      },
+      {
+        "id": "sec-refl",
+        "badge": "Teorema · Refleksif",
+        "title": "Pagi Hujan Pun Dihitung Satu Langkah",
+        "analogy": "Suatu pagi hujan turun deras sejak subuh. Getah akan meluber dari mangkuk kalau batang disadap, jadi tak seorang pun ke kebun. Si Takik tetap memukul gongnya, tetapi tak ada kartu yang dikerjakan. \"Papan ini sama saja dengan kemarin,\" kata Diah. \"Memang,\" jawab Tuk Jamin, \"tetapi itu tetap satu langkah, dan langkah itu sah.\"",
+        "explanation": "Teorema naskah: $M \\Rightarrow_\\beta M$ untuk setiap term $M$. Naskah menjadikan buktinya latihan. Berikut buktinya, dengan induksi pada pembentukan $M$.\n- $M$ variabel $x$: $x \\Rightarrow_\\beta x$ menurut aturan pertama.\n- $M$ abstraksi $\\lambda x.\\, N$: hipotesis induksi memberi $N \\Rightarrow_\\beta N$, lalu aturan kedua memberi $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N$.\n- $M$ aplikasi $PQ$: hipotesis induksi memberi $P \\Rightarrow_\\beta P$ dan $Q \\Rightarrow_\\beta Q$, lalu aturan ketiga memberi $PQ \\Rightarrow_\\beta PQ$.\nKasus aplikasi tidak perlu dibedakan menurut apakah $P$ abstraksi, karena aturan ketiga berlaku untuk setiap aplikasi. Perhatikan pula bahwa bukti kasus abstraksi memakai premis aturan kedua berupa $N \\Rightarrow_\\beta N'$; dengan premis $\\rightarrow_\\beta$ seperti tertulis di naskah, kasus ini gagal.",
+        "formula": "\\dfrac{}{x \\Rightarrow_\\beta x} \\qquad \\dfrac{N \\Rightarrow_\\beta N}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N} \\qquad \\dfrac{P \\Rightarrow_\\beta P \\quad Q \\Rightarrow_\\beta Q}{PQ \\Rightarrow_\\beta PQ}",
+        "formulaCaption": "Tiga kasus induksi pada pembentukan term."
+      },
+      {
+        "id": "sec-between",
+        "badge": "Pratinjau · Di Antara Dua Relasi",
+        "title": "Lebih dari Satu Irisan, Kurang dari Sehari Penuh",
+        "analogy": "Diah mencoba menempatkan langkah serentak di antara dua hal yang sudah ia kenal. Satu irisan Tuk Jamin jelas bisa dianggap satu langkah serentak, yaitu langkah yang hanya mengerjakan satu kartu. Dan satu langkah serentak bisa diurai menjadi irisan-irisan yang dikerjakan satu per satu.",
+        "explanation": "Pratinjau topik berikutnya, agar kita tahu ke mana hasil ini dipakai. Di sana dibuktikan dua hal: setiap kontraksi $M \\rightarrow_\\beta M'$ adalah langkah paralel $M \\Rightarrow_\\beta M'$, dan setiap langkah paralel $M \\Rightarrow_\\beta M'$ bisa dipecah menjadi reduksi $M \\twoheadrightarrow_\\beta M'$.\nDari dua hal itu, $\\twoheadrightarrow_\\beta$ ternyata penutupan transitif terkecil dari $\\Rightarrow_\\beta$. Dengan teorema kisi dari topik pertama, sifat CR untuk $\\Rightarrow_\\beta$, yang dibuktikan di topik ini, langsung menjalar ke $\\twoheadrightarrow_\\beta$.\nJadi seluruh kerja keras bab ini terpusat di sini: membuktikan bahwa $\\Rightarrow_\\beta$ bersifat CR.",
+        "formula": "\\rightarrow_\\beta \\;\\subseteq\\; \\Rightarrow_\\beta \\;\\subseteq\\; \\twoheadrightarrow_\\beta",
+        "formulaCaption": "Reduksi paralel terjepit di antara satu langkah dan banyak langkah (dibuktikan di topik berikutnya)."
+      },
+      {
+        "id": "sec-cd-def",
+        "badge": "Definisi · Perkembangan Lengkap",
+        "title": "Langkah Tuntas ala Tuk Jamin",
+        "analogy": "Tuk Jamin tak suka memilih-milih. Setiap kali gong berbunyi, ia mengerjakan semua kartu berpita, tanpa kecuali. Kak Yusra menamai cara kerjanya Langkah Tuntas. Diah menemukan sesuatu yang menarik: rupa papan sesudah Langkah Tuntas bisa diramal sebelum siapa pun bergerak, cukup dengan membaca papan dari kulit terluar ke dalam.",
+        "explanation": "Definisi naskah. Perkembangan lengkap-$\\beta$ $M^{*}$ dari $M$ didefinisikan secara induktif (naskah menulisnya $M^{*\\beta}$; di seluruh tahap ini cukup $M^{*}$, dan $M^{*\\beta\\eta}$ disimpan untuk perkembangan lengkap-$\\beta\\eta$):\n1. $x^{*} = x$;\n2. $(\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*}$;\n3. $(PQ)^{*} = P^{*}Q^{*}$, bila $P$ bukan abstraksi-$\\lambda$;\n4. $((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]$.\nNaskah: seperti namanya, perkembangan lengkap adalah \"reduksi paralel yang lengkap\". Pada reduksi paralel kita masih boleh memilih untuk tidak mengontraksi sebuah redeks; pada perkembangan lengkap kita tidak punya pilihan selain mengontraksi semuanya.\nNaskah menuliskannya dengan tanda kecil $\\beta$ di samping bintang; di sini kita cukup menulis $M^{*}$.",
+        "formula": "x^{*} = x \\qquad (\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*} \\qquad (PQ)^{*} = P^{*}Q^{*} \\;\\;(P \\text{ bukan abstraksi}) \\qquad ((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]",
+        "formulaCaption": "Empat klausa perkembangan lengkap.",
+        "image": "/images/reduksi-beta-paralel/section-tuntas.webp",
+        "imageCaption": "Siang di los koperasi dan kebun di belakangnya: setiap kartu berpita dikerjakan serentak, seorang kakek menggiling lempeng karet, seorang anak mengaduk bak pembeku, robot bambu mengumpulkan mangkuk getah, dan seorang pengurus koperasi melepas pita dari kartu-kartu yang selesai."
+      },
+      {
+        "id": "sec-cd-clauses",
+        "badge": "Membaca Definisi · Empat Klausa",
+        "title": "Mengapa Klausa Ketiga Punya Syarat",
+        "analogy": "Diah bertanya mengapa kartu \"pakai alat ini pada lempeng itu\" diperlakukan berbeda bila alatnya sebuah bungkusan. Kak Yusra menjawab: \"Kalau alatnya bungkusan, kartu itu sendiri sudah siap dibuka. Langkah Tuntas wajib membukanya. Kalau alatnya bukan bungkusan, tak ada yang perlu dibuka di situ; kerjakan saja kedua bagiannya.\"",
+        "explanation": "Keempat klausa membagi term menurut bentuknya: variabel, abstraksi, aplikasi yang fungsinya bukan abstraksi, dan redeks. Setiap term masuk tepat satu kelompok, sehingga setiap term punya tepat satu perkembangan lengkap.\nSyarat pada klausa ketiga mencegah tumpang-tindih dengan klausa keempat. Bila $P$ abstraksi $\\lambda x.\\, N$, maka $PQ$ adalah redeks, dan klausa keempat memaksa redeks itu dikontraksi. Tanpa syarat itu kita boleh memilih $P^{*}Q^{*} = (\\lambda x.\\, N^{*})Q^{*}$, yang membiarkan redeks luar; padahal perkembangan lengkap tidak memberi pilihan.\nPerhatikan bahwa \"fungsinya bukan abstraksi\" dinilai pada term asal. Contoh: $((\\lambda x.\\, x)(\\lambda y.\\, y))z$. Fungsinya, $(\\lambda x.\\, x)(\\lambda y.\\, y)$, adalah aplikasi, bukan abstraksi. Jadi klausa ketiga memberi $\\big((\\lambda x.\\, x)(\\lambda y.\\, y)\\big)^{*} z^{*} = (\\lambda y.\\, y)z$. Redeks $(\\lambda y.\\, y)z$ baru tercipta, dan tidak ikut dikontraksi.",
+        "formula": "\\big(((\\lambda x.\\, x)(\\lambda y.\\, y))z\\big)^{*} = \\big((\\lambda x.\\, x)(\\lambda y.\\, y)\\big)^{*}\\, z^{*} = x[\\lambda y.\\, y/x]\\, z = (\\lambda y.\\, y)z",
+        "formulaCaption": "Klausa ketiga dipakai karena fungsinya sebuah aplikasi; redeks yang tercipta dibiarkan."
+      },
+      {
+        "id": "sec-cd-example",
+        "badge": "Contoh Naskah · Perkembangan Lengkap",
+        "title": "Meramal Papan Sebelum Gong",
+        "analogy": "Sebelum gong berbunyi, Diah menunjuk kartu bungkusan pondok dan kartu gilingan. \"Sesudah Langkah Tuntas, gilingan sudah di pondok dan kartu giling lempeng tergantung tanpa pita,\" ramalnya. Gong berbunyi, Tuk Jamin bekerja tuntas, dan papan persis seperti ramalan Diah.",
+        "explanation": "Naskah: perkembangan lengkap dari $(\\lambda f.\\, fx)(\\lambda y.\\, y)$ adalah $(\\lambda y.\\, y)x$, bukan term itu sendiri.\nHitungannya: term itu redeks, jadi klausa keempat memberi $(fx)^{*}[(\\lambda y.\\, y)^{*}/f]$. Karena $f$ bukan abstraksi, klausa ketiga memberi $(fx)^{*} = f^{*}x^{*} = fx$. Klausa kedua memberi $(\\lambda y.\\, y)^{*} = \\lambda y.\\, y^{*} = \\lambda y.\\, y$. Hasilnya $(fx)[\\lambda y.\\, y/f] = (\\lambda y.\\, y)x$.\nContoh tambahan: untuk $M = (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, klausa keempat memberi $(xyx)^{*}\\big[((\\lambda v.\\, v)w)^{*}/x\\big] = (xyx)[w/x] = wyw$. Untuk $(\\lambda x.\\, (\\lambda y.\\, y)x)z$ hasilnya $x[z/x] = z$. Untuk $(\\lambda x.\\, y)\\big((\\lambda v.\\, vv)w\\big)$ hasilnya $y$.",
+        "formula": "\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (fx)^{*}\\big[(\\lambda y.\\, y)^{*}/f\\big] = (fx)[\\lambda y.\\, y/f] = (\\lambda y.\\, y)x",
+        "formulaCaption": "Perkembangan lengkap contoh naskah, klausa demi klausa."
+      },
+      {
+        "id": "sec-cd-not-normal",
+        "badge": "Pengamatan · Tuntas Bukan Tamat",
+        "title": "Papan Sesudah Langkah Tuntas Belum Tentu Kosong",
+        "analogy": "Diah kecewa. Sesudah Langkah Tuntas, papan tidak kosong: kartu giling lempeng masih tergantung. \"Tuntas kok masih ada kerja?\" Kak Yusra tersenyum. \"Tuntas untuk kartu yang berpita. Kartu yang lahir sesudah gong bukan bagian dari janji itu.\"",
+        "explanation": "Dari contoh tadi: $\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x$, yang masih memuat redeks. Jadi $M^{*}$ belum tentu bentuk normal.\nPerkembangan lengkap hanya menghabiskan redeks yang ada di $M$ (beserta salinan-salinannya yang muncul karena substitusi), bukan redeks yang tercipta. Untuk mencapai bentuk normal, bila ada, kita mungkin perlu mengulang: $M^{*}$, lalu $(M^{*})^{*}$, dan seterusnya.\nUntuk contoh naskah, $((\\lambda y.\\, y)x)^{*} = y[x/y] = x$, yang normal. Untuk term tanpa bentuk normal, pengulangan ini tak pernah berhenti di term normal.",
+        "formula": "M^{*} = (\\lambda y.\\, y)x \\qquad (M^{*})^{*} = x",
+        "formulaCaption": "Dua kali perkembangan lengkap untuk mencapai bentuk normal contoh naskah."
+      },
+      {
+        "id": "sec-cd-editorial",
+        "badge": "Catatan Naskah · Definisi Rekursif",
+        "title": "Janji Penyunting yang Belum Ditepati",
+        "analogy": "Kak Yusra jujur kepada Diah: \"Aku bisa meramal papan karena setiap bungkusan hanya bisa dibuka dengan satu cara, dari kulit terluar. Aturan itu sebetulnya perlu ditulis di buku pedoman koperasi, tetapi belum sempat.\"",
+        "explanation": "Naskah memuat catatan penyunting: definisi $M^{*}$ bermasalah karena kita belum memperkenalkan cara mendefinisikan fungsi pada term (lambda) secara rekursif, dan hal ini akan diperbaiki kelak.\nCatatan tambahan, bukan bagian naskah: yang dibutuhkan adalah prinsip definisi rekursif pada term: bila kita menentukan nilai untuk variabel, dan cara memperoleh nilai abstraksi serta aplikasi dari nilai bagian-bagiannya, maka ada tepat satu fungsi pada semua term. Prinsip ini sah karena keterbacaan tunggal dari Bab 42: setiap term punya tepat satu langkah pembentukan terakhir.\nAda satu kehalusan lagi: term dipandang sampai kesetaraan-$\\alpha$, sehingga kita juga perlu memastikan bahwa $M^{*}$ tidak bergantung pada nama variabel terikat yang dipilih. Ini berlaku karena setiap klausa hanya memakai substitusi, yang sendiri menghormati kesetaraan-$\\alpha$.",
+        "formula": "M \\mapsto M^{*} \\;\\text{ terdefinisi tunggal karena setiap term punya tepat satu langkah pembentukan terakhir}",
+        "formulaCaption": "Keterbacaan tunggal yang membuat definisi rekursif bermakna."
+      },
+      {
+        "id": "sec-sub-lemma",
+        "badge": "Lema · Substitusi",
+        "title": "Menuang Dulu atau Mengencerkan Dulu",
+        "analogy": "Kak Yusra menantang Diah. \"Ada cetakan yang di dalamnya terselip pekerjaan, dan ada cuka yang di dalamnya juga terselip pekerjaan. Tuang cuka ke setiap tempat bertanda di cetakan, lalu pada satu gong kerjakan semua pekerjaan lama di mana pun ia tersalin. Apakah hasilnya sama dengan mengerjakan cetakan dan cuka lebih dulu, baru menuang?\" Diah mencoba, dan hasilnya sama.",
+        "explanation": "Lema naskah: jika $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$, maka $M[R/y] \\Rightarrow_\\beta M'[R'/y]$.\nArtinya, substitusi menghormati reduksi paralel. Kalau kita tahu cara mengerjakan cetakan $M$ dalam satu langkah dan cara mengerjakan isi $R$ dalam satu langkah, maka sesudah isi dimasukkan ke setiap kemunculan bebas $y$ di $M$, semua pekerjaan itu, termasuk pekerjaan di setiap salinan $R$, tetap bisa dikerjakan dalam satu langkah paralel.\nBukti naskah: induksi pada turunan $M \\Rightarrow_\\beta M'$, dengan satu kasus untuk setiap aturan yang mungkin menjadi langkah terakhir. Naskah mengerjakan kasus aturan kedua dan keempat; kasus aturan pertama dan ketiga dijadikan latihan. Sepanjang bukti kita memakai konvensi variabel: variabel terikat $x$ dipilih berbeda dari $y$ dan tidak bebas di $R$ maupun $R'$.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\text{ dan }\\; R \\Rightarrow_\\beta R' \\;\\Longrightarrow\\; M[R/y] \\Rightarrow_\\beta M'[R'/y]",
+        "formulaCaption": "Lema substitusi untuk reduksi-β paralel."
+      },
+      {
+        "id": "sec-sub-proof-12",
+        "badge": "Bukti · Kasus Variabel dan Abstraksi",
+        "title": "Kartu Kosong dan Bungkusan",
+        "analogy": "Diah memulai dari kartu yang paling sederhana. Kalau cetakannya hanya satu tempat bertanda, menuang cuka ke situ sama saja dengan mengambil cukanya. Kalau cetakannya tempat lain yang tak bertanda, menuang tak mengubah apa-apa.",
+        "explanation": "Kasus aturan pertama (latihan naskah). Maka $M$ dan $M'$ sama-sama variabel $x$. Bila $x$ adalah $y$, maka $M[R/y] = R$ dan $M'[R'/y] = R'$, dan $R \\Rightarrow_\\beta R'$ menurut hipotesis. Bila $x$ bukan $y$, maka kedua substitusi menghasilkan $x$, dan $x \\Rightarrow_\\beta x$ menurut aturan pertama.\nKasus aturan kedua (naskah). Maka $M$ adalah $\\lambda x.\\, N$ dan $M'$ adalah $\\lambda x.\\, N'$ dengan $N \\Rightarrow_\\beta N'$. Kita ingin $(\\lambda x.\\, N)[R/y] \\Rightarrow_\\beta (\\lambda x.\\, N')[R'/y]$, yaitu $\\lambda x.\\, N[R/y] \\Rightarrow_\\beta \\lambda x.\\, N'[R'/y]$. Ini langsung dari hipotesis induksi $N[R/y] \\Rightarrow_\\beta N'[R'/y]$ dan aturan kedua.\nNaskah menulis ruas kanan sebagai $\\lambda x.\\, N'[R/y]$, dengan $R$ tanpa aksen; itu salah ketik, karena yang ingin dibuktikan memakai $R'$.",
+        "formula": "y[R/y] = R \\Rightarrow_\\beta R' = y[R'/y] \\qquad \\dfrac{N[R/y] \\Rightarrow_\\beta N'[R'/y]}{\\lambda x.\\, N[R/y] \\Rightarrow_\\beta \\lambda x.\\, N'[R'/y]}",
+        "formulaCaption": "Kasus variabel dan kasus abstraksi dalam lema substitusi."
+      },
+      {
+        "id": "sec-sub-proof-34",
+        "badge": "Bukti · Kasus Aplikasi dan Redeks",
+        "title": "Dua Substitusi Berurutan",
+        "analogy": "Kartu yang paling rumit adalah bungkusan yang sedang dibuka sementara cuka dituang ke dalamnya. Diah membuat dua urutan di dua papan tulis kecil: buka bungkusan dulu lalu tuang cuka, atau tuang cuka dulu lalu buka bungkusan. Kedua papan berakhir sama, asalkan tanda pada bungkusan tidak tertukar dengan tanda pada cuka.",
+        "explanation": "Kasus aturan ketiga (latihan naskah). Maka $M$ adalah $PQ$ dan $M'$ adalah $P'Q'$ dengan $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$. Hipotesis induksi memberi $P[R/y] \\Rightarrow_\\beta P'[R'/y]$ dan $Q[R/y] \\Rightarrow_\\beta Q'[R'/y]$. Aturan ketiga memberi $P[R/y]\\,Q[R/y] \\Rightarrow_\\beta P'[R'/y]\\,Q'[R'/y]$, dan kedua ruas itu tepat $(PQ)[R/y]$ dan $(P'Q')[R'/y]$.\nKasus aturan keempat (naskah). Maka $M$ adalah $(\\lambda x.\\, N)Q$ dan $M'$ adalah $N'[Q'/x]$. Kita ingin $((\\lambda x.\\, N)Q)[R/y] \\Rightarrow_\\beta N'[Q'/x][R'/y]$. Ruas kiri sama dengan $(\\lambda x.\\, N[R/y])\\,Q[R/y]$. Aturan keempat dan hipotesis induksi memberi langkah paralel ke $N'[R'/y]\\big[Q'[R'/y]/x\\big]$.\nNaskah lalu menganggap ruas ini sama dengan $N'[Q'/x][R'/y]$. Kesamaan dua substitusi berurutan itu benar karena $x \\neq y$ dan $x$ tidak bebas di $R'$, tetapi naskah tidak membuktikannya di sini; ia lema substitusi biasa yang dibuktikan dengan induksi pada $N'$.",
+        "formula": "(\\lambda x.\\, N[R/y])\\,Q[R/y] \\;\\Rightarrow_\\beta\\; N'[R'/y]\\big[Q'[R'/y]/x\\big] = N'[Q'/x][R'/y]",
+        "formulaCaption": "Kasus redeks: aturan keempat, hipotesis induksi, dan kesamaan dua substitusi."
+      },
+      {
+        "id": "sec-cont-lemma",
+        "badge": "Lema · Langkah Susulan",
+        "title": "Pita Sisa Menunjukkan Jalan Pulang",
+        "analogy": "Sore itu Diah menemukan aturannya sendiri. Sesudah langkah apa pun, entah ia mengerjakan sedikit atau banyak kartu, pita pada kartu yang belum dikerjakan masih tertinggal. Pada gong berikutnya, kalau ia hanya mengerjakan kartu berpita sisa itu, papannya selalu sama dengan papan Langkah Tuntas. Kak Yusra menamainya Langkah Susulan.",
+        "explanation": "Lema naskah: jika $M \\Rightarrow_\\beta M'$, maka $M' \\Rightarrow_\\beta M^{*}$.\nArtinya, langkah paralel apa pun dari $M$ belum \"melewati\" perkembangan lengkap: hasilnya masih bisa dibawa ke $M^{*}$ dengan satu langkah paralel lagi. Langkah susulan itu mengontraksi tepat redeks-redeks dari $M$ yang belum dikontraksi (beserta salinannya), dan membiarkan redeks yang baru tercipta, karena $M^{*}$ pun membiarkannya.\nBukti naskah: induksi pada turunan $M \\Rightarrow_\\beta M'$, satu kasus untuk setiap aturan terakhir. Naskah mengerjakan kasus aturan kedua, ketiga, dan keempat; kasus aturan pertama latihan. Kasus aturan keempat memakai lema substitusi.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\Longrightarrow\\; M' \\Rightarrow_\\beta M^{*}",
+        "formulaCaption": "Setiap langkah paralel dari M bisa disusul ke perkembangan lengkap M*.",
+        "image": "/images/reduksi-beta-paralel/section-susulan.webp",
+        "imageCaption": "Sore di bangku los koperasi: dua papan tulis kecil tanpa tulisan terbaca berdampingan, seorang anak dan kakeknya masing-masing memegang satu, pita-pita merah sisa masih terikat pada sebagian kartu bambu di papan besar, dan robot bambu menunggu dengan pemukul gong terangkat."
+      },
+      {
+        "id": "sec-cont-proof-12",
+        "badge": "Bukti · Kasus Variabel dan Abstraksi",
+        "title": "Yang Kosong Tetap Kosong, yang Terbungkus Dibawa Masuk",
+        "analogy": "Kartu kosong tak punya pita sisa, jadi Langkah Susulan tak mengubahnya. Untuk kartu bungkusan, Diah cukup menyusul di dalam bungkusan; bungkusnya sendiri tidak disentuh.",
+        "explanation": "Kasus aturan pertama (latihan naskah). Maka $M$ dan $M'$ sama-sama $x$, dan $x^{*} = x$ menurut klausa pertama. Kita perlu $x \\Rightarrow_\\beta x$, yang berlaku menurut aturan pertama.\nKasus aturan kedua (naskah). Maka $M$ adalah $\\lambda x.\\, N$ dan $M'$ adalah $\\lambda x.\\, N'$ dengan $N \\Rightarrow_\\beta N'$. Kita ingin $\\lambda x.\\, N' \\Rightarrow_\\beta (\\lambda x.\\, N)^{*}$, yaitu $\\lambda x.\\, N' \\Rightarrow_\\beta \\lambda x.\\, N^{*}$ menurut klausa kedua. Hipotesis induksi memberi $N' \\Rightarrow_\\beta N^{*}$, dan aturan kedua menyelesaikannya.",
+        "formula": "x \\Rightarrow_\\beta x = x^{*} \\qquad \\dfrac{N' \\Rightarrow_\\beta N^{*}}{\\lambda x.\\, N' \\Rightarrow_\\beta \\lambda x.\\, N^{*} = (\\lambda x.\\, N)^{*}}",
+        "formulaCaption": "Dua kasus pertama lema langkah susulan."
+      },
+      {
+        "id": "sec-cont-proof-3",
+        "badge": "Bukti · Kasus Aplikasi",
+        "title": "Redeks yang Sengaja Dibiarkan",
+        "analogy": "Kadang Diah sengaja tidak membuka sebuah bungkusan yang sudah diberi lempeng, walau kartunya berpita. Ia hanya mengerjakan kartu-kartu di dalamnya. Pada Langkah Susulan, bungkusan itu masih berpita sisa, jadi sekarang ia membukanya.",
+        "explanation": "Kasus aturan ketiga (naskah). Maka $M$ adalah $PQ$ dan $M'$ adalah $P'Q'$ dengan $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$. Hipotesis induksi memberi $P' \\Rightarrow_\\beta P^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$. Dua subkasus:\n(a) $P$ adalah $\\lambda x.\\, N$. Karena $P \\Rightarrow_\\beta P'$ dan hanya aturan kedua yang menghasilkan abstraksi dari abstraksi, $P'$ pasti $\\lambda x.\\, N'$ dengan $N \\Rightarrow_\\beta N'$. Hipotesis induksi memberi $N' \\Rightarrow_\\beta N^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$. Aturan keempat memberi $(\\lambda x.\\, N')Q' \\Rightarrow_\\beta N^{*}[Q^{*}/x]$, dan menurut klausa keempat itulah $((\\lambda x.\\, N)Q)^{*}$.\n(b) $P$ bukan abstraksi. Aturan ketiga memberi $P'Q' \\Rightarrow_\\beta P^{*}Q^{*}$, dan menurut klausa ketiga itulah $(PQ)^{*}$.\nSubkasus (a) adalah redeks yang sengaja dibiarkan oleh langkah pertama: langkah susulan mengontraksinya sekarang.",
+        "formula": "\\text{(a)}\\;\\; (\\lambda x.\\, N')Q' \\Rightarrow_\\beta N^{*}[Q^{*}/x] = ((\\lambda x.\\, N)Q)^{*} \\qquad \\text{(b)}\\;\\; P'Q' \\Rightarrow_\\beta P^{*}Q^{*} = (PQ)^{*}",
+        "formulaCaption": "Kasus aplikasi bercabang menurut bentuk fungsinya."
+      },
+      {
+        "id": "sec-cont-proof-4",
+        "badge": "Bukti · Kasus Redeks",
+        "title": "Di Sini Lema Substitusi Bekerja",
+        "analogy": "Kalau langkah pertama sudah membuka sebuah bungkusan dan menuang isinya ke setiap tempat bertanda, pita-pita sisa di dalam bungkusan dan di dalam isi ikut tersebar ke setiap salinan. Langkah Susulan mengerjakan semuanya sekaligus, berkat aturan menuang yang dibuktikan Diah kemarin.",
+        "explanation": "Kasus aturan keempat (naskah). Maka $M$ adalah $(\\lambda x.\\, N)Q$ dan $M'$ adalah $N'[Q'/x]$, dengan $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$. Hipotesis induksi memberi $N' \\Rightarrow_\\beta N^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$.\nLema substitusi, dengan $N'$ sebagai cetakan dan $Q'$ sebagai isi, memberi $N'[Q'/x] \\Rightarrow_\\beta N^{*}[Q^{*}/x]$. Ruas kanannya tepat $((\\lambda x.\\, N)Q)^{*}$ menurut klausa keempat.\nInilah alasan lema substitusi dibuktikan lebih dulu: ketika redeks luar sudah dikontraksi, sisa pekerjaan di badan dan di argumen sudah tersebar ke dalam substitusi, dan kita perlu tahu bahwa pekerjaan itu tetap bisa diselesaikan dalam satu langkah.",
+        "formula": "\\dfrac{N' \\Rightarrow_\\beta N^{*} \\quad Q' \\Rightarrow_\\beta Q^{*}}{N'[Q'/x] \\Rightarrow_\\beta N^{*}[Q^{*}/x] = ((\\lambda x.\\, N)Q)^{*}}\\;\\text{(lema substitusi)}",
+        "formulaCaption": "Kasus redeks memakai lema substitusi, bukan salah satu dari empat aturan."
+      },
+      {
+        "id": "sec-cont-example",
+        "badge": "Contoh · Memeriksa Lema",
+        "title": "Semua Cabang Pulang ke Papan yang Sama",
+        "analogy": "Diah menguji aturannya pada bungkusan cuka dengan empat pilihan. Dari setiap pilihan, ia menjalankan Langkah Susulan, dan keempat papan berakhir di gambar yang sama: satu bak berisi cuka yang sudah diencerkan.",
+        "explanation": "Contoh tambahan. Untuk $M = (\\lambda x.\\, (\\lambda y.\\, y)x)z$ kita tahu $M^{*} = z$. Keempat hasil langkah paralel dari $M$ memang tereduksi paralel ke $z$:\n- $M \\Rightarrow_\\beta z$, dengan aturan keempat memilih kedua redeks;\n- $(\\lambda x.\\, x)z \\Rightarrow_\\beta z$ dan $(\\lambda y.\\, y)z \\Rightarrow_\\beta z$, dengan aturan keempat;\n- $z \\Rightarrow_\\beta z$, dengan aturan pertama.\nUntuk contoh naskah, $M = (\\lambda f.\\, fx)(\\lambda y.\\, y)$ dan $M^{*} = (\\lambda y.\\, y)x$. Kedua hasil langkah paralel, $M$ dan $(\\lambda y.\\, y)x$, tereduksi paralel ke $(\\lambda y.\\, y)x$: yang pertama dengan aturan keempat, yang kedua karena setiap term tereduksi paralel ke dirinya sendiri, $(\\lambda y.\\, y)x \\Rightarrow_\\beta (\\lambda y.\\, y)x$, yaitu dengan tidak mengontraksi apa pun. Langkah susulan tidak menyentuh redeks yang baru tercipta.",
+        "formula": "M \\Rightarrow_\\beta M' \\in \\{M,\\; (\\lambda x.\\, x)z,\\; (\\lambda y.\\, y)z,\\; z\\} \\;\\Longrightarrow\\; M' \\Rightarrow_\\beta z = M^{*}",
+        "formulaCaption": "Keempat cabang disusul ke perkembangan lengkap yang sama."
+      },
+      {
+        "id": "sec-cr",
+        "badge": "Teorema · Church–Rosser",
+        "title": "Dua Papan Tulis, Satu Gambar",
+        "analogy": "Untuk membuktikan aturannya kepada Tuk Jamin, Diah menyalin Papan Serentak ke dua papan tulis kecil. Tuk Jamin mengerjakan satu salinan dengan pilihannya sendiri, Diah mengerjakan salinan lain dengan pilihan berbeda. Lalu masing-masing menjalankan Langkah Susulan. Kedua papan tulis menunjukkan gambar yang sama, dan Diah sudah menggambarnya lebih dulu di buku tulis: papan sesudah Langkah Tuntas.",
+        "explanation": "Teorema naskah: $\\Rightarrow_\\beta$ bersifat Church–Rosser. Bukti naskah hanya satu kalimat: langsung dari lema sebelumnya.\nUraiannya: misalkan $M \\Rightarrow_\\beta P$ dan $M \\Rightarrow_\\beta Q$. Lema langkah susulan memberi $P \\Rightarrow_\\beta M^{*}$ dan $Q \\Rightarrow_\\beta M^{*}$. Jadi $N = M^{*}$ memenuhi syarat definisi CR.\nPerhatikan dua hal. Pertama, titik temunya tidak bergantung pada $P$ maupun $Q$: apa pun pilihan kedua cabang, mereka bertemu di tempat yang sama, yang bisa dihitung dari $M$ saja. Kedua, kedua sisi bawah hanya satu langkah paralel, persis seperti yang diminta definisi CR untuk relasi $\\Rightarrow_\\beta$.",
+        "formula": "\\begin{array}{ccc} & M & \\\\ \\swarrow & & \\searrow \\\\ P & & Q \\\\ \\searrow & & \\swarrow \\\\ & M^{*} & \\end{array}",
+        "formulaCaption": "Belah ketupat reduksi paralel: setiap panah adalah satu langkah ⇒β, dan titik bawahnya M*."
+      },
+      {
+        "id": "sec-cr-example",
+        "badge": "Contoh · Belah Ketupat Nyata",
+        "title": "Tuk Jamin Menuang, Diah Mengencerkan",
+        "analogy": "Kembali ke seember cuka untuk dua bak. Tuk Jamin memilih menuang tanpa mengencerkan; Diah memilih mengencerkan tanpa menuang. Pada gong berikutnya, Tuk Jamin mengencerkan kedua bak sekaligus, Diah menuang sekali. Keduanya sampai di dua bak berisi cuka encer, dalam satu gong masing-masing.",
+        "explanation": "Contoh tambahan. Ambil $M = (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, dengan $M^{*} = wyw$.\nCabang kiri: $M \\Rightarrow_\\beta P = \\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big)$, hanya redeks luar. Cabang kanan: $M \\Rightarrow_\\beta Q = (\\lambda x.\\, xyx)w$, hanya redeks dalam.\nLangkah susulan: $P \\Rightarrow_\\beta wyw$ dengan aturan ketiga, mengontraksi kedua salinan sekaligus; $Q \\Rightarrow_\\beta wyw$ dengan aturan keempat. Belah ketupatnya tertutup dengan satu langkah paralel di setiap sisi.\nBandingkan dengan pengayaan di awal: dengan kontraksi-$\\beta$ satu langkah, cabang kiri tidak bisa menyusul cabang kanan dalam satu langkah. Dengan langkah paralel, bisa.",
+        "formula": "\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big) \\;\\Rightarrow_\\beta\\; wyw \\;\\Leftarrow_\\beta\\; (\\lambda x.\\, xyx)w",
+        "formulaCaption": "Kedua cabang bertemu di M* = wyw dengan satu langkah paralel masing-masing."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Sesudahnya · Menuju Reduksi-β",
+        "title": "Dari Langkah Serentak ke Hari Kerja Penuh",
+        "analogy": "Malam itu Tuk Jamin bertanya, \"Jadi apa gunanya? Kebun tak dikerjakan dengan satu gong.\" Diah menjawab dengan yakin: \"Sehari kerja adalah banyak gong berturut-turut. Kalau setiap gong bisa dipertemukan, sehari penuh juga bisa, tinggal dianyam petak demi petak seperti tikar.\"",
+        "explanation": "Hasil topik ini akan dipakai di topik berikutnya, bukan di sini. Garis besarnya:\n1. Topik pertama: bila sebuah relasi bersifat CR, penutupan transitif terkecilnya juga bersifat CR (teorema kisi).\n2. Topik ini: $\\Rightarrow_\\beta$ bersifat CR.\n3. Topik berikutnya: $\\twoheadrightarrow_\\beta$ adalah penutupan transitif terkecil dari $\\Rightarrow_\\beta$.\nKetiganya digabung memberi: $\\twoheadrightarrow_\\beta$ bersifat CR. Dari situ, seperti dijelaskan di topik pertama, bentuk normal sebuah term, bila ada, tunggal.\nTopik sesudahnya mengulang jalan yang sama untuk reduksi-$\\beta\\eta$, dengan versi paralel yang punya aturan kelima untuk konversi-$\\eta$.",
+        "formula": "\\Rightarrow_\\beta \\text{ CR} \\;\\;+\\;\\; \\twoheadrightarrow_\\beta = (\\Rightarrow_\\beta)^{+} \\;\\;+\\;\\; \\text{teorema kisi} \\;\\;\\Longrightarrow\\;\\; \\twoheadrightarrow_\\beta \\text{ CR}",
+        "formulaCaption": "Tiga potong bukti yang menyusun Teorema Church–Rosser untuk reduksi-β."
+      },
+      {
+        "id": "sec-exercises",
+        "badge": "Latihan · Dari Naskah",
+        "title": "Tiga Soal di Papan Tulis Kecil",
+        "analogy": "Sebelum pulang, Kak Yusra meninggalkan tiga soal di papan tulis kecil untuk Diah. \"Kalau tiga ini beres,\" katanya, \"besok pagi kau yang memukul gong.\"",
+        "explanation": "Naskah memuat tiga latihan:\n1. Buktikan teorema $M \\Rightarrow_\\beta M$.\n2. Lengkapi bukti lema substitusi: kasus langkah terakhir aturan pertama dan aturan ketiga.\n3. Lengkapi bukti lema langkah susulan: kasus langkah terakhir aturan pertama.\nKetiganya sudah dikerjakan di atas: induksi pada pembentukan $M$ untuk yang pertama, dan kasus-kasus di bagian bukti untuk yang kedua dan ketiga. Cobalah menulisnya sendiri tanpa melihat, lalu cocokkan dengan jawaban di Materi Lengkap.\nLatihan tambahan: tentukan semua $M'$ dengan $(\\lambda x.\\, xx)\\big((\\lambda a.\\, a)(\\lambda b.\\, b)\\big) \\Rightarrow_\\beta M'$, hitung $M^{*}$, dan periksa bahwa setiap $M'$ tereduksi paralel ke $M^{*}$.",
+        "formula": "M \\Rightarrow_\\beta M \\qquad M[R/y] \\Rightarrow_\\beta M'[R'/y] \\qquad M' \\Rightarrow_\\beta M^{*}",
+        "formulaCaption": "Tiga latihan naskah."
+      },
+      {
+        "id": "sec-closing",
+        "badge": "Penutup · Langkah Serentak",
+        "title": "Besok Pagi Diah yang Memukul Gong",
+        "analogy": "Keesokan subuhnya Diah berdiri di depan Papan Serentak dengan pemukul gong di tangan. Ia memukul sekali, mengikat pita pada setiap kartu yang siap, dan tidak pada yang lain. Di luar, lampu-lampu kepala mulai bergerak di antara batang karet. Langkah serentak, limbai seayun.",
+        "explanation": "Ringkasan topik ini:\n- $\\Rightarrow_\\beta$ didefinisikan dengan empat aturan induktif, dan satu langkahnya boleh mengontraksi sebanyak mungkin redeks yang sudah ada, termasuk tidak satu pun.\n- $M \\Rightarrow_\\beta M$ untuk setiap $M$.\n- Perkembangan lengkap $M^{*}$ mengontraksi semua redeks yang ada, tetapi belum tentu bentuk normal.\n- Lema substitusi: $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$ memberi $M[R/y] \\Rightarrow_\\beta M'[R'/y]$.\n- Lema langkah susulan: $M \\Rightarrow_\\beta M'$ memberi $M' \\Rightarrow_\\beta M^{*}$.\n- Teorema: $\\Rightarrow_\\beta$ bersifat Church–Rosser, dengan titik temu $M^{*}$.\nSekarang kamu bisa mengerjakan banyak redeks dalam satu langkah, menghitung perkembangan lengkap sebuah term, dan menunjukkan di mana dua cabang langkah paralel pasti bertemu.",
+        "formula": "M \\Rightarrow_\\beta P,\\; M \\Rightarrow_\\beta Q \\;\\Longrightarrow\\; P \\Rightarrow_\\beta M^{*} \\;\\Leftarrow_\\beta\\; Q",
+        "formulaCaption": "Satu kalimat untuk dibawa pulang."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pita Merah di Papan Serentak",
+    "subtitle": "Sebuah cerpen tentang seorang anak, kakeknya yang sudah empat puluh tahun menyadap karet, seorang pengurus koperasi yang merakit robot penyadap dari bambu bersama siswa SMK, dan seminggu bekerja dengan gong dan pita merah di kebun karet rakyat Kabupaten Bungo, Jambi, dari subuh berlampu kepala sampai malam ketika sang kakek bercerita tentang pohon-pohon karet yang getahnya mengalir menjadi sungai",
+    "setting": "Kebun karet rakyat di pinggir Muara Bungo, Kabupaten Bungo, Jambi, pada musim sadap: batang-batang karet tua bercampur pohon durian, duku, dan petai, alur sadap miring di kulit batang, talang seng dan mangkuk tempurung yang menampung getah, bak pembeku kayu, gilingan tangan dua rol, lempeng karet yang dijemur di galah bambu, los koperasi beratap seng di tepi Batang Bungo dengan Papan Serentak berpasak dan gong kuningan kecil, pasar lelang karet desa dengan timbangan gantung, semboyan daerah \"Langkah Serentak Limbai Seayun\", dan, dalam cerita seorang kakek, Pulau Abstraksi, tempat getah pohon-pohon karet mengalir menjadi anak-anak Sungai Reduksi Beta",
+    "backgroundImage": "/images/reduksi-beta-paralel/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul empat lewat sedikit, kebun karet di pinggir Muara Bungo masih segelap dasar sumur. Yang terlihat hanya bulatan cahaya lampu kepala Tuk Jamin yang bergoyang dari batang ke batang. Mardiah, yang di rumah dipanggil Diah, kelas lima, berjalan di belakangnya membawa ember kosong. Ia sudah hafal gerakan kakeknya: pisau sadap menempel di ujung alur miring, tarik pelan sekali ke bawah, dan seiris tipis kulit batang jatuh seperti serutan pensil. Beberapa detik kemudian getah putih merembes, mengalir menyusuri alur, menetes lewat talang seng ke mangkuk tempurung kelapa. \"Empat puluh tahun aku begini,\" kata Tuk Jamin tanpa menoleh. \"Satu batang, satu irisan. Tak bisa dua sekaligus.\" Di ujung jalan setapak, Si Takik menunggu. Robot itu setinggi Diah, badannya anyaman rotan di atas dua kaki bambu bersendi kuningan, tangan kirinya pisau sadap kecil bergagang kayu, tangan kanannya keranjang rotan yang memegang mangkuk. Kepalanya bulat dari kuningan, berlensa satu, dengan lampu kecil di dahinya, dan di punggungnya tergantung sebuah gong kuningan seukuran piring.",
+      "Si Takik dirakit Kak Yusra bersama siswa-siswi SMK di Muara Bungo. Kak Yusra pengurus koperasi karet desa: kerudungnya kuning mustard, rompi koperasinya hijau tua di atas kemeja krem berlengan panjang, sepatu botnya hitam, dan di bahunya selalu tersampir segulung pita merah. Di los koperasi beratap seng di tepi Batang Bungo, ia memasang sebuah papan kayu panjang berderet pasak. Ia menamainya Papan Serentak. Setiap pekerjaan hari itu ditulis di sebilah kartu bambu dan digantung di satu pasak: sadap baris timur, kumpulkan mangkuk baris barat, encerkan cuka, giling lempeng. Ada pula kartu yang berupa bungkusan, lipatan daun nipah yang berisi kartu lain, dengan tulisan seperti \"apa pun alat yang datang, pakailah pada lempeng di pondok ini\". Di atas papan, Kak Yusra menulis dengan cat semboyan Kabupaten Bungo: Langkah Serentak Limbai Seayun.",
+      "\"Aturannya cuma satu,\" kata Kak Yusra pada pagi pertama Diah ikut membantu. \"Setiap kali Si Takik memukul gong, aku mengikat pita merah pada semua kartu yang siap dikerjakan saat itu. Sampai gong berikutnya, kalian boleh mengerjakan kartu berpita mana saja, sebanyak kalian mau, serentak. Boleh juga tak mengerjakan apa-apa. Tetapi kartu yang muncul sesudah gong tak berpita, dan kartu tak berpita menunggu.\" Gong berbunyi, rendah dan panjang, dan pita-pita merah berkibar di papan. Diah memilih tiga kartu: kumpulkan mangkuk baris barat, encerkan cuka, antar gilingan ke pondok Tuk Jamin. Tuk Jamin mengambil kartu sadap baris timur. Si Takik mengerjakan apa yang ditunjuk Diah. Kartu-kartu lain tetap tergantung dengan pitanya.",
+      "Si Takik mendorong gerobak gilingan menyusuri pematang ke pondok Tuk Jamin, tempat selempeng karet beku menunggu di atas papan. Begitu gilingan sampai, Kak Yusra menggantung kartu baru di papan: giling lempeng di pondok. Diah sudah mengulurkan tangan, tetapi Kak Yusra menggeleng. \"Kartu itu lahir sesudah gong. Belum berpita.\" Diah cemberut. \"Padahal gilingannya sudah di sana.\" Kak Yusra mengambil papan tulis kecil dan menulis dengan kapur: (λf.fx)(λy.y). \"Bungkusan pondok ini menunggu alat apa pun, f, untuk dipakai pada lempeng x. Alatnya datang, λy.y. Sesudah diantar, yang tersisa (λy.y)x: alat dan lempeng yang siap bekerja. Tetapi pekerjaan itu baru tercipta. Dalam satu langkah serentak, hanya pekerjaan yang sudah ada saat gong yang boleh dikerjakan.\"",
+      "Gong kedua berbunyi. Kali ini kartu giling lempeng di pondok mendapat pita, dan Diah sendiri yang memutar engkol gilingan sampai lempeng karet keluar tipis bergaris di sisi lain, siap dijemur di galah bambu. \"Dua gong untuk satu lempeng,\" gerutunya. Tuk Jamin terkekeh di pematang sambil mengasah pisau sadap. \"Dua gong, tetapi tak ada yang curang. Kalau setiap orang boleh mengerjakan kartu yang baru lahir, siapa yang tahu kapan sebuah langkah selesai? Orang yang cepat akan terus mengerjakan kartu yang ia lahirkan sendiri, dan yang lain tak pernah bisa memeriksa.\"",
+      "Esok paginya hujan turun sejak subuh, deras dan lurus. Tak ada yang menyadap pada hari hujan; getah akan meluber dari mangkuk dan bercampur air. Tuk Jamin duduk di los sambil melinting tali, Diah bersandar di tiang. Si Takik tetap memukul gongnya tepat pada jamnya, dan Kak Yusra tetap mengikat pita pada kartu yang siap. Lalu tak seorang pun bergerak. Sampai gong berikutnya, Papan Serentak tidak berubah sedikit pun. \"Ini bukan langkah,\" kata Diah. \"Justru langkah,\" jawab Kak Yusra sambil mencatat di buku koperasi. \"Langkah yang memilih tidak mengerjakan apa pun. Papan sesudahnya sama dengan papan sebelumnya. Aturan kita membolehkan itu, dan aku senang, karena dengan begitu setiap papan selalu punya paling sedikit satu langkah, bahkan papan yang semua kartunya sudah selesai.\"",
+      "Tuk Jamin punya kebiasaan yang membuat Kak Yusra tersenyum. Setiap kali gong berbunyi, ia mengerjakan semua kartu berpita, tanpa memilih-milih, dibantu siapa saja yang ada. Kak Yusra menamainya Langkah Tuntas. Diah memperhatikan sesuatu: papan sesudah Langkah Tuntas bisa diramal sebelum siapa pun bergerak. Ia hanya perlu membaca setiap kartu dari kulit terluar ke dalam. Kartu kosong tetap kosong. Kartu bungkusan yang belum diberi apa-apa dibaca isinya. Kartu yang fungsinya bukan bungkusan dibaca kedua bagiannya. Dan bungkusan yang sudah diberi sesuatu dibuka, isinya dibaca dulu, lalu ditaruh di setiap tempat bertanda. Tetapi ramalannya juga membuatnya sedikit kecewa. Sesudah Langkah Tuntas pertama hari itu, kartu giling lempeng di pondok tetap tergantung tanpa pita. \"Tuntas kok masih ada kerja?\" tanyanya. \"Tuntas untuk yang berpita,\" kata Kak Yusra. \"Yang lahir sesudah gong bukan bagian dari janji itu.\"",
+      "Siang harinya terjadi hal yang membuat Diah lama berpikir. Di papan ada kartu bungkusan \"tuang cuka ini ke setiap bak bertanda\", diberi seember cuka para yang belum diencerkan, dan di dalam ember itu terselip kartu berpita \"encerkan\". Tuk Jamin menuang ember itu ke dua bak sekaligus tanpa mengencerkannya. Kak Yusra segera mengikat pita pada dua kartu encerkan yang kini tergantung di dua bak. \"Pita ikut tersalin?\" tanya Diah. \"Ikut,\" kata Kak Yusra. \"Dua pekerjaan itu bukan pekerjaan baru. Mereka pekerjaan lama yang sekarang ada dua.\" Diah lalu mencoba urutan lain di papan tulis kecil: mengencerkan dulu di ember, baru menuang. Hasilnya dua bak berisi cuka encer, sama persis. \"Menuang dulu atau mengencerkan dulu, hasilnya satu,\" tulisnya di buku, \"asal pekerjaan lama dikerjakan di setiap salinannya.\"",
+      "Menjelang sore Diah menemukan aturannya sendiri. Sesudah langkah apa pun, entah ia mengerjakan sedikit kartu atau banyak, pita pada kartu yang belum dikerjakan masih tertinggal di tempatnya, termasuk pita-pita yang ikut tersalin. Ia menyebutnya pita sisa. Lalu ia mencoba: pada gong berikutnya, ia hanya mengerjakan kartu berpita sisa, dan membiarkan kartu yang lahir di tengah langkah tadi. Papan sesudahnya persis sama dengan ramalan Langkah Tuntas yang ia tulis di bukunya sebelum gong pertama. Ia mencoba lagi dengan pilihan lain. Sama lagi. \"Kak,\" panggilnya, \"apa pun yang kupilih, aku selalu bisa menyusul ke papan Tuk Jamin dalam satu gong!\" Kak Yusra menatap buku Diah cukup lama. \"Itu Langkah Susulan,\" katanya akhirnya. \"Dan yang barusan kau temukan bukan kebetulan.\"",
+      "Tuk Jamin tidak langsung percaya. Maka Diah menyalin Papan Serentak ke dua papan tulis kecil, lengkap dengan pita-pitanya. Tuk Jamin mengerjakan satu salinan dengan pilihannya sendiri: semua kartu di baris timur, dan menuang cuka tanpa mengencerkan. Diah mengerjakan salinan yang lain dengan pilihan berbeda: mengencerkan cuka dulu dan membiarkan baris timur. Kedua papan tulis kini tampak berlainan. Lalu masing-masing menjalankan Langkah Susulan, hanya mengerjakan pita sisa. Ketika keduanya meletakkan papan tulis berdampingan di bangku los, gambar keduanya sama. Diah membuka bukunya dan menunjukkan gambar ketiga yang ia buat sejak pagi, sebelum siapa pun memilih apa-apa: papan sesudah Langkah Tuntas. Ketiganya sama. Tuk Jamin menggaruk kepala di bawah topinya. \"Jadi kalian tahu tempat bertemunya bahkan sebelum berpisah.\"",
+      "Kak Yusra lalu bercerita tentang aturan lama koperasi, sebelum ada pita. Dulu aturannya satu kartu per gong. \"Aturan itu sering membuat orang bertengkar,\" katanya. \"Ingat ember cuka tadi? Kalau Tuk Jamin menuang dan Diah mengencerkan, dengan aturan lama Diah selesai dalam satu gong lagi, sedangkan Tuk Jamin butuh dua, karena ia harus mengencerkan dua bak satu per satu. Dua orang yang mulai dari papan yang sama tak bisa bertemu dalam satu gong lagi.\" Ada masalah lain. \"Kalau semua kartu sudah selesai, dengan aturan lama tak ada lagi gong yang sah, karena tak ada kartu untuk dikerjakan. Dengan pita, papan yang sudah selesai pun punya langkah: langkah yang tak mengerjakan apa-apa.\" Diah mengangguk pelan. Karena itulah koperasi mereka berhitung dengan langkah serentak, bukan dengan irisan satu per satu.",
+      "Kamis sore pasar lelang karet desa ramai. Lempeng-lempeng karet ditumpuk di dekat timbangan gantung, dan para penyadap menunggu giliran ditimbang sementara pedagang dari kota menawar. Tuk Jamin bercerita bahwa dulu setiap penyadap menjual sendiri-sendiri kepada toke yang datang ke rumah, dan harganya bisa berbeda untuk karet yang sama. \"Sejak lelang bersama, harga ditentukan serentak untuk semua,\" katanya, \"jadi tak ada yang lebih dulu dan tak ada yang tertinggal.\" Diah mengamati Si Takik yang membantu mengangkat lempeng ke timbangan, lampu di dahinya berkedip setiap kali angka di timbangan berhenti. Ia berpikir bahwa semboyan di atas papan itu ternyata bukan sekadar hiasan.",
+      "Malamnya, di teras pondok yang diterangi lampu minyak, Tuk Jamin bercerita tentang Pulau Abstraksi, pulau yang katanya hanya bisa dilihat penyadap yang bangun paling subuh. Di sana pohon-pohon karet tumbuh sebesar menara, dan getahnya tidak menetes ke mangkuk melainkan mengalir menjadi anak-anak sungai yang bermuara ke Sungai Reduksi Beta. Setiap kali gong raksasa di tengah pulau berbunyi, semua anak sungai yang sudah mengalir saat itu maju satu kelokan, serentak. Kelokan baru yang terbentuk karena aliran itu harus menunggu gong berikutnya. \"Dan yang paling aneh,\" kata Tuk Jamin, \"para penyadap di sana tak pernah berdebat tentang arah. Ke mana pun mereka membelokkan aliran pada satu gong, pada gong berikutnya semua aliran sampai di kelokan yang sama.\" Diah tersenyum. Ia tahu kelokan itu punya nama di bukunya.",
+      "Keesokan subuhnya Diah berdiri di depan Papan Serentak dengan pemukul gong di tangan. Kak Yusra menepati janjinya: tiga soal di papan tulis kecil sudah Diah kerjakan semalam. Diah memukul gong sekali, rendah dan panjang, lalu mengikat pita merah pada setiap kartu yang siap, dan tidak pada yang lain. Di luar los, lampu-lampu kepala mulai bergerak di antara batang-batang karet, satu bulatan cahaya untuk setiap penyadap, semua berangkat pada bunyi yang sama. Tuk Jamin melambai dari ujung jalan setapak. Diah membalas, lalu menunduk dan menulis satu baris di buku tulisnya, di bawah empat aturan yang sudah ia salin sejak hari pertama: langkah serentak, limbai seayun."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/reduksi-beta-paralel/cerpen-intermezzo-1.webp",
+        "caption": "Pagi hujan di los koperasi karet: hujan deras lurus di balik atap seng, kebun karet kabur di belakangnya, seorang kakek bertopi kain duduk melinting tali, seorang anak bersandar di tiang, robot bambu memukul gong kuningan di punggungnya, dan papan kayu berpasak dengan pita-pita merah yang tak disentuh siapa pun.",
+        "quote": "Langkah yang memilih tidak mengerjakan apa pun tetap sebuah langkah."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/reduksi-beta-paralel/cerpen-intermezzo-2.webp",
+        "caption": "Malam di Pulau Abstraksi dalam cerita seorang kakek: pohon-pohon karet sebesar menara di atas awan berserat daluang, getah putih keemasan mengalir dari alur-alur sadap menjadi anak-anak sungai yang berkelok serentak, dan di tengah pulau sebuah gong raksasa yang baru dipukul.",
+        "quote": "Ke mana pun mereka membelokkan aliran, pada gong berikutnya semua sampai di kelokan yang sama."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Papan Serentak",
+        "texConcept": "Sebuah term M",
+        "formula": "M",
+        "explanation": "Seluruh papan dengan kartu-kartunya adalah satu term. Mengubah papan dalam satu pukulan gong sama dengan satu langkah reduksi paralel dari M."
+      },
+      {
+        "storyElement": "Kartu bungkusan daun nipah",
+        "texConcept": "Abstraksi λx.N",
+        "formula": "\\lambda x.\\, N",
+        "explanation": "Bungkusan \"apa pun yang datang, lakukan ini padanya\" adalah abstraksi: tempat bertanda adalah kemunculan x, dan isi bungkusan adalah badan N."
+      },
+      {
+        "storyElement": "Bungkusan yang sudah diberi alat atau cuka",
+        "texConcept": "Redeks (λx.N)Q",
+        "formula": "(\\lambda x.\\, N)Q",
+        "explanation": "Bungkusan yang diikuti sesuatu adalah redeks. Membukanya dan menaruh isinya di setiap tempat bertanda adalah kontraksi menjadi N[Q/x]."
+      },
+      {
+        "storyElement": "Satu pukulan gong",
+        "texConcept": "Satu langkah reduksi paralel",
+        "formula": "M \\Rightarrow_\\beta M'",
+        "explanation": "Di antara dua gong, pekerja boleh mengerjakan kartu berpita berapa pun banyaknya, serentak. Hasilnya satu langkah ⇒β."
+      },
+      {
+        "storyElement": "Pita merah yang diikat saat gong",
+        "texConcept": "Redeks yang sudah ada di term asal",
+        "explanation": "Pita menandai redeks yang ada ketika langkah dimulai. Hanya redeks inilah, beserta salinannya, yang boleh dikontraksi dalam langkah itu."
+      },
+      {
+        "storyElement": "Kartu \"giling lempeng di pondok\" yang lahir tanpa pita",
+        "texConcept": "Redeks yang baru tercipta",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x",
+        "explanation": "Contoh naskah: sesudah alat diantar, muncul redeks (λy.y)x. Ia tidak ada di term asal, jadi baru boleh dikontraksi pada langkah paralel berikutnya."
+      },
+      {
+        "storyElement": "Pagi hujan ketika tak ada yang bekerja",
+        "texConcept": "Teorema M ⇒β M",
+        "formula": "M \\Rightarrow_\\beta M",
+        "explanation": "Langkah yang tak mengerjakan apa pun adalah langkah paralel yang sah. Setiap term tereduksi paralel ke dirinya sendiri."
+      },
+      {
+        "storyElement": "Bekerja di dalam bungkusan tanpa menunggu",
+        "texConcept": "Aturan kedua",
+        "formula": "\\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'}",
+        "explanation": "Langkah di badan abstraksi dibawa naik ke abstraksinya."
+      },
+      {
+        "storyElement": "Kartu alat dan kartu lempeng dikerjakan bersamaan",
+        "texConcept": "Aturan ketiga",
+        "formula": "\\dfrac{P \\Rightarrow_\\beta P' \\quad Q \\Rightarrow_\\beta Q'}{PQ \\Rightarrow_\\beta P'Q'}",
+        "explanation": "Fungsi dan argumen sebuah aplikasi dikerjakan serentak dalam satu langkah."
+      },
+      {
+        "storyElement": "Membuka bungkusan sambil isinya dikerjakan",
+        "texConcept": "Aturan keempat",
+        "formula": "\\dfrac{N \\Rightarrow_\\beta N' \\quad Q \\Rightarrow_\\beta Q'}{(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]}",
+        "explanation": "Redeks luar dikontraksi, sementara badan dan argumennya juga dikerjakan pada langkah yang sama."
+      },
+      {
+        "storyElement": "Langkah Tuntas ala Tuk Jamin",
+        "texConcept": "Perkembangan lengkap M*",
+        "formula": "M^{*}",
+        "explanation": "Mengerjakan semua kartu berpita tanpa kecuali sama dengan mengontraksi semua redeks yang ada: hasilnya perkembangan lengkap."
+      },
+      {
+        "storyElement": "Ramalan papan dari kulit terluar ke dalam",
+        "texConcept": "Empat klausa rekursif M*",
+        "formula": "((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]",
+        "explanation": "Cara Diah membaca papan mengikuti empat klausa definisi. Ramalan itu tunggal karena setiap kartu hanya bisa dibuka dengan satu cara, yaitu keterbacaan tunggal."
+      },
+      {
+        "storyElement": "Kartu giling yang tetap tergantung sesudah Langkah Tuntas",
+        "texConcept": "M* belum tentu bentuk normal",
+        "formula": "\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x",
+        "explanation": "Perkembangan lengkap hanya menghabiskan redeks yang ada di awal; redeks yang tercipta masih tersisa."
+      },
+      {
+        "storyElement": "Pita yang ikut tersalin ke dua bak",
+        "texConcept": "Salinan redeks lama karena substitusi",
+        "formula": "\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big)",
+        "explanation": "Bila argumen yang memuat redeks disalin oleh substitusi, setiap salinan tetap redeks lama dan boleh dikontraksi bersama dalam satu langkah."
+      },
+      {
+        "storyElement": "Menuang dulu atau mengencerkan dulu",
+        "texConcept": "Lema substitusi",
+        "formula": "M[R/y] \\Rightarrow_\\beta M'[R'/y]",
+        "explanation": "Pekerjaan di cetakan M dan di isi R bisa dikerjakan sesudah isi dituang, dalam satu langkah, dengan hasil yang sama."
+      },
+      {
+        "storyElement": "Langkah Susulan dengan pita sisa",
+        "texConcept": "Lema M ⇒β M' memberi M' ⇒β M*",
+        "formula": "M' \\Rightarrow_\\beta M^{*}",
+        "explanation": "Sesudah langkah paralel apa pun, mengontraksi redeks lama yang tersisa membawa term ke perkembangan lengkap dalam satu langkah lagi."
+      },
+      {
+        "storyElement": "Dua papan tulis kecil yang berakhir sama",
+        "texConcept": "Teorema: ⇒β bersifat Church–Rosser",
+        "formula": "P \\Rightarrow_\\beta M^{*} \\Leftarrow_\\beta Q",
+        "explanation": "Dua cabang langkah paralel dari M bertemu di M*, tempat yang bisa ditunjuk sebelum kedua cabang dipilih."
+      },
+      {
+        "storyElement": "Aturan lama satu kartu per gong",
+        "texConcept": "Kontraksi-β satu langkah tidak bersifat CR (pengayaan)",
+        "formula": "\\rightarrow_\\beta",
+        "explanation": "Dengan satu redeks per langkah, salinan redeks kadang butuh lebih dari satu langkah untuk disusul, dan bentuk normal tak punya langkah lanjutan."
+      },
+      {
+        "storyElement": "Sehari kerja sebagai banyak gong berturut-turut",
+        "texConcept": "Penutupan transitif, topik berikutnya",
+        "formula": "\\twoheadrightarrow_\\beta",
+        "explanation": "Reduksi-β adalah rangkaian langkah paralel. Topik berikutnya memakai teorema kisi untuk membawa sifat CR dari ⇒β ke ↠β."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kirai dan Hentakan Nek Tapir",
+    "subtitle": "Dongeng ceria tentang seekor tupai kecil yang tak sabar, seekor burung punai yang rajin, dan seekor tapir tua yang setiap pagi menghentakkan kakinya di kebun karet tepi sungai",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dum! Hentakan Pertama",
+        "text": "Di kebun karet tepi sungai tinggal Kirai si tupai kecil, Si Punai yang bulunya hijau, dan Nek Tapir yang badannya hitam putih. Setiap pagi mereka bermain oper biji karet. Biji karet itu licin dan mengilap, cokelat bercorak seperti kulit harimau kecil. Nek Tapir membuat aturan. \"Setiap kali aku menghentakkan kaki, dum!, kalian boleh mengoper biji yang sudah ada di depan kalian kepada teman di sebelah. Biji yang baru datang sesudah dum harus menunggu dum berikutnya.\" Dum! Kirai dan Punai mengoper biji-biji mereka serentak. Tuk, tuk, tuk!",
+        "image": "/images/reduksi-beta-paralel/fabel-1.webp",
+        "parentTip": "Dalam satu hentakan, semua boleh bergerak bersama, asal bijinya sudah ada sejak awal. Ajak anak bermain oper benda kecil bergiliran dengan tepukan tangan sebagai tanda."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Biji yang Datang Terlambat",
+        "text": "Punai mengoper sebutir biji ke arah Kirai, dan biji itu mendarat tepat di depan kaki Kirai. \"Aku oper lagi sekarang!\" seru Kirai. \"Eit, tunggu dulu,\" kata Nek Tapir lembut. \"Biji itu datang sesudah dum. Ia baru boleh dioper pada dum berikutnya.\" Kirai menggoyang-goyangkan ekornya, tak sabar. Dum! Nah, sekarang boleh. Kirai mengoper biji itu dengan senang. \"Kalau semua boleh langsung mengoper biji yang baru datang,\" kata Nek Tapir, \"kita tak akan pernah tahu kapan satu hentakan selesai.\"",
+        "image": "/images/reduksi-beta-paralel/fabel-2.webp",
+        "parentTip": "Ada hal yang harus menunggu gilirannya walau sudah di depan mata. Tanyakan kepada anak: kenapa biji yang baru datang harus menunggu dum berikutnya?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pagi Hujan",
+        "text": "Suatu pagi hujan turun deras. Kirai meringkuk di lubang pohon, Punai bersembunyi di bawah daun lebar. Nek Tapir tetap menghentakkan kakinya di tanah yang becek: dum! Tapi tak ada yang mengoper. Semua biji tetap di tempatnya. \"Nek, itu tidak dihitung, kan?\" tanya Kirai. \"Dihitung,\" jawab Nek Tapir sambil tersenyum. \"Satu hentakan. Tak ada yang berubah, dan itu juga boleh.\"",
+        "image": "/images/reduksi-beta-paralel/fabel-3.webp",
+        "parentTip": "Tidak berbuat apa-apa pada satu giliran juga sebuah pilihan yang sah. Ajak anak menyebut hal yang tetap sama walau waktu berjalan."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Semua atau Sebagian",
+        "text": "Hari berikutnya cerah. Dum! Punai yang rajin mengoper semua biji yang ada di depannya sekaligus. Kirai hanya mengoper sebagian, karena sebagian lagi sedang ia peluk dan kagumi. Tumpukan biji mereka jadi tidak sama, dan Kirai khawatir. Dum! Pada hentakan berikutnya Kirai mengoper biji-biji lama yang tadi ia peluk, dan tidak menyentuh biji yang baru datang. Lihat! Sekarang tumpukan di depan Kirai sama persis dengan tumpukan di depan Punai.",
+        "image": "/images/reduksi-beta-paralel/fabel-4.webp",
+        "parentTip": "Siapa pun yang tertinggal bisa menyusul pada giliran berikutnya. Ajak anak membandingkan dua tumpukan sebelum dan sesudah menyusul."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pelajaran Nek Tapir",
+        "text": "Sore harinya mereka duduk di tepi sungai. \"Nek, kenapa tumpukanku bisa sama dengan tumpukan Punai?\" tanya Kirai. Nek Tapir menggoyangkan belalainya yang pendek. \"Karena kau mengoper biji yang memang sudah menunggu sejak pagi. Apa pun yang kalian pilih pada satu hentakan, pada hentakan berikutnya kalian selalu bisa bertemu lagi di tempat yang sama.\" Kirai tersenyum lebar. Besok pagi, ia ingin mencoba memilih dengan cara lain, karena ia tahu ia tak akan tersesat.",
+        "image": "/images/reduksi-beta-paralel/fabel-5.webp",
+        "parentTip": "Pilihan yang berbeda tidak membuat kita terpisah selamanya. Tanyakan kepada anak: kalau besok Kirai memilih cara lain, apakah ia masih bisa bertemu Punai?"
+      }
+    ],
+    "moral": "Pada setiap giliran, kerjakan yang sudah menunggu, dan biarkan yang baru datang menunggu gilirannya. Kalau hari itu kau hanya mengerjakan sebagian, susullah besok. Apa pun pilihanmu, kau dan temanmu selalu bisa bertemu lagi di tempat yang sama."
+  },
+  "poem": {
+    "title": "Pita di Batang Karet",
+    "subtitle": "Sepuluh bait empat baris tentang irisan subuh, gong kuningan dan pita merah, empat aturan papan, kartu yang lahir sesudah gong, pagi hujan, Langkah Tuntas yang belum tamat, pita yang ikut tersalin, Langkah Susulan, dan dua papan tulis yang bertemu, dari kebun karet rakyat Kabupaten Bungo, Jambi",
+    "image": "/images/reduksi-beta-paralel/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Subuh di Bungo masih sehitam kopi,",
+          "lampu kepala menyusur alur miring;",
+          "seiris kulit, setetes getah putih,",
+          "satu batang, satu irisan, tak bisa dua."
+        ]
+      },
+      {
+        "lines": [
+          "Di los seng tepi Batang Bungo,",
+          "gong kuningan dipukul rendah dan panjang;",
+          "pita merah diikat pada yang siap,",
+          "yang siap saat itu, bukan yang akan datang."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu kosong tetap kosong di pasaknya,",
+          "bungkusan boleh dikerjakan dari dalam,",
+          "alat dan lempeng digarap bersamaan,",
+          "bungkusan dibuka sambil isinya dikerjakan."
+        ]
+      },
+      {
+        "lines": [
+          "Gilingan tiba di pondok kakek,",
+          "lahirlah kartu baru tanpa pita;",
+          "tangan kecil terulur, lalu ditarik,",
+          "yang lahir sesudah gong harus menunggu."
+        ]
+      },
+      {
+        "lines": [
+          "Pagi hujan, tak ada yang menyadap,",
+          "gong tetap berbunyi tepat pada jamnya;",
+          "papan tak berubah sehelai pun,",
+          "tetapi langkah tetap langkah, sah adanya."
+        ]
+      },
+      {
+        "lines": [
+          "Kakek tak suka memilih-milih,",
+          "semua pita dikerjakannya tanpa sisa;",
+          "anak membaca papan dari kulit ke dalam,",
+          "meramal hasilnya sebelum gong menyala."
+        ]
+      },
+      {
+        "lines": [
+          "Tuntas bukan berarti tamat,",
+          "kartu giling masih tergantung di sana;",
+          "yang tuntas hanya yang berpita,",
+          "yang lahir kemudian punya hari lainnya."
+        ]
+      },
+      {
+        "lines": [
+          "Seember cuka dituang ke dua bak,",
+          "pita pun tersalin, satu untuk setiap bak;",
+          "menuang dulu atau mengencerkan dulu,",
+          "hasilnya satu, asal tak ada yang dilupa."
+        ]
+      },
+      {
+        "lines": [
+          "Apa pun yang tadi kau pilih,",
+          "pita sisa masih menunjuk jalan;",
+          "kerjakan yang tersisa pada gong berikut,",
+          "kau tiba di papan yang sama dengan kakekmu."
+        ]
+      },
+      {
+        "lines": [
+          "Dua papan tulis, dua pilihan,",
+          "diletakkan berdampingan di bangku los;",
+          "gambarnya satu, sudah diramal sejak pagi:",
+          "langkah serentak, limbai seayun."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima longgar, dan citranya diambil dari kebun karet rakyat Kabupaten Bungo, Jambi: lampu kepala penyadap sebelum subuh, alur sadap miring dan getah putih, los koperasi beratap seng di tepi Batang Bungo, gilingan lempeng, bak pembeku berisi cuka para, dan semboyan daerah \"Langkah Serentak Limbai Seayun\". Bait pertama mengingat kontraksi-β, satu redeks per langkah. Bait kedua memperkenalkan satu langkah paralel dan pita sebagai tanda redeks yang sudah ada. Bait ketiga menyebut empat aturan induktif satu per satu. Bait keempat mengikuti contoh naskah (λf.fx)(λy.y), yang redeks barunya harus menunggu. Bait kelima tentang teorema M ⇒β M. Bait keenam dan ketujuh tentang perkembangan lengkap M* dan kenyataan bahwa M* belum tentu bentuk normal. Bait kedelapan tentang salinan redeks dan lema substitusi. Bait kesembilan tentang lema langkah susulan, dan bait terakhir tentang sifat Church–Rosser reduksi paralel, dengan titik temu yang bisa diramal sebelum cabang dipilih."
+  },
+  "verse": {
+    "surahTitle": "Gong dan Pita",
+    "subtitle": "Sembilan ayat alegoris tentang pekerjaan yang dikerjakan bersama, pekerjaan yang lahir di tengah jalan, diam yang tetap dihitung, ketuntasan yang tidak sama dengan ketamatan, dan jalan susulan yang selalu ada",
+    "invocation": "Dengan kesabaran seorang penyadap yang bangun sebelum subuh dan menunggu getah menetes, dan keadilan sebuah gong yang berbunyi sama bagi setiap orang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah gong yang dipukul sekali. Pada bunyinya, semua yang siap boleh dikerjakan bersama, dan tak seorang pun harus menunggu orang lain selesai.",
+        "gloss": "Satu langkah $\\Rightarrow_\\beta$ boleh mengontraksi banyak redeks sekaligus."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi yang lahir sesudah bunyi itu, biarlah ia menunggu bunyi berikutnya. Bukan karena ia kurang penting, melainkan karena sebuah langkah harus punya batas yang bisa diperiksa.",
+        "gloss": "$(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x$, tidak langsung ke $x$: redeks yang baru tercipta menunggu."
+      },
+      {
+        "number": 3,
+        "text": "Dan diam pun dihitung. Pagi hujan ketika tak seorang pun bekerja tetaplah sebuah langkah, dan sesudahnya segala sesuatu tetap seperti semula.",
+        "gloss": "Teorema $M \\Rightarrow_\\beta M$."
+      },
+      {
+        "number": 4,
+        "text": "Bekerjalah di dalam bungkusan tanpa menunggu bungkusan itu dibuka. Bekerjalah di kedua tangan sekaligus. Dan bila bungkusan dibuka, kerjakan pula isinya pada bunyi yang sama.",
+        "gloss": "Aturan kedua, ketiga, dan keempat reduksi paralel."
+      },
+      {
+        "number": 5,
+        "text": "Ada yang memilih mengerjakan semua yang berpita, tanpa kecuali. Hasil kerjanya bisa diramal sebelum ia bergerak, oleh siapa saja yang membaca dari kulit terluar ke dalam.",
+        "gloss": "Perkembangan lengkap $M^{*}$, didefinisikan secara rekursif."
+      },
+      {
+        "number": 6,
+        "text": "Namun tuntas bukanlah tamat. Yang tuntas hanya yang dijanjikan ketika gong dipukul; yang lahir kemudian punya harinya sendiri.",
+        "gloss": "$\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x$ belum bentuk normal."
+      },
+      {
+        "number": 7,
+        "text": "Apa yang dibawa dalam sebuah bekal ikut tersalin ke setiap tempat bekal itu dibagikan. Maka kerjakanlah yang dibawa itu di setiap salinannya, dan hasilnya sama seperti bila kau mengerjakannya sebelum membagi.",
+        "gloss": "Lema substitusi: $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$ memberi $M[R/y] \\Rightarrow_\\beta M'[R'/y]$."
+      },
+      {
+        "number": 8,
+        "text": "Siapa pun yang hanya mengerjakan sebagian, jangan berkecil hati. Tanda pada yang belum dikerjakan masih tertinggal, dan mengikutinya pada bunyi berikutnya membawamu ke tempat yang sama dengan orang yang mengerjakan semuanya.",
+        "gloss": "Lema: $M \\Rightarrow_\\beta M'$ memberi $M' \\Rightarrow_\\beta M^{*}$."
+      },
+      {
+        "number": 9,
+        "text": "Dua orang yang berangkat dari tempat yang sama dan memilih jalan berbeda akan bertemu lagi, dan tempat pertemuan itu sudah bisa ditunjuk sebelum mereka berpisah.",
+        "gloss": "$\\Rightarrow_\\beta$ bersifat Church–Rosser, dengan titik temu $M^{*}$."
+      }
+    ],
+    "closingReflection": "Bekerja bersama tidak berarti bekerja serampangan. Sebuah langkah bersama butuh batas yang jelas: apa yang sudah siap ketika tanda diberikan, itulah yang boleh dikerjakan, dan yang lahir kemudian menunggu gilirannya. Dengan batas seperti itu, setiap orang bebas memilih apa yang ia kerjakan, termasuk memilih diam, tanpa takut tersesat. Sebab tanda-tanda pada pekerjaan yang belum disentuh tetap tertinggal, dan mengikutinya selalu membawa kita ke tempat yang sama dengan mereka yang mengerjakan semuanya. Maka perbedaan pilihan bukan alasan untuk berpisah selamanya. Tempat kita bertemu kembali sudah bisa ditunjuk bahkan sebelum kita berangkat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Mengerjakan Semuanya Sekaligus?",
+    "setting": "Di bangku panjang los koperasi karet di tepi Batang Bungo, menjelang sore, ketika lempeng-lempeng karet bergantungan di galah bambu, Papan Serentak masih dihiasi beberapa pita merah sisa, dua papan tulis kecil tergeletak berdampingan, dan robot penyadap dari bambu berdiri diam dengan gong kuningan di punggungnya",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, dalam reduksi-$\\beta$ biasa, satu langkah mengontraksi tepat satu redeks. Sekarang kita ingin satu langkah yang boleh mengontraksi banyak redeks sekaligus. Redeks mana saja yang boleh ikut?",
+        "choices": [
+          {
+            "label": "Redeks yang sudah ada di term asal, berapa pun banyaknya, termasuk tidak satu pun.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah inti reduksi-$\\beta$ paralel: banyak redeks, tetapi hanya yang sudah ada."
+          },
+          {
+            "label": "Semua redeks yang bisa muncul selama langkah itu, sampai tak ada lagi.",
+            "nextId": "t2",
+            "insight": "Itu akan menjadi \"reduksi sampai habis\", bukan satu langkah. Redeks yang baru tercipta harus menunggu langkah berikutnya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi contoh $(\\lambda f.\\, fx)(\\lambda y.\\, y)$. Ke mana saja ia bisa tereduksi paralel dalam satu langkah?",
+        "choices": [
+          {
+            "label": "Ke dirinya sendiri, atau ke $(\\lambda y.\\, y)x$.",
+            "nextId": "t3",
+            "insight": "Benar. Redeks $(\\lambda y.\\, y)x$ baru muncul sesudah langkah itu, jadi $x$ baru tercapai pada langkah paralel kedua."
+          },
+          {
+            "label": "Langsung ke $x$, karena term itu tereduksi-$\\beta$ ke $x$.",
+            "nextId": "t3",
+            "insight": "Tereduksi-$\\beta$ ke $x$ memang, tetapi lewat dua kontraksi, dan redeks kedua tidak ada di term asal. Satu langkah paralel hanya sampai di $(\\lambda y.\\, y)x$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Aturan keempat berbunyi: bila $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]$. Mengapa substitusinya memakai $N'$ dan $Q'$, bukan $N$ dan $Q$?",
+        "choices": [
+          {
+            "label": "Supaya redeks di dalam badan dan argumen bisa dikontraksi pada langkah yang sama dengan redeks luar.",
+            "nextId": "t4",
+            "insight": "Tepat. Premis-premisnya mengerjakan redeks di dalam, lalu redeks luar dikontraksi. Begitulah banyak redeks habis dalam satu langkah."
+          },
+          {
+            "label": "Supaya hasilnya selalu bentuk normal.",
+            "nextId": "t4",
+            "insight": "Tidak. Substitusi $Q'$ ke $N'$ bisa menciptakan redeks baru, dan redeks itu tidak ikut dikontraksi. Hasilnya belum tentu normal."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah menulis premis aturan kedua sebagai $N \\xrightarrow{\\beta} N'$. Bayangkan kita membacanya apa adanya. Apakah $\\lambda x.\\, x \\Rightarrow_\\beta \\lambda x.\\, x$ masih bisa diturunkan?",
+        "choices": [
+          {
+            "label": "Tidak, karena $x$ tidak punya kontraksi, jadi aturan kedua tak bisa dipakai untuk $\\lambda x.\\, x$.",
+            "nextId": "t5",
+            "insight": "Benar. Maka teorema $M \\Rightarrow_\\beta M$ akan gagal. Karena itu, dan karena semua bukti naskah memakai $N \\Rightarrow_\\beta N'$, premis yang dimaksud adalah reduksi paralel."
+          },
+          {
+            "label": "Bisa, lewat aturan ketiga.",
+            "nextId": "t5",
+            "insight": "Aturan ketiga hanya untuk aplikasi $PQ$, dan $\\lambda x.\\, x$ bukan aplikasi. Satu-satunya aturan untuk abstraksi adalah aturan kedua."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bagaimana membuktikan bahwa $M \\Rightarrow_\\beta M$ untuk setiap term $M$?",
+        "choices": [
+          {
+            "label": "Induksi pada pembentukan $M$: variabel dengan aturan pertama, abstraksi dengan aturan kedua, aplikasi dengan aturan ketiga.",
+            "nextId": "t6",
+            "insight": "Tepat. Kasus aplikasi tidak perlu dipecah, karena aturan ketiga berlaku untuk setiap aplikasi, termasuk redeks."
+          },
+          {
+            "label": "Cukup pakai aturan keempat dengan $N' = N$ dan $Q' = Q$.",
+            "nextId": "t6",
+            "insight": "Itu memberi $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N[Q/x]$, yaitu mengontraksi redeksnya, bukan tetap di tempat. Untuk diam di tempat, aplikasi memakai aturan ketiga."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang perkembangan lengkap $M^{*}$. Klausa ketiga, $(PQ)^{*} = P^{*}Q^{*}$, hanya berlaku bila $P$ bukan abstraksi. Apa yang salah bila syarat itu dibuang?",
+        "choices": [
+          {
+            "label": "Redeks $(\\lambda x.\\, N)Q$ bisa dibaca dengan klausa ketiga dan tidak dikontraksi, padahal perkembangan lengkap wajib mengontraksi semua redeks.",
+            "nextId": "t7",
+            "insight": "Benar. Syarat itu memastikan setiap term masuk tepat satu klausa, sehingga $M^{*}$ tunggal dan tuntas."
+          },
+          {
+            "label": "Tidak ada yang salah, syarat itu hanya hiasan.",
+            "nextId": "t7",
+            "insight": "Tanpa syarat, redeks punya dua kemungkinan nilai: $(\\lambda x.\\, N^{*})Q^{*}$ dan $N^{*}[Q^{*}/x]$. Definisi tidak lagi tunggal, dan yang pertama membiarkan redeks."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Perkembangan lengkap $(\\lambda f.\\, fx)(\\lambda y.\\, y)$ adalah $(\\lambda y.\\, y)x$. Apakah itu bentuk normal?",
+        "choices": [
+          {
+            "label": "Bukan. $(\\lambda y.\\, y)x$ masih redeks, tetapi redeks itu tercipta, jadi tidak ikut dikontraksi.",
+            "nextId": "t8",
+            "insight": "Tepat. $M^{*}$ menghabiskan redeks yang ada di $M$, bukan redeks yang tercipta. Perkembangan lengkap bukan bentuk normal."
+          },
+          {
+            "label": "Ya, karena perkembangan lengkap mengontraksi semuanya.",
+            "nextId": "t8",
+            "insight": "Semua redeks yang ada di term asal, ya. Tetapi $(\\lambda y.\\, y)x$ baru tercipta. Perlu satu perkembangan lengkap lagi untuk sampai di $x$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lema substitusi menyatakan: bila $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$, maka $M[R/y] \\Rightarrow_\\beta M'[R'/y]$. Mengapa kita butuh lema ini?",
+        "choices": [
+          {
+            "label": "Karena pada kasus redeks, sisa pekerjaan di badan dan argumen sudah tersebar ke dalam substitusi, dan kita perlu tahu semuanya masih bisa diselesaikan dalam satu langkah.",
+            "nextId": "t9",
+            "insight": "Benar. Lema ini dipakai tepat pada kasus aturan keempat dalam bukti $M' \\Rightarrow_\\beta M^{*}$."
+          },
+          {
+            "label": "Untuk membuktikan $M \\Rightarrow_\\beta M$.",
+            "nextId": "t9",
+            "insight": "Teorema itu dibuktikan dengan induksi sederhana tanpa substitusi. Lema substitusi dibutuhkan kemudian, untuk lema perkembangan lengkap."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Pada kasus redeks lema substitusi, naskah sampai di $N'[R'/y]\\big[Q'[R'/y]/x\\big]$ dan menyebutnya sama dengan $N'[Q'/x][R'/y]$. Syarat apa yang membuat kesamaan itu benar?",
+        "choices": [
+          {
+            "label": "$x$ berbeda dari $y$ dan $x$ tidak bebas di $R'$, yang bisa selalu kita atur dengan memilih nama variabel terikat.",
+            "nextId": "t10",
+            "insight": "Tepat. Inilah konvensi variabel yang dipakai naskah tanpa menyebutnya. Kesamaannya sendiri lema substitusi biasa, dibuktikan dengan induksi pada $N'$."
+          },
+          {
+            "label": "Tidak perlu syarat; dua substitusi selalu boleh ditukar urutannya.",
+            "nextId": "t10",
+            "insight": "Tidak selalu. Bila $x$ bebas di $R'$, kemunculan $x$ itu akan tertangkap pada urutan yang satu tetapi tidak pada urutan yang lain."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Lema berikutnya: bila $M \\Rightarrow_\\beta M'$, maka $M' \\Rightarrow_\\beta M^{*}$. Pada kasus aturan ketiga dengan $P = \\lambda x.\\, N$, mengapa naskah yakin bahwa $P'$ juga sebuah abstraksi?",
+        "choices": [
+          {
+            "label": "Karena dari sebuah abstraksi hanya aturan kedua yang bisa menghasilkan langkah paralel, dan hasilnya $\\lambda x.\\, N'$.",
+            "nextId": "t11",
+            "insight": "Benar. Aturan pertama untuk variabel, aturan ketiga dan keempat untuk aplikasi. Jadi $P'$ pasti $\\lambda x.\\, N'$ dengan $N \\Rightarrow_\\beta N'$."
+          },
+          {
+            "label": "Karena langkah paralel tidak pernah mengubah apa pun.",
+            "nextId": "t11",
+            "insight": "Langkah paralel bisa mengubah banyak hal, tetapi dari sebuah abstraksi ia hanya bisa bekerja di dalam badannya. Bentuk luar abstraksinya tetap."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Akhirnya teorema: $\\Rightarrow_\\beta$ bersifat Church–Rosser. Bila $M \\Rightarrow_\\beta P$ dan $M \\Rightarrow_\\beta Q$, term $N$ apa yang memenuhi $P \\Rightarrow_\\beta N$ dan $Q \\Rightarrow_\\beta N$?",
+        "choices": [
+          {
+            "label": "$N = M^{*}$, perkembangan lengkap $M$, yang tidak bergantung pada pilihan $P$ maupun $Q$.",
+            "nextId": "t12",
+            "insight": "Tepat. Lema langkah susulan memberi $P \\Rightarrow_\\beta M^{*}$ dan $Q \\Rightarrow_\\beta M^{*}$. Titik temunya bisa ditunjuk sebelum cabang dipilih."
+          },
+          {
+            "label": "Bentuk normal $M$.",
+            "nextId": "t12",
+            "insight": "Bentuk normal belum tentu ada, dan bila ada pun belum tentu tercapai dalam satu langkah paralel. Titik temu yang dijamin adalah $M^{*}$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat sore ini? Satu langkah yang mengerjakan banyak redeks, asalkan semuanya sudah ada; empat aturan yang menurunkannya; langkah diam yang tetap sah; perkembangan lengkap yang tuntas tetapi belum tentu tamat; lema substitusi; dan jalan susulan dari setiap langkah ke $M^{*}$. Dari situ, reduksi paralel bersifat Church–Rosser. Topik berikutnya membawa hasil ini ke reduksi-$\\beta$ biasa."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Yusra · Koperasi Karet Bungo",
+    "authorHandle": "@yusra_karet_bungo",
+    "authorBio": "Pengurus koperasi karet desa di Kabupaten Bungo. Siang mengurus lelang karet dan bak pembeku, malam merakit robot penyadap dari bambu bersama anak-anak SMK dan membaca kalkulus lambda.",
+    "timestamp": "2 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu ini koperasi kami pakai aturan kerja baru: Papan Serentak dengan gong dan pita merah. Ternyata aturannya persis REDUKSI-β PARALEL. Utas buat yang penasaran kenapa 'mengerjakan banyak hal sekaligus' bisa dibuktikan tidak bikin kacau:",
+        "likes": "934",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Aturannya: tiap gong, aku ikat pita di semua kartu kerja yang siap SAAT ITU. Sampai gong berikutnya, kerjakan kartu berpita mana saja, sebanyak apa pun, serentak. Kartu yang lahir sesudah gong: tanpa pita, tunggu. Di kalkulus lambda: satu langkah ⇒β mengontraksi redeks yang sudah ada, berapa pun banyaknya.",
+        "formula": "(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x] \\quad \\text{bila } N \\Rightarrow_\\beta N',\\; Q \\Rightarrow_\\beta Q'",
+        "likes": "512",
+        "reposts": "98"
+      },
+      {
+        "index": 3,
+        "text": "2/ Contoh dari naskah: (λf.fx)(λy.y). Satu langkah paralel cuma bisa ke dirinya sendiri atau ke (λy.y)x. Redeks (λy.y)x lahir sesudah langkah, jadi baru bisa dikerjakan di langkah kedua. Di koperasi: antar gilingan ke pondok → muncul kartu 'giling lempeng'. Tunggu gong.",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x \\Rightarrow_\\beta x",
+        "likes": "447",
+        "reposts": "87",
+        "reply": {
+          "handle": "@diah_bungo_kelas5",
+          "displayName": "Mardiah",
+          "time": "1 jam lalu",
+          "text": "Aku yang hampir curang itu. Tanganku sudah di engkol gilingan 😅"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Pagi hujan, tak ada yang nyadap. Gong tetap dipukul, papan tak berubah. Itu tetap SATU LANGKAH. Teorema: M ⇒β M untuk setiap term. Kedengarannya sepele, tapi justru ini yang bikin bentuk normal tetap punya langkah.",
+        "formula": "M \\Rightarrow_\\beta M",
+        "likes": "388",
+        "reposts": "61"
+      },
+      {
+        "index": 5,
+        "text": "4/ Kakek Diah selalu kerja TUNTAS: semua kartu berpita dikerjakan. Namanya perkembangan lengkap M*. Bisa diramal sebelum gong, cukup baca dari luar ke dalam. Tapi tuntas ≠ tamat: perkembangan lengkap (λf.fx)(λy.y) masih (λy.y)x.",
+        "formula": "((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]",
+        "likes": "402",
+        "reposts": "74"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian paling seru: cuka yang belum diencerkan dituang ke dua bak. Pita kartu 'encerkan' ikut tersalin ke dua bak. Mengencerkan dulu lalu menuang, atau menuang dulu lalu mengencerkan tiap bak, hasilnya sama. Itulah lema substitusi.",
+        "formula": "M \\Rightarrow_\\beta M',\\; R \\Rightarrow_\\beta R' \\;\\Longrightarrow\\; M[R/y] \\Rightarrow_\\beta M'[R'/y]",
+        "likes": "356",
+        "reposts": "69"
+      },
+      {
+        "index": 7,
+        "text": "6/ Diah nemu sendiri: apa pun yang dipilih di satu gong, di gong berikutnya kerjakan PITA SISA saja → papannya selalu sama dengan papan kerja tuntas kakeknya. Lema: kalau M ⇒β M', maka M' ⇒β M*.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\Longrightarrow\\; M' \\Rightarrow_\\beta M^{*}",
+        "likes": "419",
+        "reposts": "92",
+        "reply": {
+          "handle": "@tuk_jamin_penyadap",
+          "displayName": "Jamin",
+          "time": "40 menit lalu",
+          "text": "Saya baru percaya setelah lihat dua papan tulis itu sama persis. Empat puluh tahun nyadap, baru kali ini kalah sama cucu."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Hasil akhirnya: ⇒β bersifat Church–Rosser. Dua pilihan berbeda dari M selalu bertemu di M*, dan tempat bertemunya bisa ditunjuk sebelum berpisah. Besok kusambung: dari langkah serentak ke reduksi-β biasa. Langkah serentak, limbai seayun 🌳",
+        "formula": "P \\Rightarrow_\\beta M^{*} \\Leftarrow_\\beta Q",
+        "likes": "587",
+        "reposts": "133"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kebun karet rakyat Kabupaten Bungo.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang siap saat tanda diberikan boleh dikerjakan bersama.",
+        "resonance": "Satu langkah $\\Rightarrow_\\beta$ mengontraksi redeks-redeks yang ada di term asal, berapa pun banyaknya."
+      },
+      {
+        "number": "02",
+        "text": "Yang lahir di tengah langkah menunggu langkah berikutnya.",
+        "resonance": "$(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x$, tidak langsung ke $x$."
+      },
+      {
+        "number": "03",
+        "text": "Diam pun sebuah langkah.",
+        "resonance": "Teorema $M \\Rightarrow_\\beta M$, dibuktikan dengan induksi pada pembentukan $M$."
+      },
+      {
+        "number": "04",
+        "text": "Bungkusan boleh dikerjakan dari dalam sebelum dibuka.",
+        "resonance": "Aturan kedua: $N \\Rightarrow_\\beta N'$ memberi $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'$."
+      },
+      {
+        "number": "05",
+        "text": "Tuntas bukan tamat.",
+        "resonance": "Perkembangan lengkap $M^{*}$ menghabiskan redeks yang ada, tetapi belum tentu bentuk normal."
+      },
+      {
+        "number": "06",
+        "text": "Pekerjaan yang dibawa ikut tersalin bersama bawaannya.",
+        "resonance": "Lema substitusi: $M[R/y] \\Rightarrow_\\beta M'[R'/y]$ bila $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$."
+      },
+      {
+        "number": "07",
+        "text": "Yang tertinggal selalu bisa menyusul dalam satu langkah.",
+        "resonance": "Lema: $M \\Rightarrow_\\beta M'$ memberi $M' \\Rightarrow_\\beta M^{*}$."
+      },
+      {
+        "number": "08",
+        "text": "Tempat bertemu bisa ditunjuk sebelum berpisah.",
+        "resonance": "$\\Rightarrow_\\beta$ bersifat Church–Rosser, dengan titik temu $M^{*}$ yang hanya bergantung pada $M$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pukul, Ikat, Tunggu, Susul",
+    "subtitle": "Catatan batin sebuah robot penyadap dari bambu di kebun karet Bungo, dari gong pertama sebelum subuh sampai pagi ketika tangan kecil seorang anak mengambil pemukul gongnya",
+    "paragraphs": [
+      "Pukul gong, satu kali, rendah, panjang, getarnya merambat ke rotan punggungku dan ke sendi-sendi kuningan di lututku, lalu pita-pita merah berkibar di papan, satu untuk setiap kartu yang siap, dan aku menghitungnya, sadap baris timur, kumpulkan mangkuk baris barat, encerkan cuka, antar gilingan, dan anak berkepang dua itu menunjuk tiga kartu dan aku berjalan, keranjang rotanku penuh mangkuk tempurung yang berbau asam getah, lampu di dahiku menyapu batang-batang karet yang berjajar lurus seperti tiang, lalu gilingan sampai di pondok dan sebuah kartu baru muncul di papan tanpa pita, dan tangan kecil itu terulur dan berhenti di udara, dan aku tidak tahu apa yang ia rasakan tetapi aku tahu aturannya, kartu tanpa pita menunggu, aku menyimpan kalimat itu di kotak kuningan di dadaku, di samping kata pukul dan kata ikat.",
+      "Hujan, hujan yang lurus dan berat di atas atap seng, dan aku tetap memukul gong karena jamnya sudah tiba, dan tak seorang pun bergerak, kakek bertopi kain melinting tali, anak itu bersandar di tiang, dan papan tetap sama sampai gong berikutnya, dan Kak Yusra mencatatnya sebagai satu langkah, langkah yang tidak mengerjakan apa-apa, dan aku merasakan sesuatu yang mungkin disebut tenang kalau aku punya kata itu, lalu hari cerah dan kakek itu mengerjakan semua pita, semua, tanpa memilih, dan anak itu menulis ramalan di bukunya sebelum gong, dan ramalannya benar, dan seember cuka dituang ke dua bak dan pita ikut terbelah menjadi dua dan aku mengikatnya di dua tempat, satu, dua, pekerjaan lama yang kini ada dua, dan aku tidak bingung karena pitanya yang memberitahuku, bukan ingatanku.",
+      "Pita sisa, itu kata baru dari anak itu, dan aku menyukainya, karena pita sisa adalah jalan pulang, apa pun yang tadi dipilih, sedikit atau banyak, yang tertinggal masih bertanda, dan bila pada gong berikutnya hanya yang bertanda itu yang dikerjakan, papan selalu sampai di gambar yang sama, gambar yang sudah ada di buku anak itu sejak pagi, dua papan tulis kecil di bangku los, dua pilihan, satu gambar, dan kakek itu menggaruk kepala di bawah topinya, dan malam itu aku berdiri di ujung teras pondok mendengar cerita tentang pohon-pohon karet sebesar menara dan getah yang mengalir menjadi sungai, dan pagi ini pemukul gongku ada di tangan kecil itu, ia memukul sekali, rendah, panjang, dan mengikat pita hanya pada yang siap, dan aku berjalan ke kebun bersama lampu-lampu kepala yang berangkat pada bunyi yang sama."
+    ]
+  },
+  "song": {
+    "title": "Limbai Seayun",
+    "artist": "Sanggar Krinok Batang Bungo",
+    "album": "Almanak Kalkulus Lambda · Lagu Kedua Bab Church–Rosser",
+    "tempo": "96 BPM · Ketukan gendang yang tenang seperti langkah para penyadap sebelum subuh",
+    "keySignature": "A Minor",
+    "coverImage": "/images/reduksi-beta-paralel/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Bungo lampu kepala menyala,",
+          "seiris kulit, getah putih mengalir pula,",
+          "gong kuningan dipukul rendah dan panjang,",
+          "pita merah diikat pada yang siap sekarang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gilingan tiba, kartu baru pun lahir,",
+          "tangan terulur, tunggu dulu jangan terburu,",
+          "yang lahir sesudah gong belum berpita,",
+          "gong berikutnya barulah ia dikerja."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Langkah serentak, limbai seayun,",
+          "yang siap dikerjakan bersama-sama, tak ada yang duluan,",
+          "pilih sedikit atau pilih semua,",
+          "gong berikutnya kita bertemu di tempat yang sama."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi hujan tak seorang pun menyadap,",
+          "gong tetap berbunyi, papan tetap tak berubah,",
+          "seember cuka dituang ke dua bak,",
+          "pita pun tersalin, satu di setiap bak."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kakek kerja tuntas, cucu pilih sebagian,",
+          "dua papan tulis berbeda rupa,",
+          "pita sisa menunjuk jalan pulang,",
+          "di gong berikutnya gambarnya sama."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Langkah serentak, limbai seayun,", "pukul sekali, ikat pita, lalu tunggu."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebuah sanggar di Kabupaten Bungo yang berangkat dari krinok, seni bertutur dan bernyanyi lirih khas daerah ini yang dulu dilantunkan orang di ladang dan hutan, dengan biola, gendang, dan gong kecil. Bait 1 dibuka suara tunggal yang lirih seperti penyadap yang bersenandung sendirian di antara batang karet, dan gong kecil dipukul sekali di akhir baris ketiga. Bait 2 menahan satu ketukan kosong sesudah kata \"tunggu\", seperti kartu yang belum berpita. Reff dinyanyikan bersama dengan gendang serentak di awal setiap baris, seperti semua lampu kepala yang berangkat pada bunyi yang sama. Bait 3 melambat pada dua baris pertama, menggambarkan pagi hujan ketika tak ada yang bergerak, lalu biola mengulang satu frasa dua kali pada dua baris terakhir, seperti pita yang tersalin ke dua bak. Bridge dinyanyikan bersahutan oleh suara tua dan suara anak-anak, yang bertemu dalam satu nada pada baris terakhir. Outro kembali ke suara tunggal dan satu pukulan gong, lalu diam."
+  },
+  "guidedImagery": {
+    "title": "Dari Lampu Kepala Sebelum Subuh ke Sungai Getah di Malam Hari",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari kebun karet yang gelap sebelum subuh, melewati pagi ketika gong pertama dipukul, siang ketika semua yang siap dikerjakan serentak, sore ketika dua pilihan yang berbeda bertemu lagi, sampai malam di sebuah pulau khayalan, dan merasakan bagaimana satu gagasan sederhana, mengerjakan bersama semua yang sudah siap dan membiarkan yang baru lahir menunggu, bisa menjadi alat pembuktian.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Sebelum Subuh di Kebun Karet",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di jalan setapak kebun karet sebelum subuh. Udara dingin dan lembap. Di depanmu batang-batang karet berjajar lurus, masing-masing dengan alur sadap miring yang melingkar separuh batang. Sebuah lampu kepala bergerak pelan dari batang ke batang. Dengarkan bunyi pisau sadap yang mengiris tipis, lalu tunggu. Setetes getah putih merembes, menyusuri alur, dan jatuh ke mangkuk tempurung. Satu batang, satu irisan. Tarik napas pelan bersama tetes itu.",
+        "sensoryCue": "Hirup bau asam getah yang samar bercampur daun basah, dan rasakan dinginnya udara sebelum subuh di pipimu.",
+        "image": "/images/reduksi-beta-paralel/guided-1.webp",
+        "conceptAnchor": "Kontraksi-$\\beta$: satu langkah, satu redeks, $(\\lambda x.\\, N)Q \\rightarrow_\\beta N[Q/x]$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pagi: Gong Pertama",
+        "durationSeconds": 35,
+        "prompt": "Langit mulai terang. Kau berjalan ke los koperasi beratap seng di tepi sungai. Di dinding tergantung papan kayu panjang berderet pasak, dan pada setiap pasak tergantung kartu bilah bambu. Sebuah robot dari bambu dan rotan memukul gong kuningan kecil di punggungnya, rendah dan panjang. Seorang perempuan berkerudung kuning mengikat pita merah pada setiap kartu yang siap saat itu, satu per satu. Perhatikan: kartu yang belum siap dibiarkan tanpa pita. Hembuskan napas ketika pita terakhir terikat.",
+        "sensoryCue": "Rasakan getar gong merambat lewat lantai papan ke telapak kakimu, dan dengarkan kibar pita-pita kecil tertiup angin sungai.",
+        "image": "/images/reduksi-beta-paralel/section-pita.webp",
+        "conceptAnchor": "Pita menandai redeks yang ada di term asal; hanya redeks itu yang boleh dikontraksi dalam satu langkah $\\Rightarrow_\\beta$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Siang: Semua yang Siap, Serentak",
+        "durationSeconds": 40,
+        "prompt": "Matahari tinggi. Kau melihat semua orang bergerak bersama: seorang kakek memutar engkol gilingan, seorang anak mengaduk bak pembeku, robot bambu mengumpulkan mangkuk getah dari baris demi baris. Setiap kartu berpita sedang dikerjakan pada waktu yang sama. Sebuah kartu baru muncul di papan karena pekerjaan tadi, tanpa pita. Ia menunggu dengan tenang. Biarkan ia menunggu. Rasakan lega karena kau tahu persis apa yang termasuk langkah ini dan apa yang tidak.",
+        "sensoryCue": "Dengarkan derit gilingan dan cipratan kecil di bak pembeku, dan rasakan hangat matahari siang di punggung tanganmu.",
+        "image": "/images/reduksi-beta-paralel/section-tuntas.webp",
+        "conceptAnchor": "Perkembangan lengkap $M^{*}$: semua redeks yang ada dikontraksi; redeks yang tercipta dibiarkan."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sore: Dua Papan Tulis",
+        "durationSeconds": 40,
+        "prompt": "Sore turun keemasan. Di bangku panjang los, dua papan tulis kecil tergeletak berdampingan. Tadi keduanya disalin dari papan yang sama, lalu dikerjakan dengan pilihan berbeda, sehingga rupanya berlainan. Sekarang, pada setiap papan, hanya pekerjaan yang masih memakai pita sisa yang dikerjakan. Perhatikan kedua papan berubah pelan-pelan, dan akhirnya menunjukkan gambar yang sama. Tarik napas panjang, dan rasakan bahwa perbedaan pilihan tadi tidak membuat mereka terpisah.",
+        "sensoryCue": "Rasakan permukaan kayu bangku yang hangat sisa matahari, dan dengarkan suara sungai yang pelan di balik los.",
+        "image": "/images/reduksi-beta-paralel/section-susulan.webp",
+        "conceptAnchor": "Lema: bila $M \\Rightarrow_\\beta M'$, maka $M' \\Rightarrow_\\beta M^{*}$; teoremanya: $\\Rightarrow_\\beta$ bersifat Church–Rosser dengan titik temu $M^{*}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam: Sungai Getah di Pulau Abstraksi",
+        "durationSeconds": 45,
+        "prompt": "Malam tiba, dan kau membayangkan sebuah pulau di atas awan. Pohon-pohon karet di sana sebesar menara, dan getahnya tidak menetes ke mangkuk melainkan mengalir menjadi anak-anak sungai yang berkilau keemasan. Sebuah gong raksasa di tengah pulau berbunyi, dan semua aliran yang sudah mengalir maju satu kelokan bersamaan. Kelokan-kelokan baru menunggu bunyi berikutnya. Dari mana pun aliran itu dibelokkan, pada bunyi berikutnya semuanya sampai di kelokan yang sama. Biarkan bunyi gong itu memudar pelan, lalu buka matamu.",
+        "sensoryCue": "Rasakan angin malam yang sejuk, dan dengarkan gema gong yang makin lama makin jauh sampai hilang.",
+        "image": "/images/reduksi-beta-paralel/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Dua cabang langkah paralel selalu bertemu di satu tempat: $P \\Rightarrow_\\beta M^{*}$ dan $Q \\Rightarrow_\\beta M^{*}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang reduksi-$\\beta$ paralel: empat aturannya, redeks yang boleh dan tak boleh ikut, teorema $M \\Rightarrow_\\beta M$, perkembangan lengkap $M^{*}$, lema substitusi, lema langkah susulan, dan sifat Church–Rosser untuk $\\Rightarrow_\\beta$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu reduksi-$\\beta$ paralel?",
+        "answer": "Relasi $\\Rightarrow_\\beta$ pada term yang didefinisikan secara induktif oleh empat aturan. Satu langkahnya boleh mengontraksi berapa pun banyak redeks yang ada di term asal, termasuk tidak satu pun, sekaligus.",
+        "formula": "(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x] \\quad (N \\Rightarrow_\\beta N',\\; Q \\Rightarrow_\\beta Q')"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa saja keempat aturannya?",
+        "answer": "(1) $x \\Rightarrow_\\beta x$. (2) Bila $N \\Rightarrow_\\beta N'$ maka $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'$. (3) Bila $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$ maka $PQ \\Rightarrow_\\beta P'Q'$. (4) Bila $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$ maka $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]$."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti \"didefinisikan secara induktif\"?",
+        "answer": "$M \\Rightarrow_\\beta M'$ berlaku tepat bila pernyataan itu bisa diturunkan dari keempat aturan dengan berhingga banyak penerapan. Setiap langkah paralel punya pohon turunan, dan bukti tentang $\\Rightarrow_\\beta$ bisa dilakukan dengan induksi pada turunan itu."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa $(\\lambda f.\\, fx)(\\lambda y.\\, y)$ tidak tereduksi paralel langsung ke $x$?",
+        "answer": "Karena redeks $(\\lambda y.\\, y)x$ tidak ada di term asal; ia baru tercipta sesudah redeks luar dikontraksi. Satu langkah paralel hanya boleh mengontraksi redeks yang sudah ada, jadi hasilnya paling jauh $(\\lambda y.\\, y)x$. Langkah paralel kedua memberi $x$.",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x \\Rightarrow_\\beta x"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah setiap term tereduksi paralel ke dirinya sendiri?",
+        "answer": "Ya, itu teorema naskah: $M \\Rightarrow_\\beta M$. Buktinya induksi pada pembentukan $M$: variabel lewat aturan pertama, abstraksi lewat aturan kedua, aplikasi lewat aturan ketiga.",
+        "formula": "M \\Rightarrow_\\beta M"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu perkembangan lengkap $M^{*}$?",
+        "answer": "Term yang diperoleh dengan mengontraksi semua redeks yang ada di $M$, tanpa pilihan. Didefinisikan dengan empat klausa: $x^{*} = x$, $(\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*}$, $(PQ)^{*} = P^{*}Q^{*}$ bila $P$ bukan abstraksi, dan $((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Dasar",
+        "question": "Apa isi teorema utama topik ini?",
+        "answer": "$\\Rightarrow_\\beta$ bersifat Church–Rosser: bila $M \\Rightarrow_\\beta P$ dan $M \\Rightarrow_\\beta Q$, ada $N$ dengan $P \\Rightarrow_\\beta N$ dan $Q \\Rightarrow_\\beta N$. Lebih tepat lagi, $N = M^{*}$ selalu berhasil.",
+        "formula": "P \\Rightarrow_\\beta M^{*} \\Leftarrow_\\beta Q"
+      },
+      {
+        "id": "faq-8",
+        "category": "Analogi",
+        "question": "Apa padanan pita merah di Papan Serentak?",
+        "answer": "Pita menandai redeks yang ada ketika langkah dimulai. Hanya redeks berpita, beserta salinannya yang muncul karena substitusi, yang boleh dikontraksi dalam langkah itu. Kartu yang lahir di tengah langkah adalah redeks yang tercipta, dan tidak berpita."
+      },
+      {
+        "id": "faq-9",
+        "category": "Analogi",
+        "question": "Mengapa pagi hujan dihitung satu langkah?",
+        "answer": "Karena langkah yang tidak mengontraksi apa pun adalah langkah paralel yang sah: $M \\Rightarrow_\\beta M$. Sifat ini penting, karena dengan begitu setiap term, termasuk bentuk normal, punya paling sedikit satu langkah paralel."
+      },
+      {
+        "id": "faq-10",
+        "category": "Analogi",
+        "question": "Apa padanan Langkah Tuntas dan Langkah Susulan?",
+        "answer": "Langkah Tuntas adalah langkah $M \\Rightarrow_\\beta M^{*}$ yang mengontraksi semua redeks yang ada. Langkah Susulan adalah langkah $M' \\Rightarrow_\\beta M^{*}$ dari lema kedua: sesudah langkah apa pun, kontraksi redeks lama yang tersisa membawa term ke $M^{*}$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\Rightarrow_\\beta$, $\\rightarrow_\\beta$, dan $\\twoheadrightarrow_\\beta$?",
+        "answer": "$\\rightarrow_\\beta$ adalah kontraksi satu redeks. $\\Rightarrow_\\beta$ adalah satu langkah paralel, yang boleh mengontraksi banyak redeks yang sudah ada. $\\twoheadrightarrow_\\beta$ adalah nol kontraksi atau lebih. Topik berikutnya membuktikan $\\rightarrow_\\beta \\subseteq \\Rightarrow_\\beta \\subseteq \\twoheadrightarrow_\\beta$.",
+        "formula": "\\rightarrow_\\beta \\;\\subseteq\\; \\Rightarrow_\\beta \\;\\subseteq\\; \\twoheadrightarrow_\\beta"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $N[Q/x]$ dalam aturan keempat?",
+        "answer": "Hasil mengganti setiap kemunculan bebas $x$ di $N$ dengan $Q$. Karena term dipandang sampai kesetaraan-$\\alpha$, substitusi ini selalu terdefinisi: variabel terikat di $N$ boleh diganti nama supaya tidak menangkap variabel bebas $Q$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis bintang dengan tanda $\\beta$ kecil?",
+        "answer": "Naskah menulis perkembangan lengkap-$\\beta$ dengan bintang bertanda $\\beta$ untuk membedakannya dari perkembangan lengkap-$\\beta\\eta$ di topik sesudahnya, yang memakai tanda $\\beta\\eta$. Di topik ini kita cukup menulis $M^{*}$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti garis mendatar dalam tulisan seperti $\\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'}$?",
+        "answer": "Itu cara menulis aturan inferensi: pernyataan di atas garis adalah premis, pernyataan di bawah garis adalah kesimpulan. Bila semua premis sudah diturunkan, kesimpulan boleh diturunkan. Menumpuk aturan-aturan ini menghasilkan pohon turunan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Premis aturan kedua di naskah tertulis $N \\xrightarrow{\\beta} N'$. Mana yang benar?",
+        "answer": "Yang dimaksud $N \\Rightarrow_\\beta N'$. Dengan premis $\\rightarrow_\\beta$, term $\\lambda x.\\, x$ tidak tereduksi paralel ke apa pun, sehingga teorema $M \\Rightarrow_\\beta M$ gagal, dan semua bukti naskah memang memakai $N \\Rightarrow_\\beta N'$. Catatan ini tambahan kami."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah $M^{*}$ selalu bentuk normal?",
+        "answer": "Tidak. Contoh naskah: $\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x$, yang masih redeks. Perkembangan lengkap hanya menghabiskan redeks yang ada di awal, bukan redeks yang tercipta.",
+        "formula": "\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Salinan redeks yang muncul karena substitusi, apakah termasuk redeks baru?",
+        "answer": "Bukan. Dari $(\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, mengontraksi redeks luar saja memberi dua salinan $(\\lambda v.\\, v)w$. Keduanya berasal dari redeks yang sudah ada, dan satu langkah paralel boleh mengontraksi keduanya sekaligus.",
+        "formula": "\\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big) \\Rightarrow_\\beta wyw"
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Mengapa klausa $(PQ)^{*} = P^{*}Q^{*}$ memerlukan syarat \"$P$ bukan abstraksi\"?",
+        "answer": "Bila $P$ abstraksi, $PQ$ adalah redeks, dan perkembangan lengkap wajib mengontraksinya lewat klausa keempat. Tanpa syarat itu, redeks bisa dibaca dengan klausa ketiga dan dibiarkan, sehingga definisi tidak tunggal dan tidak tuntas."
+      },
+      {
+        "id": "faq-19",
+        "category": "Jebakan Umum",
+        "question": "Apakah reduksi paralel selalu lebih cepat daripada reduksi-$\\beta$?",
+        "answer": "Tidak selalu. Pada contoh naskah keduanya butuh dua langkah. Reduksi paralel unggul ketika redeks tersalin atau bersarang, karena banyak redeks lama habis dalam satu langkah. Keunggulan utamanya bagi kita adalah sifat Church–Rosser yang mudah dibuktikan, bukan kecepatan."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa lema substitusi dibutuhkan?",
+        "answer": "Pada bukti $M' \\Rightarrow_\\beta M^{*}$, kasus aturan keempat memberi $M' = N'[Q'/x]$ dengan $N' \\Rightarrow_\\beta N^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$. Lema substitusi memberi $N'[Q'/x] \\Rightarrow_\\beta N^{*}[Q^{*}/x] = ((\\lambda x.\\, N)Q)^{*}$. Tanpanya kasus ini tak bisa diselesaikan."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Syarat tersembunyi apa yang dipakai dalam bukti lema substitusi?",
+        "answer": "Konvensi variabel: variabel terikat $x$ dipilih berbeda dari $y$ dan tidak bebas di $R$ dan $R'$. Syarat ini membuat $(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y]$, dan membuat kesamaan $N'[R'/y]\\big[Q'[R'/y]/x\\big] = N'[Q'/x][R'/y]$ berlaku."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah $M \\Rightarrow_\\beta M^{*}$ selalu berlaku?",
+        "answer": "Ya. Ini bukan pernyataan naskah, tetapi langsung dari dua hasilnya: $M \\Rightarrow_\\beta M$, lalu lema langkah susulan dengan $M' = M$ memberi $M \\Rightarrow_\\beta M^{*}$.",
+        "formula": "M \\Rightarrow_\\beta M \\;\\Longrightarrow\\; M \\Rightarrow_\\beta M^{*}"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Mengapa tidak membuktikan sifat Church–Rosser langsung untuk $\\rightarrow_\\beta$?",
+        "answer": "Karena $\\rightarrow_\\beta$ tidak bersifat CR dalam arti naskah. Dari $(\\lambda x.\\, y)z$ kedua cabang sampai di $y$, yang tak punya kontraksi. Dan bila redeks tersalin, satu cabang bisa butuh lebih dari satu kontraksi untuk menyusul. Catatan ini pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Bagaimana hasil ini dipakai untuk reduksi-$\\beta$ biasa?",
+        "answer": "Topik berikutnya membuktikan bahwa $\\twoheadrightarrow_\\beta$ adalah penutupan transitif terkecil dari $\\Rightarrow_\\beta$. Teorema kisi dari topik pertama lalu membawa sifat CR dari $\\Rightarrow_\\beta$ ke $\\twoheadrightarrow_\\beta$, dan dari situ bentuk normal, bila ada, tunggal."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang reduksi-β paralel: pengantar bagian, definisi dengan empat aturan, penjelasan dan contoh (λf.fx)(λy.y), teorema M ⇒β M, definisi perkembangan lengkap beserta contohnya, catatan penyunting naskah, lema substitusi, lema perkembangan lengkap, teorema Church–Rosser untuk ⇒β, dan tiga latihan. Sesudahnya ada catatan tambahan yang ditandai: dua salah ketik di naskah, konvensi variabel, jawaban ketiga latihan, contoh tambahan, pengayaan, dan latihan tambahan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengantar Bagian",
+        "body": "Kita memperkenalkan pengertian reduksi-$\\beta$ paralel, dan membuktikan bahwa relasi ini memiliki sifat Church–Rosser."
+      },
+      {
+        "kind": "defn",
+        "title": "Reduksi-$\\beta$ paralel, $\\Rightarrow_\\beta$",
+        "body": "Reduksi paralel ($\\Rightarrow_\\beta$) pada term didefinisikan secara induktif sebagai berikut:\n1. $x \\Rightarrow_\\beta x$.\n2. Jika $N \\Rightarrow_\\beta N'$, maka $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'$. (Naskah menulis premisnya $N \\xrightarrow{\\beta} N'$; lihat catatan tambahan.)\n3. Jika $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$, maka $PQ \\Rightarrow_\\beta P'Q'$.\n4. Jika $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$, maka $(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]$.",
+        "formula": "x \\Rightarrow_\\beta x \\qquad \\dfrac{N \\Rightarrow_\\beta N'}{\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'} \\qquad \\dfrac{P \\Rightarrow_\\beta P' \\quad Q \\Rightarrow_\\beta Q'}{PQ \\Rightarrow_\\beta P'Q'} \\qquad \\dfrac{N \\Rightarrow_\\beta N' \\quad Q \\Rightarrow_\\beta Q'}{(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Banyak Redeks dalam Satu Langkah",
+        "body": "Reduksi-$\\beta$ paralel membolehkan kita mereduksi berapa pun banyak redeks dalam sebuah term dalam satu langkah. Ia berbeda dari reduksi-$\\beta$ dalam arti bahwa kita hanya boleh mengontraksi redeks yang ada di term asal, bukan redeks yang muncul akibat reduksi-$\\beta$ paralel. Misalnya, term $(\\lambda f.\\, fx)(\\lambda y.\\, y)$ hanya bisa direduksi-$\\beta$ paralel ke dirinya sendiri atau ke $(\\lambda y.\\, y)x$, tidak lebih jauh ke $x$, walaupun term itu tereduksi-$\\beta$ ke $x$, karena redeks ini baru muncul sesudah satu langkah reduksi-$\\beta$ paralel. Tetapi langkah reduksi-$\\beta$ paralel kedua menghasilkan $x$.",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\;\\Rightarrow_\\beta\\; (\\lambda y.\\, y)x \\;\\Rightarrow_\\beta\\; x"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$M \\Rightarrow_\\beta M$.\nBukti. Latihan.",
+        "formula": "M \\Rightarrow_\\beta M"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 1",
+        "body": "Buktikan teorema sebelumnya: $M \\Rightarrow_\\beta M$."
+      },
+      {
+        "kind": "defn",
+        "title": "Perkembangan lengkap-$\\beta$",
+        "body": "Perkembangan lengkap-$\\beta$ $M^{*}$ dari $M$ didefinisikan secara induktif sebagai berikut:\n1. $x^{*} = x$;\n2. $(\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*}$;\n3. $(PQ)^{*} = P^{*}Q^{*}$, bila $P$ bukan abstraksi-$\\lambda$;\n4. $((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]$.",
+        "formula": "x^{*} = x \\qquad (\\lambda x.\\, N)^{*} = \\lambda x.\\, N^{*} \\qquad (PQ)^{*} = P^{*}Q^{*} \\;\\;(P \\text{ bukan abstraksi}) \\qquad ((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Reduksi Paralel yang Lengkap",
+        "body": "Perkembangan lengkap-$\\beta$ sebuah term, seperti tersirat dari namanya, adalah sebuah \"reduksi paralel yang lengkap\". Pada reduksi-$\\beta$ paralel kita masih boleh memilih untuk tidak mengontraksi sebuah redeks, sedangkan pada perkembangan lengkap kita tidak punya pilihan selain mengontraksi semuanya. Jadi perkembangan lengkap dari $(\\lambda f.\\, fx)(\\lambda y.\\, y)$ adalah $(\\lambda y.\\, y)x$, bukan term itu sendiri.",
+        "formula": "\\big((\\lambda f.\\, fx)(\\lambda y.\\, y)\\big)^{*} = (\\lambda y.\\, y)x"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penyunting Naskah",
+        "body": "Definisi ini punya masalah: kita belum memperkenalkan cara mendefinisikan fungsi pada term (lambda) secara rekursif. Akan diperbaiki kelak."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (substitusi)",
+        "body": "Jika $M \\Rightarrow_\\beta M'$ dan $R \\Rightarrow_\\beta R'$, maka $M[R/y] \\Rightarrow_\\beta M'[R'/y]$.\nBukti. Dengan induksi pada turunan $M \\Rightarrow_\\beta M'$.\n1. Langkah terakhirnya aturan pertama: latihan.\n2. Langkah terakhirnya aturan kedua: maka $M$ adalah $\\lambda x.\\, N$ dan $M'$ adalah $\\lambda x.\\, N'$, dengan $N \\Rightarrow_\\beta N'$. Kita ingin membuktikan $(\\lambda x.\\, N)[R/y] \\Rightarrow_\\beta (\\lambda x.\\, N')[R'/y]$, yaitu $\\lambda x.\\, N[R/y] \\Rightarrow_\\beta \\lambda x.\\, N'[R'/y]$. Ini langsung menyusul dari aturan kedua dan hipotesis induksi. (Naskah menulis ruas kanan $\\lambda x.\\, N'[R/y]$; lihat catatan tambahan.)\n3. Langkah terakhirnya aturan ketiga: latihan.\n4. Langkah terakhirnya aturan keempat: $M$ adalah $(\\lambda x.\\, N)Q$ dan $M'$ adalah $N'[Q'/x]$. Kita ingin membuktikan $((\\lambda x.\\, N)Q)[R/y] \\Rightarrow_\\beta N'[Q'/x][R'/y]$, yaitu $(\\lambda x.\\, N[R/y])\\,Q[R/y] \\Rightarrow_\\beta N'[R'/y]\\big[Q'[R'/y]/x\\big]$. Ini menyusul dari aturan keempat dan hipotesis induksi.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\text{ dan }\\; R \\Rightarrow_\\beta R' \\;\\Longrightarrow\\; M[R/y] \\Rightarrow_\\beta M'[R'/y]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 2",
+        "body": "Lengkapi bukti lema substitusi."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (perkembangan lengkap)",
+        "body": "Jika $M \\Rightarrow_\\beta M'$, maka $M' \\Rightarrow_\\beta M^{*}$.\nBukti. Dengan induksi pada turunan $M \\Rightarrow_\\beta M'$.\n1. Aturan terakhirnya aturan pertama: latihan.\n2. Aturan terakhirnya aturan kedua: $M$ adalah $\\lambda x.\\, N$ dan $M'$ adalah $\\lambda x.\\, N'$ dengan $N \\Rightarrow_\\beta N'$. Kita ingin menunjukkan $\\lambda x.\\, N' \\Rightarrow_\\beta (\\lambda x.\\, N)^{*}$, yaitu $\\lambda x.\\, N' \\Rightarrow_\\beta \\lambda x.\\, N^{*}$ menurut klausa kedua perkembangan lengkap. Ini menyusul dari aturan kedua dan hipotesis induksi.\n3. Aturan terakhirnya aturan ketiga: $M$ adalah $PQ$ dan $M'$ adalah $P'Q'$ untuk suatu $P$, $Q$, $P'$, dan $Q'$, dengan $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$. Menurut hipotesis induksi, $P' \\Rightarrow_\\beta P^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$.\n(a) Jika $P$ adalah $\\lambda x.\\, N$ untuk suatu $x$ dan $N$, maka $P'$ pasti $\\lambda x.\\, N'$ untuk suatu $N'$ dengan $N \\Rightarrow_\\beta N'$. Menurut hipotesis induksi, $N' \\Rightarrow_\\beta N^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$. Maka $(\\lambda x.\\, N')Q' \\Rightarrow_\\beta N^{*}[Q^{*}/x]$ menurut aturan keempat.\n(b) Jika $P$ bukan abstraksi-$\\lambda$, maka $P'Q' \\Rightarrow_\\beta P^{*}Q^{*}$ menurut aturan ketiga, dan ruas kanannya adalah $(PQ)^{*}$ menurut klausa ketiga.\n4. Aturan terakhirnya aturan keempat: $M$ adalah $(\\lambda x.\\, N)Q$ dan $M'$ adalah $N'[Q'/x]$ untuk suatu $x$, $N$, $Q$, $N'$, dan $Q'$, dengan $N \\Rightarrow_\\beta N'$ dan $Q \\Rightarrow_\\beta Q'$. Menurut hipotesis induksi, $N' \\Rightarrow_\\beta N^{*}$ dan $Q' \\Rightarrow_\\beta Q^{*}$. Menurut lema substitusi, $N'[Q'/x] \\Rightarrow_\\beta N^{*}[Q^{*}/x]$, dan ruas kanannya tepat $((\\lambda x.\\, N)Q)^{*}$.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\Longrightarrow\\; M' \\Rightarrow_\\beta M^{*}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 3",
+        "body": "Lengkapi bukti lema perkembangan lengkap."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$\\Rightarrow_\\beta$ memiliki sifat Church–Rosser.\nBukti. Langsung dari lema perkembangan lengkap.",
+        "formula": "M \\Rightarrow_\\beta P \\;\\text{ dan }\\; M \\Rightarrow_\\beta Q \\;\\Longrightarrow\\; P \\Rightarrow_\\beta M^{*} \\;\\text{ dan }\\; Q \\Rightarrow_\\beta M^{*}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Premis Aturan Kedua",
+        "body": "Catatan tambahan, bukan bagian naskah. Naskah menulis aturan kedua sebagai \"jika $N \\xrightarrow{\\beta} N'$ maka $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N'$\". Dibaca apa adanya, $\\lambda x.\\, x$ tak punya langkah paralel sama sekali, karena $x$ tak punya kontraksi-$\\beta$, sehingga teorema $M \\Rightarrow_\\beta M$ gagal. Bukti lema substitusi dan lema perkembangan lengkap pada kasus aturan kedua juga memakai premis $N \\Rightarrow_\\beta N'$. Maka premis yang dimaksud adalah $N \\Rightarrow_\\beta N'$. Definisi versi $\\beta\\eta$ di bagian sesudahnya memuat salah ketik yang sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Salah Ketik di Kasus Abstraksi",
+        "body": "Catatan tambahan. Pada kasus aturan kedua dalam bukti lema substitusi, naskah menulis tujuan \"yaitu $\\lambda x.\\, N[R/y] \\Rightarrow_\\beta \\lambda x.\\, N'[R/y]$\". Ruas kanan seharusnya memakai $R'$, karena yang ingin dibuktikan adalah $(\\lambda x.\\, N')[R'/y]$, dan hipotesis induksinya memang memberi $N[R/y] \\Rightarrow_\\beta N'[R'/y]$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Konvensi Variabel dan Dua Substitusi",
+        "body": "Catatan tambahan. Bukti lema substitusi memakai dua hal tanpa menyebutnya. Pertama, konvensi variabel: karena term dipandang sampai kesetaraan-$\\alpha$, variabel terikat $x$ boleh dipilih berbeda dari $y$ dan tidak bebas di $R$ maupun $R'$; inilah yang membuat $(\\lambda x.\\, N)[R/y] = \\lambda x.\\, N[R/y]$. Kedua, pada kasus aturan keempat, kesamaan $N'[R'/y]\\big[Q'[R'/y]/x\\big] = N'[Q'/x][R'/y]$. Kesamaan ini lema substitusi yang biasa, dibuktikan dengan induksi pada $N'$, dan berlaku karena $x \\neq y$ dan $x \\notin \\mathrm{FV}(R')$.",
+        "formula": "N'[R'/y]\\big[Q'[R'/y]/x\\big] = N'[Q'/x][R'/y] \\qquad (x \\neq y,\\; x \\notin \\mathrm{FV}(R'))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jawaban Latihan Naskah 1",
+        "body": "Kita buktikan $M \\Rightarrow_\\beta M$ dengan induksi pada pembentukan $M$. Bila $M$ variabel $x$, aturan pertama memberi $x \\Rightarrow_\\beta x$. Bila $M$ adalah $\\lambda x.\\, N$, hipotesis induksi memberi $N \\Rightarrow_\\beta N$, dan aturan kedua memberi $\\lambda x.\\, N \\Rightarrow_\\beta \\lambda x.\\, N$. Bila $M$ adalah $PQ$, hipotesis induksi memberi $P \\Rightarrow_\\beta P$ dan $Q \\Rightarrow_\\beta Q$, dan aturan ketiga memberi $PQ \\Rightarrow_\\beta PQ$. Kasus aplikasi tak perlu dipecah menurut bentuk $P$, karena aturan ketiga berlaku untuk setiap aplikasi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jawaban Latihan Naskah 2",
+        "body": "Kasus aturan pertama: $M$ dan $M'$ sama-sama variabel $x$. Bila $x$ adalah $y$, maka $y[R/y] = R$ dan $y[R'/y] = R'$, dan $R \\Rightarrow_\\beta R'$ menurut hipotesis. Bila $x$ bukan $y$, maka $x[R/y] = x = x[R'/y]$, dan $x \\Rightarrow_\\beta x$ menurut aturan pertama.\nKasus aturan ketiga: $M$ adalah $PQ$ dan $M'$ adalah $P'Q'$ dengan $P \\Rightarrow_\\beta P'$ dan $Q \\Rightarrow_\\beta Q'$. Hipotesis induksi memberi $P[R/y] \\Rightarrow_\\beta P'[R'/y]$ dan $Q[R/y] \\Rightarrow_\\beta Q'[R'/y]$. Aturan ketiga memberi $P[R/y]\\,Q[R/y] \\Rightarrow_\\beta P'[R'/y]\\,Q'[R'/y]$, yaitu $(PQ)[R/y] \\Rightarrow_\\beta (P'Q')[R'/y]$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jawaban Latihan Naskah 3",
+        "body": "Kasus aturan pertama dalam lema perkembangan lengkap: $M$ dan $M'$ sama-sama variabel $x$. Menurut klausa pertama, $x^{*} = x$. Yang perlu ditunjukkan adalah $x \\Rightarrow_\\beta x$, dan itu tepat aturan pertama."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Dua Redeks Bersarang",
+        "body": "Term $M = (\\lambda x.\\, (\\lambda y.\\, y)x)z$ memuat redeks luar dan redeks $(\\lambda y.\\, y)x$ di badannya. Langkah paralel dari $M$ menghasilkan tepat empat term: $M$ sendiri, $(\\lambda x.\\, x)z$, $(\\lambda y.\\, y)z$, dan $z$. Perkembangan lengkapnya $M^{*} = ((\\lambda y.\\, y)x)^{*}[z^{*}/x] = x[z/x] = z$, dan keempat hasil tadi tereduksi paralel ke $z$.",
+        "formula": "M^{*} = ((\\lambda y.\\, y)x)^{*}[z/x] = x[z/x] = z"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Salinan Redeks",
+        "body": "Dari $M = (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$ kita punya $M \\Rightarrow_\\beta P = \\big((\\lambda v.\\, v)w\\big)\\,y\\,\\big((\\lambda v.\\, v)w\\big)$ dan $M \\Rightarrow_\\beta Q = (\\lambda x.\\, xyx)w$. Perkembangan lengkapnya $M^{*} = wyw$. Memang $P \\Rightarrow_\\beta wyw$ dengan aturan ketiga, yang mengontraksi kedua salinan sekaligus, dan $Q \\Rightarrow_\\beta wyw$ dengan aturan keempat. Dengan kontraksi-$\\beta$ satu per satu, $P$ butuh dua langkah untuk sampai di $wyw$.",
+        "formula": "P \\Rightarrow_\\beta wyw \\Leftarrow_\\beta Q"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengayaan $M \\Rightarrow_\\beta M^{*}$",
+        "body": "Pengayaan di luar naskah. Karena $M \\Rightarrow_\\beta M$, lema perkembangan lengkap dengan $M' = M$ memberi $M \\Rightarrow_\\beta M^{*}$. Jadi perkembangan lengkap adalah satu langkah paralel, yaitu langkah yang memilih mengontraksi semua redeks yang ada."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengayaan, Mengapa Bukan $\\rightarrow_\\beta$",
+        "body": "Pengayaan di luar naskah. Kontraksi-$\\beta$ satu langkah tidak bersifat Church–Rosser dalam arti naskah. Dari $(\\lambda x.\\, y)z$, kedua cabang satu-satunya sampai di $y$, dan tidak ada $N$ dengan $y \\rightarrow_\\beta N$. Dari $M = (\\lambda x.\\, xyx)\\big((\\lambda v.\\, v)w\\big)$, cabang $P$ di atas punya dua kontraktum, $w\\,y\\,\\big((\\lambda v.\\, v)w\\big)$ dan $\\big((\\lambda v.\\, v)w\\big)\\,y\\,w$, sedangkan cabang $Q$ hanya punya $wyw$, jadi tak ada titik temu satu langkah. Reduksi paralel memperbaiki kedua masalah ini."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Semua Langkah Paralel",
+        "body": "Tentukan semua $M'$ dengan $(\\lambda x.\\, xx)\\big((\\lambda a.\\, a)(\\lambda b.\\, b)\\big) \\Rightarrow_\\beta M'$, hitung $M^{*}$, dan periksa bahwa setiap $M'$ tereduksi paralel ke $M^{*}$.\nJawaban. Ada dua redeks, jadi empat hasil: term itu sendiri; $(\\lambda x.\\, xx)(\\lambda b.\\, b)$; $\\big((\\lambda a.\\, a)(\\lambda b.\\, b)\\big)\\big((\\lambda a.\\, a)(\\lambda b.\\, b)\\big)$; dan $(\\lambda b.\\, b)(\\lambda b.\\, b)$. Perkembangan lengkapnya $(xx)[\\lambda b.\\, b/x] = (\\lambda b.\\, b)(\\lambda b.\\, b)$, yang masih redeks karena redeks itu tercipta. Setiap hasil tereduksi paralel ke $(\\lambda b.\\, b)(\\lambda b.\\, b)$: yang kedua dengan aturan keempat, yang ketiga dengan aturan ketiga, yang keempat dengan $M \\Rightarrow_\\beta M$.",
+        "formula": "\\big((\\lambda x.\\, xx)((\\lambda a.\\, a)(\\lambda b.\\, b))\\big)^{*} = (\\lambda b.\\, b)(\\lambda b.\\, b)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Klausa Ketiga",
+        "body": "Hitung $\\big(((\\lambda x.\\, x)(\\lambda y.\\, y))z\\big)^{*}$ dan jelaskan klausa mana yang dipakai di setiap tahap.\nJawaban. Fungsinya, $(\\lambda x.\\, x)(\\lambda y.\\, y)$, adalah aplikasi, bukan abstraksi, jadi klausa ketiga memberi $\\big((\\lambda x.\\, x)(\\lambda y.\\, y)\\big)^{*}\\,z^{*}$. Klausa keempat memberi $\\big((\\lambda x.\\, x)(\\lambda y.\\, y)\\big)^{*} = x^{*}[(\\lambda y.\\, y)^{*}/x] = \\lambda y.\\, y$, dan klausa pertama memberi $z^{*} = z$. Hasilnya $(\\lambda y.\\, y)z$, yang memuat redeks tercipta.",
+        "formula": "\\big(((\\lambda x.\\, x)(\\lambda y.\\, y))z\\big)^{*} = (\\lambda y.\\, y)z"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Turunan",
+        "body": "Tuliskan pohon turunan untuk $\\lambda a.\\, (\\lambda b.\\, bb)a \\Rightarrow_\\beta \\lambda a.\\, aa$.\nJawaban. Langkah terakhirnya aturan kedua dengan premis $(\\lambda b.\\, bb)a \\Rightarrow_\\beta aa$. Premis itu diturunkan dengan aturan keempat dari $bb \\Rightarrow_\\beta bb$ (aturan ketiga dari dua kali $b \\Rightarrow_\\beta b$) dan $a \\Rightarrow_\\beta a$, karena $(bb)[a/b] = aa$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{b \\Rightarrow_\\beta b \\quad b \\Rightarrow_\\beta b}{bb \\Rightarrow_\\beta bb} \\quad a \\Rightarrow_\\beta a}{(\\lambda b.\\, bb)a \\Rightarrow_\\beta aa}}{\\lambda a.\\, (\\lambda b.\\, bb)a \\Rightarrow_\\beta \\lambda a.\\, aa}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sesudah Topik Ini",
+        "body": "Topik berikutnya membuktikan bahwa $M \\rightarrow_\\beta M'$ memberi $M \\Rightarrow_\\beta M'$, bahwa $M \\Rightarrow_\\beta M'$ memberi $M \\twoheadrightarrow_\\beta M'$, dan karena itu $\\twoheadrightarrow_\\beta$ adalah relasi transitif terkecil yang memuat $\\Rightarrow_\\beta$. Bersama teorema kisi dari topik pertama dan teorema topik ini, hasilnya: $\\twoheadrightarrow_\\beta$ bersifat Church–Rosser."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{lam}{cr}{pb}\n\\olsection{Parallel $\\beta$-reduction}\n\nWe introduce the notion of \\emph{parallel $\\beta$-reduction}, and\nprove that it has the Church--Rosser property.\n\n\\begin{defn}[parallel $\\beta$-reduction, $\\bredpar$] \\ollabel{defn:bredpar}\n  Parallel reduction ($\\bredpar$) of terms is inductively defined as follows:\n  \\begin{enumerate}\n    \\item \\ollabel{defn:bredpar1} $x \\bredpar x$.\n    \\item \\ollabel{defn:bredpar2} If $N \\xrightarrow{\\beta} N'$ then $\\lambd[x][N] \\bredpar\n      \\lambd[x][N']$.\n    \\item \\ollabel{defn:bredpar3} If $P \\bredpar P'$ and $Q \\bredpar Q'$ then $PQ \\bredpar\n      P'Q'$.\n    \\item \\ollabel{defn:bredpar4} If $N \\bredpar N'$ and $Q \\bredpar Q'$ then\n      $(\\lambd[x][N])Q \\bredpar \\Subst{N'}{Q'}{x}$.\n  \\end{enumerate}\n\\end{defn}\n\n\\begin{defn}[$\\beta$-complete development]\\ollabel{defn:bcd}\n  The \\emph{$\\beta$-complete development}~$\\bcd{M}$ of $M$ is defined\n  inductively as follows:\n  \\begin{align}\n    \\bcd{x} &= x \\ollabel{defn:bcd1} \\\\\n    \\bcd{(\\lambd[x][N])} &= \\lambd[x][\\bcd{N}] \\ollabel{defn:bcd2}\\\\\n    \\bcd{(PQ)} &= \\bcd{P}\\bcd{Q} && \\text{if $P$ is not a $\\lambd$-abstract}\n    \\ollabel{defn:bcd3} \\\\\n    \\bcd{((\\lambd[x][N])Q)} &= \\Subst{\\bcd{N}}{\\bcd{Q}}{x} \\ollabel{defn:bcd4}\n  \\end{align}\n\\end{defn}\n\n\\begin{lem}\\ollabel{lem:comp}\n  If $M \\bredpar M'$ and $R \\bredpar R'$, then $\\Subst{M}{R}{y}\n  \\bredpar \\Subst{M'}{R'}{y}$.\n\\end{lem}\n\n\\begin{lem}\\ollabel{lem:cont}\n  If $M \\bredpar M'$ then $M' \\bredpar \\bcd{M}$.\n\\end{lem}\n\n\\begin{thm}\\ollabel{thm:cr}\n  $\\bredpar$ has the Church--Rosser property.\n\\end{thm}",
+    "sourceExcerpts": [
+      {
+        "heading": "Parallel Beta-reduction",
+        "text": "Parallel reduction is defined inductively by four rules: a variable reduces to itself, reduction inside the body carries over to the abstraction, both parts of an application reduce at once, and a redex may be contracted while its body and argument are reduced. It allows any number of redexes to be reduced in one step, but only those already present in the original term.",
+        "formula": "(\\lambda x.\\, N)Q \\Rightarrow_\\beta N'[Q'/x]"
+      },
+      {
+        "heading": "Only Existing Redexes",
+        "text": "The term (λf.fx)(λy.y) parallel-reduces only to itself or to (λy.y)x, not further to x, even though it beta-reduces to x, because that redex arises only after one step. A second parallel step yields x.",
+        "formula": "(\\lambda f.\\, fx)(\\lambda y.\\, y) \\Rightarrow_\\beta (\\lambda y.\\, y)x \\Rightarrow_\\beta x"
+      },
+      {
+        "heading": "Complete Development",
+        "text": "The complete development of a term contracts every redex in it, leaving no choice. It is defined by recursion with four clauses; the complete development of (λf.fx)(λy.y) is (λy.y)x, not the term itself.",
+        "formula": "((\\lambda x.\\, N)Q)^{*} = N^{*}[Q^{*}/x]"
+      },
+      {
+        "heading": "Church–Rosser for Parallel Reduction",
+        "text": "Parallel reduction is compatible with substitution, and any parallel step from M can be followed by a parallel step to the complete development of M. Hence parallel beta-reduction has the Church–Rosser property.",
+        "formula": "M \\Rightarrow_\\beta M' \\;\\Longrightarrow\\; M' \\Rightarrow_\\beta M^{*}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1584 @@
+{
+  "sectionId": "lam-int-cmp",
+  "slug": "terdefinisi-lambda-berarti-terhitung",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Lapis demi Lapis sampai Mulut Gua",
+  "originalTitle": "lambda definable Functions are Computable",
+  "texPath": "content/lambda-calculus/introduction/lambda-computable.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/lambda-computable.tex",
+  "concepts": [
+    {
+      "id": "cmp-definable",
+      "kind": "Definisi",
+      "label": "Fungsi Terdefinisi-$\\lambda$",
+      "formula": "F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})} \\quad \\text{bila } f(n_0, \\dots, n_{k-1}) \\text{ terdefinisi}",
+      "summary": "Term lambda $F$ mendefinisikan fungsi parsial $f$ (kita katakan $f$ terdefinisi-$\\lambda$ oleh $F$) bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$ berlaku $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ ketika $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}}$ tak punya bentuk normal ketika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi. Definisi ini datang dari bagian sebelumnya; topik ini memakainya sebagai titik berangkat.",
+      "connectionNote": "Pak Lahuddin menyebut sebuah lorong \"punya jawaban\" bila dari mulutnya selalu ada jalan ke ruang bertiang yang jumlah tiangnya bisa dihitung, dan menyebutnya \"tak berjawab\" bila lorong itu tak pernah sampai ke ruang mana pun yang diam."
+    },
+    {
+      "id": "cmp-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church",
+      "formula": "\\overline{0} = \\lambda x.\\, \\lambda y.\\, y \\qquad \\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y) \\qquad \\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))",
+      "summary": "Numeral Church $\\overline{n}$ adalah term $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$. Setiap numeral sudah dalam bentuk normal: tak ada redeks di dalamnya. Nilai sebuah numeral dibaca dengan menghitung berapa kali $x$ diterapkan.",
+      "connectionNote": "Di ujung beberapa lorong Gua Mampu ada ruang yang langit-langitnya berjuntai stalaktit sebaris. Menurut cerita rakyat, isinya sudah membatu: tak ada lagi yang bergerak. Jumlah stalaktit itulah jawaban yang dibaca Uleng."
+    },
+    {
+      "id": "cmp-one-step",
+      "kind": "Definisi",
+      "label": "Reduksi Satu Langkah dan Reduksi-$\\beta$",
+      "formula": "(\\lambda x.\\, M)\\, N \\rightarrow M[N/x] \\qquad P \\twoheadrightarrow P' \\iff P = P_0 \\rightarrow P_1 \\rightarrow \\dots \\rightarrow P_k = P'",
+      "summary": "Bila sebuah subterm $P$ berbentuk redeks $(\\lambda x.\\, M)\\, N$ diganti kontraktumnya $M[N/x]$, kita katakan $P$ tereduksi-$\\beta$ dalam satu langkah menjadi $P'$, ditulis $P \\rightarrow P'$. Bila $P'$ dicapai dari $P$ lewat sejumlah langkah seperti itu (boleh nol), kita tulis $P \\twoheadrightarrow P'$. Sebuah term bisa punya beberapa redeks, jadi beberapa reduksi satu langkah.",
+      "connectionNote": "Satu lorong pendek dari satu ruang ke ruang berikutnya. Dari satu ruang bisa keluar beberapa lorong sekaligus."
+    },
+    {
+      "id": "cmp-theorem",
+      "kind": "Proposisi",
+      "label": "Terdefinisi-$\\lambda$ Berarti Terhitung",
+      "formula": "f \\text{ terdefinisi-}\\lambda \\text{ oleh suatu term } X \\;\\Longrightarrow\\; f \\text{ terhitung}",
+      "summary": "Teorema naskah: bila sebuah fungsi parsial $f$ didefinisikan oleh suatu term lambda, maka $f$ terhitung. Fungsi itu boleh parsial, jadi \"terhitung\" di sini berarti terhitung parsial: ada prosedur yang berhenti dengan jawaban yang benar tepat pada masukan yang nilainya terdefinisi.",
+      "connectionNote": "Kak Syarifa harus meyakinkan dosennya bahwa setiap lorong yang punya jawaban bisa dijawab oleh seseorang yang sabar dan patuh aturan, tanpa perlu menebak."
+    },
+    {
+      "id": "cmp-start",
+      "kind": "Penjelasan",
+      "label": "Menuliskan Term Awal",
+      "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}",
+      "summary": "Langkah pertama prosedur: untuk masukan $m_0, \\dots, m_{n-1}$, tuliskan term $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$, yaitu $X$ yang diterapkan berturut-turut pada numeral setiap masukan. Aplikasi berkurung ke kiri, jadi term ini sama dengan $(\\dots((X\\, \\overline{m_0})\\, \\overline{m_1}) \\dots)\\, \\overline{m_{n-1}}$.",
+      "connectionNote": "Mulut gua tempat penyusuran dimulai. Setiap pasangan masukan memberi mulut gua yang berbeda."
+    },
+    {
+      "id": "cmp-tree",
+      "kind": "Definisi",
+      "label": "Pohon Reduksi, Lapis demi Lapis",
+      "formula": "\\text{Lapis}_0 = \\{X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}\\} \\qquad \\text{Lapis}_{k+1} = \\{P' \\mid P \\rightarrow P' \\text{ untuk suatu } P \\in \\text{Lapis}_k\\}",
+      "summary": "Naskah meminta kita membangun sebuah pohon: di bawah term awal, tuliskan semua reduksi satu langkahnya; di bawahnya, semua reduksi satu langkah dari term-term itu (yaitu reduksi dua langkah dari term awal); dan seterusnya. Nama \"Lapis\" di atas hanyalah cara kita menamai baris-baris pohon itu, bukan notasi naskah.",
+      "connectionNote": "Aturan menyusur Pak Lahuddin: periksa dulu semua ruang yang berjarak satu lorong, lalu semua yang berjarak dua lorong, dan jangan pernah mengikuti satu lorong sampai habis sebelum lapis sebelumnya selesai."
+    },
+    {
+      "id": "cmp-return",
+      "kind": "Penjelasan",
+      "label": "Bila Bertemu Numeral",
+      "formula": "\\overline{k} \\in \\text{Lapis}_j \\;\\Longrightarrow\\; \\text{jawaban } k",
+      "summary": "Bila suatu saat pohon memuat sebuah numeral $\\overline{k}$, prosedur berhenti dan mengembalikan $k$ sebagai jawaban. Karena $X$ mendefinisikan $f$, numeral yang muncul pasti $\\overline{f(m_0, \\dots, m_{n-1})}$ (lihat catatan keunikan).",
+      "connectionNote": "Begitu senter menyorot ruang berstalaktit sebaris, penyusuran selesai. Uleng menghitung stalaktitnya dan meneriakkan angkanya ke mulut gua."
+    },
+    {
+      "id": "cmp-undefined",
+      "kind": "Penjelasan",
+      "label": "Bila Tak Pernah Bertemu",
+      "formula": "f(m_0, \\dots, m_{n-1}) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; \\text{prosedur tak pernah berhenti}",
+      "summary": "Bila pohon tak pernah memuat numeral, prosedur berjalan terus, dan fungsinya tak terdefinisi pada masukan itu. Inilah perilaku yang diminta dari prosedur untuk fungsi parsial: tidak berhenti tepat ketika nilainya tak ada.",
+      "connectionNote": "Lorong Balik, lorong yang selalu kembali ke ruang yang sama. Orang yang menyusurinya tak pernah tiba di ruang berstalaktit, dan itu bukan salah langkahnya."
+    },
+    {
+      "id": "cmp-omega",
+      "kind": "Contoh",
+      "label": "Term yang Tak Pernah Diam: $\\Omega$",
+      "formula": "\\Omega = (\\lambda x.\\, x x)(\\lambda x.\\, x x) \\rightarrow (\\lambda x.\\, x x)(\\lambda x.\\, x x)",
+      "summary": "Term $\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi dalam satu langkah menjadi dirinya sendiri, dan hanya itu satu-satunya reduksinya. Jadi $\\Omega$ tak punya bentuk normal. Term $G = \\lambda n.\\, \\Omega$ mendefinisikan fungsi yang tak terdefinisi di mana pun: setiap term di pohon $G\\, \\overline{m}$ adalah $\\Omega$ atau $G\\, \\overline{m}$ sendiri.",
+      "connectionNote": "Padde menyusuri Lorong Balik tiga kali dan tiga kali keluar di ruang yang sama, di depan tetes air yang sama."
+    },
+    {
+      "id": "cmp-branch",
+      "kind": "Contoh",
+      "label": "Dua Cabang, Satu Jawaban",
+      "formula": "(\\lambda n.\\, (\\lambda z.\\, n)\\, n)\\, \\overline{1} \\rightarrow (\\lambda z.\\, \\overline{1})\\, \\overline{1} \\rightarrow \\overline{1} \\qquad (\\lambda n.\\, (\\lambda z.\\, n)\\, n)\\, \\overline{1} \\rightarrow (\\lambda n.\\, n)\\, \\overline{1} \\rightarrow \\overline{1}",
+      "summary": "Term $F = \\lambda n.\\, (\\lambda z.\\, n)\\, n$ mendefinisikan fungsi identitas. Pohon $F\\, \\overline{1}$: lapis 1 memuat dua term, $(\\lambda z.\\, \\overline{1})\\, \\overline{1}$ (redeks luar dikontraksi) dan $(\\lambda n.\\, n)\\, \\overline{1}$ (redeks dalam dikontraksi); lapis 2 memuat $\\overline{1}$ saja. Jawabannya $1$.",
+      "connectionNote": "Dari mulut gua pertama keluar dua lorong, dan keduanya bermuara di ruang berstalaktit satu yang sama."
+    },
+    {
+      "id": "cmp-successor",
+      "kind": "Contoh",
+      "label": "Pohon Tanpa Cabang: Penerus",
+      "formula": "S = \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, x(n\\, x\\, y) \\qquad S\\, \\overline{1} \\rightarrow \\cdot \\rightarrow \\cdot \\rightarrow \\overline{2}",
+      "summary": "Term $S = \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, x(n\\, x\\, y)$ mendefinisikan fungsi penerus. Pohon $S\\, \\overline{1}$ tak bercabang: setiap lapis hanya berisi satu term, karena setiap term di sepanjang jalan hanya memuat satu redeks, dan lapis 3 adalah $\\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2}$.",
+      "connectionNote": "Lorong lurus tanpa simpang: Uleng cukup mengikutinya tiga ruang dan tiba di bawah dua stalaktit."
+    },
+    {
+      "id": "cmp-trap",
+      "kind": "Contoh",
+      "label": "Cabang yang Menjebak",
+      "formula": "H = \\lambda n.\\, (\\lambda z.\\, n)\\, \\Omega \\qquad H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots \\quad\\text{tetapi juga}\\quad H\\, \\overline{2} \\rightarrow (\\lambda n.\\, n)\\, \\overline{2} \\rightarrow \\overline{2}",
+      "summary": "Term $H = \\lambda n.\\, (\\lambda z.\\, n)\\, \\Omega$ juga mendefinisikan identitas, tetapi pohonnya punya cabang yang tak berujung: mengontraksi $\\Omega$ di dalamnya terus-menerus tak mengubah apa pun. Penyusuran lapis demi lapis tetap menemukan $\\overline{2}$ di lapis 2. (Contoh ini pengayaan, bukan dari naskah.)",
+      "connectionNote": "Kalau Padde nekat mengikuti Lorong Balik sampai habis, ia tak akan pernah kembali ke papan peta. Aturan Pak Lahuddin menyelamatkannya: semua lorong satu langkah dulu."
+    },
+    {
+      "id": "cmp-two-inputs",
+      "kind": "Contoh",
+      "label": "Dua Masukan: Penjumlahan",
+      "formula": "\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y) \\qquad \\mathrm{Add}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow \\overline{2}",
+      "summary": "Untuk fungsi dua tempat, term awalnya $X\\, \\overline{m_0}\\, \\overline{m_1}$. Dengan $\\mathrm{Add}$ dan masukan $1, 1$, lapis 0 dan lapis 1 masing-masing berisi satu term, lapis 2 berisi dua, lapis 3 dan 4 masing-masing tiga, lapis 5 dua, dan lapis 6 hanya $\\overline{2}$. Setiap cabang butuh tepat enam langkah. (Contoh ini pengayaan.)",
+      "connectionNote": "Gua dengan dua mulut yang dimasuki bersamaan: rombongan Uleng dan rombongan Padde menyebar, berpapasan, lalu bertemu di satu ruang pada baris keenam papan peta."
+    },
+    {
+      "id": "cmp-church-thesis",
+      "kind": "Penjelasan",
+      "label": "Menyeru Tesis Church",
+      "formula": "\\text{prosedur efektif yang jelas} \\;\\leadsto\\; \\text{fungsi terhitung}",
+      "summary": "Naskah menutup bukti informalnya dengan seruan pada tesis Church: prosedur di atas jelas mekanis, tak butuh tebakan atau kecerdikan, jadi fungsi yang dihitungnya terhitung. Tesis Church bukan teorema; ia menghubungkan gagasan intuitif \"bisa dihitung dengan aturan\" dengan definisi matematis keterhitungan.",
+      "connectionNote": "\"Siapa pun yang sabar dan patuh aturan bisa melakukannya,\" kata Pak Lahuddin. Untuk seorang pemandu gua itu cukup. Untuk dosen Kak Syarifa, belum."
+    },
+    {
+      "id": "cmp-better",
+      "kind": "Penjelasan",
+      "label": "Bukti yang Lebih Baik: Deskripsi Rekursif",
+      "formula": "\\mathrm{IsASubterm},\\; \\mathrm{Substitute},\\; \\mathrm{ReducesToInOneStep},\\; \\mathrm{ReductionSequence},\\; \\mathrm{Numeral}",
+      "summary": "Naskah menyebut cara yang lebih baik: berikan deskripsi rekursif dari pencarian itu. Definisikan barisan fungsi dan relasi rekursif primitif, misalnya \"$\\mathrm{IsASubterm}$\", \"$\\mathrm{Substitute}$\", \"$\\mathrm{ReducesToInOneStep}$\", \"$\\mathrm{ReductionSequence}$\", \"$\\mathrm{Numeral}$\", dan seterusnya, yang bekerja pada sandi term.",
+      "connectionNote": "Si Walida tidak paham \"lorong\". Ia hanya paham simpul di benang sutra: apakah simpul ini bagian dari simpul itu, apakah dua simpul bersambung, apakah sehelai benang adalah rute yang sah."
+    },
+    {
+      "id": "cmp-search",
+      "kind": "Penjelasan",
+      "label": "Pencarian Rekursif Parsial",
+      "formula": "f(\\vec m) \\simeq \\text{nilai numeral di ujung barisan } \\mu s\\; \\mathrm{ReductionSequence}\\text{-nya}",
+      "summary": "Prosedur rekursif parsial untuk menghitung $f(m_0, \\dots, m_{n-1})$: cari sebuah barisan reduksi satu langkah yang dimulai dengan $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$ dan diakhiri sebuah numeral, lalu kembalikan bilangan yang sesuai dengan numeral itu. Pencarian tak terbatas ini adalah minimisasi, jadi fungsinya rekursif parsial. Naskah berkata rinciannya panjang dan membosankan, tetapi selebihnya rutin.",
+      "connectionNote": "Malam hari Si Walida memeriksa benang bernomor satu, dua, tiga, dan seterusnya, dan berhenti pada benang pertama yang bermula di mulut gua dan berakhir di ruang berstalaktit."
+    },
+    {
+      "id": "cmp-unbounded",
+      "kind": "Penjelasan",
+      "label": "Mengapa Pencariannya Tak Boleh Dibatasi",
+      "formula": "\\text{batas } b(\\vec m) \\text{ terhitung total} \\;\\Longrightarrow\\; \\text{apakah } f(\\vec m) \\text{ terdefinisi dapat diputuskan}",
+      "summary": "Pengayaan. Seandainya ada fungsi terhitung total $b$ sehingga numeral, bila ada, selalu muncul paling lambat di lapis $b(\\vec m)$, kita bisa memutuskan apakah $f(\\vec m)$ terdefinisi: periksa lapis $0$ sampai $b(\\vec m)$, dan bila tak ada numeral, nilainya tak ada. Menurut arah sebaliknya teorema (bagian berikutnya), setiap fungsi terhitung parsial terdefinisi-$\\lambda$, termasuk fungsi yang himpunan masukan terdefinisinya tak terputuskan. Jadi secara umum tak ada batas seperti itu, dan pencarian harus tak terbatas: minimisasi, bukan minimisasi terbatas.",
+      "connectionNote": "Pak Lahuddin tak pernah berjanji berapa lama sebuah penyusuran akan selesai. Ia hanya berjanji bahwa bila rombongan itu ada di gua, ia akan menemukannya."
+    },
+    {
+      "id": "cmp-unique",
+      "kind": "Penjelasan",
+      "label": "Mengapa Jawabannya Tunggal",
+      "formula": "M \\twoheadrightarrow \\overline{k} \\;\\text{ dan }\\; M \\twoheadrightarrow \\overline{l} \\;\\Longrightarrow\\; k = l",
+      "summary": "Pengayaan. Numeral adalah bentuk normal, dan menurut sifat Church–Rosser sebuah term punya paling banyak satu bentuk normal. Jadi dua cabang pohon tak mungkin berakhir di dua numeral berbeda. Tanpa sifat ini pun, definisi terdefinisi-$\\lambda$ sudah menjamin term awal tereduksi ke $\\overline{f(\\vec m)}$; keunikan memastikan numeral yang ditemukan lebih dulu adalah numeral itu.",
+      "connectionNote": "Sudah berpuluh tahun Pak Lahuddin memandu, dan belum pernah dua rombongan dari mulut yang sama keluar dengan hitungan stalaktit yang berbeda."
+    },
+    {
+      "id": "cmp-finite",
+      "kind": "Penjelasan",
+      "label": "Setiap Lapis Berhingga",
+      "formula": "|\\text{Lapis}_{k+1}| \\le \\textstyle\\sum_{P \\in \\text{Lapis}_k} (\\text{banyak redeks di } P) < \\infty",
+      "summary": "Pengayaan. Setiap term memuat berhingga banyak subterm, jadi berhingga banyak redeks, jadi berhingga banyak reduksi satu langkah. Dengan induksi, setiap lapis pohon berhingga. Karena itu prosedur selalu menyelesaikan satu lapis dan bisa pindah ke lapis berikutnya; pohonnya boleh tak berhingga dalamnya, tetapi tak pernah tak berhingga lebarnya di satu lapis.",
+      "connectionNote": "Dari satu ruang di Gua Mampu tak pernah keluar lorong yang tak terhitung banyaknya. Karena itu Uleng selalu bisa menandai satu baris papan peta sampai habis sebelum turun ke baris berikutnya."
+    },
+    {
+      "id": "cmp-no-dead-end",
+      "kind": "Penjelasan",
+      "label": "Tak Ada Jalan Buntu yang Diam",
+      "formula": "f(\\vec m) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\text{ tak punya bentuk normal}",
+      "summary": "Pengayaan. Bila pohon berhenti tumbuh (semua daunnya tak punya redeks), daun-daun itu bentuk normal. Definisi terdefinisi-$\\lambda$ melarang hal ini terjadi tanpa numeral: bila $f(\\vec m)$ terdefinisi, bentuk normalnya $\\overline{f(\\vec m)}$; bila tak terdefinisi, tak ada bentuk normal sama sekali. Jadi prosedur tak pernah terdampar di term diam yang bukan numeral.",
+      "connectionNote": "Di gua sungguhan ada lorong buntu yang sunyi. Di gua yang dijaga aturan definisi, setiap ruang yang diam pasti ruang berstalaktit yang bisa dihitung."
+    },
+    {
+      "id": "cmp-half",
+      "kind": "Penjelasan",
+      "label": "Separuh Teorema Keterdefinisian",
+      "formula": "f \\text{ terhitung parsial} \\iff f \\text{ terdefinisi-}\\lambda",
+      "summary": "Bagian sebelumnya menyatakan teorema: fungsi $f$ terhitung parsial jika dan hanya jika ia terdefinisi-$\\lambda$. Topik ini membuktikan arah dari kanan ke kiri, yaitu bahwa terdefinisi-$\\lambda$ berakibat terhitung. Arah sebaliknya, bahwa setiap fungsi terhitung terdefinisi-$\\lambda$, dibahas di bagian berikutnya.",
+      "connectionNote": "Kak Syarifa membuktikan bahwa setiap lorong yang berjawab bisa disusuri dengan aturan. Bahwa setiap aturan menyusur bisa dipahat menjadi lorong adalah cerita untuk minggu depan."
+    },
+    {
+      "id": "cmp-practice",
+      "kind": "Latihan",
+      "label": "Menggambar Pohon Sendiri",
+      "formula": "(\\lambda n.\\, n)\\, \\overline{0} \\qquad F\\, \\overline{3} \\qquad \\mathrm{Add}\\, \\overline{1}\\, \\overline{1} \\qquad (\\lambda n.\\, \\Omega\\, n)\\, \\overline{m}",
+      "summary": "Gambarlah pohon keempat term di atas lapis demi lapis. Untuk yang pertama, numeral muncul di lapis 1; yang kedua di lapis 2; yang ketiga di lapis 6. Yang keempat tak pernah memuat numeral: setiap term di pohonnya adalah $(\\lambda n.\\, \\Omega\\, n)\\, \\overline{m}$ atau $\\Omega\\, \\overline{m}$.",
+      "connectionNote": "Lima lingkaran kosong yang digambar Kak Syarifa di pojok papan peta sebelum pulang ke Makassar."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 07",
+    "headline": "Setiap Fungsi Lambda Bisa Dihitung dengan Sabar",
+    "subheadline": "Bila sebuah term lambda X mendefinisikan fungsi f, tulislah X diterapkan pada numeral masukan, lalu tuliskan semua penyederhanaan satu langkah, dua langkah, dan seterusnya. Begitu bertemu numeral, itulah jawabannya; bila tak pernah, f tak terdefinisi di situ. Prosedur sesabar ini membuktikan bahwa setiap fungsi terdefinisi lambda itu terhitung. Kita menyusurinya bersama seorang pemandu Gua Mampu di Bone, cucunya, seorang mahasiswi informatika, dan robot yang mengulur benang sutra.",
+    "heroImage": "/images/terdefinisi-lambda-berarti-terhitung/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teoremanya",
+        "detail": "Bila fungsi parsial $f$ didefinisikan oleh suatu term lambda $X$, maka $f$ terhitung. Inilah separuh dari teorema bahwa fungsi terhitung parsial tepat sama dengan fungsi terdefinisi-$\\lambda$."
+      },
+      {
+        "title": "Prosedurnya",
+        "detail": "Untuk masukan $m_0, \\dots, m_{n-1}$, tulis $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$. Di bawahnya tulis semua reduksi satu langkahnya, lalu semua reduksi satu langkah dari term-term itu, dan seterusnya, lapis demi lapis."
+      },
+      {
+        "title": "Kapan berhenti",
+        "detail": "Bila suatu lapis memuat numeral $\\overline{k}$, kembalikan $k$. Bila tak pernah, prosedur berjalan terus, dan $f$ memang tak terdefinisi pada masukan itu."
+      },
+      {
+        "title": "Mengapa lapis demi lapis",
+        "detail": "Sebuah term bisa punya cabang reduksi yang tak berujung di samping cabang yang cepat tiba di numeral. Menyelesaikan satu lapis sebelum turun ke lapis berikutnya menjamin numeral yang ada pasti ditemukan."
+      },
+      {
+        "title": "Dua cara meyakinkan",
+        "detail": "Cara cepat: prosedur ini jelas mekanis, jadi menurut tesis Church fungsinya terhitung. Cara yang lebih baik: tulis pencariannya sebagai fungsi rekursif parsial, dari potongan rekursif primitif seperti $\\mathrm{ReducesToInOneStep}$ dan $\\mathrm{ReductionSequence}$ ditambah satu pencarian tak terbatas."
+      },
+      {
+        "title": "Yang sekarang bisa kamu lakukan",
+        "detail": "Menggambar pohon reduksi sebuah term lapis demi lapis, membaca jawaban dari numeral yang muncul, mengenali term yang tak pernah tiba, dan menjelaskan mengapa pencarian ini adalah fungsi rekursif parsial."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Mencari Anak di Pasar Malam",
+      "body": "Bayangkan seorang anak terpisah dari ibunya di pasar malam yang gangnya bercabang-cabang. Ibu yang panik berlari lurus menyusuri satu gang sampai ujung, lalu gang berikutnya. Kalau salah satu gang ternyata berputar kembali ke tempat yang sama, ia bisa berputar di sana semalaman, padahal anaknya menunggu dua belokan dari tempat ia mulai.\nPetugas keamanan pasar punya cara lain. Ia menyuruh satu orang ke setiap gang yang bersebelahan dengan pos, lalu dari setiap ujung gang itu satu orang lagi ke setiap gang berikutnya. Sedikit demi sedikit, lingkaran pencarian melebar dengan rata. Kalau anak itu ada di pasar, cepat atau lambat lingkaran itu sampai kepadanya.\nCara petugas itu tidak pintar. Ia tidak menebak. Justru karena tidak menebak, caranya pasti berhasil bila anaknya ada. Topik ini memakai cara yang sama untuk menghitung nilai sebuah fungsi dari term lambda yang mendefinisikannya."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Gua di Bukit Kapur",
+        "title": "Pagi di Mulut Gua Mampu",
+        "analogy": "Di Kecamatan Dua Boccoe, Kabupaten Bone, sebuah bukit kapur berdiri di tengah sawah tadah hujan. Di dalamnya ada Gua Mampu, gua terbesar di Sulawesi Selatan, dengan lorong-lorong bercabang dan ruang-ruang yang langit-langitnya berjuntai stalaktit. Menurut cerita rakyat, stalaktit-stalaktit itu dulunya seisi Kerajaan Mampu yang membatu. Pak Lahuddin, pemandu gua, sudah menunggu di mulut gua dengan senter kepala. Putrinya, Uleng, membawa sebatang kapur untuk papan peta yang tergantung di tiang bambu, dan adiknya, Padde, sudah tak sabar masuk. Kak Syarifa, mahasiswi informatika dari Makassar yang ikut klub penelusur gua, datang membawa Si Walida, robot penyusur lorong yang mengulur benang sutra dari alat tenun Nenek Sompa.",
+        "explanation": "Bagian sebelumnya mendefinisikan apa artinya sebuah term lambda $F$ mendefinisikan fungsi parsial $f$: untuk setiap masukan, $F$ yang diterapkan pada numeral masukan tereduksi ke numeral nilainya, atau tak punya bentuk normal bila nilainya tak ada. Bagian itu juga menyatakan teorema besar: fungsi terhitung parsial tepat sama dengan fungsi terdefinisi-$\\lambda$.\nTopik ini membuktikan separuhnya. Naskah menyatakan: bila fungsi parsial $f$ didefinisikan oleh suatu term lambda, maka $f$ terhitung. Buktinya pendek dan berbentuk prosedur: tulis term awal, bangun pohon reduksinya lapis demi lapis, dan berhenti begitu bertemu numeral.\nKita akan mengikuti prosedur itu pada beberapa term kecil, melihat mengapa harus lapis demi lapis, lalu melihat dua cara meyakinkan bahwa prosedurnya sungguh \"menghitung\": lewat tesis Church, dan lewat deskripsi rekursif yang lebih ketat.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\text{ oleh suatu term } X \\;\\Longrightarrow\\; f \\text{ terhitung}",
+        "formulaCaption": "Teorema topik ini: arah dari kalkulus lambda ke keterhitungan.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/hero.webp",
+        "imageCaption": "Pagi di mulut Gua Mampu: seorang pemandu bersenter kepala menunjuk ke dalam gua, putrinya memegang kapur di samping papan peta, adiknya mengintip ke dalam gelap, seorang mahasiswi membuka buku catatan, dan robot rotan mengulur benang sutra dari papan peta ke dalam gua."
+      },
+      {
+        "id": "sec-recall-definable",
+        "badge": "Pengingat · Terdefinisi-λ",
+        "title": "Lorong yang Punya Jawaban",
+        "analogy": "\"Lorong yang punya jawaban,\" kata Pak Lahuddin, \"adalah lorong yang, dari mulut mana pun kamu masuk, selalu membawamu ke ruang berstalaktit yang bisa kamu hitung. Lorong yang tak berjawab tak pernah membawamu ke ruang yang diam.\" Kak Syarifa tersenyum. Itu hampir kata demi kata definisi di catatan kuliahnya.",
+        "explanation": "Misalkan $f(x_0, \\dots, x_{k-1})$ fungsi parsial dari bilangan asli ke bilangan asli. Term lambda $F$ mendefinisikan $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$:\nbila $f(n_0, \\dots, n_{k-1})$ terdefinisi, maka $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$;\nbila $f(n_0, \\dots, n_{k-1})$ tak terdefinisi, maka $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}}$ tak punya bentuk normal.\nPerhatikan bahwa definisi ini berbicara tentang dua hal sekaligus: ke mana term itu bisa tereduksi, dan kapan ia tak bisa diam. Keduanya akan dipakai dalam bukti.",
+        "formula": "F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat pertama definisi terdefinisi-$\\lambda$; syarat kedua: tak ada bentuk normal bila nilainya tak terdefinisi."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Ruang yang Sudah Membatu",
+        "analogy": "Di ruang terdalam yang dibuka untuk pengunjung, Pak Lahuddin menyorotkan senter ke langit-langit. Stalaktit berjuntai sebaris, rapi seperti jari. \"Yang ini tak akan berubah lagi,\" katanya. \"Kata orang tua, semuanya sudah membatu.\" Uleng menghitung: dua. Di ruang lain, empat. Setiap ruang semacam itu diam, dan jumlah stalaktitnya bisa dibaca.",
+        "explanation": "Numeral Church untuk bilangan $n$ adalah term $\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan tepat $n$ buah $x$. Jadi $\\overline{0} = \\lambda x.\\, \\lambda y.\\, y$, $\\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y)$, $\\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))$.\nNumeral adalah \"iterator\": diberi $f$, numeral $\\overline{n}$ mengembalikan fungsi yang membawa $y$ ke $f^n(y)$. Dua hal penting untuk topik ini: setiap numeral sudah dalam bentuk normal, karena tak memuat redeks; dan bilangan $n$ bisa dibaca dari numeral dengan menghitung $x$ di badannya. Pembacaan ini sendiri pekerjaan mekanis yang sederhana.",
+        "formula": "\\overline{3} = \\lambda x.\\, \\lambda y.\\, x(x(x(y)))",
+        "formulaCaption": "Tiga kali x: numeral untuk tiga, dalam bentuk normal."
+      },
+      {
+        "id": "sec-recall-reduction",
+        "badge": "Pengingat · Reduksi",
+        "title": "Satu Lorong, Satu Langkah",
+        "analogy": "Di papan peta Uleng, setiap ruang digambar sebagai satu lingkaran kapur dan setiap lorong pendek yang menghubungkan dua ruang sebagai satu garis. Dari satu lingkaran bisa keluar beberapa garis. \"Satu garis, satu langkah,\" kata Uleng. \"Tidak boleh melompati ruang.\"",
+        "explanation": "Sebuah redeks adalah term berbentuk $(\\lambda x.\\, M)\\, N$, dan kontraktumnya $M[N/x]$, yaitu hasil substitusi $N$ untuk $x$ di $M$ (dengan mengganti nama variabel terikat bila perlu). Bila sebuah term $P$ diubah menjadi $P'$ dengan mengontraksi satu redeks di dalamnya, kita tulis $P \\rightarrow P'$: $P$ tereduksi-$\\beta$ dalam satu langkah menjadi $P'$.\nBila $P'$ dicapai dari $P$ lewat sejumlah langkah seperti itu, termasuk nol langkah, kita tulis $P \\twoheadrightarrow P'$. Sebuah term bisa memuat beberapa redeks, jadi bisa punya beberapa reduksi satu langkah yang berbeda. Term tanpa redeks disebut bentuk normal.",
+        "formula": "(\\lambda x.\\, M)\\, N \\rightarrow M[N/x]",
+        "formulaCaption": "Kontraksi satu redeks: satu garis di pohon reduksi."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Dari Naskah",
+        "title": "Setiap Lorong Berjawab Bisa Disusuri",
+        "analogy": "Tugas kuliah Kak Syarifa hanya satu kalimat: tunjukkan bahwa fungsi yang didefinisikan sebuah term lambda itu terhitung. \"Aku tahu term-nya,\" katanya kepada Uleng. \"Yang aku belum tahu: bagaimana orang yang tidak pintar sekalipun bisa menghitung nilainya tanpa menebak.\"",
+        "explanation": "Teorema. Bila sebuah fungsi parsial $f$ didefinisikan oleh suatu term lambda, maka $f$ terhitung.\nKata \"parsial\" penting. Fungsi $f$ boleh tak terdefinisi pada sebagian masukan. Maka yang kita cari adalah prosedur yang, pada masukan yang nilainya terdefinisi, berhenti dengan nilai itu, dan pada masukan yang nilainya tak terdefinisi, tidak pernah berhenti. Prosedur seperti inilah yang di bab fungsi rekursif kita sebut menghitung fungsi parsial.\nTeorema ini tidak meminta kita menemukan term lambda untuk $f$. Term $X$ sudah diberikan; tugas kita menunjukkan bahwa nilainya bisa dihitung secara mekanis dari $X$.",
+        "formula": "X \\text{ mendefinisikan } f \\;\\Longrightarrow\\; \\text{ada prosedur mekanis yang menghitung } f",
+        "formulaCaption": "Teorema naskah, dengan \"terhitung\" dibaca sebagai \"terhitung parsial\"."
+      },
+      {
+        "id": "sec-procedure",
+        "badge": "Bukti · Prosedur Informal",
+        "title": "Mulai dari Mulut Gua",
+        "analogy": "Pak Lahuddin menggantungkan papan peta di tiang bambu dekat mulut gua dan menggambar satu lingkaran di baris paling atas. \"Ini mulut gua. Semua penyusuran dimulai dari sini.\" Lalu ia menarik garis-garis pendek ke bawah, satu untuk setiap lorong yang keluar dari mulut itu, dan menggambar lingkaran di ujung setiap garis. Itulah baris kedua.",
+        "explanation": "Naskah: misalkan fungsi $f$ didefinisikan oleh term lambda $X$. Mari kita jelaskan prosedur informal untuk menghitung $f$. Pada masukan $m_0, \\dots, m_{n-1}$, tuliskan term $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$.\nBangun sebuah pohon. Pertama tuliskan semua reduksi satu langkah dari term awal itu. Di bawahnya tuliskan semua reduksi satu langkah dari term-term tersebut, yaitu reduksi dua langkah dari term awal. Dan teruskan.\nBila suatu saat kamu mencapai sebuah numeral, kembalikan numeral itu sebagai jawaban; bila tidak, fungsinya tak terdefinisi.",
+        "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}",
+        "formulaCaption": "Akar pohon: term X diterapkan pada numeral setiap masukan.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/section-lapis.webp",
+        "imageCaption": "Papan peta di mulut gua: lingkaran kapur tersusun dalam baris-baris yang makin lebar, dihubungkan garis-garis pendek, sementara benang sutra terulur dari papan ke dalam gelap."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Definisi · Pohon Lapis demi Lapis",
+        "title": "Baris-Baris di Papan Peta",
+        "analogy": "Uleng menandai baris-baris papan dengan kapur warna berbeda: putih untuk ruang yang satu lorong dari mulut, kuning untuk yang dua lorong, merah untuk yang tiga. \"Satu warna harus selesai,\" kata ayahnya, \"baru boleh pakai warna berikutnya.\"",
+        "explanation": "Supaya mudah dibicarakan, beri nama baris-baris pohon itu. Lapis $0$ berisi term awal saja. Lapis $k+1$ berisi semua term $P'$ sehingga $P \\rightarrow P'$ untuk suatu $P$ di lapis $k$. Dengan kata lain, lapis $k$ berisi tepat term-term yang dicapai dari term awal dalam tepat $k$ langkah.\nNama \"lapis\" ini milik kita, bukan notasi naskah; naskah cukup berkata \"tulis semua reduksi satu langkah, lalu di bawahnya reduksi satu langkah dari term-term itu, dan teruskan\". Term yang sama boleh muncul di beberapa lapis, atau beberapa kali di satu lapis. Itu tidak mengganggu: kita hanya bertanya apakah suatu lapis memuat numeral.",
+        "formula": "\\text{Lapis}_{k+1} = \\{P' \\mid P \\rightarrow P' \\text{ untuk suatu } P \\in \\text{Lapis}_k\\}",
+        "formulaCaption": "Setiap lapis dibangun dari lapis sebelumnya dengan satu langkah reduksi."
+      },
+      {
+        "id": "sec-example-branch",
+        "badge": "Contoh · Dua Cabang",
+        "title": "Dua Lorong ke Ruang yang Sama",
+        "analogy": "Untuk latihan pertama, Kak Syarifa memilih term kecil. Dari mulut gua keluar dua lorong. Uleng menyusuri yang kiri, Padde yang kanan. Lima menit kemudian keduanya berteriak dari ruang yang sama, di bawah satu stalaktit yang sama.",
+        "explanation": "Ambil $F = \\lambda n.\\, (\\lambda z.\\, n)\\, n$ dan masukan $1$. Lapis $0$: $(\\lambda n.\\, (\\lambda z.\\, n)\\, n)\\, \\overline{1}$. Term ini punya dua redeks: yang luar, yaitu seluruh term, dan yang dalam, $(\\lambda z.\\, n)\\, n$.\nLapis $1$: mengontraksi redeks luar memberi $(\\lambda z.\\, \\overline{1})\\, \\overline{1}$; mengontraksi redeks dalam memberi $(\\lambda n.\\, n)\\, \\overline{1}$.\nLapis $2$: keduanya tereduksi ke $\\overline{1}$. Lapis ini memuat numeral, jadi prosedur berhenti dan mengembalikan $1$. Dengan perhitungan yang sama untuk sembarang $m$, term $F$ mendefinisikan fungsi identitas.",
+        "formula": "\\underbrace{(\\lambda n.\\, (\\lambda z.\\, n)\\, n)\\, \\overline{1}}_{\\text{lapis } 0} \\quad \\underbrace{(\\lambda z.\\, \\overline{1})\\, \\overline{1},\\;\\; (\\lambda n.\\, n)\\, \\overline{1}}_{\\text{lapis } 1} \\quad \\underbrace{\\overline{1}}_{\\text{lapis } 2}",
+        "formulaCaption": "Pohon kecil dengan dua cabang yang bertemu lagi di lapis kedua."
+      },
+      {
+        "id": "sec-example-chain",
+        "badge": "Contoh · Satu Batang",
+        "title": "Lorong Lurus ke Ruang Dua Stalaktit",
+        "analogy": "Latihan kedua lebih panjang tetapi tak bercabang. Dari setiap ruang hanya keluar satu lorong. Uleng tinggal mengikutinya: satu ruang, dua ruang, tiga ruang, lalu senternya menyorot dua stalaktit sebaris.",
+        "explanation": "Ambil $S = \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, x(n\\, x\\, y)$, term yang mendefinisikan fungsi penerus, dan masukan $1$. Tulis $\\overline{1}$ sebagai $\\lambda u.\\, \\lambda v.\\, u(v)$ supaya nama variabelnya tak tertukar; ini term yang sama sampai penggantian nama variabel terikat.\nLapis $1$: $\\lambda x.\\, \\lambda y.\\, x((\\lambda u.\\, \\lambda v.\\, u(v))\\, x\\, y)$. Satu-satunya redeks sekarang adalah $(\\lambda u.\\, \\lambda v.\\, u(v))\\, x$.\nLapis $2$: $\\lambda x.\\, \\lambda y.\\, x((\\lambda v.\\, x(v))\\, y)$.\nLapis $3$: $\\lambda x.\\, \\lambda y.\\, x(x(y))$, yaitu $\\overline{2}$. Prosedur mengembalikan $2$, nilai penerus dari $1$.",
+        "formula": "S\\, \\overline{1} \\rightarrow \\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y) \\rightarrow \\lambda x.\\, \\lambda y.\\, x((\\lambda v.\\, x(v))\\, y) \\rightarrow \\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2}",
+        "formulaCaption": "Pohon tanpa cabang: tiga langkah dari term awal ke numeral dua."
+      },
+      {
+        "id": "sec-two-inputs",
+        "badge": "Contoh · Dua Masukan",
+        "title": "Dua Rombongan, Satu Ruang",
+        "analogy": "Pada hari kedua, Pak Lahuddin membawa dua rombongan sekaligus. Rombongan Uleng dan rombongan Padde masuk bersama, menyebar di simpang pertama, berpapasan di simpang berikutnya, dan akhirnya berkumpul di satu ruang pada baris keenam papan peta. Semua rombongan tiba pada baris yang sama.",
+        "explanation": "Untuk fungsi dengan lebih dari satu masukan, term awalnya $X\\, \\overline{m_0}\\, \\overline{m_1} \\dots$. Ambil $\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y)$, yang mendefinisikan penjumlahan, dan masukan $1, 1$.\nLapis 1: $(\\lambda b.\\, \\lambda x.\\, \\lambda y.\\, \\overline{1}\\, x\\, (b\\, x\\, y))\\, \\overline{1}$. Sekarang ada dua redeks: yang luar, dan $\\overline{1}\\, x$ di dalam. Maka lapis 2 berisi dua term, lapis 3 dan lapis 4 masing-masing tiga term, lapis 5 dua term, dan lapis 6 hanya satu: $\\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2}$.\nJumlah term di setiap lapis ini dihitung dengan menganggap term yang sama sampai penggantian nama variabel terikat sebagai satu. Contoh ini pengayaan; ia memperlihatkan bahwa pohon bisa melebar lalu menyempit lagi.",
+        "formula": "\\mathrm{Add}\\, \\overline{1}\\, \\overline{1} \\rightarrow \\cdots \\rightarrow \\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2} \\qquad (\\text{lapis } 6)",
+        "formulaCaption": "Banyak term per lapis: 1, 1, 2, 3, 3, 2, 1. Setiap cabang butuh tepat enam langkah."
+      },
+      {
+        "id": "sec-return",
+        "badge": "Bukti · Membaca Jawaban",
+        "title": "Menghitung Stalaktit",
+        "analogy": "Uleng pernah bertanya mengapa ayahnya tak pernah menyebut ruang berstalaktit sebagai \"ujung\" lorong. \"Karena ruang itu sendiri sudah jawabannya,\" kata Pak Lahuddin. \"Kau tak perlu berjalan lagi. Kau hanya perlu menghitung.\"",
+        "explanation": "Bagian \"kembalikan numeral itu sebagai jawaban\" juga mekanis. Memeriksa apakah sebuah term berbentuk $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ cukup dengan membaca term itu dari kiri ke kanan, dan bilangan $k$ diperoleh dengan menghitung $x$ di badannya.\nDi setiap lapis, prosedur memeriksa setiap term satu per satu. Begitu satu term adalah numeral $\\overline{k}$, prosedur berhenti dan menjawab $k$. Karena $X$ mendefinisikan $f$, numeral yang muncul adalah $\\overline{f(m_0, \\dots, m_{n-1})}$; catatan pengayaan di bawah menjelaskan mengapa tak mungkin muncul numeral lain.",
+        "formula": "\\overline{k} \\in \\text{Lapis}_j \\;\\Longrightarrow\\; \\text{berhenti, jawab } k",
+        "formulaCaption": "Aturan berhenti: numeral pertama yang ditemukan adalah jawabannya."
+      },
+      {
+        "id": "sec-undefined",
+        "badge": "Bukti · Bila Tak Pernah",
+        "title": "Lorong Balik",
+        "analogy": "Di bagian dalam Gua Mampu ada lorong yang oleh anak-anak kampung dinamai Lorong Balik. Ia melengkung pelan, dan orang yang mengikutinya keluar lagi di ruang tempat ia masuk, di depan tetes air yang sama. Padde mencobanya tiga kali. Tiga kali ia kembali ke tempat semula.",
+        "explanation": "Bagian terakhir prosedur: bila tak pernah bertemu numeral, fungsinya tak terdefinisi. Prosedur tidak \"memutuskan\" bahwa nilainya tak ada; ia hanya terus berjalan, lapis demi lapis, tanpa henti. Itulah perilaku yang tepat untuk fungsi parsial.\nContoh. $\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi hanya ke dirinya sendiri. Ambil $G = \\lambda n.\\, \\Omega$. Term $G\\, \\overline{m}$ punya dua redeks: yang luar memberi $\\Omega$, dan $\\Omega$ di dalam memberi $G\\, \\overline{m}$ lagi. Setiap lapis pohonnya hanya berisi $\\Omega$ dan $G\\, \\overline{m}$, dan tak satu pun numeral. Memang $G\\, \\overline{m}$ tak punya bentuk normal, jadi $G$ mendefinisikan fungsi yang tak terdefinisi pada masukan mana pun, dan prosedur tak pernah berhenti untuknya.",
+        "formula": "G\\, \\overline{m} \\rightarrow \\Omega \\rightarrow \\Omega \\rightarrow \\Omega \\rightarrow \\cdots",
+        "formulaCaption": "Lorong yang selalu kembali: tak ada lapis yang memuat numeral.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/section-balik.webp",
+        "imageCaption": "Lorong Balik: seorang anak lelaki bersenter kepala keluar dari lorong melengkung ke ruang yang sama tempat ia masuk, di depan tetes air yang jatuh ke cekungan batu."
+      },
+      {
+        "id": "sec-why-correct",
+        "badge": "Pengayaan · Mengapa Tepat",
+        "title": "Jawaban yang Benar, Bukan Sekadar Jawaban",
+        "analogy": "Kak Syarifa menulis dua pertanyaan di sudut papan peta. Kalau prosedurnya berhenti, apakah angkanya pasti benar? Kalau nilainya ada, apakah prosedurnya pasti berhenti? Uleng menambahkan satu garis bawah di bawah kata \"pasti\".",
+        "explanation": "Catatan tambahan, bukan dari naskah. Ada dua hal yang perlu dicek.\nBila $f(\\vec m)$ terdefinisi, definisi memberi $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\twoheadrightarrow \\overline{f(\\vec m)}$, yaitu lewat suatu barisan berhingga, katakanlah $j$ langkah. Setiap term dalam barisan itu ada di lapis yang sesuai, jadi $\\overline{f(\\vec m)}$ ada di lapis $j$. Prosedur, yang memeriksa lapis $0, 1, 2, \\dots$ berurutan, pasti tiba di lapis itu dan berhenti, paling lambat di sana.\nBila $f(\\vec m)$ tak terdefinisi, term awal tak punya bentuk normal. Numeral adalah bentuk normal, jadi tak ada lapis yang memuat numeral, dan prosedur tak pernah berhenti.\nTinggal satu soal: mungkinkah prosedur berhenti lebih dulu di numeral lain? Tidak, dan itu soal catatan berikutnya.",
+        "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} = P_0 \\rightarrow P_1 \\rightarrow \\cdots \\rightarrow P_j = \\overline{f(\\vec m)} \\;\\Longrightarrow\\; \\overline{f(\\vec m)} \\in \\text{Lapis}_j",
+        "formulaCaption": "Barisan reduksi yang dijamin definisi selalu tercatat di pohon."
+      },
+      {
+        "id": "sec-unique",
+        "badge": "Pengayaan · Keunikan",
+        "title": "Tak Ada Dua Hitungan",
+        "analogy": "Sudah berpuluh tahun Pak Lahuddin memandu rombongan. Ada yang masuk lewat lorong kiri, ada yang lewat kanan. \"Belum pernah,\" katanya, \"dua rombongan dari mulut yang sama keluar dengan hitungan stalaktit yang berbeda.\"",
+        "explanation": "Catatan tambahan. Bagian tentang sifat Church–Rosser menyatakan: bila $M \\twoheadrightarrow N_1$ dan $M \\twoheadrightarrow N_2$, ada $P$ dengan $N_1 \\twoheadrightarrow P$ dan $N_2 \\twoheadrightarrow P$. Akibatnya, sebuah term punya paling banyak satu bentuk normal.\nKarena setiap numeral adalah bentuk normal, term awal tak mungkin tereduksi ke dua numeral berbeda. Jadi numeral mana pun yang ditemukan prosedur di lapis mana pun, numeral itu $\\overline{f(\\vec m)}$. Inilah yang membuat kalimat naskah \"kembalikan numeral itu sebagai jawaban\" tidak ambigu, walaupun naskah tidak menyebutnya di bukti ini.",
+        "formula": "M \\twoheadrightarrow \\overline{k} \\;\\text{ dan }\\; M \\twoheadrightarrow \\overline{l} \\;\\Longrightarrow\\; \\overline{k} \\equiv \\overline{l} \\;\\Longrightarrow\\; k = l",
+        "formulaCaption": "Sifat Church–Rosser menjamin paling banyak satu numeral di seluruh pohon."
+      },
+      {
+        "id": "sec-why-layers",
+        "badge": "Pengayaan · Mengapa Lapis demi Lapis",
+        "title": "Cabang yang Tak Pernah Habis",
+        "analogy": "\"Kenapa tidak ikuti saja satu lorong sampai habis?\" tanya Padde. Ayahnya menunjuk ke Lorong Balik. \"Kalau lorong pertama yang kau pilih adalah itu, kau tak akan pernah kembali untuk mencoba lorong kedua. Padahal ruang berstalaktit mungkin hanya dua lorong dari sini.\"",
+        "explanation": "Catatan tambahan, dengan contoh yang bukan dari naskah. Ambil $H = \\lambda n.\\, (\\lambda z.\\, n)\\, \\Omega$. Term $H\\, \\overline{2}$ punya tiga redeks.\nLapis $1$ berisi $(\\lambda z.\\, \\overline{2})\\, \\Omega$ (redeks luar), $(\\lambda n.\\, n)\\, \\overline{2}$ (redeks $(\\lambda z.\\, n)\\, \\Omega$, yang membuang $\\Omega$), dan $H\\, \\overline{2}$ lagi (redeks $\\Omega$ di dalam, yang tak mengubah apa-apa).\nLapis $2$ sudah memuat $\\overline{2}$. Tetapi penyusur yang selalu memilih redeks $\\Omega$ akan berjalan $H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots$ selamanya tanpa pernah melihat numeral. Pohon naskah, yang menuliskan semua reduksi di setiap lapis sebelum turun, tak bisa terjebak begini: lapis $2$ selesai diperiksa dalam waktu berhingga.",
+        "formula": "H\\, \\overline{2} \\rightarrow (\\lambda n.\\, n)\\, \\overline{2} \\rightarrow \\overline{2} \\qquad\\text{padahal juga}\\qquad H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots",
+        "formulaCaption": "Satu term, satu cabang pendek ke numeral dan satu cabang yang berputar selamanya."
+      },
+      {
+        "id": "sec-finite-levels",
+        "badge": "Pengayaan · Lapis Berhingga",
+        "title": "Satu Baris Selalu Bisa Diselesaikan",
+        "analogy": "Uleng pernah khawatir: bagaimana kalau dari satu ruang keluar lorong yang tak terhitung banyaknya? Maka satu baris papan peta tak akan pernah selesai ditandai. Ayahnya tertawa. \"Setiap ruang punya dinding. Dinding yang berhingga hanya bisa dilubangi berhingga banyak kali.\"",
+        "explanation": "Catatan tambahan. Agar \"selesaikan satu lapis, lalu turun\" masuk akal, setiap lapis harus berhingga. Memang begitu. Sebuah term adalah untaian simbol yang panjangnya berhingga, jadi ia punya berhingga banyak subterm, jadi berhingga banyak redeks. Setiap redeks memberi tepat satu reduksi satu langkah.\nMaka lapis $0$ berhingga, dan bila lapis $k$ berhingga, lapis $k+1$ juga berhingga, karena ukurannya paling banyak jumlah banyaknya redeks di setiap term lapis $k$. Pohonnya boleh tak berhingga dalamnya, seperti pohon $G\\, \\overline{m}$ dan $H\\, \\overline{2}$, tetapi tak pernah tak berhingga lebarnya di satu lapis.",
+        "formula": "|\\text{Lapis}_{k+1}| \\le \\textstyle\\sum_{P \\in \\text{Lapis}_k} (\\text{banyak redeks di } P)",
+        "formulaCaption": "Induksi pada k: setiap lapis berhingga, jadi setiap lapis selesai diperiksa."
+      },
+      {
+        "id": "sec-church-thesis",
+        "badge": "Bukti · Tesis Church",
+        "title": "Siapa Pun yang Sabar",
+        "analogy": "\"Cara Bapak tidak butuh kepintaran,\" kata Kak Syarifa kepada Pak Lahuddin. \"Siapa pun yang sabar dan patuh aturan bisa melakukannya.\" Pak Lahuddin mengangguk. \"Itu sebabnya aku mengajarkannya kepada semua pemandu baru.\" Kak Syarifa menulis satu kalimat di bukunya, lalu menggarisbawahinya dua kali.",
+        "explanation": "Naskah melanjutkan: seruan pada tesis Church memberi tahu kita bahwa fungsi ini terhitung. Prosedur di atas jelas sebuah prosedur efektif: setiap langkahnya ditentukan aturan, tak ada tebakan, dan bila berhenti, ia berhenti setelah berhingga banyak langkah.\nTesis Church, yang sudah kita temui sebagai tesis Church–Turing, berkata bahwa setiap fungsi yang bisa dihitung dengan prosedur efektif seperti itu adalah fungsi terhitung dalam arti matematis (rekursif parsial, atau terhitung mesin Turing). Tesis ini bukan teorema, karena salah satu sisinya adalah gagasan intuitif. Maka bukti yang bersandar padanya sah sebagai argumen, tetapi tidak selengkap bukti yang menuliskan fungsinya langsung.",
+        "formula": "\\text{prosedur efektif} \\;\\leadsto\\; \\text{rekursif parsial} \\quad (\\text{tesis Church})",
+        "formulaCaption": "Lompatan yang diizinkan tesis Church: dari prosedur yang jelas mekanis ke fungsi terhitung."
+      },
+      {
+        "id": "sec-better",
+        "badge": "Bukti · Cara yang Lebih Baik",
+        "title": "Memecah Prosedur Menjadi Simpul",
+        "analogy": "Malamnya, di kolong rumah panggung, Kak Syarifa memprogram ulang Si Walida. \"Robot tidak mengerti 'tulis semua reduksi',\" katanya. \"Ia hanya mengerti pertanyaan kecil yang jawabannya ya atau tidak, dan yang bisa dijawab dengan memeriksa berhingga banyak simpul.\" Nenek Sompa, yang sedang menenun, mengangguk tanpa menoleh.",
+        "explanation": "Naskah: cara yang lebih baik untuk membuktikan teorema adalah memberikan deskripsi rekursif dari prosedur pencarian ini. Misalnya, kita bisa mendefinisikan serangkaian fungsi dan relasi rekursif primitif: \"$\\mathrm{IsASubterm}$\", \"$\\mathrm{Substitute}$\", \"$\\mathrm{ReducesToInOneStep}$\", \"$\\mathrm{ReductionSequence}$\", \"$\\mathrm{Numeral}$\", dan seterusnya.\nFungsi-fungsi ini bekerja pada sandi term, yaitu bilangan yang menyandikan term lambda, persis seperti di bab aritmetisasi sintaks kita menyandikan term dan formula orde pertama. Nama-namanya dibiarkan dalam bahasa Inggris seperti di naskah; artinya dijelaskan di bagian berikut.",
+        "formula": "\\mathrm{IsASubterm},\\; \\mathrm{Substitute},\\; \\mathrm{ReducesToInOneStep},\\; \\mathrm{ReductionSequence},\\; \\mathrm{Numeral}",
+        "formulaCaption": "Lima potong rekursif primitif yang disebut naskah, semuanya bekerja pada sandi term."
+      },
+      {
+        "id": "sec-pieces",
+        "badge": "Bukti · Lima Potong Kecil",
+        "title": "Pertanyaan yang Dijawab dengan Memeriksa Simpul",
+        "analogy": "Kak Syarifa menulis lima pertanyaan di kertas dan menempelkannya di badan rotan Si Walida. Apakah simpul ini bagian dari simpul itu? Apa jadinya bila simpul ini diganti simpul lain? Apakah dua simpul bersambung satu lorong? Apakah sehelai benang adalah rute yang sah? Apakah simpul ini ruang berstalaktit?",
+        "explanation": "Arti yang dimaksud setiap nama (naskah hanya menyebut namanya; uraian ini tafsiran kita):\n$\\mathrm{IsASubterm}(a, b)$: term bersandi $a$ adalah subterm dari term bersandi $b$.\n$\\mathrm{Substitute}(a, b, c)$: sandi hasil substitusi term bersandi $b$ untuk variabel bersandi $c$ di term bersandi $a$, dengan penggantian nama variabel terikat bila perlu.\n$\\mathrm{ReducesToInOneStep}(a, b)$: term bersandi $a$ tereduksi dalam satu langkah ke term bersandi $b$.\n$\\mathrm{ReductionSequence}(s)$: $s$ menyandikan barisan term yang setiap anggotanya tereduksi dalam satu langkah ke anggota berikutnya.\n$\\mathrm{Numeral}(a)$: term bersandi $a$ adalah numeral; dan sebuah fungsi yang mengembalikan bilangan yang sesuai.\nSetiap pertanyaan ini bisa dijawab dengan pencarian terbatas: semua yang perlu diperiksa lebih kecil dari sandi yang sedang diperiksa. Itu sebabnya mereka rekursif primitif.",
+        "formula": "\\mathrm{ReductionSequence}(s) \\iff \\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1\\; (\\mathrm{ReducesToInOneStep}((s)_i, (s)_{i+1}))",
+        "formulaCaption": "Salah satu potong ditulis lewat potong lain dan kuantor terbatas (tafsiran kita)."
+      },
+      {
+        "id": "sec-search",
+        "badge": "Bukti · Pencarian Rekursif Parsial",
+        "title": "Benang Bernomor Satu, Dua, Tiga",
+        "analogy": "Si Walida menyimpan setiap rute yang mungkin sebagai sehelai benang bersimpul, dan setiap benang punya nomor. Malam itu ia memeriksa benang nomor nol, lalu satu, lalu dua, dan seterusnya. Untuk setiap benang ia bertanya: apakah ia bermula di mulut gua, apakah setiap simpulnya bersambung satu lorong dengan simpul berikutnya, dan apakah simpul terakhirnya ruang berstalaktit? Pada benang pertama yang lolos ketiga pertanyaan, ia berhenti dan menghitung stalaktitnya.",
+        "explanation": "Naskah: prosedur rekursif parsial untuk menghitung $f(m_0, \\dots, m_{n-1})$ adalah mencari sebuah barisan reduksi satu langkah yang dimulai dengan $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$ dan diakhiri sebuah numeral, lalu mengembalikan bilangan yang sesuai dengan numeral itu. Rinciannya panjang dan membosankan, tetapi selebihnya rutin.\nPencarian \"cari $s$ terkecil dengan sifat ini\" adalah pencarian tak terbatas, operasi minimisasi dari bab fungsi rekursif. Sifat yang diperiksa rekursif primitif, karena tersusun dari potong-potong di atas. Maka fungsi yang dihasilkan rekursif parsial. Dan bila tak ada barisan seperti itu, pencariannya tak pernah berhenti, persis seperti yang kita mau.",
+        "formula": "f(\\vec m) \\simeq \\mathrm{NumVal}\\big((s^{*})_{\\mathrm{len}(s^{*}) \\mathbin{\\dot{-}} 1}\\big), \\quad s^{*} = \\mu s\\; R(\\vec m, s)",
+        "formulaCaption": "Satu pencarian tak terbatas atas sandi barisan reduksi; R dan NumVal dirinci di bagian berikut.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/section-benang.webp",
+        "imageCaption": "Malam di kolong rumah panggung: robot rotan memeriksa benang-benang sutra bersimpul satu per satu di bawah lampu minyak, sementara seorang nenek menenun dengan walida di sampingnya."
+      },
+      {
+        "id": "sec-search-formula",
+        "badge": "Pengayaan · Menulisnya Lengkap",
+        "title": "Tiga Syarat untuk Sehelai Benang",
+        "analogy": "Di kertas yang ditempel di dada Si Walida, Kak Syarifa akhirnya menulis satu baris saja: benang yang dicari bermula di mulut gua, sah di setiap simpul, dan berakhir di ruang berstalaktit. \"Tiga syarat, satu pencarian,\" katanya.",
+        "explanation": "Catatan tambahan; naskah berhenti di \"rinciannya rutin\". Misalkan $\\ulcorner M \\urcorner$ sandi term $M$. Fungsi $\\vec m \\mapsto \\ulcorner X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\urcorner$ rekursif primitif: sandi $\\overline{m}$ dibangun dengan mengulang \"tempelkan satu $x$\" sebanyak $m$ kali, lalu aplikasi dengan $X$ dibangun dengan penyusunan sandi.\nDefinisikan relasi $R(\\vec m, s)$: $s$ menyandikan barisan yang anggota pertamanya $\\ulcorner X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\urcorner$, $\\mathrm{ReductionSequence}(s)$, dan anggota terakhirnya memenuhi $\\mathrm{Numeral}$. Tiga syarat ini rekursif primitif, jadi $R$ rekursif primitif.\nMisalkan $\\mathrm{NumVal}(a)$ bilangan $k$ bila $a = \\ulcorner \\overline{k} \\urcorner$. Maka $f(\\vec m) \\simeq \\mathrm{NumVal}((s^*)_{\\mathrm{len}(s^*) \\mathbin{\\dot{-}} 1})$ dengan $s^* = \\mu s\\; R(\\vec m, s)$. Pencarian ini bisa menemukan barisan yang bukan terpendek, tetapi menurut keunikan bentuk normal, numeral di ujungnya tetap $\\overline{f(\\vec m)}$.",
+        "formula": "R(\\vec m, s) \\iff (s)_0 = \\ulcorner X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\urcorner \\land \\mathrm{ReductionSequence}(s) \\land \\mathrm{Numeral}((s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})",
+        "formulaCaption": "Relasi rekursif primitif yang dicari oleh satu operasi μ."
+      },
+      {
+        "id": "sec-unbounded",
+        "badge": "Makna · Mengapa Tak Terbatas",
+        "title": "Janji Tanpa Jam",
+        "analogy": "Seorang tamu pernah bertanya kepada Pak Lahuddin berapa lama penyusuran akan selesai. \"Aku tak bisa menjanjikan jam,\" jawabnya. \"Aku hanya bisa menjanjikan: kalau yang kau cari ada di gua ini, aku akan menemukannya.\" Tamu itu tak puas. Kak Syarifa, yang mendengar, justru tersenyum.",
+        "explanation": "Catatan tambahan. Mengapa pencariannya harus tak terbatas? Andaikan ada fungsi terhitung total $b$ sehingga, setiap kali $f(\\vec m)$ terdefinisi, numeralnya muncul paling lambat di lapis $b(\\vec m)$. Maka kita cukup memeriksa lapis $0$ sampai $b(\\vec m)$, dan prosedurnya selalu berhenti.\nLebih dari itu, batas seperti itu akan memberi cara memutuskan apakah $f(\\vec m)$ terdefinisi: bila lapis $0$ sampai $b(\\vec m)$ tak memuat numeral, nilainya tak ada. Menurut arah sebaliknya teorema, yang dibuktikan di bagian berikutnya, setiap fungsi terhitung parsial terdefinisi-$\\lambda$, termasuk fungsi yang himpunan masukan terdefinisinya tak terputuskan, seperti yang berkaitan dengan masalah penghentian. Untuk fungsi seperti itu batas $b$ mustahil ada. Itulah sebabnya bukti naskah memakai pencarian tak terbatas, operasi $\\mu$, dan hasilnya rekursif parsial.",
+        "formula": "\\mu s\\; R(\\vec m, s) \\quad\\text{bukan}\\quad \\mu s < b(\\vec m)\\; R(\\vec m, s)",
+        "formulaCaption": "Minimisasi tak terbatas, bukan minimisasi terbatas."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Pengayaan · Saudara Dekat",
+        "title": "Pernah Kita Lihat di Rak Lain",
+        "analogy": "Kak Syarifa membuka catatan semester lalu. Di sana ada bukti bahwa fungsi yang terwakili dalam teori aritmetika Q itu terhitung: daftarlah semua derivasi satu per satu, dan berhenti pada yang pertama membuktikan nilainya. \"Polanya sama,\" katanya. \"Ganti 'derivasi' dengan 'barisan reduksi'.\"",
+        "explanation": "Catatan tambahan. Bukti ini sekeluarga dengan bukti di bab keterwakilan dalam $\\mathbf{Q}$, bahwa setiap fungsi yang terwakili dalam $\\mathbf{Q}$ terhitung. Di sana, nilainya dicari dengan menelusuri semua derivasi sampai menemukan derivasi bagi $\\varphi_f(\\overline{\\vec n}, \\overline{m})$; di sini, dengan menelusuri semua barisan reduksi sampai menemukan yang berakhir di numeral.\nPola umumnya: bila nilai sebuah fungsi dijamin \"tersaksikan\" oleh suatu objek berhingga yang keabsahannya bisa diperiksa secara rekursif primitif (sebuah derivasi, sebuah barisan reduksi, sebuah catatan komputasi), maka fungsinya rekursif parsial, cukup dengan satu pencarian tak terbatas atas saksi-saksi itu. Teorema bentuk normal Kleene adalah versi paling rapi dari pola ini.",
+        "formula": "\\text{nilai} = \\text{baca}(\\mu s\\; \\text{saksi-sah}(\\vec m, s))",
+        "formulaCaption": "Pola bersama: satu pencarian atas saksi berhingga yang bisa diperiksa."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tiga Salah Paham",
+        "title": "Yang Bukan Dikatakan Teorema",
+        "analogy": "Padde bertanya apakah Si Walida bisa memberi tahu sebelum berangkat apakah sebuah lorong berjawab atau tidak. Kak Syarifa menggeleng. \"Ia hanya bisa menjawab bila jawabannya ada. Kalau tidak ada, ia menyusur selamanya, dan kita tak pernah tahu kapan harus berhenti menunggu.\"",
+        "explanation": "Pertama, \"terhitung\" di sini berarti terhitung parsial. Prosedurnya tidak memberi tahu apakah $f(\\vec m)$ terdefinisi; ia hanya berhenti bila terdefinisi. Menentukan sebelumnya apakah sebuah term punya bentuk normal adalah soal lain, dan soal itu, seperti masalah penghentian, tak terputuskan.\nKedua, prosedur tidak boleh berhenti di bentuk normal sembarang. Untungnya, definisi terdefinisi-$\\lambda$ menjamin hal ini tak pernah terjadi: bila nilainya terdefinisi, bentuk normal satu-satunya adalah numeral nilainya; bila tak terdefinisi, tak ada bentuk normal sama sekali.\nKetiga, menyusuri satu cabang sampai habis bukan prosedur yang sah untuk bukti ini, seperti contoh $H\\, \\overline{2}$ memperlihatkan. Pohon naskah menuliskan semua reduksi di setiap lapis.",
+        "formula": "\\text{berhenti} \\iff f(\\vec m) \\text{ terdefinisi}",
+        "formulaCaption": "Prosedur berhenti tepat pada masukan yang nilainya ada, tanpa pernah meramal."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal dari Papan Peta",
+        "analogy": "Sebelum pulang ke Makassar, Kak Syarifa menggambar lima lingkaran kosong di pojok papan peta. \"Satu lingkaran, satu soal,\" katanya kepada Uleng. \"Kerjakan di teras, jangan di dalam gua.\"",
+        "explanation": "Latihan tambahan, bukan dari naskah.\n1. Gambarlah pohon $(\\lambda n.\\, n)\\, \\overline{0}$. Di lapis berapa numeral muncul?\n2. Gambarlah pohon $F\\, \\overline{3}$ untuk $F = \\lambda n.\\, (\\lambda z.\\, n)\\, n$. Berapa term di setiap lapis?\n3. Untuk $\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y)$, tentukan lapis pertama yang memuat numeral di pohon $\\mathrm{Add}\\, \\overline{1}\\, \\overline{1}$, dan numeral apa itu.\n4. Tunjukkan bahwa $\\lambda n.\\, \\Omega\\, n$ juga mendefinisikan fungsi yang tak terdefinisi di mana pun.\n5. Jelaskan mengapa prosedur untuk $H\\, \\overline{2}$ tetap berhenti walaupun pohonnya tak berhingga dalamnya.\nPetunjuk dan jawaban singkat ada di Materi Lengkap.",
+        "formula": "\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y)",
+        "formulaCaption": "Term penjumlahan untuk latihan ketiga."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dibuktikan",
+        "title": "Sabar, Rata, dan Pasti Tiba",
+        "analogy": "Di akhir hari, papan peta Uleng penuh lingkaran kapur berwarna, baris demi baris. Pak Lahuddin menyimpannya di balai dekat mulut gua. \"Besok pemandu baru bisa belajar dari sini,\" katanya.",
+        "explanation": "Teorema: bila fungsi parsial $f$ didefinisikan oleh term lambda $X$, maka $f$ terhitung.\nBukti naskah: tulis $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$; bangun pohon reduksinya lapis demi lapis; bila bertemu numeral, kembalikan bilangannya; bila tidak, fungsinya tak terdefinisi. Tesis Church menjamin fungsi yang dihitung prosedur ini terhitung.\nBukti yang lebih baik: tulis prosedur ini sebagai satu pencarian tak terbatas atas sandi barisan reduksi, yang keabsahannya diperiksa oleh fungsi dan relasi rekursif primitif seperti $\\mathrm{ReducesToInOneStep}$, $\\mathrm{ReductionSequence}$, dan $\\mathrm{Numeral}$.\nPengayaan: setiap lapis berhingga, numeral yang ada pasti ditemukan, dan sifat Church–Rosser menjamin numeral itu satu-satunya.",
+        "formula": "X \\text{ mendefinisikan } f \\;\\Longrightarrow\\; f(\\vec m) \\simeq \\mathrm{NumVal}(\\text{ujung dari } \\mu s\\; R(\\vec m, s))",
+        "formulaCaption": "Seluruh topik dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Arah Sebaliknya",
+        "title": "Dari Aturan ke Lorong",
+        "analogy": "Di bus pulang ke Makassar, Kak Syarifa membuka bab berikutnya. Judulnya kebalikan dari tugas yang baru ia selesaikan. Ia tersenyum: kini ia harus memahat lorong untuk setiap aturan menyusur, bukan menyusuri lorong yang sudah ada.",
+        "explanation": "Topik ini membuktikan bahwa kalkulus lambda tidak menghitung lebih dari yang bisa dihitung. Arah sebaliknya lebih mengejutkan: setiap fungsi terhitung parsial terdefinisi-$\\lambda$. Dari abstraksi dan aplikasi saja, setiap prosedur komputasi bisa ditiru.\nBagian berikutnya memetakan rencana bukti arah itu lewat teorema bentuk normal Kleene: cukup tunjukkan bahwa fungsi-fungsi dasar terdefinisi-$\\lambda$, dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.",
+        "formula": "f \\text{ terhitung parsial} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Arah yang dibuktikan di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Benang Sutra di Lorong Mampu",
+    "subtitle": "Sebuah cerpen tentang seorang anak pemandu gua, ayahnya yang punya aturan menyusur, neneknya yang menenun, adiknya yang penasaran, seorang mahasiswi informatika, dan robot rotan yang mengulur benang sutra, di Gua Mampu, tempat setiap lorong yang berjawab pasti bisa disusuri dengan sabar",
+    "setting": "Gua Mampu, Kecamatan Dua Boccoe, Kabupaten Bone, Sulawesi Selatan, pada musim kemarau: bukit kapur di tengah sawah tadah hujan, mulut gua yang lebar dengan akar pohon berjuntai, lorong-lorong bercabang dan ruang-ruang berstalaktit yang menurut cerita rakyat adalah seisi Kerajaan Mampu yang membatu, kelelawar di langit-langit, balai pemandu dari kayu di dekat mulut gua dengan papan peta di tiang bambu, rumah panggung Bugis di kampung kaki bukit dengan alat tenun di kolongnya, dan, dalam mimpi seorang anak, Labirin Lapis di Pulau Abstraksi, tempat lorong menulis ulang dirinya setiap kali dilewati",
+    "backgroundImage": "/images/terdefinisi-lambda-berarti-terhitung/cerpen-latar.webp",
+    "paragraphs": [
+      "Di kampung kaki bukit kapur itu, orang tidak menyebut Gua Mampu sebagai tempat wisata. Mereka menyebutnya rumah lama. Uleng, yang duduk di kelas delapan, tumbuh dengan cerita neneknya tentang putri Kerajaan Mampu yang sedang menenun di kolong istana ketika walida-nya, bilah kayu pemadat benang, jatuh ke tanah. Sang putri berjanji akan menganggap keluarga siapa pun yang memungutnya. Yang datang memungut adalah seekor anjing. Versi ceritanya berbeda-beda tentang apa yang terjadi sesudahnya, tetapi semuanya berakhir sama: seisi kerajaan membatu, dan batu-batu itulah yang kini berjuntai di langit-langit gua.",
+      "Ayah Uleng, Pak Lahuddin, sudah dua puluh tahun menjadi pemandu. Ia pria kurus berkulit legam dengan kopiah hitam yang selalu miring sedikit ke kanan dan senter kepala yang talinya diikat ulang dengan karet ban. Pagi itu ia berdiri di mulut gua bersama Uleng dan Padde, adik Uleng yang baru kelas tiga. Mereka menunggu tamu dari Makassar: Kak Syarifa, mahasiswi informatika yang ikut klub penelusur gua kampusnya, dan sebuah robot yang katanya dirakit khusus untuk menyusur lorong.",
+      "Robot itu datang di bak sebuah mobil bak terbuka, terbungkus sarung. Kak Syarifa membuka bungkusnya dengan hati-hati. Si Walida, begitu namanya, setinggi lutut orang dewasa, badannya anyaman rotan berbentuk tabung, berdiri di atas enam kaki kayu bersendi kuningan. Di punggungnya ada gulungan benang sutra kuning keemasan, dan di ujung satu lengannya ada bilah kayu pipih yang mirip walida alat tenun. \"Benangnya dari Nenek Sompa,\" kata Kak Syarifa sambil mengangguk ke arah kampung. \"Kemarin aku membelinya di kolong rumah kalian.\" Uleng tertawa. Nenek Sompa adalah neneknya sendiri.",
+      "Di balai pemandu, Kak Syarifa membuka laptop dan buku catatan. \"Tugasku sebenarnya bukan memetakan gua,\" katanya. \"Tugasku kalkulus lambda. Dosenku memberi sebuah term, semacam mesin yang menerima bilangan dan katanya menghasilkan bilangan. Aku harus menunjukkan bahwa apa pun fungsi yang didefinisikan term seperti itu, nilainya bisa dihitung. Dihitung oleh siapa saja, tanpa menebak.\" Ia menggaruk kepalanya di balik jilbab abu-abunya. \"Masalahnya, satu term bisa disederhanakan dengan banyak cara. Aku tak tahu harus mulai dari mana, dan kapan harus berhenti.\"",
+      "Pak Lahuddin, yang sedang mengganti baterai senter, mendengarkan tanpa menoleh. \"Itu seperti mencari rombongan yang tersesat,\" katanya akhirnya. Ia berdiri, mengambil kapur, dan menggambar satu lingkaran di baris paling atas papan peta. \"Ini mulut gua. Dari sini keluar beberapa lorong. Aturanku: periksa dulu semua ruang yang satu lorong dari mulut. Semuanya. Baru setelah itu semua ruang yang dua lorong dari mulut. Lalu tiga. Jangan pernah mengikuti satu lorong sampai habis sebelum satu baris selesai.\"",
+      "\"Kenapa tidak ikuti satu lorong saja sampai ujung, Pak?\" tanya Padde. Pak Lahuddin menunjuk ke dalam gelap. \"Karena ada Lorong Balik. Siapa yang masuk ke sana akan keluar lagi di ruang tempat ia masuk, lagi dan lagi. Kalau lorong pertama yang kau pilih adalah Lorong Balik, kau tak akan pernah kembali untuk mencoba lorong kedua, padahal rombongan itu mungkin hanya dua lorong dari sini.\" Padde, tentu saja, langsung ingin mencobanya.",
+      "Mereka masuk ke gua menjelang siang. Si Walida berjalan paling depan, mengulur benang sutra di belakangnya, dan setiap kali tiba di ruang baru ia menakik satu simpul kecil di benang itu dengan bilah kayunya. Di ruang pertama yang berstalaktit, Pak Lahuddin menyorotkan senter ke langit-langit. Stalaktit berjuntai sebaris, tepat dua. \"Ruang yang sudah membatu,\" katanya. \"Tak ada lagi yang bisa berubah di sini. Tinggal dihitung.\" Kak Syarifa tertegun. \"Numeral,\" bisiknya. \"Bentuk normal. Tak ada redeks lagi.\"",
+      "Padde menghilang ke Lorong Balik. Tiga menit kemudian ia muncul lagi dari lubang yang sama, basah oleh tetes air, wajahnya bingung. Ia masuk lagi. Keluar lagi, di depan tetes air yang sama. Kali ketiga, Uleng menarik kaosnya. \"Sudah,\" kata Uleng. \"Lorong itu tak punya ujung. Bukan kamu yang salah jalan.\" Kak Syarifa mencatat sesuatu dengan cepat: ada term yang, disederhanakan dengan cara tertentu, kembali menjadi dirinya sendiri. Omega, tulisnya, lalu melingkarinya dua kali.",
+      "Siang itu, di balai, Kak Syarifa dan Uleng menggambar pohon pertama di papan peta. Term-nya kecil: (λn. (λz. n) n), diterapkan pada numeral satu. Dari mulut keluar dua garis, karena term itu punya dua redeks. Di ujung garis kiri Uleng menulis satu hasil, di ujung garis kanan hasil lain. Di baris ketiga, kedua garis bertemu di satu lingkaran yang sama: numeral satu. \"Jawabannya satu,\" kata Uleng. \"Dari dua lorong berbeda, ruangnya sama.\"",
+      "\"Tapi siapa yang menjamin cara Bapak ini sungguh menghitung?\" tanya Uleng kemudian. Kak Syarifa menimbang pertanyaan itu lama. \"Ada pegangan namanya tesis Church,\" jawabnya. \"Kalau sebuah prosedur jelas mekanis, setiap langkahnya ditentukan aturan, tak ada tebakan, maka fungsi yang dihitungnya terhitung. Cara ayahmu jelas begitu.\" Ia berhenti. \"Tapi dosenku akan bilang: tesis itu bukan teorema. Tunjukkan juga fungsinya langsung, sebagai fungsi rekursif.\"",
+      "Malamnya, di kolong rumah panggung, di bawah lampu minyak, Nenek Sompa menenun sarung sutra dengan walida-nya yang berbunyi tak, tak, tak setiap kali merapatkan benang. Di sampingnya Kak Syarifa memprogram ulang Si Walida. \"Robot tidak mengerti 'tulis semua penyederhanaan',\" katanya. \"Ia hanya mengerti pertanyaan kecil. Apakah simpul ini bagian dari simpul itu. Apa jadinya bila satu simpul diganti simpul lain. Apakah dua simpul bersambung satu lorong. Apakah sehelai benang adalah rute yang sah. Apakah simpul ini ruang berstalaktit.\" Setiap pertanyaan itu, katanya, bisa dijawab dengan memeriksa berhingga banyak simpul saja.",
+      "\"Lalu?\" tanya Uleng. \"Lalu setiap rute yang mungkin kuberi nomor,\" jawab Kak Syarifa. \"Si Walida memeriksa benang nomor nol, nomor satu, nomor dua, terus. Begitu ada benang yang bermula di mulut, sah di setiap simpul, dan berakhir di ruang berstalaktit, ia berhenti dan menghitung stalaktitnya.\" Nenek Sompa, tanpa menoleh dari alat tenunnya, berkata dalam bahasa Bugis bahwa benang yang panjang pun tetap ditenun sehelai-sehelai. Kak Syarifa menuliskan kalimat itu di halaman pertama tugasnya.",
+      "Menjelang tengah malam, Kak Syarifa memberi Si Walida term yang lain, yang ia tahu tak pernah diam: λn. Ω. Robot itu mulai memeriksa benang demi benang. Gulungannya berputar pelan. Satu jam kemudian ia masih memeriksa. Kak Syarifa tertidur di atas buku catatannya. Uleng duduk menemani robot itu, memandangi gulungan sutra yang terus berputar di bawah bulan. \"Kalau ia tak pernah berhenti,\" bisik Uleng kepada dirinya sendiri, \"berarti memang tak ada jawaban. Bukan karena ia bodoh.\" Lalu ia tertidur juga, dan bermimpi tentang sebuah gua di pulau yang jauh, di mana setiap lorong menulis ulang dirinya setiap kali dilewati, dan ruang-ruang berstalaktit bersinar keemasan seperti bintang di lapis-lapis yang makin dalam.",
+      "Pagi berikutnya, sebelum pulang ke Makassar, Kak Syarifa membaca ulang tugasnya di teras. Bukti pertamanya pendek: cara Pak Lahuddin, ditambah tesis Church. Bukti keduanya lebih panjang: lima pertanyaan kecil Si Walida dan satu pencarian yang tak dibatasi. Ia menyalami Pak Lahuddin, memeluk Nenek Sompa, dan memberikan satu gulungan benang sutra yang sudah bersimpul kepada Uleng. \"Simpan,\" katanya. \"Ini rute pertama yang ditemukan Si Walida. Dua lorong, satu ruang, satu stalaktit.\" Uleng menggantungkannya di tiang papan peta, tepat di bawah lingkaran kapur paling atas."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/cerpen-intermezzo-1.webp",
+        "caption": "Siang di dalam Gua Mampu: Pak Lahuddin menyorotkan senter kepala ke ruang berstalaktit sebaris, Uleng menghitung dengan jari terangkat, Kak Syarifa memegang buku catatan, dan Si Walida menakik simpul pada benang sutra yang terulur dari mulut gua.",
+        "quote": "Tak ada lagi yang bisa berubah di sini. Tinggal dihitung."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/cerpen-intermezzo-2.webp",
+        "caption": "Tengah malam di kolong rumah panggung: Kak Syarifa tertidur di atas buku catatannya, Uleng duduk memeluk lutut di samping Si Walida yang terus memeriksa benang, dan gulungan sutra berputar pelan di bawah cahaya bulan.",
+        "quote": "Kalau ia tak pernah berhenti, berarti memang tak ada jawaban."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lorong yang punya jawaban",
+        "texConcept": "Fungsi terdefinisi-$\\lambda$",
+        "formula": "F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "explanation": "Term F mendefinisikan f: tereduksi ke numeral nilai f bila nilainya ada, dan tak punya bentuk normal bila tidak ada."
+      },
+      {
+        "storyElement": "Ruang berstalaktit sebaris yang sudah membatu",
+        "texConcept": "Numeral Church, sebuah bentuk normal",
+        "formula": "\\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))",
+        "explanation": "Numeral tak memuat redeks, jadi tak bisa disederhanakan lagi; bilangannya dibaca dengan menghitung x."
+      },
+      {
+        "storyElement": "Satu lorong pendek dari satu ruang ke ruang berikutnya",
+        "texConcept": "Reduksi-$\\beta$ satu langkah",
+        "formula": "(\\lambda x.\\, M)\\, N \\rightarrow M[N/x]",
+        "explanation": "Mengontraksi satu redeks di dalam term. Sebuah term bisa punya beberapa redeks, jadi beberapa lorong."
+      },
+      {
+        "storyElement": "Tugas kuliah Kak Syarifa",
+        "texConcept": "Teorema: fungsi terdefinisi lambda itu terhitung",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ terhitung}",
+        "explanation": "Teorema naskah. Fungsinya boleh parsial, jadi terhitung berarti terhitung parsial."
+      },
+      {
+        "storyElement": "Lingkaran paling atas di papan peta, mulut gua",
+        "texConcept": "Term awal prosedur",
+        "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}",
+        "explanation": "Term X diterapkan pada numeral setiap masukan; akar pohon reduksi."
+      },
+      {
+        "storyElement": "Aturan Pak Lahuddin: satu baris selesai dulu",
+        "texConcept": "Pohon reduksi lapis demi lapis",
+        "formula": "\\text{Lapis}_{k+1} = \\{P' \\mid P \\rightarrow P',\\; P \\in \\text{Lapis}_k\\}",
+        "explanation": "Tulis semua reduksi satu langkah, lalu semua reduksi satu langkah dari hasilnya, dan teruskan."
+      },
+      {
+        "storyElement": "Menghitung stalaktit dan meneriakkan angkanya",
+        "texConcept": "Mengembalikan numeral sebagai jawaban",
+        "formula": "\\overline{k} \\in \\text{Lapis}_j \\Longrightarrow \\text{jawab } k",
+        "explanation": "Begitu sebuah lapis memuat numeral, prosedur berhenti dan mengembalikan bilangannya."
+      },
+      {
+        "storyElement": "Lorong Balik yang selalu kembali ke ruang yang sama",
+        "texConcept": "Term $\\Omega$ tanpa bentuk normal",
+        "formula": "\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow \\Omega",
+        "explanation": "Satu-satunya reduksi Ω adalah dirinya sendiri; term G = λn. Ω mendefinisikan fungsi yang tak terdefinisi di mana pun."
+      },
+      {
+        "storyElement": "Padde yang tiga kali keluar di depan tetes air yang sama",
+        "texConcept": "Prosedur yang tak pernah berhenti",
+        "explanation": "Bila tak ada lapis yang memuat numeral, prosedur berjalan terus, dan fungsinya tak terdefinisi pada masukan itu."
+      },
+      {
+        "storyElement": "Dua lorong dari mulut yang bertemu di ruang satu stalaktit",
+        "texConcept": "Pohon bercabang yang menyatu",
+        "formula": "(\\lambda n.\\, (\\lambda z.\\, n)\\, n)\\, \\overline{1} \\twoheadrightarrow \\overline{1}",
+        "explanation": "Lapis 1 memuat dua term berbeda, lapis 2 memuat numeral satu saja."
+      },
+      {
+        "storyElement": "Dua rombongan yang masuk bersama dan berkumpul di baris keenam",
+        "texConcept": "Pohon untuk dua masukan (pengayaan)",
+        "formula": "\\mathrm{Add}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow \\overline{2}",
+        "explanation": "Term awal X diterapkan pada dua numeral; pohon Add melebar sampai tiga term per lapis lalu menyempit ke numeral dua di lapis 6."
+      },
+      {
+        "storyElement": "Bahaya mengikuti satu lorong sampai habis",
+        "texConcept": "Mengapa harus lapis demi lapis (pengayaan)",
+        "formula": "H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots \\quad H\\, \\overline{2} \\rightarrow (\\lambda n.\\, n)\\, \\overline{2} \\rightarrow \\overline{2}",
+        "explanation": "Sebuah term bisa punya cabang tak berujung di samping cabang pendek ke numeral; penyusuran lapis demi lapis tak terjebak."
+      },
+      {
+        "storyElement": "Belum pernah dua rombongan keluar dengan hitungan berbeda",
+        "texConcept": "Keunikan bentuk normal (pengayaan)",
+        "formula": "M \\twoheadrightarrow \\overline{k},\\; M \\twoheadrightarrow \\overline{l} \\Longrightarrow k = l",
+        "explanation": "Sifat Church–Rosser: paling banyak satu bentuk normal, jadi numeral yang ditemukan pasti numeral nilai f."
+      },
+      {
+        "storyElement": "Siapa pun yang sabar dan patuh aturan bisa melakukannya",
+        "texConcept": "Seruan pada tesis Church",
+        "explanation": "Prosedur yang jelas mekanis menghitung fungsi yang terhitung; tesis ini bukan teorema, jadi bukti yang lebih ketat tetap diinginkan."
+      },
+      {
+        "storyElement": "Lima pertanyaan kecil yang ditempel di badan Si Walida",
+        "texConcept": "Fungsi dan relasi rekursif primitif pada sandi term",
+        "formula": "\\mathrm{IsASubterm},\\; \\mathrm{Substitute},\\; \\mathrm{ReducesToInOneStep},\\; \\mathrm{ReductionSequence},\\; \\mathrm{Numeral}",
+        "explanation": "Setiap pertanyaan dijawab dengan pemeriksaan terbatas atas sandi, jadi rekursif primitif."
+      },
+      {
+        "storyElement": "Benang bernomor nol, satu, dua yang diperiksa satu per satu",
+        "texConcept": "Pencarian tak terbatas (minimisasi)",
+        "formula": "s^{*} = \\mu s\\; R(\\vec m, s)",
+        "explanation": "Cari sandi barisan reduksi terkecil yang bermula di term awal dan berakhir di numeral; fungsinya rekursif parsial."
+      },
+      {
+        "storyElement": "Robot yang terus memeriksa benang sampai tengah malam",
+        "texConcept": "Pencarian yang tak berhenti bila nilainya tak ada",
+        "explanation": "Untuk G = λn. Ω tak ada barisan yang berakhir di numeral, jadi μ tak pernah menemukan saksi."
+      },
+      {
+        "storyElement": "Janji Pak Lahuddin yang tanpa jam",
+        "texConcept": "Pencarian tak terbatas, bukan terbatas",
+        "formula": "\\mu s\\; R(\\vec m, s)",
+        "explanation": "Tak ada batas umum untuk nomor lapis tempat numeral muncul; karena fungsi boleh parsial, pencarian harus tak terbatas."
+      },
+      {
+        "storyElement": "Dari satu ruang tak pernah keluar lorong tak terhitung banyaknya",
+        "texConcept": "Setiap lapis berhingga (pengayaan)",
+        "explanation": "Setiap term punya berhingga banyak redeks, jadi setiap lapis pohon berhingga dan selalu selesai diperiksa."
+      },
+      {
+        "storyElement": "Benang panjang pun tetap ditenun sehelai-sehelai",
+        "texConcept": "Rincian yang panjang tetapi rutin",
+        "explanation": "Naskah menyebut rincian deskripsi rekursifnya panjang dan membosankan, tetapi selebihnya rutin."
+      },
+      {
+        "storyElement": "Bab berikutnya di bus pulang ke Makassar",
+        "texConcept": "Arah sebaliknya: terhitung berarti terdefinisi lambda",
+        "explanation": "Setiap fungsi terhitung parsial terdefinisi-λ; dibuktikan di bagian berikutnya lewat teorema bentuk normal Kleene."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Lawa Kecil Mencari Bulan",
+    "subtitle": "Dongeng ceria tentang seekor kelelawar kecil yang tersesat di gua berlorong banyak, dan seekor jangkrik tua yang mengajarinya mencari dengan sabar, satu lingkar demi satu lingkar",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lawa Kecil Ingin Melihat Bulan",
+        "text": "Di dalam gua yang besar, Lawa Kecil baru bangun. Kelelawar-kelelawar lain sudah terbang keluar. \"Tunggu aku!\" seru Lawa Kecil. Ibunya pernah berkata, \"Pintu gua kita punya tiga akar pohon yang menjuntai. Di luarnya ada bulan.\" Lawa Kecil terbang cepat-cepat, lurus saja, masuk ke lorong pertama yang ia lihat.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/fabel-1.webp",
+        "parentTip": "Lawa Kecil tahu tanda pintunya: tiga akar yang menjuntai. Tanyakan kepada anak: kalau kita mencari sesuatu, apa gunanya tahu tandanya lebih dulu?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lorong yang Berputar",
+        "text": "Lawa Kecil terbang dan terbang. Lorongnya melengkung, melengkung, dan tiba-tiba ia kembali ke tempat yang sama, di depan tetesan air yang sama. Tes, tes. Ia terbang lagi. Kembali lagi. \"Aduh, aku pusing,\" kata Lawa Kecil, lalu hinggap di batu sambil terengah-engah.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/fabel-2.webp",
+        "parentTip": "Ada jalan yang berputar-putar dan tidak pernah sampai ke mana-mana. Ajak anak menggambar garis yang berputar kembali ke titik awalnya."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nenek Jangkrik Gua",
+        "text": "\"Krik, krik. Jangan terbang lurus saja, Cucu,\" kata Nenek Jangkrik Gua dari celah batu. Antenanya panjang sekali. \"Coba begini. Intip dulu semua lorong yang paling dekat, sebentar saja masing-masing. Kalau belum ketemu, baru intip lorong-lorong sesudahnya. Begitu terus, selingkar demi selingkar.\"",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/fabel-3.webp",
+        "parentTip": "Nenek Jangkrik mengajarkan cara mencari yang sabar: yang dekat dulu semuanya, lalu yang lebih jauh. Cara ini tidak akan terjebak di jalan yang berputar."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Selingkar, Lalu Selingkar Lagi",
+        "text": "Lawa Kecil mengintip lorong kiri: gelap. Lorong tengah: ada batu besar. Lorong kanan: ah, yang berputar tadi! Ia tidak masuk lagi. Lalu ia mengintip lorong-lorong sesudahnya, satu per satu. Nenek Jangkrik ikut melompat di belakangnya. Krik, krik, satu lingkar selesai. Krik, krik, lingkar berikutnya.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/fabel-4.webp",
+        "parentTip": "Lawa Kecil memeriksa semua lorong yang dekat sebelum pergi jauh. Dalam matematika, cara ini dipakai untuk membuktikan bahwa sebuah hitungan pasti menemukan jawabannya bila jawaban itu ada."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tiga Akar dan Bulan Bulat",
+        "text": "Di lingkar ketiga, Lawa Kecil melihatnya: tiga akar pohon menjuntai di mulut gua, satu, dua, tiga! Di luarnya, bulan bulat bersinar terang. \"Terima kasih, Nenek!\" seru Lawa Kecil. Ia terbang keluar, berputar-putar gembira di bawah bulan, dan kali ini berputarnya karena senang.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/fabel-5.webp",
+        "parentTip": "Begitu tanda yang dicari terlihat, pencarian selesai. Ajak anak menghitung tiga akar itu bersama, lalu tanyakan: bagaimana kalau Lawa Kecil terus terbang di lorong yang berputar?"
+      }
+    ],
+    "moral": "Kalau jalannya banyak dan ada yang berputar-putar, jangan terburu-buru lurus saja. Periksalah yang dekat dulu semuanya, lalu yang lebih jauh, dengan sabar. Kalau yang kamu cari memang ada, kamu pasti menemukannya."
+  },
+  "poem": {
+    "title": "Lapis demi Lapis",
+    "subtitle": "Sepuluh bait empat baris tentang mulut gua, lorong yang bercabang, ruang yang membatu, lorong yang kembali, dan benang sutra yang diperiksa sehelai demi sehelai",
+    "image": "/images/terdefinisi-lambda-berarti-terhitung/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di bukit kapur tengah sawah kemarau,",
+          "mulut gua menganga menunggu senter;",
+          "satu term ditulis di papan yang hijau,",
+          "numeral masukan di kanan berjajar."
+        ]
+      },
+      {
+        "lines": [
+          "Dari mulut keluar lorong bercabang,",
+          "tiap redeks satu jalan yang sempit;",
+          "ditulis semuanya, tak satu pun hilang,",
+          "baris pertama kapur putih terlukis."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu dari setiap ruang yang tercatat,",
+          "lorong berikutnya, satu langkah lagi;",
+          "kapur kuning untuk baris yang didapat,",
+          "tak ada yang dilompati, tak ada yang sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Di langit-langit stalaktit berjajar,",
+          "seisi kerajaan yang sudah membatu;",
+          "numeral tak bergerak, tak lagi bertukar,",
+          "hitung jarinya, jawabannya satu."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi ada lorong yang melengkung pulang,",
+          "tetes air yang sama di ujung jalannya;",
+          "omega berputar, tak pernah tenang,",
+          "yang menyusurinya tak salah langkahnya."
+        ]
+      },
+      {
+        "lines": [
+          "Karena itu jangan terburu lurus,",
+          "selesaikan baris sebelum turun;",
+          "cabang yang pendek pasti terurus,",
+          "walau cabang lain berputar bertahun."
+        ]
+      },
+      {
+        "lines": [
+          "Siapa pun yang sabar sanggup menyusur,",
+          "tak perlu tebakan, tak perlu ilham;",
+          "begitu kata tesis yang tak diukur,",
+          "jembatan dari rasa ke hitungan."
+        ]
+      },
+      {
+        "lines": [
+          "Malam di kolong, walida berbunyi,",
+          "robot rotan menakik simpul di benang;",
+          "apakah bersambung, apakah berhenti,",
+          "lima tanya kecil dijawab dengan tenang."
+        ]
+      },
+      {
+        "lines": [
+          "Benang nol, benang satu, benang dua,",
+          "dicari yang pertama sah sampai ujung;",
+          "pencarian tanpa batas, tapi tak sia-sia,",
+          "bila jawaban ada, ia pasti berujung."
+        ]
+      },
+      {
+        "lines": [
+          "Dan bila tak ada, gulungan berputar,",
+          "di bawah bulan, sampai fajar tiba;",
+          "bukan karena bodoh ia terus menyusur,",
+          "tapi karena memang tak ada jawabnya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima silang yang longgar, dan citra dari Gua Mampu di Bone: bukit kapur di tengah sawah, papan peta berkapur warna, stalaktit yang menurut cerita rakyat adalah seisi kerajaan yang membatu, tetes air di Lorong Balik, walida alat tenun, dan benang sutra yang diulur robot rotan. Bait pertama menuliskan term awal. Bait kedua dan ketiga membangun pohon reduksi lapis demi lapis. Bait keempat menghadirkan numeral sebagai bentuk normal yang tinggal dihitung. Bait kelima tentang term yang tak pernah diam, dan bait keenam tentang mengapa penyusuran harus menyelesaikan satu lapis dulu. Bait ketujuh menyeru tesis Church. Bait kedelapan dan kesembilan mengikuti bukti yang lebih ketat: potong-potong rekursif primitif dan satu pencarian tak terbatas. Bait terakhir tentang masukan yang nilainya tak terdefinisi."
+  },
+  "verse": {
+    "surahTitle": "Benang yang Ditenun Sehelai-Sehelai",
+    "subtitle": "Sembilan ayat alegoris tentang mulut gua, lorong yang dituliskan semuanya, ruang yang membatu, lorong yang kembali, dan pencarian yang sabar",
+    "invocation": "Dengan kesabaran seorang pemandu yang menyelesaikan satu baris sebelum turun ke baris berikutnya, dan ketekunan seorang nenek yang menenun benang panjang sehelai demi sehelai.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang berdiri di mulut gua dengan sebuah pertanyaan. Ia tidak menebak ke mana jawaban bersembunyi; ia menuliskan tempat ia berdiri, dan dari situlah semuanya bermula.",
+        "gloss": "Prosedur dimulai dengan menuliskan term awal $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$."
+      },
+      {
+        "number": 2,
+        "text": "Lalu dituliskannya setiap lorong yang keluar dari tempat itu, tak satu pun dilewatkan. Dan dari setiap ujung lorong, dituliskannya pula lorong-lorong berikutnya.",
+        "gloss": "Pohon reduksi: semua reduksi satu langkah, lalu semua reduksi satu langkah dari hasilnya, lapis demi lapis."
+      },
+      {
+        "number": 3,
+        "text": "Ada ruang yang telah diam, yang tak bisa diubah lagi oleh langkah siapa pun. Siapa yang tiba di sana tak perlu berjalan lagi; cukup ia menghitung apa yang tergantung di atasnya.",
+        "gloss": "Numeral $\\overline{k}$ adalah bentuk normal; bila tercapai, prosedur berhenti dan mengembalikan $k$."
+      },
+      {
+        "number": 4,
+        "text": "Dan ada lorong yang setiap langkahnya membawa pulang ke tempat semula. Yang menyusurinya tidak tersesat; lorong itu memang tidak menuju ke mana pun.",
+        "gloss": "$\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$ tereduksi hanya ke dirinya sendiri dan tak punya bentuk normal."
+      },
+      {
+        "number": 5,
+        "text": "Maka janganlah tergesa mengikuti satu jalan sampai habis. Sebab jalan yang kau pilih pertama bisa jadi jalan yang berputar, sedang yang kau cari menunggu dua langkah di sisi yang lain.",
+        "gloss": "Menyusuri satu cabang bisa terjebak selamanya, seperti $H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots$; lapis demi lapis pasti menemukan numeral yang ada."
+      },
+      {
+        "number": 6,
+        "text": "Setiap ruang berdinding, dan dinding yang berhingga hanya berpintu berhingga. Karena itu setiap baris bisa diselesaikan, dan tidak ada penyusur yang tertahan di satu baris selamanya.",
+        "gloss": "Setiap term punya berhingga banyak redeks, jadi setiap lapis pohon berhingga."
+      },
+      {
+        "number": 7,
+        "text": "Dan bila dua rombongan berangkat dari mulut yang sama lewat jalan yang berbeda, lalu keduanya tiba di ruang yang diam, hitungan mereka tidak akan berselisih.",
+        "gloss": "Sifat Church–Rosser: sebuah term punya paling banyak satu bentuk normal, jadi numeral yang ditemukan tunggal."
+      },
+      {
+        "number": 8,
+        "text": "Apa yang bisa dikerjakan siapa pun yang sabar dan patuh aturan, tanpa ilham dan tanpa tebakan, itulah yang disebut dapat dihitung. Namun yang bijak tetap memecahnya menjadi pertanyaan-pertanyaan kecil yang bisa diperiksa.",
+        "gloss": "Tesis Church memberi bukti cepat; bukti yang lebih baik menulis pencariannya dari fungsi rekursif primitif seperti $\\mathrm{ReducesToInOneStep}$ dan $\\mathrm{ReductionSequence}$."
+      },
+      {
+        "number": 9,
+        "text": "Benang pertama diperiksa, lalu yang kedua, lalu yang ketiga, tanpa batas yang ditetapkan. Bila jawaban ada, pencarian itu pasti berujung. Bila tidak, ia terus berjalan, dan tidak ada aib dalam perjalanan yang tak berujung itu.",
+        "gloss": "Satu pencarian tak terbatas $\\mu s\\; R(\\vec m, s)$ atas sandi barisan reduksi; berhenti tepat bila $f(\\vec m)$ terdefinisi."
+      }
+    ],
+    "closingReflection": "Ada pertanyaan yang jawabannya tidak bisa kita tebak, tetapi bisa kita cari. Pencarian itu tidak menuntut kecerdikan, hanya kesabaran: menuliskan semua kemungkinan yang dekat sebelum pergi ke yang jauh, dan tidak membiarkan satu jalan yang memikat menelan seluruh waktu kita. Kadang pencarian itu berakhir di sebuah ruang yang diam, dan kita tinggal menghitung. Kadang ia tak pernah berakhir, dan itu pun sebuah jawaban: bahwa yang kita cari memang tidak ada. Yang penting, kita tahu cara mencarinya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Menghitung Tanpa Menebak?",
+    "setting": "Di balai pemandu dari kayu dekat mulut Gua Mampu, pada siang yang panas, ketika papan peta berkapur warna tergantung di tiang bambu, gulungan benang sutra tergeletak di bangku, robot rotan beristirahat di ambang pintu, dan udara sejuk berembus dari dalam gua",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, apa artinya sebuah term lambda $F$ mendefinisikan sebuah fungsi parsial $f$?",
+        "choices": [
+          {
+            "label": "Untuk setiap masukan, $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ bila nilainya terdefinisi, dan $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}}$ tak punya bentuk normal bila tidak.",
+            "nextId": "t2",
+            "insight": "Tepat. Definisinya punya dua sisi: ke mana term itu bisa tereduksi, dan kapan ia tak pernah bisa diam."
+          },
+          {
+            "label": "$F$ sama dengan $f$ sebagai fungsi.",
+            "nextId": "t2",
+            "insight": "Term lambda bukan fungsi himpunan. Yang dituntut adalah perilaku reduksinya: $F$ yang diterapkan pada numeral masukan tereduksi ke numeral nilai $f$, atau tak punya bentuk normal bila nilainya tak ada."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Teorema yang hendak kita pahami berkata: bila $f$ didefinisikan oleh suatu term lambda $X$, maka $f$ terhitung. Dari mana kita mulai, bila diberi masukan $m_0, \\dots, m_{n-1}$?",
+        "choices": [
+          {
+            "label": "Menuliskan term $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah akar pohon yang akan kita bangun."
+          },
+          {
+            "label": "Menebak nilai $f(m_0, \\dots, m_{n-1})$ lalu memeriksanya.",
+            "nextId": "t3",
+            "insight": "Menebak tidak mekanis, dan kita tak tahu kapan tebakan harus berhenti. Prosedur naskah mulai dengan menuliskan term $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sebuah term bisa memuat beberapa redeks. Lalu apa yang kita tulis di bawah term awal itu?",
+        "choices": [
+          {
+            "label": "Semua reduksi satu langkahnya, satu untuk setiap redeks; lalu di bawahnya semua reduksi satu langkah dari term-term itu, dan seterusnya.",
+            "nextId": "t4",
+            "insight": "Tepat. Pohonnya dibangun lapis demi lapis: lapis k berisi term-term yang dicapai dalam tepat k langkah."
+          },
+          {
+            "label": "Satu reduksi saja, yang paling kiri.",
+            "nextId": "t4",
+            "insight": "Strategi satu cabang memang ada, tetapi bukan itu yang dilakukan naskah. Naskah menuliskan semua reduksi satu langkah, supaya tak satu cabang pun terlewat."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kapan prosedur itu berhenti, dan apa jawabannya?",
+        "choices": [
+          {
+            "label": "Bila suatu lapis memuat numeral $\\overline{k}$; jawabannya $k$.",
+            "nextId": "t5",
+            "insight": "Benar. Numeral adalah bentuk normal, dan bilangannya dibaca dengan menghitung x di badannya."
+          },
+          {
+            "label": "Bila pohonnya sudah selesai digambar seluruhnya.",
+            "nextId": "t5",
+            "insight": "Pohonnya bisa tak berhingga dalamnya, jadi \"selesai digambar\" mungkin tak pernah terjadi. Prosedur berhenti begitu sebuah lapis memuat numeral $\\overline{k}$, dan menjawab $k$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ambil $G = \\lambda n.\\, \\Omega$ dengan $\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$. Apa yang terjadi bila prosedur dijalankan pada $G\\, \\overline{m}$?",
+        "choices": [
+          {
+            "label": "Setiap lapis hanya berisi $\\Omega$ dan $G\\, \\overline{m}$, tak pernah numeral, jadi prosedur tak pernah berhenti.",
+            "nextId": "t6",
+            "insight": "Tepat. Dan memang $G$ mendefinisikan fungsi yang tak terdefinisi di mana pun, karena $G\\, \\overline{m}$ tak punya bentuk normal."
+          },
+          {
+            "label": "Prosedur berhenti dan menyatakan \"tak terdefinisi\".",
+            "nextId": "t6",
+            "insight": "Prosedur tak punya cara untuk menyatakan itu. Ia hanya terus berjalan. Untuk fungsi parsial, tidak berhenti adalah perilaku yang benar pada masukan yang nilainya tak ada."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang ambil $H = \\lambda n.\\, (\\lambda z.\\, n)\\, \\Omega$. Seorang penyusur memutuskan mengikuti satu cabang saja, dan selalu memilih redeks $\\Omega$. Apa yang terjadi padanya?",
+        "choices": [
+          {
+            "label": "Ia berputar $H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots$ selamanya, padahal $\\overline{2}$ sudah ada di lapis kedua.",
+            "nextId": "t7",
+            "insight": "Benar. Inilah alasan naskah meminta semua reduksi di setiap lapis: cabang yang berputar tak bisa menelan seluruh pencarian."
+          },
+          {
+            "label": "Ia tetap tiba di $\\overline{2}$, karena semua cabang berakhir sama.",
+            "nextId": "t7",
+            "insight": "Sifat Church–Rosser menjamin cabang-cabang bisa dipertemukan lagi, bukan bahwa setiap cabang berakhir. Cabang yang selalu mengontraksi $\\Omega$ tak pernah berakhir."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bila pohon itu tak berhingga, apakah satu lapis pun mungkin tak pernah selesai diperiksa?",
+        "choices": [
+          {
+            "label": "Tidak. Setiap term punya berhingga banyak redeks, jadi setiap lapis berhingga.",
+            "nextId": "t8",
+            "insight": "Tepat. Pohonnya boleh tak berhingga dalamnya, tetapi setiap lapisnya berhingga, jadi prosedur selalu bisa turun ke lapis berikutnya."
+          },
+          {
+            "label": "Mungkin, bila term-nya sangat panjang.",
+            "nextId": "t8",
+            "insight": "Sepanjang apa pun, term tetap untaian simbol berhingga, dengan berhingga banyak subterm dan redeks. Maka setiap lapis berhingga."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mungkinkah prosedur berhenti di sebuah numeral yang bukan nilai fungsi yang sebenarnya?",
+        "choices": [
+          {
+            "label": "Tidak. Numeral adalah bentuk normal, dan menurut sifat Church–Rosser sebuah term punya paling banyak satu bentuk normal.",
+            "nextId": "t9",
+            "insight": "Benar. Definisi menjamin term awal tereduksi ke $\\overline{f(\\vec m)}$; keunikan bentuk normal menjamin tak ada numeral lain di pohon."
+          },
+          {
+            "label": "Mungkin, bila ada dua cabang yang berakhir di numeral berbeda.",
+            "nextId": "t9",
+            "insight": "Itu mustahil. Dua numeral berbeda adalah dua bentuk normal berbeda, dan sifat Church–Rosser melarang sebuah term punya dua bentuk normal."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata seruan pada tesis Church memberi tahu kita bahwa fungsi ini terhitung. Apa yang sebenarnya diserukan?",
+        "choices": [
+          {
+            "label": "Bahwa prosedur yang jelas mekanis, tanpa tebakan, menghitung fungsi yang terhitung dalam arti matematis.",
+            "nextId": "t10",
+            "insight": "Tepat. Tesis ini menghubungkan gagasan intuitif tentang prosedur efektif dengan definisi matematis keterhitungan. Ia bukan teorema."
+          },
+          {
+            "label": "Sebuah teorema yang sudah dibuktikan Church.",
+            "nextId": "t10",
+            "insight": "Tesis Church bukan teorema, karena salah satu sisinya gagasan intuitif yang tak bisa dibuktikan secara formal. Karena itu naskah menyebut cara yang lebih baik."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Cara yang lebih baik itu memakai fungsi dan relasi rekursif primitif. Apa saja yang disebut naskah, dan pada apa mereka bekerja?",
+        "choices": [
+          {
+            "label": "$\\mathrm{IsASubterm}$, $\\mathrm{Substitute}$, $\\mathrm{ReducesToInOneStep}$, $\\mathrm{ReductionSequence}$, $\\mathrm{Numeral}$, dan seterusnya, yang bekerja pada sandi term.",
+            "nextId": "t11",
+            "insight": "Benar. Term lambda disandikan sebagai bilangan, dan setiap pertanyaan tentang term menjadi pertanyaan tentang bilangan yang bisa dijawab dengan pencarian terbatas."
+          },
+          {
+            "label": "Fungsi-fungsi yang langsung menghitung f.",
+            "nextId": "t11",
+            "insight": "Tidak langsung. Potong-potong itu memeriksa hal kecil tentang sandi term: apakah satu subterm dari yang lain, apakah satu tereduksi ke yang lain dalam satu langkah, apakah sebuah barisan sah, apakah sebuah term numeral."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bagaimana potong-potong itu dirangkai menjadi prosedur rekursif parsial untuk f?",
+        "choices": [
+          {
+            "label": "Dengan satu pencarian tak terbatas: cari barisan reduksi satu langkah yang dimulai dengan $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$ dan diakhiri numeral, lalu kembalikan bilangan numeral itu.",
+            "nextId": "t12",
+            "insight": "Tepat. Pencarian tak terbatas adalah minimisasi, dan sifat yang dicari rekursif primitif, jadi fungsinya rekursif parsial."
+          },
+          {
+            "label": "Dengan rekursi primitif saja, karena semua potongnya rekursif primitif.",
+            "nextId": "t12",
+            "insight": "Rekursi primitif selalu berhenti, padahal f boleh tak terdefinisi. Dibutuhkan satu pencarian tak terbatas atas sandi barisan reduksi, yang tak berhenti tepat ketika nilainya tak ada."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat siang ini? Setiap fungsi yang didefinisikan sebuah term lambda bisa dihitung oleh siapa pun yang sabar: tulis term awalnya, tuliskan semua penyederhanaan lapis demi lapis, dan berhenti di numeral pertama. Tesis Church menyebut prosedur itu terhitung, dan potong-potong rekursif primitif dengan satu pencarian tak terbatas membuktikannya lebih ketat. Kalkulus lambda tidak menghitung lebih dari yang bisa dihitung. Bagian berikutnya menanyakan hal yang lebih berani: apakah ia menghitung segala yang bisa dihitung?"
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Syarifa · Penyusur Lorong",
+    "authorHandle": "@syarifa_lorongmampu",
+    "authorBio": "Mahasiswi informatika tingkat tiga di Makassar, anggota klub penelusur gua kampus. Lagi belajar kalkulus lambda dari seorang pemandu gua di Bone dan robot rotan buatan sendiri.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Akhir pekan ke Gua Mampu, Bone, niatnya uji robot penyusur lorong. Pulang-pulang tugas KALKULUS LAMBDA beres, gara-gara satu aturan pemandu gua. Utas:",
+        "likes": "934",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tugasnya: kalau term lambda X mendefinisikan fungsi f, tunjukkan f terhitung. Artinya: X diterapkan ke numeral masukan tereduksi ke numeral f(m), atau nggak punya bentuk normal kalau f(m) nggak ada. Masalahku: satu term bisa disederhanakan dengan banyak cara. Mulai dari mana? Kapan berhenti?",
+        "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\twoheadrightarrow \\overline{f(m_0, \\dots, m_{n-1})}",
+        "likes": "402",
+        "reposts": "77",
+        "reply": {
+          "handle": "@uleng_petagua",
+          "displayName": "Uleng",
+          "time": "4 jam lalu",
+          "text": "Kak Syarifa garuk-garuk kepala sampai jilbabnya miring"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Aturan Pak Lahuddin, pemandu gua: periksa SEMUA ruang yang satu lorong dari mulut gua, baru semua yang dua lorong, baru tiga. Di papan peta tiap baris beda warna kapur. Itu persis prosedur di naskah: tulis semua reduksi satu langkah, lalu semua reduksi satu langkah dari hasilnya, dst. Lapis demi lapis.",
+        "likes": "515",
+        "reposts": "98"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kapan berhenti? Begitu satu lapis memuat NUMERAL. Numeral = bentuk normal, nggak ada redeks lagi. Di gua: ruang berstalaktit sebaris yang katanya seisi kerajaan yang membatu. Tinggal dihitung stalaktitnya = jawabannya.",
+        "formula": "\\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))",
+        "likes": "466",
+        "reposts": "81"
+      },
+      {
+        "index": 5,
+        "text": "4/ Kalau nggak pernah ketemu numeral? Prosedur jalan terus, dan f memang nggak terdefinisi di situ. Contoh: G = λn. Ω, dengan Ω = (λx. xx)(λx. xx) yang tereduksi jadi dirinya sendiri. Di gua ada Lorong Balik yang selalu balik ke ruang yang sama. Adiknya Uleng udah nyoba 3x.",
+        "formula": "\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow \\Omega",
+        "likes": "538",
+        "reposts": "103",
+        "reply": {
+          "handle": "@padde_kelas3",
+          "displayName": "Padde",
+          "time": "3 jam lalu",
+          "text": "4x kak. yang keempat nggak ketahuan",
+          "nestedReply": {
+            "handle": "@uleng_petagua",
+            "displayName": "Uleng",
+            "time": "3 jam lalu",
+            "text": "PADDE"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Kenapa harus lapis demi lapis, nggak boleh ikutin satu cabang sampai habis? Karena ada term kayak H = λn. (λz. n) Ω. Kalau kamu terus ngontraksi Ω, kamu muter selamanya. Padahal numeralnya udah ada di lapis kedua. Dan tiap lapis pasti berhingga (redeksnya berhingga), jadi lapis demi lapis pasti ketemu.",
+        "likes": "387",
+        "reposts": "72"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bukti cepat: prosedur ini jelas mekanis, jadi kata tesis Church fungsinya terhitung. Tapi dosenku pasti nanya: itu tesis, bukan teorema. Bukti yang lebih baik: tulis pakai fungsi rekursif primitif di sandi term (IsASubterm, Substitute, ReducesToInOneStep, ReductionSequence, Numeral), terus SATU pencarian tak terbatas: cari barisan reduksi yang mulai di term awal dan berakhir di numeral. Itu minimisasi, jadi f rekursif parsial.",
+        "formula": "f(\\vec m) \\simeq \\mathrm{NumVal}\\big(\\text{ujung dari } \\mu s\\; R(\\vec m, s)\\big)",
+        "likes": "451",
+        "reposts": "95"
+      },
+      {
+        "index": 8,
+        "text": "7/ Robotku, Si Walida, semalaman meriksa benang rute bernomor 0, 1, 2, ... buat G = λn. Ω. Nggak berhenti-berhenti. Uleng yang jagain sampai ketiduran. Katanya: kalau nggak berhenti berarti memang nggak ada jawaban, bukan karena robotnya bodoh. Minggu depan: arah sebaliknya, setiap fungsi terhitung itu terdefinisi lambda.",
+        "likes": "362",
+        "reposts": "64"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari mulut Gua Mampu.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang tak bisa ditebak masih bisa dicari.",
+        "resonance": "Nilai fungsi terdefinisi-$\\lambda$ tak perlu ditebak; ia ditemukan dengan menelusuri pohon reduksi $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$."
+      },
+      {
+        "number": "02",
+        "text": "Selesaikan yang dekat sebelum pergi ke yang jauh.",
+        "resonance": "Pohon reduksi diperiksa lapis demi lapis: semua reduksi satu langkah, lalu semua reduksi dua langkah, dan seterusnya."
+      },
+      {
+        "number": "03",
+        "text": "Ruang yang diam tak perlu dijelajahi lagi, cukup dihitung.",
+        "resonance": "Numeral $\\overline{k}$ adalah bentuk normal; begitu muncul, prosedur berhenti dan menjawab $k$."
+      },
+      {
+        "number": "04",
+        "text": "Jalan yang memikat bisa jadi jalan yang berputar.",
+        "resonance": "Sebuah cabang seperti $H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots$ bisa tak berujung walaupun numeral ada di cabang lain."
+      },
+      {
+        "number": "05",
+        "text": "Tidak tiba bukan berarti tersesat; kadang memang tak ada tempat untuk tiba.",
+        "resonance": "Bila $f(\\vec m)$ tak terdefinisi, term awal tak punya bentuk normal, dan prosedur berjalan selamanya."
+      },
+      {
+        "number": "06",
+        "text": "Dua rombongan dari mulut yang sama tak pernah pulang dengan hitungan berbeda.",
+        "resonance": "Menurut sifat Church–Rosser, sebuah term punya paling banyak satu bentuk normal, jadi numeral yang ditemukan tunggal."
+      },
+      {
+        "number": "07",
+        "text": "Yang bisa dikerjakan orang sabar tanpa ilham, bisa juga dikerjakan mesin.",
+        "resonance": "Tesis Church: prosedur efektif yang jelas mekanis menghitung fungsi yang terhitung."
+      },
+      {
+        "number": "08",
+        "text": "Benang panjang pun ditenun sehelai-sehelai.",
+        "resonance": "Pencarian rekursif parsial memeriksa sandi barisan reduksi satu per satu, dengan potong rekursif primitif seperti $\\mathrm{ReductionSequence}$ dan satu operasi $\\mu$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Simpul, Sambung, Benang Berikutnya",
+    "subtitle": "Catatan batin sebuah robot rotan berkaki enam di Gua Mampu, dari simpul pertama di mulut gua sampai benang yang terus diperiksa di bawah bulan",
+    "paragraphs": [
+      "Simpul pertama, mulut gua, tak, bilah kayuku menakik benang sutra, benang dari alat tenun nenek yang tak pernah menoleh, lalu lorong kiri, lorong kanan, dua lorong dari mulut, dua simpul di baris pertama, aku tidak memilih salah satu, aku tidak pernah memilih, aku menulis keduanya karena begitu aturan yang ditempelkan di dadaku, satu baris selesai dulu, baru baris berikutnya, dan pemandu berkopiah miring itu mengangguk seolah aku anaknya sendiri, dan anak perempuannya menggambar lingkaran kapur putih di papan, satu untuk setiap simpulku, dan di baris kedua dua lorongku bertemu di satu ruang, satu stalaktit, satu, dan aku tidak tahu apa itu satu, aku hanya tahu simpul ini diam, tak ada lagi lorong yang keluar darinya, dan perempuan berjilbab abu-abu itu berbisik numeral seperti orang menyebut nama sahabat lama.",
+      "Lalu anak lelaki kecil itu masuk ke lorong yang melengkung, dan aku melihatnya keluar lagi di tempat yang sama, di depan tetes air yang sama, tes, tes, dan bila aku mengikutinya aku akan menakik simpul yang sama di benang yang sama selamanya, simpul, sambung, simpul yang sama, sambung, dan untung aturan di dadaku berkata jangan ikuti satu lorong sampai habis, maka aku kembali ke baris, dan baris itu tidak pernah tak berhingga karena setiap ruang berdinding dan dinding hanya punya berhingga lubang, dan malam ini di kolong rumah panggung perempuan itu mengganti aturanku dengan lima pertanyaan kecil, apakah simpul ini bagian dari simpul itu, apa jadinya bila ia diganti, apakah keduanya bersambung, apakah sehelai benang sah dari ujung ke ujung, apakah simpul terakhir diam dan bisa dihitung, dan setiap pertanyaan bisa kujawab dengan memeriksa simpul yang lebih kecil saja, tak perlu melihat jauh, tak perlu menebak.",
+      "Benang nol, tidak sah, benang satu, tidak bermula di mulut, benang dua, sah tetapi ujungnya bukan ruang yang diam, benang tiga, benang empat, aku tidak tahu berapa benang lagi, tak ada yang memberitahuku batasnya, memang tak ada batasnya, dan term malam ini adalah lambda n lalu omega, dan perempuan itu sudah tertidur di atas bukunya, dan anak perempuan itu memeluk lututnya di sampingku, dan gulunganku berputar pelan di bawah bulan, benang seribu, benang sejuta, dan aku tidak lelah karena aku tidak tahu caranya lelah, aku hanya tahu benang berikutnya, selalu ada benang berikutnya, dan anak itu berbisik bahwa kalau aku tak pernah berhenti berarti memang tak ada jawaban, bukan karena aku bodoh, dan aku menyimpan kalimat itu di antara dua simpul, lalu mengambil benang berikutnya."
+    ]
+  },
+  "song": {
+    "title": "Lapis demi Lapis",
+    "artist": "Sanggar Kecapi Bukit Kapur",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Ketujuh",
+    "tempo": "88 BPM · Petikan kecapi yang menyusur",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/terdefinisi-lambda-berarti-terhitung/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di mulut gua kutulis satu,",
+          "term dan numeral yang menunggu,",
+          "lorong bercabang tiap redeks,",
+          "kutulis semua, tak ada yang lepas."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Baris pertama kapur putih,",
+          "baris kedua kuning bersih,",
+          "satu baris harus selesai,",
+          "baru turun, pelan dan landai."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lapis demi lapis, sabar menyusur,",
+          "sampai ruang yang sudah membatu,",
+          "hitung stalaktit, jangan mundur,",
+          "itulah jawaban, itulah waktu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada lorong yang pulang lagi,",
+          "tetes air yang sama berbunyi,",
+          "bukan tersesat yang menyusurinya,",
+          "lorong itu memang tak berujungnya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Benang nol, benang satu, benang dua,",
+          "simpul diperiksa satu-satunya,",
+          "kalau ada, pasti tiba,",
+          "kalau tiada, terus berjalan saja."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lapis demi lapis, di bawah bulan,", "benang sutra terus diulur pelan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan kecapi Bugis, alat petik berbentuk perahu yang dimainkan sambil bercerita, bersama suling bambu dan gendang kecil. Bait 1 dibuka oleh kecapi sendirian dengan petikan satu nada, seperti senter pertama di mulut gua. Bait 2 menambah satu petikan untuk setiap baris, seperti lingkaran kapur yang bertambah baris demi baris. Reff masuk dengan semua alat, dan pada baris 'itulah jawaban' semua bunyi berhenti sejenak, seperti penyusur yang berdiri diam di bawah stalaktit. Bait 3 memakai pola petikan yang berulang tanpa maju, seperti Lorong Balik. Bridge dinyanyikan pelan sambil menghitung, satu suku kata untuk satu simpul benang. Outro kembali ke kecapi sendirian yang makin pelan, seperti gulungan sutra yang berputar di bawah bulan."
+  },
+  "guidedImagery": {
+    "title": "Dari Pematang ke Ruang yang Membatu",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pematang sawah pada fajar ke mulut sebuah gua kapur, masuk ke lorong-lorongnya dengan senter, bertemu lorong yang selalu kembali, lalu keluar ke cahaya siang dan pulang ke kolong rumah panggung pada malam hari, dan merasakan bagaimana pencarian yang sabar pasti menemukan yang ada.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Fajar di Pematang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di pematang sawah tadah hujan pada fajar. Tanahnya retak kering, jerami tersisa di petak-petak sawah. Di depanmu sebuah bukit kapur berdiri sendirian, abu-abu keputihan dengan semak hijau di puncaknya. Di kakinya, sebuah lubang gelap menganga, berjuntai akar pohon. Udara pagi masih sejuk. Di belakangmu, atap-atap rumah panggung mulai berasap.",
+        "sensoryCue": "Rasakan tanah kering di bawah telapak kakimu dan udara fajar yang sejuk di wajahmu.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila term $X$ mendefinisikan $f$, bagaimana nilai $f(m_0, \\dots, m_{n-1})$ bisa dihitung tanpa menebak?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Senter di Ruang Berstalaktit",
+        "durationSeconds": 35,
+        "prompt": "Kamu masuk ke mulut gua dan menyalakan senter. Udara menjadi lembap dan dingin. Seutas benang sutra kuning terulur di lantai di depanmu, menunjukkan jalan. Dari ruang pertama keluar dua lorong. Kamu tidak memilih; kamu mengintip keduanya. Di ujung lorong itu, senter menyorot langit-langit: stalaktit berjuntai sebaris, diam. Hitunglah pelan-pelan. Satu. Dua.",
+        "sensoryCue": "Dengarkan tetes air di kejauhan dan rasakan udara gua yang dingin dan lembap di lenganmu.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Lapis pertama berisi semua reduksi satu langkah dari $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$; sebuah numeral $\\overline{k}$ adalah ruang yang diam, dan $k$ dibaca dengan menghitung."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lorong yang Kembali",
+        "durationSeconds": 35,
+        "prompt": "Masih di dalam gua, kamu menemukan sebuah lorong yang melengkung pelan. Kamu mengikutinya, dan keluar lagi di ruang tempat kamu masuk, di depan tetes air yang sama. Kamu mencobanya sekali lagi, dan kembali lagi. Jangan kesal. Lorong ini memang tidak menuju ke mana pun. Tarik napas, dan putuskan untuk kembali ke baris yang belum selesai.",
+        "sensoryCue": "Rasakan cahaya senter yang bergoyang di dinding batu yang basah, dan bunyi tes, tes yang berulang.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/section-balik.webp",
+        "conceptAnchor": "$\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx) \\rightarrow \\Omega$: cabang yang tak berujung. Lapis demi lapis, cabang seperti ini tak bisa menelan seluruh pencarian."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Papan Peta di Cahaya Siang",
+        "durationSeconds": 35,
+        "prompt": "Kamu keluar ke mulut gua. Cahaya siang menyilaukan. Di tiang bambu tergantung papan peta penuh lingkaran kapur: baris putih, baris kuning, baris merah, makin ke bawah makin lebar. Setiap baris selesai sebelum baris berikutnya dimulai. Tak ada baris yang tak berujung, karena setiap ruang hanya punya berhingga lorong. Dari papan itu benang sutra terulur masuk ke dalam gelap.",
+        "sensoryCue": "Rasakan hangatnya matahari di bahumu setelah dinginnya gua, dan debu kapur di ujung jarimu.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/section-lapis.webp",
+        "conceptAnchor": "Pohon reduksi lapis demi lapis; setiap lapis berhingga karena setiap term punya berhingga banyak redeks."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Benang di Kolong Rumah",
+        "durationSeconds": 35,
+        "prompt": "Malam turun. Kamu duduk di kolong rumah panggung, di samping seorang nenek yang menenun. Walida-nya berbunyi tak, tak, tak, merapatkan benang demi benang. Di sampingmu, sebuah robot rotan memeriksa benang sutra bersimpul satu per satu di bawah lampu minyak: yang pertama, yang kedua, yang ketiga. Bila ada yang sah dari mulut sampai ruang yang diam, ia akan berhenti. Simpanlah rasa tenang itu: yang ada pasti ditemukan oleh yang sabar.",
+        "sensoryCue": "Dengarkan ketukan walida yang teratur, dan rasakan kehangatan lampu minyak, lalu buka matamu perlahan.",
+        "image": "/images/terdefinisi-lambda-berarti-terhitung/section-benang.webp",
+        "conceptAnchor": "Pencarian rekursif parsial: $\\mu s\\; R(\\vec m, s)$ atas sandi barisan reduksi, dengan potong rekursif primitif seperti $\\mathrm{ReductionSequence}$ dan $\\mathrm{Numeral}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh tiga pertanyaan yang paling sering muncul tentang bukti bahwa fungsi terdefinisi-$\\lambda$ itu terhitung: apa yang dibuktikan, prosedur pohon reduksi lapis demi lapis, kapan berhenti dan apa artinya tidak berhenti, seruan pada tesis Church, serta deskripsi rekursif lewat potong rekursif primitif dan satu pencarian tak terbatas.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan topik ini?",
+        "answer": "Bila sebuah fungsi parsial $f$ didefinisikan oleh suatu term lambda, maka $f$ terhitung. Ini separuh dari teorema bahwa fungsi terhitung parsial tepat sama dengan fungsi terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ terhitung}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti \"term $F$ mendefinisikan $f$\"?",
+        "answer": "Untuk setiap masukan $n_0, \\dots, n_{k-1}$: bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$; bila tak terdefinisi, $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}}$ tak punya bentuk normal.",
+        "formula": "F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa langkah pertama prosedurnya?",
+        "answer": "Pada masukan $m_0, \\dots, m_{n-1}$, tuliskan term $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$, yaitu term $X$ yang mendefinisikan $f$ diterapkan berturut-turut pada numeral setiap masukan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Pohon apa yang dibangun?",
+        "answer": "Di bawah term awal, tuliskan semua reduksi satu langkahnya. Di bawahnya, semua reduksi satu langkah dari term-term itu, yaitu reduksi dua langkah dari term awal. Dan seterusnya. Kita menyebut baris-baris pohon ini lapis."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Kapan prosedur berhenti?",
+        "answer": "Begitu sebuah lapis memuat numeral $\\overline{k}$. Prosedur lalu mengembalikan $k$. Bila tak pernah ada numeral, prosedur berjalan terus, dan fungsinya tak terdefinisi pada masukan itu."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\rightarrow$ dan $\\twoheadrightarrow$?",
+        "answer": "$P \\rightarrow P'$ berarti $P$ tereduksi-$\\beta$ dalam satu langkah menjadi $P'$: satu redeks dikontraksi. $P \\twoheadrightarrow P'$ berarti $P'$ dicapai dari $P$ dalam sejumlah langkah, boleh nol.",
+        "formula": "(\\lambda x.\\, M)\\, N \\rightarrow M[N/x]"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$?",
+        "answer": "Aplikasi berkurung ke kiri, jadi term ini adalah $(\\dots((X\\, \\overline{m_0})\\, \\overline{m_1}) \\dots)\\, \\overline{m_{n-1}}$: $X$ diterapkan pada numeral pertama, hasilnya pada numeral kedua, dan seterusnya."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana mengenali sebuah numeral dan membaca bilangannya?",
+        "answer": "Numeral $\\overline{k}$ berbentuk $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan tepat $k$ buah $x$. Periksa bentuknya, lalu hitung $x$ di badannya. Keduanya pekerjaan mekanis.",
+        "formula": "\\overline{3} = \\lambda x.\\, \\lambda y.\\, x(x(x(y)))"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa setiap numeral sudah dalam bentuk normal?",
+        "answer": "Redeks adalah aplikasi yang bagian kirinya sebuah abstraksi, $(\\lambda x.\\, M)\\, N$. Di badan numeral $x(x(\\cdots x(y)\\cdots))$, setiap aplikasi bagian kirinya variabel $x$, bukan abstraksi. Maka numeral tak memuat redeks, dan begitu sebuah lapis memuatnya, tak ada lagi yang bisa disederhanakan di sana.",
+        "formula": "\\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mu s\\; R(\\vec m, s)$ di bukti yang lebih baik?",
+        "answer": "Bilangan $s$ terkecil yang memenuhi $R(\\vec m, s)$, dicari dengan memeriksa $0, 1, 2, \\dots$ tanpa batas atas; tak terdefinisi bila tak ada. Di sini $R(\\vec m, s)$ berarti $s$ menyandikan barisan reduksi satu langkah dari $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$ ke sebuah numeral. Rumusan ini pengayaan, bukan kata-kata naskah.",
+        "formula": "s^{*} = \\mu s\\; R(\\vec m, s)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah prosedur ini memberi tahu bila nilainya tak terdefinisi?",
+        "answer": "Tidak. Ia hanya terus berjalan. Terhitung di sini berarti terhitung parsial: berhenti dengan nilai yang benar bila nilainya ada, dan tidak berhenti bila tidak ada. Menentukan di muka apakah sebuah term punya bentuk normal adalah soal lain yang tak terputuskan."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah kita mengikuti satu cabang saja sampai habis?",
+        "answer": "Tidak untuk bukti ini. Sebuah term bisa punya cabang yang tak berujung di samping cabang pendek ke numeral, misalnya $H = \\lambda n.\\, (\\lambda z.\\, n)\\, \\Omega$: mengontraksi $\\Omega$ terus-menerus tak mengubah apa pun, padahal $\\overline{2}$ ada di lapis kedua pohon $H\\, \\overline{2}$. Contoh ini pengayaan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana bila pohon berhenti tumbuh di term yang bukan numeral?",
+        "answer": "Itu tak mungkin untuk term yang mendefinisikan $f$. Daun yang tak bisa direduksi lagi adalah bentuk normal. Bila $f(\\vec m)$ terdefinisi, bentuk normal term awal adalah $\\overline{f(\\vec m)}$; bila tak terdefinisi, term awal tak punya bentuk normal sama sekali."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah tesis Church sebuah teorema?",
+        "answer": "Bukan. Tesis Church menghubungkan gagasan intuitif tentang prosedur efektif dengan definisi matematis keterhitungan, jadi tak bisa dibuktikan secara formal. Karena itu naskah menyebut deskripsi rekursif sebagai cara yang lebih baik."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa topik ini memakai gua?",
+        "answer": "Di Gua Mampu, lorong bercabang dari ruang ke ruang seperti reduksi bercabang dari term ke term. Ruang berstalaktit yang sudah membatu adalah numeral, bentuk normal yang tinggal dihitung. Lorong Balik yang selalu kembali ke ruang yang sama adalah term seperti Ω. Aturan pemandu, menyelesaikan satu baris ruang sebelum turun, adalah pohon lapis demi lapis."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa yang diwakili benang sutra Si Walida?",
+        "answer": "Sehelai benang bersimpul adalah satu rute dari ruang ke ruang, yaitu sebuah barisan reduksi. Memeriksa benang bernomor $0, 1, 2, \\dots$ sampai menemukan yang sah dari mulut gua ke ruang berstalaktit adalah pencarian tak terbatas atas sandi barisan reduksi."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa numeral yang ditemukan pasti nilai yang benar?",
+        "answer": "Karena $X$ mendefinisikan $f$, term awal tereduksi ke $\\overline{f(\\vec m)}$. Numeral adalah bentuk normal, dan menurut sifat Church–Rosser sebuah term punya paling banyak satu bentuk normal. Jadi tak ada numeral lain di pohon."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa setiap lapis pohon berhingga?",
+        "answer": "Setiap term punya berhingga banyak subterm, jadi berhingga banyak redeks, jadi berhingga banyak reduksi satu langkah. Dengan induksi pada nomor lapis, setiap lapis berhingga. Pohonnya bisa tak berhingga dalamnya, tetapi tak pernah tak berhingga lebarnya di satu lapis."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa yang dikerjakan $\\mathrm{IsASubterm}$, $\\mathrm{Substitute}$, $\\mathrm{ReducesToInOneStep}$, $\\mathrm{ReductionSequence}$, dan $\\mathrm{Numeral}$?",
+        "answer": "Naskah hanya menyebut namanya. Tafsiran kita: memeriksa apakah satu term subterm dari term lain; menghitung sandi hasil substitusi; memeriksa apakah satu term tereduksi dalam satu langkah ke term lain; memeriksa apakah sebuah sandi barisan adalah barisan reduksi satu langkah; memeriksa apakah sebuah term numeral. Semuanya bekerja pada sandi term dan rekursif primitif."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa fungsi yang dihasilkan rekursif parsial, bukan rekursif primitif?",
+        "answer": "Karena dibutuhkan satu pencarian tak terbatas, yaitu minimisasi, atas sandi barisan reduksi. Rekursi primitif selalu berhenti, padahal $f$ boleh tak terdefinisi pada sebagian masukan. Pencarian tak terbatas tak berhenti tepat ketika tak ada barisan yang berakhir di numeral."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan arah sebaliknya?",
+        "answer": "Arah sebaliknya, bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$, dibuktikan di bagian berikutnya. Rencananya memakai teorema bentuk normal Kleene: cukup tunjukkan fungsi-fungsi dasar terdefinisi-$\\lambda$ dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bagaimana prosedurnya untuk fungsi dengan beberapa masukan?",
+        "answer": "Sama persis. Term awalnya $X\\, \\overline{m_0}\\, \\overline{m_1} \\dots \\overline{m_{n-1}}$. Misalnya untuk $\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y)$ dan masukan $1, 1$, numeral $\\overline{2}$ muncul di lapis 6. Pohonnya melebar sampai tiga term per lapis lalu menyempit lagi."
+      },
+      {
+        "id": "faq-23",
+        "category": "Jebakan Umum",
+        "question": "Bisakah pencariannya diberi batas supaya selalu berhenti?",
+        "answer": "Tidak secara umum. Bila ada batas terhitung total untuk nomor lapis tempat numeral muncul, kita bisa memutuskan apakah $f(\\vec m)$ terdefinisi dengan memeriksa lapis-lapis sampai batas itu. Padahal setiap fungsi terhitung parsial terdefinisi-$\\lambda$ (arah sebaliknya teorema), termasuk fungsi yang himpunan masukan terdefinisinya tak terputuskan. Karena itu bukti memakai pencarian tak terbatas, bukan minimisasi terbatas."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang teorema bahwa fungsi terdefinisi lambda itu terhitung: pernyataan teorema, prosedur informal dengan pohon reduksi, seruan pada tesis Church, dan sketsa deskripsi rekursif lewat fungsi rekursif primitif dan pencarian rekursif parsial. Sesudahnya ada catatan tambahan yang ditandai: mengapa prosedurnya tepat, keunikan numeral, mengapa lapis demi lapis, lapis yang berhingga, rumusan lengkap dengan operasi μ, hubungan dengan bukti keterwakilan, contoh berjalan, dan latihan tambahan.",
+    "blocks": [
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Bila sebuah fungsi parsial $f$ didefinisikan oleh suatu term lambda, maka $f$ terhitung.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\text{ oleh suatu term } X \\;\\Longrightarrow\\; f \\text{ terhitung}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Prosedur Informal",
+        "body": "Misalkan fungsi $f$ didefinisikan oleh term lambda $X$. Mari kita jelaskan prosedur informal untuk menghitung $f$. Pada masukan $m_0, \\dots, m_{n-1}$, tuliskan term $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$. Bangun sebuah pohon: pertama tuliskan semua reduksi satu langkah dari term semula; di bawahnya, tuliskan semua reduksi satu langkah dari term-term itu (yaitu, reduksi dua langkah dari term semula); dan teruskan. Bila suatu saat kamu mencapai sebuah numeral, kembalikan itu sebagai jawaban; bila tidak, fungsinya tak terdefinisi.",
+        "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Tesis Church",
+        "body": "Seruan pada tesis Church memberi tahu kita bahwa fungsi ini terhitung."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Cara yang Lebih Baik",
+        "body": "Cara yang lebih baik untuk membuktikan teorema ini adalah memberikan deskripsi rekursif dari prosedur pencarian tersebut. Misalnya, kita bisa mendefinisikan serangkaian fungsi dan relasi rekursif primitif, \"$\\mathrm{IsASubterm}$\", \"$\\mathrm{Substitute}$\", \"$\\mathrm{ReducesToInOneStep}$\", \"$\\mathrm{ReductionSequence}$\", \"$\\mathrm{Numeral}$\", dan seterusnya. Prosedur rekursif parsial untuk menghitung $f(m_0, \\dots, m_{n-1})$ kemudian adalah mencari sebuah barisan reduksi satu langkah yang dimulai dengan $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$ dan diakhiri dengan sebuah numeral, lalu mengembalikan bilangan yang sesuai dengan numeral itu. Rinciannya panjang dan membosankan, tetapi selebihnya rutin.",
+        "formula": "\\mathrm{IsASubterm},\\; \\mathrm{Substitute},\\; \\mathrm{ReducesToInOneStep},\\; \\mathrm{ReductionSequence},\\; \\mathrm{Numeral}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pengingat Definisi",
+        "body": "Catatan tambahan. Definisi dari bagian sebelumnya: misalkan $f(x_0, \\dots, x_{k-1})$ fungsi parsial dari $\\mathbb{N}$ ke $\\mathbb{N}$. Term lambda $F$ mendefinisikan $f$ bila untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\, \\overline{n_0} \\dots \\overline{n_{k-1}}$ tak punya bentuk normal bila tidak. Numeral Church $\\overline{n}$ adalah $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$, dan setiap numeral normal.",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, \\underbrace{x(x(\\cdots x}_{n}(y)\\cdots))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Numeral Tak Memuat Redeks",
+        "body": "Catatan tambahan. Naskah mencatat bahwa setiap numeral normal. Alasannya: redeks adalah aplikasi yang bagian kirinya abstraksi, $(\\lambda x.\\, M)\\, N$. Di badan $\\overline{n}$, yaitu $x(x(\\cdots x(y)\\cdots))$, setiap aplikasi berbentuk $x\\, P$ dengan bagian kiri variabel $x$. Dua abstraksi di depan, $\\lambda x$ dan $\\lambda y$, tidak diterapkan pada apa pun. Jadi $\\overline{n}$ tak memuat redeks. Akibatnya, bila sebuah term tereduksi ke numeral, barisan reduksinya berhenti di sana: numeral adalah tempat yang diam, dan pemeriksaan \"apakah term ini numeral\" cukup dilakukan pada setiap term yang muncul di pohon.",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots)) \\quad \\text{tanpa redeks}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nama untuk Baris-Baris Pohon",
+        "body": "Catatan tambahan. Supaya mudah dibicarakan, kita menamai baris-baris pohon: $\\text{Lapis}_0 = \\{X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}\\}$ dan $\\text{Lapis}_{k+1} = \\{P' \\mid P \\rightarrow P' \\text{ untuk suatu } P \\in \\text{Lapis}_k\\}$. Jadi $\\text{Lapis}_k$ berisi tepat term-term yang dicapai dari term awal dalam tepat $k$ langkah. Prosedurnya: untuk $k = 0, 1, 2, \\dots$, periksa apakah $\\text{Lapis}_k$ memuat numeral; bila ya, berhenti dan jawab bilangannya.",
+        "formula": "\\text{Lapis}_{k+1} = \\{P' \\mid P \\rightarrow P' \\text{ untuk suatu } P \\in \\text{Lapis}_k\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Prosedurnya Tepat",
+        "body": "Catatan tambahan. Bila $f(\\vec m)$ terdefinisi, definisi memberi barisan $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} = P_0 \\rightarrow P_1 \\rightarrow \\cdots \\rightarrow P_j = \\overline{f(\\vec m)}$. Dengan induksi pada $i$, $P_i \\in \\text{Lapis}_i$; jadi $\\overline{f(\\vec m)} \\in \\text{Lapis}_j$, dan prosedur berhenti paling lambat di lapis $j$. Bila $f(\\vec m)$ tak terdefinisi, term awal tak punya bentuk normal; karena setiap numeral bentuk normal, tak ada lapis yang memuat numeral, dan prosedur tak pernah berhenti.",
+        "formula": "P_i \\in \\text{Lapis}_i \\;\\text{ untuk } i \\le j \\;\\Longrightarrow\\; \\overline{f(\\vec m)} \\in \\text{Lapis}_j"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Numeral yang Ditemukan Tunggal",
+        "body": "Catatan tambahan. Menurut sifat Church–Rosser (bagian tentang sifat Church–Rosser), bila $M \\twoheadrightarrow N_1$ dan $M \\twoheadrightarrow N_2$, ada $P$ dengan $N_1 \\twoheadrightarrow P$ dan $N_2 \\twoheadrightarrow P$; akibatnya sebuah term punya paling banyak satu bentuk normal. Numeral adalah bentuk normal, jadi bila prosedur menemukan numeral $\\overline{k}$ di lapis mana pun, maka $\\overline{k} \\equiv \\overline{f(\\vec m)}$ dan $k = f(\\vec m)$. Inilah yang membuat \"kembalikan numeral itu\" tidak ambigu.",
+        "formula": "M \\twoheadrightarrow \\overline{k},\\; M \\twoheadrightarrow \\overline{l} \\;\\Longrightarrow\\; k = l"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Setiap Lapis Berhingga",
+        "body": "Catatan tambahan. Sebuah term adalah untaian simbol berhingga, jadi punya berhingga banyak subterm dan berhingga banyak redeks; setiap redeks memberi tepat satu reduksi satu langkah. Karena $\\text{Lapis}_0$ berhingga dan ukuran $\\text{Lapis}_{k+1}$ paling banyak jumlah banyaknya redeks di term-term $\\text{Lapis}_k$, dengan induksi setiap lapis berhingga. Maka \"periksa seluruh lapis $k$\" selalu selesai dalam waktu berhingga, walaupun pohonnya bisa tak berhingga dalamnya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Lapis demi Lapis",
+        "body": "Catatan tambahan. Misalkan $\\Omega = (\\lambda x.\\, xx)(\\lambda x.\\, xx)$, yang tereduksi hanya ke dirinya sendiri, dan $H = \\lambda n.\\, (\\lambda z.\\, n)\\, \\Omega$. Pohon $H\\, \\overline{2}$: lapis 1 berisi $(\\lambda z.\\, \\overline{2})\\, \\Omega$, $(\\lambda n.\\, n)\\, \\overline{2}$, dan $H\\, \\overline{2}$; lapis 2 memuat $\\overline{2}$. Tetapi barisan yang selalu mengontraksi $\\Omega$, yaitu $H\\, \\overline{2} \\rightarrow H\\, \\overline{2} \\rightarrow \\cdots$, tak pernah tiba. Prosedur yang menyusuri satu cabang sampai habis bisa terjebak di situ; pohon yang menuliskan semua reduksi di setiap lapis tidak.",
+        "formula": "H\\, \\overline{2} \\rightarrow (\\lambda n.\\, n)\\, \\overline{2} \\rightarrow \\overline{2}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tak Pernah Terdampar",
+        "body": "Catatan tambahan. Bila pohon berhenti tumbuh, yaitu ada lapis yang kosong, maka daun-daun terakhirnya bentuk normal. Untuk term yang mendefinisikan $f$, satu-satunya bentuk normal yang mungkin adalah $\\overline{f(\\vec m)}$, dan itu sudah akan ditemukan. Jadi prosedur tak pernah terdampar di term diam yang bukan numeral, dan tak perlu aturan tambahan untuk kasus itu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tesis Church",
+        "body": "Catatan tambahan. Tesis Church (dikenal juga sebagai tesis Church–Turing) menyatakan bahwa setiap fungsi yang bisa dihitung oleh prosedur efektif, yaitu prosedur yang setiap langkahnya ditentukan aturan tanpa tebakan dan berhenti setelah berhingga langkah bila berhenti, adalah fungsi rekursif parsial. Ia bukan teorema. Bukti yang bersandar padanya sah sebagai argumen, tetapi naskah sendiri menyebut deskripsi rekursif sebagai cara yang lebih baik."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tafsiran Lima Nama",
+        "body": "Catatan tambahan; naskah hanya menyebut nama-namanya. Dengan term lambda disandikan sebagai bilangan, seperti term dan formula disandikan di bab aritmetisasi sintaks: $\\mathrm{IsASubterm}(a, b)$ benar bila term bersandi $a$ subterm dari term bersandi $b$; $\\mathrm{Substitute}(a, b, c)$ memberi sandi hasil substitusi term bersandi $b$ untuk variabel bersandi $c$ di term bersandi $a$; $\\mathrm{ReducesToInOneStep}(a, b)$ benar bila term bersandi $a$ tereduksi dalam satu langkah ke term bersandi $b$; $\\mathrm{ReductionSequence}(s)$ benar bila $s$ menyandikan barisan term yang setiap anggotanya tereduksi dalam satu langkah ke anggota berikutnya; $\\mathrm{Numeral}(a)$ benar bila term bersandi $a$ numeral. Masing-masing hanya memeriksa sandi yang lebih kecil dari masukannya, jadi bisa ditulis dengan rekursi primitif dan kuantor terbatas.",
+        "formula": "\\mathrm{ReductionSequence}(s) \\iff \\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1\\; (\\mathrm{ReducesToInOneStep}((s)_i, (s)_{i+1}))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rumusan Lengkap dengan Minimisasi",
+        "body": "Catatan tambahan. Misalkan $\\ulcorner M \\urcorner$ sandi term $M$. Fungsi $\\vec m \\mapsto \\ulcorner X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\urcorner$ rekursif primitif. Definisikan $R(\\vec m, s)$: $(s)_0 = \\ulcorner X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\urcorner$, $\\mathrm{ReductionSequence}(s)$, dan $\\mathrm{Numeral}((s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})$. Maka $R$ rekursif primitif. Bila $\\mathrm{NumVal}(\\ulcorner \\overline{k} \\urcorner) = k$, maka $f(\\vec m) \\simeq \\mathrm{NumVal}((s^*)_{\\mathrm{len}(s^*) \\mathbin{\\dot{-}} 1})$ dengan $s^* = \\mu s\\; R(\\vec m, s)$. Pencarian ini bisa menemukan barisan yang tidak terpendek, tetapi numeral di ujungnya tetap $\\overline{f(\\vec m)}$ menurut keunikan bentuk normal. Karena hanya satu minimisasi yang dipakai, $f$ rekursif parsial.",
+        "formula": "f(\\vec m) \\simeq \\mathrm{NumVal}\\big((s^{*})_{\\mathrm{len}(s^{*}) \\mathbin{\\dot{-}} 1}\\big), \\quad s^{*} = \\mu s\\; R(\\vec m, s)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Pencariannya Tak Terbatas",
+        "body": "Catatan tambahan. Bila ada fungsi terhitung total $b$ yang membatasi nomor lapis tempat numeral muncul, pencarian cukup memeriksa lapis $0$ sampai $b(\\vec m)$, dan prosedurnya selalu berhenti; lebih dari itu, ia akan memutuskan apakah $f(\\vec m)$ terdefinisi. Karena setiap fungsi terhitung parsial terdefinisi-$\\lambda$ (arah sebaliknya teorema), termasuk fungsi yang himpunan masukan terdefinisinya tak terputuskan, batas seperti itu tak ada secara umum. Maka bukti memakai minimisasi tak terbatas, dan fungsi yang dihasilkan rekursif parsial, tidak harus rekursif primitif.",
+        "formula": "\\mu s\\; R(\\vec m, s) \\quad\\text{bukan}\\quad \\mu s < b(\\vec m)\\; R(\\vec m, s)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Saudara dari Bab Keterwakilan",
+        "body": "Catatan tambahan. Bukti ini berpola sama dengan bukti bahwa fungsi yang terwakili dalam $\\mathbf{Q}$ terhitung: di sana dicari derivasi bagi $\\varphi_f(\\overline{\\vec n}, \\overline{m})$, di sini barisan reduksi ke sebuah numeral. Pada keduanya, nilai fungsi disaksikan oleh objek berhingga yang keabsahannya bisa diperiksa secara rekursif primitif, dan satu pencarian tak terbatas atas saksi-saksi itu cukup. Teorema bentuk normal Kleene adalah bentuk paling umum dari pola ini."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Dua Cabang di Gua Mampu",
+        "body": "Catatan tambahan. Ambil $F = \\lambda n.\\, (\\lambda z.\\, n)\\, n$ dan masukan $1$. Lapis 0: $(\\lambda n.\\, (\\lambda z.\\, n)\\, n)\\, \\overline{1}$, dengan dua redeks. Lapis 1: $(\\lambda z.\\, \\overline{1})\\, \\overline{1}$ dan $(\\lambda n.\\, n)\\, \\overline{1}$. Lapis 2: $\\overline{1}$. Prosedur menjawab $1$. Dengan perhitungan yang sama untuk sembarang $m$, $F$ mendefinisikan fungsi identitas. Untuk $S = \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, x(n\\, x\\, y)$, pohon $S\\, \\overline{1}$ tak bercabang dan tiba di $\\overline{2}$ pada lapis 3.",
+        "formula": "S\\, \\overline{1} \\rightarrow \\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y) \\rightarrow \\lambda x.\\, \\lambda y.\\, x((\\lambda v.\\, x(v))\\, y) \\rightarrow \\overline{2}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh dengan Dua Masukan",
+        "body": "Catatan tambahan. Untuk $\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y)$ dan masukan $1, 1$, term awalnya $\\mathrm{Add}\\, \\overline{1}\\, \\overline{1}$. Lapis 1 berisi $(\\lambda b.\\, \\lambda x.\\, \\lambda y.\\, \\overline{1}\\, x\\, (b\\, x\\, y))\\, \\overline{1}$, yang memuat dua redeks. Bila term yang sama sampai penggantian nama variabel terikat dihitung sekali, banyak term per lapis adalah 1, 1, 2, 3, 3, 2, 1, dan lapis 6 hanya berisi $\\overline{2}$. Tak ada redeks yang digandakan oleh substitusi, jadi setiap cabang butuh tepat enam langkah.",
+        "formula": "\\mathrm{Add}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow \\overline{2}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1 dan 2: Pohon Kecil",
+        "body": "Latihan tambahan. (1) Gambarlah pohon $(\\lambda n.\\, n)\\, \\overline{0}$. Jawaban: lapis 1 sudah berisi $\\overline{0}$. (2) Gambarlah pohon $F\\, \\overline{3}$ untuk $F = \\lambda n.\\, (\\lambda z.\\, n)\\, n$. Jawaban: lapis 0 berisi satu term, lapis 1 berisi dua term, yaitu $(\\lambda z.\\, \\overline{3})\\, \\overline{3}$ dan $(\\lambda n.\\, n)\\, \\overline{3}$, dan lapis 2 berisi $\\overline{3}$ saja."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Penjumlahan",
+        "body": "Latihan tambahan. Untuk $\\mathrm{Add} = \\lambda a.\\, \\lambda b.\\, \\lambda x.\\, \\lambda y.\\, a\\, x\\, (b\\, x\\, y)$, tentukan lapis pertama yang memuat numeral di pohon $\\mathrm{Add}\\, \\overline{1}\\, \\overline{1}$. Petunjuk: hitung redeks yang harus dikontraksi, yaitu dua redeks untuk $a$ dan $b$, dua redeks $\\overline{1}\\, x$, dan dua redeks $(\\lambda v.\\, x(v))\\, \\dots$ yang muncul sesudahnya. Tak satu pun redeks digandakan oleh substitusi, jadi setiap cabang butuh enam langkah. Jawaban: lapis 6, numeral $\\overline{2}$.",
+        "formula": "\\mathrm{Add}\\, \\overline{1}\\, \\overline{1} \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4 dan 5: Yang Tak Pernah dan yang Tetap Tiba",
+        "body": "Latihan tambahan. (4) Tunjukkan bahwa $\\lambda n.\\, \\Omega\\, n$ mendefinisikan fungsi yang tak terdefinisi di mana pun. Petunjuk: setiap term di pohon adalah $(\\lambda n.\\, \\Omega\\, n)\\, \\overline{m}$ atau $\\Omega\\, \\overline{m}$, dan satu-satunya redeks di $\\Omega\\, \\overline{m}$ adalah $\\Omega$ sendiri. (5) Jelaskan mengapa prosedur untuk $H\\, \\overline{2}$ tetap berhenti walaupun pohonnya tak berhingga dalamnya. Petunjuk: lapis 2 berhingga dan memuat $\\overline{2}$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{lambda definable} Functions are Computable}\n\n\\begin{thm}\n\\ollabel{thm:lambda-computable}\nIf a partial function $f$ is !!{lambda defined} by a lambda term, it is\ncomputable.\n\\end{thm}\n\n\\begin{proof}\nSuppose a function~$f$ is !!{lambda defined} by a lambda term~$X$. Let us\ndescribe an informal procedure to compute~$f$. On input $m_0$,\n\\dots,~$m_{n-1}$, write down the term $X \\num{m_0} \\ldots \\num{m_{n-1}}$. Build a tree, first writing down all the one-step reductions\nof the original term; below that, write all the one-step reductions of\nthose (i.e., the two-step reductions of the original term); and keep\ngoing. If you ever reach a numeral, return that as the answer;\notherwise, the function is undefined.\n\nAn appeal to Church's thesis tells us that this function is\ncomputable. A better way to prove the theorem would be to give a\nrecursive description of this search procedure. [...]\nThe partial recursive procedure for computing\n$f(m_0, \\dots, m_{n-1})$ is then to search for a sequence of one-step\nreductions starting with $X \\num{m_0} \\dots \\num{m_{n-1}}$ and ending\nwith a numeral, and return the number corresponding to that numeral.\nThe details are long and tedious but otherwise routine.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Theorem",
+        "text": "If a partial function is defined by a lambda term, it is computable. This is the easy half of the characterization of the partial computable functions as the lambda definable ones.",
+        "formula": "f \\text{ lambda defined by } X \\;\\Longrightarrow\\; f \\text{ computable}"
+      },
+      {
+        "heading": "A Tree of Reductions",
+        "text": "On input $m_0, \\dots, m_{n-1}$, write down $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$, then all its one-step reductions, then all one-step reductions of those, and keep going. If a numeral ever appears, return it; otherwise the function is undefined.",
+        "formula": "X\\, \\overline{m_0} \\dots \\overline{m_{n-1}} \\twoheadrightarrow \\overline{f(m_0, \\dots, m_{n-1})}"
+      },
+      {
+        "heading": "Church's Thesis",
+        "text": "The informal procedure is clearly effective, so an appeal to Church's thesis shows the function is computable."
+      },
+      {
+        "heading": "A Recursive Description",
+        "text": "Better: define primitive recursive functions and relations such as IsASubterm, Substitute, ReducesToInOneStep, ReductionSequence and Numeral on codes of terms, and search for a reduction sequence from $X\\, \\overline{m_0} \\dots \\overline{m_{n-1}}$ to a numeral. The search makes the function partial recursive.",
+        "formula": "f(\\vec m) \\simeq \\mathrm{NumVal}(\\text{last}(\\mu s\\; R(\\vec m, s)))"
+      }
+    ]
+  }
+}

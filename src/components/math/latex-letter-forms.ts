@@ -1,4 +1,5 @@
-import { join, map, replace, split } from "lodash-es";
+import { every, join, map, reduce, replace, split, words } from "lodash-es";
+import type { LatexRewrite } from "./latex-rewrite-types";
 
 const FRAKTUR_SMALL_LETTERS_START = 0x1d51e;
 const FRAKTUR_CAPITAL_LETTERS_START = 0x1d504;
@@ -17,7 +18,10 @@ const DOUBLE_STRUCK_CAPITALS_ELSEWHERE: Readonly<Record<string, string>> = {
   R: "ℝ",
   Z: "ℤ",
 };
-/** Unicode's lowered forms of the digits and of the letters that index a raised group, such as the n₁ in 1^{n₁}. */
+/**
+ * Unicode's lowered forms of the digits and of the letters that index a raised group, such as the n₁ in 1^{n₁},
+ * and of the signs in an index under a numeral's line, such as the k-1 in the numeral of n_{k-1}.
+ */
 const LOWERED_CHARACTERS: Readonly<Record<string, string>> = {
   0: "₀",
   1: "₁",
@@ -34,9 +38,11 @@ const LOWERED_CHARACTERS: Readonly<Record<string, string>> = {
   k: "ₖ",
   m: "ₘ",
   n: "ₙ",
+  l: "ₗ",
+  "+": "₊",
+  "-": "₋",
 };
 const COMBINING_OVERLINE = "\u0305";
-const SPACE = " ";
 
 /** `\mathfrak{v}` is the valuation 𝔳; every small letter has its own fraktur form. */
 export const frakturLetterOf = (_matched: string, letter: string) =>
@@ -69,7 +75,10 @@ export const raisedIndexedLetterOf = (_matched: string, letter: string, groupedI
 export const loweredIndexedLetterOf = (_matched: string, letter: string, groupedIndex?: string, index?: string) =>
   `${LOWERED_CHARACTERS[letter]}${LOWERED_CHARACTERS[groupedIndex ?? index ?? ""]}`;
 
-const overlinedCharacterOf = (character: string) => (character === SPACE ? "" : `${character}${COMBINING_OVERLINE}`);
+/** One sign with the marks drawn on it, such as the arrow of n⃗: the line goes over the whole sign. */
+const OVERLINED_SIGN = /\S\p{M}*/gu;
+
+const overlinedSignOf = (sign: string) => `${sign}${COMBINING_OVERLINE}`;
 
 const INNERMOST_RAISED_GROUP = /\^\{([^{}]+)\}/g;
 
@@ -80,4 +89,40 @@ export const raisedGroupsLiftedOf = (text: string): string => {
 };
 
 /** `\overline{n+1}` is the numeral of n+1: one unbroken line over every sign it covers. */
-export const overlinedTextOf = (_matched: string, text: string) => join(map([...text], overlinedCharacterOf), "");
+export const overlinedTextOf = (_matched: string, text: string) =>
+  join(map(words(text, OVERLINED_SIGN), overlinedSignOf), "");
+
+const loweredCharacterOf = (character: string) => LOWERED_CHARACTERS[character];
+
+/** `n_{k-1}` under a numeral's line reads nₖ₋₁; an index Unicode cannot lower stays as it was written. */
+const loweredIndexOf = (matched: string, groupedIndex?: string, index?: string) => {
+  const lowered = map([...(groupedIndex ?? index ?? "")], loweredCharacterOf);
+  return every(lowered) ? join(lowered, "") : matched;
+};
+
+/** Commands that may sit under one numeral's line, drawn first so the line covers signs rather than LaTeX source. */
+const OVERLINED_EXPRESSION_REWRITES: readonly LatexRewrite[] = [
+  [/\\vec\s*\{([A-Za-z])\}|\\vec\s*([A-Za-z])/g, "$1$2\u20D7"],
+  [/\\l?dots(?![A-Za-z])/g, "…"],
+  [/\\(?:mathrm|text|operatorname)\{([^{}]*)\}/g, "$1"],
+  [/\\ulcorner\s*/g, "⌜"],
+  [/\s*\\urcorner/g, "⌝"],
+  [/\\varphi(?![A-Za-z])/g, "φ"],
+  [/_\{([^{}]+)\}|_([0-9A-Za-z])/g, loweredIndexOf],
+];
+
+const COMMAND_OR_GROUP = /[\\{]/;
+
+const applyExpressionRewrite = (text: string, [pattern, replacement]: LatexRewrite): string =>
+  replace(text, pattern, replacement);
+
+/**
+ * `\overline{f(n_0, \dots, n_{k-1})}` is the numeral of a value: the commands and indices under the line are drawn
+ * first, then one line covers them all. Text without commands or groups is lined exactly as written.
+ */
+export const overlinedExpressionOf = (matched: string, text: string) => {
+  const drawn = COMMAND_OR_GROUP.test(text)
+    ? reduce(OVERLINED_EXPRESSION_REWRITES, applyExpressionRewrite, text)
+    : text;
+  return overlinedTextOf(matched, drawn);
+};

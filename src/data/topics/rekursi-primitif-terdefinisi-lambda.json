@@ -1,0 +1,1564 @@
+{
+  "sectionId": "lam-int-pr",
+  "slug": "rekursi-primitif-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Dua Bumbung di Ujung Pikulan",
+  "originalTitle": "lambda definable Functions are Closed under Primitive Recursion",
+  "texPath": "content/lambda-calculus/introduction/primitive-recursion.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/primitive-recursion.tex",
+  "concepts": [
+    {
+      "id": "pr-plan",
+      "kind": "Penjelasan",
+      "label": "Rencana Bukti: Bahan Ketiga",
+      "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{setiap fungsi terhitung parsial terdefinisi-}\\lambda",
+      "summary": "Untuk menunjukkan bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$, naskah cukup menunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$, lalu bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Dua bahan pertama sudah selesai. Bagian ini mengerjakan bahan ketiga, dan naskah sendiri mengakuinya: di sinilah kita akhirnya harus bekerja.",
+      "connectionNote": "Di kebun kelapa Cilongok, Kang Sanwiri sudah bisa membuat Si Pongkor bergerak maju dan memilih bumbung. Yang belum bisa: menghitung hari ini dari catatan kemarin."
+    },
+    {
+      "id": "pr-schema",
+      "kind": "Definisi",
+      "label": "Pengingat: Skema Rekursi Primitif",
+      "formula": "f(0, \\vec z) = g(\\vec z) \\qquad f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)",
+      "summary": "Fungsi $f$ didefinisikan dengan rekursi primitif dari $g$ dan $h$ bila nilainya di $0$ diberikan oleh $g$, dan nilainya di $x+1$ dihitung oleh $h$ dari tiga hal: $x$ sendiri, nilai sebelumnya $f(x, \\vec z)$, dan parameter $\\vec z$. Naskah menulis $h(z, \\dots)$ pada baris kedua; dari bab fungsi rekursif jelas bahwa yang dimaksud adalah $h(x, \\dots)$.",
+      "connectionNote": "Catatan Yu Ratmini di koperasi: isi hari pertama sudah ditetapkan, dan isi setiap hari berikutnya dihitung dari nomor hari kemarin dan isi kemarin."
+    },
+    {
+      "id": "pr-define",
+      "kind": "Definisi",
+      "label": "Pengingat: Terdefinisi-$\\lambda$ dan Numeral Church",
+      "formula": "F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})} \\qquad \\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)",
+      "summary": "Numeral Church $\\overline{n} = \\lambda x.\\lambda y.\\,x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$ adalah pengulang: diberi $f$ dan $y$, ia menerapkan $f$ sebanyak $n$ kali pada $y$. Term $F$ mendefinisikan-$\\lambda$ fungsi $f$ bila $F$ yang diterapkan pada numeral-numeral masukan tereduksi ke numeral nilainya.",
+      "connectionNote": "Numeral adalah perintah \"ulangi langkah ini $n$ kali\" tanpa menyebut langkahnya, seperti engkol Si Pongkor yang diputar sebanyak jumlah pohon."
+    },
+    {
+      "id": "pr-equiv",
+      "kind": "Penjelasan",
+      "label": "Tanda $\\equiv$ Naskah, Ditulis $=_\\beta$",
+      "formula": "\\text{naskah: } M \\equiv N \\;\\text{ artinya }\\; M =_\\beta N \\;\\text{ (ada } P \\text{ dengan } M \\twoheadrightarrow P \\text{ dan } N \\twoheadrightarrow P)",
+      "summary": "Di bagian ini naskah menulis $M \\equiv N$ untuk \"$M$ dan $N$ setara-$\\beta$\": keduanya tereduksi ke term yang sama. Inilah relasi $=_\\beta$ dari bagian sifat Church–Rosser, dan topik ini menuliskannya $=_\\beta$, karena di seluruh tahap $\\equiv$ disimpan untuk term yang persis sama. Bila $M =_\\beta \\overline{k}$, maka karena $\\overline{k}$ berbentuk normal, sifat Church–Rosser menjamin $M \\twoheadrightarrow \\overline{k}$.",
+      "connectionNote": "Dua aliran nira lewat talang yang berbeda, asal bertemu di kawah yang sama, dianggap satu hasil."
+    },
+    {
+      "id": "pr-goal",
+      "kind": "Penjelasan",
+      "label": "Yang Harus Dicari: Term $F$ dengan Parameter",
+      "formula": "F(\\overline{0}, \\vec z) =_\\beta G'(\\vec z) \\qquad F(\\overline{n+1}, \\vec z) =_\\beta H'(\\overline{n}, F(\\overline{n}, \\vec z), \\vec z)",
+      "summary": "Misalkan $G'$ dan $H'$ mendefinisikan-$\\lambda$ fungsi $g$ dan $h$. Cukup dicari term $F$ yang memenuhi dua kesetaraan ini untuk setiap bilangan asli $n$. Bila numeral $\\overline{\\vec m}$ dimasukkan untuk $\\vec z$, $F(\\overline{n}, \\overline{\\vec m})$ akan menormal ke jawaban yang benar. (Naskah menulis $G$ dan $H$ di baris ini; yang dimaksud $G'$ dan $H'$.)",
+      "connectionNote": "Tugas Si Pongkor bukan menghafal semua hasil, melainkan meniru cara catatan koperasi dibuat: hari pertama dari aturan awal, hari berikutnya dari aturan langkah."
+    },
+    {
+      "id": "pr-absorb",
+      "kind": "Penjelasan",
+      "label": "Menyerap Parameter ke Dalam Notasi Lambda",
+      "formula": "G = \\lambda \\vec z.\\, G'(\\vec z) \\qquad H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)",
+      "summary": "Cukup mencari $F$ dengan $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$. Parameter $\\vec z$ tidak hilang; ia hanya diserap ke dalam abstraksi, sehingga $F(\\overline{n})$ sendiri menjadi fungsi dari $\\vec z$. Naskah menulis $v(u, \\vec z)$; agar hitungannya cocok, yang benar $v(\\vec z)$, karena $v$ berperan sebagai $F(\\overline{n})$ yang menunggu $\\vec z$.",
+      "connectionNote": "Yu Ratmini tidak menulis ulang semua pesanan untuk setiap pembeli. Ia menulis satu resep yang menunggu pesanan, lalu menyerahkannya apa adanya."
+    },
+    {
+      "id": "pr-K",
+      "kind": "Definisi",
+      "label": "Term $K$: Fungsi Konstan",
+      "formula": "K(y) = \\lambda x.\\, y \\qquad K = \\lambda y.\\lambda x.\\, y",
+      "summary": "Untuk setiap term $M$, $K(M)$ adalah fungsi konstan yang mengembalikan $M$ apa pun masukannya: $K(M)\\,P \\twoheadrightarrow M$. Term $K$ sama dengan proyeksi $\\mathrm{Proj}^2_0$ dari bagian fungsi dasar.",
+      "connectionNote": "Sebuah tuas yang, apa pun isi corong saat itu, selalu mengganti isinya dengan bumbung kanan."
+    },
+    {
+      "id": "pr-pair-lemma",
+      "kind": "Proposisi",
+      "label": "Lema Pasangan: Term $D$",
+      "formula": "D(M, N)(\\overline{0}) \\twoheadrightarrow M \\qquad D(M, N)(\\overline{1}) \\twoheadrightarrow N",
+      "summary": "Ada term lambda $D$ sehingga untuk setiap pasangan term $M$ dan $N$, $D(M, N)$ yang diberi numeral $\\overline{0}$ tereduksi ke $M$, dan yang diberi $\\overline{1}$ tereduksi ke $N$. Buktinya: definisikan $D(x, y, z) = z(K(y))x$.",
+      "connectionNote": "Pikulan Si Pongkor memikul dua bumbung. Putar engkol nol kali, yang keluar bumbung kiri. Putar sekali, yang keluar bumbung kanan."
+    },
+    {
+      "id": "pr-pair-proof",
+      "kind": "Contoh",
+      "label": "Bukti Lema Pasangan",
+      "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow \\overline{0}(K(N))M \\twoheadrightarrow M \\qquad D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N",
+      "summary": "Numeral $\\overline{0}$ menerapkan $K(N)$ nol kali pada $M$, jadi hasilnya $M$. Numeral $\\overline{1}$ menerapkannya sekali, menghasilkan $K(N)M$, dan fungsi konstan itu membuang $M$ lalu mengembalikan $N$.",
+      "connectionNote": "Nol putaran engkol: isi corong tetap bumbung kiri. Satu putaran: tuas konstan membuang isi lama dan memasang bumbung kanan."
+    },
+    {
+      "id": "pr-pair-notation",
+      "kind": "Definisi",
+      "label": "Notasi Pasangan $\\langle M, N \\rangle$ dan Proyeksi $(P)_0$, $(P)_1$",
+      "formula": "\\langle M, N \\rangle = D(M, N) \\qquad (P)_0 = P(\\overline{0}) \\qquad (P)_1 = P(\\overline{1})",
+      "summary": "Term $D(M, N)$ mewakili pasangan $\\langle M, N \\rangle$. Bila $P$ dianggap mewakili sebuah pasangan, $P(\\overline{0})$ dan $P(\\overline{1})$ mewakili proyeksi kiri dan kanannya, ditulis $(P)_0$ dan $(P)_1$. Jadi $(\\langle M, N \\rangle)_0 \\twoheadrightarrow M$ dan $(\\langle M, N \\rangle)_1 \\twoheadrightarrow N$.",
+      "connectionNote": "Bumbung kiri dan bumbung kanan di ujung pikulan yang sama."
+    },
+    {
+      "id": "pr-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Fungsi Terdefinisi-$\\lambda$ Tertutup terhadap Rekursi Primitif",
+      "formula": "F(\\overline{0}) =_\\beta G \\qquad F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))",
+      "summary": "Fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap rekursi primitif. Intinya: untuk sembarang term $G$ dan $H$, ada term $F$ yang memenuhi dua kesetaraan di atas untuk setiap bilangan asli $n$.",
+      "connectionNote": "Apa pun aturan awal dan aturan langkah koperasi, Si Pongkor bisa dibuat meniru catatan itu sampai hari ke berapa pun."
+    },
+    {
+      "id": "pr-idea",
+      "kind": "Penjelasan",
+      "label": "Gagasan: Menghitung Barisan Pasangan",
+      "formula": "\\langle \\overline{0}, F(\\overline{0}) \\rangle,\\; \\langle \\overline{1}, F(\\overline{1}) \\rangle,\\; \\langle \\overline{2}, F(\\overline{2}) \\rangle,\\; \\dots",
+      "summary": "Numeral hanya bisa mengulang satu langkah yang sama, padahal $H$ butuh tahu sedang di langkah ke berapa. Jalan keluarnya: yang diulang bukan nilai saja, melainkan pasangan \"nomor langkah dan nilai\". Pasangan pertama adalah $\\langle \\overline{0}, G \\rangle$, dan setiap pasangan berikutnya dihitung dari pasangan sebelumnya.",
+      "connectionNote": "Bumbung kiri membawa lidi hitung, bumbung kanan membawa nira. Keduanya ikut berpindah dari pohon ke pohon."
+    },
+    {
+      "id": "pr-T",
+      "kind": "Definisi",
+      "label": "Term Langkah $T$",
+      "formula": "T(u) = \\langle S((u)_0),\\; H((u)_0, (u)_1) \\rangle \\qquad T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle",
+      "summary": "Term $T$ menerima sebuah pasangan $u$, menaikkan komponen kirinya dengan term penerus $S$, dan menghitung komponen kanan yang baru dengan $H$ dari kedua komponen lama. Untuk setiap bilangan $n$ dan term $M$, $T(\\langle \\overline{n}, M \\rangle)$ tereduksi ke $\\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$.",
+      "connectionNote": "Di setiap pohon, Si Pongkor menambah satu takik pada lidi di bumbung kiri dan mengolah isi bumbung kanan dengan aturan langkah."
+    },
+    {
+      "id": "pr-F",
+      "kind": "Definisi",
+      "label": "Term $F$",
+      "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1",
+      "summary": "Pada masukan $\\overline{n}$, $F$ mengulang $T$ sebanyak $n$ kali mulai dari $\\langle \\overline{0}, G \\rangle$, lalu mengembalikan komponen kedua. Numeral masukan sendirilah yang menjadi pengulangnya.",
+      "connectionNote": "Engkol diputar sebanyak nomor pohon terakhir, lalu yang diserahkan ke kawah hanya bumbung kanan."
+    },
+    {
+      "id": "pr-base",
+      "kind": "Contoh",
+      "label": "Basis: Nol Langkah",
+      "formula": "\\overline{0}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{0}, G \\rangle \\qquad F(\\overline{0}) =_\\beta G",
+      "summary": "Numeral $\\overline{0}$ menerapkan $T$ nol kali, jadi pasangan awal kembali utuh. Proyeksi kanannya adalah $G$, sehingga $F(\\overline{0}) =_\\beta G$.",
+      "connectionNote": "Bila tidak ada pohon yang didatangi, yang sampai di koperasi adalah laru awal di bumbung kanan."
+    },
+    {
+      "id": "pr-induction",
+      "kind": "Proposisi",
+      "label": "Dua Klausul yang Dibuktikan dengan Induksi pada $n$",
+      "formula": "\\text{(1) } \\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle \\qquad \\text{(2) } F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))",
+      "summary": "Dengan induksi pada $n$, kedua klausul berlaku untuk setiap bilangan asli. Klausul (2) dibuktikan lebih dulu memakai hipotesis induksi, yaitu bahwa $\\overline{n}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n}, F(\\overline{n}) \\rangle$. Lalu klausul (1) dibuktikan memakai klausul (2).",
+      "connectionNote": "Bila pasangan di pohon ke-$n$ benar, pasangan di pohon berikutnya pun benar."
+    },
+    {
+      "id": "pr-pred",
+      "kind": "Contoh",
+      "label": "Contoh: Fungsi Pendahulu",
+      "formula": "G = \\overline{0},\\; H = K \\;\\Longrightarrow\\; \\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{0} \\rangle \\mapsto \\langle \\overline{2}, \\overline{1} \\rangle \\mapsto \\langle \\overline{3}, \\overline{2} \\rangle",
+      "summary": "Pengayaan di luar naskah. Fungsi pendahulu memenuhi $\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(x+1) = x$. Jadi $G = \\overline{0}$ dan $H(u, v) = u$, yaitu $H = K$. Setiap langkah, komponen kanan diganti salinan komponen kiri yang lama, sehingga $F(\\overline{3}) \\twoheadrightarrow \\overline{2}$.",
+      "connectionNote": "Teka-teki Yu Ratmini: nomor pohon sebelum pohon terakhir. Si Pongkor tak bisa menghitung mundur, tetapi bisa membawa dua lidi."
+    },
+    {
+      "id": "pr-add",
+      "kind": "Contoh",
+      "label": "Contoh: Penjumlahan dengan Parameter",
+      "formula": "G = \\lambda z.\\, z \\qquad H(u, v) = \\lambda z.\\, S(v(z)) \\qquad F(\\overline{2})(\\overline{3}) \\twoheadrightarrow \\overline{5}",
+      "summary": "Pengayaan di luar naskah. Penjumlahan memenuhi $\\mathrm{add}(0, z) = z$ dan $\\mathrm{add}(x+1, z) = \\mathrm{succ}(\\mathrm{add}(x, z))$. Dengan menyerap parameter, $F(\\overline{n})$ menjadi fungsi \"tambah $n$\", dan term $\\lambda x.\\lambda z.\\, F\\,x\\,z$ mendefinisikan-$\\lambda$ penjumlahan.",
+      "connectionNote": "Resep yang menunggu pesanan: Si Pongkor membawa fungsi \"tambah sekian\" di bumbung kanan, dan pesanannya baru diisikan di kawah."
+    },
+    {
+      "id": "pr-role",
+      "kind": "Penjelasan",
+      "label": "Tempat Lema Ini dalam Bukti Besar",
+      "formula": "\\text{pasangan} + \\text{numeral sebagai pengulang} \\;\\Longrightarrow\\; \\text{rekursi primitif}",
+      "summary": "Bersama fungsi dasar dan komposisi, lema ini menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Bahan terakhir, minimisasi, memakai lagi term pasangan $D$ dan ditambah kombinator titik tetap.",
+      "connectionNote": "Pikulan dua bumbung akan dipakai lagi di bagian minimisasi, kali ini untuk memilih antara berhenti dan terus mencari."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Pengantar Kalkulus Lambda · Bagian 11",
+    "headline": "Dua Bumbung di Ujung Pikulan",
+    "subheadline": "Numeral Church hanya bisa mengulang satu langkah yang sama, padahal rekursi primitif perlu tahu sedang di langkah ke berapa. Jalan keluarnya: bawa pasangan. Dengan K(y) = λx.y dan D(x, y, z) = z(K(y))x, dua term bisa dipikul bersama dan diambil lagi dengan 0̄ atau 1̄. Lalu langkah T menaikkan pencacah dan menghitung nilai baru, dan F(u) = (u(T, ⟨0̄, G⟩))₁ mengulang langkah itu sebanyak masukannya. Sesudah topik ini kamu bisa menulis term lambda untuk fungsi apa pun yang didefinisikan dengan rekursi primitif, termasuk fungsi pendahulu yang terkenal sulit itu.",
+    "heroImage": "/images/rekursi-primitif-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Numeral mengulang, tetapi tidak menghitung",
+        "detail": "Numeral $\\overline{n}$ menerapkan satu fungsi yang sama sebanyak $n$ kali. Aturan langkah rekursi primitif $h(x, f(x, \\vec z), \\vec z)$ butuh $x$, nomor langkahnya. Karena itu yang diulang harus membawa nomor langkah bersamanya."
+      },
+      {
+        "title": "Parameter bisa diserap ke dalam abstraksi",
+        "detail": "Dengan $G = \\lambda \\vec z.\\, G'(\\vec z)$ dan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)$, cukup dicari $F$ dengan $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$."
+      },
+      {
+        "title": "Pasangan dibuat dari fungsi konstan",
+        "detail": "Dengan $K(y) = \\lambda x.\\, y$ dan $D(x, y, z) = z(K(y))x$: $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow N$. Kita menulis $\\langle M, N \\rangle$ untuk $D(M, N)$, serta $(P)_0$ dan $(P)_1$ untuk $P(\\overline{0})$ dan $P(\\overline{1})$."
+      },
+      {
+        "title": "Satu langkah: naikkan pencacah, hitung nilai",
+        "detail": "Term $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$ memenuhi $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$."
+      },
+      {
+        "title": "Numeral masukan menjadi pengulangnya",
+        "detail": "Term $F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$ mengulang $T$ sebanyak $n$ kali pada pasangan awal, lalu mengambil komponen kanan. Induksi pada $n$ membuktikan $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$."
+      },
+      {
+        "title": "Pendahulu menjadi contoh termudah",
+        "detail": "Dengan $G = \\overline{0}$ dan $H = K$, barisan pasangannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$, sehingga $F(\\overline{n+1}) \\twoheadrightarrow \\overline{n}$. Fungsi yang pernah membuat para perintis kalkulus lambda ragu ini selesai dengan dua lidi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tangga yang Hanya Bisa Dinaiki",
+      "body": "Bayangkan sebuah tangga bambu yang anak tangganya hanya bisa dinaiki, tidak bisa dituruni. Setiap kali kamu naik satu anak tangga, tangga itu berbunyi klik dan tidak mau berbunyi mundur. Sampai di atas, seseorang bertanya: \"Tadi, sebelum anak tangga terakhir, kamu di anak tangga ke berapa?\"\nKamu tidak bisa turun untuk memeriksa. Kamu tidak bisa mengurangi. Tetapi ada cara licik: sejak awal, bawalah dua kerikil di dua saku. Setiap kali naik, pindahkan angka saku kiri ke saku kanan, lalu tambah satu di saku kiri. Sampai di atas, saku kanan menjawab pertanyaan itu.\nCara licik ini bukan sekadar teka-teki. Inilah kunci yang membuka salah satu pintu tersulit dalam sejarah kalkulus lambda: bagaimana bahasa yang hanya tahu membuat dan menerapkan fungsi bisa meniru hitungan yang berjalan selangkah demi selangkah, dari kemarin ke hari ini."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Subuh di Cilongok",
+        "title": "Dua Bumbung di Ujung Pikulan",
+        "analogy": "Subuh di Cilongok, di lereng selatan Gunung Slamet, bau kayu bakar sudah naik dari dapur-dapur gula. Mbah Kasdiman, penderes paling sepuh di dusun itu, mengikat sabit deres di pinggangnya dan menggantung tiga bumbung kosong di kaitan. Sudah lima puluh tahun ia memanjat pohon kelapa dua kali sehari, pagi dan sore, untuk menyadap nira. Warsiti, cucunya yang duduk di kelas delapan, menguap di ambang pintu. Di atas kepala mereka, seutas tali ijuk terentang dari pucuk ke pucuk kelapa, dan di tali itu tergantung Si Pongkor: kereta gantung kecil dari bambu yang memikul dua bumbung di kedua ujung sebatang pikulan. Kereta itu dirakit Kang Sanwiri, sarjana teknik pertanian dari Purwokerto yang pulang kampung untuk koperasi gula semut. \"Kalau Si Pongkor yang menjemput nira dari pucuk ke pucuk,\" katanya, \"Mbah cukup memanjat sekali sehari.\"",
+        "explanation": "Bab ini, Pengantar Kalkulus Lambda, adalah sekilas seluruh Tahap Kalkulus Lambda. Beberapa bagian lalu menyusun rencana untuk membuktikan bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$: tunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$, lalu bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.\nFungsi dasar sudah beres. Komposisi ternyata gratis, karena bahasa lambda memang pandai menyusun fungsi. Bagian ini mengerjakan bahan ketiga, rekursi primitif, dan naskah membukanya dengan jujur: di sinilah kita akhirnya harus bekerja.\nPekerjaannya datang dalam tiga tahap. Pertama, parameter tambahan diserap ke dalam notasi lambda. Kedua, dibuat mekanisme untuk memikul dua term sekaligus, yaitu pasangan. Ketiga, pasangan \"nomor langkah dan nilai\" diulang sebanyak masukannya. Bab keterdefinisian lambda nanti membahas ulang semua ini dengan rinci; di sini kita menekankan gambaran dan intuisinya.",
+        "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1 \\qquad T(u) = \\langle S((u)_0),\\; H((u)_0, (u)_1) \\rangle",
+        "formulaCaption": "Dua term inti bagian ini: F mengulang langkah T, dan T memajukan pasangan satu langkah.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Subuh di kebun kelapa Cilongok: seorang penderes sepuh bercaping di kaki pohon, gadis berkucir merah di ambang dapur gula, pemuda berkacamata yang menarik tali ijuk, dan kereta gantung bambu yang memikul dua bumbung di antara pucuk-pucuk kelapa, dengan Gunung Slamet samar di kejauhan."
+      },
+      {
+        "id": "sec-recall-pr",
+        "badge": "Pengingat · Rekursi Primitif",
+        "title": "Catatan Kemarin Menentukan Catatan Hari Ini",
+        "analogy": "Di dinding koperasi tergantung papan catatan Yu Ratmini. Ia mencatat dengan satu aturan yang tidak pernah berubah: isi baris pertama ditetapkan sejak awal musim, dan isi setiap baris berikutnya dihitung dari dua hal saja, yaitu nomor baris kemarin dan isi baris kemarin. \"Kalau aturan langkahnya benar,\" katanya, \"baris keseratus pun tidak perlu ditebak.\"",
+        "explanation": "Dari bab fungsi rekursif: fungsi $f$ didefinisikan dengan rekursi primitif dari fungsi $g$ dan $h$ bila\n$f(0, \\vec z) = g(\\vec z)$\n$f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)$.\nDi sini $\\vec z$ adalah deretan parameter yang ikut dibawa tanpa berubah. Nilai di $0$ diberikan oleh $g$. Nilai di $x+1$ dihitung oleh $h$ dari tiga bahan: $x$ sendiri, nilai sebelumnya $f(x, \\vec z)$, dan parameter $\\vec z$.\nSatu catatan kecil tentang naskah: baris kedua di naskah tertulis $h(z, f(x, \\vec z), \\vec z)$. Dari skema rekursi primitif di bab fungsi rekursif jelas bahwa argumen pertama $h$ adalah $x$, bukan $z$. Kita menulisnya dengan benar.\nPerhatikan bahan pertama $h$, yaitu $x$. Bahan inilah yang nanti menyulitkan. Seandainya $h$ hanya butuh nilai sebelumnya, cukup ulangi satu fungsi $n$ kali. Tetapi $h$ juga ingin tahu sedang di langkah ke berapa.",
+        "formula": "f(0, \\vec z) = g(\\vec z) \\qquad f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)",
+        "formulaCaption": "Skema rekursi primitif: nilai awal dari g, nilai berikutnya dari h yang melihat nomor langkah, nilai lama, dan parameter."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Numeral dan Terdefinisi-λ",
+        "title": "Engkol yang Diputar Sekian Kali",
+        "analogy": "Di sisi Si Pongkor ada engkol kayu dengan roda gigi kuningan. \"Numeral itu engkol,\" kata Kang Sanwiri kepada Warsiti. \"Angka tiga artinya putar tiga kali. Engkolnya tidak tahu apa yang terjadi di setiap putaran. Ia cuma tahu berapa kali.\"",
+        "explanation": "Dari bagian tentang fungsi aritmetika yang terdefinisi-$\\lambda$: numeral Church $\\overline{n}$ adalah term $\\lambda x.\\lambda y.\\,x(x(\\cdots x(y)\\cdots))$ dengan tepat $n$ buah $x$. Numeral adalah pengulang: diberi fungsi $f$ dan titik awal $y$, ia menerapkan $f$ sebanyak $n$ kali.\n$\\overline{0}\\,f\\,y \\twoheadrightarrow y$\n$\\overline{1}\\,f\\,y \\twoheadrightarrow f(y)$\n$\\overline{3}\\,f\\,y \\twoheadrightarrow f(f(f(y)))$\nTerm $F$ mendefinisikan-$\\lambda$ fungsi $f$ bila, untuk setiap deretan bilangan, $F\\,\\overline{n_0}\\cdots\\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilainya terdefinisi, dan tidak punya bentuk normal bila tidak.\nKita juga memakai konvensi dari bagian sebelumnya: $M(x, y, z)$ berarti $Mxyz$, dan \"definisikan $M$ dengan $M(x, y) = \\dots$\" berarti $M = \\lambda x.\\lambda y.\\,\\dots$. Term penerus dari bagian fungsi dasar, $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\,x(uxy)$, di bagian ini ditulis $S$: $S(\\overline{n}) \\twoheadrightarrow \\overline{n+1}$.",
+        "formula": "\\overline{n}\\,f\\,y \\twoheadrightarrow \\underbrace{f(f(\\cdots f}_{n \\text{ kali}}(y)\\cdots)) \\qquad S(\\overline{n}) \\twoheadrightarrow \\overline{n+1}",
+        "formulaCaption": "Numeral sebagai pengulang, dan term penerus S yang dipakai lagi di bagian ini."
+      },
+      {
+        "id": "sec-goal",
+        "badge": "Tujuan · Dari Naskah",
+        "title": "Meniru Aturan Catatan, Bukan Menghafal Isinya",
+        "analogy": "\"Jadi Si Pongkor harus hafal semua isi papan Yu Ratmini?\" tanya Warsiti. Kang Sanwiri menggeleng. \"Isinya tak terhingga banyaknya kalau musimnya tak pernah selesai. Yang harus ditiru adalah aturannya: baris pertama dari aturan awal, baris berikutnya dari aturan langkah.\"",
+        "explanation": "Misalkan sudah ada term $G'$ dan $H'$ yang mendefinisikan-$\\lambda$ fungsi $g$ dan $h$. Kita ingin term $F$ yang mendefinisikan-$\\lambda$ fungsi $f$ hasil rekursi primitif. Menurut naskah, cukup dicari $F$ sehingga untuk setiap bilangan asli $n$:\n$F(\\overline{0}, \\vec z) =_\\beta G'(\\vec z)$\n$F(\\overline{n+1}, \\vec z) =_\\beta H'(\\overline{n}, F(\\overline{n}, \\vec z), \\vec z)$.\nMengapa cukup? Karena $G'$ dan $H'$ mendefinisikan-$\\lambda$ $g$ dan $h$, setiap kali numeral $\\overline{\\vec m}$ dimasukkan untuk $\\vec z$, $F(\\overline{n}, \\overline{\\vec m})$ akan menormal ke jawaban yang benar, yaitu $\\overline{f(n, \\vec m)}$. Bagian \"Memeriksa Jawaban Akhir\" di bawah mengurai alasan ini dengan induksi.\nDua catatan tentang naskah. Pertama, kalimat pembukanya menyebut \"term $H$ yang mendefinisikan-$\\lambda$ $f$\"; maksudnya term $F$. Kedua, pada dua kesetaraan di atas naskah menulis $G$ dan $H$, padahal yang dimaksud $G'$ dan $H'$; huruf tanpa tanda aksen dipakai sesudahnya untuk term lain.",
+        "formula": "F(\\overline{0}, \\vec z) =_\\beta G'(\\vec z) \\qquad F(\\overline{n+1}, \\vec z) =_\\beta H'(\\overline{n}, F(\\overline{n}, \\vec z), \\vec z)",
+        "formulaCaption": "Sasaran pertama: term F yang meniru kedua baris skema rekursi primitif."
+      },
+      {
+        "id": "sec-equiv",
+        "badge": "Catatan · Tanda ≡",
+        "title": "Dua Talang, Satu Kawah",
+        "analogy": "Nira dari pohon yang sama bisa turun lewat dua talang bambu yang berbeda: satu lewat sisi barat, satu lewat sisi timur. Yu Ratmini tidak peduli lewat mana. Yang ia periksa hanya satu: apakah keduanya sampai di kawah yang sama.",
+        "explanation": "Di bagian ini naskah memakai tanda $\\equiv$ dengan arti setara-$\\beta$: $M \\equiv N$ bila ada term $P$ sehingga $M \\twoheadrightarrow P$ dan $N \\twoheadrightarrow P$. Ini relasi yang di bagian sifat Church–Rosser ditulis $M =_\\beta N$. Di seluruh tahap ini tanda $\\equiv$ disimpan untuk kesamaan huruf demi huruf, jadi topik ini menulis kesetaraan itu $=_\\beta$.\nSifat Church–Rosser menjamin dua hal yang kita perlukan. Pertama, $=_\\beta$ adalah relasi ekuivalensi, jadi rantai $M =_\\beta N =_\\beta P$ boleh disambung menjadi $M =_\\beta P$. Kedua, bila $M =_\\beta \\overline{k}$, maka $M \\twoheadrightarrow \\overline{k}$. Alasannya: ada $P$ dengan $M \\twoheadrightarrow P$ dan $\\overline{k} \\twoheadrightarrow P$. Karena $\\overline{k}$ berbentuk normal, satu-satunya term yang bisa dicapai dari $\\overline{k}$ adalah $\\overline{k}$ sendiri, jadi $P$ adalah $\\overline{k}$.\nFakta kedua itulah yang membuat kesetaraan cukup untuk keterdefinisian-$\\lambda$, yang menuntut reduksi ke numeral.",
+        "formula": "M =_\\beta \\overline{k} \\;\\text{ dan }\\; \\overline{k} \\text{ normal} \\;\\Longrightarrow\\; M \\twoheadrightarrow \\overline{k}",
+        "formulaCaption": "Kesetaraan dengan numeral sudah cukup, berkat sifat Church–Rosser."
+      },
+      {
+        "id": "sec-absorb",
+        "badge": "Langkah 1 · Menyerap Parameter",
+        "title": "Resep yang Menunggu Pesanan",
+        "analogy": "Setiap pembeli gula semut memesan takaran yang berbeda. Yu Ratmini tidak membuat satu catatan untuk setiap pembeli. Ia menulis satu resep yang berbunyi \"untuk pesanan berapa pun\", lalu resep itulah yang berpindah dari hari ke hari. Pesanan baru diisikan di ujung, ketika gula sudah di kawah.",
+        "explanation": "Naskah lalu menyederhanakan masalah lagi: cukup dicari term $F$ tanpa parameter dengan\n$F(\\overline{0}) =_\\beta G$\n$F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$\nuntuk setiap bilangan asli $n$, di mana\n$G = \\lambda \\vec z.\\, G'(\\vec z)$ dan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)$.\nDengan \"tipuan lambda\" ini, parameter $\\vec z$ tidak perlu dipikirkan; ia diserap ke dalam notasi lambda. Nilai $F(\\overline{n})$ bukan bilangan, melainkan fungsi yang menunggu $\\vec z$.\nCatatan tentang naskah: naskah menulis $H(u, v) = \\lambda \\vec z.\\, H'(u, v(u, \\vec z), \\vec z)$. Bila $v$ memainkan peran $F(\\overline{n})$, yaitu fungsi yang menunggu $\\vec z$, maka yang harus dipanggil adalah $v(\\vec z)$, bukan $v(u, \\vec z)$. Dengan $v(\\vec z)$, hitungan di bagian \"Memeriksa Jawaban Akhir\" berjalan mulus; dengan $v(u, \\vec z)$ tidak. Kita memakai $v(\\vec z)$.",
+        "formula": "G = \\lambda \\vec z.\\, G'(\\vec z) \\qquad H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)",
+        "formulaCaption": "Parameter diserap: F(n̄) menjadi fungsi yang menunggu z⃗."
+      },
+      {
+        "id": "sec-why-hard",
+        "badge": "Masalah · Pengulang yang Buta",
+        "title": "Engkol yang Tidak Tahu Putaran Keberapa",
+        "analogy": "Warsiti mencoba cara paling sederhana: putar engkol Si Pongkor sekian kali, dan setiap putaran jalankan aturan langkah pada isi bumbung. \"Tapi aturan langkahnya butuh nomor pohon,\" kata Kang Sanwiri. \"Dan engkol ini tidak pernah memberi tahu sudah putaran keberapa.\"",
+        "explanation": "Mengapa tidak langsung memakai numeral? Numeral $\\overline{n}$ mengulang satu fungsi yang sama: $\\overline{n}\\,f\\,y \\twoheadrightarrow f(f(\\cdots f(y)\\cdots))$. Fungsi $f$ itu tidak diberi tahu sedang dipanggil untuk keberapa kalinya.\nSeandainya aturan langkah hanya bergantung pada nilai lama, misalnya $F(\\overline{n+1}) =_\\beta H'(F(\\overline{n}))$, maka $F(u) = u\\,H'\\,G$ sudah cukup. Tetapi dalam rekursi primitif, $H$ menerima $\\overline{n}$ juga. Contohnya fungsi pendahulu: $\\mathrm{pred}(x+1) = x$. Nilai barunya sama sekali tidak bergantung pada nilai lama; ia hanya bergantung pada nomor langkah.\nJalan keluarnya: biarkan fungsi yang diulang membawa nomor langkahnya sendiri. Yang diulang bukan \"nilai\", melainkan \"pasangan nomor langkah dan nilai\". Untuk itu kita perlu cara memikul dua term sekaligus, lalu mengambilnya kembali.",
+        "formula": "F(u) = u\\,H'\\,G \\;\\text{ cukup bila } H' \\text{ tak butuh } n; \\;\\text{ rekursi primitif butuh } H(\\overline{n}, \\cdot)",
+        "formulaCaption": "Pengulang langsung hanya menangani aturan langkah yang tidak melihat nomor langkah."
+      },
+      {
+        "id": "sec-K",
+        "badge": "Lema Pasangan · Fungsi Konstan",
+        "title": "Tuas yang Selalu Memasang Bumbung Kanan",
+        "analogy": "Di bawah pikulan Si Pongkor ada corong keluaran dan sebuah tuas. Setiap kali tuas ditarik, apa pun yang sedang ada di corong dibuang dan diganti isi bumbung kanan. \"Tuas ini tidak pernah bertanya apa isi corong sebelumnya,\" kata Kang Sanwiri. \"Itu sebabnya ia bisa diandalkan.\"",
+        "explanation": "Sebelum mendefinisikan $F$, naskah membangun mekanisme untuk pasangan terurut. Bahan pertamanya term $K$:\n$K(y) = \\lambda x.\\, y$, atau dengan kata lain $K = \\lambda y.\\lambda x.\\, y$.\nDilihat dari sisi lain, untuk setiap term $M$, $K(M)$ adalah fungsi konstan yang mengembalikan $M$ pada masukan apa pun:\n$K(M)\\,P \\twoheadrightarrow M$ untuk setiap term $P$.\nReduksinya dua langkah: $(\\lambda y.\\lambda x.\\, y)MP \\rightarrow (\\lambda x.\\, M)P \\rightarrow M$. Pada langkah pertama, substitusi $M$ untuk $y$ dilakukan dengan mengganti nama $x$ bila perlu, supaya $x$ yang bebas di $M$ tidak tertangkap.\nKamu mungkin mengenali $K$: ia sama persis dengan proyeksi $\\mathrm{Proj}^2_0 = \\lambda x_0.\\lambda x_1.\\, x_0$ dari bagian fungsi dasar, hanya nama variabelnya berbeda.",
+        "formula": "K = \\lambda y.\\lambda x.\\, y \\qquad K(M)\\,P \\twoheadrightarrow M",
+        "formulaCaption": "K(M) adalah fungsi konstan: masukannya dibuang, M yang dikembalikan."
+      },
+      {
+        "id": "sec-pair",
+        "badge": "Lema · Dari Naskah",
+        "title": "Nol Putaran atau Satu Putaran",
+        "analogy": "Kang Sanwiri menjelaskan corong Si Pongkor. \"Mula-mula corong selalu berisi bumbung kiri. Lalu engkol diputar. Setiap putaran menarik tuas sekali.\" Warsiti langsung mengerti. \"Kalau engkol diputar nol kali, yang keluar bumbung kiri. Kalau sekali, tuas mengganti isinya dengan bumbung kanan.\"",
+        "explanation": "Lema. Ada term lambda $D$ sehingga untuk setiap pasangan term $M$ dan $N$:\n$D(M, N)(\\overline{0}) \\twoheadrightarrow M$ dan $D(M, N)(\\overline{1}) \\twoheadrightarrow N$.\nBukti. Definisikan $D(x, y, z) = z(K(y))x$. Maka\n$D(M, N, \\overline{0}) \\twoheadrightarrow \\overline{0}(K(N))M \\twoheadrightarrow M$ dan\n$D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N$,\nseperti yang diminta.\nCara membacanya: numeral $z$ dipakai sebagai pengulang. Ia menerapkan fungsi konstan $K(N)$ sebanyak $z$ kali, mulai dari $M$. Nol kali berarti $M$ tetap. Satu kali berarti $K(N)$ diterapkan pada $M$, dan karena $K(N)$ membuang masukannya, hasilnya $N$.\nKita memakai lagi bahan-bahan lama: numeral sebagai pengulang, dan $K$ sebagai fungsi konstan. Tidak ada simbol baru di kalkulus lambda; pasangan hanyalah cara cerdik menyusun abstraksi dan aplikasi.",
+        "formula": "D(x, y, z) = z(K(y))x \\qquad D = \\lambda x.\\lambda y.\\lambda z.\\, z(Ky)x",
+        "formulaCaption": "Term pasangan D: numeral z mengulang fungsi konstan K(y) sebanyak z kali, mulai dari x.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/section-bumbung.webp",
+        "imageCaption": "Pikulan bambu Si Pongkor dari dekat: dua bumbung di kedua ujung, lidi hitung bertakik yang menyembul dari bumbung kiri, nira keemasan di bumbung kanan, corong keluaran dan tuas kayu di bawahnya, serta engkol berroda gigi kuningan di sisinya."
+      },
+      {
+        "id": "sec-pair-reduce",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Membuka Corong Pelan-Pelan",
+        "analogy": "Warsiti meminta Kang Sanwiri memutar engkol sangat pelan, supaya ia bisa melihat setiap gerakan roda gigi. Di setiap klik, Kang Sanwiri menyebut apa yang berubah.",
+        "explanation": "Mari uraikan reduksinya satu langkah demi satu langkah. Ingat $\\overline{0} = \\lambda f.\\lambda y.\\, y$ dan $\\overline{1} = \\lambda f.\\lambda y.\\, fy$ (nama variabel numeral kita ganti supaya tidak tertukar dengan $x$ milik $K$).\nUntuk $\\overline{0}$:\n$D\\,M\\,N\\,\\overline{0} \\twoheadrightarrow \\overline{0}\\,(K N)\\,M$ (tiga langkah: isi $x$, $y$, dan $z$ di badan $D$)\n$\\rightarrow (\\lambda y.\\, y)\\,M$ (numeral menelan $K N$ tanpa memakainya)\n$\\rightarrow M$.\nUntuk $\\overline{1}$:\n$D\\,M\\,N\\,\\overline{1} \\twoheadrightarrow \\overline{1}\\,(K N)\\,M$\n$\\rightarrow (\\lambda y.\\, (K N)\\,y)\\,M$\n$\\rightarrow (K N)\\,M$\n$\\rightarrow (\\lambda x.\\, N)\\,M$\n$\\rightarrow N$.\nPada langkah terakhir, $M$ dibuang. Itulah pekerjaan fungsi konstan. Urutan langkahnya boleh berbeda (misalnya $KN$ direduksi lebih dulu menjadi $\\lambda x.\\, N$), tetapi berkat sifat Church–Rosser hasil akhirnya tetap sama.",
+        "formula": "D\\,M\\,N\\,\\overline{1} \\twoheadrightarrow \\overline{1}\\,(KN)\\,M \\rightarrow (\\lambda y.\\, KN\\,y)\\,M \\rightarrow KN\\,M \\rightarrow (\\lambda x.\\, N)\\,M \\rightarrow N",
+        "formulaCaption": "Proyeksi kanan diurai langkah demi langkah."
+      },
+      {
+        "id": "sec-pair-notation",
+        "badge": "Notasi · Pasangan dan Proyeksi",
+        "title": "Kiri Nol, Kanan Satu",
+        "analogy": "Di papan koperasi, Yu Ratmini menempel catatan kecil: \"Si Pongkor: minta 0, dapat bumbung kiri; minta 1, dapat bumbung kanan.\" Sejak itu semua orang di dusun berbicara tentang bumbung nol dan bumbung satu.",
+        "explanation": "Gagasannya: $D(M, N)$ mewakili pasangan $\\langle M, N \\rangle$. Bila $P$ dianggap mewakili sebuah pasangan, maka $P(\\overline{0})$ dan $P(\\overline{1})$ mewakili proyeksi kiri dan kanan, yang kita tulis $(P)_0$ dan $(P)_1$. Naskah memakai notasi ini sejak sekarang:\n$\\langle M, N \\rangle = D(M, N) = \\lambda z.\\, z(K(N))M$ (setelah reduksi)\n$(P)_0 = P(\\overline{0})$ dan $(P)_1 = P(\\overline{1})$.\nDengan notasi ini, lema tadi berbunyi: $(\\langle M, N \\rangle)_0 \\twoheadrightarrow M$ dan $(\\langle M, N \\rangle)_1 \\twoheadrightarrow N$.\nPerhatikan bahwa pasangan di sini adalah term, bukan pasangan terurut dari teori himpunan. Yang penting hanya perilakunya: dua komponen bisa dikemas menjadi satu term, lalu diambil kembali satu per satu.\nBab Keterdefinisian Lambda memakai lambang $\\langle M, N \\rangle$ yang sama untuk pengodean lain, $\\lambda f.\\, fMN$, dengan pengambil $\\mathrm{Fst}$ dan $\\mathrm{Snd}$. Di topik ini $\\langle M, N \\rangle$ selalu berarti $D(M, N)$.",
+        "formula": "\\langle M, N \\rangle = D(M, N) \\qquad (\\langle M, N \\rangle)_0 \\twoheadrightarrow M \\qquad (\\langle M, N \\rangle)_1 \\twoheadrightarrow N",
+        "formulaCaption": "Notasi pasangan dan proyeksi yang dipakai di sisa bagian ini."
+      },
+      {
+        "id": "sec-pair-trap",
+        "badge": "Jebakan · Putaran Kedua",
+        "title": "Kalau Engkol Diputar Dua Kali",
+        "analogy": "Warsiti iseng memutar engkol dua kali. Tuas tertarik dua kali, dan yang keluar tetap bumbung kanan. \"Rusak?\" tanyanya. \"Tidak,\" kata Kang Sanwiri. \"Tuasnya cuma tahu satu hal: pasang bumbung kanan. Dua kali memasang bumbung kanan, hasilnya tetap bumbung kanan.\"",
+        "explanation": "Pengayaan di luar naskah. Apa yang terjadi bila $D(M, N)$ diberi numeral selain $\\overline{0}$ dan $\\overline{1}$? Untuk $n \\geq 1$:\n$D(M, N, \\overline{n}) \\twoheadrightarrow \\overline{n}(K(N))M \\twoheadrightarrow K(N)(K(N)(\\cdots K(N)(M)\\cdots)) \\twoheadrightarrow N$.\nFungsi konstan yang diterapkan berulang tetap mengembalikan $N$. Jadi setiap numeral positif memilih komponen kanan. Ini tidak mengganggu apa pun, karena naskah hanya memakai $\\overline{0}$ dan $\\overline{1}$.\nJebakan kedua: $(P)_0$ dan $(P)_1$ hanya bermakna bila $P$ memang sebuah pasangan. Untuk term $P$ sembarang, $P(\\overline{0})$ tetap term yang sah, tetapi tidak mewakili apa-apa. Di dalam $T$ nanti, proyeksi hanya pernah dikenakan pada pasangan yang dibuat oleh $D$, jadi kita aman.",
+        "formula": "D(M, N, \\overline{n}) \\twoheadrightarrow N \\quad \\text{untuk setiap } n \\geq 1",
+        "formulaCaption": "Numeral positif apa pun memilih komponen kanan."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema Utama · Dari Naskah",
+        "title": "Catatan Sepanjang Musim",
+        "analogy": "Kang Sanwiri menulis janji di papan koperasi dengan kapur: \"Aturan awal apa pun, aturan langkah apa pun, Si Pongkor bisa meniru catatannya sampai pohon ke berapa pun.\" Yu Ratmini mengangkat alis. \"Buktikan dulu, Kang.\"",
+        "explanation": "Lema. Fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap rekursi primitif.\nBukti (rencananya). Kita harus menunjukkan bahwa untuk sembarang term $G$ dan $H$ ada term $F$ sehingga\n$F(\\overline{0}) =_\\beta G$\n$F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$\nuntuk setiap bilangan asli $n$. Menurut langkah penyerapan parameter, ini sudah cukup untuk rekursi primitif dengan parameter.\nPerhatikan kata \"sembarang\": $G$ dan $H$ di sini boleh term apa saja, tidak harus mendefinisikan-$\\lambda$ sesuatu. Konstruksi $F$ hanya memakai $G$ dan $H$ sebagai bahan yang dipikul dan diterapkan. Sifat $g$ dan $h$ baru dipakai ketika kita memeriksa bahwa hasil akhirnya numeral yang benar.\nSeluruh bukti berjalan dalam empat gerakan: gagasan barisan pasangan, term langkah $T$, term $F$, lalu induksi pada $n$.",
+        "formula": "\\text{untuk sembarang } G, H\\;\\; \\text{ada } F:\\quad F(\\overline{0}) =_\\beta G, \\quad F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))",
+        "formulaCaption": "Lema utama dalam bentuk tanpa parameter."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Barisan Pasangan",
+        "title": "Lidi di Kiri, Nira di Kanan",
+        "analogy": "Keputusan Warsiti sederhana: bumbung kiri tidak diisi nira, melainkan sebatang lidi kelapa. Setiap kali Si Pongkor sampai di pohon berikutnya, satu takik baru digoreskan di lidi itu. Bumbung kanan membawa isi yang dihitung menurut aturan langkah. \"Sekarang aturan langkah bisa melihat lidinya,\" katanya.",
+        "explanation": "Gagasannya, kata naskah, kira-kira begini: hitunglah barisan pasangan\n$\\langle \\overline{0}, F(\\overline{0}) \\rangle, \\langle \\overline{1}, F(\\overline{1}) \\rangle, \\langle \\overline{2}, F(\\overline{2}) \\rangle, \\dots$\ndengan memakai numeral sebagai pengulang.\nPasangan pertama tidak lain $\\langle \\overline{0}, G \\rangle$, karena $F(\\overline{0})$ harus setara dengan $G$.\nBila sudah punya pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$, pasangan berikutnya $\\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$ seharusnya setara dengan $\\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle$. Keduanya bisa dihitung dari pasangan lama: komponen kiri cukup dinaikkan satu, komponen kanan dihitung dengan $H$ dari kedua komponen lama.\nJadi kita merancang term $T$ yang melakukan perpindahan satu langkah ini. Satu fungsi yang sama, diulang $n$ kali, tetapi kini setiap ulangan tahu nomornya sendiri, karena nomornya ikut dipikul.",
+        "formula": "\\langle \\overline{n}, F(\\overline{n}) \\rangle \\;\\longmapsto\\; \\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle",
+        "formulaCaption": "Satu langkah perpindahan yang akan dikerjakan term T."
+      },
+      {
+        "id": "sec-T",
+        "badge": "Definisi · Term Langkah",
+        "title": "Apa yang Terjadi di Setiap Pohon",
+        "analogy": "Si Pongkor meluncur di tali ijuk dan berhenti di pucuk kelapa berikutnya. Lengan bambunya membaca lidi kiri dan isi bumbung kanan, lalu menjalankan aturan langkah untuk menghasilkan isi kanan yang baru. Sesudah itu, sebuah pisau kecil menggores satu takik baru di lidi kiri. Aturan langkah selalu membaca lidi yang lama.",
+        "explanation": "Rinciannya sebagai berikut. Definisikan $T(u)$ dengan\n$T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$.\nBacalah perlahan. $(u)_0$ adalah komponen kiri pasangan $u$, yaitu nomor langkah. $(u)_1$ adalah komponen kanan, yaitu nilai. Pasangan baru berisi $S((u)_0)$ di kiri, nomor langkah ditambah satu, dan $H((u)_0, (u)_1)$ di kanan, nilai baru yang dihitung dari nomor langkah lama dan nilai lama.\nSekarang mudah diperiksa bahwa untuk setiap bilangan $n$ dan term $M$:\n$T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle S(\\overline{n}), H(\\overline{n}, M) \\rangle \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$.\nLangkah pertama memakai lema pasangan dua kali: $(\\langle \\overline{n}, M \\rangle)_0 \\twoheadrightarrow \\overline{n}$ dan $(\\langle \\overline{n}, M \\rangle)_1 \\twoheadrightarrow M$. Langkah kedua memakai term penerus: $S(\\overline{n}) \\twoheadrightarrow \\overline{n+1}$. Reduksi ini boleh dilakukan di dalam komponen pasangan, karena reduksi-$\\beta$ boleh dikenakan pada subterm di mana saja.",
+        "formula": "T(u) = \\langle S((u)_0),\\; H((u)_0, (u)_1) \\rangle \\qquad T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle",
+        "formulaCaption": "Term langkah T: pencacah naik satu, nilai baru dihitung oleh H.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/section-titian.webp",
+        "imageCaption": "Siang di titian tali antarpucuk kelapa: kereta gantung bambu berhenti di pucuk pohon, pisau kecilnya menggores takik baru di lidi bumbung kiri, lengan bambunya mengangkat bumbung kanan, dan seorang pemuda berkacamata mengawasi dari tangga bambu di batang pohon."
+      },
+      {
+        "id": "sec-F",
+        "badge": "Definisi · Term F",
+        "title": "Putar Engkol Sebanyak Nomor Pohon",
+        "analogy": "\"Lalu berapa kali engkol diputar?\" tanya Yu Ratmini. \"Sebanyak nomor pohon yang ditanyakan,\" jawab Kang Sanwiri. \"Mulai dari lidi polos dan laru di bumbung kanan. Sampai di ujung, lidinya disimpan, bumbung kanannya yang diserahkan ke kawah.\"",
+        "explanation": "Seperti yang disarankan gagasan tadi, diberi $G$ dan $H$, definisikan $F(u)$ dengan\n$F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$.\nDengan kata lain, pada masukan $\\overline{n}$, $F$ mengulang $T$ sebanyak $n$ kali pada $\\langle \\overline{0}, G \\rangle$, lalu mengembalikan komponen kedua.\nKuncinya ada pada $u(T, \\langle \\overline{0}, G \\rangle)$, yaitu $u\\,T\\,\\langle \\overline{0}, G \\rangle$. Bila $u$ adalah numeral $\\overline{n}$, numeral itu menerapkan $T$ sebanyak $n$ kali, mulai dari pasangan awal:\n$\\overline{n}\\,T\\,\\langle \\overline{0}, G \\rangle \\twoheadrightarrow T(T(\\cdots T(\\langle \\overline{0}, G \\rangle)\\cdots))$.\nMasukan $F$ sendiri yang menjadi pengulangnya. Tidak ada perulangan yang perlu dibangun dari nol; numeral Church sudah membawanya sejak awal.\nSebagai term lengkap, $F = \\lambda u.\\, (u\\,T\\,\\langle \\overline{0}, G \\rangle)\\,\\overline{1}$, dengan $T$, $G$, dan pasangan awal dituliskan penuh di tempatnya.",
+        "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1 \\qquad F = \\lambda u.\\, (u\\,T\\,\\langle \\overline{0}, G \\rangle)\\,\\overline{1}",
+        "formulaCaption": "Numeral masukan mengulang T pada pasangan awal; proyeksi kanan mengambil hasilnya."
+      },
+      {
+        "id": "sec-base",
+        "badge": "Bukti · Basis",
+        "title": "Kalau Tidak Ada Pohon yang Didatangi",
+        "analogy": "Pagi itu hujan deras, dan Si Pongkor tidak berangkat sama sekali. Engkol diputar nol kali. Yang sampai di koperasi adalah bumbung kanan dengan isi awalnya: laru kapur sirih dan serutan kayu nangka, belum bercampur nira setetes pun.",
+        "explanation": "Sebagai permulaan, naskah mencatat dua fakta:\n1. $\\overline{0}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{0}, G \\rangle$\n2. $F(\\overline{0}) =_\\beta G$\nFakta pertama karena $\\overline{0}$ menerapkan $T$ nol kali: $\\overline{0}\\,T\\,X \\twoheadrightarrow X$ untuk term $X$ apa pun.\nFakta kedua menyusul:\n$F(\\overline{0}) \\twoheadrightarrow (\\overline{0}(T, \\langle \\overline{0}, G \\rangle))_1 \\twoheadrightarrow (\\langle \\overline{0}, G \\rangle)_1 \\twoheadrightarrow G$.\nLangkah terakhir adalah lema pasangan: proyeksi kanan dari $\\langle \\overline{0}, G \\rangle$ adalah $G$. Jadi baris pertama skema rekursi primitif sudah ditiru.\nKedua fakta bersama-sama berarti pasangan setelah nol langkah adalah $\\langle \\overline{0}, F(\\overline{0}) \\rangle$, karena $F(\\overline{0}) =_\\beta G$. Inilah pijakan induksinya: pasangan yang dipikul selalu berisi nomor langkah dan nilai yang benar untuk nomor itu.",
+        "formula": "F(\\overline{0}) \\twoheadrightarrow (\\overline{0}\\,T\\,\\langle \\overline{0}, G \\rangle)_1 \\twoheadrightarrow (\\langle \\overline{0}, G \\rangle)_1 \\twoheadrightarrow G",
+        "formulaCaption": "Basis: nol langkah, pasangan awal utuh, komponen kanannya G."
+      },
+      {
+        "id": "sec-induction",
+        "badge": "Bukti · Induksi",
+        "title": "Dua Janji yang Saling Menopang",
+        "analogy": "Kang Sanwiri menggambar dua kolom di papan. Kolom kiri: \"pasangan yang dibawa Si Pongkor di pohon berikutnya benar\". Kolom kanan: \"isi bumbung kanan di pohon berikutnya sesuai aturan langkah\". \"Dua janji ini saling menopang,\" katanya, \"seperti dua kaki Mbah waktu memanjat.\"",
+        "explanation": "Dengan induksi pada $n$, naskah menunjukkan bahwa untuk setiap bilangan asli $n$ berlaku:\n(1) $\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$\n(2) $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$\nHipotesis induksinya adalah versi klausul (1) untuk $n$, yaitu $\\overline{n}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n}, F(\\overline{n}) \\rangle$. Untuk $n = 0$, hipotesis itu adalah fakta basis 1 ditambah $F(\\overline{0}) =_\\beta G$.\nUrutannya penting. Klausul (2) dibuktikan lebih dulu, dengan memakai hipotesis induksi. Lalu klausul (1) dibuktikan dengan memakai klausul (2) yang baru saja diperoleh. Klausul (1) untuk $n$ menjadi hipotesis induksi untuk $n+1$, dan seterusnya.\nSatu fakta kecil dipakai di kedua rantai: $\\overline{n+1}\\,T\\,X =_\\beta T(\\overline{n}\\,T\\,X)$. Kedua ruas tereduksi ke $T$ yang diterapkan $n+1$ kali pada $X$, jadi keduanya setara-$\\beta$. Artinya, mengulang $n+1$ kali sama dengan mengulang $n$ kali lalu sekali lagi.",
+        "formula": "\\overline{n+1}\\,T\\,X =_\\beta T(\\overline{n}\\,T\\,X) \\qquad \\text{sebab keduanya} \\twoheadrightarrow \\underbrace{T(T(\\cdots T}_{n+1}(X)\\cdots))",
+        "formulaCaption": "Fakta pengulang: n+1 kali sama dengan n kali lalu sekali lagi."
+      },
+      {
+        "id": "sec-clause2",
+        "badge": "Bukti · Klausul Kedua",
+        "title": "Isi Bumbung Kanan di Pohon Berikutnya",
+        "analogy": "Warsiti mengikuti Si Pongkor dengan jarinya di udara. \"Di pohon ke-n, pasangannya sudah benar, itu janji kemarin. Satu putaran lagi, tuas membaca lidi dan nira, lalu aturan langkah jalan. Yang keluar dari bumbung kanan: aturan langkah dari nomor kemarin dan isi kemarin.\"",
+        "explanation": "Untuk klausul kedua, naskah menulis rantai berikut:\n$F(\\overline{n+1}) \\twoheadrightarrow (\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle))_1$ (definisi $F$)\n$=_\\beta (T(\\overline{n}(T, \\langle \\overline{0}, G \\rangle)))_1$ (fakta pengulang)\n$=_\\beta (T(\\langle \\overline{n}, F(\\overline{n}) \\rangle))_1$ (hipotesis induksi)\n$=_\\beta (\\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle)_1$ (perilaku $T$)\n$=_\\beta H(\\overline{n}, F(\\overline{n}))$ (lema pasangan).\nNaskah berkata hipotesis induksi dipakai pada \"baris kedua dari akhir\". Tepatnya, hipotesis itu dipakai untuk berpindah ke baris ketiga: di tengah rantai, pasangan hasil $n$ langkah diganti dengan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$.\nPenggantian di dalam konteks yang lebih besar ini sah karena setara-$\\beta$ dipertahankan oleh aplikasi: bila $X =_\\beta Y$, maka $T\\,X =_\\beta T\\,Y$ dan $(X)_1 =_\\beta (Y)_1$.",
+        "formula": "F(\\overline{n+1}) \\twoheadrightarrow (\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle))_1 =_\\beta (T(\\langle \\overline{n}, F(\\overline{n}) \\rangle))_1 =_\\beta H(\\overline{n}, F(\\overline{n}))",
+        "formulaCaption": "Klausul (2), diringkas: F meniru baris kedua skema rekursi primitif."
+      },
+      {
+        "id": "sec-clause1",
+        "badge": "Bukti · Klausul Pertama",
+        "title": "Pasangan di Pohon Berikutnya",
+        "analogy": "\"Sekarang janji yang kiri,\" kata Kang Sanwiri. \"Pasangan di pohon berikutnya: lidinya bertakik satu lagi, dan isi kanannya, menurut yang baru kita buktikan, memang isi yang benar untuk pohon itu.\"",
+        "explanation": "Untuk klausul pertama, naskah menulis:\n$\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta T(\\overline{n}(T, \\langle \\overline{0}, G \\rangle))$ (fakta pengulang)\n$=_\\beta T(\\langle \\overline{n}, F(\\overline{n}) \\rangle)$ (hipotesis induksi)\n$=_\\beta \\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle$ (perilaku $T$)\n$=_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$ (klausul kedua).\nDi baris terakhir, klausul kedua dipakai terbalik: $H(\\overline{n}, F(\\overline{n})) =_\\beta F(\\overline{n+1})$. Karena setara-$\\beta$ simetris, ini sah.\nDengan demikian kita sudah menunjukkan $F(\\overline{0}) =_\\beta G$, dan untuk setiap $n$, $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$. Kata naskah, itulah tepatnya yang kita perlukan. Lema terbukti.",
+        "formula": "\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta T(\\langle \\overline{n}, F(\\overline{n}) \\rangle) =_\\beta \\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle",
+        "formulaCaption": "Klausul (1), diringkas: setelah n+1 langkah, pasangannya tepat."
+      },
+      {
+        "id": "sec-pred",
+        "badge": "Contoh · Fungsi Pendahulu",
+        "title": "Nomor Pohon Sebelum yang Terakhir",
+        "analogy": "Sore itu nira dari salah satu pohon ternyata masam. Yu Ratmini melacaknya: yang bermasalah pohon sebelum pohon terakhir yang didatangi Si Pongkor. Tetapi roda gigi Si Pongkor hanya bisa maju. Warsiti mengusulkan dua lidi. \"Di setiap pohon, lidi kanan diganti salinan lidi kiri, lalu lidi kiri ditambah satu takik.\" Sampai di koperasi, lidi kanan menunjuk pohon yang dicari.",
+        "explanation": "Pengayaan di luar naskah. Fungsi pendahulu didefinisikan dengan rekursi primitif tanpa parameter:\n$\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(x+1) = x$.\nJadi $g$ adalah konstanta $0$, dan $h(x, y) = x$: aturan langkah membuang nilai lama dan mengembalikan nomor langkah. Sebagai term: $G = \\overline{0}$ dan $H(u, v) = u$, yaitu $H = \\lambda u.\\lambda v.\\, u$, yang tidak lain adalah $K$.\nMaka $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, K\\,\\overline{n}\\,M \\rangle \\twoheadrightarrow \\langle \\overline{n+1}, \\overline{n} \\rangle$. Barisan pasangannya:\n$\\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{0} \\rangle \\mapsto \\langle \\overline{2}, \\overline{1} \\rangle \\mapsto \\langle \\overline{3}, \\overline{2} \\rangle \\mapsto \\cdots$\nProyeksi kanannya: $F(\\overline{0}) \\twoheadrightarrow \\overline{0}$, $F(\\overline{1}) \\twoheadrightarrow \\overline{0}$, $F(\\overline{2}) \\twoheadrightarrow \\overline{1}$, $F(\\overline{3}) \\twoheadrightarrow \\overline{2}$.\nInilah contoh yang paling jelas mengapa pencacah harus ikut dipikul: nilai barunya sama sekali tidak bergantung pada nilai lama, hanya pada nomor langkah.",
+        "formula": "F_{\\mathrm{pred}}(u) = (u(T, \\langle \\overline{0}, \\overline{0} \\rangle))_1, \\quad T(u) = \\langle S((u)_0), (u)_0 \\rangle \\qquad F_{\\mathrm{pred}}(\\overline{3}) \\twoheadrightarrow \\overline{2}",
+        "formulaCaption": "Pendahulu: komponen kanan selalu salinan pencacah yang lama.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/section-pendahulu.webp",
+        "imageCaption": "Sore di koperasi gula: seorang perempuan berkerudung nila mencicipi nira dari sendok kayu, gadis berkucir merah mengangkat dua lidi bertakik dari dua bumbung, dan kereta gantung bambu bersandar di tiang penerima."
+      },
+      {
+        "id": "sec-double",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Dua Takaran di Setiap Pohon",
+        "analogy": "Kang Sanwiri memberi contoh yang lebih ringan. \"Misalkan setiap pohon menyumbang tepat dua takaran. Aturan langkahnya: isi lama tambah dua. Di sini nomor pohon tidak dipakai, tapi tetap ikut dipikul, karena Si Pongkor tidak tahu aturan mana yang akan diberikan kepadanya.\"",
+        "explanation": "Pengayaan di luar naskah. Fungsi penggandaan memenuhi $d(0) = 0$ dan $d(x+1) = d(x) + 2$. Jadi $G = \\overline{0}$ dan $H(u, v) = S(S(v))$, yang tidak memakai $u$.\nHitung $F(\\overline{2})$:\n$\\overline{2}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow T(T(\\langle \\overline{0}, \\overline{0} \\rangle))$\n$\\twoheadrightarrow T(\\langle \\overline{1}, S(S(\\overline{0})) \\rangle) \\twoheadrightarrow T(\\langle \\overline{1}, \\overline{2} \\rangle)$\n$\\twoheadrightarrow \\langle \\overline{2}, S(S(\\overline{2})) \\rangle \\twoheadrightarrow \\langle \\overline{2}, \\overline{4} \\rangle$.\nProyeksi kanan: $F(\\overline{2}) \\twoheadrightarrow \\overline{4}$.\nUntuk aturan seperti ini, pengulangan langsung $\\overline{n}\\,(\\lambda v.\\, S(S(v)))\\,\\overline{0}$ juga berhasil. Konstruksi pasangan tidak rugi apa-apa di sini; ia hanya membawa lidi yang tidak dibaca. Keunggulannya baru terasa ketika $H$ memakai $u$, seperti pada pendahulu.",
+        "formula": "\\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{2} \\rangle \\mapsto \\langle \\overline{2}, \\overline{4} \\rangle \\qquad F(\\overline{2}) \\twoheadrightarrow \\overline{4}",
+        "formulaCaption": "Penggandaan: pencacah ikut dipikul meski tidak dibaca."
+      },
+      {
+        "id": "sec-add",
+        "badge": "Contoh · Dengan Parameter",
+        "title": "Resep Tambah Sekian",
+        "analogy": "Pembeli dari kota memesan gula semut: \"Takaran biasa, ditambah sekian.\" Yu Ratmini tertawa. \"Si Pongkor tidak perlu tahu takaran biasanya. Biar ia membawa resep 'tambah sekian' di bumbung kanan. Takarannya kuisi di kawah.\"",
+        "explanation": "Pengayaan di luar naskah, untuk melihat penyerapan parameter bekerja. Penjumlahan memenuhi $\\mathrm{add}(0, z) = z$ dan $\\mathrm{add}(x+1, z) = \\mathrm{succ}(\\mathrm{add}(x, z))$. Jadi $g(z) = z$ dan $h(x, w, z) = \\mathrm{succ}(w)$, dengan term $G' = \\lambda z.\\, z$ dan $H' = \\lambda x.\\lambda w.\\lambda z.\\, S\\,w$.\nSerap parameternya:\n$G = \\lambda z.\\, G'(z) \\twoheadrightarrow \\lambda z.\\, z$\n$H(u, v) = \\lambda z.\\, H'(u, v(z), z) \\twoheadrightarrow \\lambda z.\\, S(v(z))$.\nMaka $F(\\overline{0}) =_\\beta \\lambda z.\\, z$, lalu $F(\\overline{1}) =_\\beta H(\\overline{0}, F(\\overline{0})) =_\\beta \\lambda z.\\, S((\\lambda z.\\, z)\\,z) =_\\beta \\lambda z.\\, S(z)$, lalu $F(\\overline{2}) =_\\beta \\lambda z.\\, S(S(z))$. Nilai $F(\\overline{n})$ adalah fungsi \"tambah $n$\".\nMasukkan parameter $\\overline{3}$: $F(\\overline{2})(\\overline{3}) =_\\beta S(S(\\overline{3})) \\twoheadrightarrow \\overline{5}$. Term yang mendefinisikan-$\\lambda$ penjumlahan adalah $\\lambda x.\\lambda z.\\, F\\,x\\,z$.",
+        "formula": "F(\\overline{n}) =_\\beta \\lambda z.\\, \\underbrace{S(S(\\cdots S}_{n}(z)\\cdots)) \\qquad F(\\overline{2})(\\overline{3}) \\twoheadrightarrow \\overline{5}",
+        "formulaCaption": "Dengan parameter terserap, F(n̄) adalah fungsi 'tambah n'."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Pengayaan · Memeriksa Jawaban Akhir",
+        "title": "Dari Kesetaraan ke Numeral yang Benar",
+        "analogy": "Yu Ratmini belum puas. \"Janji Kang Sanwiri itu tentang resep. Aku mau tahu: kalau pesanan sungguhan kuisikan, apakah yang keluar dari kawah memang takaran yang benar?\"",
+        "explanation": "Naskah hanya berkata bahwa, dengan $F$ seperti di atas, memasukkan numeral untuk $\\vec z$ akan menghasilkan jawaban yang benar. Mari periksa, sebagai pengayaan. Misalkan $G'$ dan $H'$ mendefinisikan-$\\lambda$ $g$ dan $h$. Kita tunjukkan dengan induksi pada $n$ bahwa untuk setiap deretan bilangan $\\vec m$:\n$F(\\overline{n})(\\overline{\\vec m}) =_\\beta \\overline{f(n, \\vec m)}$.\nBasis: $F(\\overline{0})(\\overline{\\vec m}) =_\\beta G(\\overline{\\vec m}) = (\\lambda \\vec z.\\, G'(\\vec z))(\\overline{\\vec m}) =_\\beta G'(\\overline{\\vec m}) =_\\beta \\overline{g(\\vec m)} = \\overline{f(0, \\vec m)}$.\nLangkah: $F(\\overline{n+1})(\\overline{\\vec m}) =_\\beta H(\\overline{n}, F(\\overline{n}))(\\overline{\\vec m}) =_\\beta H'(\\overline{n}, F(\\overline{n})(\\overline{\\vec m}), \\overline{\\vec m})$, lalu dengan hipotesis induksi $=_\\beta H'(\\overline{n}, \\overline{f(n, \\vec m)}, \\overline{\\vec m}) =_\\beta \\overline{h(n, f(n, \\vec m), \\vec m)} = \\overline{f(n+1, \\vec m)}$.\nDi langkah kedua inilah $v(\\vec z)$ diperlukan: $v$ diganti $F(\\overline{n})$, lalu diterapkan pada $\\overline{\\vec m}$. Terakhir, karena numeral berbentuk normal, sifat Church–Rosser mengubah kesetaraan menjadi reduksi: $(\\lambda x.\\lambda \\vec z.\\, F\\,x\\,\\vec z)\\,\\overline{n}\\,\\overline{\\vec m} \\twoheadrightarrow \\overline{f(n, \\vec m)}$.",
+        "formula": "(\\lambda x.\\lambda \\vec z.\\, F\\,x\\,\\vec z)\\;\\overline{n}\\;\\overline{\\vec m} \\;\\twoheadrightarrow\\; \\overline{f(n, \\vec m)}",
+        "formulaCaption": "Term akhir yang mendefinisikan-λ fungsi hasil rekursi primitif."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah Singkat",
+        "title": "Fungsi yang Nyaris Membuat Church Menyerah",
+        "analogy": "Mbah Kasdiman mendengarkan sambil mengikat bumbung. \"Jadi yang paling sulit justru menghitung mundur satu?\" Ia terkekeh. \"Sama seperti memanjat. Naik itu gampang. Turun yang bikin lutut gemetar.\"",
+        "explanation": "Pengayaan sejarah. Pada awal 1930-an, Alonzo Church dan murid-muridnya di Princeton, terutama Stephen Kleene dan J. Barkley Rosser, sedang menyelidiki seberapa banyak aritmetika bisa dinyatakan dalam kalkulus lambda. Penjumlahan dan perkalian mudah. Fungsi pendahulu, yang hanya mengurangi satu, lama tidak terpecahkan, dan menurut penuturan yang sering dikutip, Church sempat mulai ragu bahwa fungsi itu terdefinisi-$\\lambda$.\nKleene menemukan jalannya, dan gagasannya pada intinya adalah yang kita pakai di sini: hitung barisan pasangan sambil membawa nilai sebelumnya. Dalam kenangan Kleene yang kerap diceritakan ulang, gagasan itu datang ketika ia sedang duduk di kursi dokter gigi.\nKeberhasilan itu penting bagi sejarah keterhitungan. Semakin banyak fungsi yang ternyata terdefinisi-$\\lambda$, semakin kuat keyakinan Church bahwa keterdefinisian-$\\lambda$ menangkap seluruh gagasan fungsi yang dapat dihitung secara efektif, gagasan yang kemudian dikenal sebagai tesis Church–Turing.",
+        "formula": "\\mathrm{pred}(x+1) = x \\quad\\leadsto\\quad \\langle \\overline{n}, \\overline{n-1} \\rangle \\mapsto \\langle \\overline{n+1}, \\overline{n} \\rangle",
+        "formulaCaption": "Gagasan Kleene untuk pendahulu: bawa nilai sebelumnya di dalam pasangan."
+      },
+      {
+        "id": "sec-role",
+        "badge": "Makna · Tempat dalam Bukti Besar",
+        "title": "Bahan Ketiga dari Empat",
+        "analogy": "Di papan koperasi kini ada empat kotak. Tiga sudah dicentang Kang Sanwiri: gerakan dasar, menyambung mesin, dan catatan sepanjang musim. Kotak keempat masih kosong: \"mencari sampai ketemu\".",
+        "explanation": "Dengan lema ini, fungsi dasar terdefinisi-$\\lambda$ (bagian fungsi dasar), tertutup terhadap komposisi (bagian komposisi), dan kini tertutup terhadap rekursi primitif. Karena setiap fungsi rekursif primitif dibangun dari fungsi dasar dengan komposisi dan rekursi primitif, induksi pada pembentukannya memberi: setiap fungsi rekursif primitif terdefinisi-$\\lambda$.\nUntuk fungsi terhitung parsial, rencana bukti memakai teorema bentuk normal Kleene, yang menambahkan satu pencarian tak terbatas di atas fungsi rekursif primitif. Bahan keempat itu, minimisasi, akan dikerjakan sebentar lagi.\nMenariknya, term pasangan $D$ dipakai lagi di sana. Di bagian minimisasi naskah memakai $D(\\overline{n}, H(S(\\overline{n})), F(x, \\overline{n}))$ untuk memilih antara \"berhenti di sini\" dan \"terus mencari\", bergantung pada apakah nilai fungsinya nol atau tidak. Bahan baru yang dibutuhkan minimisasi adalah kombinator titik tetap, yang memungkinkan term memanggil dirinya sendiri.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} \\;\\Longrightarrow\\; \\text{setiap fungsi rekursif primitif terdefinisi-}\\lambda",
+        "formulaCaption": "Tiga bahan pertama sudah cukup untuk seluruh fungsi rekursif primitif."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Balik Bungkus Gula Semut",
+        "analogy": "Bungkus gula semut koperasi dicetak polos di bagian dalamnya. Warsiti menuliskan lima soal di sana untuk teman-teman sekelasnya, lalu menempelkan bungkus itu di papan.",
+        "explanation": "1. Tunjukkan langkah demi langkah bahwa $K\\,M\\,P \\twoheadrightarrow M$, lalu bahwa $D(M, N, \\overline{2}) \\twoheadrightarrow N$.\n2. Definisikan $D'(x, y, z) = z(K(x))y$. Apa hasil $D'(M, N, \\overline{0})$ dan $D'(M, N, \\overline{1})$? Komponen mana yang dipilih numeral nol?\n3. Dengan $G = \\overline{0}$ dan $H = K$ (pendahulu), tuliskan barisan pasangan sampai $\\overline{4}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle$, lalu tentukan $F(\\overline{4})$.\n4. Fungsi $t(0) = 0$, $t(x+1) = t(x) + (x+1)$ menghitung $0 + 1 + \\cdots + x$. Tentukan $G$ dan $H$ (boleh memakai term penjumlahan $A$), lalu hitung barisan pasangan sampai $n = 3$. Mengapa di sini pencacah benar-benar diperlukan?\n5. Periksa bahwa dengan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(u, \\vec z), \\vec z)$, seperti tertulis di naskah, rantai di bagian \"Memeriksa Jawaban Akhir\" macet. Di baris mana?\nPetunjuk: untuk soal 4, $H(u, v) = A(v, S(u))$; barisannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{1} \\rangle, \\langle \\overline{2}, \\overline{3} \\rangle, \\langle \\overline{3}, \\overline{6} \\rangle$.",
+        "formula": "t(0) = 0, \\quad t(x+1) = t(x) + (x+1) \\qquad \\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{1} \\rangle \\mapsto \\langle \\overline{2}, \\overline{3} \\rangle \\mapsto \\langle \\overline{3}, \\overline{6} \\rangle",
+        "formulaCaption": "Soal 4: bilangan segitiga, aturan langkah yang memakai nilai lama dan pencacah sekaligus."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Empat Term",
+        "title": "Yang Tertempel di Papan Koperasi",
+        "analogy": "Menjelang magrib, papan koperasi penuh tulisan kapur. Yu Ratmini menyalin empat baris terpenting ke selembar karton dan memakukannya di atas tungku, supaya terbaca setiap kali ia mengaduk nira.",
+        "explanation": "Empat term membawa seluruh bukti:\n$K = \\lambda y.\\lambda x.\\, y$, fungsi konstan;\n$D(x, y, z) = z(K(y))x$, pasangan, dengan $\\langle M, N \\rangle = D(M, N)$, $(P)_0 = P(\\overline{0})$, $(P)_1 = P(\\overline{1})$;\n$T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$, satu langkah;\n$F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$, term yang meniru rekursi primitif.\nAlurnya: parameter diserap sehingga cukup mencari $F$ dengan $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$. Numeral hanya bisa mengulang secara buta, jadi yang diulang adalah pasangan nomor langkah dan nilai. Numeral masukan sendiri menjadi pengulangnya. Induksi pada $n$ dengan dua klausul yang saling menopang menyelesaikan bukti.\nSekarang kamu bisa mengemas dua term menjadi pasangan lalu mengambilnya lagi, dan menulis term lambda untuk fungsi apa pun yang didefinisikan dengan rekursi primitif.",
+        "formula": "K = \\lambda y.\\lambda x.\\, y \\quad D(x,y,z) = z(K(y))x \\quad T(u) = \\langle S((u)_0), H((u)_0,(u)_1) \\rangle \\quad F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1",
+        "formulaCaption": "Empat term bagian ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Pikulan yang Memikul Dirinya Sendiri",
+        "analogy": "Malam turun di Cilongok. Nira di kawah Yu Ratmini mulai mengental menjadi gula. Warsiti bertanya satu hal lagi: \"Kang, bagaimana kalau Si Pongkor harus terus meluncur sampai menemukan pohon yang niranya manis, tanpa tahu berapa pohon lagi?\" Kang Sanwiri tersenyum. \"Untuk itu, Si Pongkor harus bisa menyuruh dirinya sendiri berangkat lagi.\"",
+        "explanation": "Rekursi primitif selalu tahu sejak awal berapa langkah yang akan diambil: sebanyak masukannya, dan numeral masukan sendiri yang menghitungnya. Minimisasi tidak punya kemewahan itu. Pencarian $\\mu y\\; (f(x, y) = 0)$ berjalan sampai menemukan, dan kita tidak tahu sebelumnya kapan, atau apakah, pencarian itu berhenti.\nUntuk itu dibutuhkan term yang bisa memanggil dirinya sendiri. Bagian berikutnya memperkenalkan kombinator titik tetap: term $Y$ sehingga $Y g =_\\beta g(Y g)$ untuk setiap $g$. Dengan bahan itu, dan dengan term pasangan $D$ yang baru saja kita buat, bahan keempat dapat diselesaikan.",
+        "formula": "Y g =_\\beta g(Y g)",
+        "formulaCaption": "Sekilas bagian berikutnya: kombinator titik tetap."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Dua Lidi di Bumbung Kanan",
+    "subtitle": "Sebuah cerpen tentang seorang penderes sepuh, cucunya yang sedang libur, ketua koperasi gula semut, seorang sarjana teknik pertanian yang pulang kampung, dan kereta gantung bambu yang hanya bisa maju, di kebun kelapa Cilongok, tempat dua bumbung di ujung pikulan ternyata cukup untuk menghitung hari ini dari catatan kemarin",
+    "setting": "Cilongok, Kabupaten Banyumas, Jawa Tengah, di lereng selatan Gunung Slamet, pada musim kemarau dan libur sekolah: kebun kelapa rakyat yang disadap dua kali sehari, penderes yang memanjat lewat takik di batang, bumbung bambu berisi laru kapur sirih dan serutan kayu nangka, dapur-dapur gula dengan tungku kayu dan kawah besi, cetakan batok dan gula semut yang diayak, koperasi gula yang mengirim gula semut organik ke kota-kota jauh, bahasa Banyumasan yang ceplas-ceplos, dan, sebagai lapis masa depan, titian tali ijuk dari pucuk ke pucuk kelapa tempat sebuah kereta gantung bambu bertenaga surya menjemput nira, serta dalam mimpi seorang anak, talang-talang bambu yang mengalir seperti sungai ke satu kawah",
+    "backgroundImage": "/images/rekursi-primitif-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Cilongok, subuh tidak dimulai dengan azan saja, tetapi juga dengan bau kayu bakar. Dari dapur-dapur di sepanjang jalan dusun, asap naik tipis dan bercampur kabut yang turun dari Gunung Slamet. Warsiti, tiga belas tahun, kelas delapan, duduk di ambang pintu dapur simbahnya dengan mata setengah terpejam. Rambutnya yang sebahu diikat kucir rendah dengan karet rambut merah soga, dan ia memakai kaus lengan panjang kuning mustard tanpa gambar, celana panjang hijau tua, dan sandal jepit hitam. Libur semester ini ibunya mengirimnya ke rumah Mbah Kasdiman dengan satu pesan: bantu Mbah, jangan cuma minta gula semut.",
+      "Mbah Kasdiman sudah di halaman. Tubuhnya kurus liat, kulitnya legam terbakar lima puluh musim kemarau, rambutnya putih dipangkas pendek, dan kumis tipisnya juga putih. Ia memakai kemeja kerja lengan pendek berwarna nila yang sudah pudar, celana hitam selutut, dan bertelanjang kaki. Di pinggangnya terikat sabuk tali dengan sabit deres dalam sarung kayu, dan di kaitan bambu tergantung tiga bumbung berisi laru: sejumput kapur sirih dan serutan kayu nangka, supaya nira tidak cepat masam. \"Inyong munggah disit,\" katanya, aku naik dulu, lalu ia memasang caping anyaman bambu dan menapaki takik-takik di batang kelapa seperti orang menaiki tangga rumahnya sendiri.",
+      "Lututnya sekarang sering berbunyi. Itulah sebabnya, di atas kepala mereka, seutas tali ijuk hitam kini terentang dari pucuk ke pucuk kelapa, melintasi seluruh kebun seperti jahitan di langit. Di tali itu tergantung Si Pongkor. Kereta gantung kecil itu berangka bambu belah yang diikat tali ijuk, menggantung pada tepat dua roda katrol kayu beralur, dan memikul sebatang pikulan bambu mendatar dengan tepat satu bumbung di setiap ujungnya. Di sisinya ada engkol kayu dengan roda gigi kuningan yang hanya bisa berputar maju, dan di punggungnya sebuah panel surya kecil berbentuk daun kelapa. Tidak ada wajah, tidak ada mata. \"Dia tidak perlu mata,\" kata Kang Sanwiri. \"Dia cukup tahu kapan berhenti di pucuk.\"",
+      "Kang Sanwiri, dua puluh enam tahun, tinggi kurus, berkacamata persegi berbingkai hitam tipis, berambut hitam ikal pendek, memakai kemeja lapangan hijau keabuan yang lengannya digulung di atas kaus putih, celana kargo khaki, dan sepatu bot karet cokelat. Segulung tali selalu tersampir di bahunya. Ia lulus teknik pertanian di Purwokerto, lalu pulang ke dusun ketika koperasi gula semut mulai mengirim ke luar negeri dan kekurangan penderes muda. Si Pongkor adalah rancangannya yang keempat. Tiga yang sebelumnya jatuh ke kebun.",
+      "Koperasi gula berdiri di ujung dusun, dipimpin Yu Ratmini. Perempuan empat puluhan itu bertubuh tegap, berwajah bulat, berkerudung polos warna nila, dan memakai blus batik soga bermotif kecil di balik celemek krem. Tangannya hampir selalu memegang irus kayu panjang untuk mengaduk nira di kawah. Di dinding koperasi tergantung papan catatannya, dan ia mencatat dengan satu aturan yang tidak pernah berubah. \"Baris pertama ditetapkan di awal musim. Baris berikutnya dihitung dari nomor baris kemarin dan isi baris kemarin. Kalau aturannya benar, baris keseratus tidak perlu ditebak.\"",
+      "Masalahnya, Si Pongkor tidak bisa membaca papan itu. Ia hanya bisa satu hal dengan sangat setia: mengulang. Putar engkolnya tiga kali, ia meluncur ke tiga pucuk berikutnya dan di setiap pucuk melakukan gerakan yang sama. \"Engkolnya tidak tahu sudah putaran keberapa,\" keluh Kang Sanwiri di beranda koperasi. \"Padahal aturan Yu Ratmini butuh nomor barisnya. Pohon bernomor sekian dapat takaran laru sekian. Kalau Si Pongkor tidak tahu nomornya, dia cuma bisa menjalankan aturan yang buta nomor.\"",
+      "Warsiti memperhatikan corong di bawah pikulan. Kang Sanwiri menjelaskan cara kerjanya sambil lalu: corong itu mula-mula selalu berisi bumbung kiri. Setiap putaran engkol menarik sebuah tuas sekali, dan tuas itu, apa pun isi corong saat itu, membuangnya dan memasang bumbung kanan. \"Tuasnya bodoh,\" kata Kang Sanwiri. \"Dia cuma tahu satu hal.\" Warsiti mengerutkan kening. \"Berarti kalau engkol diputar nol kali, yang keluar bumbung kiri. Sekali, bumbung kanan.\" Kang Sanwiri berhenti bicara. \"Iya. Memang begitu.\" \"Berarti Kang sudah punya cara mengambil kiri atau kanan. Kenapa bumbung kirinya diisi nira juga?\"",
+      "Usul Warsiti sederhana sekali sampai Kang Sanwiri menertawakan dirinya sendiri. Bumbung kiri jangan diisi nira. Isi dengan sebatang lidi kelapa. Di setiap pucuk, sebelum apa pun, lengan bambu Si Pongkor membaca lidi itu dan isi bumbung kanan, menjalankan aturan langkah Yu Ratmini untuk menghasilkan isi kanan yang baru, lalu sebuah pisau kecil menggores satu takik baru di lidi. \"Nomornya ikut dipikul,\" kata Warsiti. \"Jadi engkolnya boleh buta. Pikulannya yang ingat.\"",
+      "Mereka mengujinya siang itu. Mbah Kasdiman, yang baru turun dari pohon ketujuh belas, duduk di bawah pohon dengan segelas teh dan menghitung dengan jarinya setiap kali Si Pongkor berhenti di pucuk. Satu, dua, tiga. Di koperasi, Yu Ratmini menerima bumbung kanan dan mencocokkan isinya dengan papan. Cocok. Kang Sanwiri memutar engkol lima kali, lalu delapan kali. Cocok dan cocok. \"Nol kali?\" tanya Yu Ratmini, setengah bercanda. Yang sampai adalah bumbung kanan berisi laru awal, tanpa setetes nira, tepat seperti baris pertama papannya.",
+      "Sore harinya datang masalah yang sungguhan. Satu kawah nira menolak mengental dan baunya masam. Yu Ratmini mencicipi dari sendok kayu dan menggeleng. Ia melacak bumbung-bumbungnya dan sampai pada kesimpulan: yang bermasalah bukan pohon terakhir yang didatangi Si Pongkor, melainkan pohon sebelum yang terakhir. \"Nomor berapa itu?\" Kang Sanwiri menatap roda gigi kuningan. Roda itu hanya bisa maju. Lidinya menunjukkan sembilan takik. Tetapi bagaimana Si Pongkor bisa menyebut delapan kalau ia tidak bisa menghitung mundur?",
+      "\"Kang,\" kata Warsiti pelan, \"aturan langkahnya diganti saja. Di bumbung kanan juga ditaruh lidi. Di setiap pucuk, lidi kanan diganti salinan lidi kiri, lalu lidi kiri ditambah satu takik.\" Kang Sanwiri membayangkannya dengan jari di udara. Di pucuk pertama: kiri satu, kanan nol. Pucuk kedua: kiri dua, kanan satu. Pucuk ketiga: kiri tiga, kanan dua. \"Lidi kanan selalu ketinggalan satu,\" gumamnya. \"Dan tidak ada yang pernah dikurangi.\"",
+      "Si Pongkor diutus lagi menyusuri baris yang sama. Ketika kembali ke koperasi, lidi kanannya bertakik delapan. Mbah Kasdiman memanjat pohon kedelapan dengan lutut berbunyi, dan di pucuknya menemukan bumbung yang retak halus di dasarnya: laru merembes keluar sejak pagi, dan nira yang tertampung tak terlindung. Dari bawah, Warsiti mendengar simbahnya tertawa di atas sana. \"Bocah kiye pinter temen,\" serunya. Anak ini pintar sekali.",
+      "Malam itu, di beranda koperasi, Kang Sanwiri menuliskan semuanya di papan dengan kapur, untuk dirinya sendiri dan untuk Yu Ratmini yang ingin tahu. Pikulan dua bumbung adalah pasangan: minta nol, dapat kiri; minta satu, dapat kanan. Satu pucuk adalah satu langkah: kiri naik satu, kanan dihitung dengan aturan langkah dari kiri yang lama dan kanan yang lama. Dan jumlah putaran engkol adalah nomor pohon yang ditanyakan; sampai di ujung, lidi kiri disimpan, bumbung kanan diserahkan. \"Aturan awal apa pun, aturan langkah apa pun,\" tulisnya, \"Si Pongkor bisa meniru catatannya sampai pohon ke berapa pun.\"",
+      "\"Lalu pesanan orang kota?\" tanya Yu Ratmini. \"Setiap pembeli mau takaran yang lain.\" Kang Sanwiri menggeleng sambil tersenyum. \"Si Pongkor tidak perlu tahu pesanannya. Biar dia membawa resep yang menunggu pesanan di bumbung kanan: resep 'tambah sekian', misalnya. Pesanannya Yu isi sendiri di kawah.\" Yu Ratmini mengaduk niranya pelan. \"Resep yang menunggu pesanan,\" ulangnya. \"Itu sih namanya koperasi.\"",
+      "Warsiti tertidur di bangku beranda, dengan bau gula yang mengental dan suara irus menggores kawah. Dalam mimpinya, talang-talang bambu dari seribu pohon kelapa mengalir seperti sungai keemasan, bercabang dan bertemu lagi, lewat jalur yang berbeda-beda, tetapi semuanya bermuara ke satu kawah. Di atasnya Si Pongkor meluncur di tali ijuk yang tak berujung, memikul dua bumbung, dan setiap kali ia berhenti, lidi di bumbung kirinya bertambah satu takik, dan isi bumbung kanannya selalu tepat untuk pohon itu, seolah ia mengingat kemarin tanpa pernah menoleh ke belakang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di beranda koperasi: Kang Sanwiri berjongkok memperlihatkan corong dan tuas kayu di bawah pikulan Si Pongkor, Warsiti mengintip dengan dagu di lututnya, dan di latar belakang tali ijuk melintasi pucuk-pucuk kelapa.",
+        "quote": "Nol kali, yang keluar bumbung kiri. Sekali, bumbung kanan."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Sore di kaki pohon kedelapan: Mbah Kasdiman di pucuk mengangkat bumbung yang retak, Warsiti di bawah mengacungkan dua lidi bertakik, dan Yu Ratmini menunggu dengan irus di tangan.",
+        "quote": "Lidi kanan selalu ketinggalan satu, dan tidak ada yang pernah dikurangi."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Aturan papan Yu Ratmini: baris pertama ditetapkan, baris berikutnya dari nomor dan isi kemarin",
+        "texConcept": "Skema rekursi primitif",
+        "formula": "f(0, \\vec z) = g(\\vec z) \\qquad f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)",
+        "explanation": "Nilai awal diberikan g, nilai berikutnya dihitung h dari nomor langkah x, nilai lama, dan parameter."
+      },
+      {
+        "storyElement": "Engkol Si Pongkor yang diputar sekian kali tanpa tahu putaran keberapa",
+        "texConcept": "Numeral Church sebagai pengulang",
+        "formula": "\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)",
+        "explanation": "Numeral n̄ menerapkan fungsi yang sama n kali, tetapi fungsi itu tidak diberi tahu nomor ulangannya."
+      },
+      {
+        "storyElement": "Aturan langkah yang butuh nomor pohon",
+        "texConcept": "Argumen pertama h",
+        "formula": "h(x, f(x, \\vec z), \\vec z)",
+        "explanation": "Karena h melihat x, pengulangan buta n̄ H' G tidak cukup. Nomor langkah harus ikut dibawa."
+      },
+      {
+        "storyElement": "Tuas yang selalu memasang bumbung kanan, apa pun isi corong",
+        "texConcept": "Fungsi konstan K(N)",
+        "formula": "K = \\lambda y.\\lambda x.\\, y \\qquad K(N)\\,M \\twoheadrightarrow N",
+        "explanation": "K(N) membuang masukannya dan mengembalikan N. K sama dengan proyeksi Proj²₀."
+      },
+      {
+        "storyElement": "Corong mula-mula berisi bumbung kiri; setiap putaran engkol menarik tuas sekali",
+        "texConcept": "Term pasangan D",
+        "formula": "D(x, y, z) = z(K(y))x",
+        "explanation": "Numeral z menerapkan K(y) sebanyak z kali, mulai dari x."
+      },
+      {
+        "storyElement": "Nol putaran: bumbung kiri; satu putaran: bumbung kanan",
+        "texConcept": "Lema pasangan",
+        "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow M \\qquad D(M, N, \\overline{1}) \\twoheadrightarrow N",
+        "explanation": "0̄ tidak menerapkan K(N) sama sekali; 1̄ menerapkannya sekali dan M terbuang."
+      },
+      {
+        "storyElement": "Bumbung nol dan bumbung satu di ujung pikulan",
+        "texConcept": "Notasi pasangan dan proyeksi",
+        "formula": "\\langle M, N \\rangle = D(M, N) \\qquad (P)_0 = P(\\overline{0}) \\qquad (P)_1 = P(\\overline{1})",
+        "explanation": "Pasangan adalah term D(M, N); proyeksi kiri dan kanan diperoleh dengan menerapkannya pada 0̄ dan 1̄."
+      },
+      {
+        "storyElement": "Lidi kelapa di bumbung kiri yang diberi satu takik di setiap pucuk",
+        "texConcept": "Pencacah di komponen kiri",
+        "formula": "\\langle \\overline{n}, F(\\overline{n}) \\rangle",
+        "explanation": "Yang diulang bukan nilai saja, tetapi pasangan nomor langkah dan nilai."
+      },
+      {
+        "storyElement": "Di setiap pucuk: baca lidi dan isi kanan, hitung isi baru, goreskan takik",
+        "texConcept": "Term langkah T",
+        "formula": "T(u) = \\langle S((u)_0),\\; H((u)_0, (u)_1) \\rangle",
+        "explanation": "T menaikkan komponen kiri dengan penerus S dan menghitung komponen kanan baru dengan H dari kedua komponen lama."
+      },
+      {
+        "storyElement": "Satu pucuk: dari pasangan ⟨n, isi⟩ ke ⟨n+1, isi baru⟩",
+        "texConcept": "Perilaku T",
+        "formula": "T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle",
+        "explanation": "Dibuktikan dengan lema pasangan dan S(n̄) ↠ n+1 bergaris."
+      },
+      {
+        "storyElement": "Engkol diputar sebanyak nomor pohon yang ditanyakan; bumbung kanan diserahkan ke kawah",
+        "texConcept": "Term F",
+        "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1",
+        "explanation": "Numeral masukan mengulang T pada pasangan awal, lalu proyeksi kanan mengambil nilainya."
+      },
+      {
+        "storyElement": "Nol putaran: yang sampai hanya laru awal",
+        "texConcept": "Basis",
+        "formula": "F(\\overline{0}) =_\\beta G",
+        "explanation": "0̄ tidak menerapkan T, jadi pasangan awal ⟨0̄, G⟩ utuh dan komponen kanannya G."
+      },
+      {
+        "storyElement": "Uji coba lima dan delapan putaran yang cocok dengan papan",
+        "texConcept": "Klausul kedua",
+        "formula": "F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))",
+        "explanation": "F meniru baris kedua skema: nilai di n+1 dihitung H dari n dan nilai di n."
+      },
+      {
+        "storyElement": "Pasangan di pucuk berikutnya selalu benar bila pasangan di pucuk ini benar",
+        "texConcept": "Klausul pertama dan induksi",
+        "formula": "\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle",
+        "explanation": "Dua klausul dibuktikan bersama dengan induksi pada n; klausul kedua lebih dulu, lalu klausul pertama memakainya."
+      },
+      {
+        "storyElement": "Dua lidi: lidi kanan diganti salinan lidi kiri, lalu lidi kiri ditambah satu takik",
+        "texConcept": "Fungsi pendahulu (pengayaan)",
+        "formula": "G = \\overline{0},\\; H = K \\qquad F(\\overline{n+1}) \\twoheadrightarrow \\overline{n}",
+        "explanation": "Barisan pasangannya ⟨0, 0⟩, ⟨1, 0⟩, ⟨2, 1⟩, ⟨3, 2⟩, …; komponen kanan selalu ketinggalan satu tanpa pernah mengurangi."
+      },
+      {
+        "storyElement": "Resep 'tambah sekian' yang menunggu pesanan diisi di kawah",
+        "texConcept": "Menyerap parameter",
+        "formula": "G = \\lambda \\vec z.\\, G'(\\vec z) \\qquad H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)",
+        "explanation": "F(n̄) menjadi fungsi yang menunggu parameter z⃗; parameter baru diisikan di akhir."
+      },
+      {
+        "storyElement": "Talang-talang yang bercabang dan bermuara ke satu kawah dalam mimpi Warsiti",
+        "texConcept": "Setara-β dan sifat Church–Rosser",
+        "formula": "M =_\\beta \\overline{k} \\;\\Longrightarrow\\; M \\twoheadrightarrow \\overline{k}",
+        "explanation": "Urutan reduksi boleh berbeda; karena numeral normal, kesetaraan dengan numeral berarti reduksi ke numeral itu."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cuwit dan Dua Tali Sabut",
+    "subtitle": "Dongeng ceria tentang seekor bajing kelapa muda di kebun Cilongok yang ingin ikut lomba lompat pucuk, dan belajar dari Nini Dara cara mengingat berapa pohon yang sudah dilompati, juga pohon sebelum yang terakhir",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lomba Lompat Pucuk",
+        "text": "Di kebun kelapa yang tinggi-tinggi, para bajing suka berlomba melompat dari pucuk ke pucuk. Hop! Hop! Hop! Cuwit, bajing kecil berperut jingga kemerahan dengan garis hitam dan krem di kedua sisi badannya, ingin sekali ikut. \"Boleh aku ikut, Nini?\" tanyanya kepada Nini Dara, burung dara tua berbulu abu-abu dengan leher hijau-ungu berkilau. \"Boleh,\" kata Nini Dara. \"Tapi di ujung lomba, kau harus menjawab dua pertanyaan.\"",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Ajak anak melompat kecil di tempat sambil menghitung: satu, dua, tiga. Setiap lompatan satu hitungan."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Hitungan yang Terbang",
+        "text": "Cuwit melompat sambil menghitung di kepalanya. Satu pohon, dua pohon, tiga pohon... eh, ada kupu-kupu! Cuwit menoleh, lalu lupa. \"Tadi sudah berapa, ya?\" Ia berhenti di sebuah pucuk dan menggaruk telinganya. Hitungannya terbang bersama kupu-kupu.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Tanyakan: pernahkah kamu lupa hitungan karena ada yang menarik perhatian? Apa yang bisa membantu kita tidak lupa?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Tali Kiri",
+        "text": "Nini Dara terbang mendekat membawa seutas tali sabut kelapa. \"Ikatkan di pinggangmu. Setiap kali kau sampai di pohon baru, buat satu simpul.\" Cuwit mencoba lagi. Hop, simpul! Hop, simpul! Hop, simpul! Sekarang hitungannya tidak bisa terbang, karena hitungannya ikut dibawa.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Buat simpul di seutas tali atau pita bersama anak, satu simpul untuk setiap lompatan. Hitungan kini bisa dilihat dan diraba."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pertanyaan yang Sulit",
+        "text": "\"Pertanyaan kedua,\" kata Nini Dara, \"pohon mana yang kau lompati sebelum pohon terakhir?\" Cuwit bingung. Simpul tidak bisa dibuka lagi! Nini Dara memberinya tali kedua. \"Pakai tali kanan juga. Setiap sampai di pohon baru, buat dulu tali kanan sama dengan tali kiri. Sesudah itu, baru tambah satu simpul di tali kiri.\"",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Mainkan dengan dua tali: samakan tali kanan dengan tali kiri, lalu tambah satu simpul di tali kiri. Tali kanan selalu ketinggalan satu."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Jawaban",
+        "text": "Cuwit melompat ke seluruh pucuk dengan dua tali di pinggangnya. Di ujung lomba, ia mengangkat tali kiri. \"Lima pohon!\" Lalu tali kanan. \"Dan sebelum yang terakhir, pohon keempat!\" Semua bajing bersorak. Nini Dara mengangguk bangga. \"Kau tidak perlu menoleh ke belakang, Cuwit. Kau membawa kemarin bersamamu.\"",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Tanyakan: mengapa tali kanan bisa menjawab 'pohon sebelum yang terakhir' tanpa membuka simpul? Karena ia selalu satu langkah di belakang tali kiri."
+      }
+    ],
+    "moral": "Untuk tahu apa yang terjadi sebelumnya, kita tidak selalu harus menoleh ke belakang. Cukup bawa catatan kemarin bersama catatan hari ini, dan perbarui keduanya di setiap langkah."
+  },
+  "poem": {
+    "title": "Dua Bumbung",
+    "subtitle": "Sepuluh bait empat baris tentang penderes yang naik dua kali sehari, engkol yang mengulang tanpa tahu putaran keberapa, tuas yang selalu memasang bumbung kanan, lidi yang ikut dipikul, dan talang-talang yang bermuara di satu kawah",
+    "image": "/images/rekursi-primitif-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Subuh di lereng Slamet,",
+          "asap dapur naik pelan;",
+          "lelaki tua memanjat takik",
+          "seperti menaiki ingatan."
+        ]
+      },
+      {
+        "lines": [
+          "Engkol kayu diputar tiga,",
+          "tiga kali ia menjawab sama;",
+          "ia tak tahu putaran keberapa,",
+          "ia hanya tahu: berapa."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi catatan di papan koperasi",
+          "menanyakan nomor kemarin,",
+          "dan isi kemarin, dan sesudahnya",
+          "baru menulis hari ini."
+        ]
+      },
+      {
+        "lines": [
+          "Ada tuas yang tak pernah bertanya",
+          "apa yang tadi ada di corong;",
+          "ia membuang, ia memasang,",
+          "bumbung kanan, selalu bumbung kanan."
+        ]
+      },
+      {
+        "lines": [
+          "Nol putaran: yang kiri tinggal.",
+          "Satu putaran: yang kanan datang.",
+          "Dari kebodohan yang setia",
+          "lahir pikulan yang bisa memilih."
+        ]
+      },
+      {
+        "lines": [
+          "Maka isilah bumbung kiri",
+          "dengan sebatang lidi polos;",
+          "setiap pucuk, satu takik,",
+          "nomor pun ikut dipikul."
+        ]
+      },
+      {
+        "lines": [
+          "Di setiap pucuk: baca lidi,",
+          "baca nira, hitung yang baru,",
+          "goreskan takik, lalu meluncur;",
+          "engkol boleh buta, pikulan ingat."
+        ]
+      },
+      {
+        "lines": [
+          "Seorang anak menaruh lidi kedua,",
+          "menyalin kiri sebelum kiri bertambah;",
+          "lidi kanan selalu ketinggalan satu,",
+          "dan tak ada yang pernah dikurangi."
+        ]
+      },
+      {
+        "lines": [
+          "Pohon sebelum yang terakhir",
+          "ditemukan tanpa menoleh:",
+          "bumbung yang retak di dasarnya,",
+          "laru yang merembes sejak pagi."
+        ]
+      },
+      {
+        "lines": [
+          "Malam, kawah mengental jadi gula;",
+          "seribu talang, seribu jalan,",
+          "bermuara di satu tempat,",
+          "seperti kemarin yang sampai di hari ini."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang bebas, dengan citra dari kebun kelapa dan koperasi gula di Cilongok, Banyumas: takik di batang kelapa, engkol, tuas, lidi bertakik, dan kawah nira. Bait kedua menggambarkan numeral Church sebagai pengulang yang hanya tahu \"berapa\", bukan \"keberapa\": $\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)$. Bait keempat dan kelima adalah lema pasangan: tuas adalah fungsi konstan $K(N)$, dan $D(M, N, \\overline{0}) \\twoheadrightarrow M$, $D(M, N, \\overline{1}) \\twoheadrightarrow N$. Bait keenam dan ketujuh adalah term langkah $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$, dengan \"engkol boleh buta, pikulan ingat\" sebagai ringkasan gagasan pokoknya. Bait kedelapan adalah fungsi pendahulu dengan $G = \\overline{0}$ dan $H = K$. Bait terakhir menyinggung sifat Church–Rosser: banyak jalan reduksi, satu bentuk normal."
+  },
+  "verse": {
+    "surahTitle": "Kemarin yang Ikut Dipikul",
+    "subtitle": "Sembilan ayat alegoris tentang pengulang yang buta nomor, fungsi yang tidak bertanya, pikulan yang memilih, nomor yang ikut dibawa, dan catatan yang sampai ke hari ke berapa pun",
+    "invocation": "Dengan kesabaran seorang penderes yang memanjat dua kali sehari tanpa mengeluh, dan kecermatan seorang anak yang menyalin kiri sebelum kiri bertambah.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah engkol yang diputar sekian kali. Ia setia mengulang, tetapi tidak pernah tahu putaran keberapa yang sedang ia jalani.",
+        "gloss": "Numeral Church $\\overline{n}$ menerapkan fungsi yang sama sebanyak $n$ kali: $\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)$, tanpa memberi tahu $f$ nomor ulangannya."
+      },
+      {
+        "number": 2,
+        "text": "Dan catatan yang baik selalu bertanya dua hal tentang kemarin: nomornya, dan isinya. Maka pengulang yang buta belum cukup untuknya.",
+        "gloss": "Rekursi primitif: $f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)$. Aturan langkah $h$ membaca nomor langkah $x$, bukan hanya nilai lama."
+      },
+      {
+        "number": 3,
+        "text": "Resep yang menunggu pesanan tidak kehilangan pesanannya. Ia hanya menundanya sampai tiba di kawah.",
+        "gloss": "Parameter diserap: $G = \\lambda \\vec z.\\, G'(\\vec z)$ dan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)$, sehingga cukup mencari $F$ tanpa parameter."
+      },
+      {
+        "number": 4,
+        "text": "Lihatlah tuas yang tidak pernah bertanya apa yang ada di depannya. Ia membuang, lalu memberikan yang satu itu juga. Dalam kesetiaannya ada kegunaan.",
+        "gloss": "Fungsi konstan: $K(y) = \\lambda x.\\, y$, sehingga $K(N)\\,M \\twoheadrightarrow N$ untuk setiap $M$."
+      },
+      {
+        "number": 5,
+        "text": "Dua bumbung di ujung satu pikulan. Tak diputar, yang kiri keluar. Diputar sekali, yang kanan keluar. Demikianlah dua menjadi satu, dan satu bisa dibuka menjadi dua.",
+        "gloss": "Lema pasangan: $D(x, y, z) = z(K(y))x$, dengan $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow N$."
+      },
+      {
+        "number": 6,
+        "text": "Maka pikullah nomor bersama isi. Biarlah engkol tetap buta, sebab pikulan yang akan mengingat.",
+        "gloss": "Gagasan bukti: ulangi pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$, bukan nilai saja. Pasangan pertama adalah $\\langle \\overline{0}, G \\rangle$."
+      },
+      {
+        "number": 7,
+        "text": "Di setiap pucuk, satu takik bertambah, dan isi yang baru dihitung dari takik yang lama dan isi yang lama.",
+        "gloss": "Term langkah: $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$, dengan $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$."
+      },
+      {
+        "number": 8,
+        "text": "Putarlah engkol sebanyak nomor yang ditanyakan, lalu serahkan bumbung kanan. Bila kemarin benar, hari ini pun benar; dan hari pertama telah benar sejak awal.",
+        "gloss": "$F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$. Dengan induksi pada $n$: $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$."
+      },
+      {
+        "number": 9,
+        "text": "Dan yang menyalin kiri sebelum kiri bertambah akan mengetahui yang sebelumnya tanpa pernah menoleh ke belakang.",
+        "gloss": "Pengayaan: fungsi pendahulu dengan $G = \\overline{0}$ dan $H = K$; barisan $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$ memberi $F(\\overline{n+1}) \\twoheadrightarrow \\overline{n}$."
+      }
+    ],
+    "closingReflection": "Rekursi primitif tampak seperti kemampuan untuk mengingat, padahal kalkulus lambda tidak punya ingatan apa pun selain term yang sedang direduksi. Jalan keluarnya bukan menambah ingatan, melainkan membawa ingatan itu di dalam term: dua komponen dalam satu pasangan, diperbarui bersama di setiap langkah. Yang kita pikul hari ini adalah satu-satunya kemarin yang kita punya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Pengulang yang Buta Bisa Menghitung?",
+    "setting": "Di bangku bambu di beranda koperasi gula Cilongok, pada sore kemarau ketika asap tungku naik lurus, bau nira yang mengental memenuhi udara, dan sebuah kereta gantung bambu tergantung diam di tali ijuk di atas kebun kelapa.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, fungsi dasar sudah terdefinisi-$\\lambda$, dan komposisi ternyata mudah. Naskah berkata bahwa pada rekursi primitif \"kita akhirnya harus bekerja\". Menurutmu, apa yang membuatnya lebih sulit?",
+        "choices": [
+          {
+            "label": "Aturan langkah $h$ membutuhkan nomor langkah $x$, sedangkan numeral hanya mengulang secara buta.",
+            "nextId": "t2",
+            "insight": "Tepat. Numeral $\\overline{n}$ menerapkan satu fungsi $n$ kali tanpa memberi tahu fungsi itu sedang di ulangan keberapa. Padahal $f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)$ memakai $x$."
+          },
+          {
+            "label": "Karena rekursi primitif memakai banyak parameter $\\vec z$.",
+            "nextId": "t2",
+            "insight": "Parameter memang merepotkan, tetapi naskah menyingkirkannya dengan satu trik kecil, menyerapnya ke notasi lambda. Kesulitan yang sebenarnya ada pada nomor langkah $x$ yang dibutuhkan $h$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mari singkirkan parameter dulu. Naskah mendefinisikan $G = \\lambda \\vec z.\\, G'(\\vec z)$ dan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)$. Setelah itu cukup mencari $F$ dengan $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$. Lalu apa sebenarnya $F(\\overline{n})$?",
+        "choices": [
+          {
+            "label": "Sebuah fungsi yang menunggu parameter $\\vec z$, yang bila diberi $\\overline{\\vec m}$ setara dengan $\\overline{f(n, \\vec m)}$.",
+            "nextId": "t3",
+            "insight": "Benar. Parameter tidak hilang, hanya ditunda. $F(\\overline{n})$ adalah \"resep yang menunggu pesanan\". Karena itu di dalam $H$ ia dipanggil sebagai $v(\\vec z)$."
+          },
+          {
+            "label": "Sebuah numeral, yaitu $\\overline{f(n)}$.",
+            "nextId": "t3",
+            "insight": "Tidak, kecuali bila $f$ tanpa parameter. Dengan parameter terserap, $F(\\overline{n})$ adalah fungsi dari $\\vec z$. Numeral baru muncul setelah $\\overline{\\vec m}$ dimasukkan."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang tanda $\\equiv$. Di bagian ini naskah memakainya untuk setara-$\\beta$: dua term tereduksi ke term yang sama. Kita menulisnya $=_\\beta$. Bukankah keterdefinisian-$\\lambda$ menuntut reduksi ke numeral, bukan sekadar kesetaraan?",
+        "choices": [
+          {
+            "label": "Ya, tetapi karena numeral berbentuk normal, sifat Church–Rosser menjamin bahwa term yang setara dengan numeral tereduksi ke numeral itu.",
+            "nextId": "t4",
+            "insight": "Tepat. Bila $M =_\\beta \\overline{k}$, ada $P$ yang dicapai keduanya; karena $\\overline{k}$ normal, $P$ adalah $\\overline{k}$ sendiri, jadi $M \\twoheadrightarrow \\overline{k}$."
+          },
+          {
+            "label": "Kesetaraan dan reduksi sama saja.",
+            "nextId": "t4",
+            "insight": "Tidak sama: $\\overline{2} =_\\beta S(\\overline{1})$, tetapi $\\overline{2}$ tidak tereduksi ke $S(\\overline{1})$. Yang menyelamatkan kita adalah sifat Church–Rosser: kesetaraan dengan term normal sudah memaksa reduksi ke term itu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila aturan langkah tidak butuh nomor, misalnya $F(\\overline{n+1}) =_\\beta H'(F(\\overline{n}))$, term apa yang langsung berhasil?",
+        "choices": [
+          {
+            "label": "$F(u) = u\\,H'\\,G$, karena numeral $u$ menerapkan $H'$ sebanyak $u$ kali mulai dari $G$.",
+            "nextId": "t5",
+            "insight": "Benar. Untuk aturan seperti itu numeral cukup. Masalahnya hanya muncul ketika $H$ juga butuh $\\overline{n}$."
+          },
+          {
+            "label": "Tidak ada; kita selalu butuh pasangan.",
+            "nextId": "t5",
+            "insight": "Untuk aturan yang tidak melihat nomor langkah, $F(u) = u\\,H'\\,G$ sudah cukup. Pasangan diperlukan justru karena $H$ umumnya melihat $\\overline{n}$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Untuk membawa nomor langkah, kita butuh pasangan. Naskah mulai dari $K(y) = \\lambda x.\\, y$. Apa yang dilakukan $K(N)$ pada masukan apa pun?",
+        "choices": [
+          {
+            "label": "Membuang masukannya dan mengembalikan $N$: $K(N)\\,M \\twoheadrightarrow N$.",
+            "nextId": "t6",
+            "insight": "Ya. $K(N)$ adalah fungsi konstan. $K$ sendiri sama dengan proyeksi $\\mathrm{Proj}^2_0$ dari bagian fungsi dasar."
+          },
+          {
+            "label": "Mengembalikan masukannya tanpa berubah.",
+            "nextId": "t6",
+            "insight": "Itu fungsi identitas $\\lambda x.\\, x$. Pada $K(N) = \\lambda x.\\, N$, variabel $x$ tidak muncul di badan, jadi masukan apa pun dibuang dan $N$ yang kembali."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Lalu $D(x, y, z) = z(K(y))x$. Berapakah $D(M, N, \\overline{0})$, dan berapakah $D(M, N, \\overline{1})$?",
+        "choices": [
+          {
+            "label": "$M$ dan $N$: $\\overline{0}$ menerapkan $K(N)$ nol kali pada $M$; $\\overline{1}$ menerapkannya sekali, dan $M$ terbuang.",
+            "nextId": "t7",
+            "insight": "Tepat. $D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N$. Numeral dipakai lagi sebagai pengulang, kali ini untuk memilih."
+          },
+          {
+            "label": "$N$ dan $M$: nol memilih yang kedua.",
+            "nextId": "t7",
+            "insight": "Coba hitung ulang: $\\overline{0}(K(N))M \\twoheadrightarrow M$, karena $\\overline{0}\\,f\\,y \\twoheadrightarrow y$. Jadi nol memilih $M$, komponen kiri. Satu memilih $N$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kita menulis $\\langle M, N \\rangle$ untuk $D(M, N)$, serta $(P)_0$ dan $(P)_1$ untuk $P(\\overline{0})$ dan $P(\\overline{1})$. Sekarang, pasangan apa yang ingin kita ulang-ulang?",
+        "choices": [
+          {
+            "label": "Pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$: nomor langkah di kiri, nilai di kanan, mulai dari $\\langle \\overline{0}, G \\rangle$.",
+            "nextId": "t8",
+            "insight": "Benar. Nomor langkah ikut dipikul, sehingga setiap ulangan bisa membacanya. Pengulangnya boleh tetap buta."
+          },
+          {
+            "label": "Pasangan $\\langle G, H \\rangle$, supaya keduanya selalu tersedia.",
+            "nextId": "t8",
+            "insight": "$G$ dan $H$ memang dipakai, tetapi keduanya tetap, tidak berubah dari langkah ke langkah. Yang perlu diperbarui di setiap langkah adalah nomor langkah dan nilai, jadi pasangannya $\\langle \\overline{n}, F(\\overline{n}) \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah mendefinisikan $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$. Apa hasil $T(\\langle \\overline{n}, M \\rangle)$?",
+        "choices": [
+          {
+            "label": "$\\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$: kiri dinaikkan dengan $S$, kanan dihitung $H$ dari kedua komponen lama.",
+            "nextId": "t9",
+            "insight": "Tepat. Dua proyeksi membongkar pasangan lama, $S(\\overline{n}) \\twoheadrightarrow \\overline{n+1}$, lalu $D$ mengemasnya kembali."
+          },
+          {
+            "label": "$\\langle \\overline{n+1}, H(\\overline{n+1}, M) \\rangle$.",
+            "nextId": "t9",
+            "insight": "Perhatikan bahwa $H$ menerima $(u)_0$, komponen kiri yang lama, yaitu $\\overline{n}$, bukan yang sudah dinaikkan. Jadi hasilnya $\\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$, sesuai $f(x+1) = h(x, f(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Lalu $F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$. Siapa yang mengulang $T$, dan berapa kali?",
+        "choices": [
+          {
+            "label": "Numeral masukan $u$ sendiri: bila $u = \\overline{n}$, $T$ diulang $n$ kali mulai dari $\\langle \\overline{0}, G \\rangle$.",
+            "nextId": "t10",
+            "insight": "Ya. Tidak ada perulangan yang perlu dibangun; numeral Church sudah membawanya. Sesudah $n$ langkah, proyeksi kanan mengambil nilainya."
+          },
+          {
+            "label": "$T$ mengulang dirinya sendiri sampai selesai.",
+            "nextId": "t10",
+            "insight": "$T$ hanya satu langkah dan tidak tahu kapan harus berhenti. Yang menentukan jumlah ulangan adalah numeral masukan: $\\overline{n}\\,T\\,X \\twoheadrightarrow T(\\cdots T(X)\\cdots)$ dengan $n$ buah $T$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Buktinya induksi pada $n$ dengan dua klausul: (1) $\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$, dan (2) $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$. Klausul mana yang dibuktikan lebih dulu?",
+        "choices": [
+          {
+            "label": "Klausul (2), dengan hipotesis induksi untuk $n$; lalu klausul (1) memakai klausul (2) di baris terakhirnya.",
+            "nextId": "t11",
+            "insight": "Benar. Rantai klausul (2) mengganti $\\overline{n}(T, \\langle \\overline{0}, G \\rangle)$ dengan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$, lalu memakai perilaku $T$ dan proyeksi kanan. Klausul (1) berakhir dengan mengganti $H(\\overline{n}, F(\\overline{n}))$ dengan $F(\\overline{n+1})$."
+          },
+          {
+            "label": "Klausul (1), karena klausul (2) bergantung padanya.",
+            "nextId": "t11",
+            "insight": "Klausul (2) untuk $n$ memang bergantung pada klausul (1) untuk $n$, tetapi yang dipakai adalah hipotesis induksi. Klausul (1) untuk $n+1$ justru memakai klausul (2) yang baru dibuktikan. Jadi urutan naskah: (2) dulu, lalu (1)."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu contoh. Fungsi pendahulu: $\\mathrm{pred}(0) = 0$, $\\mathrm{pred}(x+1) = x$. Apa $G$ dan $H$-nya, dan mengapa contoh ini istimewa?",
+        "choices": [
+          {
+            "label": "$G = \\overline{0}$ dan $H = \\lambda u.\\lambda v.\\, u = K$. Nilai barunya hanya bergantung pada nomor langkah, jadi tanpa pencacah mustahil dihitung dengan pengulangan.",
+            "nextId": "t12",
+            "insight": "Tepat. Barisan pasangannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$. Komponen kanan selalu ketinggalan satu, tanpa pernah ada yang dikurangi."
+          },
+          {
+            "label": "$G = \\overline{1}$ dan $H(u, v) = v$.",
+            "nextId": "t12",
+            "insight": "Dengan $H(u, v) = v$, nilainya tidak pernah berubah dari $G$. Pendahulu butuh $H(u, v) = u$: nilai baru adalah nomor langkah yang lama. Dan $G = \\overline{0}$ karena $\\mathrm{pred}(0) = 0$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, kalkulus lambda tidak punya ingatan, tidak punya pencacah, tidak punya perulangan, selain numeral yang mengulang secara buta. Namun dengan memikul nomor langkah di dalam pasangan, pengulang yang buta itu meniru setiap rekursi primitif. Bersama fungsi dasar dan komposisi, lema ini menunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Yang tersisa hanya pencarian tak terbatas, yang tidak tahu sejak awal berapa langkah yang dibutuhkan. Untuk itu kita perlu term yang bisa memanggil dirinya sendiri: kombinator titik tetap. Sekarang kamu bisa membangun pasangan dari fungsi konstan, dan menulis term untuk fungsi apa pun yang didefinisikan dengan rekursi primitif."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sanwiri · Kebun Kelapa Cilongok",
+    "authorHandle": "@sanwiri_nderes",
+    "authorBio": "Sarjana teknik pertanian, pulang kampung ke Cilongok, Banyumas. Merakit kereta gantung bambu untuk penderes nira dan koperasi gula semut. Sedang belajar kalkulus lambda dari keponakan tetangga.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu ini Si Pongkor, kereta gantung bambu buat jemput nira dari pucuk ke pucuk, ngajarin aku satu hal yang nggak diajarin di kampus: cara kalkulus lambda meniru REKURSI PRIMITIF. Utas:",
+        "likes": "1.106",
+        "reposts": "248"
+      },
+      {
+        "index": 2,
+        "text": "1/ Rekursi primitif itu kayak papan catatan koperasi: baris pertama ditetapkan, baris berikutnya dihitung dari NOMOR baris kemarin dan ISI baris kemarin. f(0, z) = g(z), f(x+1, z) = h(x, f(x, z), z).",
+        "formula": "f(0, \\vec z) = g(\\vec z) \\qquad f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)",
+        "likes": "502",
+        "reposts": "91"
+      },
+      {
+        "index": 3,
+        "text": "2/ Di kalkulus lambda, bilangan n adalah numeral Church: pengulang. Kasih dia fungsi f dan titik awal y, dia jalankan f sebanyak n kali. Kayak engkol Si Pongkor. Masalahnya: engkolnya buta. Dia nggak pernah bilang ini putaran keberapa. Padahal h butuh x.",
+        "formula": "\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)",
+        "likes": "431",
+        "reposts": "77"
+      },
+      {
+        "index": 4,
+        "text": "3/ Solusinya: pikul dua hal sekaligus. Pasangan dibikin dari fungsi konstan K(y) = λx.y dan D(x, y, z) = z(K(y))x. Kasih numeral 0, keluar yang kiri. Kasih 1, keluar yang kanan. Persis corong di bawah pikulan Si Pongkor.",
+        "formula": "D(M, N, \\overline{0}) \\twoheadrightarrow M \\qquad D(M, N, \\overline{1}) \\twoheadrightarrow N",
+        "likes": "688",
+        "reposts": "134",
+        "reply": {
+          "handle": "@warsiti_kelas8",
+          "displayName": "Warsiti",
+          "time": "5 jam lalu",
+          "text": "Itu aku yang sadar duluan lho Kang, nol putaran = kiri.",
+          "nestedReply": {
+            "handle": "@sanwiri_nderes",
+            "displayName": "Sanwiri · Kebun Kelapa Cilongok",
+            "time": "5 jam lalu",
+            "text": "Iya iya, kreditnya buat kamu. Tiga rancangan Si Pongkor jatuh sebelum kamu datang."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Lalu satu langkah T: ambil pasangan ⟨nomor, nilai⟩, naikkan nomornya dengan penerus S, hitung nilai baru dengan H dari nomor lama dan nilai lama. Di Si Pongkor: baca lidi, baca nira, hitung isi baru, goreskan satu takik.",
+        "formula": "T(u) = \\langle S((u)_0),\\; H((u)_0, (u)_1) \\rangle",
+        "likes": "397",
+        "reposts": "68"
+      },
+      {
+        "index": 6,
+        "text": "5/ Dan term akhirnya cuma satu baris: F(u) = (u(T, ⟨0, G⟩))₁. Numeral masukan SENDIRI yang jadi pengulangnya. Putar engkol sebanyak nomor pohon, serahkan bumbung kanan. Buktinya induksi pada n, dua klausul yang saling topang.",
+        "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1",
+        "likes": "574",
+        "reposts": "112"
+      },
+      {
+        "index": 7,
+        "text": "6/ Contoh favoritku: fungsi pendahulu, pred(x+1) = x. Roda gigi Si Pongkor cuma bisa maju. Warsiti pakai dua lidi: lidi kanan diganti salinan lidi kiri, lalu lidi kiri tambah satu takik. Lidi kanan selalu ketinggalan satu. Nggak ada yang dikurangi!",
+        "formula": "\\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{0} \\rangle \\mapsto \\langle \\overline{2}, \\overline{1} \\rangle \\mapsto \\langle \\overline{3}, \\overline{2} \\rangle",
+        "likes": "913",
+        "reposts": "205",
+        "reply": {
+          "handle": "@yuratmini_gulasemut",
+          "displayName": "Ratmini · Koperasi Gula",
+          "time": "4 jam lalu",
+          "text": "Dan berkat dua lidi itu bumbung retak di pohon kedelapan ketemu. Kawah masamnya sudah dibuang, jangan diungkit lagi."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Konon Church sendiri sempat ragu pendahulu bisa ditulis di kalkulus lambda, sampai Kleene menemukan trik pasangan ini. Sekarang tinggal satu bahan lagi buat bukti besarnya: minimisasi. Untuk itu butuh kombinator titik tetap. Nanti kuceritakan, kalau Si Pongkor nggak jatuh lagi.",
+        "likes": "766",
+        "reposts": "143"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kebun kelapa dan koperasi gula di Cilongok.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Pengulang yang setia tidak perlu tahu sudah berapa kali ia mengulang.",
+        "resonance": "Numeral Church $\\overline{n}$ menerapkan fungsi yang sama $n$ kali tanpa memberi tahu nomor ulangannya: $\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)$."
+      },
+      {
+        "number": "02",
+        "text": "Bila engkolnya buta, biarlah pikulannya yang ingat.",
+        "resonance": "Yang diulang adalah pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$, sehingga setiap langkah bisa membaca nomornya sendiri."
+      },
+      {
+        "number": "03",
+        "text": "Yang tidak pernah bertanya bisa menjadi alat memilih yang paling jujur.",
+        "resonance": "Fungsi konstan $K(N) = \\lambda x.\\, N$ membuang masukannya; dari situ $D(x, y, z) = z(K(y))x$ memilih komponen kiri dengan $\\overline{0}$ dan kanan dengan $\\overline{1}$."
+      },
+      {
+        "number": "04",
+        "text": "Dua hal bisa dipikul sebagai satu, asal masing-masing bisa diturunkan lagi.",
+        "resonance": "Pasangan $\\langle M, N \\rangle = D(M, N)$ dengan $(\\langle M, N \\rangle)_0 \\twoheadrightarrow M$ dan $(\\langle M, N \\rangle)_1 \\twoheadrightarrow N$."
+      },
+      {
+        "number": "05",
+        "text": "Hari ini dihitung dari nomor kemarin, bukan dari nomor hari ini.",
+        "resonance": "$T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$: $H$ menerima komponen kiri yang lama, sehingga $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$."
+      },
+      {
+        "number": "06",
+        "text": "Resep yang menunggu pesanan sudah merupakan jawaban.",
+        "resonance": "Parameter diserap: $G = \\lambda \\vec z.\\, G'(\\vec z)$ dan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)$; nilai $F(\\overline{n})$ adalah fungsi yang menunggu $\\vec z$."
+      },
+      {
+        "number": "07",
+        "text": "Untuk mengetahui yang sebelumnya, salinlah sebelum bertambah.",
+        "resonance": "Pendahulu: dengan $G = \\overline{0}$ dan $H = K$, komponen kanan selalu salinan komponen kiri yang lama, sehingga $F(\\overline{n+1}) \\twoheadrightarrow \\overline{n}$."
+      },
+      {
+        "number": "08",
+        "text": "Jumlah langkah sudah tertulis di dalam pertanyaannya.",
+        "resonance": "$F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$: numeral masukan sendiri yang mengulang $T$. Rekursi primitif selalu tahu sejak awal berapa langkahnya; minimisasi tidak."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Meluncur, Berhenti, Satu Takik",
+    "subtitle": "Catatan batin Si Pongkor, kereta gantung bambu di kebun kelapa Cilongok, dari engkol yang diputar tanpa hitungan sampai dua lidi yang membawa kemarin tanpa pernah menoleh",
+    "paragraphs": [
+      "Engkol berputar, roda gigi kuningan berbunyi klik, dan aku meluncur, katrol kayuku berdecit di tali ijuk yang masih basah embun, pucuk-pucuk kelapa lewat di bawahku seperti kepala-kepala yang mengangguk, dan aku berhenti di satu pucuk karena begitulah aku dibuat, berhenti di setiap pucuk, melakukan gerakan yang sama, lalu meluncur lagi bila engkol masih berputar, dan aku tidak tahu ini pucuk keberapa, sungguh tidak tahu, engkolku tidak pernah memberi tahu, ia hanya berputar sebanyak yang diminta orang di bawah sana, tiga kali, lima kali, delapan kali, dan bagiku setiap pucuk adalah pucuk pertama, dan dulu itu tidak apa-apa, dulu aku cukup menuangkan nira dari bumbung pohon ke bumbungku, tetapi Yu Ratmini punya papan, dan papannya selalu bertanya nomor berapa, dan aku tidak punya jawaban.",
+      "Lalu anak itu datang, yang berkucir merah, dan ia tidak melihat engkolku, ia melihat corongku, corong di bawah pikulanku yang mula-mula selalu berisi bumbung kiri, dan tuasku yang bodoh, yang setiap kali ditarik membuang apa pun yang ada di corong dan memasang bumbung kanan, selalu bumbung kanan, tidak pernah bertanya, dan anak itu berkata nol putaran kiri, satu putaran kanan, seolah-olah itu kepandaian, padahal itu hanya kesetiaanku pada satu gerakan, dan sekarang bumbung kiriku tidak berisi nira lagi, ia berisi sebatang lidi, dan di setiap pucuk lenganku membaca lidi itu dan membaca nira di bumbung kanan dan menjalankan aturan Yu Ratmini, lalu pisau kecilku menggores satu takik, dan lidinya ikut meluncur bersamaku ke pucuk berikutnya, dan tiba-tiba aku tahu, bukan karena aku ingat, aku tidak pernah ingat, tetapi karena nomornya ada di pikulanku sendiri.",
+      "Sore ini ada kawah yang masam, dan mereka bertanya pohon sebelum yang terakhir, dan roda gigiku hanya bisa maju, aku tidak bisa kembali, aku tidak bisa mengurangi, tetapi sekarang ada dua lidi, satu di kiri dan satu di kanan, dan di setiap pucuk lidi kanan dibuang dan diganti salinan lidi kiri, lalu lidi kiri diberi satu takik lagi, klik, satu, nol, klik, dua, satu, klik, tiga, dua, lidi kanan selalu ketinggalan satu, dan aku meluncur sembilan kali dan pulang dengan delapan takik di kanan, dan lelaki tua itu memanjat pohon kedelapan dan menemukan bumbung yang retak, dan ia tertawa di atas sana, dan aku tergantung diam di tali ijuk sementara malam turun dan nira mengental di kawah, dan aku berpikir, kalau boleh kusebut ini berpikir, bahwa aku tidak pernah menoleh ke belakang, tidak sekali pun, aku hanya membawa kemarin di bumbung kananku, dan itu ternyata cukup."
+    ]
+  },
+  "song": {
+    "title": "Ketinggalan Satu",
+    "artist": "Calung Kebun Kelapa Cilongok",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Kesebelas",
+    "tempo": "104 BPM · Irama calung Banyumasan yang riang",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/rekursi-primitif-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Engkol diputar tiga kali,",
+          "tiga kali jawabnya sama lagi,",
+          "ia tak tahu yang keberapa,",
+          "ia cuma tahu, ya, berapa."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tuas bodoh di bawah corong,",
+          "buang yang kiri, pasang yang kanan, dorong,",
+          "nol putaran, kiri tinggal,",
+          "satu putaran, kanan yang kekal."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Pikul nomornya, pikul isinya,",
+          "setiap pucuk satu takik tambahnya,",
+          "engkol boleh buta, tak apa-apa,",
+          "pikulan yang ingat semuanya."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lidi kanan salin yang kiri,",
+          "baru yang kiri tambah sendiri,",
+          "kanan selalu ketinggalan satu,",
+          "tak ada yang dikurangi, begitu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Putar sebanyak yang ditanya,",
+          "serahkan bumbung yang kanan,",
+          "kemarin benar, hari ini pun nyata,",
+          "hari pertama sudah ketahuan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tak pernah menoleh ke belakang,", "kemarin dipikul sepanjang jalan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan untuk calung Banyumasan, bilah-bilah bambu yang dipukul dengan irama riang dan jenaka, diselingi kendang. Bait pertama adalah numeral Church sebagai pengulang yang buta nomor: $\\overline{n}\\,f\\,y \\twoheadrightarrow f^n(y)$. Bait kedua adalah lema pasangan: $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow N$, dengan \"tuas bodoh\" sebagai fungsi konstan $K(N)$. Reff merangkum gagasan pokok: yang diulang adalah pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$, dengan term langkah $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$. Bait ketiga adalah fungsi pendahulu dengan $H = K$. Bridge adalah term $F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$ beserta induksinya: basis $F(\\overline{0}) =_\\beta G$ dan langkah $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh Berasap ke Kawah Malam",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari kebun kelapa di lereng Gunung Slamet pada subuh yang berasap, mendekat ke sebuah pikulan dua bumbung, naik ke titian tali di antara pucuk-pucuk kelapa, singgah di koperasi gula pada sore hari, dan duduk di depan kawah pada malam hari, sambil merasakan bagaimana sesuatu yang hanya bisa mengulang ternyata bisa mengingat kemarin.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Kebun Kelapa",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di kebun kelapa pada subuh hari. Kabut tipis turun dari Gunung Slamet, dan dari dapur-dapur di kejauhan asap kayu bakar naik lurus ke langit yang mulai pucat. Di atas kepalamu, seutas tali ijuk hitam terentang dari pucuk ke pucuk, dan di sana tergantung sebuah kereta kecil dari bambu. Seorang lelaki tua bercaping menapaki takik-takik di batang kelapa.",
+        "sensoryCue": "Tarik napas pelan dan cium bau kayu bakar yang bercampur udara pagi yang dingin dan basah.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana numeral, yang hanya bisa mengulang satu langkah secara buta, meniru rekursi primitif yang butuh nomor langkah?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Bumbung di Ujung Pikulan",
+        "durationSeconds": 40,
+        "prompt": "Kereta bambu itu turun perlahan sampai sejajar dengan matamu. Kau melihat pikulannya: sebatang bambu mendatar dengan satu bumbung di setiap ujung. Di bawahnya ada corong dan sebuah tuas kayu. Tuas itu, setiap kali ditarik, membuang isi corong dan memasang bumbung kanan. Tidak ditarik, bumbung kiri yang keluar. Ditarik sekali, bumbung kanan yang keluar. Rasakan betapa sederhananya.",
+        "sensoryCue": "Rasakan permukaan bambu yang halus dan sedikit lembap oleh embun di ujung jarimu.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/section-bumbung.webp",
+        "conceptAnchor": "Lema pasangan: $D(x, y, z) = z(K(y))x$ dengan $D(M, N, \\overline{0}) \\twoheadrightarrow M$ dan $D(M, N, \\overline{1}) \\twoheadrightarrow N$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Titian di Antara Pucuk",
+        "durationSeconds": 45,
+        "prompt": "Matahari sudah tinggi. Kau ikut naik, berdiri di tangga bambu di dekat pucuk, dan memperhatikan kereta itu meluncur dari pucuk ke pucuk. Di setiap pucuk ia berhenti. Lengannya membaca lidi di bumbung kiri, membaca nira di bumbung kanan, mengolah isi yang baru, lalu sebuah pisau kecil menggores satu takik di lidi. Lalu ia meluncur lagi. Satu pucuk, satu takik. Nomornya ikut terbawa.",
+        "sensoryCue": "Dengarkan decit katrol kayu di tali ijuk dan bunyi klik roda gigi kuningan di setiap pucuk.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/section-titian.webp",
+        "conceptAnchor": "Term langkah: $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$, dengan $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Lidi di Sore Hari",
+        "durationSeconds": 45,
+        "prompt": "Sore tiba di koperasi gula. Cahaya miring keemasan masuk lewat celah dinding bambu. Seorang perempuan berkerudung nila mencicipi nira dan mengernyit: ada yang masam. Seorang gadis mengangkat dua lidi dari dua bumbung. Lidi kiri bertakik sembilan, lidi kanan bertakik delapan. Lidi kanan selalu ketinggalan satu, dan tidak ada yang pernah dikurangi. Rasakan kelegaan ketika jawaban datang tanpa harus menoleh ke belakang.",
+        "sensoryCue": "Rasakan hangat sinar sore di pipimu dan manis-asam nira yang tertinggal di ujung lidah.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/section-pendahulu.webp",
+        "conceptAnchor": "Pendahulu: $G = \\overline{0}$, $H = K$, dan barisan $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$ memberi $F(\\overline{n+1}) \\twoheadrightarrow \\overline{n}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kawah di Malam Hari",
+        "durationSeconds": 50,
+        "prompt": "Malam turun. Kau duduk di depan tungku, dan nira di kawah besi mengental pelan menjadi gula keemasan. Bayangkan talang-talang bambu dari seribu pohon mengalir ke kawah ini lewat jalan yang berbeda-beda, bercabang dan bertemu lagi, tetapi semuanya bermuara di sini. Di atas kebun yang gelap, kereta bambu tergantung diam di tali ijuk, membawa kemarin di bumbung kanannya. Biarkan napasmu melambat bersama adukan irus kayu.",
+        "sensoryCue": "Rasakan hangat tungku di wajahmu dan bau manis gula yang mengental memenuhi ruangan.",
+        "image": "/images/rekursi-primitif-terdefinisi-lambda/puisi-art.webp",
+        "conceptAnchor": "Term akhir $F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$, dan sifat Church–Rosser: kesetaraan dengan numeral berarti reduksi ke numeral itu."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang bukti bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap rekursi primitif: penyerapan parameter, arti tanda $=_\\beta$, term pasangan $D$, term langkah $T$, term $F$, induksi dua klausul, contoh pendahulu, dan jebakan-jebakan kecil di sekitarnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Satu lema bantu dan satu lema utama. Lema bantu: ada term $D$ sehingga $D(M, N)(\\overline{0}) \\twoheadrightarrow M$ dan $D(M, N)(\\overline{1}) \\twoheadrightarrow N$. Lema utama: fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap rekursi primitif.",
+        "formula": "g, h \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti \"tertutup terhadap rekursi primitif\"?",
+        "answer": "Bila $g$ dan $h$ terdefinisi-$\\lambda$, dan $f$ didefinisikan dari keduanya dengan rekursi primitif, maka $f$ juga terdefinisi-$\\lambda$. Menerapkan rekursi primitif pada anggota kumpulan fungsi terdefinisi-$\\lambda$ tidak pernah membawa kita keluar dari kumpulan itu.",
+        "formula": "f(0, \\vec z) = g(\\vec z), \\quad f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa naskah berkata bahwa di sini \"kita akhirnya harus bekerja\"?",
+        "answer": "Karena fungsi dasar cukup ditulis satu term masing-masing, dan komposisi cukup disalin apa adanya ke bahasa lambda. Rekursi primitif butuh sesuatu yang tidak tersedia langsung: cara membawa nomor langkah sepanjang pengulangan. Untuk itu harus dibangun pasangan lebih dulu."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Di mana bagian ini dalam rencana besar?",
+        "answer": "Rencananya: setiap fungsi terhitung parsial terdefinisi-$\\lambda$. Lewat teorema bentuk normal Kleene, cukup menunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$, dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Bagian ini bahan ketiga; minimisasi menyusul sesudah kombinator titik tetap."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah sesudah bagian ini semua fungsi rekursif primitif terdefinisi-λ?",
+        "answer": "Ya. Setiap fungsi rekursif primitif dibangun dari fungsi dasar dengan komposisi dan rekursi primitif dalam sejumlah langkah berhingga. Karena fungsi dasar terdefinisi-$\\lambda$ dan kedua cara pembentukan mempertahankan keterdefinisian-$\\lambda$, induksi pada pembentukan memberi kesimpulan itu."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda ≡ di bagian ini?",
+        "answer": "Setara-$\\beta$: naskah menulis $M \\equiv N$ bila ada $P$ dengan $M \\twoheadrightarrow P$ dan $N \\twoheadrightarrow P$. Ini relasi $=_\\beta$ dari bagian sifat Church–Rosser. Di seluruh tahap ini $\\equiv$ berarti sama huruf demi huruf, jadi topik ini menulis kesetaraan itu $=_\\beta$.",
+        "formula": "\\text{naskah: } M \\equiv N \\iff M =_\\beta N"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang dimaksud dengan ⟨M, N⟩, (P)₀, dan (P)₁?",
+        "answer": "$\\langle M, N \\rangle$ adalah singkatan untuk term $D(M, N)$. $(P)_0$ dan $(P)_1$ adalah singkatan untuk $P(\\overline{0})$ dan $P(\\overline{1})$. Bila $P$ sebuah pasangan, keduanya memberi komponen kiri dan kanannya.",
+        "formula": "\\langle M, N \\rangle = D(M, N), \\quad (P)_0 = P(\\overline{0}), \\quad (P)_1 = P(\\overline{1})"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu S di definisi T?",
+        "answer": "Term penerus dari bagian fungsi dasar, di sana ditulis $\\mathrm{Succ} = \\lambda u.\\lambda x.\\lambda y.\\, x(uxy)$. Ia memenuhi $S(\\overline{n}) \\twoheadrightarrow \\overline{n+1}$.",
+        "formula": "S = \\lambda u.\\lambda x.\\lambda y.\\, x(uxy)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca F(u) = (u(T, ⟨0̄, G⟩))₁?",
+        "answer": "Dari dalam ke luar: $u(T, \\langle \\overline{0}, G \\rangle)$ berarti $u\\,T\\,\\langle \\overline{0}, G \\rangle$, yaitu numeral $u$ mengulang $T$ mulai dari pasangan awal. Lalu $(\\cdot)_1$ mengambil komponen kanan dengan menerapkan hasilnya pada $\\overline{1}$. Sebagai term: $\\lambda u.\\, (u\\,T\\,\\langle \\overline{0}, G \\rangle)\\,\\overline{1}$.",
+        "formula": "F = \\lambda u.\\, (u\\,T\\,\\langle \\overline{0}, G \\rangle)\\,\\overline{1}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa H(u, v) memakai v(z⃗), padahal naskah menulis v(u, z⃗)?",
+        "answer": "Dalam $H(\\overline{n}, F(\\overline{n}))$, variabel $v$ diganti $F(\\overline{n})$, yang merupakan fungsi dari $\\vec z$. Agar $H'$ menerima nilai lama $\\overline{f(n, \\vec m)}$, yang dipanggil harus $F(\\overline{n})(\\vec z)$, jadi $v(\\vec z)$. Dengan $v(u, \\vec z)$, $F(\\overline{n})$ akan diberi $\\overline{n}$ sebagai parameter pertama dan hitungannya tidak cocok. Kami menganggapnya salah tulis di naskah.",
+        "formula": "H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukankah keterdefinisian-λ menuntut reduksi, bukan kesetaraan?",
+        "answer": "Betul, tetapi kesetaraan dengan numeral sudah cukup. Bila $M =_\\beta \\overline{k}$, ada $P$ yang dicapai oleh keduanya. Karena $\\overline{k}$ berbentuk normal, satu-satunya term yang dicapai dari $\\overline{k}$ adalah $\\overline{k}$ sendiri. Jadi $M \\twoheadrightarrow \\overline{k}$. Inilah gunanya sifat Church–Rosser di sini."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila D(M, N) diberi numeral 2̄?",
+        "answer": "Hasilnya $N$. Numeral $\\overline{2}$ menerapkan fungsi konstan $K(N)$ dua kali pada $M$, dan fungsi konstan yang diulang tetap mengembalikan $N$. Setiap numeral positif memilih komponen kanan. Naskah hanya memakai $\\overline{0}$ dan $\\overline{1}$, jadi ini tidak masalah.",
+        "formula": "D(M, N, \\overline{n}) \\twoheadrightarrow N \\quad (n \\geq 1)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah H di T menerima pencacah yang lama atau yang baru?",
+        "answer": "Yang lama. $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$: argumen pertama $H$ adalah $(u)_0$, bukan $S((u)_0)$. Karena itu $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$, sesuai dengan $f(x+1) = h(x, f(x))$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah pasangan di sini sama dengan pasangan terurut di teori himpunan?",
+        "answer": "Tidak. Di sini pasangan adalah term $D(M, N) \\twoheadrightarrow \\lambda z.\\, z(K(N))M$. Yang dituntut hanya perilakunya: komponen kiri dan kanan bisa diambil kembali dengan $\\overline{0}$ dan $\\overline{1}$. Tidak ada klaim tentang kesamaan pasangan seperti di teori himpunan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa hubungan pikulan dua bumbung dengan term D?",
+        "answer": "Pikulan memikul dua bumbung sebagai satu beban. Corong mula-mula berisi bumbung kiri ($M$), dan setiap putaran engkol menarik tuas yang selalu memasang bumbung kanan, yaitu fungsi konstan $K(N)$. Nol putaran memberi kiri, satu putaran memberi kanan. Itulah $D(x, y, z) = z(K(y))x$: numeral $z$ mengulang $K(y)$ mulai dari $x$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Mengapa lidi di bumbung kiri dianggap pencacah?",
+        "answer": "Karena komponen kiri pasangan membawa nomor langkah $\\overline{n}$, dan di setiap langkah $T$ menaikkannya dengan $S$, seperti satu takik baru di setiap pucuk. Engkol, yaitu numeral masukan, tetap buta; yang membawa nomornya adalah pasangan itu sendiri."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana fungsi pendahulu ditulis dengan konstruksi ini?",
+        "answer": "Dengan $G = \\overline{0}$ dan $H(u, v) = u$, yaitu $H = K$. Barisan pasangannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$, sehingga $F(\\overline{0}) \\twoheadrightarrow \\overline{0}$ dan $F(\\overline{n+1}) \\twoheadrightarrow \\overline{n}$. Ini pengayaan di luar naskah; bab keterdefinisian lambda nanti membahasnya lebih rinci.",
+        "formula": "F_{\\mathrm{pred}}(u) = (u(T, \\langle \\overline{0}, \\overline{0} \\rangle))_1, \\quad T(u) = \\langle S((u)_0), (u)_0 \\rangle"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa induksinya memakai dua klausul sekaligus?",
+        "answer": "Karena keduanya saling membutuhkan. Klausul (2), $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$, butuh tahu pasangan setelah $n$ langkah, yaitu klausul (1) untuk $n$. Klausul (1) untuk $n+1$ butuh klausul (2) untuk mengganti $H(\\overline{n}, F(\\overline{n}))$ dengan $F(\\overline{n+1})$. Satu klausul saja tidak bisa diinduksikan sendirian."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa n+1 kali mengulang T setara dengan T diterapkan pada hasil n kali?",
+        "answer": "$\\overline{n+1}\\,T\\,X$ tereduksi ke $T(T(\\cdots T(X)\\cdots))$ dengan $n+1$ buah $T$. $T(\\overline{n}\\,T\\,X)$ juga tereduksi ke term yang sama, karena $\\overline{n}\\,T\\,X$ di dalamnya tereduksi ke $n$ buah $T$. Dua term yang mencapai term yang sama setara-$\\beta$.",
+        "formula": "\\overline{n+1}\\,T\\,X =_\\beta T(\\overline{n}\\,T\\,X)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Term akhir apa yang mendefinisikan-λ fungsi f dengan parameter?",
+        "answer": "Naskah berhenti pada $F$ tanpa parameter. Term yang langsung menerima semua masukan adalah $\\lambda x.\\lambda \\vec z.\\, F\\,x\\,\\vec z$. Dengan induksi pada $n$ dapat diperiksa bahwa $F(\\overline{n})(\\overline{\\vec m}) =_\\beta \\overline{f(n, \\vec m)}$, lalu sifat Church–Rosser mengubahnya menjadi reduksi.",
+        "formula": "(\\lambda x.\\lambda \\vec z.\\, F\\,x\\,\\vec z)\\;\\overline{n}\\;\\overline{\\vec m} \\twoheadrightarrow \\overline{f(n, \\vec m)}"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah G dan H harus mendefinisikan-λ sesuatu agar F bisa dibangun?",
+        "answer": "Tidak. Konstruksi $F$ dan bukti dua kesetaraannya berlaku untuk sembarang term $G$ dan $H$. Sifat bahwa $G'$ dan $H'$ mendefinisikan-$\\lambda$ $g$ dan $h$ baru dipakai di akhir, untuk memastikan bahwa yang keluar adalah numeral yang benar."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa konstruksi ini tidak cukup untuk minimisasi?",
+        "answer": "Karena rekursi primitif tahu sejak awal berapa langkah yang diperlukan: sebanyak masukannya, dan numeral masukan yang menghitungnya. Pencarian $\\mu y\\; (f(x, y) = 0)$ tidak tahu kapan akan berhenti, bahkan mungkin tidak berhenti. Untuk itu dibutuhkan term yang memanggil dirinya sendiri, yaitu kombinator titik tetap $Y$ dengan $Y g =_\\beta g(Y g)$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang ketertutupan fungsi terdefinisi-λ terhadap rekursi primitif: penyederhanaan masalah dengan menyerap parameter, lema pasangan beserta buktinya, lema utama beserta definisi T dan F, dan induksi dua klausul. Beberapa salah tulis kecil di naskah dibetulkan dan ditandai. Sesudahnya ada catatan tambahan yang ditandai: arti tanda ≡, rincian reduksi pasangan, fakta pengulang, pemeriksaan jawaban akhir, contoh pendahulu, penggandaan, penjumlahan, catatan sejarah, dan latihan dengan petunjuk.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Rekursi Primitif Butuh Kerja",
+        "body": "Dalam hal rekursi primitif, akhirnya kita harus bekerja, dan kita harus maju bertahap. Seperti sebelumnya, dengan anggapan bahwa kita sudah punya term $G'$ dan $H'$ yang mendefinisikan-$\\lambda$ fungsi $g$ dan $h$, kita menginginkan term $F$ yang mendefinisikan-$\\lambda$ fungsi $f$ yang didefinisikan oleh\n$f(0, \\vec z) = g(\\vec z)$\n$f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)$.\n(Catatan: naskah menulis \"term $H$\" untuk term yang dicari dan $h(z, \\dots)$ pada baris kedua; dari konteks, yang dimaksud adalah term $F$ dan $h(x, \\dots)$. Naskah juga belum memberi aksen pada $G$ dan $H$ di kalimat ini.)",
+        "formula": "f(0, \\vec z) = g(\\vec z) \\qquad f(x+1, \\vec z) = h(x, f(x, \\vec z), \\vec z)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Yang Cukup Dicari",
+        "body": "Jadi, secara umum, diberi term lambda $G'$ dan $H'$, cukup dicari term $F$ sehingga\n$F(\\overline{0}, \\vec z) =_\\beta G'(\\vec z)$\n$F(\\overline{n+1}, \\vec z) =_\\beta H'(\\overline{n}, F(\\overline{n}, \\vec z), \\vec z)$\nuntuk setiap bilangan asli $n$. Kenyataan bahwa $G'$ dan $H'$ mendefinisikan-$\\lambda$ $g$ dan $h$ berarti bahwa setiap kali kita memasukkan numeral $\\overline{\\vec m}$ untuk $\\vec z$, $F(\\overline{n+1}, \\overline{\\vec m})$ akan menormal ke jawaban yang benar.",
+        "formula": "F(\\overline{0}, \\vec z) =_\\beta G'(\\vec z) \\qquad F(\\overline{n+1}, \\vec z) =_\\beta H'(\\overline{n}, F(\\overline{n}, \\vec z), \\vec z)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Menyerap Parameter",
+        "body": "Tetapi untuk itu, cukup dicari term $F$ yang memenuhi\n$F(\\overline{0}) =_\\beta G$\n$F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$\nuntuk setiap bilangan asli $n$, di mana $G = \\lambda \\vec z.\\, G'(\\vec z)$ dan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)$. Dengan kata lain, dengan tipuan lambda, kita bisa menghindari kerepotan memikirkan parameter tambahan $\\vec z$; parameter itu terserap begitu saja ke dalam notasi lambda.\nSebelum mendefinisikan term $F$, kita perlu mekanisme untuk menangani pasangan terurut. Mekanisme itu diberikan oleh lema berikut.\n(Catatan: naskah menulis $v(u, \\vec z)$; kami memakai $v(\\vec z)$, lihat catatan \"Mengapa $v(\\vec z)$\".)",
+        "formula": "G = \\lambda \\vec z.\\, G'(\\vec z) \\qquad H(u, v) = \\lambda \\vec z.\\, H'(u, v(\\vec z), \\vec z)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (Pasangan)",
+        "body": "Ada term lambda $D$ sehingga untuk setiap pasangan term lambda $M$ dan $N$, $D(M, N)(\\overline{0}) \\twoheadrightarrow M$ dan $D(M, N)(\\overline{1}) \\twoheadrightarrow N$.",
+        "formula": "D(M, N)(\\overline{0}) \\twoheadrightarrow M \\qquad D(M, N)(\\overline{1}) \\twoheadrightarrow N"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema Pasangan",
+        "body": "Pertama, definisikan term lambda $K$ dengan $K(y) = \\lambda x.\\, y$. Dengan kata lain, $K$ adalah term $\\lambda y.\\lambda x.\\, y$. Dilihat dari sisi lain, untuk setiap $M$, $K(M)$ adalah fungsi konstan yang mengembalikan $M$ pada masukan apa pun.\nSekarang definisikan $D(x, y, z)$ dengan $D(x, y, z) = z(K(y))x$. Maka\n$D(M, N, \\overline{0}) \\twoheadrightarrow \\overline{0}(K(N))M \\twoheadrightarrow M$ dan\n$D(M, N, \\overline{1}) \\twoheadrightarrow \\overline{1}(K(N))M \\twoheadrightarrow K(N)M \\twoheadrightarrow N$,\nseperti yang diminta.",
+        "formula": "K(y) = \\lambda x.\\, y \\qquad D(x, y, z) = z(K(y))x"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Notasi Pasangan",
+        "body": "Gagasannya adalah bahwa $D(M, N)$ mewakili pasangan $\\langle M, N \\rangle$, dan bila $P$ dianggap mewakili pasangan seperti itu, $P(\\overline{0})$ dan $P(\\overline{1})$ mewakili proyeksi kiri dan kanan, $(P)_0$ dan $(P)_1$. Kita akan memakai notasi yang terakhir ini.",
+        "formula": "\\langle M, N \\rangle = D(M, N) \\qquad (P)_0 = P(\\overline{0}) \\qquad (P)_1 = P(\\overline{1})"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema (Rekursi Primitif)",
+        "body": "Fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap rekursi primitif.",
+        "formula": "F(\\overline{0}) =_\\beta G \\qquad F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Gagasan dan Term T",
+        "body": "Kita perlu menunjukkan bahwa, diberi term apa pun $G$ dan $H$, kita bisa menemukan term $F$ sehingga $F(\\overline{0}) =_\\beta G$ dan $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$ untuk setiap bilangan asli $n$. Gagasannya kira-kira adalah menghitung barisan pasangan\n$\\langle \\overline{0}, F(\\overline{0}) \\rangle, \\langle \\overline{1}, F(\\overline{1}) \\rangle, \\dots$,\ndengan memakai numeral sebagai pengulang. Perhatikan bahwa pasangan pertama tidak lain $\\langle \\overline{0}, G \\rangle$. Diberi pasangan $\\langle \\overline{n}, F(\\overline{n}) \\rangle$, pasangan berikutnya $\\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$ seharusnya setara dengan $\\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle$. Kita akan merancang term lambda $T$ yang melakukan perpindahan satu langkah ini.\nRinciannya sebagai berikut. Definisikan $T(u)$ dengan $T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle$. Sekarang mudah diperiksa bahwa untuk setiap bilangan $n$, $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, H(\\overline{n}, M) \\rangle$.",
+        "formula": "T(u) = \\langle S((u)_0),\\; H((u)_0, (u)_1) \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Term F dan Basis",
+        "body": "Seperti disarankan di atas, diberi $G$ dan $H$, definisikan $F(u)$ dengan $F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$. Dengan kata lain, pada masukan $\\overline{n}$, $F$ mengulang $T$ sebanyak $n$ kali pada $\\langle \\overline{0}, G \\rangle$, lalu mengembalikan komponen kedua. Sebagai permulaan, kita punya\n1. $\\overline{0}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{0}, G \\rangle$\n2. $F(\\overline{0}) =_\\beta G$.",
+        "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Induksi, Klausul Kedua",
+        "body": "Dengan induksi pada $n$, kita bisa menunjukkan bahwa untuk setiap bilangan asli berlaku:\n1. $\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$\n2. $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$\nUntuk klausul kedua, kita punya\n$F(\\overline{n+1}) \\twoheadrightarrow (\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle))_1$\n$=_\\beta (T(\\overline{n}(T, \\langle \\overline{0}, G \\rangle)))_1$\n$=_\\beta (T(\\langle \\overline{n}, F(\\overline{n}) \\rangle))_1$\n$=_\\beta (\\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle)_1$\n$=_\\beta H(\\overline{n}, F(\\overline{n}))$.\nDi sini kita memakai hipotesis induksi pada baris kedua dari akhir. (Catatan: tepatnya, hipotesis induksi dipakai untuk berpindah ke baris ketiga.)",
+        "formula": "F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Induksi, Klausul Pertama",
+        "body": "Untuk klausul pertama, kita punya\n$\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta T(\\overline{n}(T, \\langle \\overline{0}, G \\rangle))$\n$=_\\beta T(\\langle \\overline{n}, F(\\overline{n}) \\rangle)$\n$=_\\beta \\langle \\overline{n+1}, H(\\overline{n}, F(\\overline{n})) \\rangle$\n$=_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle$.\nDi sini kita memakai klausul kedua di baris terakhir. Jadi kita sudah menunjukkan $F(\\overline{0}) =_\\beta G$ dan, untuk setiap $n$, $F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))$, yang tepat merupakan apa yang kita perlukan.",
+        "formula": "\\overline{n+1}(T, \\langle \\overline{0}, G \\rangle) =_\\beta \\langle \\overline{n+1}, F(\\overline{n+1}) \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Arti Tanda ≡",
+        "tag": "novice",
+        "body": "Di bagian ini naskah menulis $M \\equiv N$ untuk $M$ dan $N$ setara-$\\beta$: ada $P$ dengan $M \\twoheadrightarrow P$ dan $N \\twoheadrightarrow P$. Ini relasi $=_\\beta$ dari bagian sifat Church–Rosser; di topik ini, termasuk terjemahan naskahnya, kesetaraan itu ditulis $=_\\beta$, karena di seluruh tahap $\\equiv$ disimpan untuk term yang persis sama. Karena sifat Church–Rosser, $=_\\beta$ adalah relasi ekuivalensi, jadi rantai kesetaraan boleh disambung, dibalik, dan dipakai di dalam konteks yang lebih besar: bila $X =_\\beta Y$ maka $T\\,X =_\\beta T\\,Y$ dan $(X)_1 =_\\beta (Y)_1$.",
+        "formula": "M =_\\beta N \\iff \\exists P\\; (M \\twoheadrightarrow P \\land N \\twoheadrightarrow P)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa v(z⃗)",
+        "tag": "novice",
+        "body": "Naskah menulis $H(u, v) = \\lambda \\vec z.\\, H'(u, v(u, \\vec z), \\vec z)$. Dalam $H(\\overline{n}, F(\\overline{n}))$, variabel $v$ diganti $F(\\overline{n})$, yang menurut rancangannya adalah fungsi dari $\\vec z$ saja: $F(\\overline{n})(\\overline{\\vec m}) =_\\beta \\overline{f(n, \\vec m)}$. Supaya $H'$ menerima nilai lama sebagai argumen kedua, yang dipanggil harus $F(\\overline{n})(\\vec z)$, yaitu $v(\\vec z)$. Dengan $v(u, \\vec z)$, $F(\\overline{n})$ akan menerima $\\overline{n}$ di tempat parameter pertama, dan hasilnya tidak lagi $\\overline{f(n, \\vec m)}$. Kami menganggapnya salah tulis.",
+        "formula": "H(\\overline{n}, F(\\overline{n}))(\\overline{\\vec m}) =_\\beta H'(\\overline{n}, F(\\overline{n})(\\overline{\\vec m}), \\overline{\\vec m})"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Rincian Reduksi Pasangan",
+        "tag": "novice",
+        "body": "Dengan $\\overline{0} = \\lambda f.\\lambda y.\\, y$ dan $\\overline{1} = \\lambda f.\\lambda y.\\, fy$:\n$D\\,M\\,N\\,\\overline{0} \\twoheadrightarrow \\overline{0}\\,(KN)\\,M \\rightarrow (\\lambda y.\\, y)\\,M \\rightarrow M$;\n$D\\,M\\,N\\,\\overline{1} \\twoheadrightarrow \\overline{1}\\,(KN)\\,M \\rightarrow (\\lambda y.\\, KN\\,y)\\,M \\rightarrow KN\\,M \\rightarrow (\\lambda x.\\, N)\\,M \\rightarrow N$.\nLangkah $KN \\rightarrow \\lambda x.\\, N$ memakai substitusi yang menghindari penangkapan: bila $x$ bebas di $N$, variabel terikat $x$ diganti nama lebih dulu. Untuk $n \\geq 1$, $D(M, N, \\overline{n}) \\twoheadrightarrow N$ juga, karena fungsi konstan yang diulang tetap mengembalikan $N$.",
+        "formula": "D\\,M\\,N\\,\\overline{1} \\twoheadrightarrow KN\\,M \\rightarrow (\\lambda x.\\, N)\\,M \\rightarrow N"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Fakta Pengulang",
+        "tag": "novice",
+        "body": "Kedua rantai induksi memakai $\\overline{n+1}\\,T\\,X =_\\beta T(\\overline{n}\\,T\\,X)$. Ruas kiri tereduksi ke $T(T(\\cdots T(X)\\cdots))$ dengan $n+1$ buah $T$. Ruas kanan tereduksi ke term yang sama, karena $\\overline{n}\\,T\\,X$ di dalamnya tereduksi ke $n$ buah $T$ dan satu $T$ sudah ada di luar. Perhatikan bahwa kedua ruas tidak saling mereduksi; mereka hanya bertemu di term ketiga. Karena itu yang dipakai adalah $=_\\beta$, bukan $\\twoheadrightarrow$.",
+        "formula": "\\overline{n+1}\\,T\\,X \\twoheadrightarrow T^{n+1}(X) \\twoheadleftarrow T(\\overline{n}\\,T\\,X)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Memeriksa Jawaban Akhir",
+        "tag": "novice",
+        "body": "Misalkan $G'$ dan $H'$ mendefinisikan-$\\lambda$ $g$ dan $h$. Dengan induksi pada $n$: $F(\\overline{0})(\\overline{\\vec m}) =_\\beta G'(\\overline{\\vec m}) =_\\beta \\overline{g(\\vec m)}$, dan $F(\\overline{n+1})(\\overline{\\vec m}) =_\\beta H'(\\overline{n}, F(\\overline{n})(\\overline{\\vec m}), \\overline{\\vec m}) =_\\beta H'(\\overline{n}, \\overline{f(n, \\vec m)}, \\overline{\\vec m}) =_\\beta \\overline{f(n+1, \\vec m)}$. Karena numeral berbentuk normal, sifat Church–Rosser memberi reduksi: term $\\lambda x.\\lambda \\vec z.\\, F\\,x\\,\\vec z$ mendefinisikan-$\\lambda$ $f$.",
+        "formula": "(\\lambda x.\\lambda \\vec z.\\, F\\,x\\,\\vec z)\\;\\overline{n}\\;\\overline{\\vec m} \\twoheadrightarrow \\overline{f(n, \\vec m)}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Fungsi Pendahulu",
+        "body": "$\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(x+1) = x$, jadi $G = \\overline{0}$ dan $H(u, v) = u$, yaitu $H = K$. Maka $T(\\langle \\overline{n}, M \\rangle) \\twoheadrightarrow \\langle \\overline{n+1}, \\overline{n} \\rangle$, dan barisan pasangannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\langle \\overline{3}, \\overline{2} \\rangle$. Jadi $F(\\overline{3}) \\twoheadrightarrow \\overline{2}$. Contoh ini menunjukkan mengapa pencacah perlu dipikul: nilai barunya hanya bergantung pada nomor langkah.",
+        "formula": "F_{\\mathrm{pred}}(\\overline{n+1}) \\twoheadrightarrow \\overline{n}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penggandaan dan Penjumlahan",
+        "body": "Penggandaan: $d(0) = 0$, $d(x+1) = d(x) + 2$, dengan $G = \\overline{0}$ dan $H(u, v) = S(S(v))$; barisannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{2} \\rangle, \\langle \\overline{2}, \\overline{4} \\rangle$.\nPenjumlahan dengan parameter: $G' = \\lambda z.\\, z$ dan $H' = \\lambda x.\\lambda w.\\lambda z.\\, S\\,w$, sehingga $G \\twoheadrightarrow \\lambda z.\\, z$ dan $H(u, v) \\twoheadrightarrow \\lambda z.\\, S(v(z))$. Maka $F(\\overline{n}) =_\\beta \\lambda z.\\, S^n(z)$, fungsi \"tambah $n$\", dan $F(\\overline{2})(\\overline{3}) \\twoheadrightarrow \\overline{5}$.",
+        "formula": "F(\\overline{2})(\\overline{3}) \\twoheadrightarrow \\overline{5}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sejarah Singkat",
+        "tag": "novice",
+        "body": "Pada awal 1930-an di Princeton, Alonzo Church dan murid-muridnya, Stephen Kleene dan J. Barkley Rosser, menyelidiki aritmetika di dalam kalkulus lambda. Fungsi pendahulu lama tidak terpecahkan, dan menurut penuturan yang sering dikutip Church sempat ragu fungsi itu terdefinisi-$\\lambda$. Kleene menemukan caranya dengan gagasan yang pada intinya sama dengan bagian ini: membawa nilai sebelumnya di dalam sebuah pasangan. Keberhasilan semacam ini ikut menguatkan keyakinan Church bahwa keterdefinisian-$\\lambda$ menangkap seluruh fungsi yang dapat dihitung secara efektif."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Pasangan yang Dibalik",
+        "body": "Definisikan $D'(x, y, z) = z(K(x))y$. Hitung $D'(M, N, \\overline{0})$ dan $D'(M, N, \\overline{1})$. Petunjuk: numeral nol mengembalikan titik awalnya, yang kini $N$. Jadi $D'(M, N)$ berperilaku seperti pasangan $\\langle N, M \\rangle$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Bilangan Segitiga",
+        "body": "Fungsi $t(0) = 0$, $t(x+1) = t(x) + (x+1)$. Dengan term penjumlahan $A$, tunjukkan bahwa $H(u, v) = A(v, S(u))$ cocok, lalu tuliskan barisan pasangan sampai $\\overline{3}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle$. Petunjuk: $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{1} \\rangle, \\langle \\overline{2}, \\overline{3} \\rangle, \\langle \\overline{3}, \\overline{6} \\rangle$. Di sini $H$ memakai nilai lama dan pencacah sekaligus.",
+        "formula": "H(u, v) = A(v, S(u))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Di Mana Rantainya Macet",
+        "body": "Dengan $H(u, v) = \\lambda \\vec z.\\, H'(u, v(u, \\vec z), \\vec z)$ seperti tertulis di naskah, coba ulangi pemeriksaan jawaban akhir untuk penjumlahan. Tunjukkan bahwa $F(\\overline{1})(\\overline{3})$ tidak lagi setara dengan $\\overline{4}$. Petunjuk: hitung $H(\\overline{0}, F(\\overline{0}))(\\overline{3}) =_\\beta S(F(\\overline{0})(\\overline{0}, \\overline{3}))$, dan ingat $F(\\overline{0}) =_\\beta \\lambda z.\\, z$."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Kebun Kelapa di Cilongok",
+        "tag": "novice",
+        "body": "Pikulan dua bumbung Si Pongkor adalah pasangan $\\langle M, N \\rangle$: corong mula-mula berisi bumbung kiri, dan setiap putaran engkol menarik tuas yang selalu memasang bumbung kanan, yaitu fungsi konstan $K(N)$. Lidi bertakik di bumbung kiri adalah pencacah $\\overline{n}$; di setiap pucuk, aturan langkah membaca lidi lama dan isi lama, lalu satu takik digores: itulah $T$. Engkol diputar sebanyak nomor pohon yang ditanyakan, dan yang diserahkan ke kawah hanya bumbung kanan: itulah $F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1$. Dua lidi Warsiti adalah fungsi pendahulu."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection[Primitive Recursion of \\usetoken{S}{lambda definable} Functions]{\\usetoken{S}{lambda definable} Functions are Closed under Primitive Recursion}\n\nWhen it comes to primitive recursion, we finally need to do some\nwork. [...]\n\n\\begin{lem}\nThere is a lambda term $D$ such that for each pair of lambda terms $M$\nand~$N$, $D(M,N)(\\num{0}) \\red M$ and $D(M,N)(\\num{1}) \\red N$.\n\\end{lem}\n\n\\begin{proof}\nFirst, define the lambda term $K$ by\n\\[\nK(y) = \\lambd[x][y].\n\\]\n[...]\nNow define $D(x,y,z)$ by $D(x,y,z) = z (K(y))x$. [...]\n\\end{proof}\n\n\\begin{lem}\nThe !!{lambda definable} functions are closed under primitive recursion.\n\\end{lem}\n\n\\begin{proof}\n[...] Define $T(u)$ by\n\\[\nT(u) = \\tuple{S((u)_0), H((u)_0,(u)_1)}.\n\\]\n[...] define~$F(u)$ by\n\\[\nF(u) = (u(T,\\tuple{\\num 0, G}))_1.\n\\]\n[...]\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Primitive Recursion Takes Work",
+        "text": "Primitive recursion is where the proof finally requires real work; it proceeds in stages, first absorbing the extra parameters into the lambda notation.",
+        "formula": "F(\\overline{0}) \\equiv G \\qquad F(\\overline{n+1}) \\equiv H(\\overline{n}, F(\\overline{n}))"
+      },
+      {
+        "heading": "Pairs",
+        "text": "A lambda term D built from the constant-function term K represents ordered pairs: applied to the numeral zero it returns the left component, applied to the numeral one it returns the right component.",
+        "formula": "K(y) = \\lambda x.\\, y \\qquad D(x, y, z) = z(K(y))x"
+      },
+      {
+        "heading": "The Step Term",
+        "text": "A one-step transition term increments the left component of a pair and computes the new right component from both old components.",
+        "formula": "T(u) = \\langle S((u)_0), H((u)_0, (u)_1) \\rangle"
+      },
+      {
+        "heading": "Iterating with the Numeral",
+        "text": "On input n, the term F iterates the step term n times on the initial pair and returns the second component; induction on n shows the recursion equations hold.",
+        "formula": "F(u) = (u(T, \\langle \\overline{0}, G \\rangle))_1"
+      }
+    ]
+  }
+}

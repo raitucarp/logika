@@ -1,0 +1,1540 @@
+{
+  "sectionId": "lam-rep-pai",
+  "slug": "pasangan-dan-pendahulu-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Satu Tiang di Belakang Kakak",
+  "originalTitle": "Pairs and Predecessor",
+  "texPath": "content/lambda-calculus/lambda-definability/pairs.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/pairs.tex",
+  "concepts": [
+    {
+      "id": "pai-problem",
+      "kind": "Penjelasan",
+      "label": "Masalah: Numeral Hanya Bisa Maju",
+      "formula": "\\overline{n}\\,f\\,x \\twoheadrightarrow f^n(x) \\qquad \\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1} \\qquad \\mathrm{Pred}\\,\\overline{n} \\twoheadrightarrow\\, ?",
+      "summary": "Numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ adalah pengulang: ia menerapkan $f$ sebanyak $n$ kali. Menambah satu mudah, cukup tambahkan satu terapan $f$. Mengurangi satu jauh lebih sulit, karena tidak ada cara untuk \"mencabut\" satu terapan $f$ dari dalam numeral. Bagian sebelumnya ditutup dengan catatan bahwa pendahulu dan pengurangan membutuhkan penyandian pasangan.",
+      "connectionNote": "Di dermaga nelayan Barus, kereta layar Si Geser hanya bisa bergerak ke arah laut, tiang demi tiang. Kak Lamria ingin kereta itu tahu tiang sebelum tiang lentera, padahal ia tidak bisa mundur."
+    },
+    {
+      "id": "pai-pair",
+      "kind": "Definisi",
+      "label": "Pasangan dari Naskah",
+      "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N",
+      "summary": "Pasangan $M$ dan $N$, ditulis $\\langle M, N \\rangle$, didefinisikan sebagai $\\lambda f.\\, fMN$. Secara intuitif, pasangan adalah fungsi yang menerima sebuah fungsi $f$, lalu menerapkan $f$ pada kedua unsurnya secara berurutan. Pasangan tidak memilih sendiri; yang memilih adalah fungsi yang diberikan kepadanya. Variabel terikat $f$ dipilih yang tidak muncul bebas di $M$ maupun $N$.",
+      "connectionNote": "Bungkus sepasang Ompung Sarifah berisi kapur barus di kantong pertama dan kemenyan di kantong kedua. Ompung tidak pernah memilihkan; bungkus itu menyerahkan kedua isinya kepada siapa pun yang datang, dan orang itulah yang memilih."
+    },
+    {
+      "id": "pai-constructor",
+      "kind": "Definisi",
+      "label": "Pembuat Pasangan Pair",
+      "formula": "\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, f m n \\qquad \\mathrm{Pair}\\,M\\,N \\twoheadrightarrow \\langle M, N \\rangle",
+      "summary": "Term $\\mathrm{Pair}$ menerima dua term lalu mengembalikan pasangan yang memuat keduanya. Dua langkah reduksi-$\\beta$ sudah cukup: $\\mathrm{Pair}\\,M\\,N \\to (\\lambda n.\\, \\lambda f.\\, fMn)N \\to \\lambda f.\\, fMN$.",
+      "connectionNote": "Tangan Ompung yang melipat daun pandan menjadi dua kantong, lalu mengisi kantong pertama dan kantong kedua, adalah Pair."
+    },
+    {
+      "id": "pai-access",
+      "kind": "Definisi",
+      "label": "Pengakses Fst dan Snd",
+      "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)",
+      "summary": "Untuk mengambil kembali unsur pasangan, naskah memakai dua fungsi pengakses. $\\mathrm{Fst}$ menyerahkan kepada pasangan sebuah pemilih yang mengembalikan argumen pertamanya, dan $\\mathrm{Snd}$ menyerahkan pemilih yang mengembalikan argumen keduanya.",
+      "connectionNote": "Pembeli yang selalu mengambil isi kantong pertama adalah Fst; pembeli yang selalu mengambil isi kantong kedua adalah Snd."
+    },
+    {
+      "id": "pai-access-why",
+      "kind": "Latihan",
+      "label": "Soal Naskah: Mengapa Fst dan Snd Bekerja",
+      "formula": "\\mathrm{Fst}\\,\\langle M, N \\rangle \\to (\\lambda f.\\, fMN)(\\lambda mn.\\, m) \\to (\\lambda mn.\\, m)MN \\to (\\lambda n.\\, M)N \\to M",
+      "summary": "Naskah meminta kita menjelaskan mengapa pengakses bekerja. Kuncinya: pasangan menerapkan fungsi yang diterimanya pada kedua unsurnya. Maka $\\mathrm{Fst}\\,\\langle M, N \\rangle$ menjadi $(\\lambda mn.\\, m)MN$, yang membuang $N$ dan menyisakan $M$. Dengan cara yang sama $\\mathrm{Snd}\\,\\langle M, N \\rangle \\twoheadrightarrow (\\lambda mn.\\, n)MN \\to (\\lambda n.\\, n)N \\to N$.",
+      "connectionNote": "Bungkus menyerahkan kapur dan kemenyan sekaligus ke tangan pembeli. Pembeli Fst menggenggam kapur dan mengembalikan kemenyan; pembeli Snd sebaliknya."
+    },
+    {
+      "id": "pai-pred",
+      "kind": "Definisi",
+      "label": "Pendahulu dari Naskah",
+      "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)",
+      "summary": "Dengan pasangan, fungsi pendahulu bisa didefinisikan-$\\lambda$. Numeral $\\overline{n}$ mengulang sebuah langkah sebanyak $n$ kali pada pasangan awal $\\langle \\overline{0}, \\overline{0} \\rangle$. Langkah itu menerima pasangan $p$ dan mengembalikan pasangan baru berisi komponen kedua $p$ serta penerus komponen kedua itu. Sesudah semua ulangan, $\\mathrm{Pred}$ mengambil komponen pertama.",
+      "connectionNote": "Sondang berjalan di depan, Togi menginjak tiang yang baru ditinggalkan kakaknya. Siapa pun yang bertanya tiang sebelum tiang lentera cukup melihat kaki Togi."
+    },
+    {
+      "id": "pai-step",
+      "kind": "Penjelasan",
+      "label": "Langkah Geser",
+      "formula": "T \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle \\qquad T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle",
+      "summary": "Agar mudah dibicarakan, kita menamai langkah di dalam $\\mathrm{Pred}$ dengan $T$ (nama ini bukan dari naskah). Langkah $T$ membuang komponen pertama, menggeser komponen kedua ke tempat pertama, dan mengisi tempat kedua dengan penerusnya. Bila komponennya numeral, hasilnya tereduksi ke pasangan numeral lagi.",
+      "connectionNote": "Setiap aba-aba \"maju\": Togi pindah ke tiang tempat Sondang berdiri, Sondang maju satu tiang. Di Si Geser, setiap tarikan tuas memindahkan isi baki belakang ke baki depan, dan baki belakang mendapat satu manik lebih."
+    },
+    {
+      "id": "pai-iterate",
+      "kind": "Proposisi",
+      "label": "Barisan Pasangan",
+      "formula": "\\overline{n}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\begin{cases} \\langle \\overline{0}, \\overline{0} \\rangle & n = 0 \\\\ \\langle \\overline{n-1}, \\overline{n} \\rangle & n \\geq 1 \\end{cases}",
+      "summary": "Karena $\\overline{n}\\,f\\,x$ tereduksi ke $f^n(x)$, mengulang $T$ sebanyak $n$ kali pada $\\langle \\overline{0}, \\overline{0} \\rangle$ menghasilkan barisan $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{0}, \\overline{1} \\rangle, \\langle \\overline{1}, \\overline{2} \\rangle, \\langle \\overline{2}, \\overline{3} \\rangle, \\dots$. Naskah menyatakan hasilnya $\\langle \\overline{0}, \\overline{0} \\rangle$ untuk $n = 0$ dan $\\langle \\overline{n-1}, \\overline{n} \\rangle$ untuk $n \\geq 1$; buktinya induksi pada $n$.",
+      "connectionNote": "Urutan kaki kedua bersaudara: keduanya di pangkal, lalu Togi di pangkal dan Sondang di tiang pertama, lalu Togi di tiang pertama dan Sondang di tiang kedua, dan seterusnya."
+    },
+    {
+      "id": "pai-pred-correct",
+      "kind": "Proposisi",
+      "label": "Pred Mendefinisikan Pendahulu",
+      "formula": "\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0} \\qquad \\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}",
+      "summary": "Dari barisan pasangan, $\\mathrm{Pred}\\,\\overline{n} \\twoheadrightarrow \\mathrm{Fst}(T^n\\langle \\overline{0}, \\overline{0} \\rangle)$, lalu $\\mathrm{Fst}$ mengambil komponen pertama. Jadi $\\mathrm{Pred}$ mendefinisikan-$\\lambda$ fungsi pendahulu dari bab fungsi rekursif: $\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(n+1) = n$.",
+      "connectionNote": "Bila lentera tergantung di pangkal dermaga, tak ada yang melangkah, dan kaki Togi tetap di pangkal. Tidak ada tiang sebelum pangkal."
+    },
+    {
+      "id": "pai-pred3",
+      "kind": "Contoh",
+      "label": "Menghitung Pred 3",
+      "formula": "\\mathrm{Pred}\\,\\overline{3} \\twoheadrightarrow \\mathrm{Fst}(T(T(T\\langle \\overline{0}, \\overline{0} \\rangle))) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{2}, \\overline{3} \\rangle \\twoheadrightarrow \\overline{2}",
+      "summary": "$T\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{1} \\rangle$, lalu $T\\langle \\overline{0}, \\overline{1} \\rangle \\twoheadrightarrow \\langle \\overline{1}, \\overline{2} \\rangle$, lalu $T\\langle \\overline{1}, \\overline{2} \\rangle \\twoheadrightarrow \\langle \\overline{2}, \\overline{3} \\rangle$. Komponen pertamanya $\\overline{2}$.",
+      "connectionNote": "Tiga aba-aba maju: Sondang sampai di tiang ketiga, dan Togi berdiri di tiang kedua."
+    },
+    {
+      "id": "pai-sub",
+      "kind": "Definisi",
+      "label": "Pengurangan dari Naskah",
+      "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a \\qquad \\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\mathrm{Pred}^k(\\overline{m}) \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}",
+      "summary": "Pengurangan didefinisikan sebagai $\\mathrm{Pred}$ yang diterapkan pada $a$ sebanyak $b$ kali. Numeral $b$ sendiri yang mengulang $\\mathrm{Pred}$. Karena $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$, hasilnya adalah pengurangan terpotong $m \\mathbin{\\dot{-}} k$ dari bab fungsi rekursif: $m - k$ bila $m \\geq k$, dan $0$ bila $m < k$.",
+      "connectionNote": "Kak Lamria butuh tiang yang tiga tiang sebelum lentera. Kedua bersaudara cukup memainkan permainan mereka tiga kali, setiap kali dengan lentera di tempat Togi berhenti."
+    },
+    {
+      "id": "pai-sub-example",
+      "kind": "Contoh",
+      "label": "Menghitung Sub 5 2 dan Sub 2 5",
+      "formula": "\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2} \\twoheadrightarrow \\mathrm{Pred}(\\mathrm{Pred}\\,\\overline{5}) \\twoheadrightarrow \\overline{3} \\qquad \\mathrm{Sub}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\mathrm{Pred}^5(\\overline{2}) \\twoheadrightarrow \\overline{0}",
+      "summary": "Untuk $5$ dikurangi $2$, pendahulu diterapkan dua kali: $5, 4, 3$. Untuk $2$ dikurangi $5$, pendahulu diterapkan lima kali: $2, 1, 0, 0, 0$. Hasilnya berhenti di $\\overline{0}$, tidak pernah negatif.",
+      "connectionNote": "Bila Kak Lamria meminta sepuluh tiang sebelum lentera di tiang ketujuh, kedua bersaudara berakhir di pangkal dermaga, tidak di laut."
+    },
+    {
+      "id": "pai-fresh",
+      "kind": "Penjelasan",
+      "label": "Catatan: Nama Variabel di Dalam Pasangan",
+      "formula": "\\langle x, f \\rangle \\equiv \\lambda g.\\, g\\,x\\,f \\quad \\text{bukan} \\quad \\lambda f.\\, f\\,x\\,f",
+      "summary": "Definisi $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$ diam-diam menganggap $f$ tidak muncul bebas di $M$ atau $N$. Bila muncul, variabel terikatnya diganti nama lebih dulu, sama seperti pada substitusi. Lewat $\\mathrm{Pair}\\,M\\,N$, penggantian nama ini terjadi otomatis karena substitusi yang benar tidak pernah menangkap variabel bebas. (Catatan ini pengayaan, tidak tertulis di naskah.)",
+      "connectionNote": "Tangan pembeli harus tangan orang lain, bukan salah satu isi bungkus yang menyamar menjadi tangan."
+    },
+    {
+      "id": "pai-selectors",
+      "kind": "Penjelasan",
+      "label": "Dua Pemilih",
+      "formula": "\\lambda mn.\\, m \\qquad \\lambda mn.\\, n",
+      "summary": "Term yang diserahkan $\\mathrm{Fst}$ dan $\\mathrm{Snd}$ kepada pasangan adalah pemilih: fungsi dua argumen yang mengembalikan salah satunya. Bagian berikutnya, tentang nilai kebenaran, memakai kedua pemilih yang sama persis sebagai $\\mathrm{true}$ dan $\\mathrm{false}$.",
+      "connectionNote": "Dua kebiasaan pembeli di lapak Ompung, selalu mengambil yang pertama atau selalu mengambil yang kedua, ternyata akan muncul lagi sebagai benar dan salah."
+    },
+    {
+      "id": "pai-use",
+      "kind": "Penjelasan",
+      "label": "Pasangan Dipakai Lagi untuk Rekursi Primitif",
+      "formula": "D \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p),\\, G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle",
+      "summary": "Pola yang sama, yaitu mengulang sebuah langkah pada pasangan lalu mengambil satu komponennya, dipakai naskah lagi ketika membuktikan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Di sana pasangannya berisi nomor langkah dan nilai fungsi sejauh ini, dan yang diambil di akhir adalah komponen kedua.",
+      "connectionNote": "Permainan kedua bersaudara di dermaga kelak menjadi alat kerja untuk semua fungsi rekursif primitif."
+    },
+    {
+      "id": "pai-role",
+      "kind": "Penjelasan",
+      "label": "Makna: Mengingat Tanpa Ingatan",
+      "summary": "Kalkulus lambda tidak punya memori selain term yang sedang direduksi. Trik pendahulu menunjukkan cara membawa \"nilai sebelumnya\" di dalam term: dua komponen dalam satu pasangan, diperbarui bersama di setiap langkah. Pengulang yang hanya bisa maju ternyata cukup untuk menghitung mundur satu langkah.",
+      "connectionNote": "Togi tidak perlu menoleh ke belakang untuk tahu tiang sebelumnya. Ia sudah berdiri di sana."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Bagian 3",
+    "headline": "Satu Tiang di Belakang Kakak",
+    "subheadline": "Numeral Church pandai maju: menambah satu cukup dengan satu terapan fungsi lagi. Tetapi bagaimana mengurangi satu, bila tak ada cara mencabut terapan dari dalam numeral? Jawabannya pasangan. Pasangan ⟨M, N⟩ ≡ λf.fMN adalah fungsi yang menunggu pemilih; Fst dan Snd mengambil isinya kembali. Lalu pendahulu dihitung dengan menggeser pasangan: mulai dari ⟨0̄, 0̄⟩, setiap langkah mengubah ⟨a, b⟩ menjadi ⟨b, b + 1⟩, sehingga setelah n langkah komponen pertamanya tinggal n − 1. Sesudah topik ini kamu bisa membungkus dua term menjadi pasangan, mengambil isinya, menulis term pendahulu dan pengurangan, dan menjalankan reduksinya sendiri sampai numeral jawaban.",
+    "heroImage": "/images/pasangan-dan-pendahulu-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pasangan adalah fungsi yang menunggu pemilih",
+        "detail": "$\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$. Pasangan tidak memilih sendiri: ia menerima sebuah fungsi $f$ dan menerapkannya pada $M$ lalu $N$. Pembuatnya $\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn$."
+      },
+      {
+        "title": "Dua pengakses mengambil isinya kembali",
+        "detail": "$\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$ dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$. Keduanya bekerja karena pasangan menyerahkan kedua unsurnya kepada pemilih: $\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M$ dan $\\mathrm{Snd}\\,\\langle M, N \\rangle \\twoheadrightarrow N$."
+      },
+      {
+        "title": "Pendahulu lewat pasangan yang digeser",
+        "detail": "Langkah $p \\mapsto \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$ mengubah $\\langle \\overline{a}, \\overline{b} \\rangle$ menjadi $\\langle \\overline{b}, \\overline{b+1} \\rangle$. Diulang $n$ kali dari $\\langle \\overline{0}, \\overline{0} \\rangle$, hasilnya $\\langle \\overline{n-1}, \\overline{n} \\rangle$ (atau $\\langle \\overline{0}, \\overline{0} \\rangle$ bila $n = 0$)."
+      },
+      {
+        "title": "Komponen pertama adalah jawabannya",
+        "detail": "$\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle)$, sehingga $\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}$ dan $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$."
+      },
+      {
+        "title": "Pengurangan adalah pendahulu yang diulang",
+        "detail": "$\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$ menerapkan $\\mathrm{Pred}$ pada $a$ sebanyak $b$ kali. Hasilnya pengurangan terpotong: $\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2} \\twoheadrightarrow \\overline{3}$, sedangkan $\\mathrm{Sub}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\overline{0}$."
+      },
+      {
+        "title": "Membawa masa lalu di dalam term",
+        "detail": "Kalkulus lambda tidak punya memori. Pasangan memungkinkan sebuah langkah membawa nilai sebelumnya bersama nilai sekarang. Pola ini dipakai lagi untuk membuktikan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Adik yang Menginjak Jejak Kakaknya",
+      "body": "Dua bersaudara berjalan di atas titian kayu yang sempit, satu di depan, satu di belakang. Aturannya sederhana: yang di belakang selalu menginjak papan yang baru saja ditinggalkan yang di depan. Tak seorang pun boleh menoleh, dan tak seorang pun boleh mundur.\nSampai di ujung, seseorang bertanya kepada si kakak: \"Papan sebelum papan tempatmu berdiri, papan ke berapa?\" Si kakak tidak perlu berbalik untuk menghitung. Ia cukup menunjuk kaki adiknya.\nPermainan anak-anak ini adalah jawaban untuk salah satu soal paling terkenal dalam kalkulus lambda. Numeral Church hanya bisa melangkah maju. Untuk tahu bilangan sebelum n, kita tidak mundur. Kita berjalan dari nol sambil membawa dua hal sekaligus, langkah sekarang dan langkah sebelumnya, di dalam satu pasangan."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pagi di Barus",
+        "title": "Satu Tiang di Belakang Kakak",
+        "analogy": "Pagi di Barus, di pesisir barat Sumatera Utara, angin laut membawa bau ikan yang dijemur dan asap tipis kemenyan dari lapak Ompung Sarifah di ujung pasar. Dermaga kayu nelayan menjulur lurus ke teluk, ditopang tiang-tiang bulat yang semuanya sama, tanpa nomor. Di atas papan dermaga terbentang satu rel kayu bertepi kuningan, tempat Si Geser, kereta layar kecil rakitan Kak Lamria, mengangkut peti ikan ke arah laut. Kereta itu punya satu kelemahan yang disengaja: pasaknya hanya mengizinkan roda berputar ke arah laut. \"Ia hanya bisa maju,\" kata Kak Lamria kepada Sondang dan adiknya, Togi. \"Padahal aku ingin ia berhenti di tiang sebelum tiang lentera.\"",
+        "explanation": "Bagian sebelumnya di bab ini mendefinisikan penerus, penjumlahan, dan perkalian dengan term lambda yang bekerja pada numeral Church. Semuanya maju: menambah terapan fungsi, atau mengulang penambahan. Naskah menutup bagian itu dengan catatan jujur: pendahulu dan pengurangan tidak semudah yang mungkin kita kira, karena keduanya membutuhkan penyandian pasangan.\nBagian ini, yang di naskah asli berjudul \"Pairs and Predecessor\", mengerjakan tiga hal. Pertama, mendefinisikan pasangan $\\langle M, N \\rangle$ beserta pembuat $\\mathrm{Pair}$ dan pengakses $\\mathrm{Fst}$ dan $\\mathrm{Snd}$. Kedua, memakai pasangan untuk mendefinisikan-$\\lambda$ fungsi pendahulu $\\mathrm{Pred}$. Ketiga, mendefinisikan pengurangan $\\mathrm{Sub}$ sebagai pendahulu yang diulang.\nNaskahnya pendek. Di sini kita menjalankan setiap reduksi langkah demi langkah, membuktikan klaim naskah tentang barisan pasangan, dan memeriksa kasus tepi seperti pendahulu nol dan pengurangan yang \"kebablasan\".",
+        "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)",
+        "formulaCaption": "Term inti bagian ini: pendahulu yang dibangun dari pasangan, penerus, dan numeral sebagai pengulang.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/hero.webp",
+        "imageCaption": "Pagi di dermaga nelayan Barus: Ompung Sarifah di lapaknya yang beraroma kemenyan, Sondang dan Togi di atas papan dermaga, Kak Lamria di samping kereta layar Si Geser, dan satu lentera tergantung di salah satu tiang di ujung teluk."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Bilangan yang Hanya Tahu Mengulang",
+        "analogy": "Si Geser menghitung tiang dengan deretan manik kayu di sebatang tongkat. Setiap kali kereta melewati satu tiang, satu manik digeser ke kanan. Manik hanya bisa digeser ke kanan; tongkatnya dibuat begitu supaya tidak ada manik yang tergeser mundur oleh guncangan.",
+        "explanation": "Dari bagian pengantar bab ini: numeral Church untuk $n$ adalah\n$\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$,\ndengan $f^n(x)$ berarti $f$ diterapkan pada $x$ sebanyak $n$ kali. Jadi $\\overline{0} \\equiv \\lambda fx.\\, x$, $\\overline{1} \\equiv \\lambda fx.\\, fx$, dan $\\overline{3} \\equiv \\lambda fx.\\, f(f(fx))$. Semua numeral sudah dalam bentuk normal.\nSifat terpenting numeral untuk bagian ini: bila diberi dua argumen, numeral mengulang argumen pertama pada argumen kedua. Dua langkah reduksi-$\\beta$ cukup:\n$\\overline{n}\\,F\\,X \\to (\\lambda x.\\, F^n(x))X \\to F^n(X)$.\nNumeral adalah pengulang. Ia tahu berapa kali harus mengulang, tetapi hanya bisa mengulang satu hal yang sama.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x) \\qquad \\overline{n}\\,F\\,X \\twoheadrightarrow F^n(X)",
+        "formulaCaption": "Numeral Church dan sifat pengulangnya: diberi F dan X, ia menerapkan F sebanyak n kali pada X."
+      },
+      {
+        "id": "sec-recall-succ",
+        "badge": "Pengingat · Penerus",
+        "title": "Maju Satu Itu Mudah",
+        "analogy": "Menambah satu manik di tongkat Si Geser tidak butuh kepandaian apa pun: geser satu manik lagi. Kak Lamria bisa membuat kereta itu menambah seribu kali tanpa pernah salah.",
+        "explanation": "Bagian sebelumnya membuktikan bahwa penerus terdefinisi-$\\lambda$ oleh\n$\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$.\nBila $a$ adalah numeral $\\overline{n}$, maka $\\mathrm{Succ}\\,\\overline{n} \\to \\lambda fx.\\, f(\\overline{n}fx)$, dan redeks $\\overline{n}fx$ di dalamnya tereduksi ke $f^n(x)$. Hasil akhirnya $\\lambda fx.\\, f(f^n(x))$, yaitu $\\overline{n+1}$.\nIngat juga arti \"terdefinisi-$\\lambda$\": term $F$ mendefinisikan-$\\lambda$ fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N}$ bila $F\\,\\overline{n} \\twoheadrightarrow \\overline{f(n)}$ untuk setiap $n$. Karena sifat Church–Rosser, bentuk normal itu tunggal, jadi jawabannya tidak bisa ganda.",
+        "formula": "\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx) \\qquad \\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}",
+        "formulaCaption": "Penerus menambah satu terapan f di luar terapan-terapan yang sudah ada."
+      },
+      {
+        "id": "sec-why-hard",
+        "badge": "Masalah · Tak Ada Jalan Mundur",
+        "title": "Mencabut Satu Terapan dari Dalam",
+        "analogy": "\"Kalau begitu kurangi satu manik,\" usul Togi. Kak Lamria menggeleng. Tongkat manik itu memang tidak bisa digeser ke kiri, dan kereta tidak bisa mundur. Semua yang dimiliki Si Geser hanyalah kemampuan untuk maju satu tiang, lagi, dan lagi.",
+        "explanation": "Numeral $\\overline{n}$ menyimpan bilangannya sebagai tumpukan $n$ terapan $f$. Penerus cukup menambah satu terapan di luar. Pendahulu harus melakukan kebalikannya: dari $\\lambda fx.\\, f^n(x)$, menghasilkan $\\lambda fx.\\, f^{n-1}(x)$.\nMasalahnya, satu-satunya cara \"membuka\" numeral adalah memberinya argumen, dan numeral yang diberi $F$ dan $X$ hanya akan menerapkan $F$ sebanyak $n$ kali. Tidak ada term yang berarti \"terapkan $F$ satu kali lebih sedikit\". Kalkulus lambda juga tidak punya operasi yang membongkar term dari luar; yang bisa kita lakukan hanyalah menerapkan dan mereduksi.\nJadi pertanyaannya menjadi: dengan mengulang sebuah langkah sebanyak $n$ kali, bisakah kita sampai pada $n - 1$? Naskah menjawab ya, asal yang diulang membawa dua nilai sekaligus. Untuk itu kita perlu pasangan.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, \\underbrace{f(f(\\cdots f}_{n}(x)\\cdots)) \\;\\stackrel{?}{\\leadsto}\\; \\lambda fx.\\, \\underbrace{f(\\cdots f}_{n-1}(x)\\cdots)",
+        "formulaCaption": "Pendahulu harus membuang satu terapan f, padahal numeral tidak bisa dibongkar dari luar."
+      },
+      {
+        "id": "sec-pair-def",
+        "badge": "Definisi · Dari Naskah",
+        "title": "Bungkus yang Menunggu Tangan",
+        "analogy": "Di lapaknya, Ompung Sarifah melipat daun pandan kering menjadi bungkus kecil dengan dua kantong berdampingan. Kantong pertama diisi serpih kapur barus yang putih bening, kantong kedua diisi bongkah kemenyan cokelat keemasan. \"Bungkus sepasang,\" katanya. \"Ompung tidak memilihkan. Bungkus ini kuserahkan utuh ke tangan pembeli. Tangan itulah yang memilih.\"",
+        "explanation": "Naskah mendefinisikan pasangan $M$ dan $N$, ditulis $\\langle M, N \\rangle$, sebagai\n$\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$.\nTanda $\\equiv$ di sini berarti \"sama secara harfiah sebagai term\", atau \"adalah singkatan untuk\". Jadi $\\langle M, N \\rangle$ bukan jenis objek baru. Ia sebuah abstraksi biasa, dan seluruh kalkulus lambda tetap hanya berisi variabel, abstraksi, dan aplikasi.\nSecara intuitif, kata naskah, pasangan adalah fungsi yang menerima sebuah fungsi lalu menerapkan fungsi itu pada kedua unsur pasangan. Diberi term $F$ apa pun,\n$\\langle M, N \\rangle F \\equiv (\\lambda f.\\, fMN)F \\to FMN$.\nPerhatikan urutannya: $M$ selalu diserahkan lebih dulu, $N$ sesudahnya. Urutan inilah yang membedakan unsur pertama dari unsur kedua.\nBab Pengantar, di bagian rekursi primitif, memakai lambang $\\langle M, N \\rangle$ untuk pengodean lain, $D(M, N) = \\lambda z.\\, z(K(N))M$, yang komponennya diambil dengan numeral $\\overline{0}$ dan $\\overline{1}$. Keduanya sah; di bab ini $\\langle M, N \\rangle$ selalu berarti $\\lambda f.\\, fMN$.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, f M N \\qquad \\langle M, N \\rangle\\, F \\to F\\,M\\,N",
+        "formulaCaption": "Pasangan menyerahkan kedua unsurnya, berurutan, kepada fungsi apa pun yang diberikan kepadanya.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/section-bungkus.webp",
+        "imageCaption": "Bungkus sepasang dari daun pandan kering: serpih kapur barus di kantong pertama, bongkah kemenyan di kantong kedua, di atas meja kayu lapak Ompung Sarifah."
+      },
+      {
+        "id": "sec-pair-idea",
+        "badge": "Gagasan · Data sebagai Fungsi",
+        "title": "Pasangan yang Tak Punya Laci",
+        "analogy": "Sondang mengira bungkus itu seperti lemari dengan dua laci yang bisa dibuka sendiri. Ompung tertawa. \"Tidak ada laci, Nak. Bungkus ini cuma tahu satu hal: kalau ada tangan yang datang, serahkan kapur dulu, lalu kemenyan. Sisanya urusan tangan.\"",
+        "explanation": "Dalam bahasa pemrograman sehari-hari, pasangan biasanya disimpan sebagai data dengan dua tempat. Kalkulus lambda tidak punya tempat penyimpanan apa pun. Yang ada hanya fungsi. Karena itu pasangan disandikan sebagai perilaku: $\\langle M, N \\rangle$ adalah fungsi yang, bila diberi $F$, berperilaku seperti $FMN$.\nCara pandang ini mirip numeral Church. Numeral $\\overline{n}$ tidak menyimpan angka $n$; ia berperilaku sebagai \"ulangi $n$ kali\". Pasangan tidak menyimpan dua unsur di laci; ia berperilaku sebagai \"serahkan dua unsur ini kepada siapa pun yang bertanya\".\nPasangan pun sudah dalam bentuk normal bila $M$ dan $N$ dalam bentuk normal, karena $\\lambda f.\\, fMN$ tidak memuat redeks selain yang mungkin ada di dalam $M$ dan $N$.",
+        "formula": "\\langle M, N \\rangle\\, F \\to F\\,M\\,N \\qquad \\overline{n}\\,F\\,X \\twoheadrightarrow F^n(X)",
+        "formulaCaption": "Pasangan dan numeral sama-sama disandikan sebagai perilaku: apa yang mereka lakukan terhadap argumennya."
+      },
+      {
+        "id": "sec-pair-fresh",
+        "badge": "Catatan · Nama Variabel",
+        "title": "Tangan Pembeli Harus Tangan Orang Lain",
+        "analogy": "Ompung pernah bercanda: \"Jangan sampai kemenyan di dalam bungkus mengaku sebagai tangan pembeli. Nanti bungkusnya bingung, siapa yang memilih siapa.\"",
+        "explanation": "Definisi $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$ diam-diam menganggap variabel $f$ tidak muncul bebas di $M$ atau $N$. Bayangkan $N$ adalah variabel $f$ itu sendiri. Menulis $\\lambda f.\\, f\\,x\\,f$ akan keliru, karena $f$ terakhir yang semula bebas kini tertangkap oleh $\\lambda f$, dan term itu tidak lagi menyerahkan $x$ dan $f$ kepada pemilih. Yang benar adalah memilih nama lain untuk variabel terikatnya, misalnya $\\langle x, f \\rangle \\equiv \\lambda g.\\, g\\,x\\,f$.\nIni aturan yang sama dengan substitusi tanpa penangkapan dari bab sintaks kalkulus lambda. Bila pasangan dibuat lewat term $\\mathrm{Pair}$ (lihat bagian berikut), penggantian nama terjadi otomatis, karena reduksi-$\\beta$ memakai substitusi yang benar.\nCatatan ini pengayaan; naskah tidak menyebutnya secara eksplisit.",
+        "formula": "\\langle x, f \\rangle \\equiv \\lambda g.\\, g\\,x\\,f \\qquad \\text{bukan} \\qquad \\lambda f.\\, f\\,x\\,f",
+        "formulaCaption": "Variabel terikat di dalam pasangan dipilih yang tidak muncul bebas di kedua unsurnya."
+      },
+      {
+        "id": "sec-pair-constructor",
+        "badge": "Definisi · Pembuat Pasangan",
+        "title": "Tangan yang Melipat Bungkus",
+        "analogy": "Setiap pagi Ompung melipat puluhan bungkus. Tangannya selalu melakukan hal yang sama: terima isi pertama, terima isi kedua, lipat, dan bungkus itu siap menunggu pembeli.",
+        "explanation": "Naskah memberi pembuat pasangan, term yang menerima dua term dan mengembalikan pasangan yang memuat keduanya:\n$\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn$.\nIngat konvensi penulisan: $\\lambda mn.\\, \\dots$ adalah singkatan untuk $\\lambda m.\\, \\lambda n.\\, \\dots$, dan aplikasi mengelompok ke kiri, jadi $\\mathrm{Pair}\\,M\\,N$ berarti $(\\mathrm{Pair}\\,M)\\,N$.\nPerbedaan $\\langle M, N \\rangle$ dan $\\mathrm{Pair}$ penting: $\\langle M, N \\rangle$ adalah singkatan di tingkat bahasa kita untuk term tertentu, sedangkan $\\mathrm{Pair}$ adalah satu term lambda yang bisa diberikan sebagai argumen, disimpan di dalam term lain, dan diterapkan kapan saja. Kita akan melihat bahwa $\\mathrm{Pair}\\,M\\,N$ tereduksi ke $\\langle M, N \\rangle$.",
+        "formula": "\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, f m n",
+        "formulaCaption": "Pembuat pasangan: menerima m, lalu n, lalu mengembalikan fungsi yang menunggu pemilih f."
+      },
+      {
+        "id": "sec-pair-reduce",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Melipat Dua dan Lima",
+        "analogy": "Togi ingin mencoba. Ia menaruh dua kulit kerang di kantong pertama dan lima kulit kerang di kantong kedua. Ompung melipat, dan bungkus itu pun jadi.",
+        "explanation": "Mari membuat pasangan $\\overline{2}$ dan $\\overline{5}$ dengan $\\mathrm{Pair}$. Setiap baris satu langkah reduksi-$\\beta$:\n$\\mathrm{Pair}\\,\\overline{2}\\,\\overline{5} \\equiv (\\lambda m.\\, \\lambda n.\\, \\lambda f.\\, fmn)\\,\\overline{2}\\,\\overline{5}$\n$\\to (\\lambda n.\\, \\lambda f.\\, f\\,\\overline{2}\\,n)\\,\\overline{5}$\n$\\to \\lambda f.\\, f\\,\\overline{2}\\,\\overline{5}$\n$\\equiv \\langle \\overline{2}, \\overline{5} \\rangle$.\nLangkah pertama mengganti $m$ dengan $\\overline{2}$, langkah kedua mengganti $n$ dengan $\\overline{5}$. Tidak ada penangkapan variabel, karena numeral tertutup: tidak memuat variabel bebas sama sekali.\nSecara umum $\\mathrm{Pair}\\,M\\,N \\twoheadrightarrow \\langle M, N \\rangle$ dalam dua langkah, dengan catatan dari bagian sebelumnya: bila $f$ bebas di $M$ atau $N$, substitusi mengganti nama $\\lambda f$ lebih dulu, dan hasilnya tetap pasangan yang benar.",
+        "formula": "\\mathrm{Pair}\\,\\overline{2}\\,\\overline{5} \\to (\\lambda n.\\, \\lambda f.\\, f\\,\\overline{2}\\,n)\\,\\overline{5} \\to \\lambda f.\\, f\\,\\overline{2}\\,\\overline{5} \\equiv \\langle \\overline{2}, \\overline{5} \\rangle",
+        "formulaCaption": "Dua langkah reduksi-β dari pembuat pasangan ke pasangan jadi."
+      },
+      {
+        "id": "sec-access",
+        "badge": "Definisi · Pengakses",
+        "title": "Pembeli yang Selalu Mengambil Kapur",
+        "analogy": "Di lapak Ompung ada dua pelanggan tetap. Pak Tabib selalu mengambil isi kantong pertama, kapur barus, untuk ramuannya, lalu mengembalikan kemenyan. Bu Perajin Dupa selalu mengambil isi kantong kedua, kemenyan, dan mengembalikan kapur. Ompung tidak perlu bertanya; kebiasaan mereka sudah cukup.",
+        "explanation": "Diberi pasangan, kita ingin mengambil unsurnya kembali. Naskah memberi dua fungsi pengakses yang menerima pasangan sebagai argumen:\n$\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$\n$\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$.\nKeduanya tidak membuka pasangan dari luar; itu mustahil di kalkulus lambda. Sebaliknya, keduanya menyerahkan sebuah fungsi kepada pasangan. $\\mathrm{Fst}$ menyerahkan $\\lambda mn.\\, m$, fungsi dua argumen yang mengembalikan argumen pertama. $\\mathrm{Snd}$ menyerahkan $\\lambda mn.\\, n$, yang mengembalikan argumen kedua.\nPasangan, yang memang dirancang untuk menerapkan fungsi apa pun pada kedua unsurnya, melakukan sisanya.",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)",
+        "formulaCaption": "Pengakses menyerahkan pemilih kepada pasangan: pemilih pertama untuk Fst, pemilih kedua untuk Snd."
+      },
+      {
+        "id": "sec-access-why",
+        "badge": "Soal Naskah · Mengapa Fst Bekerja",
+        "title": "Kapur Digenggam, Kemenyan Dikembalikan",
+        "analogy": "Sondang menirukan Pak Tabib: bungkus menyerahkan kapur dan kemenyan ke tangannya sekaligus, tangan kanan menggenggam yang pertama, tangan kiri meletakkan yang kedua kembali ke meja. Yang tersisa di genggaman hanya kapur.",
+        "explanation": "Naskah memberi soal: jelaskan mengapa pengakses $\\mathrm{Fst}$ dan $\\mathrm{Snd}$ bekerja. Inilah jalannya untuk $\\mathrm{Fst}$, setiap baris satu langkah reduksi-$\\beta$:\n$\\mathrm{Fst}\\,\\langle M, N \\rangle \\equiv (\\lambda p.\\, p(\\lambda mn.\\, m))\\,\\langle M, N \\rangle$\n$\\to \\langle M, N \\rangle (\\lambda mn.\\, m) \\equiv (\\lambda f.\\, fMN)(\\lambda mn.\\, m)$\n$\\to (\\lambda mn.\\, m)\\,M\\,N$\n$\\to (\\lambda n.\\, M)\\,N$\n$\\to M$.\nLangkah kedua adalah inti gagasannya: pasangan menerapkan pemilih pada kedua unsurnya. Langkah ketiga mengisi $m$ dengan $M$; bila $n$ kebetulan bebas di $M$, substitusi mengganti nama $\\lambda n$ lebih dulu, sehingga $\\lambda n.\\, M$ tetap tidak bergantung pada $n$. Langkah keempat membuang $N$, karena badan $\\lambda n.\\, M$ tidak memuat $n$.\nJadi $\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M$ dalam empat langkah, apa pun $M$ dan $N$-nya.",
+        "formula": "\\mathrm{Fst}\\,\\langle M, N \\rangle \\to (\\lambda f.\\, fMN)(\\lambda mn.\\, m) \\to (\\lambda mn.\\, m)MN \\to (\\lambda n.\\, M)N \\to M",
+        "formulaCaption": "Empat langkah: masuk ke pasangan, pasangan menyerahkan M dan N, pemilih menyimpan M, lalu N dibuang."
+      },
+      {
+        "id": "sec-access-snd",
+        "badge": "Soal Naskah · Mengapa Snd Bekerja",
+        "title": "Kemenyan yang Tertinggal di Genggaman",
+        "analogy": "Giliran Togi menirukan Bu Perajin Dupa. Tangannya menerima kapur lebih dulu, lalu melepaskannya; baru kemudian kemenyan datang dan ia genggam erat. \"Yang pertama lewat saja,\" katanya bangga.",
+        "explanation": "Untuk $\\mathrm{Snd}$ jalannya serupa:\n$\\mathrm{Snd}\\,\\langle M, N \\rangle \\to \\langle M, N \\rangle (\\lambda mn.\\, n) \\equiv (\\lambda f.\\, fMN)(\\lambda mn.\\, n)$\n$\\to (\\lambda mn.\\, n)\\,M\\,N$\n$\\to (\\lambda n.\\, n)\\,N$\n$\\to N$.\nPerbedaannya di langkah ketiga. Pemilih $\\lambda mn.\\, n$ tidak memakai $m$ sama sekali, jadi mengisi $m$ dengan $M$ langsung membuang $M$ dan menyisakan fungsi identitas $\\lambda n.\\, n$. Fungsi identitas itu lalu menerima $N$ dan mengembalikannya.\nPerhatikan satu hal menarik: pada kedua reduksi, unsur yang dibuang tidak pernah direduksi. Bila $N$ term yang tak punya bentuk normal, $\\mathrm{Fst}\\,\\langle M, N \\rangle$ tetap punya barisan reduksi ke $M$ yang tidak pernah menyentuh $N$.",
+        "formula": "\\mathrm{Snd}\\,\\langle M, N \\rangle \\to (\\lambda f.\\, fMN)(\\lambda mn.\\, n) \\to (\\lambda mn.\\, n)MN \\to (\\lambda n.\\, n)N \\to N",
+        "formulaCaption": "Pemilih kedua membuang M lebih dulu, lalu identitas mengembalikan N."
+      },
+      {
+        "id": "sec-selectors",
+        "badge": "Catatan · Dua Pemilih",
+        "title": "Kebiasaan Pembeli yang Akan Kembali",
+        "analogy": "Ompung menyebut dua pelanggannya dengan julukan sayang: \"yang setia pada kapur\" dan \"yang setia pada kemenyan\". Sondang belum tahu bahwa dua julukan itu akan ia temui lagi di buku pelajarannya, dengan nama yang sama sekali lain.",
+        "explanation": "Dua term yang diserahkan pengakses, $\\lambda mn.\\, m$ dan $\\lambda mn.\\, n$, adalah pemilih: fungsi yang menerima dua argumen dan mengembalikan salah satunya. Pasangan adalah \"sesuatu yang menunggu pemilih\", dan pemilih adalah \"sesuatu yang memilih di antara dua\".\nBagian berikutnya di bab ini, tentang nilai kebenaran dan relasi, memakai kedua pemilih ini persis sebagai nilai kebenaran: $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$. Nama variabelnya berbeda, tetapi setelah konversi-$\\alpha$ keduanya term yang sama. Maka $\\mathrm{Fst}\\,p$ bisa dibaca sebagai $p\\,\\mathrm{true}$, dan $\\mathrm{Snd}\\,p$ sebagai $p\\,\\mathrm{false}$.\nKita belum membutuhkan nilai kebenaran di bagian ini; catatan ini sekadar menunjukkan bahwa bahan-bahan kalkulus lambda saling terkait erat.",
+        "formula": "\\lambda mn.\\, m \\;=_\\alpha\\; \\lambda x.\\, \\lambda y.\\, x \\qquad \\lambda mn.\\, n \\;=_\\alpha\\; \\lambda x.\\, \\lambda y.\\, y",
+        "formulaCaption": "Pemilih pertama dan kedua; bagian berikutnya menamainya true dan false."
+      },
+      {
+        "id": "sec-pred-def",
+        "badge": "Definisi · Dari Naskah",
+        "title": "Pendahulu yang Dibangun dari Pasangan",
+        "analogy": "Sondang menatap dermaga lama sekali. Lalu ia menarik tangan adiknya. \"Togi, kita main. Kakak jalan di depan. Kau harus selalu menginjak tiang yang baru Kakak tinggalkan. Jangan menoleh, jangan mundur.\"",
+        "explanation": "Dengan pasangan, kata naskah, kita bisa mendefinisikan-$\\lambda$ fungsi pendahulu:\n$\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)$.\nBacalah dari dalam ke luar. Ada sebuah fungsi $\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$ yang menerima pasangan $p$ dan mengembalikan pasangan baru: komponen pertamanya komponen kedua $p$, dan komponen keduanya penerus komponen kedua $p$. Ada pasangan awal $\\langle \\overline{0}, \\overline{0} \\rangle$. Numeral masukan $n$ mengulang fungsi itu pada pasangan awal. Terakhir, $\\mathrm{Fst}$ mengambil komponen pertama hasilnya.\nIngat, $\\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$ adalah singkatan untuk $\\lambda f.\\, f\\,(\\mathrm{Snd}\\,p)\\,(\\mathrm{Succ}(\\mathrm{Snd}\\,p))$, dengan $f$ yang berbeda dari $p$. Seluruh $\\mathrm{Pred}$ adalah satu term lambda tertutup.",
+        "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)",
+        "formulaCaption": "Pendahulu: ulangi langkah geser sebanyak n kali pada pasangan nol-nol, lalu ambil komponen pertama."
+      },
+      {
+        "id": "sec-step",
+        "badge": "Gagasan · Langkah Geser",
+        "title": "Yang Belakang Pindah ke Depan",
+        "analogy": "Kak Lamria langsung paham dan memasang dua baki rotan di punggung Si Geser, baki depan dan baki belakang, dengan satu tuas kayu. Setiap tarikan tuas memindahkan semua manik di baki belakang ke baki depan, lalu mengisi baki belakang dengan manik sebanyak itu ditambah satu. Isi lama baki depan jatuh ke keranjang, tidak dipedulikan lagi.",
+        "explanation": "Agar mudah dibicarakan, kita beri nama pada fungsi langkah di dalam $\\mathrm{Pred}$ (nama ini milik kita, bukan naskah):\n$T \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$.\nApa yang dilakukan $T$ pada pasangan numeral $\\langle \\overline{a}, \\overline{b} \\rangle$?\n$T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\to \\langle \\mathrm{Snd}\\,\\langle \\overline{a}, \\overline{b} \\rangle, \\mathrm{Succ}(\\mathrm{Snd}\\,\\langle \\overline{a}, \\overline{b} \\rangle) \\rangle$.\nDi dalam pasangan itu, $\\mathrm{Snd}\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\overline{b}$ (dua kali, di dua tempat), lalu $\\mathrm{Succ}\\,\\overline{b} \\twoheadrightarrow \\overline{b+1}$. Reduksi boleh dilakukan di bagian mana pun dari term, termasuk di dalam badan abstraksi $\\lambda f.\\, \\dots$ yang menjadi pasangan. Hasilnya\n$T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle$.\nKomponen pertama yang lama, $\\overline{a}$, hilang sama sekali. Langkah geser tidak peduli pada masa lalu yang lebih jauh dari satu langkah.",
+        "formula": "T \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle \\qquad T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle",
+        "formulaCaption": "Langkah geser: komponen kedua pindah ke depan, dan tempat kedua diisi penerusnya.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/section-geser.webp",
+        "imageCaption": "Kereta layar Si Geser di rel dermaga, dengan dua baki rotan di punggungnya: manik-manik dari baki belakang sedang dipindah ke baki depan."
+      },
+      {
+        "id": "sec-iterate",
+        "badge": "Proposisi · Barisan Pasangan",
+        "title": "Kaki Adik Selalu Tertinggal Satu",
+        "analogy": "Mereka mulai dari pangkal dermaga, dua pasang kaki di papan yang sama. Maju! Sondang ke tiang pertama, Togi menginjak tempat Sondang tadi: pangkal. Maju! Sondang ke tiang kedua, Togi ke tiang pertama. Maju! Sondang ke tiang ketiga, Togi ke tiang kedua. Begitu seterusnya sampai Sondang tiba di bawah lentera.",
+        "explanation": "Naskah mengingatkan: $\\overline{n}\\,f\\,x$ tereduksi ke $f^n(x)$. Di dalam $\\mathrm{Pred}\\,\\overline{n}$, fungsi yang diulang adalah $T$ dan titik awalnya $\\langle \\overline{0}, \\overline{0} \\rangle$. Barisan pasangannya:\n$\\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{0}, \\overline{1} \\rangle \\mapsto \\langle \\overline{1}, \\overline{2} \\rangle \\mapsto \\langle \\overline{2}, \\overline{3} \\rangle \\mapsto \\cdots$\nLangkah pertama istimewa: dari $\\langle \\overline{0}, \\overline{0} \\rangle$, komponen kedua $\\overline{0}$ pindah ke depan, dan tempat kedua menjadi $\\overline{1}$. Sejak itu komponen pertama selalu tertinggal tepat satu dari komponen kedua.\nMaka, kata naskah, hasilnya $\\langle \\overline{0}, \\overline{0} \\rangle$ untuk $n = 0$, dan $\\langle \\overline{n-1}, \\overline{n} \\rangle$ untuk $n \\geq 1$. Bukti lengkapnya induksi sederhana pada $n$, yang kita kerjakan dua bagian lagi.",
+        "formula": "T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\begin{cases} \\langle \\overline{0}, \\overline{0} \\rangle & \\text{bila } n = 0 \\\\ \\langle \\overline{n-1}, \\overline{n} \\rangle & \\text{bila } n \\geq 1 \\end{cases}",
+        "formulaCaption": "Sesudah n langkah geser dari nol-nol, komponen pertama adalah n − 1 (atau 0 bila tak ada langkah).",
+        "image": "/images/pasangan-dan-pendahulu-lambda/section-tiang.webp",
+        "imageCaption": "Sondang melangkah di depan dan Togi tepat satu tiang di belakangnya di dermaga kayu Barus, menuju satu tiang berlentera di ujung."
+      },
+      {
+        "id": "sec-unfold",
+        "badge": "Penjelasan · Numeral Bekerja",
+        "title": "Numeral Memberi Aba-Aba",
+        "analogy": "Yang memberi aba-aba \"maju\" adalah Kak Lamria, dan ia tahu berapa kali harus berteriak: sebanyak tiang dari pangkal sampai lentera. Ia tidak tahu apa yang terjadi pada kaki kedua bersaudara. Ia hanya menghitung teriakannya.",
+        "explanation": "Mari membuka $\\mathrm{Pred}\\,\\overline{n}$ perlahan. Langkah pertama mengisi $n$ dengan $\\overline{n}$:\n$\\mathrm{Pred}\\,\\overline{n} \\to \\mathrm{Fst}(\\overline{n}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle)$.\nDi sini $T$ adalah singkatan untuk $\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$. Lalu redeks di dalam kurung bekerja sebagai pengulang:\n$\\overline{n}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\to (\\lambda x.\\, T^n(x))\\langle \\overline{0}, \\overline{0} \\rangle \\to T^n(\\langle \\overline{0}, \\overline{0} \\rangle)$.\nJadi $\\mathrm{Pred}\\,\\overline{n} \\twoheadrightarrow \\mathrm{Fst}(T^n(\\langle \\overline{0}, \\overline{0} \\rangle))$. Numeral memainkan peran Kak Lamria: ia memberi aba-aba $T$ tepat $n$ kali, tanpa tahu isi pasangannya. Yang membuat hitungan mundur mungkin bukan numeralnya, melainkan pasangan yang diulang.",
+        "formula": "\\mathrm{Pred}\\,\\overline{n} \\to \\mathrm{Fst}(\\overline{n}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\big(T^n(\\langle \\overline{0}, \\overline{0} \\rangle)\\big)",
+        "formulaCaption": "Tiga langkah pertama: masukan masuk, numeral membuka diri menjadi n terapan T."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti · Induksi pada n",
+        "title": "Mengapa Selalu Tertinggal Tepat Satu",
+        "analogy": "Togi bertanya, \"Bagaimana Kakak yakin aku pasti satu tiang di belakang, walau dermaganya seratus tiang?\" Sondang menjawab, \"Karena setiap aba-aba mengulang hal yang sama: kau ke tempatku, aku maju satu. Kalau tadi kau satu di belakangku, sesudah aba-aba kau tetap satu di belakangku.\"",
+        "explanation": "Naskah cukup menulis \"jadi\" untuk barisan pasangan. Berikut buktinya dengan induksi; ini pengayaan yang setia pada gagasan naskah.\nKlaim: untuk setiap $n \\geq 1$, $T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle$.\nBasis $n = 1$: $T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{0+1} \\rangle \\equiv \\langle \\overline{0}, \\overline{1} \\rangle$, menurut sifat langkah geser dengan $a = b = 0$.\nLangkah induksi: andaikan $T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle$. Karena $T^{n+1}(X)$ adalah $T(T^n(X))$, dan reduksi boleh dilakukan di dalam argumen,\n$T^{n+1}(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow T\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{n}, \\overline{n+1} \\rangle$.\nKasus $n = 0$ tidak perlu bukti: $T^0(X)$ adalah $X$ sendiri, yaitu $\\langle \\overline{0}, \\overline{0} \\rangle$.",
+        "formula": "T^{n+1}(\\langle \\overline{0}, \\overline{0} \\rangle) \\equiv T\\big(T^n(\\langle \\overline{0}, \\overline{0} \\rangle)\\big) \\twoheadrightarrow T\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{n}, \\overline{n+1} \\rangle",
+        "formulaCaption": "Langkah induksi: hipotesis induksi di dalam argumen, lalu satu langkah geser."
+      },
+      {
+        "id": "sec-pred-result",
+        "badge": "Kesimpulan · Pendahulu Terdefinisi-λ",
+        "title": "Cukup Lihat Kaki Adik",
+        "analogy": "Di bawah lentera, Kak Lamria bertanya, \"Tiang sebelum tiang lentera, tiang ke berapa?\" Sondang tidak menoleh. Ia menunjuk ke bawah, ke kaki Togi. \"Di situ.\"",
+        "explanation": "Kini semua bahan siap. Untuk $n \\geq 1$:\n$\\mathrm{Pred}\\,\\overline{n} \\twoheadrightarrow \\mathrm{Fst}(T^n(\\langle \\overline{0}, \\overline{0} \\rangle)) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\overline{n-1}$.\nUntuk $n = 0$:\n$\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}$.\nIni tepat fungsi pendahulu dari bab fungsi rekursif: $\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(n+1) = n$. Numeral $\\overline{n-1}$ dalam bentuk normal, dan karena sifat Church–Rosser bentuk normal itu satu-satunya. Jadi $\\mathrm{Pred}$ mendefinisikan-$\\lambda$ fungsi pendahulu, seperti diklaim naskah.\nPerhatikan mengapa yang diambil komponen pertama: $\\mathrm{Snd}$ akan mengembalikan $\\overline{n}$, masukan itu sendiri. Seluruh kecerdikannya ada pada komponen yang tertinggal satu langkah.",
+        "formula": "\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{n}, \\overline{n+1} \\rangle \\twoheadrightarrow \\overline{n} \\qquad \\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}",
+        "formulaCaption": "Pred mendefinisikan lambda fungsi pendahulu: pred(0) = 0 dan pred(n + 1) = n."
+      },
+      {
+        "id": "sec-pred3",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Tiga Aba-Aba di Dermaga",
+        "analogy": "Pagi berikutnya lentera dipindah ke tiang ketiga, untuk percobaan. Tiga aba-aba, tiga langkah. Togi berhenti di tiang kedua dan berteriak, \"Dua!\" sebelum ada yang bertanya.",
+        "explanation": "Kita hitung $\\mathrm{Pred}\\,\\overline{3}$. Setiap baris boleh terdiri dari beberapa langkah reduksi:\n$\\mathrm{Pred}\\,\\overline{3} \\twoheadrightarrow \\mathrm{Fst}(T(T(T\\,\\langle \\overline{0}, \\overline{0} \\rangle)))$\n$\\twoheadrightarrow \\mathrm{Fst}(T(T\\,\\langle \\overline{0}, \\overline{1} \\rangle))$\n$\\twoheadrightarrow \\mathrm{Fst}(T\\,\\langle \\overline{1}, \\overline{2} \\rangle)$\n$\\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{2}, \\overline{3} \\rangle$\n$\\twoheadrightarrow \\overline{2}$.\nSetiap baris tengah memakai sifat langkah geser sekali, pada $T$ yang paling dalam. Urutan ini bukan satu-satunya urutan reduksi yang mungkin; kita juga boleh, misalnya, membuka $\\mathrm{Fst}$ lebih dulu. Sifat Church–Rosser menjamin bahwa jalan mana pun yang sampai ke bentuk normal akan sampai ke $\\overline{2}$ yang sama.",
+        "formula": "\\mathrm{Pred}\\,\\overline{3} \\twoheadrightarrow \\mathrm{Fst}(T^3\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{2}, \\overline{3} \\rangle \\twoheadrightarrow \\overline{2}",
+        "formulaCaption": "Tiga langkah geser: ⟨0,0⟩, ⟨0,1⟩, ⟨1,2⟩, ⟨2,3⟩; komponen pertama terakhir adalah 2."
+      },
+      {
+        "id": "sec-pred-zero",
+        "badge": "Jebakan · Pendahulu Nol",
+        "title": "Tidak Ada Tiang Sebelum Pangkal",
+        "analogy": "Togi iseng menggantung lentera di pangkal dermaga. \"Sekarang, tiang sebelum tiang lentera?\" Sondang tertawa. Tak ada aba-aba, tak ada yang melangkah. Kaki Togi tetap di pangkal. \"Tidak ada tiang sebelum pangkal, jadi jawabannya pangkal.\"",
+        "explanation": "Bilangan asli tidak punya pendahulu untuk $0$. Fungsi $\\mathrm{pred}$ di bab fungsi rekursif menetapkan $\\mathrm{pred}(0) = 0$ supaya fungsi itu total, terdefinisi untuk setiap bilangan asli. Term $\\mathrm{Pred}$ memenuhi ketentuan yang sama dengan sendirinya:\n$\\mathrm{Pred}\\,\\overline{0} \\to \\mathrm{Fst}(\\overline{0}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}$.\nNumeral $\\overline{0} \\equiv \\lambda fx.\\, x$ tidak menerapkan $T$ sama sekali, jadi pasangan awal dikembalikan utuh. Pilihan pasangan awal $\\langle \\overline{0}, \\overline{0} \\rangle$ inilah yang menentukan hasilnya. Seandainya pasangan awal $\\langle \\overline{7}, \\overline{0} \\rangle$, langkah-langkah selanjutnya tetap benar (komponen pertama lama selalu dibuang), tetapi $\\mathrm{Pred}\\,\\overline{0}$ akan menjadi $\\overline{7}$.",
+        "formula": "\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\mathrm{Fst}(\\overline{0}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}",
+        "formulaCaption": "Nol aba-aba: pasangan awal tidak disentuh, dan komponen pertamanya adalah 0."
+      },
+      {
+        "id": "sec-sub",
+        "badge": "Definisi · Dari Naskah",
+        "title": "Mundur Tiga Tiang, Tiga Kali Bermain",
+        "analogy": "Kak Lamria punya permintaan baru. \"Perahu pengangkut es hanya bisa merapat tiga tiang sebelum lentera. Bisa?\" Sondang mengangguk. \"Main sekali, Togi berhenti satu tiang sebelum lentera. Pindahkan lentera ke tempat Togi, main lagi. Tiga kali.\"",
+        "explanation": "Naskah menutup bagian ini dengan pengurangan: pengurangan bisa didefinisikan sebagai $\\mathrm{Pred}$ yang diterapkan pada $a$ sebanyak $b$ kali,\n$\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$.\nDi sini numeral $b$ kembali berperan sebagai pengulang, dan yang diulang adalah $\\mathrm{Pred}$ itu sendiri:\n$\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\overline{k}\\,\\mathrm{Pred}\\,\\overline{m} \\twoheadrightarrow \\mathrm{Pred}^k(\\overline{m})$.\nDengan induksi pada $k$ dan hasil tentang $\\mathrm{Pred}$, kita peroleh $\\mathrm{Pred}^k(\\overline{m}) \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}$, dengan $m \\mathbin{\\dot{-}} k$ pengurangan terpotong dari bab fungsi rekursif: $m - k$ bila $m \\geq k$, dan $0$ bila tidak. Langkah induksinya: $\\mathrm{Pred}^{k+1}(\\overline{m}) \\equiv \\mathrm{Pred}(\\mathrm{Pred}^k(\\overline{m})) \\twoheadrightarrow \\mathrm{Pred}\\,\\overline{m \\mathbin{\\dot{-}} k} \\twoheadrightarrow \\overline{(m \\mathbin{\\dot{-}} k) \\mathbin{\\dot{-}} 1} = \\overline{m \\mathbin{\\dot{-}} (k+1)}$.\nNaskah cukup menyebut \"pengurangan\"; karena bilangan asli tidak punya bilangan negatif, yang didapat memang pengurangan terpotong.",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a \\qquad \\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\mathrm{Pred}^k(\\overline{m}) \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}",
+        "formulaCaption": "Pengurangan: numeral kedua mengulang pendahulu pada numeral pertama."
+      },
+      {
+        "id": "sec-sub-example",
+        "badge": "Contoh · Lima Kurang Dua, Dua Kurang Lima",
+        "title": "Berhenti di Pangkal, Bukan di Laut",
+        "analogy": "Togi ingin menguji kakaknya. \"Lentera di tiang kedua. Sekarang lima tiang sebelumnya!\" Mereka bermain lima kali. Dua permainan pertama membawa lentera ke tiang pertama lalu ke pangkal. Tiga permainan berikutnya tidak memindahkan apa-apa. \"Kita tidak bisa berjalan di atas air,\" kata Sondang.",
+        "explanation": "Dua contoh:\n$\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2} \\twoheadrightarrow \\overline{2}\\,\\mathrm{Pred}\\,\\overline{5} \\twoheadrightarrow \\mathrm{Pred}(\\mathrm{Pred}\\,\\overline{5}) \\twoheadrightarrow \\mathrm{Pred}\\,\\overline{4} \\twoheadrightarrow \\overline{3}$.\n$\\mathrm{Sub}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\mathrm{Pred}^5(\\overline{2})$: barisan nilainya $2, 1, 0, 0, 0, 0$, jadi hasilnya $\\overline{0}$.\nContoh kedua menunjukkan sifat terpotong. Sesudah mencapai $\\overline{0}$, setiap $\\mathrm{Pred}$ tambahan mengembalikan $\\overline{0}$ lagi, karena $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$. Tidak ada numeral Church untuk bilangan negatif, jadi memang tidak ada tempat lain untuk berhenti.\nDengan contoh ini juga tampak bahwa $\\mathrm{Sub}$ tidak simetris: $\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2}$ dan $\\mathrm{Sub}\\,\\overline{2}\\,\\overline{5}$ berbeda.",
+        "formula": "\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2} \\twoheadrightarrow \\overline{3} \\qquad \\mathrm{Sub}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\overline{0}",
+        "formulaCaption": "Pengurangan terpotong: lima kurang dua adalah tiga, dua kurang lima berhenti di nol."
+      },
+      {
+        "id": "sec-sub-order",
+        "badge": "Jebakan · Urutan Argumen",
+        "title": "Siapa yang Mengulang, Siapa yang Diulangi",
+        "analogy": "Togi sempat terbalik: ia memindahkan lentera ke tiang kelima lalu bermain dua kali. Hasilnya tiang ketiga, benar, tetapi kebetulan. Sondang menjelaskan bahwa yang menentukan berapa kali bermain adalah angka kedua, bukan yang pertama.",
+        "explanation": "Dalam $\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$, argumen kedua $b$ yang diletakkan di depan sebagai pengulang, dan argumen pertama $a$ yang menjadi titik awal. Maka $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k}$ berarti \"mulai dari $m$, mundur $k$ kali\", yaitu $m \\mathbin{\\dot{-}} k$.\nKesalahan yang sering terjadi adalah menulis $\\lambda ab.\\, a\\,\\mathrm{Pred}\\,b$. Term itu mendefinisikan $(a, b) \\mapsto b \\mathbin{\\dot{-}} a$, fungsi yang berbeda. Cara paling cepat untuk memeriksa: jalankan pada pasangan bilangan yang tidak simetris, misalnya $\\overline{5}$ dan $\\overline{2}$.\nBandingkan dengan penjumlahan alternatif dari bagian sebelumnya, $\\mathrm{Add}' \\equiv \\lambda ab.\\, a\\,\\mathrm{Succ}\\,b$. Di sana urutan tidak jadi masalah karena penjumlahan komutatif; pengurangan tidak.",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a \\qquad \\lambda ab.\\, a\\,\\mathrm{Pred}\\,b \\;\\text{ mendefinisikan }\\; b \\mathbin{\\dot{-}} a",
+        "formulaCaption": "Numeral kedua mengulang; numeral pertama adalah titik awal."
+      },
+      {
+        "id": "sec-cost",
+        "badge": "Pengayaan · Harga Sebuah Trik",
+        "title": "Seratus Tiang untuk Satu Langkah Mundur",
+        "analogy": "Bila lentera di tiang keseratus, kedua bersaudara harus berjalan seratus tiang hanya untuk tahu tiang kesembilan puluh sembilan. Togi mengeluh kakinya pegal. Sondang mengingatkan: mereka memang tidak punya cara lain, karena dermaga ini tidak mengizinkan siapa pun mundur.",
+        "explanation": "Trik pasangan benar, tetapi tidak murah. Untuk menghitung $\\mathrm{Pred}\\,\\overline{n}$ kita menjalankan $n$ langkah geser, masing-masing dengan beberapa langkah reduksi. Banyaknya langkah reduksi tumbuh sebanding dengan $n$, padahal penerus cukup beberapa langkah saja untuk $n$ berapa pun.\nPengurangan lebih mahal lagi: $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k}$ menjalankan $\\mathrm{Pred}$ sebanyak $k$ kali, dan setiap $\\mathrm{Pred}$ berjalan dari nol sampai bilangan saat itu.\nUntuk teori keterhitungan, harga ini tidak penting: yang ditanyakan hanyalah apakah fungsi itu terdefinisi-$\\lambda$, bukan seberapa cepat. Tetapi kesenjangan antara \"maju\" yang murah dan \"mundur\" yang mahal adalah ciri khas numeral Church. Penyandian bilangan lain dalam kalkulus lambda ada yang membuat pendahulu murah, dengan harga lain. (Catatan ini pengayaan.)",
+        "formula": "\\mathrm{Succ}\\,\\overline{n}: \\text{ beberapa langkah} \\qquad \\mathrm{Pred}\\,\\overline{n}: \\; n \\text{ langkah geser}",
+        "formulaCaption": "Maju murah, mundur mahal: penerus tidak bergantung pada n, pendahulu berjalan dari nol."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah Singkat",
+        "title": "Soal yang Hampir Membuat Church Menyerah",
+        "analogy": "Ompung Sarifah suka bercerita bahwa kapur barus dari pelabuhan ini dulu dicari pedagang dari negeri-negeri jauh, dan bahwa orang yang sabar selalu menemukan jalan. Cerita pendahulu dalam kalkulus lambda pun tentang kesabaran seorang mahasiswa muda.",
+        "explanation": "Menurut kenangan Stephen Kleene sendiri, pada awal 1930-an Alonzo Church sempat hampir yakin bahwa fungsi pendahulu tidak terdefinisi-$\\lambda$. Kleene, mahasiswanya di Princeton, menemukan caranya sekitar 1932; dalam tulisan kenangannya ia menyebut gagasan itu muncul saat ia berada di ruang praktik dokter gigi. Penemuan itu penting, karena setelah pendahulu dan pengurangan bisa didefinisikan, semakin banyak fungsi terhitung terbukti terdefinisi-$\\lambda$, dan Church mulai percaya bahwa kalkulus lambda menangkap seluruh gagasan keterhitungan.\nRumusan yang dipakai naskah Open Logic, dengan pasangan $\\lambda f.\\, fMN$ serta $\\mathrm{Fst}$ dan $\\mathrm{Snd}$, adalah bentuk modern yang lazim di buku ajar dan tidak harus sama persis dengan tulisan Kleene yang asli. Bab pengantar kalkulus lambda di situs ini sudah menyinggung cerita ini sekilas. (Seluruh bagian ini pengayaan.)",
+        "formula": "\\text{sekitar 1932: } \\mathrm{pred} \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; \\text{jalan menuju tesis Church}",
+        "formulaCaption": "Pendahulu adalah salah satu batu loncatan menuju keyakinan bahwa fungsi terdefinisi lambda tepat fungsi terhitung."
+      },
+      {
+        "id": "sec-role",
+        "badge": "Makna · Tempat dalam Bab",
+        "title": "Permainan yang Menjadi Alat Kerja",
+        "analogy": "Seminggu kemudian Kak Lamria memakai dua baki Si Geser untuk hal lain: baki depan mencatat nomor tiang, baki belakang mencatat jumlah peti ikan yang sudah diturunkan sejauh ini. Permainan dua bersaudara menjadi alat kerja.",
+        "explanation": "Bab keterdefinisian lambda bertujuan menunjukkan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi rekursif. Untuk arah pertama, setiap fungsi rekursif parsial harus ditunjukkan terdefinisi-$\\lambda$, mulai dari fungsi rekursif primitif.\nPasangan adalah alat utama untuk itu. Ketika naskah membuktikan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap rekursi primitif, ia memakai pola yang persis sama dengan $\\mathrm{Pred}$: ulangi sebuah langkah pada pasangan, lalu ambil satu komponennya. Bedanya, pasangannya berisi nomor langkah dan nilai fungsi sejauh ini, dan langkahnya $\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p), G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle$.\nPengurangan juga akan dipakai lagi. Bagian berikutnya tentang nilai kebenaran menyediakan $\\mathrm{IsZero}$; gabungan keduanya memungkinkan kita membandingkan bilangan, misalnya $m \\leq k$ tepat bila $m \\mathbin{\\dot{-}} k = 0$.",
+        "formula": "\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p),\\, G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle",
+        "formulaCaption": "Langkah untuk rekursi primitif di bagian selanjutnya: pola yang sama, isi pasangan yang berbeda."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Permainan untuk Dimainkan di Kertas",
+        "analogy": "Sebelum pulang, Sondang menulis lima soal di buku catatannya untuk dimainkan bersama teman-teman sekelas, lengkap dengan gambar dermaga kecil di pojok halaman.",
+        "explanation": "1. Jalankan $\\mathrm{Snd}\\,(\\mathrm{Pair}\\,\\overline{1}\\,\\overline{4})$ langkah demi langkah sampai bentuk normal.\n2. Hitung $\\mathrm{Pred}\\,\\overline{1}$ dan tuliskan pasangan yang muncul di setiap langkah.\n3. Definisikan $\\mathrm{Swap} \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Fst}\\,p \\rangle$ dan tunjukkan $\\mathrm{Swap}\\,\\langle M, N \\rangle \\twoheadrightarrow \\langle N, M \\rangle$.\n4. Misalkan langkah diganti menjadi $T' \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p), \\mathrm{Fst}\\,p \\rangle$, tetap dimulai dari $\\langle \\overline{0}, \\overline{0} \\rangle$. Tuliskan barisan pasangannya. Komponen mana yang sekarang memberi pendahulu?\n5. Hitung $\\mathrm{Sub}\\,\\overline{3}\\,\\overline{3}$ dan $\\mathrm{Sub}\\,\\overline{4}\\,\\overline{1}$.\nPetunjuk: untuk soal 4, barisannya $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$; yang memberi pendahulu adalah komponen kedua. Jawaban soal 5: $\\overline{0}$ dan $\\overline{3}$.",
+        "formula": "T' \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p),\\, \\mathrm{Fst}\\,p \\rangle \\qquad \\langle \\overline{0}, \\overline{0} \\rangle \\mapsto \\langle \\overline{1}, \\overline{0} \\rangle \\mapsto \\langle \\overline{2}, \\overline{1} \\rangle",
+        "formulaCaption": "Variasi langkah geser untuk soal 4: kali ini komponen pertama yang memimpin."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Lima Term",
+        "title": "Lima Term untuk Dibawa Pulang",
+        "analogy": "Ompung menyelipkan satu bungkus sepasang ke saku Sondang. \"Supaya ingat,\" katanya, \"dua hal yang dibawa bersama bisa menjawab pertanyaan yang tidak bisa dijawab satu hal saja.\"",
+        "explanation": "Pasangan: $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$, fungsi yang menyerahkan dua unsurnya kepada pemilih.\nPembuat: $\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn$, dengan $\\mathrm{Pair}\\,M\\,N \\twoheadrightarrow \\langle M, N \\rangle$.\nPengakses: $\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$ dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$, dengan $\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M$ dan $\\mathrm{Snd}\\,\\langle M, N \\rangle \\twoheadrightarrow N$.\nPendahulu: $\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle)$, dengan $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$ dan $\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}$.\nPengurangan: $\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$, dengan $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}$.",
+        "formula": "\\langle M, N \\rangle \\quad \\mathrm{Pair} \\quad \\mathrm{Fst},\\, \\mathrm{Snd} \\quad \\mathrm{Pred} \\quad \\mathrm{Sub}",
+        "formulaCaption": "Lima term bagian ini, dari pasangan sampai pengurangan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Dua Kantong ke Benar dan Salah",
+        "analogy": "Senja turun di Barus. Lentera di tiang ketujuh menyala keemasan, dan bayangan dua bersaudara memanjang di papan dermaga, yang satu selalu sedikit di belakang yang lain.",
+        "explanation": "Bagian berikutnya mengambil pemilih $\\lambda mn.\\, m$ dan $\\lambda mn.\\, n$ yang kita pakai di $\\mathrm{Fst}$ dan $\\mathrm{Snd}$, lalu menjadikannya nilai kebenaran $\\mathrm{true}$ dan $\\mathrm{false}$. Dari sana lahir $\\mathrm{IsZero}$, negasi, konjungsi, dan relasi yang terdefinisi-$\\lambda$.\nSesudah itu, pasangan kembali bekerja keras dalam bukti bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Jadi, bawalah satu gagasan dari dermaga ini: bila sebuah pengulang hanya bisa maju, buatlah yang diulang membawa lebih dari satu nilai.",
+        "formula": "\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x \\qquad \\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "formulaCaption": "Pratinjau bagian berikutnya: dua pemilih yang sama, kini sebagai nilai kebenaran."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lentera di Tiang Ketujuh",
+    "subtitle": "Sebuah cerpen tentang seorang nenek penjual kapur barus dan kemenyan, dua bersaudara yang berjalan beriringan, seorang insinyur muda yang pulang kampung, dan kereta layar yang hanya bisa maju, di dermaga nelayan Barus, tempat sebuah bungkus dua kantong ternyata cukup untuk menghitung mundur",
+    "setting": "Barus, Kabupaten Tapanuli Tengah, Sumatera Utara, pada libur sekolah di musim angin barat: kota pelabuhan tua yang namanya melekat pada kapur barus, lapak Ompung Sarifah di ujung pasar yang menjual serpih kapur dari pohon kapur hutan hulu dan kemenyan dari dataran tinggi Tapanuli dalam bungkus pandan dua kantong, dermaga kayu nelayan yang menjulur lurus ke teluk di atas tiang-tiang bulat tanpa nomor, para-para penjemuran ikan, perahu nelayan bercat biru dan merah, dan, sebagai lapis masa depan, satu rel kayu bertepi kuningan di atas papan dermaga tempat kereta layar Si Geser mengangkut peti ikan ke arah laut, serta dalam mimpi seorang anak, sebuah pulau tempat segala sesuatu adalah fungsi dan sungai mengalir ke satu muara",
+    "backgroundImage": "/images/pasangan-dan-pendahulu-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Barus, pagi dimulai dengan dua bau: ikan yang dijemur di para-para bambu, dan asap kemenyan yang naik tipis dari lapak Ompung Sarifah di ujung pasar. Sondang, tiga belas tahun, duduk di bangku kayu di samping neneknya, kepangnya yang tebal diikat pita biru nila. Togi, adiknya yang sembilan tahun, berjongkok di bawah meja, menghitung kulit kerang yang ia pungut dari pantai. Dari lapak itu terlihat dermaga nelayan menjulur lurus ke teluk, ditopang tiang-tiang bulat dari kayu tua yang semuanya sama, tanpa satu nomor pun.",
+      "\"Dulu, waktu Ompung sebesar kau,\" kata Ompung Sarifah sambil melipat daun pandan kering, \"kakek Ompung masih menjual kapur dari pohon kapur di hutan hulu. Kapur asli, Nak, yang mengkristal di dalam batang. Pedagang dari negeri jauh mencarinya sampai ke sini.\" Tangannya yang keriput melipat daun itu menjadi bungkus kecil dengan dua kantong berdampingan. Kantong pertama ia isi serpih kapur yang putih bening. Kantong kedua ia isi bongkah kemenyan cokelat keemasan dari dataran tinggi Tapanuli. \"Bungkus sepasang,\" katanya. \"Kapur dulu, kemenyan kemudian. Selalu begitu urutannya.\"",
+      "Sondang bertanya mengapa neneknya tidak menjual kapur dan kemenyan terpisah saja. Ompung tersenyum. \"Karena Ompung tidak tahu pembeli mau yang mana. Pak Tabib selalu ambil kapurnya, untuk ramuan. Bu Perajin Dupa selalu ambil kemenyannya. Bungkus ini kuserahkan utuh, kapur dulu, lalu kemenyan, ke tangan mereka. Tangan merekalah yang memilih. Yang tidak dipilih dikembalikan ke meja.\"",
+      "Siang itu Kak Lamria datang dari arah dermaga dengan sepatu bot yang berdecit. Ia insinyur muda yang pulang ke Barus setelah kuliah di Medan, dan sejak sebulan lalu ia merakit Si Geser: kereta kecil dari papan kayu ulin berpasak kayu, yang berjalan di atas satu rel kayu bertepi kuningan di sepanjang papan dermaga. Kereta itu didorong layar kain berwarna soga, dan mengangkut peti-peti ikan dari pangkal ke ujung dermaga, tempat perahu-perahu merapat.",
+      "\"Ada masalah,\" kata Kak Lamria, duduk di bangku dengan napas terengah. \"Aku sengaja membuat Si Geser hanya bisa maju. Pasaknya berbunyi klik dan menahan roda supaya kereta tidak meluncur mundur ke darat kalau angin berbalik. Ia menghitung tiang dengan tongkat manik: setiap tiang, satu manik digeser ke kanan, dan manik tidak bisa digeser ke kiri.\" Ia menghela napas. \"Sekarang perahu es hanya bisa merapat di tiang sebelum tiang lentera. Si Geser harus berhenti di sana. Bagaimana ia tahu tiang sebelum lentera, kalau ia tidak bisa mundur dan tidak bisa mengurangi manik?\"",
+      "\"Kurangi saja satu manik,\" kata Togi dari bawah meja. Kak Lamria menggeleng. \"Tongkatnya tidak bisa. Dan kalau Si Geser sudah sampai di tiang lentera, ia sudah kelewatan satu. Ia tidak bisa kembali.\" Sondang memandangi dermaga lama sekali, lalu memandangi bungkus sepasang di tangan neneknya. Kapur dulu, lalu kemenyan. Dua hal, satu bungkus, diserahkan bersama.",
+      "Matahari mulai condong ke barat ketika Sondang berdiri dan menarik tangan adiknya. \"Togi, kita main. Kakak jalan di depan, kau di belakang. Kau harus selalu menginjak tiang yang baru Kakak tinggalkan. Jangan menoleh, jangan mundur. Kak Lamria yang memberi aba-aba.\" Mereka berdiri berdua di pangkal dermaga, di papan pertama sebelum tiang pertama. Lentera minyak berkaca tergantung di tiang ketujuh dari darat, berayun pelan ditiup angin barat.",
+      "\"Maju!\" seru Kak Lamria. Sondang melangkah ke tiang pertama. Togi melangkah ke tempat kakaknya tadi berdiri, yang ternyata tempatnya sendiri: pangkal. Ia cemberut. \"Aku tidak ke mana-mana!\" \"Memang begitu aturannya,\" kata Sondang. \"Maju!\" Sondang ke tiang kedua, Togi ke tiang pertama. \"Maju!\" Sondang ke tiang ketiga, Togi ke tiang kedua. Kaki Togi selalu tertinggal tepat satu tiang.",
+      "Tujuh kali Kak Lamria berseru, dan tujuh kali kedua bersaudara melangkah. Sondang berhenti di bawah lentera, tiang ketujuh. Kak Lamria berlari kecil di papan dermaga. \"Tiang sebelum tiang lentera, tiang ke berapa?\" Sondang tidak menoleh. Ia menunjuk ke belakang, ke kaki adiknya. \"Di situ. Tiang keenam.\" Kak Lamria terdiam sebentar, lalu tertawa keras sampai burung-burung camar di para-para beterbangan.",
+      "Sore itu juga Kak Lamria memasang dua baki rotan di punggung Si Geser, baki depan dan baki belakang, lengkap dengan satu tuas kayu. Sebelum berangkat, selagi masih diam di pangkal, Si Geser menarik tuas itu sebanyak nomor tiang lentera. Setiap tarikan memindahkan isi baki belakang ke baki depan, lalu mengisi baki belakang dengan manik sebanyak itu ditambah satu; isi lama baki depan jatuh ke keranjang. Mula-mula kedua baki kosong. Sesudah tarikan pertama, baki depan kosong dan baki belakang berisi satu manik. Sesudah tarikan kedua, satu dan dua. \"Baki depan adalah Togi,\" kata Kak Lamria, \"baki belakang adalah Sondang. Tuasnya adalah aku yang berseru.\"",
+      "\"Jadi kalian berdua itu bungkus sepasang,\" kata Ompung Sarifah, yang ikut menonton dari ujung dermaga dengan kacamata bacanya melorot. \"Togi kapurnya, yang pertama. Sondang kemenyannya, yang kedua.\" Togi protes, ia tidak mau jadi kapur. Tetapi Kak Lamria sudah mencatat: sesudah tarikan terakhir, Si Geser cukup mengambil isi baki pertama, seperti pembeli yang selalu mengambil kapur, lalu berangkat dan berhenti ketika tongkat maniknya sama banyak dengan isi baki itu. Ia tidak perlu mundur sama sekali.",
+      "Togi tiba-tiba teringat sesuatu. Ia berlari ke pangkal, mengambil lentera cadangan, dan menggantungnya di tiang pangkal. \"Sekarang! Tiang sebelum tiang lentera?\" Kak Lamria tidak berseru sekali pun, karena lentera sudah di tempat mereka berdiri. Tak ada yang melangkah. Kaki Togi tetap di pangkal. \"Tidak ada tiang sebelum pangkal,\" kata Sondang. \"Jadi jawabannya pangkal.\" Kak Lamria mengangguk puas. Si Geser juga akan menjawab begitu: kedua baki kosong, dan baki depan kosong berarti pangkal.",
+      "Keesokan harinya Kak Lamria membawa soal baru. \"Perahu pengangkut es yang besar hanya bisa merapat tiga tiang sebelum lentera.\" Sondang tidak perlu berpikir lama. \"Main sekali, Togi berhenti satu sebelum lentera. Pindahkan lentera ke tempat Togi. Main lagi. Tiga kali.\" Mereka bermain tiga kali: tiang keenam, tiang kelima, tiang keempat. Togi, yang ingin menguji kakaknya, meminta sepuluh tiang sebelum lentera. Setelah tujuh permainan mereka sampai di pangkal, dan tiga permainan berikutnya tidak memindahkan apa-apa. \"Kita tidak bisa berjalan di atas air,\" kata Sondang.",
+      "Malamnya Sondang bermimpi. Ia berdiri di sebuah pulau yang langitnya bertekstur serat kertas, dan segala sesuatu di sana adalah fungsi. Sebuah sungai mengalir lewat jalur-jalur yang bercabang, tetapi semua cabangnya bermuara di satu teluk yang tenang. Di atas sungai itu melayang bungkus-bungkus pandan dua kantong yang tidak pernah membuka diri; setiap bungkus menunggu tangan. Bila tangan yang datang adalah tangan pemilih pertama, bungkus menyerahkan kedua isinya dan tangan itu menyimpan yang pertama. Dan di tepi sungai, dua bayangan berjalan beriringan, yang satu selalu menapak di jejak yang lain.",
+      "Sondang terbangun sebelum subuh. Dari jendela, ia melihat lentera di tiang ketujuh masih menyala keemasan, dan Si Geser berdiri diam di relnya dengan dua baki rotan di punggung. Di atas meja, Ompung Sarifah sudah melipat bungkus sepasang yang pertama hari itu. Kapur dulu, lalu kemenyan. Sondang tersenyum. Untuk tahu langkah sebelumnya, pikirnya, kita tidak perlu mundur. Cukup bawa seseorang yang selalu satu langkah di belakang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/pasangan-dan-pendahulu-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Siang di lapak Ompung Sarifah: Ompung memperlihatkan bungkus sepasang yang baru dilipat, Kak Lamria duduk terengah dengan sepatu bot berlumpur, Sondang memandangi dermaga, dan Togi mengintip dari bawah meja.",
+        "quote": "Kapur dulu, kemenyan kemudian. Tangan pembelilah yang memilih."
+      },
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/pasangan-dan-pendahulu-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Sore di dermaga: Sondang berdiri di bawah lentera di tiang ketujuh, menunjuk ke belakang tanpa menoleh, Togi tepat satu tiang di belakangnya, dan Kak Lamria tertawa di samping Si Geser.",
+        "quote": "Di situ. Tiang keenam."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Geser yang hanya bisa maju dan tongkat manik yang hanya bisa bertambah",
+        "texConcept": "Numeral Church sebagai pengulang dan penerus",
+        "formula": "\\overline{n}\\,F\\,X \\twoheadrightarrow F^n(X) \\qquad \\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}",
+        "explanation": "Numeral hanya bisa mengulang, dan menambah satu mudah. Tidak ada operasi untuk mencabut satu terapan dari dalam numeral."
+      },
+      {
+        "storyElement": "Pertanyaan Kak Lamria: tiang sebelum tiang lentera",
+        "texConcept": "Fungsi pendahulu",
+        "formula": "\\mathrm{pred}(0) = 0 \\qquad \\mathrm{pred}(n+1) = n",
+        "explanation": "Pendahulu adalah fungsi yang ingin didefinisikan-λ. Naskah mencatat bahwa ini tidak semudah penerus dan membutuhkan pasangan."
+      },
+      {
+        "storyElement": "Bungkus sepasang: kapur di kantong pertama, kemenyan di kantong kedua",
+        "texConcept": "Pasangan",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN",
+        "explanation": "Pasangan adalah fungsi yang menerima fungsi lain dan menerapkannya pada kedua unsurnya, yang pertama lebih dulu."
+      },
+      {
+        "storyElement": "Ompung tidak memilihkan; tangan pembeli yang memilih",
+        "texConcept": "Pasangan menunggu pemilih",
+        "formula": "\\langle M, N \\rangle\\, F \\to F\\,M\\,N",
+        "explanation": "Pasangan tidak punya laci yang bisa dibuka. Ia menyerahkan M dan N kepada fungsi F, dan F yang menentukan hasilnya."
+      },
+      {
+        "storyElement": "Tangan Ompung yang melipat dan mengisi dua kantong",
+        "texConcept": "Pembuat pasangan",
+        "formula": "\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn",
+        "explanation": "Pair menerima dua term dan, dalam dua langkah reduksi-β, mengembalikan pasangan yang memuat keduanya."
+      },
+      {
+        "storyElement": "Pak Tabib yang selalu mengambil kapur",
+        "texConcept": "Pengakses pertama",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)",
+        "explanation": "Fst menyerahkan pemilih pertama kepada pasangan; pemilih itu menyimpan M dan membuang N."
+      },
+      {
+        "storyElement": "Bu Perajin Dupa yang selalu mengambil kemenyan",
+        "texConcept": "Pengakses kedua",
+        "formula": "\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)",
+        "explanation": "Snd menyerahkan pemilih kedua; pemilih itu membuang M dan mengembalikan N."
+      },
+      {
+        "storyElement": "Aturan permainan: Togi menginjak tiang yang baru ditinggalkan Sondang, Sondang maju satu",
+        "texConcept": "Langkah geser",
+        "formula": "T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle",
+        "explanation": "Komponen kedua pindah ke tempat pertama, dan tempat kedua diisi penerusnya. Komponen pertama yang lama dibuang."
+      },
+      {
+        "storyElement": "Keduanya mulai di pangkal dermaga",
+        "texConcept": "Pasangan awal",
+        "formula": "\\langle \\overline{0}, \\overline{0} \\rangle",
+        "explanation": "Iterasi dimulai dari pasangan nol-nol, sehingga langkah pertama menghasilkan ⟨0, 1⟩."
+      },
+      {
+        "storyElement": "Kak Lamria berseru \"maju\" tujuh kali tanpa melihat kaki mereka",
+        "texConcept": "Numeral masukan sebagai pengulang langkah",
+        "formula": "\\overline{7}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow T^7(\\langle \\overline{0}, \\overline{0} \\rangle)",
+        "explanation": "Numeral memberi aba-aba T tepat n kali, tanpa tahu isi pasangannya."
+      },
+      {
+        "storyElement": "Togi selalu tepat satu tiang di belakang Sondang",
+        "texConcept": "Barisan pasangan",
+        "formula": "T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle \\quad (n \\geq 1)",
+        "explanation": "Sejak langkah pertama, komponen pertama tertinggal tepat satu dari komponen kedua."
+      },
+      {
+        "storyElement": "Sondang menunjuk kaki Togi tanpa menoleh",
+        "texConcept": "Pendahulu mengambil komponen pertama",
+        "formula": "\\mathrm{Pred}\\,\\overline{n} \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\overline{n-1}",
+        "explanation": "Sesudah n langkah, Fst mengambil komponen yang tertinggal satu, yaitu jawaban pendahulu."
+      },
+      {
+        "storyElement": "Dua baki rotan di punggung Si Geser",
+        "texConcept": "Pasangan numeral sebagai keadaan iterasi",
+        "formula": "\\langle \\overline{a}, \\overline{b} \\rangle \\mapsto \\langle \\overline{b}, \\overline{b+1} \\rangle",
+        "explanation": "Keadaan yang dibawa dari langkah ke langkah adalah sebuah pasangan. Kalkulus lambda tidak punya memori lain."
+      },
+      {
+        "storyElement": "Lentera digantung di pangkal: tak ada yang melangkah",
+        "texConcept": "Pendahulu nol",
+        "formula": "\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}",
+        "explanation": "Numeral nol tidak menerapkan langkah sama sekali, jadi pasangan awal dikembalikan dan jawabannya 0."
+      },
+      {
+        "storyElement": "Bermain tiga kali untuk tiga tiang sebelum lentera",
+        "texConcept": "Pengurangan",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a",
+        "explanation": "Pengurangan adalah pendahulu yang diulang sebanyak argumen kedua."
+      },
+      {
+        "storyElement": "Sepuluh tiang sebelum tiang ketujuh: berhenti di pangkal, tidak di laut",
+        "texConcept": "Pengurangan terpotong",
+        "formula": "\\mathrm{Sub}\\,\\overline{7}\\,\\overline{10} \\twoheadrightarrow \\overline{7 \\mathbin{\\dot{-}} 10} \\equiv \\overline{0}",
+        "explanation": "Karena pendahulu nol adalah nol, pengurangan yang kebablasan berhenti di 0."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Poltak Menapak Jejak Ibu",
+    "subtitle": "Dongeng ceria tentang seekor anak kerbau di sawah dekat pantai Barus yang belajar dari burung tiong yang pandai berhitung: untuk tahu langkah sebelumnya, berjalanlah tepat di jejak yang baru ditinggalkan",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pematang yang Sempit",
+        "text": "Di sawah dekat pantai, hiduplah Si Poltak, anak kerbau berbulu abu-abu kemerahan dengan tanduk yang baru tumbuh sebesar jempol. Setiap sore ia pulang bersama Mak Tanduk, ibunya, lewat pematang yang sempit. Pematang itu hanya muat satu kerbau. \"Kita tidak boleh mundur di pematang, Nak,\" kata Mak Tanduk. \"Nanti kita jatuh ke lumpur.\"",
+        "image": "/images/pasangan-dan-pendahulu-lambda/fabel-1.webp",
+        "parentTip": "Ajak anak berjalan di atas garis lurus di lantai, satu kaki di depan kaki lain. Bicarakan mengapa di jalan sempit kita sebaiknya terus maju."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Burung yang Pandai Berhitung",
+        "text": "Di punggung Mak Tanduk bertengger Si Tiong, burung tiong hitam berparuh jingga dan berpial kuning yang pandai bicara. \"Satu langkah! Dua langkah!\" serunya setiap kali Mak Tanduk melangkah. Si Poltak kagum. \"Tiong, bisakah kau juga tahu langkah sebelum langkah terakhir?\" Si Tiong memiringkan kepalanya. \"Hmm. Aku hanya bisa menghitung maju.\"",
+        "image": "/images/pasangan-dan-pendahulu-lambda/fabel-2.webp",
+        "parentTip": "Hitung maju bersama anak: satu, dua, tiga. Lalu tanyakan, sebelum tiga itu berapa? Biarkan anak menemukan bahwa jawabannya dua."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jejak di Lumpur",
+        "text": "Si Poltak punya gagasan. \"Mak, Mak jalan di depan. Aku akan menginjak jejak yang baru Mak tinggalkan.\" Mereka mulai dari pinggir pematang, berdiri berdampingan. Mak Tanduk maju satu langkah. Si Poltak menginjak tempat Mak tadi berdiri, yaitu tempatnya sendiri! Mak maju lagi, Si Poltak menginjak jejak pertama. Mak maju lagi, Si Poltak menginjak jejak kedua.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/fabel-3.webp",
+        "parentTip": "Mainkan bersama anak: orang tua melangkah lebih dulu, anak menginjak tempat orang tua tadi. Hitung bersama-sama jejak yang diinjak."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Cukup Lihat Kaki Poltak",
+        "text": "Sampai di kandang, Si Tiong berseru, \"Mak Tanduk sudah lima langkah!\" Lalu ia menatap Si Poltak. \"Dan langkah sebelum yang terakhir?\" Si Poltak tertawa. \"Lihat saja kakiku, Tiong!\" Si Tiong melompat turun, menghitung jejak sampai kaki Si Poltak. \"Empat! Kakimu selalu tepat satu langkah di belakang ibumu!\"",
+        "image": "/images/pasangan-dan-pendahulu-lambda/fabel-4.webp",
+        "parentTip": "Tanyakan kepada anak: kalau Ibu sudah lima langkah dan kamu selalu satu langkah di belakang, kamu di langkah ke berapa?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kalau Belum Melangkah",
+        "text": "Si Tiong masih penasaran. \"Kalau Mak Tanduk belum melangkah sama sekali, di mana langkah sebelumnya?\" Si Poltak berpikir, lalu berdiri di pinggir pematang. \"Di sini juga! Kalau belum ada yang melangkah, aku tetap di awal.\" Mak Tanduk menjilat kepala anaknya. Malam itu mereka tidur berdampingan, dan Si Tiong bermimpi menghitung jejak sampai ke bulan.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/fabel-5.webp",
+        "parentTip": "Bicarakan: kalau belum ada langkah sama sekali, langkah sebelumnya tetap di awal. Tidak ada langkah sebelum awal."
+      }
+    ],
+    "moral": "Untuk tahu langkah sebelumnya, kita tidak perlu berjalan mundur. Cukup berjalan bersama seseorang yang selalu menapak tepat di jejak yang baru kita tinggalkan."
+  },
+  "poem": {
+    "title": "Bungkus Sepasang",
+    "subtitle": "Sepuluh bait empat baris tentang pelabuhan kapur, bungkus yang menunggu tangan, dua pembeli yang setia pada kebiasaannya, adik yang tertinggal satu tiang, dan dermaga yang tidak mengizinkan siapa pun mundur",
+    "image": "/images/pasangan-dan-pendahulu-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Barus angin membawa kapur,",
+          "nama tua yang dicari kapal jauh;",
+          "seorang nenek melipat pandan,",
+          "dua kantong, satu lipatan utuh."
+        ]
+      },
+      {
+        "lines": [
+          "Bungkus itu tidak punya laci,",
+          "ia hanya tahu satu pesan:",
+          "bila ada tangan yang datang,",
+          "serahkan kapur, lalu kemenyan."
+        ]
+      },
+      {
+        "lines": [
+          "Tangan yang setia pada yang pertama",
+          "menggenggam putih, meletakkan cokelat;",
+          "tangan yang setia pada yang kedua",
+          "membiarkan putih lewat."
+        ]
+      },
+      {
+        "lines": [
+          "Bilangan di pulau ini hanya maju,",
+          "manik bergeser ke kanan saja;",
+          "menambah satu semudah bernapas,",
+          "mengurangi satu tak ada caranya."
+        ]
+      },
+      {
+        "lines": [
+          "Maka dua anak di dermaga kayu",
+          "berjalan beriringan tanpa menoleh:",
+          "yang belakang menginjak yang baru ditinggal,",
+          "yang depan maju, selangkah boleh."
+        ]
+      },
+      {
+        "lines": [
+          "Mulai di pangkal, dua pasang kaki,",
+          "aba-aba pertama, adik tak beranjak;",
+          "sesudah itu ia selalu tertinggal",
+          "tepat satu tiang, tak lebih, tak kurang jarak."
+        ]
+      },
+      {
+        "lines": [
+          "Tujuh seruan, lentera di atas,",
+          "kakak tak berbalik menghitung papan;",
+          "ia menunjuk kaki adiknya saja:",
+          "di situ, tiang sebelum tujuan."
+        ]
+      },
+      {
+        "lines": [
+          "Bila lentera digantung di pangkal,",
+          "tak ada seruan, tak ada jejak;",
+          "tiang sebelum pangkal tidak ada,",
+          "maka pangkal jawabannya, tak bergerak."
+        ]
+      },
+      {
+        "lines": [
+          "Mundur tiga, main tiga kali,",
+          "mundur sepuluh dari tiang ketujuh:",
+          "tujuh permainan sampai ke darat,",
+          "sisanya diam, air tak disentuh."
+        ]
+      },
+      {
+        "lines": [
+          "Yang tak punya ingatan boleh membawa",
+          "dua hal dalam satu lipatan;",
+          "hari ini dan satu hari sebelumnya,",
+          "berjalan bersama, tak pernah berpisahan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang bebas, dengan citra dari pelabuhan tua Barus: kapur barus, kemenyan, lipatan daun pandan, dermaga kayu, dan lentera. Bait kedua adalah definisi pasangan $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$: fungsi yang tidak punya tempat penyimpanan, hanya pesan untuk menyerahkan kedua unsurnya kepada pemilih. Bait ketiga adalah pengakses $\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$ dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$. Bait keempat adalah masalahnya: numeral Church hanya mengulang, dan $\\mathrm{Succ}$ mudah. Bait kelima dan keenam adalah langkah geser $\\langle \\overline{a}, \\overline{b} \\rangle \\mapsto \\langle \\overline{b}, \\overline{b+1} \\rangle$ dari $\\langle \\overline{0}, \\overline{0} \\rangle$, termasuk langkah pertama yang membuat adik \"tak beranjak\". Bait ketujuh adalah $\\mathrm{Pred}$, yang mengambil komponen pertama. Bait kedelapan adalah $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$. Bait kesembilan adalah pengurangan terpotong $\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$. Bait terakhir merangkum makna bagian ini: kalkulus lambda tak punya memori, tetapi pasangan bisa membawa nilai sekarang dan nilai sebelumnya bersama-sama."
+  },
+  "verse": {
+    "surahTitle": "Dua Hal dalam Satu Lipatan",
+    "subtitle": "Sembilan ayat alegoris tentang bilangan yang hanya maju, bungkus yang menunggu tangan, pemilih yang setia, langkah yang menggeser, dan kesabaran berjalan dari awal",
+    "invocation": "Dengan kesabaran seorang nenek yang melipat pandan setiap pagi dengan urutan yang sama, dan kerendahan hati seorang adik yang rela selalu berjalan satu langkah di belakang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah bilangan yang hanya tahu mengulang. Ia pandai menambah satu, sebab menambah hanyalah mengulang sekali lagi.",
+        "gloss": "Numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ adalah pengulang, dan $\\mathrm{Succ} \\equiv \\lambda a.\\, \\lambda fx.\\, f(afx)$ cukup menambah satu terapan $f$."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi mengurangi satu bukanlah mengulang. Tak ada tangan yang bisa mencabut satu ulangan dari dalam, sebab bilangan itu hanya membuka diri kepada yang memberinya sesuatu untuk diulang.",
+        "gloss": "Satu-satunya cara memakai $\\overline{n}$ adalah memberinya argumen, dan hasilnya selalu $n$ terapan. Naskah: pendahulu dan pengurangan membutuhkan penyandian pasangan."
+      },
+      {
+        "number": 3,
+        "text": "Maka dibuatlah bungkus yang tidak memilih. Ia menyimpan dua hal, dan kepada siapa pun yang datang ia berkata: terimalah yang pertama, lalu yang kedua.",
+        "gloss": "$\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$, sehingga $\\langle M, N \\rangle F \\to FMN$."
+      },
+      {
+        "number": 4,
+        "text": "Dan ada tangan yang setia pada yang pertama, dan ada tangan yang setia pada yang kedua. Keduanya tidak membuka bungkus; keduanya hanya menerima apa yang diserahkan.",
+        "gloss": "$\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$ dan $\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$, dengan $\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M$ dan $\\mathrm{Snd}\\,\\langle M, N \\rangle \\twoheadrightarrow N$."
+      },
+      {
+        "number": 5,
+        "text": "Lalu ditetapkanlah satu langkah: yang di belakang mengambil tempat yang di depan, dan yang di depan maju satu. Yang lebih jauh di belakang dilepaskan.",
+        "gloss": "Langkah $T \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$ memenuhi $T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle$."
+      },
+      {
+        "number": 6,
+        "text": "Keduanya berangkat dari tempat yang sama. Pada langkah pertama, yang di belakang tidak beranjak; sesudahnya ia selalu tertinggal satu, tidak lebih dan tidak kurang.",
+        "gloss": "Dari $\\langle \\overline{0}, \\overline{0} \\rangle$: $\\langle \\overline{0}, \\overline{1} \\rangle, \\langle \\overline{1}, \\overline{2} \\rangle, \\dots$, sehingga $T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle$ untuk $n \\geq 1$."
+      },
+      {
+        "number": 7,
+        "text": "Dan bilangan yang hanya tahu mengulang itulah yang memberi aba-aba. Ia tidak tahu apa yang terjadi pada langkah-langkah itu; ia hanya tahu berapa kali harus berseru.",
+        "gloss": "$\\mathrm{Pred}\\,\\overline{n} \\to \\mathrm{Fst}(\\overline{n}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}(T^n(\\langle \\overline{0}, \\overline{0} \\rangle))$."
+      },
+      {
+        "number": 8,
+        "text": "Sesudah seruan terakhir, lihatlah yang di belakang, sebab di situlah langkah sebelumnya. Dan bila tak ada seruan sama sekali, awal tetaplah awal.",
+        "gloss": "$\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}$ dan $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$."
+      },
+      {
+        "number": 9,
+        "text": "Barang siapa ingin mundur banyak langkah, ulangilah perjalanan mundur satu langkah itu sebanyak yang ia ingini. Tetapi tak seorang pun berjalan melewati awal.",
+        "gloss": "$\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$, dengan $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}$: pengurangan terpotong, tak pernah di bawah nol."
+      }
+    ],
+    "closingReflection": "Kalkulus lambda tidak bisa mundur, tidak bisa membongkar, dan tidak punya ingatan. Yang ia punya hanyalah kemampuan membuat fungsi dan menerapkannya. Namun dengan membawa dua hal dalam satu lipatan, hari ini dan satu hari sebelumnya, ia bisa menjawab pertanyaan tentang masa lalu tanpa pernah menoleh. Kadang jalan untuk mengetahui yang sebelumnya adalah berangkat lagi dari awal, bersama seseorang yang rela berjalan satu langkah di belakang."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Pengulang yang Hanya Maju Bisa Mundur Satu?",
+    "setting": "Di bangku kayu di samping lapak kapur dan kemenyan di ujung pasar Barus, pada siang berangin ketika asap kemenyan naik miring, perahu-perahu nelayan bersandar di dermaga, dan sebuah kereta layar kecil diam di relnya dengan dua baki rotan di punggung.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bagian sebelumnya mendefinisikan penerus, penjumlahan, dan perkalian dengan term lambda. Naskah lalu berkata bahwa pendahulu dan pengurangan \"tidak semudah yang kita kira\". Menurutmu, di mana letak kesulitannya?",
+        "choices": [
+          {
+            "label": "Numeral $\\overline{n}$ hanya bisa mengulang sebuah fungsi $n$ kali; tidak ada cara mencabut satu terapan dari dalamnya.",
+            "nextId": "t2",
+            "insight": "Tepat. Penerus cukup menambah satu terapan $f$ di luar. Pendahulu harus membuang satu, padahal satu-satunya cara memakai numeral adalah memberinya argumen untuk diulang."
+          },
+          {
+            "label": "Karena kalkulus lambda tidak mengenal bilangan negatif.",
+            "nextId": "t2",
+            "insight": "Memang tidak ada numeral negatif, tetapi itu cukup diatasi dengan $\\mathrm{pred}(0) = 0$. Kesulitan yang sebenarnya muncul bahkan untuk $n \\geq 1$: dari $\\lambda fx.\\, f^n(x)$, bagaimana sampai ke $\\lambda fx.\\, f^{n-1}(x)$?"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah menjawab dengan pasangan: $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$. Apa yang terjadi bila pasangan ini diberi sebuah term $F$?",
+        "choices": [
+          {
+            "label": "$\\langle M, N \\rangle F \\to FMN$: pasangan menyerahkan $M$ lalu $N$ kepada $F$.",
+            "nextId": "t3",
+            "insight": "Benar. Pasangan tidak punya laci. Ia fungsi yang menunggu pemilih, dan yang menentukan hasilnya adalah $F$."
+          },
+          {
+            "label": "Pasangan memilih sendiri salah satu unsurnya, lalu memberikannya kepada $F$.",
+            "nextId": "t3",
+            "insight": "Bukan. Pasangan tidak memilih apa pun. Satu langkah reduksi-$\\beta$ memberi $FMN$: kedua unsur diserahkan, berurutan, dan $F$ yang memilih."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah juga memberi pembuat pasangan $\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn$. Apa bedanya dengan notasi $\\langle M, N \\rangle$?",
+        "choices": [
+          {
+            "label": "$\\langle M, N \\rangle$ singkatan kita untuk satu term tertentu, sedangkan $\\mathrm{Pair}$ satu term lambda yang bisa diberikan sebagai argumen; $\\mathrm{Pair}\\,M\\,N \\twoheadrightarrow \\langle M, N \\rangle$.",
+            "nextId": "t4",
+            "insight": "Tepat. Dua langkah reduksi mengisi $m$ dan $n$. Bila $f$ bebas di $M$ atau $N$, substitusi mengganti nama $\\lambda f$ lebih dulu, sehingga hasilnya tetap pasangan yang benar."
+          },
+          {
+            "label": "Tidak ada bedanya; keduanya term yang sama persis.",
+            "nextId": "t4",
+            "insight": "Tidak persis. $\\mathrm{Pair}$ adalah abstraksi tiga lapis yang menunggu dua unsur. $\\langle M, N \\rangle$ adalah hasilnya setelah dua langkah reduksi-$\\beta$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Untuk mengambil isinya, naskah memberi $\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$. Naskah meminta kita menjelaskan mengapa ini bekerja. Bagaimana penjelasanmu?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Fst}\\,\\langle M, N \\rangle \\to (\\lambda f.\\, fMN)(\\lambda mn.\\, m) \\to (\\lambda mn.\\, m)MN \\to (\\lambda n.\\, M)N \\to M$.",
+            "nextId": "t5",
+            "insight": "Bagus. Inti gagasannya langkah kedua: pasangan menerapkan pemilih pertama pada kedua unsurnya. Pemilih itu menyimpan $M$ dan membuang $N$ tanpa pernah mereduksinya."
+          },
+          {
+            "label": "$\\mathrm{Fst}$ membongkar pasangan dan mengambil bagian depannya.",
+            "nextId": "t5",
+            "insight": "Kalkulus lambda tidak bisa membongkar term dari luar. $\\mathrm{Fst}$ justru menyerahkan pemilih $\\lambda mn.\\, m$ kepada pasangan, dan pasangan sendiri yang menerapkannya pada $M$ dan $N$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang pendahulu. Naskah menulis $\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle)$. Sebut saja fungsi di tengahnya $T$. Apa yang dilakukan $T$ pada $\\langle \\overline{a}, \\overline{b} \\rangle$?",
+        "choices": [
+          {
+            "label": "$T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle$: komponen kedua pindah ke depan, tempat kedua diisi penerusnya.",
+            "nextId": "t6",
+            "insight": "Tepat. Komponen pertama yang lama, $\\overline{a}$, dibuang. Langkah ini hanya mengingat satu langkah ke belakang."
+          },
+          {
+            "label": "$T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{a+1}, \\overline{b+1} \\rangle$.",
+            "nextId": "t6",
+            "insight": "Bacalah lagi: komponen pertama yang baru adalah $\\mathrm{Snd}\\,p$, bukan $\\mathrm{Succ}(\\mathrm{Fst}\\,p)$. Jadi hasilnya $\\langle \\overline{b}, \\overline{b+1} \\rangle$; $\\overline{a}$ tidak dipakai sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Numeral masukan mengulang $T$ pada $\\langle \\overline{0}, \\overline{0} \\rangle$. Tuliskan tiga pasangan pertama sesudah pasangan awal.",
+        "choices": [
+          {
+            "label": "$\\langle \\overline{0}, \\overline{1} \\rangle$, $\\langle \\overline{1}, \\overline{2} \\rangle$, $\\langle \\overline{2}, \\overline{3} \\rangle$.",
+            "nextId": "t7",
+            "insight": "Benar. Langkah pertama istimewa: dari $\\langle \\overline{0}, \\overline{0} \\rangle$, komponen pertama tetap $\\overline{0}$. Sesudah itu komponen pertama selalu tertinggal tepat satu."
+          },
+          {
+            "label": "$\\langle \\overline{1}, \\overline{1} \\rangle$, $\\langle \\overline{2}, \\overline{2} \\rangle$, $\\langle \\overline{3}, \\overline{3} \\rangle$.",
+            "nextId": "t7",
+            "insight": "Komponen pertama yang baru adalah komponen kedua yang lama, jadi pasangan kedua adalah $\\langle \\overline{0}, \\overline{1} \\rangle$. Komponennya tidak pernah kembar lagi sesudah langkah pertama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata hasil sesudah $n$ langkah adalah $\\langle \\overline{n-1}, \\overline{n} \\rangle$ untuk $n \\geq 1$. Bagaimana kamu meyakinkan dirimu bahwa ini benar untuk setiap $n$, bukan hanya tiga yang kita coba?",
+        "choices": [
+          {
+            "label": "Induksi pada $n$: basisnya $T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{1} \\rangle$; bila $T^n$ memberi $\\langle \\overline{n-1}, \\overline{n} \\rangle$, maka $T^{n+1}$ memberi $T\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{n}, \\overline{n+1} \\rangle$.",
+            "nextId": "t8",
+            "insight": "Tepat. Langkah induksinya memakai dua hal: $T^{n+1}(X)$ adalah $T(T^n(X))$, dan reduksi boleh dilakukan di dalam argumen."
+          },
+          {
+            "label": "Cukup mencoba sampai sepuluh; polanya sudah jelas.",
+            "nextId": "t8",
+            "insight": "Mencoba membangun keyakinan, tetapi bukan bukti. Induksi pada $n$ memberi jaminan untuk semua $n$, dan di sini induksinya sangat pendek."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lalu $\\mathrm{Pred}$ mengambil komponen pertama dengan $\\mathrm{Fst}$. Mengapa bukan $\\mathrm{Snd}$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Snd}$ akan mengembalikan $\\overline{n}$, yaitu masukan itu sendiri; yang tertinggal satu langkah adalah komponen pertama.",
+            "nextId": "t9",
+            "insight": "Benar. Komponen kedua sekadar menghitung maju bersama numeral. Kecerdikannya ada pada komponen pertama, yang selalu menyimpan nilai satu langkah sebelumnya."
+          },
+          {
+            "label": "Tidak ada bedanya, karena kedua komponen sama.",
+            "nextId": "t9",
+            "insight": "Kedua komponen hanya sama pada pasangan awal. Sesudah $n \\geq 1$ langkah, pasangannya $\\langle \\overline{n-1}, \\overline{n} \\rangle$, dan hanya komponen pertama yang memberi pendahulu."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $\\mathrm{Pred}\\,\\overline{0}$? Bilangan asli tidak punya pendahulu untuk nol.",
+        "choices": [
+          {
+            "label": "$\\overline{0}$ tidak menerapkan $T$ sama sekali, jadi hasilnya $\\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}$, sesuai $\\mathrm{pred}(0) = 0$.",
+            "nextId": "t10",
+            "insight": "Tepat. Pilihan pasangan awal $\\langle \\overline{0}, \\overline{0} \\rangle$ membuat kasus nol beres dengan sendirinya, persis seperti fungsi pendahulu total dari bab fungsi rekursif."
+          },
+          {
+            "label": "$\\mathrm{Pred}\\,\\overline{0}$ tidak punya bentuk normal.",
+            "nextId": "t10",
+            "insight": "Tidak. Reduksinya pendek sekali: $\\mathrm{Pred}\\,\\overline{0} \\to \\mathrm{Fst}(\\overline{0}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Terakhir, naskah mendefinisikan $\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$. Berapa $\\mathrm{Sub}\\,\\overline{2}\\,\\overline{5}$?",
+        "choices": [
+          {
+            "label": "$\\overline{0}$: pendahulu diterapkan lima kali pada $2$, dan sesudah mencapai $0$ ia tetap $0$.",
+            "nextId": "t11",
+            "insight": "Benar. Yang didapat adalah pengurangan terpotong $m \\mathbin{\\dot{-}} k$ dari bab fungsi rekursif, karena $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$."
+          },
+          {
+            "label": "$\\overline{3}$, karena selisih $2$ dan $5$ adalah $3$.",
+            "nextId": "t11",
+            "insight": "Perhatikan urutan: $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k}$ mengulang $\\mathrm{Pred}$ sebanyak $k$ kali pada $\\overline{m}$. Di sini $m = 2$ dan $k = 5$, jadi hasilnya $\\overline{0}$. Yang memberi $\\overline{3}$ adalah $\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Pola \"ulangi sebuah langkah pada pasangan, lalu ambil satu komponen\" akan muncul lagi. Menurutmu di mana?",
+        "choices": [
+          {
+            "label": "Dalam bukti bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$: pasangannya berisi nomor langkah dan nilai sejauh ini.",
+            "nextId": "t12",
+            "insight": "Tepat. Naskah memakai langkah $\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p), G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle$ dan mengambil komponen kedua di akhir."
+          },
+          {
+            "label": "Tidak di mana-mana; pendahulu hanya satu trik khusus.",
+            "nextId": "t12",
+            "insight": "Justru sebaliknya. Trik pendahulu adalah contoh termudah dari teknik umum untuk meniru rekursi primitif dengan numeral, yang dipakai naskah dua bagian lagi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, kalkulus lambda tidak bisa mundur, tidak bisa membongkar numeral, dan tidak punya ingatan. Namun dengan membawa dua nilai dalam satu pasangan, nilai sekarang dan nilai sebelumnya, pengulang yang hanya bisa maju ternyata bisa menghitung mundur satu langkah, lalu berapa langkah pun. Sekarang kamu bisa membungkus dua term menjadi pasangan, mengambil isinya dengan $\\mathrm{Fst}$ dan $\\mathrm{Snd}$, menulis term pendahulu dan pengurangan, dan menjalankan reduksinya sampai numeral jawaban."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Lamria · Dermaga Barus",
+    "authorHandle": "@lamria_rel",
+    "authorBio": "Insinyur muda, pulang ke Barus setelah kuliah di Medan. Merakit kereta layar Si Geser untuk mengangkut peti ikan di dermaga nelayan. Sedang belajar kalkulus lambda dari dua anak tetangga.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu ini aku belajar satu trik kalkulus lambda dari dua bocah di dermaga Barus. Judulnya: gimana caranya MENGURANGI SATU kalau yang kamu punya cuma alat yang bisa MAJU. Utas:",
+        "likes": "1.284",
+        "reposts": "302"
+      },
+      {
+        "index": 2,
+        "text": "1/ Di kalkulus lambda, bilangan n ditulis sebagai numeral Church: fungsi yang mengulang f sebanyak n kali. Nambah satu gampang, tinggal tambah satu f. Tapi ngurangin satu? Nggak ada cara nyabut satu f dari dalam.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x) \\qquad \\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}",
+        "likes": "611",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Sama persis kayak Si Geser, keretaku. Pasaknya cuma ngizinin maju ke arah laut, tongkat maniknya cuma bisa nambah. Terus aku butuh dia berhenti di tiang SEBELUM tiang lentera. Pusing.",
+        "likes": "402",
+        "reposts": "51"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kuncinya PASANGAN. ⟨M, N⟩ = λf.fMN. Ini fungsi yang nunggu 'pemilih': kasih dia fungsi F, dia nyerahin M lalu N ke F. Persis bungkus kapur-kemenyan Ompung Sarifah: Ompung nggak milihin, tangan pembeli yang milih.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN \\qquad \\langle M, N \\rangle\\, F \\to F\\,M\\,N",
+        "likes": "743",
+        "reposts": "158",
+        "reply": {
+          "handle": "@sondang_barus",
+          "displayName": "Sondang",
+          "time": "3 jam lalu",
+          "text": "Kapur dulu, baru kemenyan, Kak. Urutannya penting!",
+          "nestedReply": {
+            "handle": "@lamria_rel",
+            "displayName": "Lamria · Dermaga Barus",
+            "time": "3 jam lalu",
+            "text": "Betul. Urutan itu satu-satunya yang membedakan unsur pertama dari kedua."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Ambil isinya pakai dua 'pembeli setia'. Fst ngasih pemilih yang nyimpen yang pertama, Snd ngasih pemilih yang nyimpen yang kedua. Fst⟨M,N⟩ jadi (λmn.m)MN, jadi M. N dibuang, bahkan nggak pernah disentuh.",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)",
+        "likes": "520",
+        "reposts": "88"
+      },
+      {
+        "index": 6,
+        "text": "5/ Nah, ini permainannya Sondang & Togi. Mulai berdua di pangkal: ⟨0, 0⟩. Tiap aba-aba, yang belakang pindah ke tempat yang depan, yang depan maju satu: ⟨a, b⟩ jadi ⟨b, b+1⟩. Urutannya ⟨0,0⟩, ⟨0,1⟩, ⟨1,2⟩, ⟨2,3⟩...",
+        "formula": "T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle",
+        "likes": "896",
+        "reposts": "211",
+        "reply": {
+          "handle": "@togi_sembilan",
+          "displayName": "Togi",
+          "time": "2 jam lalu",
+          "text": "Aku yang di belakang terus. Langkah pertama aku malah nggak ke mana-mana!"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Numeral n yang ngasih aba-aba n kali. Habis n aba-aba pasangannya ⟨n−1, n⟩. Ambil komponen pertama pakai Fst, selesai. Itu Pred. Kalau n = 0, nggak ada aba-aba, hasilnya tetap 0. Pas sama pred(0) = 0.",
+        "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)",
+        "likes": "1.002",
+        "reposts": "245"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: pengurangan = Pred diulang. Sub = λab. b Pred a. Lima kurang dua: Pred dua kali dari 5, jadi 3. Dua kurang lima: mentok di 0, nggak bisa jalan di atas air. Sekarang Si Geser udah bisa berhenti di tiang yang benar. Makasih, bocah-bocah.",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a \\qquad \\mathrm{Sub}\\,\\overline{5}\\,\\overline{2} \\twoheadrightarrow \\overline{3}",
+        "likes": "934",
+        "reposts": "176"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lapak kapur dan dermaga nelayan di Barus.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Menambah adalah mengulang sekali lagi; mengurangi bukan.",
+        "resonance": "$\\mathrm{Succ}$ cukup menambah satu terapan $f$, tetapi tidak ada cara mencabut satu terapan dari dalam $\\overline{n}$."
+      },
+      {
+        "number": "02",
+        "text": "Bungkus yang baik tidak memilih; ia menunggu tangan.",
+        "resonance": "$\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$ menyerahkan kedua unsurnya kepada fungsi apa pun yang diberikan kepadanya."
+      },
+      {
+        "number": "03",
+        "text": "Yang pertama dan yang kedua hanya dibedakan oleh urutan penyerahannya.",
+        "resonance": "Pada $\\langle M, N \\rangle F \\to FMN$, $M$ selalu diserahkan lebih dulu. Pemilih $\\lambda mn.\\, m$ dan $\\lambda mn.\\, n$ memanfaatkan urutan itu."
+      },
+      {
+        "number": "04",
+        "text": "Yang dibuang tidak perlu dibuka.",
+        "resonance": "Dalam $\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M$, term $N$ dibuang tanpa pernah direduksi."
+      },
+      {
+        "number": "05",
+        "text": "Untuk tahu langkah sebelumnya, bawalah seseorang yang selalu satu langkah di belakang.",
+        "resonance": "Langkah geser $\\langle \\overline{a}, \\overline{b} \\rangle \\mapsto \\langle \\overline{b}, \\overline{b+1} \\rangle$ menjaga komponen pertama tertinggal tepat satu."
+      },
+      {
+        "number": "06",
+        "text": "Pemberi aba-aba tidak perlu tahu apa yang terjadi; cukup tahu berapa kali harus berseru.",
+        "resonance": "Numeral $\\overline{n}$ mengulang langkah $T$ tepat $n$ kali tanpa melihat isi pasangannya: $\\overline{n}\\,T\\,X \\twoheadrightarrow T^n(X)$."
+      },
+      {
+        "number": "07",
+        "text": "Sebelum awal, yang ada hanyalah awal.",
+        "resonance": "$\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$, dan karena itu pengurangan berhenti di nol: $\\mathrm{Sub}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\overline{0}$."
+      },
+      {
+        "number": "08",
+        "text": "Yang tak punya ingatan boleh membawa masa lalunya di dalam dirinya.",
+        "resonance": "Kalkulus lambda tak punya memori; pasangan membawa nilai sekarang dan nilai sebelumnya di dalam term yang sedang direduksi."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Klik, Maju, Satu Tiang Lagi",
+    "subtitle": "Catatan batin Si Geser, kereta layar kecil di dermaga nelayan Barus, dari pasak yang hanya mengizinkan maju sampai dua baki rotan yang membawa kemarin tanpa pernah menoleh",
+    "paragraphs": [
+      "Angin barat mengisi layar soga di punggungku dan rodaku berputar, klik, pasak kayu menahan, aku maju satu tiang, klik, satu tiang lagi, papan-papan dermaga lewat di bawahku seperti tuts yang ditekan satu per satu, dan di tongkat manikku satu manik bergeser ke kanan, lalu satu lagi, dan aku tidak pernah bertanya mengapa manik tak bisa bergeser ke kiri, karena begitulah Kak Lamria membuatku, supaya aku tidak meluncur mundur ke darat bila angin berbalik, dan aku bangga pada pasakku yang setia, sampai suatu siang Kak Lamria duduk di bangku lapak kemenyan dan berkata bahwa aku harus berhenti di tiang sebelum tiang lentera, dan aku, yang hanya bisa maju, merasa untuk pertama kalinya bahwa kesetiaan pada satu arah bisa menjadi kurungan.",
+      "Lalu dua anak berjalan di dermagaku, yang besar di depan dengan kepang berpita biru, yang kecil di belakang dengan kaus merah kebesaran, dan aku mendengar aba-aba maju, maju, maju, dan aku melihat kaki yang kecil selalu mendarat di papan yang baru saja ditinggalkan kaki yang besar, dan pada aba-aba pertama kaki yang kecil tidak ke mana-mana, ia cemberut, tetapi sesudah itu ia selalu tepat satu tiang di belakang, tidak lebih, tidak kurang, seperti bayangan yang terlambat sedetik, dan di bawah lentera yang besar menunjuk ke belakang tanpa menoleh, di situ, katanya, dan aku mengerti bahwa yang tidak bisa mundur tidak perlu mundur, cukup membawa serta seseorang yang tertinggal satu.",
+      "Sekarang di punggungku ada dua baki rotan dan sebuah tuas, dan setiap pagi sebelum berangkat, selagi masih diam di pangkal, aku menarik tuas itu sebanyak nomor tiang lentera, dan setiap tarikan memindahkan manik dari baki belakang ke baki depan lalu menambah satu di baki belakang, dan isi lama baki depan jatuh ke keranjang tanpa ada yang menangisinya, dan sesudah tarikan terakhir aku hanya melihat baki depan, seperti pembeli Ompung yang selalu mengambil kapur, lalu aku berangkat, klik, klik, klik, dan berhenti tepat di tiang yang benar, dan bila suatu hari lentera digantung di pangkal, aku tidak menarik tuas sama sekali, kedua baki tetap kosong, dan aku tetap di pangkal, karena tidak ada tiang sebelum pangkal, dan itu pun jawaban yang benar."
+    ]
+  },
+  "song": {
+    "title": "Satu di Belakang",
+    "artist": "Sikambang Pesisir Teluk Barus",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Ketiga",
+    "tempo": "96 BPM · Irama pesisir yang mengayun, dengan biola dan gendang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/pasangan-dan-pendahulu-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Manik digeser ke kanan saja,",
+          "tambah satu, gampang rasanya,",
+          "tapi kurang satu, ke mana jalannya,",
+          "tak ada pintu untuk mundurnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ompung melipat pandan dua,",
+          "kapur di depan, kemenyan kedua,",
+          "bungkus tak memilih, tangan yang bicara,",
+          "yang satu disimpan, yang lain dilepaskannya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu di belakang, satu di depan,",
+          "yang belakang menginjak jejak tinggalan,",
+          "jangan menoleh, jangan mundur, kawan,",
+          "lihat kaki adik, di situ jawaban."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mulai berdua di pangkal titian,",
+          "aba-aba pertama, adik tak beranjak, kawan,",
+          "sesudah itu tertinggal satu tiang,",
+          "sampai lentera di ujung terang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lentera di pangkal, tak ada langkah,",
+          "nol tetap nol, tak ada yang salah,",
+          "mundur tiga, main tiga kali,",
+          "mundur kebablasan, pangkal menanti."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Dua hal dalam satu lipatan,", "hari ini dan kemarin, berjalan beriringan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama kesenian pesisir Tapanuli Tengah yang mengayun, dengan biola, gendang, dan syair bersahutan. Bait pertama adalah masalahnya: numeral Church hanya bisa maju, $\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow \\overline{n+1}$, dan tak ada cara mencabut satu terapan. Bait kedua adalah pasangan $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$ beserta pengakses $\\mathrm{Fst}$ dan $\\mathrm{Snd}$: bungkus tidak memilih, tangan pemilih yang menyimpan satu dan melepaskan yang lain. Reff adalah gagasan pokok $\\mathrm{Pred}$: langkah geser $\\langle \\overline{a}, \\overline{b} \\rangle \\mapsto \\langle \\overline{b}, \\overline{b+1} \\rangle$, dan jawabannya komponen pertama. Bait ketiga adalah barisan dari $\\langle \\overline{0}, \\overline{0} \\rangle$, termasuk langkah pertama yang membuat komponen pertama tetap nol. Bridge adalah $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$ dan pengurangan terpotong $\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$."
+  },
+  "guidedImagery": {
+    "title": "Dari Pasar Berasap ke Lentera Malam",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pasar tua Barus pada pagi yang beraroma kemenyan, mendekat ke sebuah bungkus pandan dua kantong, singgah di samping kereta layar kecil pada siang hari, berjalan di dermaga kayu pada sore hari, dan duduk di ujung dermaga saat lentera menyala, sambil merasakan bagaimana sesuatu yang hanya bisa maju ternyata bisa tahu langkah sebelumnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Pasar Tua",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ujung pasar tua di tepi teluk pada pagi hari. Angin laut membawa bau ikan yang dijemur di para-para bambu. Dari sebuah lapak kayu, asap kemenyan naik tipis dan miring ditiup angin. Di kejauhan, dermaga kayu menjulur lurus ke laut di atas tiang-tiang bulat yang semuanya sama.",
+        "sensoryCue": "Tarik napas pelan dan cium aroma manis kemenyan yang bercampur garam laut.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana numeral Church, yang hanya bisa mengulang maju, bisa menghitung bilangan sebelum $n$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Bungkus yang Menunggu",
+        "durationSeconds": 40,
+        "prompt": "Mendekatlah ke meja lapak. Seorang nenek berkerudung putih melipat daun pandan kering menjadi bungkus kecil dengan dua kantong. Lihat serpih kapur yang putih bening masuk ke kantong pertama, dan bongkah kemenyan cokelat keemasan ke kantong kedua. Bungkus itu tidak membuka dirinya. Ia hanya menunggu tangan yang datang.",
+        "sensoryCue": "Rasakan daun pandan yang kering dan sedikit kasar di ujung jarimu.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/section-bungkus.webp",
+        "conceptAnchor": "Pasangan $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$: fungsi yang menyerahkan $M$ lalu $N$ kepada pemilih yang datang."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kereta yang Hanya Bisa Maju",
+        "durationSeconds": 40,
+        "prompt": "Siang hari, berjalanlah ke dermaga. Di atas rel kayu berdiri sebuah kereta kecil berlayar merah soga, dengan dua baki rotan di punggungnya dan satu tuas kayu. Tarik tuas itu dalam bayanganmu: manik-manik dari baki belakang berpindah ke baki depan, dan baki belakang mendapat satu manik lebih. Isi lama baki depan jatuh ke keranjang, dilepaskan tanpa sesal.",
+        "sensoryCue": "Dengar bunyi klik pasak kayu dan desir layar yang ditiup angin.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/section-geser.webp",
+        "conceptAnchor": "Langkah geser $T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle$: yang kedua pindah ke depan, yang pertama lama dibuang."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Berjalan Beriringan di Sore Hari",
+        "durationSeconds": 50,
+        "prompt": "Sore datang dan cahaya menjadi keemasan. Bayangkan dua anak berdiri berdua di pangkal dermaga. Setiap aba-aba, yang di depan maju satu tiang, dan yang di belakang menginjak tiang yang baru ditinggalkan. Ikuti langkah mereka: pada aba-aba pertama yang kecil tidak beranjak, sesudah itu ia selalu tepat satu tiang di belakang. Tidak ada yang menoleh, tidak ada yang mundur.",
+        "sensoryCue": "Rasakan papan kayu yang hangat oleh matahari sore di bawah telapak kakimu.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/section-tiang.webp",
+        "conceptAnchor": "Barisan $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{0}, \\overline{1} \\rangle, \\langle \\overline{1}, \\overline{2} \\rangle, \\dots$, sehingga sesudah $n \\geq 1$ langkah pasangannya $\\langle \\overline{n-1}, \\overline{n} \\rangle$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lentera di Malam Hari",
+        "durationSeconds": 50,
+        "prompt": "Malam turun. Duduklah di ujung dermaga. Lentera di satu tiang menyala keemasan, dan di bawahnya dua bayangan memanjang di papan, yang satu selalu sedikit di belakang yang lain. Yang di depan tidak perlu berbalik untuk tahu tiang sebelumnya; jawabannya ada di kaki yang di belakang. Biarkan napasmu melambat bersama ayunan air di bawah dermaga.",
+        "sensoryCue": "Rasakan angin malam yang sejuk di wajahmu dan dengar air yang menepuk tiang-tiang kayu.",
+        "image": "/images/pasangan-dan-pendahulu-lambda/puisi-art.webp",
+        "conceptAnchor": "$\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{n}, \\overline{n+1} \\rangle \\twoheadrightarrow \\overline{n}$, dan $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang pasangan dan pendahulu dalam kalkulus lambda: definisi $\\langle M, N \\rangle$, pembuat $\\mathrm{Pair}$, pengakses $\\mathrm{Fst}$ dan $\\mathrm{Snd}$, term $\\mathrm{Pred}$, barisan pasangan, pendahulu nol, pengurangan $\\mathrm{Sub}$, dan jebakan-jebakan kecil di sekitarnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dikerjakan bagian ini?",
+        "answer": "Tiga hal. Mendefinisikan pasangan $\\langle M, N \\rangle$ beserta pembuat $\\mathrm{Pair}$ dan pengakses $\\mathrm{Fst}$, $\\mathrm{Snd}$. Memakai pasangan untuk mendefinisikan-$\\lambda$ fungsi pendahulu. Lalu mendefinisikan pengurangan sebagai pendahulu yang diulang.",
+        "formula": "\\langle M, N \\rangle \\quad \\mathrm{Pair} \\quad \\mathrm{Fst},\\, \\mathrm{Snd} \\quad \\mathrm{Pred} \\quad \\mathrm{Sub}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa pendahulu lebih sulit daripada penerus?",
+        "answer": "Numeral $\\overline{n}$ menyimpan $n$ sebagai $n$ terapan $f$. Penerus cukup menambah satu terapan di luar. Pendahulu harus membuang satu terapan, padahal satu-satunya cara memakai numeral adalah memberinya argumen, dan hasilnya selalu $n$ terapan argumen itu.",
+        "formula": "\\overline{n}\\,F\\,X \\twoheadrightarrow F^n(X)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu pasangan dalam kalkulus lambda?",
+        "answer": "Pasangan $M$ dan $N$ adalah term $\\lambda f.\\, fMN$. Ia fungsi yang menerima sebuah fungsi $f$ dan menerapkannya pada $M$ lalu $N$. Bukan objek jenis baru, hanya abstraksi biasa.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti \"terdefinisi lambda\" untuk fungsi pendahulu?",
+        "answer": "Ada term $F$ sehingga $F\\,\\overline{n} \\twoheadrightarrow \\overline{\\mathrm{pred}(n)}$ untuk setiap $n$. Term $\\mathrm{Pred}$ memenuhinya: $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$ dan $\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}$.",
+        "formula": "\\mathrm{Pred}\\,\\overline{n} \\twoheadrightarrow \\overline{\\mathrm{pred}(n)}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa hasil akhir pengurangan Sub?",
+        "answer": "Pengurangan terpotong: $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}$, yaitu $m - k$ bila $m \\geq k$ dan $0$ bila $m < k$.",
+        "formula": "\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda ≡ dalam definisi pasangan?",
+        "answer": "Tanda $\\equiv$ berarti \"sama secara harfiah sebagai term\" atau \"adalah singkatan untuk\". Jadi $\\langle M, N \\rangle$ hanya nama pendek untuk term $\\lambda f.\\, fMN$, bukan hasil reduksi.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa bedanya → dan ↠?",
+        "answer": "$M \\to N$ berarti $M$ tereduksi ke $N$ dalam tepat satu langkah reduksi-$\\beta$. $M \\twoheadrightarrow N$ berarti dalam nol langkah atau lebih. Pasangan dan pengakses biasanya butuh beberapa langkah, jadi kita sering menulis $\\twoheadrightarrow$.",
+        "formula": "\\mathrm{Fst}\\,\\langle M, N \\rangle \\to \\cdots \\to M \\quad\\text{ditulis}\\quad \\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca λmn.m?",
+        "answer": "Itu singkatan untuk $\\lambda m.\\, \\lambda n.\\, m$: fungsi yang menerima $m$, lalu $n$, lalu mengembalikan $m$. Ia pemilih pertama. Dengan cara yang sama $\\lambda mn.\\, n$ mengembalikan argumen kedua.",
+        "formula": "\\lambda mn.\\, m \\equiv \\lambda m.\\, \\lambda n.\\, m"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa T dalam pembahasan Pred? Saya tidak menemukannya di naskah.",
+        "answer": "Benar, $T$ bukan nama dari naskah. Kita memakainya sebagai singkatan untuk fungsi langkah $\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$ di dalam $\\mathrm{Pred}$, supaya pembahasan lebih ringkas.",
+        "formula": "T \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti Tⁿ(X)?",
+        "answer": "$T$ diterapkan pada $X$ sebanyak $n$ kali: $T^0(X)$ adalah $X$, dan $T^{n+1}(X)$ adalah $T(T^n(X))$. Notasi ini sama dengan $f^n(x)$ pada definisi numeral Church.",
+        "formula": "T^0(X) \\equiv X \\qquad T^{n+1}(X) \\equiv T(T^n(X))"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah Pair M N sama persis dengan ⟨M, N⟩?",
+        "answer": "Tidak persis. $\\mathrm{Pair}\\,M\\,N$ adalah aplikasi yang masih memuat redeks. Ia tereduksi ke $\\langle M, N \\rangle$ dalam dua langkah reduksi-$\\beta$.",
+        "formula": "\\mathrm{Pair}\\,M\\,N \\to (\\lambda n.\\, \\lambda f.\\, fMn)N \\to \\langle M, N \\rangle"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kalau f muncul bebas di M atau N?",
+        "answer": "Maka variabel terikat pasangan harus diganti nama, misalnya $\\langle x, f \\rangle \\equiv \\lambda g.\\, gxf$. Menulis $\\lambda f.\\, fxf$ akan menangkap $f$ yang semula bebas. Lewat $\\mathrm{Pair}$, penggantian nama ini terjadi otomatis karena substitusi tidak menangkap variabel bebas.",
+        "formula": "\\langle x, f \\rangle \\equiv \\lambda g.\\, g\\,x\\,f"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Langkah pertama dari ⟨0, 0⟩ menghasilkan ⟨1, 1⟩, bukan?",
+        "answer": "Bukan. Langkah $T$ memindahkan komponen kedua ke depan dan mengisi tempat kedua dengan penerusnya. Dari $\\langle \\overline{0}, \\overline{0} \\rangle$ hasilnya $\\langle \\overline{0}, \\overline{1} \\rangle$.",
+        "formula": "T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{1} \\rangle"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Mengapa Sub menulis b Pred a, bukan a Pred b?",
+        "answer": "Numeral yang diletakkan di depan adalah pengulang. $\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k}$ harus mengulang $\\mathrm{Pred}$ sebanyak $k$ kali pada $\\overline{m}$, jadi $b$ (argumen kedua) yang di depan. Term $\\lambda ab.\\, a\\,\\mathrm{Pred}\\,b$ justru menghitung $b \\mathbin{\\dot{-}} a$.",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa padanan pasangan di cerita Barus?",
+        "answer": "Bungkus sepasang Ompung Sarifah: kapur di kantong pertama, kemenyan di kantong kedua. Bungkus tidak memilih; ia menyerahkan keduanya, berurutan, ke tangan pembeli. Pembeli yang selalu mengambil kapur adalah $\\mathrm{Fst}$; yang selalu mengambil kemenyan adalah $\\mathrm{Snd}$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa padanan Pred di cerita Barus?",
+        "answer": "Permainan Sondang dan Togi di dermaga. Keduanya mulai di pangkal. Setiap aba-aba, Togi pindah ke tempat Sondang dan Sondang maju satu tiang. Sesudah $n$ aba-aba, Togi berada di tiang $n - 1$. Kak Lamria yang berseru adalah numeral $\\overline{n}$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan barisan pasangan untuk semua n?",
+        "answer": "Dengan induksi. Basis: $T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{1} \\rangle$. Langkah: bila $T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle$, maka $T^{n+1}(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow T\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{n}, \\overline{n+1} \\rangle$.",
+        "formula": "T^{n+1}(X) \\equiv T(T^n(X))"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bolehkah mereduksi di dalam pasangan, yang adalah badan abstraksi?",
+        "answer": "Boleh. Reduksi-$\\beta$ bisa dilakukan pada redeks di mana pun di dalam term, termasuk di dalam badan abstraksi. Karena itu $\\langle \\mathrm{Snd}\\,p', \\mathrm{Succ}(\\mathrm{Snd}\\,p') \\rangle$ boleh disederhanakan komponen demi komponen. Naskah melakukan hal yang sama pada bukti rekursi primitif."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah urutan reduksi memengaruhi hasil Pred?",
+        "answer": "Tidak. Kita boleh membuka $\\mathrm{Fst}$ lebih dulu atau langkah $T$ lebih dulu. Numeral jawaban dalam bentuk normal, dan sifat Church–Rosser menjamin bentuk normal itu tunggal."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa hubungan pemilih λmn.m dan λmn.n dengan nilai kebenaran?",
+        "answer": "Bagian berikutnya mendefinisikan $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$, yang sama dengan kedua pemilih setelah konversi-$\\alpha$. Jadi $\\mathrm{Fst}\\,p$ berperilaku seperti $p\\,\\mathrm{true}$ dan $\\mathrm{Snd}\\,p$ seperti $p\\,\\mathrm{false}$.",
+        "formula": "\\mathrm{Fst}\\,p \\to p\\,(\\lambda mn.\\, m) =_\\alpha p\\,\\mathrm{true}"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah Pred efisien?",
+        "answer": "Tidak terlalu. $\\mathrm{Pred}\\,\\overline{n}$ menjalankan $n$ langkah geser, jadi banyaknya langkah reduksi tumbuh sebanding dengan $n$. Untuk keterdefinisian-$\\lambda$ hal ini tidak penting; yang ditanyakan hanya apakah fungsi itu bisa didefinisikan."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Di mana pasangan dipakai lagi?",
+        "answer": "Dalam bukti bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Di sana pasangannya berisi nomor langkah dan nilai fungsi sejauh ini, langkahnya $\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p), G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle$, dan hasil akhirnya diambil dengan $\\mathrm{Snd}$.",
+        "formula": "\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p),\\, G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang pasangan dan pendahulu: definisi pasangan, pembuat Pair, pengakses Fst dan Snd beserta soalnya, term Pred dan penjelasan naskah tentang cara kerjanya, serta pengurangan Sub. Sesudahnya ada catatan tambahan yang ditandai: penyelesaian soal naskah, nama variabel di dalam pasangan, bukti induksi barisan pasangan, contoh perhitungan, pendahulu nol, pengurangan terpotong, hubungan dengan nilai kebenaran, catatan sejarah, dan latihan dengan petunjuk.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Dari Naskah: Pasangan",
+        "body": "Pasangan $M$ dan $N$ (ditulis $\\langle M, N \\rangle$) didefinisikan sebagai berikut:\n$\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Intuisi dan Pembuat Pasangan",
+        "body": "Secara intuitif, pasangan adalah fungsi yang menerima sebuah fungsi, lalu menerapkan fungsi itu pada kedua unsur pasangan. Mengikuti gagasan ini, kita punya pembuat berikut, yang menerima dua term dan mengembalikan pasangan yang memuat keduanya:\n$\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn$.",
+        "formula": "\\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Fungsi Pengakses",
+        "body": "Diberi sebuah pasangan, kita juga ingin memperoleh kembali unsur-unsurnya. Untuk itu kita membutuhkan dua fungsi pengakses, yang menerima pasangan sebagai argumen dan mengembalikan unsur pertama atau kedua di dalamnya:\n$\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m)$\n$\\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)$.",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal dari Naskah",
+        "body": "Jelaskan mengapa fungsi pengakses $\\mathrm{Fst}$ dan $\\mathrm{Snd}$ bekerja."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Pendahulu",
+        "body": "Sekarang, dengan pasangan, kita bisa mendefinisikan-$\\lambda$ fungsi pendahulu:\n$\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle)$.\nIngat bahwa $\\overline{n}\\,fx$ tereduksi ke $f^n(x)$; dalam hal ini $f$ adalah fungsi yang menerima pasangan $p$ dan mengembalikan pasangan baru yang berisi komponen kedua $p$ dan penerus komponen kedua itu; $x$ adalah pasangan $\\langle 0, 0 \\rangle$. Jadi hasilnya $\\langle 0, 0 \\rangle$ untuk $n = 0$, dan $\\langle \\overline{n-1}, \\overline{n} \\rangle$ untuk selainnya. $\\mathrm{Pred}$ lalu mengembalikan komponen pertama hasil itu.",
+        "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Naskah: Pengurangan",
+        "body": "Pengurangan bisa didefinisikan sebagai $\\mathrm{Pred}$ yang diterapkan pada $a$ sebanyak $b$ kali:\n$\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a$.",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Mengapa Pendahulu Butuh Pasangan",
+        "body": "Bagian sebelumnya di naskah ditutup dengan kalimat: pendahulu dan pengurangan pada numeral Church tidak semudah yang mungkin kita kira, karena membutuhkan penyandian pasangan. Alasannya: numeral $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ hanya bisa dipakai dengan memberinya argumen, dan hasilnya selalu $n$ terapan argumen itu. Tidak ada term yang berarti \"terapkan satu kali lebih sedikit\". Maka yang diulang harus membawa dua nilai: nilai sekarang dan nilai satu langkah sebelumnya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Penyelesaian Soal Naskah",
+        "body": "Untuk $\\mathrm{Fst}$, setiap baris satu langkah reduksi-$\\beta$:\n$\\mathrm{Fst}\\,\\langle M, N \\rangle \\to \\langle M, N \\rangle(\\lambda mn.\\, m) \\equiv (\\lambda f.\\, fMN)(\\lambda mn.\\, m)$\n$\\to (\\lambda mn.\\, m)MN \\to (\\lambda n.\\, M)N \\to M$.\nUntuk $\\mathrm{Snd}$:\n$\\mathrm{Snd}\\,\\langle M, N \\rangle \\to (\\lambda f.\\, fMN)(\\lambda mn.\\, n) \\to (\\lambda mn.\\, n)MN \\to (\\lambda n.\\, n)N \\to N$.\nKeduanya bekerja karena pasangan menerapkan fungsi yang diterimanya pada kedua unsurnya secara berurutan, dan pengakses menyerahkan pemilih yang mengembalikan argumen pertama atau kedua. Pada langkah $(\\lambda mn.\\, m)M \\to \\lambda n.\\, M$, bila $n$ bebas di $M$, substitusi mengganti nama $\\lambda n$ lebih dulu; karena itu langkah berikutnya tetap membuang $N$.",
+        "formula": "\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M \\qquad \\mathrm{Snd}\\,\\langle M, N \\rangle \\twoheadrightarrow N"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Pair Menghasilkan Pasangan",
+        "body": "$\\mathrm{Pair}\\,M\\,N \\to (\\lambda n.\\, \\lambda f.\\, fMn)N \\to \\lambda f.\\, fMN \\equiv \\langle M, N \\rangle$. Contoh: $\\mathrm{Pair}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\langle \\overline{2}, \\overline{5} \\rangle$ dalam dua langkah.",
+        "formula": "\\mathrm{Pair}\\,M\\,N \\twoheadrightarrow \\langle M, N \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Nama Variabel di Dalam Pasangan",
+        "body": "Definisi $\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN$ menganggap $f$ tidak muncul bebas di $M$ atau $N$. Bila muncul, pilih nama lain untuk variabel terikatnya, misalnya $\\langle x, f \\rangle \\equiv \\lambda g.\\, gxf$, sebab $\\lambda f.\\, fxf$ akan menangkap $f$ yang semula bebas. Ini aturan yang sama dengan substitusi tanpa penangkapan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Langkah Geser",
+        "body": "Namai $T \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle$ (nama ini bukan dari naskah). Untuk numeral $\\overline{a}$ dan $\\overline{b}$:\n$T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\to \\langle \\mathrm{Snd}\\,\\langle \\overline{a}, \\overline{b} \\rangle, \\mathrm{Succ}(\\mathrm{Snd}\\,\\langle \\overline{a}, \\overline{b} \\rangle) \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\mathrm{Succ}\\,\\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle$.\nReduksi di dalam pasangan diperbolehkan karena reduksi-$\\beta$ boleh dilakukan pada redeks di mana pun, termasuk di dalam badan abstraksi.",
+        "formula": "T\\,\\langle \\overline{a}, \\overline{b} \\rangle \\twoheadrightarrow \\langle \\overline{b}, \\overline{b+1} \\rangle"
+      },
+      {
+        "kind": "prop",
+        "title": "Catatan Tambahan: Barisan Pasangan",
+        "body": "Untuk setiap $n \\geq 1$, $T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle$; untuk $n = 0$, $T^0(\\langle \\overline{0}, \\overline{0} \\rangle) \\equiv \\langle \\overline{0}, \\overline{0} \\rangle$.\nBukti dengan induksi pada $n$. Basis $n = 1$: $T\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\langle \\overline{0}, \\overline{1} \\rangle$ menurut langkah geser. Langkah induksi: bila $T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle$, maka\n$T^{n+1}(\\langle \\overline{0}, \\overline{0} \\rangle) \\equiv T(T^n(\\langle \\overline{0}, \\overline{0} \\rangle)) \\twoheadrightarrow T\\,\\langle \\overline{n-1}, \\overline{n} \\rangle \\twoheadrightarrow \\langle \\overline{n}, \\overline{n+1} \\rangle$.",
+        "formula": "T^n(\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\langle \\overline{n-1}, \\overline{n} \\rangle \\quad (n \\geq 1)"
+      },
+      {
+        "kind": "prop",
+        "title": "Catatan Tambahan: Pred Mendefinisikan Pendahulu",
+        "body": "$\\mathrm{Pred}\\,\\overline{n} \\to \\mathrm{Fst}(\\overline{n}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}(T^n(\\langle \\overline{0}, \\overline{0} \\rangle))$. Dengan barisan pasangan dan $\\mathrm{Fst}\\,\\langle M, N \\rangle \\twoheadrightarrow M$: $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$ dan $\\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}$. Jadi $\\mathrm{Pred}$ mendefinisikan-$\\lambda$ fungsi pendahulu $\\mathrm{pred}$ dengan $\\mathrm{pred}(0) = 0$ dan $\\mathrm{pred}(n+1) = n$.",
+        "formula": "\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0} \\qquad \\mathrm{Pred}\\,\\overline{n+1} \\twoheadrightarrow \\overline{n}"
+      },
+      {
+        "kind": "ex",
+        "title": "Catatan Tambahan: Menghitung Pred 3",
+        "body": "$\\mathrm{Pred}\\,\\overline{3} \\twoheadrightarrow \\mathrm{Fst}(T(T(T\\,\\langle \\overline{0}, \\overline{0} \\rangle))) \\twoheadrightarrow \\mathrm{Fst}(T(T\\,\\langle \\overline{0}, \\overline{1} \\rangle)) \\twoheadrightarrow \\mathrm{Fst}(T\\,\\langle \\overline{1}, \\overline{2} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{2}, \\overline{3} \\rangle \\twoheadrightarrow \\overline{2}$.",
+        "formula": "\\mathrm{Pred}\\,\\overline{3} \\twoheadrightarrow \\overline{2}"
+      },
+      {
+        "kind": "ex",
+        "title": "Catatan Tambahan: Pendahulu Nol",
+        "body": "$\\mathrm{Pred}\\,\\overline{0} \\to \\mathrm{Fst}(\\overline{0}\\,T\\,\\langle \\overline{0}, \\overline{0} \\rangle) \\twoheadrightarrow \\mathrm{Fst}\\,\\langle \\overline{0}, \\overline{0} \\rangle \\twoheadrightarrow \\overline{0}$. Numeral nol tidak menerapkan $T$; pilihan pasangan awal $\\langle \\overline{0}, \\overline{0} \\rangle$ membuat hasilnya $\\overline{0}$.",
+        "formula": "\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Pengurangan Terpotong",
+        "body": "$\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\to (\\lambda b.\\, b\\,\\mathrm{Pred}\\,\\overline{m})\\overline{k} \\to \\overline{k}\\,\\mathrm{Pred}\\,\\overline{m} \\twoheadrightarrow \\mathrm{Pred}^k(\\overline{m})$. Dengan induksi pada $k$: $\\mathrm{Pred}^0(\\overline{m}) \\equiv \\overline{m}$, dan $\\mathrm{Pred}^{k+1}(\\overline{m}) \\twoheadrightarrow \\mathrm{Pred}\\,\\overline{m \\mathbin{\\dot{-}} k} \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} (k+1)}$. Karena $\\mathrm{Pred}\\,\\overline{0} \\twoheadrightarrow \\overline{0}$, yang didapat adalah pengurangan terpotong dari bab fungsi rekursif. Contoh: $\\mathrm{Sub}\\,\\overline{5}\\,\\overline{2} \\twoheadrightarrow \\overline{3}$ dan $\\mathrm{Sub}\\,\\overline{2}\\,\\overline{5} \\twoheadrightarrow \\overline{0}$.",
+        "formula": "\\mathrm{Sub}\\,\\overline{m}\\,\\overline{k} \\twoheadrightarrow \\overline{m \\mathbin{\\dot{-}} k}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Dua Pemilih dan Nilai Kebenaran",
+        "body": "Pemilih $\\lambda mn.\\, m$ dan $\\lambda mn.\\, n$ yang diserahkan $\\mathrm{Fst}$ dan $\\mathrm{Snd}$ muncul lagi di bagian berikutnya sebagai $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$; keduanya sama setelah konversi-$\\alpha$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Sejarah Singkat",
+        "body": "Menurut kenangan Stephen Kleene, Alonzo Church pada awal 1930-an sempat hampir yakin bahwa pendahulu tidak terdefinisi-$\\lambda$; Kleene, mahasiswanya, menemukan caranya sekitar 1932. Bentuk yang dipakai naskah, dengan $\\lambda f.\\, fMN$, $\\mathrm{Fst}$, dan $\\mathrm{Snd}$, adalah rumusan modern yang lazim di buku ajar."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1",
+        "body": "Tunjukkan langkah demi langkah bahwa $\\mathrm{Snd}\\,(\\mathrm{Pair}\\,\\overline{1}\\,\\overline{4}) \\twoheadrightarrow \\overline{4}$. Petunjuk: pertama $\\mathrm{Pair}\\,\\overline{1}\\,\\overline{4} \\twoheadrightarrow \\langle \\overline{1}, \\overline{4} \\rangle$, lalu pakai penyelesaian soal naskah."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2",
+        "body": "Definisikan $\\mathrm{Swap} \\equiv \\lambda p.\\, \\langle \\mathrm{Snd}\\,p, \\mathrm{Fst}\\,p \\rangle$ dan tunjukkan $\\mathrm{Swap}\\,\\langle M, N \\rangle \\twoheadrightarrow \\langle N, M \\rangle$. Petunjuk: satu langkah memasukkan pasangan, lalu sederhanakan kedua komponen."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3",
+        "body": "Dengan langkah $T' \\equiv \\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p), \\mathrm{Fst}\\,p \\rangle$ dan pasangan awal $\\langle \\overline{0}, \\overline{0} \\rangle$, tuliskan barisan pasangannya dan tentukan komponen mana yang memberi pendahulu. Petunjuk: $\\langle \\overline{0}, \\overline{0} \\rangle, \\langle \\overline{1}, \\overline{0} \\rangle, \\langle \\overline{2}, \\overline{1} \\rangle, \\dots$; jawabannya komponen kedua."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Tempat Bagian Ini dalam Bab",
+        "body": "Pola yang sama, yaitu mengulang sebuah langkah pada pasangan lalu mengambil satu komponen, dipakai naskah ketika membuktikan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$: langkahnya $\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p), G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle$, dan hasil akhirnya diambil dengan $\\mathrm{Snd}$.",
+        "formula": "\\lambda p.\\, \\langle \\mathrm{Succ}(\\mathrm{Fst}\\,p),\\, G\\,x\\,(\\mathrm{Fst}\\,p)(\\mathrm{Snd}\\,p) \\rangle"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Pairs and Predecessor}\n\n\\begin{defn}\nThe pair of $M$ and $N$ (written $\\tuple{M,N}$) is defined as follows:\n\\[\n\\tuple{M,N} \\ident \\lambd[f][fMN].\n\\]\n\\end{defn}\n\n[...] this constructor, which takes two terms and returns the pair\ncontaining them:\n\\[\n  \\fn{Pair} \\ident \\lambd[mn][\\lambd[f][fmn]]\n\\]\n[...]\n\\begin{align*}\n  \\fn{Fst} & \\ident \\lambd[p][p(\\lambd[mn][m])]\\\\\n  \\fn{Snd} & \\ident \\lambd[p][p(\\lambd[mn][n])]\n\\end{align*}\n\n\\begin{prob}\n  Explain why the access functions $\\fn{Fst}$ and $\\fn{Snd}$ work.\n\\end{prob}\n\n[...]\n\\[\n  \\fn{Pred} \\ident \\lambd[n][\\fn{Fst}(n (\\lambd[p][\\tuple{\\fn{Snd}\\, {p}, \\fn{Succ}(\\fn{Snd}\\, {p})}]) \\tuple{\\num 0, \\num 0})]\n\\]\n[...]\n\\[\n\\fn{Sub} \\ident \\lambd[ab][b \\fn{Pred}\\, a].\n\\]",
+    "sourceExcerpts": [
+      {
+        "heading": "Pairs",
+        "text": "The pair of two terms is a function that accepts a function and applies it to the two elements of the pair; a constructor builds a pair from two terms.",
+        "formula": "\\langle M, N \\rangle \\equiv \\lambda f.\\, fMN \\qquad \\mathrm{Pair} \\equiv \\lambda mn.\\, \\lambda f.\\, fmn"
+      },
+      {
+        "heading": "Access Functions",
+        "text": "Two access functions take a pair as argument and return its first or its second element.",
+        "formula": "\\mathrm{Fst} \\equiv \\lambda p.\\, p(\\lambda mn.\\, m) \\qquad \\mathrm{Snd} \\equiv \\lambda p.\\, p(\\lambda mn.\\, n)"
+      },
+      {
+        "heading": "Predecessor",
+        "text": "Iterating, n times, the step that maps a pair to the pair of its second component and that component's successor, starting from the pair of zeros, gives the pair of n minus one and n; the predecessor returns its first component.",
+        "formula": "\\mathrm{Pred} \\equiv \\lambda n.\\, \\mathrm{Fst}\\big(n\\,(\\lambda p.\\, \\langle \\mathrm{Snd}\\,p,\\, \\mathrm{Succ}(\\mathrm{Snd}\\,p) \\rangle)\\, \\langle \\overline{0}, \\overline{0} \\rangle\\big)"
+      },
+      {
+        "heading": "Subtraction",
+        "text": "Subtraction applies the predecessor to the first argument as many times as the second argument says.",
+        "formula": "\\mathrm{Sub} \\equiv \\lambda ab.\\, b\\,\\mathrm{Pred}\\,a"
+      }
+    ]
+  }
+}

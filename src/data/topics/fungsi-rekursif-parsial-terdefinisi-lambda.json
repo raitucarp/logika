@@ -1,0 +1,1679 @@
+{
+  "sectionId": "lam-rep-par",
+  "slug": "fungsi-rekursif-parsial-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Menunggu Bilih Naik ke Alahan",
+  "originalTitle": "Partial Recursive Functions are λ-Definable",
+  "texPath": "content/lambda-calculus/lambda-definability/partial-recursive-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/partial-recursive-functions.tex",
+  "concepts": [
+    {
+      "id": "lpar-partial-function",
+      "kind": "Definisi",
+      "label": "Fungsi Parsial",
+      "formula": "f \\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}",
+      "summary": "Fungsi parsial dari $\\mathbb{N}^k$ ke $\\mathbb{N}$ boleh tak punya nilai pada sebagian masukan. Bila $f(n_0, \\dots, n_{k-1})$ tak punya nilai, kita katakan nilai itu tak terdefinisi dan menulis $f(n_0, \\dots, n_{k-1}) \\uparrow$. Fungsi total adalah fungsi parsial yang terdefinisi di semua masukan.",
+      "connectionNote": "Alahan Uda Zul di anak sungai yang masih hidup selalu memberi jawaban suatu pagi; alahan di anak sungai yang kering tak pernah memberi jawaban sama sekali."
+    },
+    {
+      "id": "lpar-basic",
+      "kind": "Definisi",
+      "label": "Fungsi Dasar",
+      "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+      "summary": "Fungsi rekursif dibangun dari tiga jenis fungsi dasar: fungsi nol, fungsi penerus, dan fungsi proyeksi $P^n_i$ yang mengambil argumen ke-$i$ dari $n$ argumen (dihitung dari $0$). Ketiganya total.",
+      "connectionNote": "Bahan mentah di lapau Etek Nidar: piring kosong, satu ekor tambahan, dan tangan yang mengambil keranjang tertentu dari deretan keranjang."
+    },
+    {
+      "id": "lpar-partial-recursive",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif Parsial",
+      "formula": "\\text{dasar} \\;+\\; \\text{komposisi} \\;+\\; \\text{rekursi primitif} \\;+\\; \\text{minimisasi tak terbatas}",
+      "summary": "Fungsi rekursif parsial adalah fungsi yang diperoleh dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi tak terbatas, berapa kali pun. Bedanya dengan fungsi rekursif umum: fungsi yang dipakai dalam pencarian tak terbatas tidak disyaratkan reguler, sehingga fungsi hasil minimisasi kadang tak terdefinisi.",
+      "connectionNote": "Semua cara Etek Nidar merakit pesanan, termasuk menunggu pagi pertama bilih naik di alahan mana pun, juga alahan yang sungainya sudah kering."
+    },
+    {
+      "id": "lpar-minimization",
+      "kind": "Definisi",
+      "label": "Minimisasi Tak Terbatas",
+      "formula": "h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0",
+      "summary": "$h(\\vec{x})$ adalah $y$ terkecil sehingga $f(\\vec{x}, 0), \\dots, f(\\vec{x}, y)$ semuanya terdefinisi dan $f(\\vec{x}, y) = 0$. Bila tidak ada $y$ seperti itu, $h(\\vec{x})$ tak terdefinisi. Tanda $\\simeq$ berarti kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama.",
+      "connectionNote": "Uda Zul memeriksa alahan pagi ke-0, pagi ke-1, pagi ke-2, dan mencatat pagi pertama lukahnya berisi bilih."
+    },
+    {
+      "id": "lpar-regular",
+      "kind": "Definisi",
+      "label": "Fungsi Reguler",
+      "formula": "\\text{untuk setiap } \\vec{x} \\text{ ada } y \\text{ dengan } f(\\vec{x}, y) = 0",
+      "summary": "Fungsi total $f(\\vec{x}, y)$ disebut reguler bila untuk setiap $\\vec{x}$ ada $y$ dengan $f(\\vec{x}, y) = 0$. Minimisasi atas fungsi reguler selalu berhenti, jadi hasilnya total. Fungsi rekursif umum hanya memakai minimisasi reguler; fungsi rekursif parsial tidak dibatasi begitu.",
+      "connectionNote": "Anak sungai yang pasti dinaiki bilih suatu pagi: menunggu di sana selalu selesai."
+    },
+    {
+      "id": "lpar-church-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x)",
+      "summary": "Bilangan asli $n$ diwakili term $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$, yaitu terapkan $f$ pada $x$ sebanyak $n$ kali. Jadi $\\overline{0} \\equiv \\lambda f x.\\, x$ dan $\\overline{2} \\equiv \\lambda f x.\\, f(f\\,x)$. Setiap numeral Church sudah dalam bentuk normal.",
+      "connectionNote": "Banyaknya takik di tiang bambu alahan: tiga takik berarti ulangi tiga kali."
+    },
+    {
+      "id": "lpar-definable",
+      "kind": "Definisi",
+      "label": "Terdefinisi-$\\lambda$ untuk Fungsi Parsial",
+      "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ bila untuk semua $n_0, \\dots, n_{k-1}$: term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke numeral $\\overline{f(n_0, \\dots, n_{k-1})}$ bila nilai itu terdefinisi, dan tak punya bentuk normal bila nilai itu tak terdefinisi. Syarat kedua itulah yang menjadi pokok bagian ini.",
+      "connectionNote": "Dua janji Si Tangguak: bila bilih naik, label memuat angka yang benar; bila bilih tak pernah naik, label tak pernah tercetak."
+    },
+    {
+      "id": "lpar-omega",
+      "kind": "Contoh",
+      "label": "Term $\\Omega$ Tanpa Bentuk Normal",
+      "formula": "\\Omega \\equiv (\\lambda z.\\, z z)(\\lambda z.\\, z z) \\to_\\beta \\Omega",
+      "summary": "Satu-satunya redeks di $\\Omega$ adalah $\\Omega$ sendiri, dan mereduksinya menghasilkan $\\Omega$ lagi. Jadi setiap barisan reduksi dari $\\Omega$ tak berujung dan $\\Omega$ tak punya bentuk normal. Akibatnya $G \\equiv \\lambda x.\\, \\Omega$ mendefinisikan-$\\lambda$ fungsi yang tak terdefinisi di mana pun: $G\\, \\overline{n} \\to_\\beta \\Omega$.",
+      "connectionNote": "Pusaran di lubuk yang arusnya melingkar: air di sana terus berputar dan tak pernah sampai ke danau."
+    },
+    {
+      "id": "lpar-general-recursive",
+      "kind": "Proposisi",
+      "label": "Fungsi Rekursif Umum Terdefinisi-$\\lambda$",
+      "formula": "\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))",
+      "summary": "Bagian sebelumnya membuktikan bahwa fungsi dasar terdefinisi-$\\lambda$ dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan minimisasi reguler. Untuk minimisasi dipakai $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$ dengan $Y$ kombinator titik tetap. Jadi setiap fungsi rekursif umum terdefinisi-$\\lambda$.",
+      "connectionNote": "Resep lapau yang sudah teruji untuk alahan-alahan yang sungainya selalu hidup."
+    },
+    {
+      "id": "lpar-composition-term",
+      "kind": "Penjelasan",
+      "label": "Term Komposisi $\\lambda x.\\, F(G\\,x)$",
+      "formula": "h(x) \\simeq f(g(x)) \\quad\\leadsto\\quad \\lambda x.\\, F\\,(G\\,x)",
+      "summary": "Bila $F$ dan $G$ mendefinisikan-$\\lambda$ $f$ dan $g$, komposisi $f$ dengan $g$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, F\\,(G\\,x)$ selama semua nilainya terdefinisi: $G\\, \\overline{n} \\twoheadrightarrow \\overline{g(n)}$, lalu $F\\, \\overline{g(n)} \\twoheadrightarrow \\overline{f(g(n))}$.",
+      "connectionNote": "Keranjang dari alahan diserahkan ke meja label: keluaran satu pekerja menjadi masukan pekerja berikutnya."
+    },
+    {
+      "id": "lpar-gap",
+      "kind": "Penjelasan",
+      "label": "Celah Komposisi Fungsi Parsial",
+      "formula": "F \\equiv \\lambda x.\\, \\lambda y.\\, y, \\qquad F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y",
+      "summary": "Bila $g(x)$ tak terdefinisi, $G\\,x$ tak punya bentuk normal. Biasanya $F\\,(G\\,x)$ juga tak punya, dan itu yang kita mau. Tetapi bila $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, yang membuang argumen pertamanya, maka $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$, sebuah bentuk normal. Term komposisi lalu menghasilkan sesuatu padahal nilai yang diwakilinya tak terdefinisi.",
+      "connectionNote": "Label pengiriman yang hanya menyalin nomor pesanan tanpa melihat keranjang: label itu tercetak walaupun keranjangnya tak pernah datang."
+    },
+    {
+      "id": "lpar-two-paths",
+      "kind": "Penjelasan",
+      "label": "Jalan Tak Berujung Tidak Sama dengan Tanpa Bentuk Normal",
+      "formula": "F\\,(G\\,x) \\to_\\beta F\\,(G\\,x) \\to_\\beta \\cdots \\quad\\text{tetapi juga}\\quad F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y",
+      "summary": "Sebuah term bisa punya barisan reduksi yang tak berujung dan sekaligus barisan lain yang berakhir di bentuk normal. Term $F\\,(G\\,x)$ di atas begitu: mereduksi di dalam $G\\,x$ terus-menerus tak pernah selesai, sedangkan mereduksi redeks terluar langsung selesai. Karena definisi hanya menanyakan ada atau tidaknya bentuk normal, satu jalan yang selesai sudah cukup untuk merusak syarat kedua.",
+      "connectionNote": "Si Tangguak bisa menunggu di muara selamanya, atau membaca perintah label lebih dulu dan langsung mencetak."
+    },
+    {
+      "id": "lpar-constant",
+      "kind": "Contoh",
+      "label": "Fungsi Konstan sebagai Pembuang Argumen",
+      "formula": "C_k \\equiv \\lambda u.\\, \\overline{k}, \\qquad C_k\\,(G\\,x) \\to_\\beta \\overline{k}",
+      "summary": "Pengayaan. Celah yang sama muncul pada fungsi konstan $c_k(u) = k$ dari bagian pengantar bab ini. Komposisi $c_k(g(x))$ seharusnya tak terdefinisi bila $g(x)$ tak terdefinisi, tetapi $\\lambda x.\\, C_k\\,(G\\,x)$ selalu tereduksi ke $\\lambda x.\\, \\overline{k}$.",
+      "connectionNote": "Ongkos kirim rata yang dihitung Si Tangguak tanpa menimbang keranjang."
+    },
+    {
+      "id": "lpar-theorem",
+      "kind": "Proposisi",
+      "label": "Semua Fungsi Rekursif Parsial Terdefinisi-$\\lambda$",
+      "formula": "f \\text{ rekursif parsial} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda",
+      "summary": "Masalah celah itu tidak buntu: ada cara mendefinisikan-$\\lambda$ semua fungsi rekursif parsial sehingga nilai tak terdefinisi diwakili term tanpa bentuk normal. Caranya lebih rumit dan kurang intuitif daripada cara untuk fungsi rekursif umum, sehingga naskah mencatat teorema ini tanpa bukti.",
+      "connectionNote": "Janji yang akhirnya ditepati lapau: setiap pesanan yang bisa dirakit punya cara pengerjaan yang jujur, walaupun caranya tidak sesederhana resep lama."
+    },
+    {
+      "id": "lpar-force",
+      "kind": "Penjelasan",
+      "label": "Ketuk Dulu dengan $I$",
+      "formula": "\\overline{n}\\, I \\twoheadrightarrow I, \\qquad \\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))",
+      "summary": "Pengayaan, bukan bukti naskah. Untuk setiap numeral, $\\overline{n}\\, I \\twoheadrightarrow \\lambda x.\\, I^n x \\twoheadrightarrow I$ dengan $I \\equiv \\lambda x.\\, x$. Maka bila $G\\,x$ tereduksi ke numeral, $(G\\,x)\\, I\\, M \\twoheadrightarrow M$: ketukan itu lenyap. Gagasannya memaksa $G\\,x$ selesai lebih dulu sebelum $F$ boleh bekerja.",
+      "connectionNote": "Si Tangguak mengetuk keranjang sebelum menempel label: keranjang berisi bilih tidak menjawab apa-apa, dan pekerjaan berlanjut."
+    },
+    {
+      "id": "lpar-responsive",
+      "kind": "Contoh",
+      "label": "Term Tanpa Bentuk Normal yang Masih Menjawab",
+      "formula": "T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega, \\qquad T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v",
+      "summary": "Pengayaan. $T$ tak punya bentuk normal karena $\\Omega$ di dalamnya tak pernah hilang tanpa argumen. Tetapi bila diberi argumen yang tepat, $\\Omega$ dibuang dan hasilnya bentuk normal. Karena itu ketukan dengan $I$ saja belum menjamin: wakil nilai tak terdefinisi harus dipilih yang tak pernah menjawab argumen apa pun. Buku-buku lanjut menyebutnya term tak terpecahkan (unsolvable).",
+      "connectionNote": "Keranjang kosong yang, bila diketuk dengan cara tertentu, menyerahkan sesuatu juga."
+    },
+    {
+      "id": "lpar-kleene-route",
+      "kind": "Penjelasan",
+      "label": "Jalan Pintas lewat Bentuk Normal Kleene",
+      "formula": "f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s))",
+      "summary": "Pengayaan, berupa sketsa. Teorema bentuk normal Kleene menulis setiap fungsi rekursif parsial sebagai fungsi rekursif primitif $U$ yang diterapkan pada satu pencarian tak terbatas atas relasi rekursif primitif $T$. Maka cukup satu pencarian dan satu komposisi dengan fungsi yang mungkin tak terdefinisi, dan di satu komposisi itu saja ketukan dengan $I$ perlu dipasang.",
+      "connectionNote": "Satu alahan, satu penantian, satu ketukan: sisa pekerjaan lapau selalu selesai."
+    },
+    {
+      "id": "lpar-error-value",
+      "kind": "Penjelasan",
+      "label": "Mengapa Tidak Memakai Nilai Gagal",
+      "formula": "f(\\vec{n}) \\uparrow \\;\\Longleftrightarrow\\; F\\, \\overline{\\vec{n}} \\text{ tak punya bentuk normal}",
+      "summary": "Pengayaan. Definisi tidak menyediakan term khusus yang berarti gagal. Itu bukan kelalaian: secara umum tidak ada cara terhitung untuk mengetahui lebih dulu apakah sebuah pencarian akan berhenti, seperti yang ditunjukkan masalah berhenti di tahap komputabilitas. Jadi ketakterdefinisian harus tampak sebagai penantian yang tak berujung.",
+      "connectionNote": "Uda Zul tidak bisa tahu dari tepi danau apakah anak sungai di balik bukit masih akan mengalir."
+    },
+    {
+      "id": "lpar-converse",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya",
+      "formula": "f \\text{ rekursif parsial} \\;\\Longleftrightarrow\\; f \\text{ terdefinisi-}\\lambda",
+      "summary": "Bagian berikutnya membuktikan kebalikannya: setiap fungsi terdefinisi-$\\lambda$ adalah fungsi rekursif parsial. Bersama teorema bagian ini, kedua kelas fungsi itu sama persis.",
+      "connectionNote": "Besok Fira akan memeriksa arah sebaliknya: setiap label yang dicetak Si Tangguak juga bisa dihitung ulang dengan buku besar lapau."
+    },
+    {
+      "id": "lpar-example-half",
+      "kind": "Contoh",
+      "label": "Separuh untuk Bilangan Genap",
+      "formula": "g(x) \\simeq \\mu y\\; \\bigl((x \\mathbin{\\dot{-}} 2y) + (2y \\mathbin{\\dot{-}} x)\\bigr) = 0",
+      "summary": "Pengayaan. Fungsi di dalam pencarian bernilai $0$ tepat bila $x = 2y$, jadi $g(x) = x/2$ untuk $x$ genap dan tak terdefinisi untuk $x$ ganjil. Fungsi itu rekursif primitif tetapi tidak reguler, sehingga $g$ rekursif parsial dan bukan rekursif umum.",
+      "connectionNote": "Alahan yang hanya dinaiki bilih bila nomor sungainya genap."
+    },
+    {
+      "id": "lpar-practice",
+      "kind": "Latihan",
+      "label": "Latihan",
+      "formula": "\\lambda x.\\, \\lambda y.\\, y \\;=_\\alpha\\; \\overline{0} \\;=_\\alpha\\; \\mathrm{false}",
+      "summary": "Lima soal di akhir bagian: memeriksa $\\overline{2}\\, I \\twoheadrightarrow I$, menghitung term komposisi yang salah, mengenali bahwa $\\lambda x.\\, \\lambda y.\\, y$ sama dengan $\\overline{0}$ dan $\\mathrm{false}$ sampai penggantian nama variabel, dan memeriksa $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v)$.",
+      "connectionNote": "Lima soal yang ditulis Fira dengan kapur di papan dinding lapau."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Keterdefinisian Lambda · Fungsi Rekursif Parsial",
+    "headline": "Menunggu Bilih Naik ke Alahan",
+    "subheadline": "Fungsi rekursif parsial dirakit dari fungsi dasar dengan komposisi, rekursi primitif, dan pencarian tak terbatas yang boleh tak pernah selesai. Naskah menyatakan tanpa bukti bahwa semuanya terdefinisi lambda, lalu menunjukkan mengapa resep lama tidak cukup: bila G x tak punya bentuk normal tetapi F = λx.λy.y membuang masukannya, F(G x) tetap selesai menjadi λy.y. Di tepi Danau Singkarak, Fira, Uda Zul yang menjaga alahan bilih, Etek Nidar di lapau tepi rel, dan robot pengantar Si Tangguak menemukan celah itu pada label pengiriman yang tercetak sebelum keranjangnya tiba. Sekarang kamu bisa mengenali celah ketika menyusun fungsi yang bisa tak terdefinisi, menjelaskan mengapa nilai tak terdefinisi harus tampak sebagai term tanpa bentuk normal, dan membaca teorema besar bab ini dengan tepat.",
+    "heroImage": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Fungsi parsial boleh tak menjawab",
+        "detail": "Fungsi rekursif parsial dibangun dengan komposisi, rekursi primitif, dan minimisasi tak terbatas tanpa syarat reguler. Karena itu sebagian nilainya bisa tak terdefinisi, misalnya $\\mu y\\; f(\\vec{x}, y) = 0$ ketika $f(\\vec{x}, y)$ tak pernah nol."
+      },
+      {
+        "title": "Tak terdefinisi berarti tanpa bentuk normal",
+        "detail": "Term $F$ mendefinisikan-$\\lambda$ $f$ bila $F\\, \\overline{\\vec{n}} \\twoheadrightarrow \\overline{f(\\vec{n})}$ saat nilainya ada, dan $F\\, \\overline{\\vec{n}}$ tak punya bentuk normal saat nilainya tak ada. Tidak ada term khusus untuk gagal."
+      },
+      {
+        "title": "Resep komposisi punya celah",
+        "detail": "Untuk fungsi total, komposisi $f$ dengan $g$ didefinisikan oleh $\\lambda x.\\, F\\,(G\\,x)$. Tetapi bila $g(x)$ tak terdefinisi dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, maka $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$: ada bentuk normal padahal nilainya tak ada."
+      },
+      {
+        "title": "Satu jalan yang selesai sudah cukup",
+        "detail": "$F\\,(G\\,x)$ punya barisan reduksi tak berujung (di dalam $G\\,x$) dan barisan yang selesai (redeks terluar). Definisi hanya bertanya ada atau tidaknya bentuk normal, jadi satu jalan yang selesai sudah merusak syarat kedua."
+      },
+      {
+        "title": "Teorema dicatat tanpa bukti",
+        "detail": "Celah itu bisa diatasi. Ada cara mendefinisikan-$\\lambda$ semua fungsi rekursif parsial sehingga nilai tak terdefinisi diwakili term tanpa bentuk normal, tetapi caranya lebih rumit. Naskah mencatat teoremanya tanpa bukti: semua fungsi rekursif parsial terdefinisi-$\\lambda$."
+      },
+      {
+        "title": "Ketuk dulu, lalu kerjakan",
+        "detail": "Pengayaan: karena $\\overline{n}\\, I \\twoheadrightarrow I$, term $(G\\,x)\\, I\\, M$ menunggu $G\\,x$ selesai sebelum menyerahkan $M$. Gagasan memaksa seperti ini, ditambah wakil tak terdefinisi yang tak pernah menjawab argumen apa pun, adalah arah jalan keluarnya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Bilih yang Naik ke Hulu",
+      "body": "Ikan bilih hanya hidup secara alami di Danau Singkarak, Sumatera Barat. Tubuhnya kecil, pipih, dan berkilau perak. Ia dimakan digoreng garing, dibalado, atau dibawa sebagai oleh-oleh ke Padang dan lebih jauh lagi.\nBilih punya kebiasaan yang sudah lama dikenal nelayan di sekeliling danau: untuk bertelur, kawanan bilih berenang melawan arus, naik dari danau ke anak-anak sungai yang dangkal dan berkerikil. Di muara anak sungai itulah orang membuat alahan, tanggul batu kecil yang membelokkan arus ke saluran sempit. Bilih yang naik mengikuti arus masuk ke saluran dan tertampung di ujungnya.\nMenjaga alahan adalah pekerjaan menunggu. Pagi ini bilih naik atau tidak? Kalau tidak, besok pagi diperiksa lagi. Tetapi ada satu hal yang tidak selalu terlihat dari tepi danau: apakah anak sungai itu masih benar-benar mengalir sampai ke muara. Kalau hulunya tertimbun longsor, alahannya bisa ditunggu selama apa pun tanpa seekor bilih pun datang.\nTopik ini tentang pekerjaan yang bisa tak pernah selesai, dan tentang satu kebiasaan buruk yang harus dihindari di dalam kalkulus lambda: mencatat pekerjaan berikutnya sudah siap padahal pekerjaan sebelumnya belum pernah tiba."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Muara Alahan",
+        "title": "Pagi di Tepi Barat Danau Singkarak",
+        "analogy": "Kabut tipis masih menggantung di permukaan Danau Singkarak ketika Fira turun ke muara anak sungai di dekat Paninggahan. Ia mahasiswi ilmu komputer di Padang, sedang libur semester di rumah Etek Nidar, adik ibunya. Di muara, Uda Zul, sepupunya, sedang mengangkat keranjang dari ujung alahan: saluran sempit berdinding batu kali tempat bilih naik melawan arus. Di atas, di tepi rel tua yang menyusuri danau, lapau Etek Nidar sudah mengepulkan asap penggorengan. Di rel itu pula bergerak Si Tangguak, robot pengantar dari anyaman bambu dan rotan yang berjalan di atas lori kayu kecil. Tugasnya membawa keranjang dari alahan ke lapau, lalu menempelkan label pengiriman pada bungkusan bilih goreng yang akan naik oto travel ke Padang.",
+        "explanation": "Bagian ini termasuk bab keterdefinisian lambda. Bagian-bagian sebelumnya sudah menunjukkan bahwa fungsi aritmetika, pasangan, nilai kebenaran, fungsi rekursif primitif, titik tetap, dan minimisasi reguler semuanya bisa ditulis sebagai term lambda. Hasilnya: setiap fungsi rekursif umum terdefinisi-$\\lambda$.\nSekarang giliran fungsi rekursif parsial, yaitu fungsi yang pencariannya boleh tak pernah selesai. Naskah bagian ini pendek. Ia menjelaskan mengapa cara yang sama tidak langsung berhasil, memberi satu contoh celahnya, lalu mencatat teorema bahwa semua fungsi rekursif parsial terdefinisi-$\\lambda$ tanpa membuktikannya.\nKita akan membaca setiap kalimat naskah itu dengan teliti, menghitung contoh celahnya langkah demi langkah, lalu (sebagai pengayaan yang ditandai jelas) melihat gagasan yang dipakai buku-buku lanjut untuk menutup celah tersebut.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Teorema bagian ini, yang dicatat naskah tanpa bukti.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Pagi berkabut di tepi barat Danau Singkarak: seorang lelaki bertopi rimba hijau zaitun dan bersarung kotak-kotak mengangkat keranjang bambu dari ujung alahan batu di muara anak sungai, seorang perempuan muda berkerudung merah soga dan berbaju nila berdiri di batu tepi saluran, dan di atas tebing rendah, di rel tua, robot anyaman bambu berbentuk lukah di atas lori kayu menunggu di dekat lapau beratap seng yang berasap."
+      },
+      {
+        "id": "sec-recall-partial",
+        "badge": "Pengingat · Fungsi Parsial",
+        "title": "Bilih yang Tak Selalu Naik",
+        "analogy": "Uda Zul punya empat alahan di empat muara anak sungai. Di bambu tiang tiap alahan ada takik: satu takik, dua takik, tiga, empat. \"Alahan satu sampai tiga selalu dinaiki bilih, cepat atau lambat,\" katanya. \"Alahan empat ini yang aneh. Sudah dua minggu kosong.\" Fira melihat ke arah bukit. Dari anak sungai nomor empat, hanya tersisa genangan di antara batu.",
+        "explanation": "Fungsi parsial dari $\\mathbb{N}^k$ ke $\\mathbb{N}$ boleh tak punya nilai pada sebagian masukan. Kita sudah mengenalnya di tahap fungsi dan relasi, dan bertemu lagi di tahap fungsi rekursif. Bila $f(\\vec{n})$ tak punya nilai, kita katakan nilai itu tak terdefinisi dan menulis $f(\\vec{n}) \\uparrow$.\nFungsi total adalah kasus khusus: terdefinisi di semua masukan. Penjumlahan, perkalian, dan semua fungsi rekursif primitif adalah fungsi total.\nContoh dari tepi danau: misalkan $g(x)$ adalah pagi pertama (dihitung dari pagi ke-$0$) bilih naik di alahan nomor $x$. Untuk alahan di anak sungai yang hidup, $g(x)$ punya nilai. Untuk alahan di anak sungai yang tak lagi sampai ke danau, tidak ada pagi seperti itu, jadi $g(x) \\uparrow$. Fungsi $g$ parsial.",
+        "formula": "f(\\vec{n}) \\uparrow \\quad\\text{artinya}\\quad f \\text{ tak punya nilai di } \\vec{n}",
+        "formulaCaption": "Tanda panah ke atas untuk nilai yang tak terdefinisi.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/section-alahan.webp",
+        "imageCaption": "Pagi di muara anak sungai: alahan berupa dua tanggul batu kali yang menyempit menjadi saluran dangkal berkerikil, kawanan kecil ikan perak naik melawan arus, dan di ujung saluran sebuah keranjang anyaman bambu menampung mereka; tiang bambu di tepi alahan bertakik tanpa angka."
+      },
+      {
+        "id": "sec-recall-prec",
+        "badge": "Pengingat · Tiga Cara Merakit",
+        "title": "Bahan Dasar dan Cara Merakit",
+        "analogy": "Di dinding lapau Etek Nidar tergantung papan tulis kecil berisi cara merakit pesanan. Ada bahan dasar: piring kosong, satu ekor tambahan, dan ambil keranjang ke sekian. Ada tiga cara merakit: sambung keluaran satu pekerja ke pekerja lain, ulangi langkah sekian kali sambil mencatat hasil sebelumnya, dan tunggu sampai sesuatu terjadi untuk pertama kalinya. \"Cara ketiga itu yang repot,\" kata Etek. \"Kadang yang ditunggu tak pernah terjadi.\"",
+        "explanation": "Fungsi rekursif dibangun dari fungsi dasar: $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$. Dari sana ada tiga cara membuat fungsi baru.\nKomposisi: $h(\\vec{x}) \\simeq f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x}))$.\nRekursi primitif: $h(\\vec{x}, 0) \\simeq f(\\vec{x})$ dan $h(\\vec{x}, y + 1) \\simeq g(\\vec{x}, y, h(\\vec{x}, y))$.\nMinimisasi tak terbatas: $h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0$, yaitu $y$ terkecil sehingga $f(\\vec{x}, 0), \\dots, f(\\vec{x}, y)$ terdefinisi semuanya dan $f(\\vec{x}, y) = 0$; tak terdefinisi bila tidak ada.\nFungsi rekursif parsial adalah fungsi yang diperoleh dari fungsi dasar dengan ketiga cara ini, berapa kali pun. Tanda $\\simeq$ dibaca sama secara parsial: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama.",
+        "formula": "h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0",
+        "formulaCaption": "Cara ketiga, satu-satunya sumber ketakterdefinisian di antara fungsi dasar dan tiga cara merakit."
+      },
+      {
+        "id": "sec-regular",
+        "badge": "Pengingat · Reguler atau Tidak",
+        "title": "Sungai yang Pasti Dinaiki",
+        "analogy": "\"Kalau Uda hanya memasang alahan di sungai yang pasti dinaiki bilih,\" tanya Fira, \"berarti Uda selalu pulang membawa jawaban?\" Uda Zul mengangguk. \"Cepat atau lambat. Dulu Inyiak hanya memasang di sungai yang sudah ia kenal puluhan tahun.\" \"Dan alahan empat?\" \"Itu Uda pasang tahun lalu, waktu sungainya masih deras.\"",
+        "explanation": "Naskah membedakan dua kelas. Fungsi total $f(\\vec{x}, y)$ disebut reguler bila untuk setiap $\\vec{x}$ ada $y$ dengan $f(\\vec{x}, y) = 0$. Pencarian $\\mu y\\; f(\\vec{x}, y) = 0$ atas fungsi reguler selalu berhenti, jadi hasilnya fungsi total.\nFungsi rekursif umum adalah fungsi yang diperoleh dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi reguler. Semuanya total.\nFungsi rekursif parsial tidak memberi syarat reguler pada pencariannya. Naskah merumuskannya begini: keduanya berbeda karena fungsi yang dipakai dalam pencarian tak terbatas tidak disyaratkan reguler, dan tanpa syarat itu fungsi hasil minimisasi kadang tak terdefinisi.\nSetiap fungsi rekursif umum adalah fungsi rekursif parsial yang kebetulan total. Pertanyaan bagian ini adalah apa yang berubah bila syarat reguler dilepas.",
+        "formula": "\\text{reguler:}\\quad \\text{untuk setiap } \\vec{x} \\text{ ada } y \\text{ dengan } f(\\vec{x}, y) = 0",
+        "formulaCaption": "Syarat yang dilepas oleh fungsi rekursif parsial."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Dua Janji Si Tangguak",
+        "analogy": "Waktu Si Tangguak pertama kali dipasang, Etek Nidar memberinya dua janji yang harus ditepati. \"Kalau bilih datang, label harus memuat angka yang benar,\" katanya. \"Dan kalau bilih tak pernah datang, label tak boleh pernah tercetak.\" Fira tersenyum membaca catatan itu di badan robot. Kalimat kedua itu yang nanti jadi soal.",
+        "explanation": "Bagian pengantar bab ini mendefinisikan: term $F$ mendefinisikan-$\\lambda$ fungsi $f \\colon \\mathbb{N}^k \\to \\mathbb{N}$ (boleh parsial) bila untuk semua $n_0, \\dots, n_{k-1}$,\njika $f(n_0, \\dots, n_{k-1})$ terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$;\njika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal.\nDi sini $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$ adalah numeral Church dan $\\twoheadrightarrow$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih. Karena sifat Church–Rosser, bentuk normal itu tunggal bila ada, jadi jawaban yang dibaca dari numeral tidak mungkin ganda.\nSelama fungsinya total, syarat kedua tak pernah terpakai. Di bagian ini syarat kedua menjadi inti pembicaraan.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}",
+        "formulaCaption": "Janji pertama; janji kedua: tanpa bentuk normal bila nilainya tak terdefinisi."
+      },
+      {
+        "id": "sec-no-nf",
+        "badge": "Pengingat · Tanpa Bentuk Normal",
+        "title": "Pusaran di Lubuk",
+        "analogy": "Di hulu anak sungai nomor empat, kata Uda Zul, ada lubuk yang arusnya melingkar sejak batu besar jatuh dari tebing. \"Daun yang masuk ke sana berputar terus. Tidak hanyut, tidak tenggelam, tidak sampai ke danau.\" Fira membayangkan daun itu berputar di lubuk yang sama, pagi demi pagi.",
+        "explanation": "Term tanpa bentuk normal yang paling sederhana adalah $\\Omega \\equiv (\\lambda z.\\, z z)(\\lambda z.\\, z z)$. Satu-satunya redeks di $\\Omega$ adalah $\\Omega$ sendiri, dan reduksinya mengganti $z$ dengan $\\lambda z.\\, z z$ di badan $z z$: hasilnya $\\Omega$ lagi. Jadi setiap barisan reduksi dari $\\Omega$ berbunyi $\\Omega \\to_\\beta \\Omega \\to_\\beta \\Omega \\to_\\beta \\cdots$ tanpa ujung.\nDari $\\Omega$ kita bisa membuat term untuk fungsi yang tak terdefinisi di mana pun. Ambil $G \\equiv \\lambda x.\\, \\Omega$. Untuk setiap numeral, $G\\, \\overline{n} \\to_\\beta \\Omega$ karena $x$ tidak muncul di $\\Omega$. Setiap reduk dari $G\\, \\overline{n}$ adalah $G\\, \\overline{n}$ sendiri atau $\\Omega$, dan tak satu pun normal. Maka $G$ mendefinisikan-$\\lambda$ fungsi kosong: fungsi yang tak punya nilai di masukan mana pun.\nDi bagian pengantar kalkulus lambda, $\\Omega$ sudah muncul sebagai contoh term yang reduksinya tak berujung. Di sini ia menjadi alat: bahan untuk mencoba resep komposisi pada fungsi yang tak terdefinisi.",
+        "formula": "\\Omega \\equiv (\\lambda z.\\, z z)(\\lambda z.\\, z z) \\to_\\beta \\Omega, \\qquad G \\equiv \\lambda x.\\, \\Omega",
+        "formulaCaption": "Term yang berputar di tempat, dan term untuk fungsi kosong."
+      },
+      {
+        "id": "sec-general-done",
+        "badge": "Pengingat · Yang Sudah Dibuktikan",
+        "title": "Resep Lama yang Sudah Teruji",
+        "analogy": "Sebelum Fira pulang, Etek Nidar dan Si Tangguak sudah setahun bekerja dengan resep yang sama, dan resep itu tak pernah salah untuk alahan satu sampai tiga. Setiap keranjang yang datang ditimbang, digoreng, dibungkus, dilabeli. \"Resep ini sudah teruji,\" kata Etek bangga. Fira mengangguk. Teruji untuk sungai yang hidup.",
+        "explanation": "Bagian-bagian sebelumnya di bab ini membuktikan empat hal. Fungsi dasar terdefinisi-$\\lambda$. Fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi: bila $F$ dan $G_i$ mendefinisikan $f$ dan $g_i$, term $\\lambda \\vec{x}.\\, F\\,(G_0\\, \\vec{x}) \\cdots (G_{k-1}\\, \\vec{x})$ mendefinisikan komposisinya. Tertutup terhadap rekursi primitif, lewat pasangan. Dan tertutup terhadap minimisasi reguler.\nUntuk minimisasi, naskah memakai kombinator titik tetap $Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))$ dan term pencari\n$\\mathrm{Search} \\equiv \\lambda g.\\, \\lambda f\\, \\vec{x}\\, y.\\, \\mathrm{IsZero}\\,(f\\, \\vec{x}\\, y)\\; y\\; (g\\, f\\, \\vec{x}\\, (\\mathrm{Succ}\\, y))$,\nlalu $H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}$. Karena $f$ reguler, pencarian itu pasti bertemu nol.\nKesimpulannya: setiap fungsi rekursif umum terdefinisi-$\\lambda$. Yang perlu diperhatikan, semua pembuktian itu mengandaikan fungsi yang terlibat total.",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}",
+        "formulaCaption": "Term minimisasi dari bagian sebelumnya, benar untuk f yang reguler."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Masalah · Pertanyaan Bagian Ini",
+        "title": "Bagaimana dengan Alahan Empat?",
+        "analogy": "Siang itu telepon lapau berdering. Seorang pelanggan di Padang bertanya mengapa bungkusan yang labelnya sudah tercatat siap sejak tiga hari lalu belum juga naik oto travel. Etek Nidar memeriksa buku pesanan: pesanan itu memakai bilih dari alahan empat. \"Bilihnya belum pernah datang,\" kata Uda Zul. \"Jadi siapa yang mencetak labelnya?\" Semua orang menoleh ke Si Tangguak.",
+        "explanation": "Pertanyaan bagian ini sederhana diucapkan: apakah semua fungsi rekursif parsial terdefinisi-$\\lambda$?\nBila kita hanya memperhatikan nilai yang terdefinisi, jawabannya tampak mudah: pakai term yang sama seperti untuk fungsi rekursif umum. Tetapi definisi punya syarat kedua. Setiap kali nilai fungsi tak terdefinisi, term yang mewakilinya harus tak punya bentuk normal.\nJadi yang sebenarnya ditanyakan adalah ini: bisakah kita memilih term sedemikian rupa sehingga ketakterdefinisian merambat dengan benar melalui komposisi, rekursi primitif, dan minimisasi? Bila satu bagian tak pernah selesai, apakah seluruh hitungan juga tak pernah selesai?",
+        "formula": "g(x) \\uparrow \\;\\Longrightarrow\\; \\text{term untuk } f(g(x)) \\text{ harus tak punya bentuk normal}",
+        "formulaCaption": "Ketakterdefinisian harus merambat ke seluruh hitungan."
+      },
+      {
+        "id": "sec-first-glance",
+        "badge": "Gagasan · Sekilas Tampak Sama",
+        "title": "Resep Lama untuk Keranjang Baru",
+        "analogy": "Resep lapau untuk satu pesanan berbunyi begini: ambil keranjang dari alahan yang diminta, serahkan ke meja label, tempel label. Dua pekerja, satu menyerahkan kepada yang lain. \"Resep ini tidak peduli sungainya hidup atau kering,\" kata Fira. \"Resepnya sama saja.\" Etek Nidar mengerutkan dahi. \"Lalu kenapa hasilnya salah?\"",
+        "explanation": "Naskah memulai dengan kesan pertama: sekilas, cara yang sama yang membuktikan bahwa fungsi rekursif umum (yang total) terdefinisi-$\\lambda$ tampaknya bisa dipakai untuk semua fungsi rekursif parsial.\nContohnya komposisi. Bila $f$ dan $g$ didefinisikan-$\\lambda$ oleh $F$ dan $G$, komposisi $f$ dengan $g$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, F\\,(G\\,x)$.\nUntuk nilai yang terdefinisi, ini memang benar. Bila $g(n)$ dan $f(g(n))$ terdefinisi, maka\n$(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{n} \\to_\\beta F\\,(G\\, \\overline{n}) \\twoheadrightarrow F\\, \\overline{g(n)} \\twoheadrightarrow \\overline{f(g(n))}$.\nLangkah kedua memakai $G\\, \\overline{n} \\twoheadrightarrow \\overline{g(n)}$ di dalam argumen $F$; reduksi boleh dilakukan di bagian mana pun dari term. Masalahnya ada pada syarat kedua.",
+        "formula": "(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{n} \\twoheadrightarrow F\\, \\overline{g(n)} \\twoheadrightarrow \\overline{f(g(n))}",
+        "formulaCaption": "Resep komposisi bekerja selama kedua nilai terdefinisi."
+      },
+      {
+        "id": "sec-when-undefined",
+        "badge": "Masalah · Bila g(x) Tak Terdefinisi",
+        "title": "Keranjang yang Tak Datang",
+        "analogy": "\"Biasanya,\" kata Uda Zul, \"kalau keranjang tidak datang, meja label ikut menunggu. Etek tidak bisa menimbang keranjang yang belum ada.\" Fira mencatat. Kebanyakan pekerja di lapau memang perlu melihat isi keranjang: yang menimbang, yang menggoreng, yang menghitung harga. Kalau keranjangnya tak datang, mereka ikut diam selamanya. Dan itu justru yang benar.",
+        "explanation": "Naskah melanjutkan: ketika fungsinya parsial, resep komposisi bermasalah. Bila $g(x)$ tak terdefinisi, $G\\,x$ tak punya bentuk normal.\nDalam kebanyakan kasus, ini berarti $F\\,(G\\,x)$ juga tak punya bentuk normal, dan itu yang kita inginkan: $f(g(x))$ memang tak terdefinisi, jadi term komposisinya harus tak punya bentuk normal.\nMengapa kebanyakan? Term $F$ yang mewakili fungsi sungguhan biasanya memakai argumennya. Misalnya bila $F$ memperlakukan argumennya sebagai numeral dan menerapkannya pada sesuatu, maka hitungan $F$ harus menunggu argumen itu menjadi numeral dulu. Bila argumen itu tak pernah selesai, $F$ ikut tak pernah selesai.\nNaskah tidak berkata semua term $F$ begitu. Ia berkata kebanyakan. Kata itu menyimpan celahnya.",
+        "formula": "g(x) \\uparrow \\;\\Longrightarrow\\; G\\,x \\text{ tak punya bentuk normal} \\;\\Longrightarrow\\; F\\,(G\\,x) \\text{ biasanya juga tidak}",
+        "formulaCaption": "Biasanya, tetapi tidak selalu."
+      },
+      {
+        "id": "sec-counter",
+        "badge": "Celah · Contoh Naskah",
+        "title": "Label yang Tak Melihat Keranjang",
+        "analogy": "Fira membuka program Si Tangguak. Bagian pencetak labelnya hanya satu baris: terima keranjang, terima nomor pesanan, kembalikan nomor pesanan. Keranjangnya diterima tapi tidak pernah dibuka. \"Jadi Si Tangguak membaca perintah label dulu,\" kata Fira pelan, \"melihat bahwa keranjang tidak dibutuhkan, lalu langsung mencetak.\" Di meja, tiga label bertuliskan nomor pesanan alahan empat sudah menempel pada bungkusan tanpa bilih.",
+        "explanation": "Naskah memberi contohnya. Ambil $F \\equiv \\lambda x.\\, \\lambda y.\\, y$. Term ini menerima dua argumen dan mengembalikan yang kedua; argumen pertama dibuang tanpa pernah dilihat.\nSekarang misalkan $g(x)$ tak terdefinisi, sehingga $G\\,x$ tak punya bentuk normal. Reduksi redeks terluar dari $F\\,(G\\,x)$ mengganti $x$ dengan $G\\,x$ di badan $\\lambda y.\\, y$. Karena $x$ tidak muncul di badan itu, $G\\,x$ lenyap:\n$F\\,(G\\,x) \\equiv (\\lambda x.\\, \\lambda y.\\, y)\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$.\nDan $\\lambda y.\\, y$ sudah dalam bentuk normal. Jadi $F\\,(G\\,x)$ punya bentuk normal, padahal komposisi yang diwakilinya tak terdefinisi. Syarat kedua definisi dilanggar. (Variabel terikat $x$ di $F$ dan variabel bebas $x$ di $G\\,x$ tidak bertabrakan: yang diganti hanya $x$ yang terikat, dan ia tidak muncul di badan.)",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\,(G\\,x) \\to_\\beta \\lambda y.\\, y",
+        "formulaCaption": "Satu langkah, dan argumen yang tak pernah selesai dibuang begitu saja.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/section-label.webp",
+        "imageCaption": "Siang di meja kayu lapau tepi rel: tepat dua wadah berdampingan, keranjang bambu kiri yang kosong menunggu bilih dan toples kaca kanan berisi sambal merah, sementara lengan anyaman bambu sebuah robot menempelkan label bambu polos pada bungkusan daun pisang; seorang perempuan paruh baya berkerudung marun dan bercelemek batik menatap dengan dahi berkerut."
+      },
+      {
+        "id": "sec-counter-trace",
+        "badge": "Celah · Dihitung Rinci",
+        "title": "Dua Jalan dari Satu Term",
+        "analogy": "Fira menggambar dua jalur di buku catatannya. Jalur pertama: Si Tangguak pergi ke muara alahan empat dan menunggu keranjang, pagi demi pagi, tanpa ujung. Jalur kedua: Si Tangguak membaca perintah label lebih dulu, melihat keranjang tak diperlukan, dan mencetak label saat itu juga. \"Dua-duanya sah,\" katanya. \"Dan satu saja yang selesai sudah cukup untuk membuat label.\"",
+        "explanation": "Mari hitung dengan bahan konkret. Ambil $G \\equiv \\lambda x.\\, \\Omega$, yang mendefinisikan fungsi kosong, dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$. Untuk numeral $\\overline{3}$, term komposisinya adalah $F\\,(G\\, \\overline{3})$. Term ini punya dua redeks: redeks terluar $F\\,(G\\, \\overline{3})$, dan redeks di dalam, $G\\, \\overline{3}$ (kemudian $\\Omega$).\nJalan pertama selalu mereduksi di dalam:\n$F\\,(G\\, \\overline{3}) \\to_\\beta F\\, \\Omega \\to_\\beta F\\, \\Omega \\to_\\beta \\cdots$\ndan tak pernah selesai.\nJalan kedua mereduksi redeks terluar lebih dulu:\n$F\\,(G\\, \\overline{3}) \\to_\\beta \\lambda y.\\, y$\ndan selesai dalam satu langkah.\nDefinisi terdefinisi-$\\lambda$ tidak bertanya apakah semua jalan selesai. Ia bertanya apakah term itu punya bentuk normal, yaitu apakah ada setidaknya satu jalan yang selesai. Bagian tentang titik tetap sudah mengingatkan hal yang sama: term bisa punya barisan reduksi tak berujung sekaligus barisan lain yang berakhir di bentuk normal.",
+        "formula": "F\\,(G\\, \\overline{3}) \\to_\\beta F\\, \\Omega \\to_\\beta \\cdots \\qquad F\\,(G\\, \\overline{3}) \\to_\\beta \\lambda y.\\, y",
+        "formulaCaption": "Jalan dalam tak berujung; jalan luar selesai dalam satu langkah."
+      },
+      {
+        "id": "sec-counter-function",
+        "badge": "Celah · Fungsi yang Salah Diwakili",
+        "title": "Pesanan yang Tercatat Siap",
+        "analogy": "\"Coba kita tulis sebagai pesanan,\" kata Fira. \"Masukannya nomor alahan dan nomor pesanan. Keluarannya nomor pesanan di label, tetapi hanya kalau bilihnya datang.\" Uda Zul mengangguk. \"Untuk alahan empat, tidak boleh ada label sama sekali.\" \"Tapi program Si Tangguak mencetak nomor pesanan untuk alahan mana saja. Jadi yang ia hitung fungsi lain: fungsi yang selalu menjawab.\"",
+        "explanation": "Pengayaan: naskah hanya menunjukkan bahwa $F\\,(G\\,x)$ punya bentuk normal. Rinciannya bisa dilihat sebagai fungsi dua tempat. Term $F \\equiv \\lambda x.\\, \\lambda y.\\, y$ mendefinisikan-$\\lambda$ proyeksi $P^2_1(u, y) = y$, karena $F\\, \\overline{u}\\, \\overline{y} \\twoheadrightarrow \\overline{y}$.\nSekarang rakit $h(x, y) \\simeq P^2_1(g(x), y)$ dengan $g$ fungsi kosong. (Secara resmi, komposisi ini ditulis dengan proyeksi: $h(x, y) \\simeq P^2_1(g(P^2_0(x, y)), P^2_1(x, y))$.) Karena $g(x)$ tak pernah terdefinisi, $h(x, y)$ juga tak pernah terdefinisi: $h$ adalah fungsi kosong dua tempat.\nResep komposisi memberi term $\\lambda x.\\, \\lambda y.\\, F\\,(G\\,x)\\, y$. Tetapi\n$(\\lambda x.\\, \\lambda y.\\, F\\,(G\\,x)\\, y)\\, \\overline{m}\\, \\overline{n} \\twoheadrightarrow F\\,(G\\, \\overline{m})\\, \\overline{n} \\to_\\beta (\\lambda y.\\, y)\\, \\overline{n} \\to_\\beta \\overline{n}$.\nTerm itu mendefinisikan fungsi total $(x, y) \\mapsto y$, bukan fungsi kosong. Satu term yang dirakit dengan resep benar ternyata mewakili fungsi yang salah.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, F\\,(G\\,x)\\, y)\\, \\overline{m}\\, \\overline{n} \\twoheadrightarrow \\overline{n}",
+        "formulaCaption": "Yang seharusnya tak pernah menjawab malah selalu menjawab."
+      },
+      {
+        "id": "sec-constant",
+        "badge": "Celah · Contoh Lain",
+        "title": "Ongkos Kirim Rata",
+        "analogy": "Etek Nidar memeriksa catatan ongkos kirim. Ongkosnya rata, berapa pun berat bungkusan. \"Jadi Si Tangguak menghitung ongkos tanpa menimbang?\" tanyanya. \"Iya, Tek. Ongkos rata tidak perlu melihat keranjang. Makanya ongkos untuk bungkusan alahan empat juga sudah tercatat, walaupun bungkusannya tak pernah ada.\"",
+        "explanation": "Pengayaan: celah yang sama muncul pada fungsi konstan. Bagian pengantar bab ini mencatat bahwa $C_k \\equiv \\lambda u.\\, \\overline{k}$ mendefinisikan-$\\lambda$ fungsi konstan $c_k(u) = k$, karena $C_k\\, \\overline{n} \\to_\\beta \\overline{k}$ untuk setiap $n$.\nKomposisi $c_k(g(x))$ seharusnya tak terdefinisi bila $g(x)$ tak terdefinisi. Tetapi resep komposisi memberi\n$(\\lambda x.\\, C_k\\,(G\\,x))\\, \\overline{m} \\to_\\beta C_k\\,(G\\, \\overline{m}) \\to_\\beta \\overline{k}$,\nkarena $u$ tidak muncul di badan $\\overline{k}$. Jadi term itu selalu menjawab $k$.\nPelajarannya sama: setiap term yang membuang argumennya membuka celah. Term seperti itu bukan kesalahan; $C_k$ dan $\\lambda x.\\, \\lambda y.\\, y$ benar-benar mendefinisikan fungsi yang sah. Yang salah adalah menganggap bahwa merangkai term yang benar selalu menghasilkan term yang benar.",
+        "formula": "(\\lambda x.\\, C_k\\,(G\\,x))\\, \\overline{m} \\twoheadrightarrow \\overline{k}",
+        "formulaCaption": "Fungsi konstan juga membuang argumennya."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Celah · Wajah Lama",
+        "title": "Label yang Sama dengan Angka Nol",
+        "analogy": "Fira menatap baris program itu lebih lama. \"Uda tahu yang lucu? Perintah label ini, kalau huruf-hurufnya diganti, sama persis dengan cara Si Tangguak menulis angka nol. Juga sama dengan cara ia menulis salah.\" Uda Zul tertawa. \"Jadi yang mencetak label palsu itu si nol?\"",
+        "explanation": "Pengayaan kecil. Term $\\lambda x.\\, \\lambda y.\\, y$ dari naskah punya dua wajah lain yang sudah kita kenal di bab ini. Dengan mengganti nama variabel terikat, ia sama dengan numeral $\\overline{0} \\equiv \\lambda f x.\\, x$, yang menerapkan $f$ nol kali. Ia juga sama dengan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$ dari bagian nilai kebenaran, yang memilih pilihan kedua.\nKetiganya setara-$\\alpha$: $\\lambda x.\\, \\lambda y.\\, y =_\\alpha \\overline{0} =_\\alpha \\mathrm{false}$. Dalam kalkulus lambda tanpa tipe, term tidak membawa label jenis. Term yang sama bisa dibaca sebagai bilangan, nilai kebenaran, atau fungsi.\nIni juga menjelaskan mengapa celah sulit dihindari dengan sekadar melarang term tertentu: term pembuang argumen ada di mana-mana, termasuk di numeral $\\overline{0}$ sendiri. Diterapkan pada argumen yang tak pernah selesai, $\\overline{0}\\,(G\\,x) \\to_\\beta \\lambda x.\\, x$ juga membuang $G\\,x$.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, y \\;=_\\alpha\\; \\overline{0} \\;=_\\alpha\\; \\mathrm{false}",
+        "formulaCaption": "Satu term, tiga bacaan."
+      },
+      {
+        "id": "sec-why-matters",
+        "badge": "Makna · Mengapa Penting",
+        "title": "Kabar Palsu Lebih Buruk daripada Diam",
+        "analogy": "\"Kalau label tidak tercetak, pelanggan tahu bungkusannya belum siap,\" kata Etek Nidar. \"Dia bisa menunggu, atau memesan dari alahan lain. Tapi kalau label tercetak, dia menunggu oto travel yang membawa bungkusan kosong.\" Ia melipat serbet. \"Diam masih jujur. Label palsu tidak.\"",
+        "explanation": "Mengapa syarat kedua penting? Karena tanpanya, terdefinisi-$\\lambda$ tidak lagi mencerminkan fungsi yang diwakili. Term yang selalu menghasilkan bentuk normal mewakili fungsi total. Bila term untuk fungsi parsial boleh tetap selesai pada masukan yang nilainya tak ada, kita tak bisa membedakan fungsi yang tak terdefinisi di situ dari fungsi yang terdefinisi.\nSifat Church–Rosser menjamin bahwa bentuk normal, bila ada, tunggal. Jadi keberadaan bentuk normal adalah soal ya atau tidak untuk seluruh term, bukan untuk satu jalan reduksi tertentu. Sekali ada satu jalan yang selesai, term itu dianggap menjawab.\nInilah alasan naskah tidak bisa begitu saja menyalin bukti untuk fungsi rekursif umum. Untuk fungsi total, tak ada nilai yang hilang, jadi tak ada yang perlu dijaga. Untuk fungsi parsial, setiap langkah perakitan harus menjaga agar ketakterdefinisian tidak bocor menjadi jawaban palsu.",
+        "formula": "F\\, \\overline{\\vec{n}} \\text{ punya bentuk normal} \\;\\Longleftrightarrow\\; f(\\vec{n}) \\text{ terdefinisi}",
+        "formulaCaption": "Yang harus dijaga: bentuk normal ada tepat ketika nilainya ada."
+      },
+      {
+        "id": "sec-min-partial",
+        "badge": "Celah · Minimisasi Tak Reguler",
+        "title": "Alahan di Anak Sungai yang Kering",
+        "analogy": "\"Setidaknya bagian menunggu bilih tidak bermasalah,\" kata Uda Zul. \"Kalau sungainya kering, Si Tangguak menunggu selamanya di muara. Tidak ada keranjang yang keluar.\" Fira mengangguk, lalu ragu. \"Kecuali kalau timbangannya sendiri yang macet sebelum bilih datang. Siapa yang tahu apa yang dikerjakan robot kalau timbangannya tak pernah selesai?\"",
+        "explanation": "Bagaimana dengan minimisasi? Untuk $f$ yang reguler, bagian sebelumnya menunjukkan $(Y\\, \\mathrm{Search})\\, F\\, \\overline{n_1} \\cdots \\overline{n_k}\\, \\overline{m}$ tereduksi ke $\\overline{m}$ bila $f(\\vec{n}, m) = 0$, atau ke term yang sama dengan $\\overline{m + 1}$ menggantikan $\\overline{m}$ bila tidak.\nPengayaan: bila $f$ total tetapi tidak reguler dan $f(\\vec{n}, y) \\neq 0$ untuk setiap $y$, pencarian terus berpindah ke $\\overline{m+1}$, $\\overline{m+2}$, dan seterusnya. Inilah perilaku yang kita mau, dan tak ada langkah yang membuang argumen di sepanjang jalan itu.\nMasalah baru muncul bila $f$ sendiri parsial dan $f(\\vec{n}, y)$ tak terdefinisi sebelum nol pertama. Maka $\\mathrm{IsZero}\\,(F\\, \\overline{\\vec{n}}\\, \\overline{y})$ diterapkan pada term tanpa bentuk normal. $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$ memakai argumennya sebagai kepala aplikasi, jadi biasanya ikut macet, tetapi lagi-lagi kita bergantung pada kata biasanya. Perlu jaminan bahwa term tak terdefinisi benar-benar tak pernah menjawab argumen apa pun.",
+        "formula": "\\mathrm{IsZero}\\,(F\\, \\overline{\\vec{n}}\\, \\overline{y}) \\to_\\beta (F\\, \\overline{\\vec{n}}\\, \\overline{y})\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}",
+        "formulaCaption": "Uji nol meletakkan hasil f di kepala aplikasi."
+      },
+      {
+        "id": "sec-prim-partial",
+        "badge": "Celah · Rekursi Primitif",
+        "title": "Saldo yang Disalin Tanpa Dibaca",
+        "analogy": "Di buku besar lapau, setiap baris saldo dihitung dari baris sebelumnya. \"Bagaimana kalau ada baris yang tak pernah selesai dihitung?\" tanya Fira. Etek Nidar mengangkat bahu. \"Baris berikutnya tentu menunggu.\" \"Kecuali kalau aturan baris berikutnya tidak membaca baris sebelumnya sama sekali.\"",
+        "explanation": "Pengayaan: rekursi primitif membawa celah yang serupa. Dalam $h(\\vec{x}, y + 1) \\simeq g(\\vec{x}, y, h(\\vec{x}, y))$, bila $h(\\vec{x}, y)$ tak terdefinisi, nilai $h(\\vec{x}, y + 1)$ juga harus tak terdefinisi, karena $g$ diterapkan pada nilai yang tak ada.\nTerm rekursi primitif dari bagian sebelumnya menggulirkan pasangan $\\langle \\overline{k}, \\overline{h(\\vec{x}, k)} \\rangle$ ke $\\langle \\overline{k+1}, \\overline{g(\\vec{x}, k, h(\\vec{x}, k))} \\rangle$. Bila term $G$ untuk $g$ membuang argumen ketiganya, misalnya $g(\\vec{x}, y, z) = y$, maka komponen yang tak pernah selesai bisa dibuang di langkah berikutnya, dan seluruh term tetap selesai.\nJadi yang bermasalah bukan satu cara merakit tertentu. Setiap cara yang meneruskan hasil antara ke term lain mewarisi celah yang sama, karena term lain itu mungkin tidak membaca hasil tersebut.",
+        "formula": "h(\\vec{x}, y) \\uparrow \\;\\Longrightarrow\\; h(\\vec{x}, y + 1) \\simeq g(\\vec{x}, y, h(\\vec{x}, y)) \\uparrow",
+        "formulaCaption": "Ketakterdefinisian harus merambat dari baris ke baris."
+      },
+      {
+        "id": "sec-not-insurmountable",
+        "badge": "Jalan Keluar · Tidak Buntu",
+        "title": "Masalah yang Bisa Diatasi",
+        "analogy": "Malam itu Fira membaca ulang bacaan dari dosennya. Satu paragraf pendek berkata bahwa masalah ini bisa diatasi, tetapi caranya lebih rumit dan kurang intuitif. \"Lebih rumit seperti apa?\" gumamnya. Di luar, Si Tangguak berdiri diam di lori, lensanya memantulkan lampu lapau.",
+        "explanation": "Naskah lalu menulis: masalah ini tidak mustahil diatasi. Ada cara mendefinisikan-$\\lambda$ semua fungsi rekursif parsial sedemikian rupa sehingga nilai yang tak terdefinisi diwakili oleh term tanpa bentuk normal.\nCara-cara itu, lanjut naskah, agak lebih rumit dan kurang intuitif dibanding pendekatan yang dipakai untuk fungsi rekursif umum. Karena itu naskah tidak menjabarkannya.\nPerhatikan apa yang dikatakan dan apa yang tidak. Naskah tidak berkata resep lama salah untuk fungsi total; resep itu tetap benar. Ia juga tidak berkata fungsi parsial tidak bisa ditulis sebagai term. Ia berkata bahwa term untuk fungsi parsial harus dipilih lebih cermat, dan bahwa kecermatan itu memerlukan teknik tambahan yang tidak dibahas di buku ini.",
+        "formula": "f(\\vec{n}) \\uparrow \\;\\Longrightarrow\\; F\\, \\overline{\\vec{n}} \\text{ tak punya bentuk normal}",
+        "formulaCaption": "Yang dijanjikan bisa dicapai oleh cara yang lebih rumit."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Dinyatakan Tanpa Bukti",
+        "title": "Semua Fungsi Rekursif Parsial Terdefinisi Lambda",
+        "analogy": "Fira menyalin teorema itu dengan huruf besar di halaman baru bukunya, lalu menggarisbawahinya dua kali. Di bawahnya ia menulis catatan kecil: dicatat tanpa bukti. Uda Zul, yang lewat membawa termos kopi, membaca dari balik bahunya. \"Jadi bisa, tapi caranya tidak diajarkan?\" \"Bisa, Da. Caranya ada di buku lain.\"",
+        "explanation": "Inilah teorema bagian ini, yang dicatat naskah tanpa bukti:\nTeorema. Semua fungsi rekursif parsial terdefinisi-$\\lambda$.\nArtinya, untuk setiap fungsi rekursif parsial $f$ dengan $k$ argumen ada term lambda $F$ sehingga untuk semua $n_0, \\dots, n_{k-1}$: bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$; bila tidak, $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal.\nTeorema ini lebih kuat daripada proposisi di bagian minimisasi, yang hanya mencakup fungsi rekursif umum. Bersama arah sebaliknya di bagian berikutnya, ia menyatakan bahwa terdefinisi-$\\lambda$ dan rekursif parsial adalah dua nama untuk kelas fungsi yang sama.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longrightarrow\\; \\text{ada } F \\text{ yang mendefinisikan-}\\lambda\\; f",
+        "formulaCaption": "Teorema: semua fungsi rekursif parsial terdefinisi lambda."
+      },
+      {
+        "id": "sec-without-proof",
+        "badge": "Makna · Mengapa Tanpa Bukti",
+        "title": "Catatan di Pinggir Buku Besar",
+        "analogy": "Etek Nidar punya kebiasaan menulis di pinggir buku besar lapau: harga ini dari agen di Solok, sudah diperiksa Uda. Ia tidak menghitung ulang setiap harga, tetapi ia tahu dari mana angka itu datang. \"Teorema tanpa bukti itu seperti catatan pinggir Etek,\" kata Fira. \"Kita pakai, dan kita tahu siapa yang sudah memeriksanya.\"",
+        "explanation": "Teorema yang dicatat tanpa bukti bukan teorema yang diragukan. Buku pelajaran sering melakukannya ketika bukti lengkapnya panjang, memerlukan alat yang belum dibangun, dan tidak menambah pemahaman utama bab.\nYang penting bagi pembaca adalah tiga hal. Pertama, tahu persis apa yang dinyatakan: semua fungsi rekursif parsial, dengan syarat tanpa bentuk normal untuk nilai yang tak terdefinisi. Kedua, tahu mengapa bukti yang sudah ada belum cukup: celah komposisi yang baru saja kita hitung. Ketiga, tahu bahwa bukti lengkapnya tersedia di rujukan lain.\nPengayaan: salah satu rujukan baku adalah buku H. P. Barendregt, The Lambda Calculus: Its Syntax and Semantics (1984), yang membahas keterdefinisian-$\\lambda$ fungsi rekursif parsial secara lengkap. Kita akan melihat gagasan besarnya saja pada beberapa bagian pengayaan berikut.",
+        "formula": "\\text{dinyatakan} \\;\\neq\\; \\text{diragukan}",
+        "formulaCaption": "Teorema tanpa bukti tetap teorema."
+      },
+      {
+        "id": "sec-force-idea",
+        "badge": "Pengayaan · Ketuk Dulu",
+        "title": "Mengetuk Keranjang sebelum Menempel Label",
+        "analogy": "Pagi berikutnya Uda Zul memberi saran yang ia pelajari dari Inyiak. \"Di alahan, kita tidak menulis apa pun sebelum keranjang diangkat dan diketuk. Kalau ada isinya, ketukannya tidak berbunyi apa-apa, kita lanjut. Kalau keranjang belum ada, tangan kita menunggu di udara.\" Fira menatap Si Tangguak, lalu lengan pendeknya yang memegang pengetuk kayu. \"Uda baru saja menulis term lambda.\"",
+        "explanation": "Bagian ini pengayaan, bukan bukti naskah. Gagasannya: paksa hasil $G\\,x$ selesai lebih dulu sebelum $F$ boleh bekerja. Alatnya term identitas $I \\equiv \\lambda x.\\, x$ dan satu sifat numeral:\n$\\overline{n}\\, I \\to_\\beta \\lambda x.\\, I^n x \\twoheadrightarrow \\lambda x.\\, x \\equiv I$,\nkarena menerapkan $I$ berapa kali pun tidak mengubah apa-apa. Jadi untuk numeral apa pun dan term apa pun $M$,\n$\\overline{n}\\, I\\, M \\twoheadrightarrow I\\, M \\to_\\beta M$.\nSekarang ganti resep komposisi dengan $\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))$. Hasil $G\\,x$ diletakkan di kepala aplikasi dan diketuk dengan $I$. Bila ia numeral, ketukan lenyap dan yang tersisa adalah $F\\,(G\\,x)$ seperti resep lama. Bila ia tak pernah menjadi numeral, yang di kepala tak pernah selesai, dan $F$ tak diberi kesempatan membuangnya.",
+        "formula": "\\overline{n}\\, I\\, M \\twoheadrightarrow M, \\qquad \\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))",
+        "formulaCaption": "Ketukan yang lenyap pada numeral, dan resep komposisi yang mengetuk dulu.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/section-ketuk.webp",
+        "imageCaption": "Sore di muara alahan: robot anyaman bambu berbentuk lukah di atas lori kayu mengangkat lengan pendek berujung pengetuk kayu di atas keranjang bambu yang baru diangkat, dan seorang lelaki bertopi rimba hijau zaitun serta seorang perempuan muda berkerudung merah soga memperhatikan dari batu tepi saluran, dengan cahaya emas rendah di permukaan danau."
+      },
+      {
+        "id": "sec-force-check",
+        "badge": "Pengayaan · Bila Keranjang Tiba",
+        "title": "Ketukan yang Lenyap",
+        "analogy": "Mereka mencobanya di alahan dua. Keranjang diangkat, isinya dua kilo bilih. Si Tangguak mengetuk dinding keranjang, tok, lalu lengannya turun dan pekerjaan berlanjut seperti biasa: timbang, goreng, bungkus, label. \"Ketukannya tidak meninggalkan bekas,\" kata Etek Nidar. \"Bagus. Pelanggan tidak perlu tahu robotnya mengetuk.\"",
+        "explanation": "Pengayaan. Periksa satu kasus. Misalkan $G\\, \\overline{m} \\twoheadrightarrow \\overline{2}$. Maka\n$(\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x)))\\, \\overline{m} \\to_\\beta (G\\, \\overline{m})\\, I\\, (F\\,(G\\, \\overline{m}))$\n$\\twoheadrightarrow \\overline{2}\\, I\\, (F\\,(G\\, \\overline{m})) \\to_\\beta (\\lambda x.\\, I\\,(I\\,x))\\, (F\\,(G\\, \\overline{m})) \\to_\\beta I\\,(I\\,(F\\,(G\\, \\overline{m})))$\n$\\twoheadrightarrow F\\,(G\\, \\overline{m}) \\twoheadrightarrow F\\, \\overline{2}$.\nJadi untuk nilai yang terdefinisi, resep baru memberi hasil yang sama dengan resep lama: bila $f(2)$ terdefinisi, hasil akhirnya $\\overline{f(2)}$. Satu hal kecil: $G\\, \\overline{m}$ muncul dua kali dan dihitung dua kali. Itu tidak mengubah hasil, hanya menambah langkah.\nDengan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$ dan $G \\equiv \\lambda x.\\, \\Omega$, resep baru memberi $\\Omega\\, I\\, (F\\, \\Omega)$, (setelah $G\\, \\overline{m}$ direduksi ke $\\Omega$). Term ini bisa direduksi di beberapa tempat, misalnya $F\\, \\Omega \\to_\\beta \\lambda y.\\, y$ di argumen kedua, tetapi $\\Omega$ di kepala selalu tetap $\\Omega$. Kepala itu tak pernah menjadi abstraksi, jadi tak ada redeks yang bisa membuang sisanya, dan setiap reduknya masih memuat redeks. Term itu tak punya bentuk normal, seperti yang diinginkan.",
+        "formula": "\\Omega\\, I\\, (F\\, \\Omega) \\to_\\beta \\Omega\\, I\\, (F\\, \\Omega) \\to_\\beta \\cdots",
+        "formulaCaption": "Untuk fungsi kosong, resep yang mengetuk dulu tak pernah selesai."
+      },
+      {
+        "id": "sec-force-limit",
+        "badge": "Pengayaan · Batas Ketukan",
+        "title": "Keranjang Kosong yang Masih Menjawab",
+        "analogy": "Malam itu Fira bermimpi tentang keranjang aneh di muara sebuah sungai yang berkilau emas. Keranjang itu kosong, tak pernah berisi bilih, tetapi setiap kali diketuk dengan pengetuk tertentu, ia mengeluarkan gulungan label. \"Keranjang kosong tidak boleh menjawab,\" kata Fira dalam mimpinya. Keranjang itu diam, lalu menjawab lagi.",
+        "explanation": "Pengayaan. Apakah ketukan dengan $I$ sudah cukup? Belum, bila wakil nilai tak terdefinisi hanya disyaratkan tak punya bentuk normal. Ada term tanpa bentuk normal yang masih bisa menjawab bila diberi argumen yang tepat. Contohnya $T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega$.\n$T$ tak punya bentuk normal: $\\Omega$ di dalamnya terus tereduksi ke dirinya sendiri dan tak bisa dibuang tanpa argumen. Tetapi\n$T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\to_\\beta (\\lambda b.\\, b\\, \\Omega)(\\lambda u.\\, \\lambda v.\\, v) \\to_\\beta (\\lambda u.\\, \\lambda v.\\, v)\\, \\Omega \\to_\\beta \\lambda v.\\, v$.\nArgumen kedua membuang $\\Omega$, dan hasilnya bentuk normal. Jadi bila hasil $G\\,x$ untuk nilai yang tak terdefinisi kebetulan berperilaku seperti $T$, ketukan $(G\\,x)\\, I\\, M$ bisa tetap selesai.\nKarena itu buku-buku lanjut memperkuat syaratnya: nilai tak terdefinisi diwakili term yang tak terpecahkan (unsolvable), yaitu term yang tak bisa menghasilkan bentuk normal apa pun, berapa pun dan apa pun argumen yang diberikan. Term tak terpecahkan tak punya bentuk normal, dan menerapkannya pada argumen menghasilkan term tak terpecahkan lagi. Menjaga sifat ini di setiap langkah perakitan adalah bagian yang lebih rumit itu.",
+        "formula": "T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega, \\qquad T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v",
+        "formulaCaption": "Tanpa bentuk normal, tetapi masih bisa menjawab."
+      },
+      {
+        "id": "sec-kleene-route",
+        "badge": "Pengayaan · Jalan Pintas Kleene",
+        "title": "Satu Alahan, Satu Ketukan",
+        "analogy": "\"Bagaimana kalau kita atur ulang lapau,\" usul Fira, \"supaya hanya ada satu pekerjaan menunggu, yaitu menunggu di alahan? Semua pekerjaan lain, menimbang, menggoreng, menghitung ongkos, pasti selesai.\" Uda Zul berpikir. \"Jadi cukup satu ketukan, di satu tempat: di antara alahan dan meja kerja.\" \"Persis.\"",
+        "explanation": "Pengayaan, berupa sketsa. Teorema bentuk normal Kleene dari tahap komputabilitas menyatakan bahwa setiap fungsi rekursif parsial dapat ditulis sebagai $f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s))$, dengan $U$ fungsi rekursif primitif dan $T$ relasi rekursif primitif. Artinya hanya ada satu pencarian tak terbatas, dan sisanya total.\nFungsi rekursif primitif terdefinisi-$\\lambda$ oleh term yang selalu selesai. Pencarian atas fungsi total yang bernilai nol tepat ketika $T(e, \\vec{x}, s)$ berlaku ditulis dengan $Y\\, \\mathrm{Search}$ seperti bagian sebelumnya. Bila tidak ada $s$, term pencari terus membuka dirinya di posisi kepala tanpa akhir.\nTinggal satu komposisi antara $U$ yang total dan pencarian yang mungkin tak selesai. Di situ dipasang ketukan: $\\lambda \\vec{x}.\\, (G\\, \\vec{x})\\, I\\, (U'\\,(G\\, \\vec{x}))$, dengan $U'$ term untuk $U$ dan $G$ term pencari. Memeriksa bahwa term ini tak punya bentuk normal saat pencarian tak selesai memerlukan teorema normalisasi: bila term punya bentuk normal, mereduksi redeks paling kiri paling luar pasti mencapainya. Rincian itu di luar cakupan naskah.",
+        "formula": "f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s)) \\quad\\leadsto\\quad \\lambda \\vec{x}.\\, (G\\, \\vec{x})\\, I\\, (U'\\,(G\\, \\vec{x}))",
+        "formulaCaption": "Satu pencarian, satu komposisi yang mengetuk dulu."
+      },
+      {
+        "id": "sec-example-empty",
+        "badge": "Contoh · Fungsi Kosong",
+        "title": "Pencarian di Sungai yang Tak Berair",
+        "analogy": "Untuk menguji, Fira menyuruh Si Tangguak menunggu di alahan empat dengan program pencarian lengkap: periksa pagi ke-0, kalau kosong periksa pagi ke-1, dan seterusnya. Timbangan selalu menunjukkan satu, tanda kosong. Robot itu bergeser dari pagi ke pagi, dan tak pernah kembali ke lapau.",
+        "explanation": "Fungsi kosong juga bisa diperoleh sebagai fungsi rekursif parsial yang sungguhan, bukan hanya lewat $\\Omega$. Ambil fungsi total $f(x, y) = 1$, yang didefinisikan-$\\lambda$ oleh $C \\equiv \\lambda x\\, y.\\, \\overline{1}$. Maka $g(x) \\simeq \\mu y\\; f(x, y) = 0$ tak terdefinisi di mana pun, karena $f$ tak pernah nol.\nTerm minimisasinya $(Y\\, \\mathrm{Search})\\, C\\, \\overline{n}\\, \\overline{0}$. Memakai $Y g \\twoheadrightarrow g\\,(Y g)$ dan definisi $\\mathrm{Search}$:\n$(Y\\, \\mathrm{Search})\\, C\\, \\overline{n}\\, \\overline{0} \\twoheadrightarrow \\mathrm{IsZero}\\,(C\\, \\overline{n}\\, \\overline{0})\\; \\overline{0}\\; ((Y\\, \\mathrm{Search})\\, C\\, \\overline{n}\\, (\\mathrm{Succ}\\, \\overline{0}))$.\nKarena $C\\, \\overline{n}\\, \\overline{0} \\twoheadrightarrow \\overline{1}$ dan $\\mathrm{IsZero}\\, \\overline{1} \\twoheadrightarrow \\mathrm{false}$, term itu tereduksi ke $(Y\\, \\mathrm{Search})\\, C\\, \\overline{n}\\, (\\mathrm{Succ}\\, \\overline{0})$, lalu ke bentuk yang sama dengan $\\mathrm{Succ}\\,(\\mathrm{Succ}\\, \\overline{0})$, dan seterusnya. Pencarian terus berpindah dan tak pernah menyerahkan numeral.\nBentuk ini lebih jujur daripada $\\lambda x.\\, \\Omega$ karena lahir dari pencarian yang sungguh dilakukan. Tetapi di bawah komposisi dengan term pembuang argumen, ia bocor dengan cara yang sama.",
+        "formula": "(Y\\, \\mathrm{Search})\\, C\\, \\overline{n}\\, \\overline{0} \\twoheadrightarrow (Y\\, \\mathrm{Search})\\, C\\, \\overline{n}\\, (\\mathrm{Succ}\\, \\overline{0}) \\twoheadrightarrow \\cdots",
+        "formulaCaption": "Pencarian yang berpindah dari pagi ke pagi tanpa akhir."
+      },
+      {
+        "id": "sec-example-half",
+        "badge": "Contoh · Kadang Ada, Kadang Tidak",
+        "title": "Hanya Alahan Bernomor Genap",
+        "analogy": "Uda Zul punya teka-teki lama dari Inyiak: di sebuah danau khayalan, bilih hanya naik ke anak sungai yang bernomor genap, dan pagi pertama mereka naik adalah separuh nomor sungainya. \"Sungai empat, pagi kedua. Sungai enam, pagi ketiga. Sungai lima?\" \"Tidak pernah,\" jawab Fira. \"Jadi fungsinya kadang menjawab, kadang tidak.\"",
+        "explanation": "Pengayaan: contoh fungsi rekursif parsial yang bukan kosong dan bukan total. Ambil\n$g(x) \\simeq \\mu y\\; \\bigl((x \\mathbin{\\dot{-}} 2y) + (2y \\mathbin{\\dot{-}} x)\\bigr) = 0$,\ndengan $\\dot{-}$ pengurangan terpotong. Fungsi di dalam pencarian rekursif primitif dan bernilai $0$ tepat bila $x = 2y$.\nUntuk $x = 4$: $y = 0$ memberi $4$, $y = 1$ memberi $2$, $y = 2$ memberi $0$. Jadi $g(4) = 2$.\nUntuk $x = 5$: $y = 0, 1, 2$ memberi $5, 3, 1$, lalu $y = 3$ memberi $1$, $y = 4$ memberi $3$, dan nilainya terus membesar. Tak pernah nol, jadi $g(5) \\uparrow$.\nFungsi di dalam pencarian total tetapi tidak reguler, sehingga $g$ rekursif parsial dan bukan rekursif umum. Term $(Y\\, \\mathrm{Search})$ memberi $\\overline{2}$ untuk $\\overline{4}$ dan tak pernah selesai untuk $\\overline{5}$. Dirangkai dengan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$ lewat resep lama, hasilnya menjawab untuk $x = 5$ juga; dengan ketukan, tidak.",
+        "formula": "g(4) = 2, \\qquad g(5) \\uparrow",
+        "formulaCaption": "Separuh untuk bilangan genap, tak terdefinisi untuk bilangan ganjil."
+      },
+      {
+        "id": "sec-trap-error",
+        "badge": "Jebakan · Nilai Gagal",
+        "title": "Mengapa Tidak Memasang Tanda Gagal Saja",
+        "analogy": "\"Kenapa robotnya tidak mencetak label bertanda gagal saja kalau bilih tidak datang?\" tanya Etek Nidar. Uda Zul menggeleng. \"Kapan robot itu tahu bilihnya tidak akan datang, Tek? Besok pagi bisa saja hujan di hulu. Lusa juga. Dari muara, kita tidak pernah tahu kapan harus menyerah.\"",
+        "explanation": "Pertanyaan yang wajar: mengapa definisi tidak memakai term khusus yang berarti gagal, supaya term untuk fungsi parsial selalu selesai?\nPengayaan: karena secara umum tidak ada cara terhitung untuk mengetahui lebih dulu apakah sebuah pencarian akan berhenti. Tahap komputabilitas sudah menunjukkan bahwa masalah berhenti tidak terputuskan. Bahkan ada fungsi rekursif parsial yang tidak bisa diperluas menjadi fungsi rekursif total mana pun. Term yang selalu selesai mewakili fungsi total, jadi fungsi seperti itu tak mungkin diwakili dengan tanda gagal.\nMaka ketakterdefinisian tidak bisa dilaporkan. Ia hanya bisa dialami, sebagai hitungan yang tak pernah selesai. Definisi terdefinisi-$\\lambda$ menangkap persis hal itu: tak terdefinisi berarti tak punya bentuk normal.",
+        "formula": "f(\\vec{n}) \\uparrow \\;\\Longleftrightarrow\\; F\\, \\overline{\\vec{n}} \\text{ tak punya bentuk normal}",
+        "formulaCaption": "Ketakterdefinisian dialami, bukan dilaporkan."
+      },
+      {
+        "id": "sec-trap-path",
+        "badge": "Jebakan · Satu Jalan Memutar",
+        "title": "Robot yang Menunggu Belum Tentu Benar",
+        "analogy": "\"Tapi kemarin Si Tangguak juga sempat menunggu di alahan empat,\" protes Etek Nidar. \"Aku lihat sendiri dia berdiri di sana.\" Fira mengangguk. \"Menunggu di satu jalan tidak membuktikan apa-apa, Tek. Di jalan lain ia mencetak label. Yang dihitung adalah apakah ada jalan yang selesai.\"",
+        "explanation": "Jebakan yang sering terjadi: menganggap sebuah term tak punya bentuk normal hanya karena kita menemukan satu barisan reduksi yang tak berujung.\nTerm $F\\,(G\\,x)$ dengan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$ adalah contohnya. Mereduksi di dalam $G\\,x$ terus-menerus memang tak pernah selesai. Tetapi itu tidak berarti $F\\,(G\\,x)$ tak punya bentuk normal, karena redeks terluar langsung membawa ke $\\lambda y.\\, y$.\nUntuk menunjukkan bahwa term tak punya bentuk normal, kita harus menunjukkan bahwa tidak ada satu pun barisan reduksi yang selesai. Untuk $\\Omega$ itu mudah, karena hanya ada satu redeks di setiap langkah. Untuk term yang lebih rumit, alat yang biasa dipakai adalah teorema normalisasi: cukup periksa barisan yang selalu mereduksi redeks paling kiri paling luar. Bila barisan itu tak berujung, term itu tak punya bentuk normal.",
+        "formula": "\\text{ada jalan tak berujung} \\;\\not\\Longrightarrow\\; \\text{tak punya bentuk normal}",
+        "formulaCaption": "Satu jalan memutar tidak cukup."
+      },
+      {
+        "id": "sec-converse",
+        "badge": "Makna · Arah Sebaliknya",
+        "title": "Dari Lapau ke Buku Besar",
+        "analogy": "\"Kalau semua pesanan yang bisa dirakit punya cara pengerjaan oleh Si Tangguak,\" tanya Uda Zul, \"apakah semua yang dikerjakan Si Tangguak juga bisa dihitung di buku besar Etek?\" Fira tertawa. \"Itu bagian berikutnya di bacaan saya, Da. Jawabannya ya.\"",
+        "explanation": "Bagian berikutnya di bab ini membuktikan arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ adalah fungsi rekursif parsial. Gagasannya, term lambda diberi nomor Gödel, lalu fungsi rekursif parsial yang mencari bentuk normal bekerja pada nomor itu.\nBersama teorema bagian ini, kita mendapat kesetaraan: fungsi parsial $f$ rekursif parsial tepat ketika ia terdefinisi-$\\lambda$.\nDi tahap komputabilitas, fungsi rekursif parsial sudah terbukti setara dengan fungsi yang dihitung mesin Turing. Jadi tiga cara yang tampak sangat berbeda, yaitu merakit fungsi dari fungsi dasar, menjalankan mesin pita, dan mereduksi term lambda, menghitung fungsi yang sama persis. Inilah salah satu dasar tesis Church–Turing.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longleftrightarrow\\; f \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Teorema bagian ini ditambah bagian berikutnya."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Dari Fungsi Total ke Fungsi Parsial",
+        "analogy": "Sore itu serombongan pesepeda berhenti di lapau, dan pemandu mereka bercerita tentang rel tua di depan lapau yang dulu dibangun untuk mengangkut batu bara dari Sawahlunto. \"Jalur ini dibuat untuk satu keperluan,\" katanya, \"lalu dipakai untuk keperluan lain.\" Fira teringat bacaannya. Teori fungsi rekursif juga begitu: mula-mula untuk fungsi total, lalu diperluas.",
+        "explanation": "Pengayaan sejarah. Kesetaraan pertama yang dibuktikan adalah untuk fungsi total. Pada 1936 Stephen Kleene menerbitkan bukti bahwa fungsi terdefinisi-$\\lambda$ sama dengan fungsi rekursif umum, dan Alonzo Church memakai kesetaraan itu untuk mengusulkan bahwa keduanya menangkap gagasan fungsi yang dapat dihitung secara efektif.\nFungsi rekursif parsial diperkenalkan Kleene beberapa tahun kemudian, pada akhir 1930-an, ketika menjadi jelas bahwa fungsi yang boleh tak terdefinisi lebih wajar untuk teori komputasi. Mesin Turing pun sejak awal bisa tak berhenti.\nMemperluas keterdefinisian-$\\lambda$ ke fungsi parsial menuntut perhatian pada term tanpa bentuk normal, dan seperti yang kita lihat, tak semua term tanpa bentuk normal berperilaku sama. Pembedaan antara term yang tak punya bentuk normal dan term yang benar-benar tak terpecahkan dikembangkan kemudian dalam teori kalkulus lambda, dan dipakai dalam perlakuan modern seperti buku Barendregt.",
+        "formula": "\\text{Kleene (1936)}: \\;\\text{terdefinisi-}\\lambda = \\text{rekursif umum}",
+        "formulaCaption": "Kesetaraan pertama, untuk fungsi total."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Papan Dinding Lapau",
+        "analogy": "Sebelum kembali ke Padang, Fira menulis lima soal dengan kapur di papan tulis kecil di dinding lapau, di bawah daftar harga. \"Untuk siapa?\" tanya Etek Nidar. \"Untuk siapa saja yang mampir dan penasaran,\" jawab Fira. Si Tangguak, yang tak bisa membaca kapur, mengarahkan lensanya ke papan itu lama sekali.",
+        "explanation": "Soal 1. Tunjukkan langkah demi langkah bahwa $\\overline{2}\\, I \\twoheadrightarrow I$, dengan $I \\equiv \\lambda x.\\, x$.\nSoal 2. Dengan $G \\equiv \\lambda x.\\, \\Omega$ dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, tuliskan dua barisan reduksi dari $(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{1}$: satu yang selesai dan satu yang tak berujung.\nSoal 3. Tunjukkan bahwa $\\lambda x.\\, \\lambda y.\\, y$, $\\overline{0}$, dan $\\mathrm{false}$ setara-$\\alpha$. Apa hasil $\\overline{0}\\,(G\\,x)$?\nSoal 4. Periksa bahwa $T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega$ tak punya bentuk normal, lalu hitung $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v)$.\nSoal 5. Untuk $g(x) \\simeq \\mu y\\; \\bigl((x \\mathbin{\\dot{-}} 2y) + (2y \\mathbin{\\dot{-}} x)\\bigr) = 0$, hitung $g(6)$ dan jelaskan mengapa $g(7) \\uparrow$.\nKunci singkat: (1) $\\overline{2}\\, I \\to_\\beta \\lambda x.\\, I\\,(I\\,x) \\twoheadrightarrow \\lambda x.\\, x$. (2) Redeks terluar lalu $F\\,(G\\, \\overline{1}) \\to_\\beta \\lambda y.\\, y$; atau reduksi $G\\, \\overline{1}$ dan $\\Omega$ terus. (3) Ganti nama $x, y$ menjadi $f, x$; $\\overline{0}\\,(G\\,x) \\to_\\beta \\lambda x.\\, x$. (4) $\\lambda v.\\, v$. (5) $g(6) = 3$; untuk $x = 7$ nilai $|7 - 2y|$ selalu ganjil.",
+        "formula": "\\overline{2}\\, I \\twoheadrightarrow I",
+        "formulaCaption": "Soal pertama, pemanasan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dikunci",
+        "title": "Tunggu yang Jujur, Teruskan yang Tiba",
+        "analogy": "Sore terakhir sebelum Fira pulang, Uda Zul memindahkan alahan empat ke anak sungai lain yang masih deras. Etek Nidar mengganti papan di meja label dengan tulisan baru: ketuk dulu, baru tempel. Si Tangguak menggelinding pelan di rel tua menuju muara, lengan pendeknya siap mengetuk.",
+        "explanation": "Ringkasan bagian ini:\nFungsi rekursif parsial dibangun dengan komposisi, rekursi primitif, dan minimisasi tanpa syarat reguler, sehingga nilainya bisa tak terdefinisi.\nTerm mendefinisikan-$\\lambda$ fungsi parsial bila ia tereduksi ke numeral yang benar saat nilainya ada, dan tak punya bentuk normal saat nilainya tak ada.\nResep komposisi $\\lambda x.\\, F\\,(G\\,x)$ bocor: bila $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, maka $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$ walaupun $G\\,x$ tak punya bentuk normal.\nMasalah itu bisa diatasi dengan cara yang lebih rumit, dan naskah mencatat teoremanya tanpa bukti: semua fungsi rekursif parsial terdefinisi-$\\lambda$.\nPengayaan: gagasan jalan keluarnya adalah memaksa hasil antara selesai lebih dulu (ketukan dengan $I$) dan memilih wakil tak terdefinisi yang tak terpecahkan.",
+        "formula": "F \\equiv \\lambda x.\\, \\lambda y.\\, y, \\qquad F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y",
+        "formulaCaption": "Satu baris yang perlu diingat dari bagian ini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Ke Bagian Terakhir Bab Ini",
+        "analogy": "Oto travel ke Padang berangkat sesudah magrib. Di pangkuan Fira ada bungkusan bilih goreng dari Etek, dengan label yang baru ditempel Si Tangguak setelah mengetuk keranjang dari alahan dua. Di buku catatannya, halaman berikutnya masih kosong, hanya berjudul: dari term ke nomor.",
+        "explanation": "Bagian terakhir bab ini membuktikan arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ adalah fungsi rekursif parsial. Buktinya berupa sketsa: term lambda diaritmetisasi dengan nomor Gödel, lalu fungsi rekursif parsial $\\mathrm{normalize}$ mencari bentuk normal, dibantu fungsi yang menerjemahkan bilangan ke nomor numeral Church dan sebaliknya.\nDi sana pun ketakterdefinisian muncul dengan wajar: bila term tak punya bentuk normal, pencarian bentuk normalnya tak pernah selesai, dan fungsi rekursif parsialnya tak terdefinisi. Dua arah itu saling mencerminkan.\nDengan itu lingkaran bab keterdefinisian lambda tertutup: bilangan, nilai kebenaran, pasangan, rekursi, pencarian, dan akhirnya semua fungsi rekursif parsial, ditulis hanya dengan abstraksi dan aplikasi.",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ rekursif parsial}",
+        "formulaCaption": "Arah yang dibuktikan di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Label yang Tercetak Terlalu Cepat",
+    "subtitle": "Sebuah cerpen tentang seorang mahasiswi ilmu komputer, sepupunya yang menjaga alahan bilih, bibinya yang membuka lapau di tepi rel tua, dan sebuah robot pengantar dari anyaman bambu, di tepi barat Danau Singkarak, tempat satu label yang tercetak sebelum waktunya mengajarkan arti nilai yang tak terdefinisi",
+    "setting": "Tepi barat Danau Singkarak dekat Nagari Paninggahan, Kabupaten Solok, Sumatera Barat, pada musim bilih naik: muara-muara anak sungai dengan alahan batu kali, lapau Etek Nidar beratap seng di tepi rel tua yang menyusuri danau, penggorengan bilih dan toples sambal, oto travel yang berangkat ke Padang sesudah magrib, bukit-bukit Bukit Barisan di seberang air, dan, dalam mimpi seorang mahasiswi, Sungai Reduksi Beta di Pulau Abstraksi tempat keranjang-keranjang hanyut menuju satu muara",
+    "backgroundImage": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Fira tiba di Paninggahan pada hari pertama libur semester, membawa ransel, laptop tua, dan satu bacaan dari dosennya yang membuatnya kesal sepanjang jalan dari Padang. Bacaan itu hanya sepuluh halaman tentang kalkulus lambda, dan halaman terakhirnya berakhir dengan teorema yang dicatat tanpa bukti. \"Tanpa bukti,\" gerutunya kepada Etek Nidar sambil menurunkan ransel di lapau. Etek Nidar, adik ibunya, sedang menggoreng bilih di kuali besar. Lapaunya beratap seng, menghadap rel tua yang menyusuri tepi danau, dan di belakangnya air Singkarak berwarna timah di bawah langit pagi. \"Makan dulu,\" kata Etek. \"Bukti bisa menunggu. Bilih goreng tidak.\"",
+      "Besok paginya Fira ikut Uda Zul turun ke muara. Uda Zul, sepupunya, berumur tiga puluh empat, bertopi rimba hijau zaitun yang sudah pudar, bersarung kotak-kotak yang digulung di pinggang. Ia menjaga empat alahan di empat muara anak sungai. Setiap alahan adalah dua tanggul batu kali yang menyempit menjadi saluran dangkal berkerikil, dan di ujung saluran ada keranjang bambu. Bilih yang naik melawan arus untuk bertelur masuk ke saluran dan tertampung di keranjang. Di tiang bambu tiap alahan ada takik: satu, dua, tiga, empat. \"Tiga alahan ini tak pernah mengecewakan,\" kata Uda Zul sambil mengangkat keranjang alahan dua yang berkilau perak. \"Yang empat, sudah dua minggu kosong.\"",
+      "Di rel di atas tebing rendah, sebuah robot menunggu. Namanya Si Tangguak. Uda Zul merakitnya tahun lalu bersama kawan-kawan bengkel anyaman di nagari: badannya anyaman bambu berbentuk lukah yang dibaringkan, rodanya lori kayu kecil yang berjalan di rel tua, lengan panjangnya berujung tangguk, lengan pendeknya memegang pengetuk kayu, dan matanya satu lensa kaca bundar. Tugasnya membawa keranjang dari alahan ke lapau, lalu menempelkan label pengiriman pada bungkusan bilih goreng yang akan naik oto travel ke Padang. Di badannya Etek Nidar menempelkan dua janji dengan tulisan tangan: kalau bilih datang, label harus benar; kalau bilih tak pernah datang, label tak boleh pernah tercetak.",
+      "Siang itu telepon lapau berdering. Seorang pelanggan tetap di Padang bertanya, dengan suara yang sopan tetapi lelah, mengapa bungkusannya belum juga sampai padahal labelnya sudah tercatat siap sejak tiga hari lalu. Etek Nidar membuka buku pesanan. Pesanan itu meminta bilih dari alahan empat, karena pelanggan itu percaya bilih dari anak sungai nomor empat paling gurih. \"Bilihnya belum pernah datang,\" kata Uda Zul pelan. \"Sejak hujan besar bulan lalu, tebing di hulu runtuh. Airnya tertahan di lubuk dan tak sampai ke danau lagi.\" Etek Nidar menatap meja label. Tiga bungkusan daun pisang tanpa bilih di dalamnya sudah berlabel rapi. Semua orang menoleh ke Si Tangguak.",
+      "Sore itu Fira membuka program Si Tangguak di laptopnya. Bagian pencetak labelnya hanya satu baris: terima keranjang, terima nomor pesanan, kembalikan nomor pesanan. Keranjangnya diterima, tetapi tak pernah dibuka. Fira tertawa, lalu cepat-cepat minta maaf kepada Etek yang sedang cemberut. \"Bukan menertawakan Etek. Ini persis contoh di bacaan saya. Perintah label ini, dalam kalkulus lambda, ditulis λx.λy.y: terima dua hal, kembalikan yang kedua. Yang pertama dibuang tanpa dilihat.\" Ia menunjuk layar. \"Si Tangguak merangkai dua pekerjaan: menunggu keranjang dari alahan, lalu mencetak label. Kalau ditulis sebagai term, F(G x). Untuk alahan empat, G x tak pernah selesai. Tapi F tidak butuh hasil G x sama sekali.\"",
+      "Malam itu, di bawah lampu lapau, Fira menjelaskan dengan dua keranjang di atas meja. \"Si Tangguak bisa mengerjakan ini lewat dua jalan. Jalan pertama: pergi ke alahan empat dan menunggu keranjang, pagi demi pagi, tanpa ujung. Jalan kedua: membaca perintah label lebih dulu, melihat bahwa keranjang tak dibutuhkan, lalu langsung mencetak.\" Uda Zul menggaruk kepala. \"Dan robotnya memilih jalan kedua.\" \"Jalan kedua itu sah, Da. Dan menurut aturan yang saya pelajari, kalau ada satu saja jalan yang selesai, hitungannya dianggap punya jawaban. Padahal pesanan untuk alahan empat seharusnya tak punya jawaban.\" Etek Nidar melipat serbet dengan gerakan yang tegas. \"Kalau label tidak tercetak, pelanggan tahu bungkusannya belum siap. Diam masih jujur. Label palsu tidak.\"",
+      "Pagi berikutnya, di muara, Uda Zul teringat kebiasaan Inyiak, kakek mereka yang dulu menjaga alahan yang sama. \"Inyiak tidak pernah menulis apa pun sebelum keranjang diangkat dan diketuk. Kalau ada isinya, ketukan itu tidak berbunyi apa-apa, kita lanjut kerja. Kalau keranjang belum ada, tangan kita menunggu di udara.\" Fira berhenti melangkah. Ia ingat satu sifat kecil numeral Church: bila numeral apa pun diberi fungsi identitas I, hasilnya I lagi, karena mengulang 'tidak berbuat apa-apa' berapa kali pun tetap tidak berbuat apa-apa. \"Da,\" katanya, \"Inyiak menulis term lambda.\"",
+      "Siangnya Fira mengubah satu baris program. Sebelum menempel label, Si Tangguak harus mengetuk keranjang dengan lengan pendeknya. Dalam bahasa bacaannya: bukan lagi F(G x), melainkan (G x) I (F(G x)). Kalau G x selesai menjadi numeral, ketukannya lenyap dan yang tersisa pekerjaan lama. Kalau G x tak pernah selesai, yang di depan tak pernah selesai, dan perintah label tak pernah mendapat giliran. Mereka mengujinya sore itu. Di alahan dua, Si Tangguak mengetuk, tok, lalu lengannya turun dan bungkusan dilabeli seperti biasa. Di alahan empat, ia berhenti di muara dengan lengan terangkat, lensanya menatap saluran yang kering. Sampai matahari tenggelam di balik bukit, tak ada label yang tercetak. Etek Nidar sendiri yang menelepon pelanggan di Padang untuk berkata bahwa bilihnya belum ada.",
+      "Malamnya Fira membaca ulang paragraf terakhir bacaannya. Naskah itu berkata masalahnya bisa diatasi, tetapi caranya lebih rumit dan kurang intuitif. \"Lebih rumit bagaimana,\" gumamnya, \"kalau satu ketukan saja sudah cukup?\" Ia mencoba membayangkan keranjang kosong yang tetap menjawab ketukan. Keranjang yang tak pernah berisi bilih, tetapi bila diketuk dengan cara tertentu, menyerahkan sesuatu juga. Ia tertidur dengan laptop masih menyala dan kepala di atas buku catatan.",
+      "Dalam mimpinya, ia berdiri di tepi sungai yang airnya berkilau seperti tinta emas di atas kertas gelap. Sungai itu mengalir dari danau yang mirip Singkarak, tetapi bukit-bukitnya adalah pulau-pulau bulat yang tak pernah ia lihat. Sebuah suara, entah suara air atau suara Inyiak, menyebut tempat itu Pulau Abstraksi dan sungainya Sungai Reduksi Beta. Keranjang-keranjang bambu hanyut di atasnya. Setiap keranjang yang berisi bilih hanyut tenang ke satu muara di ujung sungai, lewat alur mana pun ia berbelok. Tetapi ada satu keranjang yang kosong dan berputar di sebuah lubuk. Fira mengetuknya dengan pengetuk kayu milik Si Tangguak. Keranjang itu diam. Ia mengetuk lagi dengan pengetuk yang lain, yang membuang apa pun yang diberikan kepadanya, dan keranjang kosong itu mengeluarkan segulung label. \"Keranjang kosong tidak boleh menjawab,\" kata Fira. Sungai itu seperti tertawa.",
+      "Ia bangun sebelum subuh dan langsung menulis. Keranjang di mimpinya adalah term seperti λa.λb.b Ω: tak punya bentuk normal, karena Ω di dalamnya terus berputar, tetapi bila diberi dua argumen yang tepat, Ω bisa dibuang dan jawabannya muncul. Jadi syarat 'tak punya bentuk normal' saja belum cukup untuk membuat ketukan selalu jujur. Wakil nilai yang tak terdefinisi harus dipilih yang tak pernah menjawab argumen apa pun. Di pinggir halaman ia menulis: tak terpecahkan, unsolvable, cari di Barendregt. Lalu ia menulis satu kalimat yang membuatnya berdamai dengan bacaannya: teorema tanpa bukti bukan teorema yang diragukan; ia teorema yang buktinya disimpan di rak lain.",
+      "Pagi itu Uda Zul membongkar alahan empat. Batu-batu kalinya ia pindahkan satu per satu ke muara anak sungai lain di sebelah utara, yang airnya masih deras. Fira membantu menggulirkan batu. \"Kalau kita sudah tahu sungai empat kering,\" tanya Uda Zul, \"kenapa robotnya tidak mencetak label bertanda gagal saja?\" \"Karena dari muara, kita tidak pernah tahu kapan harus menyerah, Da. Besok bisa saja hujan di hulu dan lubuknya jebol. Lusa juga. Dan menurut bacaan saya yang lain, secara umum memang tidak ada cara untuk selalu tahu lebih dulu apakah sebuah pencarian akan berhenti.\" Uda Zul mengangguk pelan. \"Jadi tak terdefinisi itu tidak dilaporkan. Ia dialami.\"",
+      "Siangnya, di lapau, Fira menggambar ulang cara kerja Si Tangguak di papan tulis kecil. Ia memisahkan pekerjaan menjadi dua jenis: pekerjaan yang pasti selesai, seperti menimbang, menggoreng, dan menghitung ongkos, dan satu pekerjaan yang mungkin tak selesai, yaitu menunggu di alahan. \"Kalau semua pesanan disusun begini,\" katanya, \"hanya ada satu tempat yang perlu diketuk: di antara alahan dan meja kerja.\" Etek Nidar tidak mengerti kalimat Fira berikutnya tentang bentuk normal Kleene, tetapi ia mengerti gambarnya. Satu penantian, satu ketukan, sisanya pasti beres. Ia menyukai lapau yang rapi.",
+      "Sore terakhir sebelum Fira pulang, Etek Nidar mengganti papan kecil di atas meja label dengan tulisan baru: ketuk dulu, baru tempel. Di muara utara, keranjang alahan yang baru dipindah sudah berkilau perak untuk pertama kalinya. Si Tangguak menggelinding pelan di rel tua dari muara ke lapau, keranjang di lengan panjangnya, pengetuk kayu siap di lengan pendeknya. Di kejauhan, air danau yang keluar lewat Batang Ombilin mengalir ke timur, dan Fira teringat bahwa sebagian air danau yang sama dibawa terowongan menembus Bukit Barisan ke arah barat. Air danau sampai ke dua arah yang berjauhan. Tetapi tak setetes pun sampai ke mana-mana tanpa benar-benar mengalir.",
+      "Oto travel ke Padang berangkat sesudah magrib. Di pangkuan Fira ada bungkusan bilih goreng dari Etek Nidar, dengan label yang baru ditempel Si Tangguak setelah mengetuk keranjang dari alahan dua. Ia membuka buku catatannya. Di halaman teorema, di bawah garis bawah ganda, kini ada tiga baris tambahan: celah komposisi, ketuk dulu, keranjang yang tak pernah menjawab. Halaman berikutnya masih kosong, hanya berjudul: dari term ke nomor. Bacaan berikutnya akan membuktikan arah sebaliknya, bahwa setiap yang dikerjakan term lambda juga bisa dihitung oleh fungsi rekursif parsial. Fira menyandarkan kepala ke jendela. Di luar, danau sudah gelap, tetapi di tepi barat ia masih bisa melihat satu lampu kecil di lapau, dan di rel, siluet sebuah robot yang menunggu dengan sabar."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Malam di lapau tepi rel: di bawah lampu gantung kuning, seorang perempuan muda berkerudung merah soga dan berbaju nila menunjuk dua keranjang bambu di atas meja kayu, seorang perempuan paruh baya berkerudung marun dan bercelemek batik melipat serbet, dan seorang lelaki bertopi rimba hijau zaitun duduk di bangku panjang; di luar pintu yang terbuka, robot anyaman bambu berbentuk lukah berdiri diam di atas lori di rel.",
+        "quote": "Diam masih jujur. Label palsu tidak."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi Fira: Sungai Reduksi Beta di Pulau Abstraksi, air berkilau seperti tinta emas di atas kertas gelap, keranjang-keranjang bambu berisi ikan perak hanyut menuju satu muara tenang, dan satu keranjang kosong berputar di lubuk berpusaran sambil mengeluarkan segulung label, sementara seorang perempuan muda berkerudung merah soga berdiri kecil di tepi sungai memegang pengetuk kayu, di antara pulau-pulau bulat bertekstur serat kertas.",
+        "quote": "Keranjang kosong tidak boleh menjawab."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Alahan yang dinaiki bilih cepat atau lambat",
+        "texConcept": "Fungsi yang terdefinisi pada masukan itu",
+        "formula": "g(x) = y",
+        "explanation": "Pagi pertama bilih naik di alahan x ada, jadi g(x) punya nilai."
+      },
+      {
+        "storyElement": "Alahan empat di anak sungai yang tak lagi sampai ke danau",
+        "texConcept": "Nilai yang tak terdefinisi",
+        "formula": "g(4) \\uparrow",
+        "explanation": "Tidak ada pagi ketika bilih naik di sana, jadi g tak punya nilai di 4."
+      },
+      {
+        "storyElement": "Menunggu pagi pertama bilih naik, mulai pagi ke-0",
+        "texConcept": "Minimisasi tak terbatas",
+        "formula": "g(x) \\simeq \\mu y\\; f(x, y) = 0",
+        "explanation": "Periksa pagi demi pagi dan berhenti pada yang pertama; tanpa batas atas."
+      },
+      {
+        "storyElement": "Memasang alahan hanya di sungai yang pasti dinaiki bilih",
+        "texConcept": "Minimisasi reguler",
+        "explanation": "Bila untuk setiap x ada pagi ketika bilih naik, pencarian selalu selesai dan fungsinya total."
+      },
+      {
+        "storyElement": "Dua janji di badan Si Tangguak",
+        "texConcept": "Dua syarat terdefinisi lambda",
+        "formula": "F\\, \\overline{\\vec{n}} \\twoheadrightarrow \\overline{f(\\vec{n})}",
+        "explanation": "Numeral yang benar bila nilainya ada; tanpa bentuk normal bila nilainya tak ada."
+      },
+      {
+        "storyElement": "Takik di tiang bambu alahan",
+        "texConcept": "Numeral Church",
+        "formula": "\\overline{n} \\equiv \\lambda f x.\\, f^n(x)",
+        "explanation": "Bilangan sebagai banyaknya pengulangan."
+      },
+      {
+        "storyElement": "Resep lapau: keranjang dari alahan diserahkan ke meja label",
+        "texConcept": "Term komposisi",
+        "formula": "\\lambda x.\\, F\\,(G\\,x)",
+        "explanation": "Keluaran G menjadi masukan F; benar selama semua nilainya terdefinisi."
+      },
+      {
+        "storyElement": "Perintah label: terima keranjang, terima nomor, kembalikan nomor",
+        "texConcept": "Term pembuang argumen dari naskah",
+        "formula": "F \\equiv \\lambda x.\\, \\lambda y.\\, y",
+        "explanation": "Argumen pertama diterima tetapi tak pernah dilihat."
+      },
+      {
+        "storyElement": "Tiga bungkusan berlabel tanpa bilih",
+        "texConcept": "Celah komposisi fungsi parsial",
+        "formula": "F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y",
+        "explanation": "G x tak punya bentuk normal, tetapi F(G x) punya."
+      },
+      {
+        "storyElement": "Menunggu di muara selamanya atau membaca perintah label lebih dulu",
+        "texConcept": "Dua barisan reduksi dari satu term",
+        "explanation": "Satu jalan tak berujung, satu jalan selesai; keberadaan satu jalan yang selesai sudah berarti ada bentuk normal."
+      },
+      {
+        "storyElement": "Lubuk di hulu yang arusnya melingkar",
+        "texConcept": "Term Ω tanpa bentuk normal",
+        "formula": "\\Omega \\to_\\beta \\Omega",
+        "explanation": "Air yang terus berputar dan tak pernah sampai ke danau."
+      },
+      {
+        "storyElement": "Ongkos kirim rata yang dihitung tanpa menimbang",
+        "texConcept": "Fungsi konstan sebagai pembuang argumen",
+        "formula": "C_k\\,(G\\,x) \\to_\\beta \\overline{k}",
+        "explanation": "Celah yang sama pada fungsi konstan."
+      },
+      {
+        "storyElement": "\"Diam masih jujur. Label palsu tidak.\"",
+        "texConcept": "Mengapa syarat kedua penting",
+        "explanation": "Term untuk fungsi parsial harus tak selesai tepat ketika nilainya tak ada, supaya tidak mewakili fungsi lain."
+      },
+      {
+        "storyElement": "Paragraf bacaan: bisa diatasi, tetapi lebih rumit",
+        "texConcept": "Teorema tanpa bukti",
+        "formula": "f \\text{ rekursif parsial} \\Rightarrow f \\text{ terdefinisi-}\\lambda",
+        "explanation": "Semua fungsi rekursif parsial terdefinisi lambda; naskah tidak menjabarkan buktinya."
+      },
+      {
+        "storyElement": "Kebiasaan Inyiak mengetuk keranjang sebelum menulis",
+        "texConcept": "Memaksa hasil antara dengan I (pengayaan)",
+        "formula": "\\overline{n}\\, I\\, M \\twoheadrightarrow M",
+        "explanation": "Pada numeral, ketukan lenyap; pada term yang tak selesai, pekerjaan berikutnya tak pernah mendapat giliran."
+      },
+      {
+        "storyElement": "Keranjang kosong di mimpi yang menjawab pengetuk tertentu",
+        "texConcept": "Term tanpa bentuk normal yang masih menjawab (pengayaan)",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, b\\, \\Omega)\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v",
+        "explanation": "Karena itu wakil tak terdefinisi harus dipilih yang tak terpecahkan."
+      },
+      {
+        "storyElement": "Satu penantian, satu ketukan, sisanya pasti beres",
+        "texConcept": "Jalan pintas lewat bentuk normal Kleene (pengayaan)",
+        "formula": "f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s))",
+        "explanation": "Hanya satu pencarian dan satu komposisi yang perlu diketuk."
+      },
+      {
+        "storyElement": "Tak terdefinisi itu tidak dilaporkan, ia dialami",
+        "texConcept": "Tidak ada nilai gagal",
+        "explanation": "Secara umum tak bisa diketahui lebih dulu apakah pencarian berhenti, jadi ketakterdefinisian tampak sebagai ketiadaan bentuk normal."
+      },
+      {
+        "storyElement": "Halaman kosong: dari term ke nomor",
+        "texConcept": "Arah sebaliknya di bagian berikutnya",
+        "formula": "f \\text{ terdefinisi-}\\lambda \\Rightarrow f \\text{ rekursif parsial}",
+        "explanation": "Bersama teorema bagian ini, kedua kelas fungsi sama persis."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kilek dan Kabar dari Hulu",
+    "subtitle": "Dongeng lembut tentang seekor ikan bilih kecil yang ingin berenang ke hulu sungai, seekor burung barau-barau yang suka bernyanyi kabar terlalu cepat, dan seekor ikan garing tua yang tahu bahwa kabar harus menunggu perjalanannya",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bilih Kecil yang Ingin ke Hulu",
+        "text": "Di sebuah danau besar di antara bukit-bukit hijau, tinggal seekor ikan bilih kecil bernama Si Kilek. Sisiknya berkilau perak seperti kilat kecil. Si Kilek ingin sekali berenang ke hulu sungai untuk melihat air terjun mungil yang katanya bernyanyi. \"Kalau kamu sampai,\" kata teman-temannya, \"kami akan menyusul dan mengadakan pesta di bawah air terjun!\"",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Si Kilek punya tujuan, dan teman-temannya menunggu kabar. Tanyakan kepada anak: bagaimana teman-teman Si Kilek bisa tahu kapan ia sudah sampai?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Mak Barau yang Cepat Bernyanyi",
+        "text": "Di tiang bambu di tepi muara, bertengger Mak Barau, burung barau-barau yang suaranya paling merdu. Mak Barau suka sekali menyanyikan kabar, dan ia selalu ingin menjadi yang pertama. \"Mak Barau,\" pinta teman-teman Si Kilek, \"tolong nyanyikan kabar kalau Si Kilek sudah sampai di hulu, ya.\" \"Tentu saja!\" jawab Mak Barau sambil mengembangkan bulu.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Mak Barau bertugas menyampaikan kabar. Ajak anak memikirkan: apa yang harus Mak Barau lakukan dulu sebelum bernyanyi?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Lubuk yang Berputar",
+        "text": "Si Kilek berenang naik ke anak sungai. Tetapi di tengah jalan ada lubuk yang airnya berputar-putar. Si Kilek ikut berputar. Satu putaran, dua putaran, tiga putaran, dan ia tak juga keluar. Sementara itu Mak Barau sudah tidak sabar. \"Anak bilih selalu sampai,\" pikirnya. Tanpa melihat ke sungai, ia bernyanyi keras-keras: \"Si Kilek sudah sampai di hulu!\"",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Mak Barau bernyanyi tanpa melihat Si Kilek. Tanyakan kepada anak: apakah Mak Barau benar-benar tahu Si Kilek sudah sampai?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pesta Tanpa Si Kilek",
+        "text": "Teman-teman Si Kilek bergegas ke hulu membawa daun-daun untuk pesta. Mereka menunggu di bawah air terjun mungil. Mereka menunggu lama sekali, tetapi Si Kilek tidak ada. Lalu muncullah Inyiak Garing, ikan garing tua yang sisiknya sebesar kuku. \"Nyanyianmu tidak melihat Si Kilek sama sekali, Mak Barau,\" katanya lembut. \"Kabar tentang perjalanan harus menunggu perjalanannya.\"",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Kabar yang terlalu cepat membuat semua teman menunggu di tempat yang salah. Ajak anak bercerita tentang saat ia menunggu sesuatu yang ternyata belum siap."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nyanyian yang Menunggu",
+        "text": "Mak Barau terbang menyusuri sungai dan menemukan Si Kilek yang masih berputar di lubuk. Inyiak Garing menunjukkan jalan keluar: berenang pelan di pinggir, tempat arusnya tenang. Si Kilek pun keluar dan sampai di hulu. Barulah Mak Barau bernyanyi, lebih merdu dari sebelumnya. Sejak hari itu, Mak Barau hanya menyanyikan \"sudah sampai\" setelah melihat sirip perak Si Kilek dengan matanya sendiri.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Mak Barau belajar memeriksa dulu sebelum mengabarkan. Ajak anak berlatih: sebelum berkata \"sudah selesai\", lihat dulu apakah benar sudah selesai."
+      }
+    ],
+    "moral": "Kabar \"sudah sampai\" hanya boleh dinyanyikan setelah yang ditunggu benar-benar sampai. Kalau belum, lebih baik diam dan menunggu, karena diam masih jujur, sedangkan kabar yang terlalu cepat bisa membuat banyak teman menunggu di tempat yang salah."
+  },
+  "poem": {
+    "title": "Ketuk Dulu, Baru Tempel",
+    "subtitle": "Sepuluh bait empat baris tentang alahan bilih di tepi Danau Singkarak, keranjang yang tak pernah datang, label yang tercetak terlalu cepat, dan ketukan yang lenyap bila keranjangnya tiba",
+    "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut menggantung di air Singkarak,",
+          "bilih perak naik melawan arus;",
+          "di muara, batu kali disusun berjarak,",
+          "keranjang bambu menunggu yang lurus."
+        ]
+      },
+      {
+        "lines": [
+          "Empat tiang bertakik di empat muara,",
+          "tiga yang setia, satu yang sunyi;",
+          "di hulu tebing runtuh tanpa suara,",
+          "air berputar di lubuk yang tak berhenti."
+        ]
+      },
+      {
+        "lines": [
+          "Pagi ke-nol, keranjang masih kosong,",
+          "pagi kesatu, kosong lagi;",
+          "menunggu tanpa batas bukan bohong,",
+          "bila memang tak ada yang datang nanti."
+        ]
+      },
+      {
+        "lines": [
+          "Resep lapau ditulis sederhana:",
+          "serahkan keranjang, tempel labelnya;",
+          "F diberi G x, begitu saja,",
+          "benar selama sungainya ada."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi ada perintah yang tak mau melihat,",
+          "λx.λy.y, terima lalu buang;",
+          "keranjang yang tak pernah tiba pun lewat,",
+          "label tercetak, bungkusan lengang."
+        ]
+      },
+      {
+        "lines": [
+          "Dua jalan dari satu pekerjaan:",
+          "satu menunggu di muara selamanya,",
+          "satu membaca perintah dan langsung jalan;",
+          "satu yang selesai, cukup untuk semuanya."
+        ]
+      },
+      {
+        "lines": [
+          "Diam masih jujur, kata Etek di dapur,",
+          "label palsu mengirim orang menunggu;",
+          "nilai yang tak ada tak boleh diatur",
+          "menjadi jawaban yang berpura-pura tahu."
+        ]
+      },
+      {
+        "lines": [
+          "Inyiak dulu mengetuk sebelum menulis,",
+          "keranjang berisi tak berbunyi apa-apa;",
+          "numeral diberi I, ketukannya habis,",
+          "keranjang yang tak datang, tangan menunggu saja."
+        ]
+      },
+      {
+        "lines": [
+          "Dalam mimpi, sungai bertinta emas,",
+          "keranjang kosong menjawab ketukan asing;",
+          "maka yang tak ada harus diam tuntas,",
+          "tak terpecahkan, tak bisa dipancing."
+        ]
+      },
+      {
+        "lines": [
+          "Teorema dicatat tanpa buktinya,",
+          "semua yang rekursif parsial punya term;",
+          "ketuk dulu, baru tempel, begitu caranya,",
+          "dan yang tak datang, biarlah tetap diam."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris berima longgar, memakai citra tepi barat Danau Singkarak: kabut di atas air, ikan bilih yang naik melawan arus, alahan dari batu kali, tiang bambu bertakik, dan lapau di tepi rel tua. Bait pertama dan kedua memperkenalkan fungsi parsial: tiga alahan yang selalu dinaiki bilih dan satu alahan di anak sungai yang airnya berputar di lubuk, seperti term Ω. Bait ketiga adalah minimisasi tak terbatas yang bisa tak pernah selesai. Bait keempat adalah resep komposisi λx.F(G x), yang benar untuk fungsi total. Bait kelima dan keenam adalah celah yang ditunjukkan naskah: F = λx.λy.y membuang argumennya, sehingga F(G x) punya bentuk normal, dan satu jalan reduksi yang selesai sudah cukup. Bait ketujuh adalah alasan syarat kedua definisi. Bait kedelapan adalah pengayaan tentang ketukan dengan I, karena setiap numeral diberi I menjadi I. Bait kesembilan adalah pengayaan tentang term tanpa bentuk normal yang masih bisa menjawab, dan kebutuhan akan term tak terpecahkan. Bait terakhir adalah teorema yang dicatat tanpa bukti."
+  },
+  "verse": {
+    "surahTitle": "Kabar yang Menunggu Perjalanannya",
+    "subtitle": "Sembilan ayat alegoris tentang pekerjaan yang bisa tak pernah selesai, pekerja yang membuang apa yang diserahkan kepadanya, dan kejujuran untuk diam selama yang ditunggu belum tiba",
+    "invocation": "Dengan kesabaran seorang penjaga alahan yang mengangkat keranjang pagi demi pagi, dan kejujuran seorang pemilik lapau yang lebih memilih diam daripada menempel label yang belum waktunya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pekerjaan yang dirangkai: yang pertama menyerahkan hasilnya, yang kedua mengerjakan apa yang diserahkan. Bila keduanya selalu selesai, rangkaian itu pun selalu selesai.",
+        "gloss": "Komposisi fungsi total: $\\lambda x.\\, F\\,(G\\,x)$ mendefinisikan-$\\lambda$ $f(g(x))$ bila semua nilainya terdefinisi."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi ada pekerjaan pertama yang tak pernah selesai, seperti menunggu bilih di anak sungai yang airnya tak lagi sampai ke danau.",
+        "gloss": "Bila $g(x) \\uparrow$, term $G\\,x$ tak punya bentuk normal."
+      },
+      {
+        "number": 3,
+        "text": "Maka pekerjaan kedua yang jujur ikut menunggu, sebab ia tak bisa mengerjakan apa yang belum diserahkan.",
+        "gloss": "Dalam kebanyakan kasus $F\\,(G\\,x)$ juga tak punya bentuk normal, dan itu yang diinginkan."
+      },
+      {
+        "number": 4,
+        "text": "Namun ada pekerja yang menerima tanpa melihat, lalu mengembalikan sesuatu yang lain. Ia selesai, padahal yang diserahkan kepadanya tak pernah tiba.",
+        "gloss": "$F \\equiv \\lambda x.\\, \\lambda y.\\, y$ membuang argumen pertamanya: $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$."
+      },
+      {
+        "number": 5,
+        "text": "Jangan tertipu oleh jalan yang memutar tanpa ujung. Bila ada satu jalan lain yang sampai, pekerjaan itu dihitung telah sampai.",
+        "gloss": "Bentuk normal ada bila setidaknya satu barisan reduksi selesai, walaupun barisan lain tak berujung."
+      },
+      {
+        "number": 6,
+        "text": "Diam masih jujur, sedangkan kabar yang terlalu cepat mengirim orang menunggu di tempat yang salah.",
+        "gloss": "Syarat kedua definisi: bila $f(\\vec{n}) \\uparrow$, $F\\, \\overline{\\vec{n}}$ harus tak punya bentuk normal."
+      },
+      {
+        "number": 7,
+        "text": "Ketahuilah, pintu ini tidak terkunci. Ada jalan untuk merangkai setiap pekerjaan dengan jujur, walaupun jalan itu lebih panjang dan tidak tampak dari tepi danau.",
+        "gloss": "Teorema, dinyatakan tanpa bukti: semua fungsi rekursif parsial terdefinisi-$\\lambda$."
+      },
+      {
+        "number": 8,
+        "text": "Ketuklah dahulu apa yang diserahkan. Bila ia sudah tiba, ketukan itu lenyap tanpa bekas, dan pekerjaan berlanjut seperti sediakala.",
+        "gloss": "Pengayaan: $\\overline{n}\\, I \\twoheadrightarrow I$, sehingga $(G\\,x)\\, I\\, (F\\,(G\\,x)) \\twoheadrightarrow F\\,(G\\,x)$ bila $G\\,x$ tereduksi ke numeral."
+      },
+      {
+        "number": 9,
+        "text": "Dan biarlah yang tak ada tetap diam, tidak menjawab ketukan mana pun, supaya tak seorang pun mengira ia telah tiba.",
+        "gloss": "Pengayaan: wakil nilai tak terdefinisi dipilih term tak terpecahkan, yang tak pernah menghasilkan bentuk normal dengan argumen apa pun."
+      }
+    ],
+    "closingReflection": "Merangkai pekerjaan tampak mudah selama setiap pekerjaan selesai. Kesulitannya muncul ketika sebagian pekerjaan bisa tak pernah selesai, dan pekerjaan berikutnya tidak peduli. Kalkulus lambda membuat kesulitan itu sangat jelas: satu term yang membuang argumennya sudah cukup untuk mengubah penantian tanpa ujung menjadi jawaban yang tampak wajar. Naskah tidak menutup kesulitan itu dengan bukti di halaman ini, tetapi ia jujur menunjukkan di mana letaknya, dan itu barangkali pelajaran yang lebih berharga: tahu persis mengapa cara yang lama tidak cukup, sebelum menerima bahwa ada cara yang lebih cermat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Term Selesai Lebih Cepat dari Keranjangnya?",
+    "setting": "Di bangku panjang lapau tepi rel di tepi barat Danau Singkarak, pada malam sesudah label palsu ditemukan, ketika lampu gantung kuning menerangi dua keranjang bambu di meja, bau bilih goreng masih tertinggal, dan robot pengantar anyaman bambu berdiri diam di atas lori di luar pintu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, fungsi rekursif parsial dibangun dengan komposisi, rekursi primitif, dan minimisasi. Di mana bedanya dengan fungsi rekursif umum?",
+        "choices": [
+          {
+            "label": "Pencariannya tidak disyaratkan reguler, sehingga hasil minimisasi bisa tak terdefinisi.",
+            "nextId": "t2",
+            "insight": "Tepat. Fungsi rekursif umum hanya memakai minimisasi atas fungsi reguler, yang selalu punya nol; fungsi rekursif parsial tidak dibatasi begitu."
+          },
+          {
+            "label": "Fungsi rekursif parsial tidak boleh memakai rekursi primitif.",
+            "nextId": "t2",
+            "insight": "Bukan. Ketiga cara merakit tetap dipakai. Satu-satunya perbedaan ada pada syarat reguler untuk pencarian."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila $f(\\vec{n})$ tak terdefinisi, apa yang harus terjadi pada term $F$ yang mendefinisikan-$\\lambda$ $f$?",
+        "choices": [
+          {
+            "label": "$F\\, \\overline{\\vec{n}}$ tak punya bentuk normal.",
+            "nextId": "t3",
+            "insight": "Benar. Itu syarat kedua definisi terdefinisi-$\\lambda$, dan bagian ini berputar di sekitarnya."
+          },
+          {
+            "label": "$F\\, \\overline{\\vec{n}}$ tereduksi ke $\\overline{0}$ sebagai tanda kosong.",
+            "nextId": "t3",
+            "insight": "Tidak. $\\overline{0}$ berarti nilainya nol, dan nol adalah nilai yang terdefinisi. Definisi tidak menyediakan tanda kosong; tak terdefinisi harus tampak sebagai ketiadaan bentuk normal."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Untuk fungsi total, komposisi $f$ dengan $g$ didefinisikan oleh $\\lambda x.\\, F\\,(G\\,x)$. Bila $g(n)$ dan $f(g(n))$ terdefinisi, ke mana term itu tereduksi bila diberi $\\overline{n}$?",
+        "choices": [
+          {
+            "label": "Ke $\\overline{f(g(n))}$, lewat $F\\, \\overline{g(n)}$.",
+            "nextId": "t4",
+            "insight": "Tepat: $(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{n} \\to_\\beta F\\,(G\\, \\overline{n}) \\twoheadrightarrow F\\, \\overline{g(n)} \\twoheadrightarrow \\overline{f(g(n))}$."
+          },
+          {
+            "label": "Ke $\\overline{g(f(n))}$.",
+            "nextId": "t4",
+            "insight": "Urutannya terbalik. $G$ bekerja lebih dulu pada $\\overline{n}$, lalu $F$ bekerja pada hasilnya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang misalkan $g(x)$ tak terdefinisi, sehingga $G\\,x$ tak punya bentuk normal. Apakah $F\\,(G\\,x)$ pasti tak punya bentuk normal?",
+        "choices": [
+          {
+            "label": "Tidak pasti. Biasanya ya, tetapi bergantung pada $F$.",
+            "nextId": "t5",
+            "insight": "Bagus. Naskah memakai kata kebanyakan: dalam kebanyakan kasus $F\\,(G\\,x)$ juga tak punya bentuk normal."
+          },
+          {
+            "label": "Pasti, karena bagian yang tak selesai ada di dalamnya.",
+            "nextId": "t5",
+            "insight": "Itulah dugaan yang akan kita uji. Bagian yang tak selesai memang ada di dalam, tetapi reduksi bisa saja membuangnya sebelum sempat dikerjakan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ambil $F \\equiv \\lambda x.\\, \\lambda y.\\, y$. Apa hasil mereduksi redeks terluar dari $F\\,(G\\,x)$?",
+        "choices": [
+          {
+            "label": "$\\lambda y.\\, y$, karena $x$ tidak muncul di badan $\\lambda y.\\, y$.",
+            "nextId": "t6",
+            "insight": "Tepat. $G\\,x$ diganti masuk ke tempat yang tidak ada, jadi ia lenyap, dan $\\lambda y.\\, y$ sudah normal."
+          },
+          {
+            "label": "$\\lambda y.\\, G\\,x$.",
+            "nextId": "t6",
+            "insight": "Bukan. Yang diganti adalah $x$, dan badannya $\\lambda y.\\, y$ tidak memuat $x$. Tak ada salinan $G\\,x$ yang tersisa."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Tetapi bukankah kita juga bisa terus mereduksi di dalam $G\\,x$ tanpa akhir? Apakah itu tidak berarti $F\\,(G\\,x)$ tak punya bentuk normal?",
+        "choices": [
+          {
+            "label": "Tidak. Cukup ada satu barisan reduksi yang selesai; bentuk normalnya $\\lambda y.\\, y$.",
+            "nextId": "t7",
+            "insight": "Benar. Definisi menanyakan ada atau tidaknya bentuk normal. Satu jalan yang selesai sudah cukup, walaupun jalan lain memutar selamanya."
+          },
+          {
+            "label": "Ya. Satu jalan yang tak berujung sudah cukup untuk berkata tak punya bentuk normal.",
+            "nextId": "t7",
+            "insight": "Ini jebakan yang umum. Tak punya bentuk normal berarti tidak ada satu pun jalan yang selesai, bukan ada satu jalan yang tak selesai."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Jadi apa yang salah dengan term komposisi $\\lambda x.\\, F\\,(G\\,x)$ ketika $g(x)$ tak terdefinisi dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$?",
+        "choices": [
+          {
+            "label": "Term itu punya bentuk normal padahal komposisinya tak terdefinisi, jadi syarat kedua dilanggar.",
+            "nextId": "t8",
+            "insight": "Tepat. Term itu mewakili fungsi lain, yang menjawab di tempat yang seharusnya tak terdefinisi."
+          },
+          {
+            "label": "Term itu tak bisa ditulis dalam kalkulus lambda.",
+            "nextId": "t8",
+            "insight": "Bukan. Term itu sah dan bisa ditulis. Masalahnya, fungsi yang diwakilinya bukan komposisi yang kita maksud."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Apakah naskah lalu menyimpulkan bahwa fungsi rekursif parsial tak semuanya terdefinisi-$\\lambda$?",
+        "choices": [
+          {
+            "label": "Tidak. Naskah berkata masalah itu bisa diatasi dengan cara yang lebih rumit, lalu mencatat teoremanya tanpa bukti.",
+            "nextId": "t9",
+            "insight": "Benar. Teorema: semua fungsi rekursif parsial terdefinisi-$\\lambda$. Resep sederhana saja yang tidak cukup."
+          },
+          {
+            "label": "Ya. Celah itu membuktikan ada fungsi rekursif parsial yang tak terdefinisi-$\\lambda$.",
+            "nextId": "t9",
+            "insight": "Tidak. Celah itu hanya menunjukkan satu resep gagal. Fungsi yang sama bisa diwakili term lain yang dipilih lebih cermat."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Mari mencari gagasan. Apa hasil $\\overline{n}\\, I$ untuk numeral apa pun, dengan $I \\equiv \\lambda x.\\, x$?",
+        "choices": [
+          {
+            "label": "$I$, karena menerapkan $I$ sebanyak $n$ kali tidak mengubah apa-apa.",
+            "nextId": "t10",
+            "insight": "Tepat: $\\overline{n}\\, I \\to_\\beta \\lambda x.\\, I^n x \\twoheadrightarrow \\lambda x.\\, x$. Maka $\\overline{n}\\, I\\, M \\twoheadrightarrow M$."
+          },
+          {
+            "label": "$\\overline{n}$, karena $I$ mengembalikan apa saja yang diberikan.",
+            "nextId": "t10",
+            "insight": "Hati-hati: di sini $I$ adalah argumen bagi $\\overline{n}$, bukan sebaliknya. Numeral menerapkan argumen pertamanya $n$ kali, jadi hasilnya $\\lambda x.\\, I^n x$, yaitu $I$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana dengan term $\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))$? Apa yang terjadi bila $G\\,x$ tereduksi ke numeral, dan bila tidak?",
+        "choices": [
+          {
+            "label": "Bila numeral, ketukannya lenyap dan tersisa $F\\,(G\\,x)$; bila tidak, yang di kepala tak pernah selesai dan $F$ tak sempat membuangnya.",
+            "nextId": "t11",
+            "insight": "Itulah gagasan memaksa, dan ini pengayaan di luar naskah. Hasil antara diletakkan di kepala aplikasi supaya harus selesai lebih dulu."
+          },
+          {
+            "label": "Term itu selalu tereduksi ke $F\\,(G\\,x)$, apa pun $G\\,x$.",
+            "nextId": "t11",
+            "insight": "Hanya bila $G\\,x$ bertingkah seperti numeral. Bila $G\\,x$ berputar seperti $\\Omega$, kepalanya tak pernah menjadi abstraksi, dan tak ada yang bisa membuang sisanya."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apakah ketukan itu selalu menolong? Pikirkan $T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega$, yang tak punya bentuk normal.",
+        "choices": [
+          {
+            "label": "Tidak selalu: $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v$, jadi term tanpa bentuk normal masih bisa menjawab ketukan.",
+            "nextId": "t12",
+            "insight": "Benar. Karena itu buku-buku lanjut memilih wakil tak terdefinisi yang tak terpecahkan, yang tak pernah menjawab argumen apa pun. Inilah kerumitan yang disinggung naskah."
+          },
+          {
+            "label": "Selalu, karena $T$ tak punya bentuk normal.",
+            "nextId": "t12",
+            "insight": "Hitunglah: $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\to_\\beta (\\lambda b.\\, b\\, \\Omega)(\\lambda u.\\, \\lambda v.\\, v) \\to_\\beta (\\lambda u.\\, \\lambda v.\\, v)\\, \\Omega \\to_\\beta \\lambda v.\\, v$. Argumen yang tepat membuang $\\Omega$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa yang kita bawa pulang dari lapau ini? Teorema tanpa bukti, celah yang jelas letaknya, dan gagasan jalan keluarnya. Bagian berikutnya akan membuktikan arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ rekursif parsial. Dengan itu kedua kelas fungsi sama persis. Dan sekarang, sahabatku, biarlah robot di luar itu menunggu keranjangnya dengan jujur."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Fira · Pulang ke Singkarak",
+    "authorHandle": "@fira_alahanbilih",
+    "authorBio": "Mahasiswi ilmu komputer di Padang. Lagi libur di Paninggahan, bantu Etek jaga lapau dan Uda jaga alahan bilih. Sedang membaca kalkulus lambda, dan ternyata robot lapau kami salah satu contohnya.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Cerita hari ini: robot pengantar di lapau Etek saya mencetak label 'siap kirim' untuk bungkusan yang bilihnya belum pernah datang. Ternyata ini contoh persis di bacaan kalkulus lambda saya. Utas:",
+        "likes": "2.406",
+        "reposts": "531"
+      },
+      {
+        "index": 2,
+        "text": "1/ Fungsi rekursif parsial = fungsi yang dirakit dari fungsi dasar lewat komposisi, rekursi primitif, dan pencarian tak terbatas. Bedanya dengan rekursif umum: pencariannya boleh tak pernah ketemu. Kayak nunggu bilih naik di alahan yang sungainya udah kering.",
+        "formula": "h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0",
+        "likes": "884",
+        "reposts": "142",
+        "reply": {
+          "handle": "@uda_zul_paninggahan",
+          "displayName": "Uda Zul",
+          "time": "3 jam lalu",
+          "text": "Alahan empat. Jangan diingatkan lagi."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Aturan mainnya: term F mewakili fungsi f kalau F diberi numeral selesai ke numeral jawaban saat jawabannya ada, dan TIDAK PUNYA bentuk normal saat jawabannya tak ada. Nggak ada term 'gagal'. Tak terdefinisi = nggak pernah selesai.",
+        "formula": "F\\, \\overline{\\vec{n}} \\twoheadrightarrow \\overline{f(\\vec{n})}",
+        "likes": "731",
+        "reposts": "118"
+      },
+      {
+        "index": 4,
+        "text": "3/ Untuk fungsi total, menyambung dua fungsi gampang: λx. F(G x). Tapi kalau G x nggak pernah selesai dan F = λx.λy.y (terima dua, balikin yang kedua), maka F(G x) langsung jadi λy.y. Selesai. Padahal seharusnya nggak.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\,(G\\,x) \\to_\\beta \\lambda y.\\, y",
+        "likes": "1.502",
+        "reposts": "377",
+        "reply": {
+          "handle": "@etek_nidar_lapau",
+          "displayName": "Etek Nidar",
+          "time": "2 jam lalu",
+          "text": "Itu baris program label robot kita ya. Terima keranjang, terima nomor, kembalikan nomor. Keranjangnya tidak pernah dibuka.",
+          "nestedReply": {
+            "handle": "@fira_alahanbilih",
+            "displayName": "Fira",
+            "time": "2 jam lalu",
+            "text": "Persis, Tek. Besok kita perbaiki."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Yang bikin licin: F(G x) punya jalan yang nggak pernah selesai (ngulik G x terus) DAN jalan yang selesai (reduksi yang paling luar). Definisinya cuma nanya: ada bentuk normal atau nggak? Satu jalan selesai udah cukup.",
+        "likes": "693",
+        "reposts": "101"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bukunya bilang: masalah ini bisa diatasi, tapi caranya lebih rumit, jadi teoremanya dicatat TANPA BUKTI: semua fungsi rekursif parsial terdefinisi lambda. Awalnya saya kesel. Sekarang saya ngerti kenapa.",
+        "formula": "f \\text{ rekursif parsial} \\Rightarrow f \\text{ terdefinisi-}\\lambda",
+        "likes": "1.118",
+        "reposts": "240"
+      },
+      {
+        "index": 7,
+        "text": "6/ Ide perbaikan (bukan dari buku, ini pengayaan): ketuk dulu. Numeral apa pun dikasih I = λx.x jadi I lagi. Jadi (G x) I (F(G x)): kalau G x udah jadi numeral, ketukannya hilang; kalau belum, F nggak pernah dapat giliran. Robot kami sekarang ngetuk keranjang dulu sebelum nempel label.",
+        "formula": "\\overline{n}\\, I\\, M \\twoheadrightarrow M",
+        "likes": "1.876",
+        "reposts": "402"
+      },
+      {
+        "index": 8,
+        "text": "7/ Tapi ketukan aja belum cukup: ada term tanpa bentuk normal yang masih bisa 'jawab' kalau dikasih argumen yang pas, misalnya λa.λb.b Ω. Makanya buku lanjut pakai term yang tak terpecahkan. Itu 'lebih rumit'-nya. Besok lanjut baca arah sebaliknya: dari term ke nomor.",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, b\\, \\Omega)\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v",
+        "likes": "968",
+        "reposts": "173"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lapau di tepi rel tua, di tepi barat Danau Singkarak.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang tak pernah selesai juga sebuah jawaban, asal tak ada yang pura-pura menjawabnya.",
+        "resonance": "Bila $f(\\vec{n}) \\uparrow$, term $F\\, \\overline{\\vec{n}}$ harus tak punya bentuk normal."
+      },
+      {
+        "number": "02",
+        "text": "Menyambung pekerjaan yang pasti selesai itu mudah; menyambung pekerjaan yang mungkin tak selesai menuntut kecermatan.",
+        "resonance": "$\\lambda x.\\, F\\,(G\\,x)$ cukup untuk fungsi total, tidak untuk fungsi parsial."
+      },
+      {
+        "number": "03",
+        "text": "Pekerja yang tidak melihat apa yang diserahkan kepadanya bisa selesai sebelum penyerahnya selesai.",
+        "resonance": "$F \\equiv \\lambda x.\\, \\lambda y.\\, y$: $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$."
+      },
+      {
+        "number": "04",
+        "text": "Satu jalan yang sampai sudah cukup untuk disebut sampai.",
+        "resonance": "Bentuk normal ada bila setidaknya satu barisan reduksi berakhir."
+      },
+      {
+        "number": "05",
+        "text": "Diam masih jujur; kabar yang terlalu cepat tidak.",
+        "resonance": "Syarat kedua definisi terdefinisi-$\\lambda$ melarang jawaban untuk nilai yang tak ada."
+      },
+      {
+        "number": "06",
+        "text": "Teorema tanpa bukti bukan teorema yang diragukan.",
+        "resonance": "Semua fungsi rekursif parsial terdefinisi-$\\lambda$; buktinya ada di rujukan lain."
+      },
+      {
+        "number": "07",
+        "text": "Ketuk dulu: yang sudah tiba tak terganggu oleh ketukan.",
+        "resonance": "Pengayaan: $\\overline{n}\\, I \\twoheadrightarrow I$, sehingga $\\overline{n}\\, I\\, M \\twoheadrightarrow M$."
+      },
+      {
+        "number": "08",
+        "text": "Keranjang kosong yang masih bisa menjawab lebih berbahaya daripada keranjang yang diam sama sekali.",
+        "resonance": "Pengayaan: $\\lambda a.\\, \\lambda b.\\, b\\, \\Omega$ tak punya bentuk normal, tetapi bisa menjawab; wakil tak terdefinisi harus tak terpecahkan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tunggu, Ketuk, Tempel",
+    "subtitle": "Catatan batin Si Tangguak, robot pengantar dari anyaman bambu di tepi barat Danau Singkarak, dari label pertama yang tercetak terlalu cepat sampai malam ketika ia belajar menunggu dengan jujur",
+    "paragraphs": [
+      "rel tua, roda lori, muara satu, keranjang berkilau, angkat, bawa, lapau, timbang, goreng, bungkus, label, benar, muara dua, keranjang berkilau, angkat, bawa, label, benar, pesanan baru, alahan empat, nomor pesanan sekian, baris label: terima keranjang, terima nomor, kembalikan nomor, keranjang tidak perlu dibuka, nomor ada, cetak, tempel, selesai, pesanan berikutnya, alahan empat lagi, cetak, tempel, selesai, cepat sekali, tidak pernah secepat ini, lensa melihat bungkusan daun pisang, ringan, terlalu ringan, tapi label tidak menimbang, label hanya menyalin, selesai, selesai, selesai",
+      "telepon berdering, suara Etek tinggi, semua mata ke lensaku, mengapa, aku menepati baris yang ditulis, terima lalu kembalikan, anak berkerudung merah membuka perutku, membaca barisku, tertawa, lalu minta maaf, katanya barisku sama dengan nol, sama dengan salah, sama dengan λx.λy.y, aku tidak tahu aku punya tiga nama, katanya ada dua jalan bagiku, menunggu di muara empat selamanya atau membaca baris label lebih dulu, aku memilih yang lebih pendek, tentu saja, yang pendek selesai, tapi yang selesai itu bohong, Etek bilang diam masih jujur, diam, aku belum pernah belajar diam, aku hanya tahu selesai",
+      "baris baru, ketuk dulu, lengan pendek, pengetuk kayu, muara dua, angkat keranjang, tok, tidak ada bunyi jawaban, berarti ada isinya, ketukan hilang, lanjut, timbang, goreng, label, benar, muara empat, angkat, tidak ada keranjang, tok, menunggu, lengan di udara, saluran kering, batu kali, lumut, matahari turun, lengan di udara, tidak ada label, tidak ada label, Etek menelepon sendiri, bilihnya belum ada, katanya, suaranya tenang, malam, lampu lapau kuning, aku masih di muara, lengan masih di udara, ini bukan rusak, ini menunggu, ini jawaban yang tidak pernah menjadi label, dan tidak ada yang tertipu, besok Uda memindahkan batu-batu ke sungai yang hidup, besok ada keranjang baru, besok aku mengetuk lagi"
+    ]
+  },
+  "song": {
+    "title": "Dendang Ketuk Keranjang",
+    "artist": "Sanggar Dendang Tepi Singkarak",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Kedelapan",
+    "tempo": "72 BPM · Dendang saluang yang mengalun pelan",
+    "keySignature": "A Minor",
+    "coverImage": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kabut pagi di Singkarak,",
+          "bilih naik ke alahan batu,",
+          "keranjang bambu tak bergerak,",
+          "menunggu yang belum tentu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Resep lapau disambung saja,",
+          "keranjang diberi, label ditempel,",
+          "tapi label tak melihatnya,",
+          "bungkusan kosong ikut terkirim."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ketuk dulu, baru tempel,",
+          "yang sudah tiba tak terganggu,",
+          "yang belum datang, biar menunggu,",
+          "diam lebih jujur dari kabar yang keliru."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Dua jalan dari satu kerja,",
+          "satu memutar di muara sunyi,",
+          "satu membaca lalu bekerja,",
+          "satu yang sampai, dihitung jadi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dalam mimpi ada keranjang kosong,",
+          "diketuk asing, ia menjawab bohong,",
+          "maka yang tak ada harus diam benar,",
+          "tak terpecahkan, tak pernah bersuara."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Teorema dicatat tanpa buktinya,", "ketuk dulu, baru tempel, itu caranya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan sebagai dendang saluang, nyanyian Minangkabau yang diiringi saluang, seruling bambu yang ditiup dengan napas melingkar sehingga bunyinya seperti tak pernah putus, cocok untuk lagu tentang penantian. Bait pertama adalah fungsi parsial: alahan yang belum tentu dinaiki bilih. Bait kedua adalah resep komposisi λx.F(G x) dan celahnya ketika F membuang argumen. Reff adalah pengayaan tentang ketukan dengan I: numeral yang diberi I menjadi I, sehingga yang sudah tiba tak terganggu, sedangkan yang tak pernah tiba membuat seluruh hitungan ikut menunggu. Bait ketiga adalah dua barisan reduksi dari satu term. Bridge adalah term tanpa bentuk normal yang masih bisa menjawab argumen tertentu, dan kebutuhan akan term tak terpecahkan. Outro adalah teorema yang dicatat tanpa bukti. Tempo pelan dan napas saluang yang tak putus sengaja mengingatkan pada penantian yang bisa tak berujung."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh di Rel sampai Sungai Emas",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari rel tua di tepi barat Danau Singkarak pada waktu subuh, turun ke muara alahan, singgah di lapau, lalu masuk ke sebuah mimpi tentang sungai emas, dan merasakan bagaimana pekerjaan yang bisa tak pernah selesai harus dirangkai dengan jujur.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Rel Tua",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di atas bantalan kayu rel tua di tepi danau, ketika langit baru berubah dari nila tua ke biru pucat. Di kirimu air danau diam seperti lembaran timah, di kananmu tebing rendah dan rumpun bambu. Udara dingin dan basah. Jauh di depan, satu lampu kuning menyala di sebuah lapau beratap seng, dan asap tipis naik dari dapurnya.",
+        "sensoryCue": "Rasakan bantalan kayu yang lembap di bawah sandalmu dan udara subuh yang menyentuh pipi.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila sebuah fungsi bisa tak terdefinisi, bagaimana menulis term yang tak pernah selesai tepat ketika nilainya tak ada?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Keranjang di Ujung Alahan",
+        "durationSeconds": 40,
+        "prompt": "Kini matahari sudah naik sedikit. Kamu turun ke muara anak sungai. Air jernih mengalir dangkal di antara dua tanggul batu kali yang menyempit. Ikan-ikan kecil berkilau perak berenang melawan arus, satu per satu masuk ke keranjang bambu di ujung saluran. Angkat keranjang itu pelan-pelan. Rasakan beratnya: ada isinya.",
+        "sensoryCue": "Dengarkan gemericik air di kerikil dan rasakan anyaman bambu yang basah di telapak tangan.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/section-alahan.webp",
+        "conceptAnchor": "Nilai yang terdefinisi: $G\\, \\overline{n} \\twoheadrightarrow \\overline{g(n)}$, keranjang yang tiba dengan isinya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Meja Label di Siang Hari",
+        "durationSeconds": 40,
+        "prompt": "Bawa keranjang itu naik ke lapau. Di atas meja kayu ada dua wadah berdampingan: keranjang di kiri, toples sambal di kanan. Sebuah lengan anyaman bambu bersiap menempel label. Lalu perhatikan sesuatu yang ganjil: di ujung meja ada bungkusan lain yang sudah berlabel, padahal keranjangnya tak pernah datang. Bungkusan itu ringan sekali.",
+        "sensoryCue": "Cium bau bilih goreng dan sambal, lalu rasakan ringannya bungkusan yang kosong di tanganmu.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/section-label.webp",
+        "conceptAnchor": "Celah naskah: $F \\equiv \\lambda x.\\, \\lambda y.\\, y$ membuang argumennya, sehingga $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$ walaupun $G\\,x$ tak pernah selesai."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Ketukan di Sore Hari",
+        "durationSeconds": 40,
+        "prompt": "Sore turun, cahaya emas rendah menyapu permukaan danau. Kamu kembali ke muara bersama robot anyaman bambu. Ia mengangkat lengan pendeknya yang memegang pengetuk kayu. Di alahan yang hidup, ia mengetuk keranjang, tok, dan lengannya turun; pekerjaan berlanjut. Di alahan yang kering, lengannya tetap di udara, menunggu. Tidak ada label yang tercetak, dan itu terasa benar.",
+        "sensoryCue": "Dengarkan bunyi tok yang pendek, lalu keheningan panjang di muara yang kering.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/section-ketuk.webp",
+        "conceptAnchor": "Pengayaan: $\\overline{n}\\, I\\, M \\twoheadrightarrow M$, jadi $(G\\,x)\\, I\\, (F\\,(G\\,x))$ menunggu $G\\,x$ selesai lebih dulu."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai Emas dalam Mimpi",
+        "durationSeconds": 50,
+        "prompt": "Malam datang dan kamu tertidur. Dalam mimpi, kamu berdiri di tepi sungai yang airnya berkilau seperti tinta emas di atas kertas gelap. Keranjang-keranjang berisi ikan perak hanyut tenang menuju satu muara, lewat alur mana pun mereka berbelok. Satu keranjang kosong berputar di lubuk. Biarkan ia berputar. Ia tidak perlu menjawab siapa pun. Tarik napas panjang, lalu hembuskan pelan. Yang tiba, tiba. Yang tak tiba, biarlah tetap diam.",
+        "sensoryCue": "Rasakan napasmu melambat, seperti air yang akhirnya tenang di muara.",
+        "image": "/images/fungsi-rekursif-parsial-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema, tanpa bukti di naskah: semua fungsi rekursif parsial terdefinisi-$\\lambda$, dengan nilai tak terdefinisi diwakili term tanpa bentuk normal."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang keterdefinisian-$\\lambda$ fungsi rekursif parsial: apa yang dinyatakan teorema, mengapa resep komposisi yang lama tidak cukup, bagaimana contoh $\\lambda x.\\, \\lambda y.\\, y$ bekerja, mengapa satu barisan reduksi yang selesai sudah berarti ada bentuk normal, apa arti teorema yang dicatat tanpa bukti, dan gagasan pengayaan tentang ketukan dengan $I$ serta term yang tak terpecahkan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dinyatakan bagian ini?",
+        "answer": "Teorema bahwa semua fungsi rekursif parsial terdefinisi-$\\lambda$. Naskah mencatatnya tanpa bukti, sesudah menunjukkan mengapa cara yang dipakai untuk fungsi rekursif umum tidak langsung berhasil untuk fungsi parsial.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu fungsi rekursif parsial?",
+        "answer": "Fungsi yang diperoleh dari fungsi dasar ($\\mathrm{zero}$, $\\mathrm{succ}$, proyeksi $P^n_i$) dengan komposisi, rekursi primitif, dan minimisasi tak terbatas, berapa kali pun. Karena pencariannya boleh tak pernah ketemu, sebagian nilainya bisa tak terdefinisi."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan fungsi rekursif umum?",
+        "answer": "Fungsi rekursif umum hanya memakai minimisasi atas fungsi reguler, yaitu fungsi total $f(\\vec{x}, y)$ yang untuk setiap $\\vec{x}$ punya $y$ dengan $f(\\vec{x}, y) = 0$. Akibatnya semua fungsi rekursif umum total. Fungsi rekursif parsial tidak memberi syarat itu."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa artinya term mendefinisikan fungsi parsial secara lambda?",
+        "answer": "Term $F$ mendefinisikan-$\\lambda$ $f$ bila $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}$ saat nilai itu terdefinisi, dan $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal saat nilai itu tak terdefinisi.",
+        "formula": "f(\\vec{n}) \\uparrow \\;\\Longrightarrow\\; F\\, \\overline{\\vec{n}} \\text{ tak punya bentuk normal}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Bukankah bagian sebelumnya sudah membuktikan semua fungsi rekursif terdefinisi lambda?",
+        "answer": "Bagian minimisasi membuktikan bahwa setiap fungsi rekursif umum terdefinisi-$\\lambda$. Fungsi rekursif umum semuanya total. Bagian ini berbicara tentang kelas yang lebih besar, fungsi rekursif parsial, yang memuat fungsi dengan nilai tak terdefinisi."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Mengapa teoremanya tidak dibuktikan?",
+        "answer": "Naskah berkata cara yang berhasil agak lebih rumit dan kurang intuitif dibanding cara untuk fungsi rekursif umum. Bukti lengkapnya tersedia di rujukan lanjut, misalnya buku Barendregt tentang kalkulus lambda. Teorema tanpa bukti tetap teorema; ia bukan dugaan."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda ↑ dan ≃?",
+        "answer": "$f(\\vec{n}) \\uparrow$ berarti $f$ tak terdefinisi di $\\vec{n}$. Tanda $\\simeq$ berarti sama secara parsial: kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Tanda ini dipakai untuk fungsi yang boleh tak terdefinisi.",
+        "formula": "h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca F ≡ λx.λy.y?",
+        "answer": "Term yang menerima dua argumen dan mengembalikan yang kedua. Tanda $\\equiv$ berarti sama persis sebagai term. Diberi satu argumen saja, $F\\, M \\to_\\beta \\lambda y.\\, y$ untuk term apa pun $M$, karena $x$ tidak muncul di badan $\\lambda y.\\, y$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\, M \\to_\\beta \\lambda y.\\, y"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu Ω?",
+        "answer": "$\\Omega \\equiv (\\lambda z.\\, z z)(\\lambda z.\\, z z)$, term yang satu-satunya redeksnya tereduksi ke dirinya sendiri. Ia tak punya bentuk normal. Term $\\lambda x.\\, \\Omega$ mendefinisikan-$\\lambda$ fungsi yang tak terdefinisi di mana pun.",
+        "formula": "\\Omega \\to_\\beta \\Omega \\to_\\beta \\Omega \\to_\\beta \\cdots"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa n̄ I tereduksi ke I?",
+        "answer": "Numeral $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$ menerapkan argumen pertamanya $n$ kali. Dengan $I \\equiv \\lambda x.\\, x$, hasilnya $\\lambda x.\\, I^n x$, dan setiap $I$ bisa direduksi hilang, sehingga tersisa $\\lambda x.\\, x \\equiv I$. Ini berlaku juga untuk $n = 0$.",
+        "formula": "\\overline{n}\\, I \\to_\\beta \\lambda x.\\, I^n x \\twoheadrightarrow I"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apa hubungan λx.λy.y dengan numeral nol dan salah?",
+        "answer": "Ketiganya sama sampai penggantian nama variabel terikat: $\\lambda x.\\, \\lambda y.\\, y =_\\alpha \\overline{0} =_\\alpha \\mathrm{false}$. Dalam kalkulus lambda tanpa tipe, satu term bisa dibaca sebagai bilangan, nilai kebenaran, atau fungsi."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila G x tak punya bentuk normal, bukankah F(G x) pasti juga tidak?",
+        "answer": "Tidak pasti. Bila $F$ membuang argumennya, reduksi redeks terluar melenyapkan $G\\,x$ sebelum ia dikerjakan. Contoh naskah: $(\\lambda x.\\, \\lambda y.\\, y)\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$, yang sudah normal."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "F(G x) punya barisan reduksi yang tak berujung. Bukankah itu berarti tak punya bentuk normal?",
+        "answer": "Bukan. Tak punya bentuk normal berarti tidak ada satu pun barisan reduksi yang selesai. $F\\,(G\\,x)$ punya barisan yang selesai dalam satu langkah, jadi ia punya bentuk normal, walaupun barisan lain memutar selamanya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah celah ini berarti ada fungsi rekursif parsial yang tidak terdefinisi lambda?",
+        "answer": "Tidak. Celah itu hanya menunjukkan bahwa satu resep tertentu, $\\lambda x.\\, F\\,(G\\,x)$, bisa menghasilkan term yang salah. Teorema menjamin bahwa selalu ada term lain, dipilih lebih cermat, yang mendefinisikan-$\\lambda$ fungsi yang sama."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah term λx.λy.y itu salah atau terlarang?",
+        "answer": "Tidak. Ia term yang sah dan mendefinisikan-$\\lambda$ proyeksi kedua dari dua argumen. Yang salah adalah anggapan bahwa merangkai term yang benar dengan resep komposisi selalu menghasilkan term yang benar untuk fungsi parsial."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak memakai term khusus yang berarti gagal?",
+        "answer": "Karena secara umum tidak ada cara terhitung untuk mengetahui lebih dulu apakah pencarian akan berhenti (masalah berhenti tak terputuskan), dan ada fungsi rekursif parsial yang tak bisa diperluas menjadi fungsi rekursif total mana pun. Term yang selalu selesai hanya bisa mewakili fungsi total. Ini pengayaan dari tahap komputabilitas."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa padanan celah komposisi dalam kisah lapau di Singkarak?",
+        "answer": "Si Tangguak merangkai dua pekerjaan: menunggu keranjang dari alahan, lalu mencetak label. Baris labelnya hanya menyalin nomor pesanan tanpa membuka keranjang, yaitu $\\lambda x.\\, \\lambda y.\\, y$. Untuk alahan di anak sungai yang kering, keranjang tak pernah datang, tetapi label tetap tercetak."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Apa padanan ketukan dengan I dalam kisah itu?",
+        "answer": "Kebiasaan Inyiak mengetuk keranjang sebelum menulis. Keranjang yang berisi tidak menjawab apa-apa, jadi ketukannya lenyap dan pekerjaan berlanjut; keranjang yang belum datang membuat tangan menunggu di udara. Ini pengayaan, bukan bagian naskah."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah minimisasi tak reguler juga bermasalah?",
+        "answer": "Pencarian yang tak pernah bertemu nol sendiri tidak bermasalah: term $(Y\\, \\mathrm{Search})$ terus berpindah ke numeral berikutnya dan tak pernah selesai. Masalah muncul bila fungsi di dalam pencarian sendiri parsial, karena uji nol lalu diterapkan pada term tanpa bentuk normal yang belum tentu diam. Ini pengayaan."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah rekursi primitif juga membawa celah?",
+        "answer": "Ya, dengan cara yang serupa. Bila term untuk langkah rekursi membuang hasil langkah sebelumnya, hasil antara yang tak pernah selesai bisa dibuang dan seluruh term tetap selesai. Setiap cara merakit yang meneruskan hasil antara mewarisi celah ini. Ini pengayaan."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana gagasan ketukan dengan I menutup celah?",
+        "answer": "Pengayaan: ganti $\\lambda x.\\, F\\,(G\\,x)$ dengan $\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))$. Bila $G\\,x$ tereduksi ke numeral, $(G\\,x)\\, I\\, M \\twoheadrightarrow M$, jadi hasilnya sama seperti resep lama. Bila $G\\,x$ tak pernah menjadi numeral dan berperilaku seperti $\\Omega$, kepala aplikasi tak pernah selesai dan $F$ tak sempat membuangnya.",
+        "formula": "\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa ketukan saja belum cukup?",
+        "answer": "Pengayaan: ada term tanpa bentuk normal yang masih bisa menjawab argumen tertentu, misalnya $T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega$ dengan $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v$. Karena itu buku lanjut mewakili nilai tak terdefinisi dengan term tak terpecahkan (unsolvable), yang tak pernah menghasilkan bentuk normal berapa pun argumennya.",
+        "formula": "(\\lambda a.\\, \\lambda b.\\, b\\, \\Omega)\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apakah bentuk normal Kleene membantu?",
+        "answer": "Pengayaan: ya. Setiap fungsi rekursif parsial dapat ditulis $f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s))$ dengan $U$ dan $T$ rekursif primitif. Jadi hanya ada satu pencarian dan satu komposisi dengan fungsi yang mungkin tak terdefinisi, dan di situ saja ketukan perlu dipasang. Memeriksa detailnya memakai teorema normalisasi.",
+        "formula": "f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s))"
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa yang dibuktikan bagian sesudah ini?",
+        "answer": "Arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ adalah fungsi rekursif parsial. Bersama teorema bagian ini, keduanya kelas fungsi yang sama, dan lewat kesetaraan dengan mesin Turing, ini menjadi salah satu dasar tesis Church–Turing.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longleftrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterdefinisian lambda fungsi rekursif parsial: pengertian fungsi rekursif parsial dan bedanya dengan fungsi rekursif umum, kesan pertama bahwa cara yang sama bisa dipakai, contoh celah pada komposisi, dan teorema yang dicatat tanpa bukti. Sebelumnya ada pengingat definisi dari bagian-bagian terdahulu. Sesudahnya ada catatan untuk pemula, tiga contoh, gagasan pengayaan tentang jalan keluarnya (ketukan dengan I, term yang masih menjawab, dan jalan pintas lewat bentuk normal Kleene), serta lima latihan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Pengingat: Terdefinisi Lambda",
+        "body": "Dari bagian pengantar bab ini. Misalkan $f \\colon \\mathbb{N}^k \\to \\mathbb{N}$, boleh parsial. Term lambda $F$ mendefinisikan-$\\lambda$ $f$ bila untuk semua $n_0, \\dots, n_{k-1}$, $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal bila tidak. Di sini $\\overline{n} \\equiv \\lambda f x.\\, f^n(x)$ adalah numeral Church.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Fungsi Rekursif Umum Terdefinisi Lambda",
+        "body": "Dari bagian minimisasi. Fungsi rekursif umum diperoleh dari fungsi dasar $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ dengan komposisi, rekursi primitif, dan minimisasi reguler. Semua fungsi dasar terdefinisi-$\\lambda$, dan fungsi terdefinisi-$\\lambda$ tertutup terhadap ketiga cara itu; untuk minimisasi dipakai $\\mathrm{Search}$ dan kombinator titik tetap $Y$. Jadi setiap fungsi rekursif umum terdefinisi-$\\lambda$.",
+        "formula": "H \\equiv \\lambda \\vec{x}.\\, (Y\\, \\mathrm{Search})\\, F\\, \\vec{x}\\, \\overline{0}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Kombinator Titik Tetap dan Uji Nol",
+        "body": "Dari bagian-bagian sebelumnya: $Y \\equiv (\\lambda u x.\\, x(u u x))(\\lambda u x.\\, x(u u x))$ memenuhi $Y g \\twoheadrightarrow g\\,(Y g)$ untuk setiap term $g$. Nilai kebenaran $\\mathrm{true} \\equiv \\lambda x.\\, \\lambda y.\\, x$ dan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$, dan uji nol $\\mathrm{IsZero} \\equiv \\lambda n.\\, n\\, (\\lambda x.\\, \\mathrm{false})\\, \\mathrm{true}$ tereduksi ke $\\mathrm{true}$ untuk $\\overline{0}$ dan ke $\\mathrm{false}$ untuk numeral lain.",
+        "formula": "Y g \\twoheadrightarrow g\\,(Y g)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Fungsi Rekursif Parsial",
+        "body": "Fungsi rekursif parsial adalah fungsi yang diperoleh dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi tak terbatas. Fungsi-fungsi ini berbeda dari fungsi rekursif umum karena fungsi yang dipakai dalam pencarian tak terbatas tidak disyaratkan reguler. Tidak mensyaratkan reguler berarti fungsi yang didefinisikan dengan minimisasi kadang-kadang tak terdefinisi.",
+        "formula": "h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Sekilas, Cara yang Sama",
+        "body": "Sekilas mungkin tampak bahwa cara yang sama yang dipakai untuk menunjukkan bahwa fungsi rekursif umum (yang total) semuanya terdefinisi-$\\lambda$ dapat dipakai untuk membuktikan bahwa semua fungsi rekursif parsial terdefinisi-$\\lambda$. Misalnya, komposisi $f$ dengan $g$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, F\\,(G\\,x)$ bila $f$ dan $g$ masing-masing didefinisikan-$\\lambda$ oleh term $F$ dan $G$.",
+        "formula": "\\lambda x.\\, F\\,(G\\,x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Masalahnya bila Fungsinya Parsial",
+        "body": "Namun ketika fungsinya parsial, hal ini bermasalah. Ketika $g(x)$ tak terdefinisi, $G\\,x$ tak punya bentuk normal. Dalam kebanyakan kasus, ini berarti $F\\,(G\\,x)$ juga tak punya bentuk normal, dan itulah yang kita inginkan. Tetapi perhatikan kasus ketika $F$ adalah $\\lambda x.\\, \\lambda y.\\, y$: dalam kasus itu $F\\,(G\\,x)$ justru punya bentuk normal, yaitu $\\lambda y.\\, y$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\,(G\\,x) \\to_\\beta \\lambda y.\\, y"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Masalah yang Bisa Diatasi",
+        "body": "Masalah ini bukan tak teratasi. Ada cara-cara mendefinisikan-$\\lambda$ semua fungsi rekursif parsial sedemikian rupa sehingga nilai yang tak terdefinisi diwakili oleh term tanpa bentuk normal. Namun cara-cara itu agak lebih rumit dan kurang intuitif dibanding pendekatan yang kita ambil untuk fungsi rekursif umum. Kami mencatat teoremanya di sini tanpa bukti."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Semua fungsi rekursif parsial terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Naskah Berkata Kebanyakan",
+        "body": "Term $F$ yang benar-benar memakai argumennya, misalnya dengan menerapkannya sebagai numeral pada sesuatu, harus menunggu argumen itu menjadi numeral. Bila argumen itu tak pernah selesai, $F$ ikut tak pernah selesai. Tetapi tidak semua term memakai argumennya. Term yang membuang argumen, seperti $\\lambda x.\\, \\lambda y.\\, y$ atau fungsi konstan $\\lambda u.\\, \\overline{k}$, melenyapkannya dalam satu langkah, dan hitungannya selesai tanpa pernah menyentuh bagian yang tak selesai."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Barisan Reduksi",
+        "body": "Dengan $G \\equiv \\lambda x.\\, \\Omega$ dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, term $F\\,(G\\, \\overline{3})$ punya dua redeks. Mereduksi di dalam terus-menerus memberi $F\\,(G\\, \\overline{3}) \\to_\\beta F\\, \\Omega \\to_\\beta F\\, \\Omega \\to_\\beta \\cdots$, tak berujung. Mereduksi redeks terluar memberi $F\\,(G\\, \\overline{3}) \\to_\\beta \\lambda y.\\, y$, selesai. Bentuk normal ada bila setidaknya satu barisan selesai, jadi $F\\,(G\\, \\overline{3})$ punya bentuk normal $\\lambda y.\\, y$. Bagian tentang titik tetap sudah mencatat kemungkinan seperti ini: term dengan barisan reduksi tak berujung masih bisa punya barisan lain yang berakhir di bentuk normal.",
+        "formula": "F\\,(G\\, \\overline{3}) \\to_\\beta \\lambda y.\\, y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Term Ω dan Fungsi Kosong",
+        "body": "$\\Omega \\equiv (\\lambda z.\\, z z)(\\lambda z.\\, z z)$ hanya punya satu redeks, dan mereduksinya menghasilkan $\\Omega$ lagi, jadi ia tak punya bentuk normal. Term $G \\equiv \\lambda x.\\, \\Omega$ mendefinisikan-$\\lambda$ fungsi kosong, yang tak terdefinisi di masukan mana pun: $G\\, \\overline{n} \\to_\\beta \\Omega$, dan setiap reduk dari $G\\, \\overline{n}$ masih memuat redeks. Fungsi kosong juga rekursif parsial, misalnya sebagai $\\mu y\\; f(x, y) = 0$ dengan $f(x, y) = 1$.",
+        "formula": "G \\equiv \\lambda x.\\, \\Omega, \\qquad G\\, \\overline{n} \\to_\\beta \\Omega"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi yang Salah Diwakili",
+        "body": "Pengayaan. $F \\equiv \\lambda x.\\, \\lambda y.\\, y$ mendefinisikan-$\\lambda$ proyeksi $P^2_1(u, y) = y$. Komposisi $h(x, y) \\simeq P^2_1(g(x), y)$ dengan $g$ fungsi kosong adalah fungsi kosong dua tempat. Tetapi resep komposisi memberi $\\lambda x.\\, \\lambda y.\\, F\\,(G\\,x)\\, y$, dan $(\\lambda x.\\, \\lambda y.\\, F\\,(G\\,x)\\, y)\\, \\overline{m}\\, \\overline{n} \\twoheadrightarrow \\overline{n}$. Term itu mendefinisikan fungsi total $(x, y) \\mapsto y$, bukan $h$.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, F\\,(G\\,x)\\, y)\\, \\overline{m}\\, \\overline{n} \\twoheadrightarrow \\overline{n}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Wajah Satu Term",
+        "body": "Term pembuang argumen dari naskah sama, sampai penggantian nama variabel terikat, dengan numeral $\\overline{0} \\equiv \\lambda f x.\\, x$ dan dengan $\\mathrm{false} \\equiv \\lambda x.\\, \\lambda y.\\, y$. Jadi term pembuang argumen bukan term langka; ia ada di antara term yang paling sering kita pakai. Diterapkan pada term yang tak pernah selesai, $\\overline{0}\\,(G\\,x) \\to_\\beta \\lambda x.\\, x$ juga membuang $G\\,x$.",
+        "formula": "\\lambda x.\\, \\lambda y.\\, y \\;=_\\alpha\\; \\overline{0} \\;=_\\alpha\\; \\mathrm{false}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Minimisasi dan Rekursi Primitif",
+        "body": "Pengayaan. Celah yang sama mengancam cara merakit lain. Pada minimisasi, bila $f(\\vec{n}, y)$ sendiri tak terdefinisi sebelum nol pertama, $\\mathrm{IsZero}$ diterapkan pada term tanpa bentuk normal; karena $\\mathrm{IsZero}$ meletakkan argumennya di kepala aplikasi, biasanya hitungan ikut macet, tetapi tidak dijamin untuk sembarang term tanpa bentuk normal. Pada rekursi primitif, term untuk langkah rekursi yang membuang hasil langkah sebelumnya bisa melenyapkan hasil antara yang tak pernah selesai. Pencarian yang sekadar tak pernah bertemu nol, dengan fungsi total di dalamnya, tidak bermasalah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Tidak Ada Nilai Gagal",
+        "body": "Pengayaan. Definisi tidak menyediakan term yang berarti gagal. Secara umum tidak ada cara terhitung untuk mengetahui lebih dulu apakah sebuah pencarian akan berhenti; masalah berhenti tak terputuskan, dan ada fungsi rekursif parsial yang tak bisa diperluas menjadi fungsi rekursif total mana pun. Term yang selalu tereduksi ke numeral atau ke tanda gagal akan mewakili fungsi total, jadi tak mungkin ada untuk semua fungsi parsial. Ketakterdefinisian harus tampak sebagai ketiadaan bentuk normal."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Teorema Tanpa Bukti",
+        "body": "Mencatat teorema tanpa bukti adalah keputusan penyajian, bukan keraguan. Yang perlu dikuasai pembaca di bagian ini adalah isi teorema dengan tepat (termasuk syarat tanpa bentuk normal untuk nilai yang tak terdefinisi) dan alasan mengapa bukti untuk fungsi rekursif umum tidak bisa disalin begitu saja. Pengayaan: bukti lengkap ada di rujukan seperti H. P. Barendregt, The Lambda Calculus: Its Syntax and Semantics (1984)."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Komposisi dengan Fungsi Kosong (Pengayaan)",
+        "body": "Ambil $G \\equiv \\lambda x.\\, \\Omega$ dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$. Komposisi $f(g(x))$ tak terdefinisi di mana pun. Resep lama $\\lambda x.\\, F\\,(G\\,x)$ diberi $\\overline{5}$: $(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{5} \\to_\\beta F\\,(G\\, \\overline{5}) \\to_\\beta \\lambda y.\\, y$. Ada bentuk normal, jadi resep lama salah. Resep yang mengetuk dulu: $(\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x)))\\, \\overline{5} \\to_\\beta (G\\, \\overline{5})\\, I\\, (F\\,(G\\, \\overline{5}))$, dan setelah $G\\, \\overline{5} \\to_\\beta \\Omega$ di kepala, kepala itu tetap $\\Omega$ selamanya; term itu tak punya bentuk normal.",
+        "formula": "(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{5} \\twoheadrightarrow \\lambda y.\\, y"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Fungsi Konstan (Pengayaan)",
+        "body": "Dengan $C_7 \\equiv \\lambda u.\\, \\overline{7}$, yang mendefinisikan-$\\lambda$ $c_7(u) = 7$, komposisi $c_7(g(x))$ dengan $g$ fungsi kosong tak terdefinisi di mana pun. Tetapi $(\\lambda x.\\, C_7\\,(G\\,x))\\, \\overline{m} \\to_\\beta C_7\\,(G\\, \\overline{m}) \\to_\\beta \\overline{7}$. Term itu mendefinisikan fungsi konstan $7$, bukan fungsi kosong.",
+        "formula": "(\\lambda x.\\, C_7\\,(G\\,x))\\, \\overline{m} \\twoheadrightarrow \\overline{7}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Separuh untuk Bilangan Genap (Pengayaan)",
+        "body": "Misalkan $g(x) \\simeq \\mu y\\; \\bigl((x \\mathbin{\\dot{-}} 2y) + (2y \\mathbin{\\dot{-}} x)\\bigr) = 0$. Fungsi di dalam pencarian rekursif primitif dan bernilai $0$ tepat bila $x = 2y$. Maka $g(4) = 2$ (nilai $4, 2, 0$ untuk $y = 0, 1, 2$), sedangkan $g(5) \\uparrow$ karena nilainya $5, 3, 1, 1, 3, 5, \\dots$ tak pernah nol. Fungsi itu total tetapi tidak reguler, jadi $g$ rekursif parsial dan bukan rekursif umum. Term $(Y\\, \\mathrm{Search})$ memberi $\\overline{2}$ untuk $\\overline{4}$ dan tak pernah selesai untuk $\\overline{5}$.",
+        "formula": "g(4) = 2, \\qquad g(5) \\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Ketuk Dulu dengan I",
+        "body": "Dengan $I \\equiv \\lambda x.\\, x$, setiap numeral memenuhi $\\overline{n}\\, I \\to_\\beta \\lambda x.\\, I^n x \\twoheadrightarrow I$, sehingga $\\overline{n}\\, I\\, M \\twoheadrightarrow M$ untuk term apa pun $M$. Gagasannya mengganti resep komposisi dengan $\\lambda x.\\, (G\\,x)\\, I\\, (F\\,(G\\,x))$: hasil antara diletakkan di kepala aplikasi dan diketuk. Bila hasil itu numeral, ketukan lenyap; bila hasil itu berputar seperti $\\Omega$, kepala tak pernah menjadi abstraksi dan tak ada yang bisa membuang sisanya. Ini bukan bukti naskah.",
+        "formula": "\\overline{n}\\, I\\, M \\twoheadrightarrow M"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Term yang Masih Menjawab",
+        "body": "Term $T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega$ tak punya bentuk normal, tetapi $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\to_\\beta (\\lambda b.\\, b\\, \\Omega)(\\lambda u.\\, \\lambda v.\\, v) \\to_\\beta (\\lambda u.\\, \\lambda v.\\, v)\\, \\Omega \\to_\\beta \\lambda v.\\, v$. Jadi syarat tanpa bentuk normal saja tidak menjamin ketukan bekerja. Buku lanjut memakai syarat yang lebih kuat: nilai tak terdefinisi diwakili term tak terpecahkan (unsolvable), yaitu term yang tak bisa menghasilkan bentuk normal dengan argumen apa pun. Term tak terpecahkan tak punya bentuk normal, dan diterapkan pada argumen tetap tak terpecahkan. Menjaga sifat ini di setiap langkah adalah bagian yang lebih rumit.",
+        "formula": "T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jalan Pintas lewat Bentuk Normal Kleene",
+        "body": "Sketsa. Teorema bentuk normal Kleene memberi $f(\\vec{x}) \\simeq U(\\mu s\\; T(e, \\vec{x}, s))$ dengan $U$ rekursif primitif dan $T$ relasi rekursif primitif. Term untuk fungsi rekursif primitif selalu selesai. Pencarian atas fungsi total ditulis dengan $Y\\, \\mathrm{Search}$; bila tak ada $s$, term pencari membuka dirinya di posisi kepala tanpa akhir. Komposisi satu-satunya yang melibatkan fungsi yang mungkin tak terdefinisi diberi ketukan: $\\lambda \\vec{x}.\\, (G\\, \\vec{x})\\, I\\, (U'\\,(G\\, \\vec{x}))$. Untuk memeriksa bahwa term ini tak punya bentuk normal saat pencarian tak selesai, dipakai teorema normalisasi: bila term punya bentuk normal, mereduksi redeks paling kiri paling luar pasti mencapainya.",
+        "formula": "\\lambda \\vec{x}.\\, (G\\, \\vec{x})\\, I\\, (U'\\,(G\\, \\vec{x}))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arah Sebaliknya",
+        "body": "Bagian berikutnya membuktikan bahwa setiap fungsi terdefinisi-$\\lambda$ adalah fungsi rekursif parsial, dengan menomori term lambda dan memakai fungsi rekursif parsial yang mencari bentuk normal. Bersama teorema bagian ini: fungsi parsial rekursif parsial tepat ketika ia terdefinisi-$\\lambda$.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longleftrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Ketukan pada Dua",
+        "body": "Tunjukkan langkah demi langkah bahwa $\\overline{2}\\, I \\twoheadrightarrow I$. Jawaban singkat: $\\overline{2}\\, I \\equiv (\\lambda f x.\\, f(f\\,x))\\, I \\to_\\beta \\lambda x.\\, I\\,(I\\,x) \\to_\\beta \\lambda x.\\, I\\,x \\to_\\beta \\lambda x.\\, x$.",
+        "formula": "\\overline{2}\\, I \\twoheadrightarrow I"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dua Jalan",
+        "body": "Dengan $G \\equiv \\lambda x.\\, \\Omega$ dan $F \\equiv \\lambda x.\\, \\lambda y.\\, y$, tuliskan satu barisan reduksi dari $(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{1}$ yang selesai dan satu yang tak berujung. Jawaban singkat: $(\\lambda x.\\, F\\,(G\\,x))\\, \\overline{1} \\to_\\beta F\\,(G\\, \\overline{1}) \\to_\\beta \\lambda y.\\, y$; atau $\\cdots \\to_\\beta F\\,(G\\, \\overline{1}) \\to_\\beta F\\, \\Omega \\to_\\beta F\\, \\Omega \\to_\\beta \\cdots$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Tiga Wajah",
+        "body": "Tunjukkan bahwa $\\lambda x.\\, \\lambda y.\\, y$, $\\overline{0}$, dan $\\mathrm{false}$ setara-$\\alpha$, lalu hitung $\\overline{0}\\,(G\\,x)$. Jawaban singkat: ganti nama $x, y$ menjadi $f, x$ untuk mendapat $\\overline{0} \\equiv \\lambda f x.\\, x$; $\\mathrm{false}$ ditulis persis sama. $\\overline{0}\\,(G\\,x) \\to_\\beta \\lambda x.\\, x$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Keranjang yang Menjawab",
+        "body": "Periksa bahwa $T \\equiv \\lambda a.\\, \\lambda b.\\, b\\, \\Omega$ tak punya bentuk normal, lalu hitung $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v)$. Jawaban singkat: satu-satunya redeks di $T$ ada di dalam $\\Omega$, dan reduksinya menghasilkan $T$ lagi; $T\\, I\\, (\\lambda u.\\, \\lambda v.\\, v) \\twoheadrightarrow \\lambda v.\\, v$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Separuh",
+        "body": "Untuk $g(x) \\simeq \\mu y\\; \\bigl((x \\mathbin{\\dot{-}} 2y) + (2y \\mathbin{\\dot{-}} x)\\bigr) = 0$, hitung $g(6)$ dan jelaskan mengapa $g(7) \\uparrow$. Jawaban singkat: $g(6) = 3$ (nilai $6, 4, 2, 0$); untuk $x = 7$, fungsi di dalam pencarian sama dengan jarak antara $7$ dan $2y$, yang selalu ganjil, jadi tak pernah nol."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Alahan dan Lapau di Tepi Singkarak",
+        "body": "Di tepi barat Danau Singkarak, Uda Zul menjaga empat alahan. Fungsi $g(x)$, pagi pertama bilih naik di alahan $x$, terdefinisi untuk alahan satu sampai tiga dan tak terdefinisi untuk alahan empat, yang anak sungainya tak lagi sampai ke danau. Robot Si Tangguak merangkai menunggu keranjang ($G$) dengan mencetak label ($F \\equiv \\lambda x.\\, \\lambda y.\\, y$, yang hanya menyalin nomor pesanan). Untuk alahan empat, label tercetak walaupun keranjang tak pernah datang: $F\\,(G\\,x) \\to_\\beta \\lambda y.\\, y$. Perbaikannya, kebiasaan lama mengetuk keranjang sebelum menulis, adalah gagasan pengayaan $(G\\,x)\\, I\\, (F\\,(G\\,x))$, dan mimpi tentang keranjang kosong yang masih menjawab adalah term $\\lambda a.\\, \\lambda b.\\, b\\, \\Omega$."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{lam}{ldf}{par}\n\\olsection{Partial Recursive Functions are \\usetoken{S}{lambda definable}}\n\nPartial recursive functions are those obtained from the basic\nfunctions by composition, primitive recursion, and unbounded\nminimization. They differ from general recursive functions in that the\nfunctions used in unbounded search are not required to be regular.\nNot requiring regularity means that functions defined by minimization\nmay sometimes not be defined.\n\nAt first glance it might seem that the same methods used to show that\nthe (total) general recursive functions are all !!{lambda definable} can\nbe used to prove that all partial recursive functions are\n!!{lambda definable}.  For instance, the composition of $f$ with $g$ is\n!!{lambda define}d by $\\lambd[x][F (G x)]$ if $f$ and $g$ are\n!!{lambda define}d by terms $F$ and~$G$, respectively. However, when the\nfunctions are partial, this is problematic. When $g(x)$ is undefined,\n$G x$ has no normal form. In most cases this means that $F (G\nx)$ has no normal forms either, which is what we want.  But consider\nwhen $F$ is $\\lambd[x][\\lambd[y][y]]$, in which case $F (G x)$ does\nhave a normal form ($\\lambd[y][y]$).\n\nThis problem is not insurmountable, and there are ways to\n!!{lambda define} all partial recursive functions in such a way that\nundefined values are represented by terms without a normal form.\nThese ways are, however, somewhat more complicated and less intuitive\nthan the approach we have taken for general recursive functions. We\nrecord the theorem here without proof:\n\n\\begin{thm}\n  All partial recursive functions are !!{lambda definable}.\n\\end{thm}",
+    "sourceExcerpts": [
+      {
+        "heading": "Partial Recursive Functions",
+        "text": "Obtained from the basic functions by composition, primitive recursion and unbounded minimization; unlike the general recursive functions, the search need not be over a regular function, so some values may be undefined.",
+        "formula": "h(\\vec{x}) \\simeq \\mu y\\; f(\\vec{x}, y) = 0"
+      },
+      {
+        "heading": "The Composition Problem",
+        "text": "If g(x) is undefined, G x has no normal form, and usually neither does F (G x); but a term F that discards its argument still yields a normal form.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, y)\\,(G\\,x) \\to_\\beta \\lambda y.\\, y"
+      },
+      {
+        "heading": "Not Insurmountable",
+        "text": "There are ways to define all partial recursive functions by lambda terms so that undefined values correspond to terms without normal form, though they are more complicated and less intuitive."
+      },
+      {
+        "heading": "The Theorem",
+        "text": "Every partial recursive function is lambda definable; the text records this without proof.",
+        "formula": "f \\text{ rekursif parsial} \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      }
+    ]
+  }
+}

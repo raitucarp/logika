@@ -1,0 +1,1628 @@
+{
+  "sectionId": "lam-rep-int",
+  "slug": "mengapa-keterdefinisian-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "keterdefinisian-lambda",
+  "title": "Gajah yang Tak Pernah Belajar Angka",
+  "originalTitle": "Introduction",
+  "texPath": "content/lambda-calculus/lambda-definability/introduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/lambda-definability/introduction.tex",
+  "concepts": [
+    {
+      "id": "ldf-no-numbers",
+      "kind": "Penjelasan",
+      "label": "Kalkulus yang Tak Menyebut Bilangan",
+      "formula": "M ::= x \\mid (M\\,N) \\mid (\\lambda x.\\, M)",
+      "summary": "Sekilas, kalkulus lambda hanyalah kalkulus ungkapan yang sangat abstrak: ungkapan yang mewakili fungsi dan penerapan fungsi pada fungsi lain. Tak ada satu pun bagian sintaksnya yang menyebut bilangan asli. Dua operasi dasarnya, aplikasi $(M\\,N)$ dan abstraksi $(\\lambda x.\\, M)$, berlaku untuk fungsi apa saja, bukan hanya fungsi atas bilangan. Bagian ini bertanya: dengan bahan sesedikit itu, bisakah kita tetap berhitung?",
+      "connectionNote": "Si Tapak, robot pembantu pawang buatan Kak Dewi Sitepu, hanya bisa dua hal: menerima sesuatu dan menerapkan sesuatu pada sesuatu. Tak ada satu angka pun tersimpan di kepalanya."
+    },
+    {
+      "id": "ldf-recall-reduction",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Reduksi-$\\beta$ dan Bentuk Normal",
+      "formula": "(\\lambda x.\\, M)\\,N \\;\\rightarrow_\\beta\\; M[N/x] \\qquad M \\twoheadrightarrow_\\beta N",
+      "summary": "Dari bab tentang sintaks: sebuah redeks $(\\lambda x.\\, M)\\,N$ berkontraksi menjadi $M[N/x]$ dalam satu langkah, ditulis $\\rightarrow_\\beta$. Tanda $M \\twoheadrightarrow_\\beta N$ berarti $M$ sampai ke $N$ dalam nol langkah atau lebih. Term yang tak memuat redeks sama sekali disebut berada dalam bentuk normal. Sebuah term punya bentuk normal bila ia tereduksi ke suatu term normal.",
+      "connectionNote": "Si Tapak bekerja dengan membuka untaian bilah satu simpul demi satu simpul, sampai tak ada simpul yang bisa dibuka lagi."
+    },
+    {
+      "id": "ldf-recall-cr",
+      "kind": "Proposisi",
+      "label": "Pengingat: Bentuk Normal Itu Tunggal",
+      "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2,\\; N_1, N_2 \\text{ normal} \\;\\Longrightarrow\\; N_1 \\equiv N_2",
+      "summary": "Dari bab tentang sifat Church–Rosser: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, selalu ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Term normal tak bisa direduksi lagi, jadi bila $N_1$ dan $N_2$ keduanya normal, maka $N_1 \\equiv P \\equiv N_2$ (sampai penamaan ulang variabel terikat). Akibatnya, bentuk normal sebuah term, bila ada, tunggal.",
+      "connectionNote": "Bang Sahnan dan Meriah membuka untaian yang sama dengan urutan berbeda, dan keduanya tiba di bilah akhir yang sama persis."
+    },
+    {
+      "id": "ldf-numeral-defn",
+      "kind": "Definisi",
+      "label": "Numeral Church",
+      "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)",
+      "summary": "Untuk setiap bilangan asli $n \\in \\mathbb{N}$, numeral Church $\\overline{n}$ adalah term lambda $\\lambda fx.\\, f^n(x)$. Di sini $f^n(x)$ berarti hasil menerapkan $f$ pada $x$ sebanyak $n$ kali. Namanya diambil dari Alonzo Church. Numeral ini mewakili $n$: ia adalah fungsi yang menerima dua argumen, $f$ dan $x$, lalu mengembalikan $f^n(x)$.",
+      "connectionNote": "Untaian \"tiga\" milik Si Tapak tidak memuat gambar tiga benda. Isinya hanya: terima sebuah langkah, terima sebuah awal, lalu kerjakan langkah itu pada awal, kerjakan lagi, kerjakan sekali lagi."
+    },
+    {
+      "id": "ldf-power-notation",
+      "kind": "Definisi",
+      "label": "Singkatan $f^n(x)$",
+      "formula": "f^0(x) \\equiv x \\qquad f^{n+1}(x) \\equiv f(f^n(x))",
+      "summary": "$f^n(x)$ bukan lambang baru di dalam kalkulus lambda, melainkan singkatan untuk sebuah term: $f^0(x)$ adalah $x$ sendiri, dan $f^{n+1}(x)$ adalah $f$ yang diterapkan pada $f^n(x)$. Jadi $f^3(x)$ adalah $f(f(f\\,x))$. Pangkat di sini menghitung banyaknya penerapan, bukan perkalian.",
+      "connectionNote": "Pa Meriah tidak pernah berkata \"tiga kali\". Ia berkata \"gosok\", lalu \"sekali lagi\", lalu \"sekali lagi\"."
+    },
+    {
+      "id": "ldf-small-numerals",
+      "kind": "Contoh",
+      "label": "Numeral $\\overline{0}$ dan $\\overline{3}$",
+      "formula": "\\overline{0} \\equiv \\lambda fx.\\, x \\qquad \\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))",
+      "summary": "Contoh dari naskah: $\\overline{0}$ adalah $\\lambda fx.\\, x$ dan $\\overline{3}$ adalah $\\lambda fx.\\, f(f(f\\,x))$. Dengan konvensi dari bab sintaks, $\\lambda fx.$ adalah singkatan $\\lambda f.\\, \\lambda x.$, sehingga bentuk berkurung lengkap $\\overline{3}$ adalah $(\\lambda f.\\, (\\lambda x.\\, (f\\,(f\\,(f\\,x)))))$. Numeral $\\overline{0}$ tetap menerima dua argumen, tetapi tak memakai $f$ sama sekali.",
+      "connectionNote": "Untaian \"nol\" tetap punya dua lubang penerima. Ia hanya tidak pernah menyuruh Si Tapak bergerak."
+    },
+    {
+      "id": "ldf-numeral-iterates",
+      "kind": "Penjelasan",
+      "label": "Numeral Menerima $f$ dan $x$",
+      "formula": "\\overline{n}\\, g\\, a \\;\\rightarrow_\\beta\\; (\\lambda x.\\, g^n(x))\\, a \\;\\rightarrow_\\beta\\; g^n(a)",
+      "summary": "Numeral $\\overline{n}$ dikodekan sebagai term yang menerima dua argumen $f$ dan $x$ dan mengembalikan $f^n(x)$. Bila diberi term apa pun $g$ dan $a$, dua langkah reduksi-$\\beta$ sudah cukup: $\\overline{n}\\, g\\, a \\twoheadrightarrow_\\beta g^n(a)$. Numeral tidak peduli apa $g$ itu. Ia hanya menerapkannya $n$ kali.",
+      "connectionNote": "Dengan untaian \"tiga\", Si Tapak bisa menggosok punggung Si Lembayung tiga kali atau membunyikan loncengnya tiga kali. Untaiannya sama, langkahnya yang berganti."
+    },
+    {
+      "id": "ldf-numeral-normal",
+      "kind": "Proposisi",
+      "label": "Numeral Church Sudah Normal",
+      "formula": "\\overline{n} \\equiv \\lambda f.\\, \\lambda x.\\, f(f(\\cdots(f\\,x)\\cdots)) \\text{ tanpa redeks}",
+      "summary": "Naskah menyebut bahwa numeral Church jelas berada dalam bentuk normal. Alasannya: sebuah redeks selalu berbentuk $(\\lambda y.\\, P)\\,Q$, yaitu abstraksi yang diterapkan pada sesuatu. Di dalam $f^n(x)$ setiap aplikasi diawali variabel $f$, bukan abstraksi, jadi tak ada redeks sama sekali.",
+      "connectionNote": "Untaian bilangan yang dipasang Kak Dewi tak punya simpul yang bisa dibuka. Si Tapak langsung tahu bahwa itu bilah akhir."
+    },
+    {
+      "id": "ldf-compute",
+      "kind": "Penjelasan",
+      "label": "Berhitung dengan Numeral",
+      "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}",
+      "summary": "Representasi bilangan baru berguna bila kita bisa berhitung dengannya. Berhitung dengan numeral Church di kalkulus lambda berarti menerapkan sebuah term $F$ pada numeral $\\overline{n}$, lalu mereduksi term gabungan $F\\,\\overline{n}$ ke bentuk normal. Bila ia selalu tereduksi ke bentuk normal, dan bentuk normal itu selalu sebuah numeral Church $\\overline{m}$, kita boleh menganggap keluaran komputasinya adalah bilangan $m$.",
+      "connectionNote": "Cara kerja Si Tapak: pasang untaian tugas, sambungkan untaian bilangan masukan, lalu buka simpul demi simpul sampai tak ada lagi yang bisa dibuka."
+    },
+    {
+      "id": "ldf-read-output",
+      "kind": "Definisi",
+      "label": "Fungsi yang Didefinisikan sebuah Term",
+      "formula": "f(n) = m \\iff F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}",
+      "summary": "Dengan cara itu kita boleh memandang $F$ sebagai pendefinisi sebuah fungsi $f\\colon \\mathbb{N} \\to \\mathbb{N}$, yaitu fungsi dengan $f(n) = m$ jika dan hanya jika $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$. Supaya ini benar-benar sebuah fungsi, satu masukan tak boleh punya dua keluaran. Di sinilah sifat Church–Rosser bekerja.",
+      "connectionNote": "Kak Dewi menempel aturan di dinding pondok: bilah akhir yang berupa untaian bilangan adalah jawabannya. Tak ada bilah akhir lain yang dihitung."
+    },
+    {
+      "id": "ldf-unique-output",
+      "kind": "Proposisi",
+      "label": "Keluaran Tak Bisa Bercabang",
+      "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m} \\text{ dan } F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m'} \\;\\Longrightarrow\\; m = m'",
+      "summary": "Karena sifat Church–Rosser, bentuk normal tunggal bila ada. Jadi bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, tak ada term normal lain, khususnya tak ada numeral Church lain, yang bisa dicapai $F\\,\\overline{n}$. Numeral yang berbeda memang term normal yang berbeda, sebab banyaknya $f$ di badannya berbeda. Maka nilai $f(n)$ ditentukan dengan satu cara saja.",
+      "connectionNote": "Bang Sahnan mencoba mengakali Si Tapak agar memberi dua jawaban untuk satu pertanyaan. Ia gagal, dan Kak Dewi menjelaskan mengapa kegagalan itu pasti."
+    },
+    {
+      "id": "ldf-two-paths",
+      "kind": "Contoh",
+      "label": "Contoh Pengayaan: Dua Urutan, Satu Numeral",
+      "formula": "C_5\\,((\\lambda x.\\, x)\\,\\overline{2}) \\rightarrow_\\beta \\overline{5} \\qquad C_5\\,((\\lambda x.\\, x)\\,\\overline{2}) \\rightarrow_\\beta C_5\\,\\overline{2} \\rightarrow_\\beta \\overline{5}",
+      "summary": "Pengayaan. Term $C_5\\,((\\lambda x.\\, x)\\,\\overline{2})$ punya dua redeks. Mengontraksi yang luar lebih dulu memberi $\\overline{5}$ dalam satu langkah; mengontraksi yang dalam lebih dulu memberi $C_5\\,\\overline{2}$, lalu $\\overline{5}$. Panjang jalurnya berbeda, bentuk normalnya sama, persis seperti dijamin sifat Church–Rosser.",
+      "connectionNote": "Untaian tambatan yang disambung jembatan: Bang Sahnan membukanya dari luar, Meriah dari dalam, dan keduanya tiba di tambatan lima."
+    },
+    {
+      "id": "ldf-defn",
+      "kind": "Definisi",
+      "label": "Term yang Mendefinisikan-$\\lambda$ sebuah Fungsi",
+      "formula": "F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+      "summary": "Misalkan $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$, mungkin parsial. Term lambda $F$ mendefinisikan-$\\lambda$ $f$ bila untuk semua $n_0, \\dots, n_{k-1}$: $F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, n_1, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal bila tidak terdefinisi. Fungsi $f$ disebut terdefinisi-$\\lambda$ bila ada term seperti itu.",
+      "connectionNote": "Dua janji yang diminta Kak Dewi dari setiap untaian tugas: bila pertanyaan punya jawaban, untaian berakhir pada bilah bilangan jawabannya; bila tidak, untaian tak pernah berakhir."
+    },
+    {
+      "id": "ldf-two-clauses",
+      "kind": "Penjelasan",
+      "label": "Banyak Argumen dan Fungsi Parsial",
+      "formula": "F\\,\\overline{n_0}\\,\\overline{n_1} \\equiv ((F\\,\\overline{n_0})\\,\\overline{n_1})",
+      "summary": "Definisi ini memperluas gagasan satu argumen dalam dua arah. Pertama, banyak argumen: numeral diberikan satu per satu, sesuai currying dari bab pengantar. Kedua, fungsi parsial: untuk masukan yang tak punya nilai, term yang diminta justru tidak boleh punya bentuk normal. Berhenti di term normal yang bukan numeral tidak memenuhi syarat mana pun.",
+      "connectionNote": "Untaian tugas bisa punya dua atau tiga lubang masukan. Si Tapak mengisinya satu per satu dari kiri, seperti pawang memberi aba-aba satu per satu."
+    },
+    {
+      "id": "ldf-constant",
+      "kind": "Contoh",
+      "label": "Fungsi Konstan: $C_k \\equiv \\lambda x.\\, \\overline{k}$",
+      "formula": "C_k\\,\\overline{n} \\equiv (\\lambda x.\\, \\overline{k})\\,\\overline{n} \\;\\rightarrow_\\beta\\; \\overline{k}",
+      "summary": "Contoh paling sederhana dari naskah adalah fungsi konstan. Term $C_k \\equiv \\lambda x.\\, \\overline{k}$ mendefinisikan-$\\lambda$ fungsi $c_k\\colon \\mathbb{N} \\to \\mathbb{N}$ dengan $c_k(n) = k$. Sebab untuk setiap $n$, $C_k\\,\\overline{n} \\equiv (\\lambda x.\\, \\overline{k})\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$, cukup satu langkah. Variabel $x$ tidak muncul di $\\overline{k}$, jadi substitusinya tak mengubah apa pun.",
+      "connectionNote": "Aturan pondok jaga: ke mana pun Si Lembayung berpatroli pagi itu, sore harinya ia pulang ke tambatan yang sama."
+    },
+    {
+      "id": "ldf-identity",
+      "kind": "Contoh",
+      "label": "Fungsi Identitas: $\\lambda x.\\, x$",
+      "formula": "(\\lambda x.\\, x)\\,\\overline{n} \\;\\rightarrow_\\beta\\; \\overline{n}",
+      "summary": "Fungsi identitas $\\mathrm{id}(n) = n$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, x$: untuk setiap $n$, $(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}$. Masukan dikembalikan utuh, juga dalam satu langkah.",
+      "connectionNote": "Jembatan gantung di atas Sungai Buluh: siapa pun yang naik di satu ujung turun di ujung lain tanpa berubah."
+    },
+    {
+      "id": "ldf-constant-any",
+      "kind": "Contoh",
+      "label": "Contoh Pengayaan: $C_k$ Mengabaikan Masukan Apa Pun",
+      "formula": "C_5\\,\\overline{2} \\rightarrow_\\beta \\overline{5} \\qquad C_k\\,N \\rightarrow_\\beta \\overline{k} \\text{ untuk setiap term } N",
+      "summary": "Pengayaan, bukan dari naskah. Karena $x$ tak muncul bebas di $\\overline{k}$, kontraksi $(\\lambda x.\\, \\overline{k})\\,N \\rightarrow_\\beta \\overline{k}[N/x] \\equiv \\overline{k}$ berlaku untuk term apa pun $N$, bukan hanya numeral. Bahkan bila $N$ sendiri tak punya bentuk normal, $C_k\\,N$ tetap punya bentuk normal $\\overline{k}$. Sifat \"membuang argumen\" ini akan penting lagi di bagian tentang fungsi rekursif parsial.",
+      "connectionNote": "Bang Sahnan menyambungkan untaian yang tak pernah selesai ke untaian tambatan. Si Tapak tetap menjawab \"tambatan\" seketika, tanpa pernah menyentuh untaian nakal itu."
+    },
+    {
+      "id": "ldf-two-place-constant",
+      "kind": "Contoh",
+      "label": "Contoh Pengayaan: Konstan Dua Argumen",
+      "formula": "(\\lambda x.\\, \\lambda y.\\, \\overline{k})\\,\\overline{n_0}\\,\\overline{n_1} \\rightarrow_\\beta (\\lambda y.\\, \\overline{k})\\,\\overline{n_1} \\rightarrow_\\beta \\overline{k}",
+      "summary": "Pengayaan yang menguji definisi banyak argumen. Fungsi $c(n_0, n_1) = k$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, \\lambda y.\\, \\overline{k}$. Numeral pertama mengisi $x$, numeral kedua mengisi $y$, dan setelah dua langkah tinggal $\\overline{k}$.",
+      "connectionNote": "Untaian tambatan versi dua lubang: apa pun arah patroli dan apa pun cuacanya, jawabannya tetap tambatan yang sama."
+    },
+    {
+      "id": "ldf-only-zero",
+      "kind": "Contoh",
+      "label": "Contoh Pengayaan: Fungsi yang Hanya Terdefinisi di Nol",
+      "formula": "Z \\equiv \\lambda n.\\, n\\,(\\lambda z.\\, \\Omega)\\,\\overline{0} \\qquad \\Omega \\equiv (\\lambda x.\\, x\\,x)(\\lambda x.\\, x\\,x)",
+      "summary": "Pengayaan, bukan dari naskah. Term $Z$ mendefinisikan-$\\lambda$ fungsi parsial $z$ dengan $z(0) = 0$ dan $z(n)$ tak terdefinisi untuk $n \\geq 1$. Untuk nol: $Z\\,\\overline{0} \\twoheadrightarrow_\\beta (\\lambda x.\\, x)\\,\\overline{0} \\rightarrow_\\beta \\overline{0}$. Untuk $n \\geq 1$: $Z\\,\\overline{n} \\twoheadrightarrow_\\beta \\Omega$. Bila $Z\\,\\overline{n}$ punya bentuk normal $N$, sifat Church–Rosser memberi $P$ dengan $N \\twoheadrightarrow_\\beta P$ dan $\\Omega \\twoheadrightarrow_\\beta P$. Tetapi $\\Omega$ hanya tereduksi ke dirinya sendiri, jadi $N \\equiv \\Omega$, padahal $\\Omega$ tidak normal. Maka $Z\\,\\overline{n}$ tidak punya bentuk normal.",
+      "connectionNote": "Untaian ciptaan Bang Sahnan menjawab \"nol\" untuk pertanyaan nol, dan membuat Si Tapak berdetak sepanjang malam untuk pertanyaan lain."
+    },
+    {
+      "id": "ldf-trap-not-numeral",
+      "kind": "Contoh",
+      "label": "Jebakan: Berhenti, tetapi Bukan di Numeral",
+      "formula": "T \\equiv \\lambda a.\\, \\lambda x.\\, \\lambda y.\\, x \\qquad T\\,\\overline{n} \\rightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x",
+      "summary": "Pengayaan. $T\\,\\overline{n}$ selalu tereduksi ke $\\lambda x.\\, \\lambda y.\\, x$, yang normal. Namun term itu bukan numeral: badan setiap numeral $\\lambda fx.\\, f^n(x)$ berakhir pada variabel terikat kedua, sedangkan badan $\\lambda x.\\, \\lambda y.\\, x$ adalah variabel terikat pertama. Karena $T\\,\\overline{n}$ punya bentuk normal yang bukan numeral, $T$ tidak mendefinisikan-$\\lambda$ fungsi apa pun: syarat pertama menuntut numeral, syarat kedua menuntut tak ada bentuk normal.",
+      "connectionNote": "Untaian iseng kedua Bang Sahnan membuat Si Tapak berhenti dengan rapi, tetapi bilah akhirnya bukan bilah bilangan. Kak Dewi menyebutnya jawaban yang bukan jawaban."
+    },
+    {
+      "id": "ldf-surprise",
+      "kind": "Penjelasan",
+      "label": "Mengejutkan: Semua yang Terhitung Terdefinisi-$\\lambda$",
+      "formula": "f \\text{ terhitung} \\iff f \\text{ terdefinisi-}\\lambda",
+      "summary": "Fungsi yang lebih rumit tentu lebih sukar didefinisikan dan sering menuntut banyak kecerdikan. Karena itu mungkin mengejutkan bahwa setiap fungsi terhitung terdefinisi-$\\lambda$. Kebalikannya juga benar: bila sebuah fungsi terdefinisi-$\\lambda$, ia terhitung. Bagian-bagian berikutnya di bab ini membangun kedua arah itu: aritmetika, pasangan, nilai kebenaran, rekursi primitif, titik tetap, minimisasi, lalu arah sebaliknya.",
+      "connectionNote": "Meriah bertanya apakah untaian bilah bisa mengerjakan semua hitungan pondok jaga. Kak Dewi menjawab: semua yang bisa dihitung, dan tidak lebih."
+    },
+    {
+      "id": "ldf-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Menjalankan dan Memeriksa Term",
+      "formula": "\\overline{2}\\, C_7\\, \\overline{1} \\twoheadrightarrow_\\beta\\; ? \\qquad (\\lambda a.\\, a\\, C_0\\, \\overline{1})\\,\\overline{n} \\twoheadrightarrow_\\beta\\; ?",
+      "summary": "Cobalah sendiri: tulis $\\overline{4}$ dalam bentuk berkurung lengkap; reduksi $\\overline{2}\\, C_7\\, \\overline{1}$ sampai normal; tentukan fungsi yang didefinisikan-$\\lambda$ oleh $\\lambda a.\\, a\\, C_0\\, \\overline{1}$; lalu periksa apakah $\\lambda a.\\, \\lambda f.\\, f$ mendefinisikan-$\\lambda$ sebuah fungsi. Petunjuk dan jawaban ada di Materi Lengkap.",
+      "connectionNote": "Kak Dewi meninggalkan empat untaian di meja pondok untuk Meriah coba sebelum tidur."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 44 · Topik 01",
+    "headline": "Dunia Tanpa Angka yang Tetap Bisa Berhitung",
+    "subheadline": "Kalkulus lambda tidak mengenal bilangan. Ia hanya punya abstraksi dan aplikasi, dua operasi yang berlaku untuk fungsi apa saja. Meski begitu, dengan sedikit kecerdikan, bilangan bisa ditulis sebagai fungsi: numeral Church n̄ ≡ λfx.fⁿ(x), yang menerapkan f pada x sebanyak n kali. Berhitung berarti menerapkan sebuah term F pada numeral lalu mereduksinya sampai normal. Berkat sifat Church–Rosser, jawabannya tak mungkin bercabang. Dari sini lahir definisi term yang mendefinisikan-λ sebuah fungsi, dengan contoh pertama: fungsi konstan dan fungsi identitas. Di Tangkahan, di tepi Taman Nasional Gunung Leuser, seorang anak pawang, seorang perakit robot, seorang pawang muda yang iseng, dan sebuah robot yang tak punya satu angka pun di kepalanya belajar berhitung dari aba-aba \"sekali lagi\".",
+    "heroImage": "/images/mengapa-keterdefinisian-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Bilangan sebagai fungsi",
+        "detail": "Numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ menerima dua argumen dan menerapkan yang pertama pada yang kedua sebanyak $n$ kali. Misalnya $\\overline{0} \\equiv \\lambda fx.\\, x$ dan $\\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))$. Setiap numeral sudah normal."
+      },
+      {
+        "title": "Berhitung adalah mereduksi",
+        "detail": "Untuk menghitung dengan term $F$, terapkan $F$ pada numeral $\\overline{n}$ lalu reduksi $F\\,\\overline{n}$ sampai normal. Bila hasilnya numeral $\\overline{m}$, keluarannya adalah $m$."
+      },
+      {
+        "title": "Jawaban tak bisa bercabang",
+        "detail": "Sifat Church–Rosser menjamin bentuk normal tunggal bila ada. Jadi bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, tak ada numeral lain yang bisa dicapai $F\\,\\overline{n}$, dan $f(n) = m$ terdefinisi dengan baik."
+      },
+      {
+        "title": "Definisi mendefinisikan-$\\lambda$",
+        "detail": "$F$ mendefinisikan-$\\lambda$ $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila $F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, \\dots, n_{k-1})}$ saat nilainya terdefinisi, dan $F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal saat nilainya tak terdefinisi."
+      },
+      {
+        "title": "Dua contoh pertama",
+        "detail": "$C_k \\equiv \\lambda x.\\, \\overline{k}$ mendefinisikan-$\\lambda$ fungsi konstan $c_k(n) = k$, karena $C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$. Term $\\lambda x.\\, x$ mendefinisikan-$\\lambda$ fungsi identitas."
+      },
+      {
+        "title": "Kejutan besar bab ini",
+        "detail": "Setiap fungsi terhitung terdefinisi-$\\lambda$, dan setiap fungsi terdefinisi-$\\lambda$ terhitung. Bagian-bagian berikutnya membangun kedua arah itu sedikit demi sedikit."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Aba-Aba yang Tak Pernah Menyebut Angka",
+      "body": "Setiap pagi di Tangkahan, gajah-gajah patroli turun ke Sungai Batang Serangan untuk mandi. Para pawang menggosok kulit mereka dengan sikat sabut kelapa, dan para tamu boleh ikut membantu. Bila kamu mendengarkan baik-baik, kamu akan sadar bahwa para pawang hampir tak pernah menyebut angka. Mereka tidak berkata \"gosok tiga kali\". Mereka berkata \"gosok\", lalu \"lagi\", lalu \"lagi\". Bilangan hadir, tetapi tidak sebagai lambang. Ia hadir sebagai kebiasaan mengulang. Kalkulus lambda berada dalam keadaan yang mirip. Sintaksnya tidak punya lambang untuk nol, satu, atau tambah. Yang ada hanya cara membuat fungsi dan cara menerapkan fungsi. Bagian ini menunjukkan bahwa itu sudah cukup: sebuah bilangan bisa ditulis sebagai fungsi yang mengulang sesuatu sebanyak bilangan itu, dan sebuah hitungan bisa dijalankan sebagai reduksi sampai selesai."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Tepi Sungai",
+        "title": "Pagi di Pertemuan Dua Sungai",
+        "analogy": "Kabut masih menggantung di atas pohon-pohon tinggi ketika Pa Meriah menuntun Si Lembayung, gajah betina patroli, menuruni tebing landai ke Sungai Batang Serangan. Di Tangkahan, di Kabupaten Langkat, sungai itu bertemu Sungai Buluh, dan di tepi seberangnya hutan Leuser naik seperti dinding hijau. Meriah, putri Pa Meriah yang berumur empat belas tahun, menyusul dengan ember sikat sabut. Di belakangnya berjalan pelan Si Tapak, robot pembantu pawang buatan Kak Dewi Sitepu: tubuh anyaman rotan di atas rusuk bambu, empat kaki pendek bertelapak kuningan, dan sebuah lengan panjang dari cincin-cincin rotan yang bisa melengkung seperti belalai.",
+        "explanation": "Bab-bab sebelumnya di Tahap ini membangun sintaks kalkulus lambda, reduksi-$\\beta$, dan sifat Church–Rosser. Bab ini bertanya sesuatu yang baru: apa yang bisa dihitung oleh kalkulus itu? Sekilas, kalkulus lambda hanyalah kalkulus ungkapan yang sangat abstrak, yang mewakili fungsi dan penerapan fungsi pada fungsi lain. Tak ada apa pun di sintaksnya yang menyarankan bahwa fungsi-fungsi itu adalah fungsi atas jenis benda tertentu. Sintaksnya bahkan sama sekali tidak menyebut bilangan asli.",
+        "formula": "M ::= x \\mid (M\\,N) \\mid (\\lambda x.\\, M)",
+        "formulaCaption": "Seluruh bahan kalkulus lambda: variabel, aplikasi, dan abstraksi. Tak satu pun menyebut bilangan.",
+        "image": "/images/mengapa-keterdefinisian-lambda/hero.webp",
+        "imageCaption": "Pagi di Tangkahan: Pa Meriah menuntun Si Lembayung ke sungai, Meriah membawa ember sikat sabut, dan Si Tapak berjalan di belakang dengan lengan rotannya yang melengkung."
+      },
+      {
+        "id": "sec-two-moves",
+        "badge": "Masalah · Dua Gerakan Saja",
+        "title": "Robot yang Hanya Bisa Menerima dan Menerapkan",
+        "analogy": "Kak Dewi merakit Si Tapak dengan satu batasan yang ia pegang teguh: robot itu hanya boleh bisa dua hal. Ia bisa menerima sesuatu ke dalam lubang penerima, dan ia bisa menerapkan sesuatu pada sesuatu. Tak ada tombol angka, tak ada penghitung, tak ada memori bilangan. \"Kalau dia bisa berhitung dengan dua gerakan itu saja,\" kata Kak Dewi, \"berarti berhitung memang tak butuh angka.\"",
+        "explanation": "Dua operasi dasar kalkulus lambda, aplikasi dan abstraksi, adalah operasi yang berlaku untuk fungsi apa saja, bukan hanya fungsi atas bilangan asli. Abstraksi $\\lambda x.\\, M$ membuat fungsi dari sebuah term. Aplikasi $M\\,N$ menerapkan fungsi $M$ pada argumen $N$. Pertanyaan bagian ini: bisakah, dengan sedikit kecerdikan, fungsi aritmetika, yaitu fungsi atas bilangan asli, didefinisikan di dalam kalkulus ini?",
+        "formula": "\\lambda x.\\, M \\qquad M\\,N",
+        "formulaCaption": "Abstraksi dan aplikasi: dua gerakan yang tidak peduli apakah yang digerakkan itu bilangan atau bukan."
+      },
+      {
+        "id": "sec-recall-reduction",
+        "badge": "Pengingat · Reduksi-β",
+        "title": "Membuka Simpul Satu per Satu",
+        "analogy": "Si Tapak bekerja dengan membaca Untaian Bilah, rangkaian bilah bambu kecil berukir gambar yang dironce pada seutas tali rotan. Setiap kali ia menemukan simpul yang bisa dibuka, yaitu bilah penerima yang langsung diikuti sesuatu untuk diterima, ia membukanya dan menata ulang untaiannya. Bila tak ada lagi simpul yang bisa dibuka, loncengnya berdenting sekali: selesai.",
+        "explanation": "Sebuah redeks adalah term berbentuk $(\\lambda x.\\, M)\\,N$. Mengontraksinya menghasilkan $M[N/x]$, yaitu $M$ dengan setiap kemunculan bebas $x$ diganti $N$, dalam satu langkah reduksi-$\\beta$: $(\\lambda x.\\, M)\\,N \\rightarrow_\\beta M[N/x]$. Bila $M$ sampai ke $N$ dalam nol langkah atau lebih, kita tulis $M \\twoheadrightarrow_\\beta N$. Term tanpa redeks disebut normal. Term $M$ punya bentuk normal bila ada term normal $N$ dengan $M \\twoheadrightarrow_\\beta N$.",
+        "formula": "(\\lambda x.\\, M)\\,N \\;\\rightarrow_\\beta\\; M[N/x]",
+        "formulaCaption": "Satu langkah reduksi-β: abstraksi yang diterapkan pada argumen digantikan oleh badannya, dengan argumen disisipkan."
+      },
+      {
+        "id": "sec-recall-cr",
+        "badge": "Pengingat · Sifat Church–Rosser",
+        "title": "Dua Jalan, Satu Muara",
+        "analogy": "Sungai Batang Serangan dan Sungai Buluh datang dari arah yang berbeda, tetapi di Tangkahan keduanya menyatu dan terus mengalir sebagai satu. Pa Meriah suka berkata bahwa air dari hulu mana pun, kalau sudah sampai muara, tak bisa lagi dibedakan asalnya.",
+        "explanation": "Bab sebelumnya membuktikan sifat Church–Rosser untuk reduksi-$\\beta$: bila $M \\twoheadrightarrow_\\beta N_1$ dan $M \\twoheadrightarrow_\\beta N_2$, selalu ada $P$ dengan $N_1 \\twoheadrightarrow_\\beta P$ dan $N_2 \\twoheadrightarrow_\\beta P$. Akibat pentingnya: bila $N_1$ dan $N_2$ keduanya normal, keduanya tak bisa direduksi lagi, sehingga $N_1 \\equiv P \\equiv N_2$, sampai penamaan ulang variabel terikat. Bentuk normal, bila ada, tunggal. Fakta inilah yang nanti membuat \"keluaran sebuah hitungan\" bermakna.",
+        "formula": "M \\twoheadrightarrow_\\beta N_1,\\; M \\twoheadrightarrow_\\beta N_2 \\;\\Longrightarrow\\; \\exists P\\; (N_1 \\twoheadrightarrow_\\beta P \\text{ dan } N_2 \\twoheadrightarrow_\\beta P)",
+        "formulaCaption": "Sifat Church–Rosser: dua jalur reduksi dari term yang sama selalu bisa dipertemukan kembali."
+      },
+      {
+        "id": "sec-numeral-defn",
+        "badge": "Definisi · Numeral Church",
+        "title": "Tiga Adalah Gosok, Lagi, Lagi",
+        "analogy": "Meriah memperhatikan tangan ayahnya. Sikat sabut menyapu punggung Si Lembayung sekali, lalu Pa Meriah berkata \"lagi\", lalu \"lagi\". Tiga tidak pernah diucapkan. Kak Dewi, yang berdiri di tepi sungai dengan celana digulung, tersenyum. \"Begitulah Si Tapak menyimpan tiga,\" katanya. \"Bukan gambar tiga benda, melainkan perintah: terima sebuah langkah, terima sebuah awal, kerjakan langkah itu pada awal, lagi, lagi.\"",
+        "explanation": "Untuk mendefinisikan fungsi aritmetika di kalkulus lambda, kita lebih dulu menetapkan, untuk setiap bilangan asli $n \\in \\mathbb{N}$, sebuah term lambda khusus $\\overline{n}$, yaitu numeral Church untuk $n$. Namanya diambil dari Alonzo Church. Definisi dari naskah: bila $n \\in \\mathbb{N}$, numeral Church $\\overline{n}$ yang mewakili $n$ adalah $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$, dengan $f^n(x)$ berarti hasil menerapkan $f$ pada $x$ sebanyak $n$ kali. Bab Pengantar menulis numeral yang sama dengan variabel terikat $x$ dan $y$, $\\overline{n} = \\lambda x.\\, \\lambda y.\\, x^n(y)$; kedua bentuk setara-$\\alpha$.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)",
+        "formulaCaption": "Numeral Church untuk n: sebuah fungsi dua argumen yang menerapkan argumen pertama pada argumen kedua sebanyak n kali.",
+        "image": "/images/mengapa-keterdefinisian-lambda/section-gosok.webp",
+        "imageCaption": "Pa Meriah menggosok punggung Si Lembayung dengan sikat sabut di sungai yang jernih, sementara Si Tapak mengulang gerakan yang sama dengan lengan rotannya."
+      },
+      {
+        "id": "sec-power-notation",
+        "badge": "Notasi · Penerapan Berulang",
+        "title": "Pangkat yang Menghitung Penerapan",
+        "analogy": "Di papan tulis pondok jaga, Kak Dewi menulis bukan \"tiga\", melainkan sebuah tangga kecil: awal; langkah pada awal; langkah pada hasil itu; langkah pada hasil itu lagi. \"Angka kecil di atas f,\" katanya kepada Meriah, \"hanya cara kita menyingkat tangga ini di kertas. Si Tapak sendiri tak pernah melihatnya.\"",
+        "explanation": "Lambang $f^n(x)$ bukan bagian dari kalkulus lambda. Ia singkatan di luar kalkulus untuk sebuah term, didefinisikan secara rekursif: $f^0(x) \\equiv x$ dan $f^{n+1}(x) \\equiv f(f^n(x))$. Jadi $f^1(x) \\equiv f\\,x$, $f^2(x) \\equiv f(f\\,x)$, dan $f^3(x) \\equiv f(f(f\\,x))$. Pangkat di sini menghitung banyaknya penerapan $f$, bukan perkalian. Setiap $\\overline{n}$ adalah satu term tertentu; tak ada variabel $n$ di dalamnya.",
+        "formula": "f^0(x) \\equiv x \\qquad f^{n+1}(x) \\equiv f(f^n(x))",
+        "formulaCaption": "Definisi rekursif singkatan f pangkat n: nol penerapan adalah x sendiri, satu penerapan lagi membungkus hasil sebelumnya."
+      },
+      {
+        "id": "sec-small-numerals",
+        "badge": "Contoh · Nol dan Tiga",
+        "title": "Untaian yang Diam dan Untaian Tiga Gosokan",
+        "analogy": "Kak Dewi mengeluarkan dua untaian dari tas rotannya. Untaian pertama punya dua bilah penerima, lalu langsung bilah \"kembalikan awal\". Untaian kedua punya dua bilah penerima yang sama, lalu tiga bilah \"kerjakan langkah\" berjajar sebelum bilah awal. \"Yang pendek ini nol,\" katanya. \"Ia tetap mau menerima langkah dan awal. Ia hanya tidak pernah menyuruh bergerak.\"",
+        "explanation": "Contoh dari naskah: $\\overline{0}$ adalah $\\lambda fx.\\, x$, dan $\\overline{3}$ adalah $\\lambda fx.\\, f(f(f\\,x))$. Dengan konvensi dari bab sintaks, $\\lambda fx.$ menyingkat $\\lambda f.\\, \\lambda x.$, dan aplikasi mengikat ke kiri. Jadi bentuk berkurung lengkap keduanya adalah\n$\\overline{0} \\equiv (\\lambda f.\\, (\\lambda x.\\, x))$\n$\\overline{3} \\equiv (\\lambda f.\\, (\\lambda x.\\, (f\\,(f\\,(f\\,x)))))$\nKurung di $f(f(f\\,x))$ tidak boleh dibuang: $f\\,f\\,f\\,x$ berarti $(((f\\,f)\\,f)\\,x)$, term yang sama sekali lain.",
+        "formula": "\\overline{0} \\equiv \\lambda fx.\\, x \\qquad \\overline{1} \\equiv \\lambda fx.\\, f\\,x \\qquad \\overline{2} \\equiv \\lambda fx.\\, f(f\\,x) \\qquad \\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))",
+        "formulaCaption": "Empat numeral pertama dalam penulisan naskah. Banyaknya f di badan term sama dengan bilangan yang diwakili."
+      },
+      {
+        "id": "sec-numeral-iterates",
+        "badge": "Makna · Fungsi Dua Argumen",
+        "title": "Langkah Apa Saja, Awal Apa Saja",
+        "analogy": "Meriah memasang untaian tiga ke punggung Si Tapak, lalu mengisi lubang langkah dengan bilah \"gosok\" dan lubang awal dengan bilah \"Si Lembayung\". Lengan rotan itu menggosok tiga kali. Lalu ia mengganti bilah langkah dengan \"bunyikan lonceng\", dan lonceng kuningan di dagu Si Tapak berdenting tiga kali. Untaian tiganya tidak berubah. Yang berubah hanya apa yang diulang.",
+        "explanation": "Naskah menjelaskan bahwa numeral $\\overline{n}$ dikodekan sebagai term yang mewakili fungsi yang menerima dua argumen $f$ dan $x$, lalu mengembalikan $f^n(x)$. Kita bisa memeriksanya dengan term apa pun $g$ dan $a$, asalkan $f$ dan $x$ tidak muncul bebas di $g$ maupun $a$, atau variabel terikatnya diganti nama lebih dulu:\n$\\overline{n}\\,g\\,a \\equiv (\\lambda f.\\, \\lambda x.\\, f^n(x))\\,g\\,a \\rightarrow_\\beta (\\lambda x.\\, g^n(x))\\,a \\rightarrow_\\beta g^n(a)$.\nNumeral tidak bertanya apa $g$ itu. Ia hanya menerapkannya $n$ kali.",
+        "formula": "\\overline{n}\\,g\\,a \\;\\twoheadrightarrow_\\beta\\; g^n(a)",
+        "formulaCaption": "Dua langkah reduksi-β sudah cukup: numeral n mengubah pasangan g dan a menjadi g yang diterapkan n kali pada a."
+      },
+      {
+        "id": "sec-example-three",
+        "badge": "Contoh Pengayaan · Tiga Bekerja",
+        "title": "Tiga Gosokan, Diurai Pelan",
+        "analogy": "Supaya Meriah yakin, Kak Dewi menyuruh Si Tapak bekerja sangat lambat dan berhenti setiap kali satu simpul terbuka. Pertama lubang langkah terisi \"gosok\". Lalu lubang awal terisi \"Si Lembayung\". Setelah itu tak ada simpul lagi; yang tersisa hanyalah tiga gosokan yang bertumpuk pada seekor gajah.",
+        "explanation": "Pengayaan, bukan dari naskah. Ambil $\\overline{3} \\equiv \\lambda f.\\, \\lambda x.\\, f(f(f\\,x))$, term $g$ sebagai langkah, dan term $a$ sebagai awal, keduanya tanpa $f$ atau $x$ bebas.\nLangkah 1: $(\\lambda f.\\, \\lambda x.\\, f(f(f\\,x)))\\,g\\,a \\rightarrow_\\beta (\\lambda x.\\, g(g(g\\,x)))\\,a$\nLangkah 2: $(\\lambda x.\\, g(g(g\\,x)))\\,a \\rightarrow_\\beta g(g(g\\,a))$\nBila $g$ dan $a$ sendiri normal dan $g$ bukan abstraksi, misalnya variabel, maka $g(g(g\\,a))$ sudah normal dan reduksinya berhenti di sini.",
+        "formula": "\\overline{3}\\,g\\,a \\rightarrow_\\beta (\\lambda x.\\, g(g(g\\,x)))\\,a \\rightarrow_\\beta g(g(g\\,a))",
+        "formulaCaption": "Numeral 3 diterapkan pada g dan a: setelah dua langkah, tinggal tiga penerapan g yang bertumpuk."
+      },
+      {
+        "id": "sec-numeral-normal",
+        "badge": "Sifat · Numeral Sudah Normal",
+        "title": "Untaian yang Tak Punya Simpul untuk Dibuka",
+        "analogy": "Ketika Kak Dewi memasukkan untaian tiga sendirian, tanpa langkah dan tanpa awal, Si Tapak hanya memindai sebentar lalu loncengnya berdenting sekali. Tak ada simpul yang bisa dibuka. \"Untaian bilangan selalu begini,\" kata Kak Dewi. \"Ia sudah selesai sejak lahir.\"",
+        "explanation": "Naskah mencatat bahwa numeral Church jelas berada dalam bentuk normal. Alasannya: redeks selalu berbentuk $(\\lambda y.\\, P)\\,Q$, yaitu abstraksi yang berdiri di posisi fungsi sebuah aplikasi. Di badan $f^n(x)$, setiap aplikasi berbentuk $f\\,(\\dots)$ dengan variabel $f$ di posisi fungsi. Tak ada abstraksi yang diterapkan, jadi tak ada redeks. Akibatnya, bila reduksi sampai ke sebuah numeral, reduksi itu memang sudah selesai.",
+        "formula": "\\overline{n} \\equiv \\lambda f.\\, \\lambda x.\\, \\underbrace{f(f(\\cdots(f}_{n}\\,x)\\cdots)) \\quad \\text{normal}",
+        "formulaCaption": "Setiap aplikasi di badan numeral dimulai dengan variabel f, bukan abstraksi, sehingga tak ada redeks."
+      },
+      {
+        "id": "sec-compute",
+        "badge": "Gagasan · Berhitung",
+        "title": "Memasang Tugas, Menyambung Masukan, Menunggu Lonceng",
+        "analogy": "Siang itu Kak Dewi menunjukkan cara Si Tapak berhitung. Untaian tugas dipasang di punggungnya. Untaian bilangan masukan disambungkan di ujungnya. Lalu Si Tapak membuka simpul demi simpul. Bila loncengnya berdenting dan yang tersisa adalah sebuah untaian bilangan, untaian itulah jawabannya.",
+        "explanation": "Representasi bilangan tentu hanya berguna bila kita bisa berhitung dengannya. Menurut naskah, berhitung dengan numeral Church di kalkulus lambda berarti menerapkan sebuah term $F$ pada numeral $\\overline{n}$, lalu mereduksi term gabungan $F\\,\\overline{n}$ ke bentuk normal. Bila ia selalu tereduksi ke bentuk normal, dan bentuk normal itu selalu sebuah numeral $\\overline{m}$, kita boleh menganggap keluaran komputasinya adalah bilangan $m$.",
+        "formula": "F\\,\\overline{n} \\;\\twoheadrightarrow_\\beta\\; \\overline{m} \\quad\\leadsto\\quad \\text{keluaran } m",
+        "formulaCaption": "Masukan n masuk sebagai numeral, term F diterapkan, reduksi berjalan, dan numeral di ujung dibaca sebagai keluaran."
+      },
+      {
+        "id": "sec-read-output",
+        "badge": "Definisi · Membaca Keluaran",
+        "title": "Aturan di Dinding Pondok Jaga",
+        "analogy": "Kak Dewi menempel selembar aturan di dinding pondok jaga, digambar dengan arang tanpa satu huruf pun: sebuah untaian masuk, sebuah lonceng, lalu sebuah untaian bilangan keluar. Maksudnya jelas bagi semua orang di pondok. Yang dihitung hanya bilah akhir, setelah lonceng berdenting.",
+        "explanation": "Dengan cara itu kita boleh memandang $F$ sebagai pendefinisi sebuah fungsi $f\\colon \\mathbb{N} \\to \\mathbb{N}$, yaitu fungsi yang memenuhi $f(n) = m$ jika dan hanya jika $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$. Perhatikan bahwa yang dibaca hanya bentuk normal. Term antara yang muncul di tengah reduksi tidak dihitung sebagai jawaban, walaupun sebagian dari term itu mungkin tampak seperti bilangan.",
+        "formula": "f(n) = m \\iff F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}",
+        "formulaCaption": "Fungsi yang didefinisikan sebuah term F: nilai di n adalah bilangan yang numeralnya dicapai F n."
+      },
+      {
+        "id": "sec-unique-output",
+        "badge": "Sifat · Satu Jawaban Saja",
+        "title": "Akal-Akalan Bang Sahnan",
+        "analogy": "Bang Sahnan, pawang muda yang gemar bercanda, yakin bisa membuat Si Tapak memberi dua jawaban untuk satu pertanyaan. Ia menyalin sebuah untaian tugas ke kertas, lalu ia dan Meriah mengurainya bersamaan dengan urutan berbeda: Bang Sahnan selalu membuka simpul paling luar, Meriah selalu yang paling dalam. Setengah jam kemudian mereka membandingkan kertas. Bilah akhir mereka sama persis.",
+        "explanation": "Mengapa $f$ di atas benar-benar sebuah fungsi? Naskah menjawab: karena sifat Church–Rosser, bentuk normal tunggal bila ada. Jadi bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, tak mungkin ada term lain dalam bentuk normal, khususnya tak ada numeral Church lain, yang juga dicapai oleh $F\\,\\overline{n}$. Ditambah lagi, untuk $m \\neq m'$ numeral $\\overline{m}$ dan $\\overline{m'}$ adalah term normal yang berbeda, sebab banyaknya $f$ di badan mereka berbeda, dan penamaan ulang variabel terikat tak mengubah banyaknya itu.",
+        "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m},\\; F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m'} \\;\\Longrightarrow\\; \\overline{m} \\equiv \\overline{m'} \\;\\Longrightarrow\\; m = m'",
+        "formulaCaption": "Keluaran tak bisa bercabang: dua jalur yang sama-sama berakhir di numeral pasti berakhir di numeral yang sama.",
+        "image": "/images/mengapa-keterdefinisian-lambda/section-muara.webp",
+        "imageCaption": "Di Pulau Abstraksi, dua arus cahaya dari hulu yang berbeda menyatu di satu muara Sungai Reduksi Beta, dan gajah-gajah cahaya dari kedua tepi tiba di teluk yang sama."
+      },
+      {
+        "id": "sec-two-paths",
+        "badge": "Contoh Pengayaan · Dua Urutan",
+        "title": "Dari Luar atau dari Dalam, Tetap Lima",
+        "analogy": "Supaya Bang Sahnan benar-benar percaya, Kak Dewi memberinya untaian yang sangat pendek: untaian tambatan lima, disambung dengan jembatan yang membawa untaian dua. Bang Sahnan membuka simpul paling luar, dan untaian jembatan langsung terbuang. Meriah membuka jembatan lebih dulu, lalu simpul tambatan. Dua jalan, dua panjang berbeda, satu bilah akhir.",
+        "explanation": "Pengayaan, bukan dari naskah. Ambil term $C_5\\,((\\lambda x.\\, x)\\,\\overline{2})$. Ia memuat dua redeks: seluruh term, dan $(\\lambda x.\\, x)\\,\\overline{2}$ di dalamnya.\nJalur luar: $C_5\\,((\\lambda x.\\, x)\\,\\overline{2}) \\rightarrow_\\beta \\overline{5}$, satu langkah, karena argumennya langsung dibuang.\nJalur dalam: $C_5\\,((\\lambda x.\\, x)\\,\\overline{2}) \\rightarrow_\\beta C_5\\,\\overline{2} \\rightarrow_\\beta \\overline{5}$, dua langkah.\nPanjang jalurnya berbeda, tetapi bentuk normalnya sama. Sifat Church–Rosser menjamin hal ini untuk setiap term, bukan hanya untuk contoh kecil ini.",
+        "formula": "C_5\\,((\\lambda x.\\, x)\\,\\overline{2}) \\rightarrow_\\beta \\overline{5} \\qquad C_5\\,((\\lambda x.\\, x)\\,\\overline{2}) \\rightarrow_\\beta C_5\\,\\overline{2} \\rightarrow_\\beta \\overline{5}",
+        "formulaCaption": "Dua urutan reduksi untuk term yang sama: satu langkah lewat luar, dua langkah lewat dalam, dan keduanya berakhir di numeral 5."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Mendefinisikan-λ",
+        "title": "Dua Janji Setiap Untaian Tugas",
+        "analogy": "\"Setiap untaian tugas harus menepati dua janji,\" kata Kak Dewi sambil menggambar dua kotak di papan. \"Kalau pertanyaan punya jawaban, untaian harus berakhir pada bilah bilangan jawabannya. Kalau pertanyaan tak punya jawaban, untaian tak boleh pernah berakhir.\" Meriah mengernyit. \"Tak boleh berhenti sama sekali?\" \"Tak boleh berhenti di bilah akhir mana pun,\" jawab Kak Dewi.",
+        "explanation": "Sebaliknya, diberi sebuah fungsi $f\\colon \\mathbb{N} \\to \\mathbb{N}$, kita boleh bertanya apakah ada term $F$ yang mendefinisikan $f$ dengan cara di atas. Bila ada, kita katakan $F$ mendefinisikan-$\\lambda$ $f$, dan $f$ terdefinisi-$\\lambda$. Naskah memperluasnya ke fungsi banyak argumen dan fungsi parsial. Definisi: misalkan $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$. Term lambda $F$ mendefinisikan-$\\lambda$ $f$ bila untuk semua $n_0, \\dots, n_{k-1}$,\n$F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, n_1, \\dots, n_{k-1})}$\nbila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal bila tidak terdefinisi.",
+        "formula": "F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat pertama dari definisi: untuk masukan yang nilainya terdefinisi, term harus tereduksi ke numeral nilai itu."
+      },
+      {
+        "id": "sec-defn-read",
+        "badge": "Makna · Dua Syarat",
+        "title": "Tak Ada Jalan Tengah",
+        "analogy": "Meriah menyalin dua kotak itu ke buku catatannya dan menambahkan kotak ketiga yang ia coret: untaian yang berhenti, tetapi bukan di bilah bilangan. \"Ini tak termasuk dua-duanya,\" tulisnya di bawah coretan. Kak Dewi mengangguk. \"Untaian seperti itu tidak mendefinisikan apa-apa.\"",
+        "explanation": "Untuk setiap masukan, tepat satu dari dua keadaan yang diizinkan: nilai terdefinisi dan term tereduksi ke numeral nilai itu, atau nilai tak terdefinisi dan term tak punya bentuk normal sama sekali. \"Tak punya bentuk normal\" berarti tak ada barisan reduksi apa pun yang berakhir di term normal, bukan hanya satu jalur yang kebetulan berputar. Term yang berhenti di term normal yang bukan numeral tidak memenuhi syarat mana pun, sehingga term seperti itu tidak mendefinisikan-$\\lambda$ fungsi apa pun.",
+        "formula": "\\begin{cases} F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{f(n)} & \\text{bila } f(n) \\text{ terdefinisi} \\\\ F\\,\\overline{n} \\text{ tanpa bentuk normal} & \\text{bila } f(n) \\text{ tak terdefinisi} \\end{cases}",
+        "formulaCaption": "Dua syarat definisi untuk satu argumen. Tak ada pilihan ketiga."
+      },
+      {
+        "id": "sec-many-arguments",
+        "badge": "Catatan · Banyak Argumen",
+        "title": "Aba-Aba Satu per Satu",
+        "analogy": "Untaian tugas bisa punya lebih dari satu lubang masukan. Si Tapak mengisinya satu per satu dari kiri, seperti Pa Meriah yang memberi aba-aba satu per satu kepada Si Lembayung, tidak sekaligus.",
+        "explanation": "Pada definisi banyak argumen, $F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}}$ dibaca dengan aplikasi yang mengikat ke kiri: $F$ diterapkan pada $\\overline{n_0}$, hasilnya diterapkan pada $\\overline{n_1}$, dan seterusnya. Ini currying dari bab pengantar: fungsi $k$ argumen diwakili term yang menerima argumennya satu per satu. Untuk $k = 1$, definisi ini kembali ke gagasan satu argumen di atas.",
+        "formula": "F\\,\\overline{n_0}\\,\\overline{n_1}\\,\\overline{n_2} \\equiv (((F\\,\\overline{n_0})\\,\\overline{n_1})\\,\\overline{n_2})",
+        "formulaCaption": "Aplikasi mengikat ke kiri: numeral masukan diberikan satu per satu."
+      },
+      {
+        "id": "sec-checklist",
+        "badge": "Cara Kerja · Memeriksa sebuah Term",
+        "title": "Daftar Periksa di Papan Pondok",
+        "analogy": "Kak Dewi menggambar tiga kotak kecil di sudut papan tulis sebagai daftar periksa untuk setiap untaian tugas baru: pertama, tentukan untuk masukan mana pertanyaannya punya jawaban; kedua, untuk masukan itu, urai sampai bilah bilangan jawabannya; ketiga, untuk masukan lain, tunjukkan bahwa tak ada cara mengurai yang pernah selesai. Meriah menempelkan salinannya di sampul buku catatannya.",
+        "explanation": "Untuk membuktikan bahwa term $F$ mendefinisikan-$\\lambda$ fungsi $f$, lakukan tiga hal. Pertama, tetapkan untuk masukan mana $f$ terdefinisi. Kedua, untuk setiap masukan itu, tunjukkan satu barisan reduksi dari $F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}}$ ke $\\overline{f(n_0, \\dots, n_{k-1})}$; satu barisan sudah cukup, karena sifat Church–Rosser menjamin tak ada bentuk normal lain. Ketiga, untuk masukan lainnya, tunjukkan bahwa $F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal sama sekali. Untuk fungsi total seperti $c_k$ dan identitas, langkah ketiga kosong.",
+        "formula": "\\text{terdefinisi: satu reduksi ke } \\overline{f(\\vec{n})} \\qquad \\text{tak terdefinisi: tanpa bentuk normal}",
+        "formulaCaption": "Dua kewajiban bukti untuk menunjukkan bahwa sebuah term mendefinisikan-λ sebuah fungsi."
+      },
+      {
+        "id": "sec-constant",
+        "badge": "Contoh · Fungsi Konstan",
+        "title": "Ke Mana pun Patroli, Pulang ke Tambatan yang Sama",
+        "analogy": "Pa Meriah punya satu aturan yang tak pernah berubah: ke mana pun Si Lembayung berpatroli pagi itu, ke hulu, ke hilir, atau ke punggung bukit, sore harinya ia pulang ke tambatan yang sama di bawah pohon kedondong hutan. Kak Dewi membuat untaian untuk aturan itu. Untaiannya menerima laporan patroli apa pun, lalu membuangnya, dan selalu menyerahkan bilah tambatan.",
+        "explanation": "Contoh yang sangat sederhana dari naskah adalah fungsi konstan. Term $C_k \\equiv \\lambda x.\\, \\overline{k}$ mendefinisikan-$\\lambda$ fungsi $c_k\\colon \\mathbb{N} \\to \\mathbb{N}$ dengan $c_k(n) = k$. Sebab, untuk setiap $n$,\n$C_k\\,\\overline{n} \\equiv (\\lambda x.\\, \\overline{k})\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$.\nSubstitusi $\\overline{k}[\\overline{n}/x]$ tak mengubah apa pun, karena $\\overline{k}$ tertutup: $x$ tidak muncul bebas di dalamnya. Perhatikan bahwa $k$ tetap untuk satu term $C_k$; setiap $k$ punya term sendiri.",
+        "formula": "C_k\\,\\overline{n} \\equiv (\\lambda x.\\, \\overline{k})\\,\\overline{n} \\;\\rightarrow_\\beta\\; \\overline{k}",
+        "formulaCaption": "Term konstan menerima masukan, membuangnya, dan menyerahkan numeral k dalam satu langkah."
+      },
+      {
+        "id": "sec-identity",
+        "badge": "Contoh · Fungsi Identitas",
+        "title": "Jembatan Gantung di Atas Sungai Buluh",
+        "analogy": "Sore itu Meriah dan Si Tapak menyeberangi jembatan gantung di atas Sungai Buluh. Papan-papannya bergoyang, tali bajanya berderit, tetapi siapa pun yang naik di satu ujung turun di ujung lain persis seperti saat ia naik. \"Jembatan ini untaian paling malas,\" kata Meriah. \"Apa pun yang masuk, itu juga yang keluar.\"",
+        "explanation": "Naskah melanjutkan: fungsi identitas didefinisikan-$\\lambda$ oleh $\\lambda x.\\, x$. Untuk setiap $n$, $(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta x[\\overline{n}/x] \\equiv \\overline{n}$. Sama seperti fungsi konstan, cukup satu langkah, dan hasilnya sudah normal karena numeral selalu normal.",
+        "formula": "(\\lambda x.\\, x)\\,\\overline{n} \\;\\rightarrow_\\beta\\; \\overline{n}",
+        "formulaCaption": "Term identitas mengembalikan numeral masukannya utuh.",
+        "image": "/images/mengapa-keterdefinisian-lambda/section-jembatan.webp",
+        "imageCaption": "Sore keemasan di jembatan gantung di atas Sungai Buluh: Meriah dan Si Tapak menyeberang, dan untaian bilah yang dibawa Si Tapak tiba di seberang tanpa berubah."
+      },
+      {
+        "id": "sec-constant-any",
+        "badge": "Contoh Pengayaan · Masukan Apa Pun",
+        "title": "Untaian Nakal yang Tak Pernah Disentuh",
+        "analogy": "Bang Sahnan menyambungkan untaian yang tak pernah selesai ke untaian tambatan, berharap Si Tapak tersangkut. Ternyata Si Tapak menjawab \"tambatan\" seketika. Ia membuka simpul paling luar lebih dulu, dan simpul itu langsung membuang untaian nakal tadi tanpa pernah membacanya.",
+        "explanation": "Pengayaan, bukan dari naskah. Karena $x$ tidak muncul bebas di $\\overline{k}$, kontraksi $(\\lambda x.\\, \\overline{k})\\,N \\rightarrow_\\beta \\overline{k}$ berlaku untuk term apa pun $N$, bukan hanya numeral. Contoh konkret: $C_5\\,\\overline{2} \\rightarrow_\\beta \\overline{5}$, dan juga $C_5\\,\\Omega \\rightarrow_\\beta \\overline{5}$ dengan $\\Omega \\equiv (\\lambda x.\\, x\\,x)(\\lambda x.\\, x\\,x)$, term yang tak punya bentuk normal. Jadi argumen yang tak punya bentuk normal tidak selalu menular. Bagian tentang fungsi rekursif parsial nanti akan melihat bahwa sifat inilah yang membuat komposisi fungsi parsial tidak sesederhana kelihatannya.",
+        "formula": "C_5\\,\\Omega \\equiv (\\lambda x.\\, \\overline{5})\\,\\Omega \\;\\rightarrow_\\beta\\; \\overline{5}",
+        "formulaCaption": "Term konstan bahkan membuang argumen yang tak punya bentuk normal, lalu berhenti di numeral 5."
+      },
+      {
+        "id": "sec-two-place",
+        "badge": "Contoh Pengayaan · Dua Argumen",
+        "title": "Tambatan untuk Patroli dan Cuaca",
+        "analogy": "Meriah iseng membuat untaian tambatan versi dua lubang: satu untuk arah patroli, satu untuk cuaca. \"Hujan atau terang, ke hulu atau ke hilir,\" katanya, \"Si Lembayung tetap pulang ke bawah kedondong hutan.\" Si Tapak membuka dua simpul, satu untuk tiap lubang, lalu menyerahkan bilah tambatan.",
+        "explanation": "Pengayaan yang menguji definisi banyak argumen. Fungsi dua argumen $c(n_0, n_1) = k$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, \\lambda y.\\, \\overline{k}$:\n$(\\lambda x.\\, \\lambda y.\\, \\overline{k})\\,\\overline{n_0}\\,\\overline{n_1} \\rightarrow_\\beta (\\lambda y.\\, \\overline{k})\\,\\overline{n_1} \\rightarrow_\\beta \\overline{k}$.\nNumeral pertama mengisi $x$, numeral kedua mengisi $y$. Keduanya dibuang, dan numeral $\\overline{k}$ tinggal sebagai bentuk normal.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, \\overline{k})\\,\\overline{n_0}\\,\\overline{n_1} \\twoheadrightarrow_\\beta \\overline{k}",
+        "formulaCaption": "Versi dua argumen dari fungsi konstan: dua langkah, dua masukan dibuang."
+      },
+      {
+        "id": "sec-only-zero",
+        "badge": "Contoh Pengayaan · Fungsi Parsial",
+        "title": "Untaian yang Hanya Menjawab Nol",
+        "analogy": "Malam harinya Bang Sahnan membuat untaian yang lebih licik. Bila diberi untaian nol, untaian itu menyerahkan nol dengan rapi. Bila diberi bilangan lain, Si Tapak mulai berdetak di dekat sumber air panas dan tak pernah berhenti, sampai Kak Dewi mencabut untaiannya menjelang tengah malam.",
+        "explanation": "Pengayaan, bukan dari naskah. Misalkan $K \\equiv \\lambda z.\\, \\Omega$ dan $Z \\equiv \\lambda n.\\, n\\,K\\,\\overline{0}$. Untuk nol: $Z\\,\\overline{0} \\rightarrow_\\beta \\overline{0}\\,K\\,\\overline{0} \\rightarrow_\\beta (\\lambda x.\\, x)\\,\\overline{0} \\rightarrow_\\beta \\overline{0}$. Untuk $n \\geq 1$: $Z\\,\\overline{n} \\twoheadrightarrow_\\beta K^n(\\overline{0}) \\equiv K(K^{n-1}(\\overline{0})) \\rightarrow_\\beta \\Omega$. Andaikan $Z\\,\\overline{n}$ punya bentuk normal $N$. Sifat Church–Rosser memberi $P$ dengan $N \\twoheadrightarrow_\\beta P$ dan $\\Omega \\twoheadrightarrow_\\beta P$. Karena $N$ normal, $P \\equiv N$. Karena $\\Omega$ hanya tereduksi ke dirinya sendiri, $P \\equiv \\Omega$. Jadi $N \\equiv \\Omega$, padahal $\\Omega$ memuat redeks. Kontradiksi. Maka $Z$ mendefinisikan-$\\lambda$ fungsi parsial dengan $z(0) = 0$ dan $z(n)$ tak terdefinisi untuk $n \\geq 1$.",
+        "formula": "Z\\,\\overline{0} \\twoheadrightarrow_\\beta \\overline{0} \\qquad Z\\,\\overline{n} \\twoheadrightarrow_\\beta \\Omega \\;\\; (n \\geq 1)",
+        "formulaCaption": "Satu term, dua nasib: numeral nol untuk masukan nol, dan tanpa bentuk normal untuk masukan lain."
+      },
+      {
+        "id": "sec-trap-not-numeral",
+        "badge": "Jebakan · Bukan Numeral",
+        "title": "Berhenti Rapi, tetapi Bukan Jawaban",
+        "analogy": "Untaian iseng Bang Sahnan yang berikutnya membuat Si Tapak berhenti dengan sangat rapi. Loncengnya berdenting. Tetapi bilah akhirnya berbentuk \"ambil yang pertama dari dua\", bukan bilah bilangan mana pun. Kak Dewi menggeleng sambil tertawa. \"Selesai, tetapi tidak menjawab.\"",
+        "explanation": "Pengayaan. Ambil $T \\equiv \\lambda a.\\, \\lambda x.\\, \\lambda y.\\, x$. Untuk setiap $n$, $T\\,\\overline{n} \\rightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x$, term normal. Term itu bukan numeral: badan $\\lambda fx.\\, f^n(x)$ selalu berakhir pada variabel terikat kedua, sedangkan badan $\\lambda x.\\, \\lambda y.\\, x$ adalah variabel terikat pertama, dan penamaan ulang tak bisa menukar urutan pengikatan. Karena $T\\,\\overline{n}$ punya bentuk normal yang bukan numeral, syarat pertama dan kedua definisi sama-sama gagal. $T$ tidak mendefinisikan-$\\lambda$ fungsi apa pun. Term ini akan muncul lagi di bagian tentang nilai kebenaran dengan peran yang sama sekali lain.",
+        "formula": "T\\,\\overline{n} \\rightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x \\;\\not\\equiv\\; \\overline{m} \\text{ untuk setiap } m",
+        "formulaCaption": "Bentuk normal yang bukan numeral: reduksi berhenti, tetapi tak ada bilangan yang bisa dibaca."
+      },
+      {
+        "id": "sec-surprise",
+        "badge": "Kejutan · Semua yang Terhitung",
+        "title": "Cukupkah Untaian untuk Semua Hitungan?",
+        "analogy": "Menjelang tidur Meriah bertanya, \"Kak, apa untaian bilah bisa mengerjakan semua hitungan di pondok jaga? Jarak patroli, jatah pisang, jadwal mandi?\" Kak Dewi diam sejenak. \"Semua yang bisa dihitung dengan cara apa pun,\" katanya. \"Tidak kurang. Tapi juga tidak lebih.\"",
+        "explanation": "Fungsi yang lebih rumit tentu lebih sukar didefinisikan, dan sering menuntut banyak kecerdikan. Karena itu, kata naskah, mungkin mengejutkan bahwa setiap fungsi terhitung terdefinisi-$\\lambda$. Kebalikannya juga benar: bila sebuah fungsi terdefinisi-$\\lambda$, ia terhitung. Kedua fakta ini bersama-sama menyatakan bahwa kalkulus lambda, dengan dua gerakannya saja, sama kuatnya dengan fungsi rekursif parsial dan mesin Turing yang sudah kamu kenal dari Tahap Komputabilitas.",
+        "formula": "f \\text{ terhitung} \\iff f \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Kesetaraan yang menjadi tujuan seluruh bab: dua arah, masing-masing dibangun di bagian-bagian berikutnya."
+      },
+      {
+        "id": "sec-roadmap",
+        "badge": "Peta · Sisa Bab Ini",
+        "title": "Jalan Setapak ke Hulu",
+        "analogy": "Pa Meriah selalu memetakan patroli sebelum berangkat: tepi sungai dulu, lalu jalur punggung bukit, lalu kembali lewat kebun karet. Kak Dewi memetakan bab ini dengan cara yang sama di papan pondok, dari yang paling dekat ke yang paling jauh.",
+        "explanation": "Bagian-bagian berikutnya mengikuti urutan naskah. Pertama, fungsi aritmetika: penerus, penjumlahan, perkalian. Lalu pasangan dan pendahulu, nilai kebenaran dan relasi, dan bukti bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$. Setelah itu titik tetap, yang memungkinkan rekursi tanpa nama, lalu minimisasi dan fungsi rekursif parsial. Bagian terakhir berjalan ke arah sebaliknya: setiap fungsi terdefinisi-$\\lambda$ adalah rekursif parsial.",
+        "formula": "\\text{terhitung} \\;\\Rightarrow\\; \\text{terdefinisi-}\\lambda \\qquad \\text{terdefinisi-}\\lambda \\;\\Rightarrow\\; \\text{rekursif parsial}",
+        "formulaCaption": "Dua arah yang dibangun bab ini. Bagian pengantar ini hanya menyiapkan definisinya."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Nama di Balik Numeral",
+        "analogy": "Kak Dewi menyimpan sebuah buku tua tentang sejarah komputasi di rak pondok, di samping kotak bilah cadangan. Di dalamnya ada foto hitam-putih seorang lelaki berkacamata tebal. \"Namanya dipakai untuk untaian bilangan kita,\" katanya.",
+        "explanation": "Pengayaan sejarah, di luar naskah. Alonzo Church mengembangkan kalkulus lambda pada awal 1930-an. Bersama muridnya Stephen Kleene, ia menemukan bahwa banyak fungsi aritmetika bisa didefinisikan dengan numeral yang kini menyandang namanya. Pada 1936 Church mengusulkan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi yang secara intuitif terhitung. Di tahun yang sama Alan Turing, secara terpisah, mengusulkan mesinnya, lalu menunjukkan bahwa kedua pengertian itu setara. Usulan-usulan ini kini dikenal sebagai tesis Church–Turing.",
+        "formula": "\\text{terdefinisi-}\\lambda \\;=\\; \\text{terhitung mesin Turing} \\;=\\; \\text{rekursif parsial}",
+        "formulaCaption": "Tiga pengertian komputasi yang ternyata sama luas."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba",
+        "title": "Empat Untaian di Meja Pondok",
+        "analogy": "Sebelum tidur, Kak Dewi meninggalkan empat untaian di meja pondok dengan secarik kertas bergambar tanda tanya. Meriah berjanji menguraikannya sebelum gajah-gajah turun ke sungai besok pagi.",
+        "explanation": "Cobalah sendiri.\n1. Tulis $\\overline{4}$ dalam bentuk berkurung lengkap.\n2. Reduksi $\\overline{2}\\, C_7\\, \\overline{1}$ sampai normal.\n3. Fungsi apa yang didefinisikan-$\\lambda$ oleh $E \\equiv \\lambda a.\\, a\\, C_0\\, \\overline{1}$?\n4. Apakah $\\lambda a.\\, \\lambda f.\\, f$ mendefinisikan-$\\lambda$ sebuah fungsi?\nPetunjuk: untuk nomor 2 dan 3, gunakan $\\overline{n}\\,g\\,a \\twoheadrightarrow_\\beta g^n(a)$. Jawaban lengkapnya ada di Materi Lengkap.",
+        "formula": "\\overline{2}\\, C_7\\, \\overline{1} \\twoheadrightarrow_\\beta\\; ? \\qquad E\\,\\overline{n} \\twoheadrightarrow_\\beta\\; ?",
+        "formulaCaption": "Dua dari empat latihan. Gunakan sifat numeral sebagai pengulang."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Bekal Pulang",
+        "title": "Apa yang Sekarang Bisa Kamu Lakukan",
+        "analogy": "Esok paginya Pa Meriah kembali berkata \"gosok\", lalu \"lagi\", lalu \"lagi\". Meriah tersenyum. Ia kini mendengar sebuah numeral di dalam aba-aba itu, dan ia tahu bahwa apa pun urutan orang menguraikannya, jawabannya hanya satu.",
+        "explanation": "Sekarang kamu bisa menuliskan bilangan sebagai fungsi yang mengulang, $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$, dan menjalankannya pada langkah dan awal apa pun. Kamu bisa membaca keluaran sebuah term dari bentuk normalnya, dan menjelaskan mengapa sifat Church–Rosser membuat keluaran itu tunggal. Kamu bisa menyatakan kapan sebuah term mendefinisikan-$\\lambda$ sebuah fungsi parsial banyak argumen, dan menulis term untuk fungsi konstan dan fungsi identitas.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x) \\qquad C_k \\equiv \\lambda x.\\, \\overline{k} \\qquad \\lambda x.\\, x",
+        "formulaCaption": "Tiga term yang dibawa pulang: numeral, fungsi konstan, dan fungsi identitas."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Menambah Satu Gosokan",
+        "analogy": "Di perjalanan pulang dari sungai, Meriah bertanya kepada Si Tapak dalam hati: kalau tiga adalah gosok, lagi, lagi, bagaimana membuat empat dari tiga? Cukup satu gosokan lagi di ujungnya.",
+        "explanation": "Bagian berikutnya menjawab pertanyaan Meriah secara formal: term $\\mathrm{Succ}$ yang mengubah $\\overline{n}$ menjadi $\\overline{n+1}$, lalu penjumlahan dan perkalian, semuanya hanya dari abstraksi dan aplikasi.",
+        "formula": "\\mathrm{Succ}\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{n+1}",
+        "formulaCaption": "Pratinjau bagian berikutnya: fungsi penerus yang terdefinisi-λ."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Gosok, Lagi, Lagi",
+    "subtitle": "Sebuah cerpen tentang seorang anak pawang, seorang perakit robot, seorang pawang muda yang iseng, dan sebuah robot berbelalai rotan yang tak punya satu angka pun di kepalanya, di tepi Taman Nasional Gunung Leuser",
+    "setting": "Tangkahan, Desa Namo Sialang, Kecamatan Batang Serangan, Kabupaten Langkat, Sumatera Utara, pada libur sekolah di musim kemarau: pertemuan Sungai Batang Serangan dan Sungai Buluh yang jernih dan berbatu, gajah-gajah patroli yang dimandikan setiap pagi, sumber air panas di antara batu-batu tepi sungai, jembatan gantung, pondok jaga berdinding papan dengan papan tulis dan rak bilah, dan kebun karet serta sawit di sepanjang jalan masuk. Di masa yang tak terlalu jauh, para pawang dibantu Si Tapak, robot bambu, rotan, dan kuningan yang bekerja dengan Untaian Bilah, rangkaian bilah bambu berukir gambar tanpa angka.",
+    "backgroundImage": "/images/mengapa-keterdefinisian-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Tangkahan, pagi dimulai dengan bunyi air. Sungai Batang Serangan bergemericik di atas batu-batu bulat, lalu bertemu Sungai Buluh di bawah tebing yang ditumbuhi pakis. Meriah br Ginting terbangun oleh suara itu dan oleh suara lain yang lebih berat: langkah Si Lembayung, gajah betina patroli, yang dituntun ayahnya menuruni jalan setapak ke sungai. Orang kampung memanggil ayahnya Pa Meriah, seperti kebiasaan di banyak keluarga Karo yang menyapa seorang ayah dengan nama anak sulungnya. Meriah berumur empat belas tahun, dan libur sekolah kali ini ia bertekad mengerti satu hal: bagaimana robot di pondok jaga bisa berhitung padahal tak pernah diajari angka.",
+      "Robot itu bernama Si Tapak. Kak Dewi Sitepu, perakit robot lulusan teknik dari Medan yang sudah dua tahun tinggal di Tangkahan, membuatnya dari bahan yang ada di sekitar: rusuk bambu, anyaman rotan, telapak kaki dari kuningan bekas, dan sebuah lengan panjang dari cincin-cincin rotan yang bisa melengkung seperti belalai. Di bawah dagunya tergantung lonceng kuningan kecil. Di punggungnya ada celah tempat Untaian Bilah dimasukkan, rangkaian bilah bambu kecil berukir gambar yang dironce pada tali rotan. \"Si Tapak hanya bisa dua hal,\" kata Kak Dewi setiap kali ada tamu bertanya. \"Menerima sesuatu, dan menerapkan sesuatu pada sesuatu. Sudah. Tak ada tombol angka.\"",
+      "Pagi itu Meriah berdiri setengah betis di sungai, memegang ember sikat sabut, dan memperhatikan ayahnya. Pa Meriah menyapukan sikat ke punggung Si Lembayung, lalu berkata pelan, \"lagi\", lalu \"lagi\". Air menetes dari kulit abu-abu kecokelatan yang berbintik merah muda di ujung belalai. Tak sekali pun ayahnya menyebut angka. Kak Dewi, yang berdiri di dekatnya dengan celana digulung sampai lutut, tertawa melihat wajah Meriah. \"Kau baru saja mendengar bilangan tiga,\" katanya. \"Bukan sebagai lambang. Sebagai kebiasaan mengulang. Begitulah tiga disimpan di kepala Si Tapak: terima sebuah langkah, terima sebuah awal, kerjakan langkah itu pada awal, lagi, lagi. Di kertas, para ahli menulisnya 3̄ ≡ λfx.f(f(f x)).\"",
+      "Kak Dewi mengeluarkan dua untaian dari tas rotannya. Keduanya diawali dua bilah penerima yang sama, berukir gambar tangan terbuka. Untaian pertama langsung ditutup bilah \"kembalikan awal\". Untaian kedua punya tiga bilah \"kerjakan langkah\" berjajar sebelum bilah awal. \"Yang pendek ini nol, 0̄ ≡ λfx.x,\" kata Kak Dewi. \"Ia tetap mau menerima langkah dan awal. Ia hanya tak pernah menyuruh bergerak.\" Meriah mengambil untaian tiga, memasangnya di punggung Si Tapak, lalu menyelipkan bilah \"gosok\" ke lubang langkah dan bilah \"Si Lembayung\" ke lubang awal. Lengan rotan itu terangkat dan menggosok tiga kali. Meriah mengganti bilah langkah dengan \"bunyikan lonceng\", dan lonceng kuningan di dagu Si Tapak berdenting tiga kali. \"Untaiannya tidak berubah,\" bisik Meriah. \"Yang berubah hanya apa yang diulang.\"",
+      "Siang hari, ketika gajah-gajah beristirahat di bawah pohon, Kak Dewi mengajak Meriah ke pondok jaga. Papan tulis di dindingnya penuh gambar arang tanpa satu huruf pun. \"Sekarang cara Si Tapak berhitung,\" katanya. \"Untaian tugas dipasang di punggung. Untaian bilangan masukan disambungkan di ujungnya. Lalu Si Tapak membuka simpul demi simpul. Simpul adalah tempat bilah penerima langsung diikuti sesuatu untuk diterima. Bila tak ada simpul lagi, loncengnya berdenting sekali. Kalau yang tersisa adalah untaian bilangan, itulah jawabannya.\" Ia menggambar aturan itu di selembar kertas dan menempelnya di dinding: untaian masuk, lonceng, untaian bilangan keluar. Meriah menyalin kalimat yang Kak Dewi ucapkan sesudahnya: f(n) = m jika dan hanya jika F n̄ ↠ m̄.",
+      "Bang Sahnan masuk ke pondok dengan kaus putih yang basah dan kemeja kotak-kotak merah marun yang terbuka. Pawang muda dari kampung Melayu di hilir itu jarang serius. \"Kalau robotmu bisa membuka simpul dengan urutan macam-macam,\" katanya kepada Kak Dewi, \"pasti aku bisa membuatnya memberi dua jawaban untuk satu pertanyaan.\" Kak Dewi hanya mengangkat alis dan menyodorkan sebuah untaian tugas. Bang Sahnan menyalinnya ke kertas. Ia dan Meriah duduk bersila di lantai papan dan mengurainya bersamaan: Bang Sahnan selalu membuka simpul paling luar, Meriah selalu membuka simpul paling dalam. Setengah jam berlalu. Kertas mereka penuh coretan yang sangat berbeda.",
+      "Lalu mereka sampai di ujung. Tak ada simpul yang bisa dibuka lagi di kertas Bang Sahnan, dan tak ada pula di kertas Meriah. Bilah akhir keduanya sama persis: untaian lima gosokan. Bang Sahnan menggaruk kepala. \"Kebetulan,\" katanya. \"Bukan,\" jawab Kak Dewi. \"Itu sifat Church–Rosser. Dua cara membuka dari untaian yang sama selalu bisa dipertemukan lagi. Bilah akhir yang sudah tak punya simpul tak bisa diubah. Jadi kalau ada bilah akhir, hanya ada satu. Dan dua untaian bilangan yang berbeda jelas bukan bilah yang sama, karena banyaknya gosokan berbeda. Robotku tak mungkin menjawab lima dan tujuh untuk pertanyaan yang sama.\" Di luar, Sungai Batang Serangan dan Sungai Buluh terus menyatu di bawah tebing.",
+      "Sore harinya Pa Meriah pulang dari patroli bersama Si Lembayung. Meriah bertanya ke mana saja mereka pergi. \"Ke hulu, menyusur tepi, naik punggung bukit,\" jawab ayahnya. \"Tapi ke mana pun, sore ia pulang ke sini, ke tambatan di bawah kedondong hutan. Itu aturan yang tak pernah berubah.\" Kak Dewi segera membuat untaian untuk aturan itu: satu bilah penerima, lalu langsung bilah \"tambatan\". \"Ini fungsi konstan,\" katanya. \"Cₖ ≡ λx.k̄. Apa pun laporan patroli yang masuk, ia dibuang, dan yang keluar selalu tambatan. Satu simpul saja.\" Meriah mencobanya dengan laporan ke hulu, lalu ke hilir. Lonceng berdenting setelah satu simpul, dan bilah akhirnya selalu tambatan.",
+      "Bang Sahnan tak mau kalah. Ia menyambungkan untaian tambatan dengan untaian buatannya yang, katanya, tak akan pernah selesai dibuka. Semua menunggu Si Tapak tersangkut. Ternyata lonceng berdenting seketika dan bilah tambatan keluar. \"Si Tapak membuka simpul paling luar lebih dulu,\" kata Kak Dewi, \"dan simpul itu langsung membuang untaianmu tanpa pernah membacanya.\" Menjelang magrib, Meriah dan Si Tapak menyeberangi jembatan gantung di atas Sungai Buluh untuk mengantar bilah cadangan ke pondok seberang. Papannya bergoyang dan tali bajanya berderit, tetapi bilah-bilah yang dibawa Si Tapak tiba di seberang persis seperti saat berangkat. \"Kau untaian paling malas,\" kata Meriah kepada jembatan itu sambil tertawa. \"λx.x. Apa pun yang masuk, itu juga yang keluar.\"",
+      "Malam turun. Di dekat sumber air panas, di antara batu-batu tepi sungai yang masih hangat, Bang Sahnan memasang untaian ciptaannya yang baru ke punggung Si Tapak. Ia menyambungkan untaian nol lebih dulu. Si Tapak membuka beberapa simpul, lalu lonceng berdenting dan keluarlah untaian nol. Lalu Bang Sahnan menyambungkan untaian dua. Si Tapak mulai berdetak. Simpul terbuka, untaian tertata ulang, dan simpul yang sama muncul lagi. Detaknya terdengar bersama suara jangkrik, sejam, dua jam. Lampu minyak di atas batu berkedip. Kak Dewi akhirnya mencabut untaian itu menjelang tengah malam. \"Untaianmu mendefinisikan fungsi parsial, Bang,\" katanya. \"Untuk nol ada jawabannya. Untuk bilangan lain tak ada jawaban, dan memang tak boleh ada bilah akhir. Bukan sekadar lama. Tak ada cara membuka apa pun yang pernah sampai ke bilah tanpa simpul.\"",
+      "\"Ada satu lagi,\" kata Bang Sahnan, tak kapok. Untaian terakhirnya membuat Si Tapak berhenti dengan sangat rapi. Loncengnya berdenting. Tetapi bilah akhirnya berbentuk \"ambil yang pertama dari dua\", bukan bilah bilangan mana pun. Kak Dewi tertawa sampai terbatuk. \"Selesai, tapi tidak menjawab,\" katanya. \"Dua janji untaian tugas: kalau ada jawaban, berakhir pada bilah bilangan jawabannya; kalau tak ada jawaban, tak pernah berakhir. Untaianmu berakhir, tapi bukan di bilah bilangan. Ia tak menepati janji mana pun. Untaian seperti itu tak mendefinisikan fungsi apa pun.\"",
+      "Meriah duduk memeluk lutut di dekat air panas. \"Kak,\" tanyanya, \"apa untaian bilah bisa mengerjakan semua hitungan di pondok jaga? Jarak patroli, jatah pisang, jadwal mandi?\" Kak Dewi memandang sungai yang gelap. \"Semua yang bisa dihitung dengan cara apa pun,\" katanya. \"Orang-orang yang pertama kali memikirkan ini juga terkejut. Untaian yang hanya tahu menerima dan menerapkan ternyata bisa menghitung semua yang terhitung. Dan sebaliknya, apa pun yang bisa dihitung untaian bisa dihitung dengan cara lain juga. Tidak kurang, tidak lebih. Tapi untuk melihatnya, kita harus mulai dari yang kecil: menambah satu gosokan.\"",
+      "Malam itu Meriah bermimpi. Sungai di depan rumahnya melebar dan bercahaya, dan ia tahu tanpa diberi tahu bahwa itulah Sungai Reduksi Beta di Pulau Abstraksi. Gajah-gajah cahaya menyeberang dari dua tepi, masing-masing membawa untaian bilah di punggungnya, dan semuanya tiba di satu muara yang tenang, tempat untaian-untaian mereka menjadi satu bilah akhir yang sama. Di tepi hulu ada sebuah anak sungai kecil yang melingkar kembali ke mata airnya sendiri, dan di sana seekor gajah cahaya berjalan berputar-putar tanpa pernah sampai ke mana pun. Meriah tidak takut. Ia hanya mencatat dalam mimpinya: yang berputar tak punya muara.",
+      "Esok paginya kabut kembali menggantung di atas pohon-pohon tinggi, dan Si Lembayung kembali turun ke sungai. Pa Meriah menyapukan sikat sabut ke punggungnya dan berkata \"lagi\", lalu \"lagi\". Meriah tersenyum. Ia kini mendengar sebuah numeral di dalam aba-aba ayahnya, dan ia tahu bahwa siapa pun yang menguraikannya, dengan urutan apa pun, jawabannya hanya satu. Di tepi sungai, Si Tapak mengangkat lengan rotannya dan ikut menggosok, tiga kali, tanpa pernah tahu apa itu tiga."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/mengapa-keterdefinisian-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di tepi sungai: Kak Dewi Sitepu berlutut di atas batu dan memasang untaian bilah ke punggung Si Tapak, Meriah memegang dua untaian lain, satu pendek dan satu panjang, sementara Si Lembayung menunggu di air dangkal.",
+        "quote": "Untaiannya tidak berubah. Yang berubah hanya apa yang diulang."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/mengapa-keterdefinisian-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Malam di dekat sumber air panas: uap tipis naik dari batu-batu tepi sungai, lampu minyak berkedip, Si Tapak berdetak tanpa henti dengan untaian Bang Sahnan di punggungnya, dan Kak Dewi, Meriah, serta Bang Sahnan menunggu di dekatnya.",
+        "quote": "Bukan sekadar lama. Tak ada cara membuka apa pun yang pernah sampai ke bilah tanpa simpul."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Tapak yang hanya bisa menerima dan menerapkan",
+        "texConcept": "Kalkulus lambda murni: abstraksi dan aplikasi",
+        "formula": "\\lambda x.\\, M \\qquad M\\,N",
+        "explanation": "Sintaks kalkulus lambda tak menyebut bilangan; dua operasinya berlaku untuk fungsi apa saja."
+      },
+      {
+        "storyElement": "Aba-aba \"gosok, lagi, lagi\" tanpa menyebut angka",
+        "texConcept": "Numeral Church sebagai pengulangan",
+        "formula": "\\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))",
+        "explanation": "Bilangan tiga diwakili fungsi yang menerapkan sesuatu tiga kali, bukan oleh lambang tiga."
+      },
+      {
+        "storyElement": "Dua bilah penerima berukir tangan terbuka",
+        "texConcept": "Dua argumen numeral: f dan x",
+        "formula": "\\overline{n} \\equiv \\lambda f.\\, \\lambda x.\\, f^n(x)",
+        "explanation": "Setiap numeral menerima dua argumen, langkah dan awal, satu per satu."
+      },
+      {
+        "storyElement": "Untaian pendek yang tak pernah menyuruh bergerak",
+        "texConcept": "Numeral nol",
+        "formula": "\\overline{0} \\equiv \\lambda fx.\\, x",
+        "explanation": "Nol tetap menerima dua argumen, tetapi mengembalikan awal tanpa menerapkan langkah."
+      },
+      {
+        "storyElement": "Untaian tiga yang menggosok atau membunyikan lonceng",
+        "texConcept": "Numeral tidak peduli apa yang diulang",
+        "formula": "\\overline{n}\\,g\\,a \\twoheadrightarrow_\\beta g^n(a)",
+        "explanation": "Numeral diterapkan pada term apa pun g dan a menghasilkan g yang diterapkan n kali pada a."
+      },
+      {
+        "storyElement": "Simpul yang dibuka satu per satu",
+        "texConcept": "Redeks dan satu langkah reduksi-β",
+        "formula": "(\\lambda x.\\, M)\\,N \\rightarrow_\\beta M[N/x]",
+        "explanation": "Simpul adalah bilah penerima yang langsung diikuti sesuatu untuk diterima, yaitu abstraksi yang diterapkan."
+      },
+      {
+        "storyElement": "Lonceng yang berdenting sekali ketika tak ada simpul lagi",
+        "texConcept": "Bentuk normal",
+        "formula": "\\text{term tanpa redeks}",
+        "explanation": "Reduksi selesai ketika term tak memuat redeks lagi."
+      },
+      {
+        "storyElement": "Untaian bilangan yang langsung membuat lonceng berdenting",
+        "texConcept": "Numeral Church sudah normal",
+        "formula": "\\overline{n} \\text{ normal}",
+        "explanation": "Di badan numeral setiap aplikasi diawali variabel f, jadi tak ada redeks."
+      },
+      {
+        "storyElement": "Aturan di dinding pondok: untaian masuk, lonceng, untaian bilangan keluar",
+        "texConcept": "Membaca keluaran dari bentuk normal",
+        "formula": "f(n) = m \\iff F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}",
+        "explanation": "Term F mendefinisikan fungsi yang nilainya dibaca dari numeral di ujung reduksi."
+      },
+      {
+        "storyElement": "Bang Sahnan dan Meriah mengurai dengan urutan berbeda dan tiba di bilah yang sama",
+        "texConcept": "Sifat Church–Rosser dan ketunggalan bentuk normal",
+        "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m},\\; F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m'} \\Rightarrow m = m'",
+        "explanation": "Bentuk normal tunggal bila ada, jadi keluaran tak bisa bercabang."
+      },
+      {
+        "storyElement": "Dua janji setiap untaian tugas",
+        "texConcept": "Definisi mendefinisikan-λ untuk fungsi parsial",
+        "formula": "F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, \\dots, n_{k-1})}",
+        "explanation": "Nilai terdefinisi berarti berakhir di numeral nilainya; nilai tak terdefinisi berarti tak ada bentuk normal."
+      },
+      {
+        "storyElement": "Tambatan di bawah kedondong hutan",
+        "texConcept": "Fungsi konstan",
+        "formula": "C_k \\equiv \\lambda x.\\, \\overline{k}",
+        "explanation": "Masukan apa pun dibuang, dan numeral k keluar setelah satu langkah."
+      },
+      {
+        "storyElement": "Untaian nakal yang dibuang tanpa dibaca",
+        "texConcept": "Term konstan membuang argumen apa pun",
+        "formula": "C_k\\,N \\rightarrow_\\beta \\overline{k}",
+        "explanation": "Pengayaan: karena x tak muncul di k, argumen apa pun, bahkan yang tak punya bentuk normal, dibuang."
+      },
+      {
+        "storyElement": "Jembatan gantung di atas Sungai Buluh",
+        "texConcept": "Fungsi identitas",
+        "formula": "(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}",
+        "explanation": "Apa pun yang masuk dikembalikan utuh."
+      },
+      {
+        "storyElement": "Untaian Bang Sahnan yang menjawab nol lalu berdetak semalaman",
+        "texConcept": "Term yang mendefinisikan-λ fungsi parsial",
+        "formula": "Z\\,\\overline{0} \\twoheadrightarrow_\\beta \\overline{0} \\qquad Z\\,\\overline{n} \\twoheadrightarrow_\\beta \\Omega",
+        "explanation": "Pengayaan: untuk masukan selain nol term tak punya bentuk normal, dibuktikan dengan sifat Church–Rosser."
+      },
+      {
+        "storyElement": "Untaian yang berhenti di \"ambil yang pertama dari dua\"",
+        "texConcept": "Bentuk normal yang bukan numeral",
+        "formula": "\\lambda x.\\, \\lambda y.\\, x",
+        "explanation": "Term seperti itu tidak memenuhi syarat definisi mana pun, jadi tak mendefinisikan fungsi apa pun."
+      },
+      {
+        "storyElement": "Pertanyaan Meriah tentang semua hitungan pondok jaga",
+        "texConcept": "Kesetaraan terhitung dan terdefinisi-λ",
+        "formula": "f \\text{ terhitung} \\iff f \\text{ terdefinisi-}\\lambda",
+        "explanation": "Setiap fungsi terhitung terdefinisi-λ, dan sebaliknya; bab ini membangun kedua arah."
+      },
+      {
+        "storyElement": "Sungai Reduksi Beta dengan satu muara dan anak sungai yang melingkar",
+        "texConcept": "Bentuk normal tunggal, dan term tanpa bentuk normal",
+        "explanation": "Semua jalur yang berhenti tiba di bentuk normal yang sama; term yang hanya tereduksi ke dirinya sendiri tak punya muara."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Rumbia dan Sungai yang Menjawab Sekali",
+    "subtitle": "Dongeng ceria tentang seekor anak gajah yang suka bertanya, seekor raja udang yang menyelam lagi dan lagi, dan seekor labi-labi tua yang jawabannya tak pernah berubah, di tepi sebuah sungai jernih di hutan",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dedap Menyelam Lagi",
+        "text": "Di tepi sungai yang jernih di dalam hutan, tinggallah Rumbia, anak gajah kecil yang suka bertanya. Pagi itu ia melihat Dedap, si raja udang berbulu biru terang, menukik ke air. Plung! Dedap naik membawa seekor ikan kecil. \"Lagi!\" seru Dedap pada dirinya sendiri. Plung! \"Lagi!\" Plung! Rumbia bertepuk dengan belalainya. \"Dedap, berapa kali kau menyelam?\"",
+        "image": "/images/mengapa-keterdefinisian-lambda/fabel-1.webp",
+        "parentTip": "Dedap tidak menghitung dengan angka; ia hanya berkata \"lagi\". Ajak anak bertepuk tangan sambil berkata \"tepuk, lagi, lagi\". Berapa kali kita bertepuk?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lagi Itu Cara Menghitung",
+        "text": "Dedap bertengger di dahan dan mengibaskan bulunya. \"Aku tidak tahu angka,\" katanya riang. \"Aku hanya tahu menyelam, lalu lagi, lalu lagi. Tapi kalau kau ingin ikan yang sama banyaknya, kau cukup meniru caraku.\" Rumbia mencoba. Ia menyemprotkan air dengan belalainya, lalu lagi, lalu lagi. Tiga semprotan, tiga ikan. Ternyata cara mengulang yang sama bisa dipakai untuk apa saja.",
+        "image": "/images/mengapa-keterdefinisian-lambda/fabel-2.webp",
+        "parentTip": "Cara mengulang yang sama bisa dipakai untuk menyelam, menyemprot, atau melompat. Minta anak memilih gerakannya sendiri lalu mengulangnya sebanyak tepukan tadi."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dua Jalan ke Kolam Nek Bulian",
+        "text": "Rumbia dan Dedap ingin mengunjungi Nek Bulian, labi-labi tua yang tinggal di kolam tenang di hilir. Di tengah jalan ada batu besar. Rumbia berjalan memutar lewat kiri, di antara pakis. Dedap terbang memutar lewat kanan, di atas air. \"Kita pasti tersesat ke tempat yang berbeda!\" seru Rumbia. Tetapi ketika sampai, mereka berdiri di tepi kolam yang sama, di depan Nek Bulian yang sama.",
+        "image": "/images/mengapa-keterdefinisian-lambda/fabel-3.webp",
+        "parentTip": "Jalannya berbeda, tempat akhirnya sama. Tanyakan kepada anak: kalau kita ke dapur lewat pintu depan atau pintu belakang, apakah dapurnya berbeda?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Jawaban Nek Bulian",
+        "text": "Rumbia bertanya kepada Nek Bulian, \"Nek, mengapa langit biru?\" Nek Bulian menjawab pelan, \"Pulanglah sebelum gelap.\" Dedap bertanya, \"Nek, ikan apa yang paling enak?\" \"Pulanglah sebelum gelap.\" Rumbia tertawa. \"Nek, apa pun yang kami tanyakan, jawabanmu selalu sama!\" Nek Bulian tersenyum lambat. \"Karena itulah yang paling penting untuk anak-anak.\"",
+        "image": "/images/mengapa-keterdefinisian-lambda/fabel-4.webp",
+        "parentTip": "Nek Bulian selalu memberi jawaban yang sama, apa pun pertanyaannya. Bermainlah: anak bertanya apa saja, dan Anda selalu menjawab dengan kalimat yang sama. Lucu, bukan?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Daun yang Menyeberang",
+        "text": "Sore hari Rumbia melihat sehelai daun jatuh ke sungai di satu tepi. Arus membawanya pelan ke tepi seberang, dan daun itu tiba persis seperti saat jatuh: hijau, utuh, tak berubah. Rumbia pulang sebelum gelap, seperti pesan Nek Bulian. Sambil berjalan ia bergumam, \"Lagi, lagi, lagi,\" dan menghitung langkahnya tanpa satu angka pun.",
+        "image": "/images/mengapa-keterdefinisian-lambda/fabel-5.webp",
+        "parentTip": "Sungai mengantar daun tanpa mengubahnya. Tanyakan kepada anak: benda apa di rumah yang mengantar sesuatu tanpa mengubahnya? Misalnya keranjang yang membawa buah."
+      }
+    ],
+    "moral": "Kita bisa menghitung tanpa angka, cukup dengan melakukan sesuatu lalu berkata \"lagi\". Jalan boleh berbeda, tetapi tempat akhirnya bisa sama. Ada jawaban yang tak pernah berubah, apa pun pertanyaannya, dan ada yang mengantar sesuatu tanpa mengubahnya sedikit pun."
+  },
+  "poem": {
+    "title": "Lagi, Kata Pawang",
+    "subtitle": "Sepuluh bait empat baris tentang aba-aba tanpa angka, untaian yang tak pernah bergerak, simpul yang dibuka satu per satu, dua hulu yang menyatu, tambatan yang tak berubah, jembatan yang malas, dan untaian yang berdetak sampai tengah malam",
+    "image": "/images/mengapa-keterdefinisian-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Sikat sabut menyapu punggung kelabu,",
+          "ayahku berkata lagi, lalu lagi;",
+          "tak ada angka jatuh ke air yang biru,",
+          "tetapi tiga telah tinggal di sini."
+        ]
+      },
+      {
+        "lines": [
+          "Robot rotan tak kenal bilangan,",
+          "hanya menerima, hanya menerapkan;",
+          "di punggungnya bilah-bilah diuntai perlahan,",
+          "gambar tangan terbuka, gambar tindakan."
+        ]
+      },
+      {
+        "lines": [
+          "Nol pun punya dua tangan terbuka,",
+          "menerima langkah, menerima awal,",
+          "lalu mengembalikan awal apa adanya,",
+          "seperti sungai yang diam di musim kemarau."
+        ]
+      },
+      {
+        "lines": [
+          "Untaian tiga tak bertanya apa,",
+          "gosok atau lonceng, sama saja:",
+          "yang diulang boleh berganti rupa,",
+          "yang mengulang tetap setia."
+        ]
+      },
+      {
+        "lines": [
+          "Simpul dibuka, satu lalu satu,",
+          "bilah ditata, tali dirapikan;",
+          "ketika lonceng berdenting di ujung waktu,",
+          "tak ada lagi yang bisa dilonggarkan."
+        ]
+      },
+      {
+        "lines": [
+          "Batang Serangan dari hulu sana,",
+          "Sungai Buluh dari balik tebing;",
+          "di muara tak ada yang bertanya",
+          "air ini dulu milik siapa."
+        ]
+      },
+      {
+        "lines": [
+          "Dua tangan mengurai dari dua ujung,",
+          "satu dari luar, satu dari dalam;",
+          "kertas mereka penuh coretan bingung,",
+          "tapi bilah akhirnya satu, sebelum malam."
+        ]
+      },
+      {
+        "lines": [
+          "Ke hulu, ke hilir, ke punggung bukit,",
+          "sore ia pulang ke kedondong hutan;",
+          "laporan apa pun dibuang sedikit demi sedikit,",
+          "tambatan tetap tambatan."
+        ]
+      },
+      {
+        "lines": [
+          "Jembatan gantung berderit di senja,",
+          "siapa naik, dia pula yang turun;",
+          "untaian paling malas di dunia,",
+          "tak menambah, tak mengurangi, tak menuntun."
+        ]
+      },
+      {
+        "lines": [
+          "Di dekat air panas detak tak berhenti,",
+          "simpul yang sama datang lagi dan lagi;",
+          "yang tak punya muara tak pernah menepi,",
+          "dan justru itu janjinya yang sejati."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang sengaja tidak selalu tertib, memakai citra dari Tangkahan di tepi Taman Nasional Gunung Leuser: sikat sabut dan gajah yang dimandikan, pertemuan Sungai Batang Serangan dan Sungai Buluh, tambatan di bawah pohon, jembatan gantung, dan sumber air panas di antara batu. Bait pertama dan kedua memperkenalkan gagasan bilangan tanpa lambang dan robot yang hanya mengenal abstraksi dan aplikasi. Bait ketiga adalah numeral nol, λfx.x, yang tetap menerima dua argumen. Bait keempat menyatakan bahwa numeral tidak peduli apa yang diulang: n̄ g a ↠ gⁿ(a). Bait kelima menggambarkan reduksi-β sampai bentuk normal. Bait keenam dan ketujuh membawa sifat Church–Rosser: dua hulu yang menyatu, dua urutan mengurai yang tiba di bilah akhir yang sama, sehingga keluaran tak bisa bercabang. Bait kedelapan adalah fungsi konstan Cₖ ≡ λx.k̄, dan bait kesembilan fungsi identitas λx.x. Bait penutup adalah syarat kedua definisi mendefinisikan-λ: untuk nilai yang tak terdefinisi, term justru wajib tidak punya bentuk normal, sehingga detak yang tak berhenti adalah cara untaian menepati janjinya."
+  },
+  "verse": {
+    "surahTitle": "Yang Diulang dan Yang Sampai",
+    "subtitle": "Sembilan ayat alegoris tentang bilangan yang lahir dari pengulangan, hitungan yang selesai di satu muara, jawaban yang tak berubah, dan pertanyaan yang memang tak bertepi",
+    "invocation": "Dengan kesabaran seorang pawang yang berkata \"lagi\" setiap pagi, dan keheranan seorang anak yang baru menyadari bahwa hitungan bisa tinggal di dalam aba-aba.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dunia yang hanya mengenal menerima dan menerapkan. Tak ada lambang bilangan di sana, namun hitungan tetap bisa tumbuh.",
+        "gloss": "Sintaks kalkulus lambda hanya punya abstraksi $\\lambda x.\\, M$ dan aplikasi $M\\,N$, yang berlaku untuk fungsi apa saja. Tak ada lambang bilangan."
+      },
+      {
+        "number": 2,
+        "text": "Bilangan di dunia itu bukan benda yang dipegang, melainkan cara mengulang: terima sebuah langkah, terima sebuah awal, kerjakan langkah itu sebanyak bilangan itu.",
+        "gloss": "Numeral Church: $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$, dengan $f^n(x)$ hasil menerapkan $f$ pada $x$ sebanyak $n$ kali."
+      },
+      {
+        "number": 3,
+        "text": "Bahkan kekosongan punya tangan yang terbuka. Ia menerima langkah dan awal, lalu mengembalikan awal tanpa menyentuhnya.",
+        "gloss": "$\\overline{0} \\equiv \\lambda fx.\\, x$ tetap menerima dua argumen, tetapi tak memakai $f$."
+      },
+      {
+        "number": 4,
+        "text": "Yang mengulang tak bertanya apa yang diulang. Gosokan atau denting lonceng, ia setia pada bilangannya.",
+        "gloss": "Untuk term apa pun $g$ dan $a$: $\\overline{n}\\,g\\,a \\twoheadrightarrow_\\beta g^n(a)$."
+      },
+      {
+        "number": 5,
+        "text": "Hitungan dijalankan dengan membuka simpul demi simpul, sampai tak ada lagi yang bisa dibuka. Di sanalah jawaban dibaca, tidak di tengah jalan.",
+        "gloss": "Berhitung: terapkan $F$ pada $\\overline{n}$ dan reduksi sampai normal. Bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, keluarannya $m$."
+      },
+      {
+        "number": 6,
+        "text": "Dua pengurai boleh memulai dari ujung yang berbeda. Bila keduanya sampai, mereka sampai di tempat yang sama, sebab muara hanya satu.",
+        "gloss": "Sifat Church–Rosser: bentuk normal tunggal bila ada, jadi keluaran $F\\,\\overline{n}$ tak bisa bercabang."
+      },
+      {
+        "number": 7,
+        "text": "Ada jawaban yang tak berubah oleh pertanyaan apa pun. Ia menerima lalu melepaskan, dan yang ia serahkan selalu sama.",
+        "gloss": "Fungsi konstan: $C_k \\equiv \\lambda x.\\, \\overline{k}$ dan $C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$ untuk setiap $n$."
+      },
+      {
+        "number": 8,
+        "text": "Dan ada jembatan yang tak menambah dan tak mengurangi. Siapa yang naik, dialah yang turun.",
+        "gloss": "Fungsi identitas: $(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}$."
+      },
+      {
+        "number": 9,
+        "text": "Bagi pertanyaan yang tak berjawab, janji yang benar adalah tak pernah tiba. Berhenti di tempat yang salah bukanlah jawaban, melainkan kelalaian.",
+        "gloss": "Bila $f(n)$ tak terdefinisi, $F\\,\\overline{n}$ wajib tak punya bentuk normal. Bentuk normal yang bukan numeral tidak memenuhi syarat definisi mana pun."
+      }
+    ],
+    "closingReflection": "Kita sering mengira bahwa untuk berhitung kita perlu angka, dan untuk menjawab kita perlu kepastian tentang jalan mana yang harus ditempuh. Tepi sungai di Tangkahan mengajarkan hal lain. Bilangan bisa tinggal di dalam kebiasaan mengulang, di dalam kata \"lagi\" yang diucapkan seorang pawang setiap pagi. Dan jalan menuju jawaban boleh bermacam-macam, sebab bila jawaban itu ada, ia hanya satu, seperti air dari dua hulu yang menjadi satu di muara. Yang diminta dari kita hanyalah kejujuran tentang dua hal: bila ada jawaban, sampailah padanya; bila tidak ada, jangan berpura-pura tiba."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Kalkulus Tanpa Angka Berhitung?",
+    "setting": "Di beranda pondok jaga di Tangkahan, pada sore yang teduh setelah gajah-gajah pulang patroli. Papan tulis bergambar arang bersandar di dinding papan, rak bilah bambu berderet di sudut, dan dari bawah terdengar Sungai Batang Serangan bertemu Sungai Buluh. Sokrates duduk bersila di lantai papan bersama seorang murid yang baru saja menamatkan bab tentang sifat Church–Rosser.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, coba lihat sintaks kalkulus lambda: variabel, aplikasi $M\\,N$, dan abstraksi $\\lambda x.\\, M$. Apakah ada lambang bilangan di situ?",
+        "choices": [
+          {
+            "label": "Tidak ada. Dua operasinya berlaku untuk fungsi apa saja, bukan khusus fungsi atas bilangan.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menekankan bahwa tak ada apa pun di sintaks kalkulus lambda yang menyebut bilangan asli. Aplikasi dan abstraksi adalah operasi untuk sembarang fungsi."
+          },
+          {
+            "label": "Ada, variabel $x, y, z$ mewakili bilangan.",
+            "nextId": "t2",
+            "insight": "Variabel di kalkulus lambda bukan bilangan. Ia hanya nama yang bisa diikat abstraksi atau diganti lewat substitusi. Tak ada lambang 0, 1, atau tambah."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana kita bisa berbicara tentang fungsi aritmetika, yaitu fungsi atas bilangan asli, di kalkulus itu?",
+        "choices": [
+          {
+            "label": "Dengan memilih, untuk setiap bilangan $n$, sebuah term khusus $\\overline{n}$ yang mewakilinya.",
+            "nextId": "t3",
+            "insight": "Benar. Term itu disebut numeral Church untuk $n$, dinamai menurut Alonzo Church."
+          },
+          {
+            "label": "Dengan menambahkan konstanta baru $0, 1, 2, \\dots$ ke sintaks.",
+            "nextId": "t3",
+            "insight": "Itu mengubah kalkulusnya. Naskah justru tidak menambah apa pun: setiap bilangan diwakili term lambda murni, yaitu numeral Church $\\overline{n}$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Numeral Church didefinisikan sebagai $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$. Apa yang dikerjakan $\\overline{3}$ bila diberi dua argumen $g$ dan $a$?",
+        "choices": [
+          {
+            "label": "Menerapkan $g$ pada $a$ tiga kali: $\\overline{3}\\,g\\,a \\twoheadrightarrow_\\beta g(g(g\\,a))$.",
+            "nextId": "t4",
+            "insight": "Tepat. Dua langkah reduksi-$\\beta$ mengisi $f$ dengan $g$ dan $x$ dengan $a$, dan yang tinggal adalah $g^3(a)$."
+          },
+          {
+            "label": "Mengalikan $g$ dan $a$ dengan tiga.",
+            "nextId": "t4",
+            "insight": "Tak ada perkalian di sini. Pangkat pada $f^n(x)$ menghitung banyaknya penerapan: $\\overline{3}\\,g\\,a \\twoheadrightarrow_\\beta g(g(g\\,a))$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $\\overline{0}$? Apakah ia masih menerima dua argumen?",
+        "choices": [
+          {
+            "label": "Ya. $\\overline{0} \\equiv \\lambda fx.\\, x$ menerima $f$ dan $x$, lalu mengembalikan $x$ tanpa memakai $f$.",
+            "nextId": "t5",
+            "insight": "Benar. Nol bukan term kosong; ia fungsi dua argumen yang menerapkan $f$ nol kali."
+          },
+          {
+            "label": "Tidak, $\\overline{0}$ adalah term kosong.",
+            "nextId": "t5",
+            "insight": "Tak ada term kosong di kalkulus lambda. Naskah memberi $\\overline{0} \\equiv \\lambda fx.\\, x$, yang tetap menerima dua argumen."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah menyebut bahwa numeral Church jelas berada dalam bentuk normal. Mengapa begitu?",
+        "choices": [
+          {
+            "label": "Karena di badan $f^n(x)$ setiap aplikasi diawali variabel $f$, tak pernah abstraksi, jadi tak ada redeks.",
+            "nextId": "t6",
+            "insight": "Tepat. Redeks selalu berbentuk $(\\lambda y.\\, P)\\,Q$. Di dalam numeral tak ada abstraksi yang diterapkan."
+          },
+          {
+            "label": "Karena numeral pendek.",
+            "nextId": "t6",
+            "insight": "Panjang tidak menentukan. $\\overline{100}$ panjang tetapi tetap normal, sedangkan $(\\lambda x.\\, x)\\,y$ pendek tetapi memuat redeks."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang, apa artinya berhitung dengan numeral Church?",
+        "choices": [
+          {
+            "label": "Menerapkan term $F$ pada $\\overline{n}$, mereduksi $F\\,\\overline{n}$ sampai normal, dan membaca numeral $\\overline{m}$ di ujungnya sebagai keluaran $m$.",
+            "nextId": "t7",
+            "insight": "Itu gagasan naskah. Lalu $F$ mendefinisikan fungsi $f$ dengan $f(n) = m$ jika dan hanya jika $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$."
+          },
+          {
+            "label": "Mencari numeral pertama yang muncul di tengah reduksi.",
+            "nextId": "t7",
+            "insight": "Yang dibaca hanya bentuk normal di ujung. Term antara tidak dihitung sebagai keluaran."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Tetapi reduksi bisa dijalankan dengan banyak urutan. Bagaimana kita yakin $F\\,\\overline{n}$ tidak berakhir di $\\overline{5}$ lewat satu jalur dan di $\\overline{7}$ lewat jalur lain?",
+        "choices": [
+          {
+            "label": "Karena sifat Church–Rosser: bentuk normal, bila ada, tunggal, dan $\\overline{5}$ serta $\\overline{7}$ adalah term normal yang berbeda.",
+            "nextId": "t8",
+            "insight": "Tepat. Naskah memakai sifat Church–Rosser persis untuk ini: bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, tak ada term normal lain yang dicapai $F\\,\\overline{n}$."
+          },
+          {
+            "label": "Karena kita selalu memakai satu urutan yang sama.",
+            "nextId": "t8",
+            "insight": "Definisinya tidak mensyaratkan urutan tertentu. Yang menjamin ketunggalan adalah sifat Church–Rosser, bukan kebiasaan kita."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah memperluas gagasan ini ke fungsi parsial. Bila $f(n)$ tak terdefinisi, apa yang dituntut dari $F\\,\\overline{n}$?",
+        "choices": [
+          {
+            "label": "Bahwa $F\\,\\overline{n}$ tidak punya bentuk normal sama sekali.",
+            "nextId": "t9",
+            "insight": "Benar. Tak ada barisan reduksi apa pun yang boleh berakhir di term normal."
+          },
+          {
+            "label": "Bahwa $F\\,\\overline{n}$ berhenti di term normal apa saja yang bukan numeral.",
+            "nextId": "t9",
+            "insight": "Itu tidak cukup. Definisi menuntut $F\\,\\overline{n}$ tanpa bentuk normal. Berhenti di term normal yang bukan numeral justru melanggar kedua syarat."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Contoh paling sederhana dari naskah: $C_k \\equiv \\lambda x.\\, \\overline{k}$. Fungsi apa yang ia definisikan-$\\lambda$?",
+        "choices": [
+          {
+            "label": "Fungsi konstan $c_k(n) = k$, karena $C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$ untuk setiap $n$.",
+            "nextId": "t10",
+            "insight": "Tepat. Satu langkah, dan karena $x$ tak muncul di $\\overline{k}$, substitusinya tak mengubah apa pun."
+          },
+          {
+            "label": "Fungsi $n \\mapsto n + k$.",
+            "nextId": "t10",
+            "insight": "$C_k$ membuang masukannya. $C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$, jadi nilainya selalu $k$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan $\\lambda x.\\, x$?",
+        "choices": [
+          {
+            "label": "Fungsi identitas: $(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}$.",
+            "nextId": "t11",
+            "insight": "Benar. Masukan dikembalikan utuh dalam satu langkah."
+          },
+          {
+            "label": "Numeral $\\overline{1}$.",
+            "nextId": "t11",
+            "insight": "Bukan. $\\overline{1} \\equiv \\lambda fx.\\, f\\,x$ punya dua abstraksi, sedangkan $\\lambda x.\\, x$ hanya satu. Term $\\lambda x.\\, x$ mendefinisikan-$\\lambda$ fungsi identitas."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah menutup dengan kalimat bahwa setiap fungsi terhitung terdefinisi-λ, dan sebaliknya. Mengapa ini mengejutkan?",
+        "choices": [
+          {
+            "label": "Karena fungsi rumit butuh banyak kecerdikan untuk didefinisikan, namun dari dua operasi saja semuanya ternyata bisa.",
+            "nextId": "t12",
+            "insight": "Tepat. Dari abstraksi dan aplikasi, tanpa bilangan bawaan, tercapai kekuatan yang sama dengan fungsi rekursif parsial dan mesin Turing."
+          },
+          {
+            "label": "Karena kalkulus lambda lebih kuat daripada mesin Turing.",
+            "nextId": "t12",
+            "insight": "Bukan lebih kuat, melainkan sama kuat: kedua arah kesetaraan berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita bawa pulang sore ini? Bilangan bisa ditulis sebagai fungsi yang mengulang, numeral Church yang selalu normal. Berhitung berarti menerapkan sebuah term pada numeral dan mereduksinya sampai selesai. Sifat Church–Rosser menjamin jawabannya tunggal. Sebuah term mendefinisikan-λ sebuah fungsi bila setiap masukan yang punya nilai berakhir pada numeral nilainya, dan setiap masukan tanpa nilai tak punya bentuk normal. Fungsi konstan dan identitas adalah contoh pertama. Bagian berikutnya akan membuat fungsi penerus, penjumlahan, dan perkalian dengan bahan yang sama."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Dewi Sitepu · Bengkel Rotan Tangkahan",
+    "authorHandle": "@dewi_untaianbilah",
+    "authorBio": "Perakit robot di Tangkahan, Langkat. Lulusan teknik di Medan, pulang ke kampung untuk membantu para pawang. Membuat Si Tapak, robot yang cuma bisa menerima dan menerapkan.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Orang sering tanya: robotmu kok bisa berhitung, padahal nggak ada satu angka pun di memorinya? Jawabannya ada di sungai, tiap pagi, di mulut para pawang. Utas tentang NUMERAL CHURCH dan apa artinya sebuah fungsi TERDEFINISI LAMBDA.",
+        "likes": "1,2 rb",
+        "reposts": "311"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kalkulus lambda cuma punya dua gerakan: abstraksi (bikin fungsi) dan aplikasi (terapkan fungsi). Nggak ada 0, nggak ada +. Si Tapak kurakit persis begitu: bisa menerima, bisa menerapkan. Udah.",
+        "formula": "\\lambda x.\\, M \\qquad M\\,N",
+        "likes": "534",
+        "reposts": "88"
+      },
+      {
+        "index": 3,
+        "text": "2/ Pawang di sini nggak bilang \"gosok tiga kali\". Mereka bilang \"gosok\", \"lagi\", \"lagi\". Tiga itu kebiasaan mengulang. Numeral Church persis begitu: terima langkah f, terima awal x, terapkan f ke x sebanyak n kali.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x) \\qquad \\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))",
+        "likes": "802",
+        "reposts": "167",
+        "reply": {
+          "handle": "@meriah_lembayung",
+          "displayName": "Meriah",
+          "time": "2 jam lalu",
+          "text": "Kak, yang nol itu tetap punya dua lubang ya? Kok nggak kosong aja",
+          "nestedReply": {
+            "handle": "@dewi_untaianbilah",
+            "displayName": "Dewi Sitepu · Bengkel Rotan Tangkahan",
+            "time": "2 jam lalu",
+            "text": "Tetap dua lubang, Dek. Terima langkah, terima awal, balikin awal tanpa diapa-apain: λfx.x"
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Bagian paling kusuka: numeral nggak peduli APA yang diulang. Untaian tiga yang sama bikin Si Tapak menggosok gajah tiga kali, atau membunyikan lonceng tiga kali. Dua langkah reduksi, beres.",
+        "formula": "\\overline{n}\\,g\\,a \\twoheadrightarrow_\\beta g^n(a)",
+        "likes": "611",
+        "reposts": "102"
+      },
+      {
+        "index": 5,
+        "text": "4/ Cara berhitung: pasang term F, sambung numeral masukan n̄, reduksi sampai normal. Kalau ujungnya numeral m̄, jawabannya m. Numeral sendiri udah normal, jadi begitu ketemu numeral, selesai.",
+        "formula": "f(n) = m \\iff F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}",
+        "likes": "477",
+        "reposts": "74"
+      },
+      {
+        "index": 6,
+        "text": "5/ Pawang muda di sini sempat nyoba ngakalin robotku biar ngasih dua jawaban. Dia ngurai dari luar, anak pawang yang lagi magang di pondok ngurai dari dalam. Hasilnya SAMA. Bukan kebetulan: sifat Church–Rosser bilang bentuk normal itu tunggal kalau ada.",
+        "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m},\\; F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m'} \\Rightarrow m = m'",
+        "likes": "923",
+        "reposts": "205",
+        "reply": {
+          "handle": "@sahnan_pawangmuda",
+          "displayName": "Sahnan",
+          "time": "1 jam lalu",
+          "text": "Aku masih penasaran. Nanti kucoba lagi pakai untaian yang lebih panjang, Kak"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Definisi lengkapnya: F mendefinisikan-λ fungsi f (boleh banyak argumen, boleh parsial) kalau untuk masukan yang punya nilai, F berakhir di numeral nilainya; untuk masukan tanpa nilai, F nggak punya bentuk normal SAMA SEKALI. Berhenti di bentuk normal yang bukan numeral? Gagal dua-duanya.",
+        "formula": "F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, \\dots, n_{k-1})}",
+        "likes": "688",
+        "reposts": "131"
+      },
+      {
+        "index": 8,
+        "text": "7/ Contoh paling gampang: fungsi konstan Cₖ ≡ λx.k̄ (apa pun masuk, k keluar, satu langkah) dan identitas λx.x. Dan kejutan besarnya: SEMUA fungsi terhitung terdefinisi-λ, dan sebaliknya. Dua gerakan cukup untuk segala hitungan. Utas berikutnya: cara nambah satu gosokan. Selesai.",
+        "formula": "C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k} \\qquad (\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}",
+        "likes": "1,5 rb",
+        "reposts": "402"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari tepi sungai di Tangkahan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bilangan tidak harus ditulis; ia cukup diulang.",
+        "resonance": "Numeral Church $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$ tidak memuat lambang bilangan; ia memuat penerapan yang diulang $n$ kali."
+      },
+      {
+        "number": "02",
+        "text": "Pengulangan yang baik tidak bertanya apa yang diulang.",
+        "resonance": "Untuk term apa pun $g$ dan $a$: $\\overline{n}\\,g\\,a \\twoheadrightarrow_\\beta g^n(a)$."
+      },
+      {
+        "number": "03",
+        "text": "Nol bukan ketiadaan tangan, melainkan tangan yang memilih diam.",
+        "resonance": "$\\overline{0} \\equiv \\lambda fx.\\, x$ tetap menerima dua argumen, tetapi tak menerapkan $f$."
+      },
+      {
+        "number": "04",
+        "text": "Jawaban dibaca di muara, bukan di tengah arus.",
+        "resonance": "Keluaran $F\\,\\overline{n}$ adalah numeral di bentuk normalnya, bukan term antara di tengah reduksi."
+      },
+      {
+        "number": "05",
+        "text": "Dua hulu boleh jauh; muaranya tetap satu.",
+        "resonance": "Sifat Church–Rosser: bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, tak ada numeral lain yang dicapai $F\\,\\overline{n}$."
+      },
+      {
+        "number": "06",
+        "text": "Yang selalu menjawab sama tidak sedang malas; ia sedang setia.",
+        "resonance": "$C_k \\equiv \\lambda x.\\, \\overline{k}$ mendefinisikan-$\\lambda$ fungsi konstan $c_k(n) = k$."
+      },
+      {
+        "number": "07",
+        "text": "Jembatan terbaik adalah yang tak meninggalkan jejak pada penyeberangnya.",
+        "resonance": "$(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}$: fungsi identitas terdefinisi-$\\lambda$."
+      },
+      {
+        "number": "08",
+        "text": "Bila tak ada jawaban, kejujuran adalah tidak pernah tiba.",
+        "resonance": "Untuk $f(n)$ yang tak terdefinisi, $F\\,\\overline{n}$ wajib tak punya bentuk normal; berhenti di term normal yang bukan numeral tidak diperbolehkan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Terima, Terapkan, Denting",
+    "subtitle": "Catatan batin sebuah robot berbelalai rotan di Tangkahan, dari untaian tiga yang pertama di pagi hari sampai untaian yang tak pernah selesai dibuka di malam hari",
+    "paragraphs": [
+      "Air dingin di telapak kuningan, batu licin, bau sabut basah, untaian masuk ke celah punggung, dua bilah tangan terbuka, terima, terima, lalu tiga bilah kerjakan berjajar, aku tidak tahu apa itu tiga, tak ada yang pernah memasang tiga di kepalaku, aku hanya tahu bilah tangan terbuka menunggu sesuatu dan bilah kerjakan menyuruh sesuatu, lubang pertama terisi gosok, lubang kedua terisi gajah, simpul terbuka, simpul terbuka, lalu yang tersisa hanya gosok pada gosok pada gosok pada gajah, lenganku melengkung, sikat menyapu kulit yang berbintik merah muda, sekali, lagi, lagi, Meriah tertawa, lalu lubang pertama diganti lonceng, untaian yang sama, aku tidak bertanya, aku berdenting, sekali, lagi, lagi, untaiannya tidak berubah, hanya yang diulang yang berganti, dan aku tetap tidak tahu apa itu tiga, tapi aku tahu cara menjadi tiga.",
+      "Siang di pondok, papan hangat, arang di dinding, Kak Dewi memasang untaian tugas lalu menyambung untaian bilangan di ujungnya, aku membuka simpul, satu, lalu yang lain, menata ulang tali, mencari bilah tangan terbuka yang langsung diikuti sesuatu, tidak ada lagi, lonceng berdenting sekali, yang tersisa untaian bilangan, itu jawabannya, aturan di dinding bilang begitu, lalu Bang Sahnan datang dengan kertas dan tawa, dia membuka dari luar, Meriah dari dalam, aku tidak diajak tapi aku tahu, aku selalu tahu, kalau ada bilah tanpa simpul di ujung, bilah itu hanya satu, dua hulu satu muara, tambatan, untaian yang menerima laporan lalu membuangnya, satu simpul dan selesai, selalu tambatan, selalu tambatan, lalu untaian nakal yang disambung ke tambatan, aku membuka yang paling luar dan untaian nakal itu jatuh sebelum sempat kubaca, jembatan yang berderit, bilah-bilah di punggungku tiba di seberang persis seperti saat berangkat.",
+      "Malam, uap dari batu, jangkrik, lampu minyak berkedip, untaian baru di punggungku, untaian nol disambung, beberapa simpul, denting, nol keluar, baik, lalu untaian dua disambung, aku membuka simpul, menata tali, dan simpul yang sama muncul lagi, kubuka lagi, dan muncul lagi, aku tidak lelah, aku tidak tahu lelah, aku hanya tahu simpul yang belum dibuka, detak, detak, detak, tak ada denting yang menunggu di ujung, tak ada ujung, Kak Dewi bilang ini bukan rusak, ini janji, bila tak ada jawaban untaian tak boleh tiba, lalu tangannya mencabut untaian itu dan celah punggungku kosong dan sunyi, lalu satu untaian lagi, berhenti rapi, denting, tapi bilah akhirnya ambil yang pertama dari dua, bukan bilangan, Kak Dewi tertawa, selesai tapi tidak menjawab, aku tidak mengerti tertawa, aku hanya mengerti simpul, dan di ujung malam ketika semua tidur aku berdiri di tepi sungai yang gelap, dua arus yang menjadi satu, terima, terapkan, denting, dan besok pagi ada untaian tiga lagi, gosok, lagi, lagi."
+    ]
+  },
+  "song": {
+    "title": "Lagi, Lagi, Lagi",
+    "artist": "Kulcapi Batang Serangan",
+    "album": "Almanak Keterdefinisian Lambda · Lagu Pertama",
+    "tempo": "88 BPM · Irama petikan yang mengulang",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/mengapa-keterdefinisian-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sikat sabut di punggung kelabu,",
+          "ayah berkata lagi, lagi selalu;",
+          "tak ada angka di air sungai,",
+          "tapi tiga sudah sampai."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Robot rotan tak kenal bilangan,",
+          "cuma menerima, cuma menerapkan;",
+          "terima langkah, terima awal,",
+          "kerjakan tiga kali, tak pernah gagal."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lagi, lagi, lagi, satu muara,",
+          "simpul dibuka sampai lonceng berbunyi;",
+          "dari hulu mana pun kita mengurainya,",
+          "jawabannya satu, tak pernah dua kali."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ke hulu, ke hilir, ke bukit jauh,",
+          "sore pulang ke tambatan teduh;",
+          "jembatan gantung berderit pelan,",
+          "yang naik, dia yang turun di seberang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di dekat air panas detak tak henti,",
+          "simpul yang sama datang lagi dan lagi;",
+          "tak ada jawaban, tak boleh tiba,",
+          "itulah janji yang paling setia."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lagi, lagi, lagi, satu muara,",
+          "dua gerakan cukup untuk segala hitung;",
+          "dari hulu mana pun kita mengurainya,",
+          "jawabannya satu, di pertemuan dua sungai yang agung."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan kulcapi, kecapi dua dawai khas Karo, bersama keteng-keteng bambu dan suling kecil, dengan warna vokal yang lembut seperti nyanyian di tepi sungai. Bait 1 dibuka oleh petikan kulcapi tunggal yang mengulang satu pola pendek tiga kali, seperti aba-aba \"gosok, lagi, lagi\": pola itulah numeral Church yang menerapkan satu langkah berulang-ulang. Bait 2 menambahkan keteng-keteng dengan dua ketukan pembuka yang selalu sama, untuk dua argumen f dan x yang diterima setiap numeral. Reff memakai dua suara yang mulai dari nada berbeda lalu bertemu di satu nada panjang, gambaran sifat Church–Rosser: dua urutan reduksi yang berakhir di satu bentuk normal. Bait 3 lebih tenang dan hanya memakai satu nada dasar yang diulang tanpa variasi, untuk fungsi konstan, lalu sebuah frasa yang dinyanyikan persis sama di awal dan akhir baris, untuk fungsi identitas. Bridge memutar satu frasa pendek tanpa penyelesaian, seperti term tanpa bentuk normal, sebelum reff penutup akhirnya mendarat di akor D mayor yang utuh."
+  },
+  "guidedImagery": {
+    "title": "Dari Kabut Subuh ke Muara yang Satu",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tepi sungai yang berkabut di subuh hari, menyaksikan gajah dimandikan dengan aba-aba tanpa angka, menyeberangi jembatan gantung di sore hari, menyusuri sungai khayal tempat semua jalur bertemu di satu muara, lalu beristirahat di dekat air hangat di malam hari. Tarik napas pelan lewat hidung, tahan sebentar, dan hembuskan perlahan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut di Atas Pertemuan Dua Sungai",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi sungai berbatu pada subuh yang sejuk. Kabut putih menggantung rendah di atas air dan di antara pohon-pohon tinggi di seberang. Dari kiri datang satu sungai, dari kanan sungai lain, dan di depanmu keduanya bertemu tanpa suara keras, hanya gemericik di antara batu-batu bulat. Belum ada apa pun yang terjadi. Belum ada yang dihitung. Dunia di depanmu hanya punya air, batu, dan pohon.",
+        "sensoryCue": "Rasakan udara lembap di pipimu dan dengarkan gemericik air di antara batu.",
+        "image": "/images/mengapa-keterdefinisian-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: kalkulus lambda tidak punya lambang bilangan, hanya abstraksi $\\lambda x.\\, M$ dan aplikasi $M\\,N$. Bagaimana ia bisa berhitung?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Gosok, Lagi, Lagi",
+        "durationSeconds": 40,
+        "prompt": "Kabut mulai terangkat dan cahaya pagi yang keemasan jatuh ke sungai. Seekor gajah betina berdiri di air dangkal. Seorang pawang menyapukan sikat sabut ke punggungnya, lalu berkata pelan, \"lagi\", lalu \"lagi\". Ia tak pernah menyebut angka. Dengarkan tiga sapuan itu dalam kepalamu. Lalu bayangkan sapuan yang sama berubah menjadi denting lonceng, tiga kali. Yang diulang berganti, pengulangannya tetap.",
+        "sensoryCue": "Dengarkan bunyi sikat sabut yang menyapu kulit basah, sekali, lagi, lagi.",
+        "image": "/images/mengapa-keterdefinisian-lambda/section-gosok.webp",
+        "conceptAnchor": "Numeral Church $\\overline{3} \\equiv \\lambda fx.\\, f(f(f\\,x))$: untuk langkah apa pun $g$ dan awal apa pun $a$, $\\overline{3}\\,g\\,a \\twoheadrightarrow_\\beta g(g(g\\,a))$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Jembatan yang Tak Mengubah Apa-Apa",
+        "durationSeconds": 40,
+        "prompt": "Matahari sudah condong ke barat dan cahaya sore menghangatkan segalanya. Kamu melangkah ke sebuah jembatan gantung di atas sungai yang lebih kecil. Papannya bergoyang lembut di bawah kakimu, talinya berderit. Kamu berjalan pelan sampai ke seberang, dan ketika turun, kamu sadar dirimu persis sama seperti saat naik. Jembatan itu mengantarmu tanpa menambah atau mengurangi apa pun. Di kejauhan seekor gajah berjalan pulang ke tambatan yang sama seperti setiap sore, dari mana pun ia datang.",
+        "sensoryCue": "Rasakan goyangan lembut papan jembatan dan hangatnya cahaya sore di punggungmu.",
+        "image": "/images/mengapa-keterdefinisian-lambda/section-jembatan.webp",
+        "conceptAnchor": "Fungsi identitas: $(\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}$. Fungsi konstan: $C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$ untuk setiap $n$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Muara Sungai Reduksi Beta",
+        "durationSeconds": 40,
+        "prompt": "Senja turun, dan sungai di depanmu mulai bercahaya lembut. Kamu kini berada di Pulau Abstraksi, di tepi Sungai Reduksi Beta. Dari dua hulu yang berbeda, arus-arus cahaya mengalir, masing-masing membawa untaian bilah kecil yang berkilau. Mereka berbelok, berputar, mengambil jalan yang berlainan, lalu semuanya tiba di satu muara yang tenang. Di muara itu tak ada yang bisa menunjuk dari hulu mana sebuah arus datang. Yang tersisa hanyalah satu bentuk akhir, sama bagi semuanya.",
+        "sensoryCue": "Bayangkan cahaya senja yang lembut dan rasakan ketenangan air di muara.",
+        "image": "/images/mengapa-keterdefinisian-lambda/section-muara.webp",
+        "conceptAnchor": "Sifat Church–Rosser: bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$ lewat jalur mana pun, tak ada numeral lain yang bisa dicapai, jadi $f(n) = m$ terdefinisi dengan baik."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam di Dekat Air Hangat",
+        "durationSeconds": 45,
+        "prompt": "Malam telah tiba. Kamu duduk di atas batu yang masih hangat di dekat sumber air panas di tepi sungai. Uap tipis naik ke udara malam, jangkrik bernyanyi, dan sebuah lampu minyak berkedip pelan. Di dekatmu sebuah mesin kecil berdetak tanpa henti, mengerjakan tugas yang tak punya akhir. Kamu tidak cemas. Kamu tahu bahwa untuk pertanyaan yang tak berjawab, tidak tiba adalah jawaban yang jujur. Tarik napas dalam, hembuskan perlahan, dan biarkan detak itu menjadi latar tidurmu.",
+        "sensoryCue": "Rasakan kehangatan batu di bawahmu dan dengarkan detak pelan di antara suara jangkrik.",
+        "image": "/images/mengapa-keterdefinisian-lambda/puisi-art.webp",
+        "conceptAnchor": "Syarat kedua definisi: bila $f(n)$ tak terdefinisi, $F\\,\\overline{n}$ tidak punya bentuk normal sama sekali."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang pengantar keterdefinisian-$\\lambda$: mengapa kalkulus tanpa bilangan perlu numeral, numeral Church dan penulisannya, arti berhitung lewat reduksi, peran sifat Church–Rosser, definisi mendefinisikan-$\\lambda$ untuk fungsi parsial banyak argumen, fungsi konstan dan identitas, jebakan yang sering muncul, serta kesetaraan dengan fungsi terhitung.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Mengapa kalkulus lambda perlu cara khusus untuk mewakili bilangan?",
+        "answer": "Karena sintaksnya sama sekali tidak menyebut bilangan asli. Yang ada hanya variabel, aplikasi, dan abstraksi, operasi yang berlaku untuk fungsi apa saja. Supaya bisa berbicara tentang fungsi atas bilangan, kita harus menetapkan term tertentu sebagai wakil setiap bilangan. Term itu adalah numeral Church.",
+        "formula": "M ::= x \\mid (M\\,N) \\mid (\\lambda x.\\, M)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu numeral Church?",
+        "answer": "Untuk setiap $n \\in \\mathbb{N}$, numeral Church $\\overline{n}$ adalah term $\\lambda fx.\\, f^n(x)$: fungsi yang menerima dua argumen $f$ dan $x$, lalu mengembalikan $f$ yang diterapkan pada $x$ sebanyak $n$ kali. Namanya diambil dari Alonzo Church.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa artinya berhitung di kalkulus lambda?",
+        "answer": "Menerapkan sebuah term $F$ pada numeral $\\overline{n}$, lalu mereduksi $F\\,\\overline{n}$ ke bentuk normal. Bila hasilnya numeral $\\overline{m}$, kita membaca keluarannya sebagai $m$.",
+        "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kapan sebuah fungsi disebut terdefinisi-$\\lambda$?",
+        "answer": "Fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ terdefinisi-$\\lambda$ bila ada term $F$ sedemikian sehingga untuk semua masukan $n_0, \\dots, n_{k-1}$: bila nilai $f$ terdefinisi, $F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke numeral nilai itu; bila tak terdefinisi, $F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal.",
+        "formula": "F\\,\\overline{n_0} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa contoh paling sederhana fungsi yang terdefinisi-$\\lambda$?",
+        "answer": "Fungsi konstan dan fungsi identitas. Term $C_k \\equiv \\lambda x.\\, \\overline{k}$ mendefinisikan-$\\lambda$ $c_k(n) = k$, karena $C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$. Term $\\lambda x.\\, x$ mendefinisikan-$\\lambda$ fungsi identitas.",
+        "formula": "C_k\\,\\overline{n} \\rightarrow_\\beta \\overline{k} \\qquad (\\lambda x.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\overline{n}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $f^n(x)$?",
+        "answer": "Singkatan untuk term yang menerapkan $f$ pada $x$ sebanyak $n$ kali: $f^0(x) \\equiv x$ dan $f^{n+1}(x) \\equiv f(f^n(x))$. Ini bukan lambang baru di kalkulus lambda dan bukan perkalian.",
+        "formula": "f^3(x) \\equiv f(f(f\\,x))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa ditulis $\\lambda fx.$, bukan $\\lambda f.\\, \\lambda x.$?",
+        "answer": "Keduanya sama. Bab sintaks memperkenalkan konvensi bahwa $\\lambda fx.\\, M$ menyingkat $\\lambda f.\\, \\lambda x.\\, M$. Numeral Church tetap fungsi yang menerima argumennya satu per satu.",
+        "formula": "\\lambda fx.\\, f(f\\,x) \\equiv (\\lambda f.\\, (\\lambda x.\\, (f\\,(f\\,x))))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda tanda $\\rightarrow_\\beta$ dan $\\twoheadrightarrow_\\beta$?",
+        "answer": "$M \\rightarrow_\\beta N$ berarti $N$ diperoleh dari $M$ dengan mengontraksi tepat satu redeks. $M \\twoheadrightarrow_\\beta N$ berarti $N$ dicapai dalam nol langkah atau lebih. Definisi mendefinisikan-$\\lambda$ memakai $\\twoheadrightarrow_\\beta$, sedangkan contoh fungsi konstan dan identitas hanya butuh satu langkah.",
+        "formula": "M \\rightarrow_\\beta N \\qquad M \\twoheadrightarrow_\\beta N"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti garis di atas $\\overline{n}$?",
+        "answer": "Garis atas menandai numeral, yaitu term yang mewakili bilangan $n$. Jadi $n$ adalah bilangan asli di luar kalkulus, sedangkan $\\overline{n}$ adalah term lambda di dalam kalkulus. Di Tahap Ketaklengkapan garis atas dipakai untuk numeral bahasa aritmetika; di sini artinya numeral Church.",
+        "formula": "n \\in \\mathbb{N} \\qquad \\overline{n} \\equiv \\lambda fx.\\, f^n(x)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $F\\,\\overline{n_0}\\,\\overline{n_1}$ untuk fungsi dua argumen?",
+        "answer": "Aplikasi mengikat ke kiri, jadi $F\\,\\overline{n_0}\\,\\overline{n_1}$ berarti $((F\\,\\overline{n_0})\\,\\overline{n_1})$. Ini currying: fungsi dua argumen diwakili term yang menerima argumen pertama, lalu menghasilkan term yang menerima argumen kedua.",
+        "formula": "F\\,\\overline{n_0}\\,\\overline{n_1} \\equiv ((F\\,\\overline{n_0})\\,\\overline{n_1})"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila $F\\,\\overline{n}$ berhenti di term normal yang bukan numeral, fungsi apa yang didefinisikan $F$?",
+        "answer": "Tidak ada. Untuk masukan itu, syarat pertama menuntut numeral dan syarat kedua menuntut tak ada bentuk normal. Term normal yang bukan numeral gagal di keduanya. Contoh: $\\lambda a.\\, \\lambda x.\\, \\lambda y.\\, x$ selalu berhenti di $\\lambda x.\\, \\lambda y.\\, x$, jadi tak mendefinisikan fungsi apa pun.",
+        "formula": "(\\lambda a.\\, \\lambda x.\\, \\lambda y.\\, x)\\,\\overline{n} \\rightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lambda x.\\, x$ sama dengan $\\overline{1}$?",
+        "answer": "Tidak. $\\overline{1} \\equiv \\lambda fx.\\, f\\,x$ punya dua abstraksi, sedangkan $\\lambda x.\\, x$ hanya satu. Keduanya term normal yang berbeda. Memang $\\overline{1}$ setara-$\\eta$ dengan $\\lambda f.\\, f$, tetapi definisi mendefinisikan-$\\lambda$ di sini memakai reduksi-$\\beta$ saja.",
+        "formula": "\\lambda x.\\, x \\not\\equiv \\overline{1} \\equiv \\lambda fx.\\, f\\,x"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bila satu jalur reduksi $F\\,\\overline{n}$ berputar tanpa akhir, apakah berarti $f(n)$ tak terdefinisi?",
+        "answer": "Belum tentu. \"Tidak punya bentuk normal\" berarti tak ada jalur apa pun yang berakhir di term normal. Mungkin satu jalur berputar tetapi jalur lain berhenti. Contohnya $Z\\,\\overline{0}$ dengan $Z \\equiv \\lambda n.\\, n\\,(\\lambda z.\\, \\Omega)\\,\\overline{0}$: kita bisa terus mengontraksi $\\Omega$ di dalamnya tanpa akhir, tetapi jalur lain sampai ke $\\overline{0}$.",
+        "formula": "Z\\,\\overline{0} \\twoheadrightarrow_\\beta \\overline{0}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah term antara yang tampak seperti numeral di tengah reduksi boleh dibaca sebagai keluaran?",
+        "answer": "Tidak. Yang dibaca hanya bentuk normal di ujung. Numeral sendiri selalu normal, jadi bila sebuah numeral muncul sebagai seluruh term, reduksi memang sudah selesai. Numeral yang muncul sebagai bagian dari term yang lebih besar bukan keluaran.",
+        "formula": "f(n) = m \\iff F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Adakah perumpamaan sehari-hari untuk numeral Church?",
+        "answer": "Aba-aba pawang gajah yang tak pernah menyebut angka: \"gosok\", \"lagi\", \"lagi\". Bilangan tiga hadir sebagai kebiasaan mengulang, bukan sebagai lambang. Dan aba-aba yang sama bisa dipakai untuk menggosok atau membunyikan lonceng: numeral tak peduli apa yang diulang.",
+        "formula": "\\overline{3}\\,g\\,a \\twoheadrightarrow_\\beta g(g(g\\,a))"
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Adakah perumpamaan untuk peran sifat Church–Rosser di sini?",
+        "answer": "Dua sungai dari hulu yang berbeda yang bertemu di satu muara. Dua cara mengurai yang sama-sama selesai pasti selesai di tempat yang sama. Karena itu keluaran sebuah hitungan tidak bergantung pada urutan reduksi yang dipilih.",
+        "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m},\\; F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m'} \\Rightarrow m = m'"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa numeral Church berada dalam bentuk normal?",
+        "answer": "Redeks selalu berbentuk $(\\lambda y.\\, P)\\,Q$. Di badan $f^n(x)$, setiap aplikasi diawali variabel $f$, bukan abstraksi, jadi tak ada redeks. Naskah menyebut fakta ini \"jelas\".",
+        "formula": "\\overline{n} \\equiv \\lambda f.\\, \\lambda x.\\, f(f(\\cdots(f\\,x)\\cdots))"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa dua numeral yang berbeda tidak bisa menjadi bentuk normal yang sama?",
+        "answer": "Karena $\\overline{m}$ memuat tepat $m$ kemunculan $f$ di badannya, dan penamaan ulang variabel terikat tak mengubah banyaknya. Jadi untuk $m \\neq m'$, $\\overline{m} \\not\\equiv \\overline{m'}$. Bersama ketunggalan bentuk normal, ini menjamin $f(n)$ terdefinisi dengan baik.",
+        "formula": "m \\neq m' \\;\\Longrightarrow\\; \\overline{m} \\not\\equiv \\overline{m'}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa sebuah term tidak punya bentuk normal?",
+        "answer": "Satu cara memakai sifat Church–Rosser. Bila $M \\twoheadrightarrow_\\beta \\Omega$ dan $\\Omega$ hanya tereduksi ke dirinya sendiri, maka $M$ tak punya bentuk normal: bentuk normal $N$ apa pun harus bertemu dengan $\\Omega$ di suatu $P$, sehingga $N \\equiv P \\equiv \\Omega$, padahal $\\Omega$ tidak normal. Contoh pengayaan $Z\\,\\overline{n}$ untuk $n \\geq 1$ dibuktikan dengan cara ini.",
+        "formula": "\\Omega \\equiv (\\lambda x.\\, x\\,x)(\\lambda x.\\, x\\,x) \\rightarrow_\\beta \\Omega"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah $C_k$ juga membuang argumen yang tak punya bentuk normal?",
+        "answer": "Ya. Karena $x$ tak muncul di $\\overline{k}$, kontraksi $(\\lambda x.\\, \\overline{k})\\,N \\rightarrow_\\beta \\overline{k}$ berlaku untuk term apa pun $N$, termasuk $\\Omega$. Inilah sebabnya komposisi fungsi parsial perlu hati-hati, seperti dibahas di bagian tentang fungsi rekursif parsial.",
+        "formula": "C_k\\,\\Omega \\rightarrow_\\beta \\overline{k}"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Fungsi apa saja yang terdefinisi-$\\lambda$?",
+        "answer": "Naskah menyatakan bahwa setiap fungsi terhitung terdefinisi-$\\lambda$, dan setiap fungsi terdefinisi-$\\lambda$ terhitung. Bagian-bagian berikutnya membuktikan bahwa fungsi rekursif primitif, fungsi rekursif umum, dan fungsi rekursif parsial terdefinisi-$\\lambda$, lalu sketsa arah sebaliknya lewat penomoran Gödel.",
+        "formula": "f \\text{ terhitung} \\iff f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama kali memikirkan keterdefinisian-$\\lambda$?",
+        "answer": "Pengayaan sejarah: Alonzo Church mengembangkan kalkulus lambda pada awal 1930-an, dan bersama muridnya Stephen Kleene menunjukkan bahwa banyak fungsi aritmetika terdefinisi-$\\lambda$. Pada 1936 Church mengusulkan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi yang secara intuitif terhitung, dan Alan Turing membuktikan kesetaraannya dengan mesinnya tak lama kemudian.",
+        "formula": "\\text{terdefinisi-}\\lambda \\;=\\; \\text{terhitung mesin Turing}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang pengantar keterdefinisian-λ: kalkulus lambda yang sintaksnya tak menyebut bilangan, definisi numeral Church, catatan bahwa numeral menerima dua argumen dan berada dalam bentuk normal, gagasan berhitung dengan menerapkan term pada numeral dan mereduksi sampai normal, peran sifat Church–Rosser dalam ketunggalan keluaran, definisi term yang mendefinisikan-λ sebuah fungsi parsial banyak argumen, contoh fungsi konstan dan identitas, serta pernyataan bahwa fungsi terhitung tepat sama dengan fungsi terdefinisi-λ. Setelah terjemahan, ada catatan tambahan, contoh pengayaan, dan latihan beserta jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kalkulus Tanpa Bilangan",
+        "body": "Sekilas, kalkulus lambda hanyalah kalkulus ungkapan yang sangat abstrak, yang mewakili fungsi dan penerapan fungsi pada fungsi lain. Tak ada apa pun di sintaks kalkulus lambda yang menyarankan bahwa fungsi-fungsi ini adalah fungsi atas jenis benda tertentu; khususnya, sintaksnya sama sekali tidak menyebut bilangan asli. Operasi-operasi dasarnya, aplikasi dan abstraksi lambda, adalah operasi yang berlaku untuk fungsi apa saja, bukan hanya fungsi atas bilangan asli."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Numeral Church",
+        "body": "Namun, dengan sedikit kecerdikan, fungsi aritmetika, yaitu fungsi atas bilangan asli, bisa didefinisikan di kalkulus lambda. Untuk itu kita mendefinisikan, untuk setiap bilangan asli $n \\in \\mathbb{N}$, sebuah term-$\\lambda$ khusus $\\overline{n}$, yaitu numeral Church untuk $n$. (Numeral Church dinamai menurut Alonzo Church.)"
+      },
+      {
+        "kind": "defn",
+        "title": "Numeral Church",
+        "body": "Bila $n \\in \\mathbb{N}$, numeral Church yang bersesuaian $\\overline{n}$ mewakili $n$: $\\overline{n} \\equiv \\lambda fx.\\, f^n(x)$. Di sini $f^n(x)$ menyatakan hasil menerapkan $f$ pada $x$ sebanyak $n$ kali. Misalnya, $\\overline{0}$ adalah $\\lambda fx.\\, x$, dan $\\overline{3}$ adalah $\\lambda fx.\\, f(f(f\\,x))$.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Numeral sebagai Fungsi Dua Argumen",
+        "body": "Numeral Church $\\overline{n}$ dikodekan sebagai term lambda yang mewakili sebuah fungsi yang menerima dua argumen $f$ dan $x$, dan mengembalikan $f^n(x)$. Numeral Church jelas berada dalam bentuk normal.",
+        "formula": "\\overline{n}\\,g\\,a \\twoheadrightarrow_\\beta g^n(a)"
+      },
+      {
+        "kind": "explain",
+        "title": "Berhitung dengan Numeral Church",
+        "body": "Representasi bilangan asli di kalkulus lambda tentu hanya berguna bila kita bisa berhitung dengannya. Berhitung dengan numeral Church di kalkulus lambda berarti menerapkan sebuah term-$\\lambda$ $F$ pada numeral Church seperti itu, dan mereduksi term gabungan $F\\,\\overline{n}$ ke bentuk normal. Bila ia selalu tereduksi ke bentuk normal, dan bentuk normal itu selalu sebuah numeral Church $\\overline{m}$, kita boleh menganggap keluaran komputasi itu adalah bilangan $m$. Lalu kita boleh menganggap $F$ mendefinisikan sebuah fungsi $f\\colon \\mathbb{N} \\to \\mathbb{N}$, yaitu fungsi sedemikian sehingga $f(n) = m$ jika dan hanya jika $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$.",
+        "formula": "f(n) = m \\iff F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}"
+      },
+      {
+        "kind": "explain",
+        "title": "Peran Sifat Church–Rosser",
+        "body": "Karena sifat Church–Rosser, bentuk normal tunggal bila ada. Jadi bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$, tak mungkin ada term lain dalam bentuk normal, khususnya tak ada numeral Church lain, yang dicapai oleh reduksi $F\\,\\overline{n}$."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dari Fungsi ke Term",
+        "body": "Sebaliknya, diberi sebuah fungsi $f\\colon \\mathbb{N} \\to \\mathbb{N}$, kita boleh bertanya apakah ada term $F$ yang mendefinisikan $f$ dengan cara ini. Dalam hal itu kita katakan bahwa $F$ mendefinisikan-$\\lambda$ $f$, dan bahwa $f$ terdefinisi-$\\lambda$. Kita bisa memperumum ini ke fungsi banyak argumen dan fungsi parsial."
+      },
+      {
+        "kind": "defn",
+        "title": "Mendefinisikan-λ",
+        "body": "Misalkan $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$. Kita katakan bahwa term lambda $F$ mendefinisikan-$\\lambda$ $f$ bila untuk semua $n_0, \\dots, n_{k-1}$, $F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, n_1, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan $F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}}$ tidak punya bentuk normal bila sebaliknya.",
+        "formula": "F\\,\\overline{n_0}\\,\\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow_\\beta \\overline{f(n_0, n_1, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "ex",
+        "title": "Fungsi Konstan dan Identitas",
+        "body": "Contoh yang sangat sederhana adalah fungsi konstan. Term $C_k \\equiv \\lambda x.\\, \\overline{k}$ mendefinisikan-$\\lambda$ fungsi $c_k\\colon \\mathbb{N} \\to \\mathbb{N}$ sedemikian sehingga $c_k(n) = k$. Sebab $C_k\\,\\overline{n} \\equiv (\\lambda x.\\, \\overline{k})\\,\\overline{n} \\rightarrow_\\beta \\overline{k}$ untuk setiap $n$. Fungsi identitas didefinisikan-$\\lambda$ oleh $\\lambda x.\\, x$.",
+        "formula": "C_k\\,\\overline{n} \\equiv (\\lambda x.\\, \\overline{k})\\,\\overline{n} \\rightarrow_\\beta \\overline{k}"
+      },
+      {
+        "kind": "explain",
+        "title": "Semua yang Terhitung",
+        "body": "Fungsi yang lebih rumit tentu lebih sukar didefinisikan, dan sering menuntut banyak kecerdikan. Maka mungkin mengejutkan bahwa setiap fungsi terhitung terdefinisi-$\\lambda$. Kebalikannya juga benar: bila sebuah fungsi terdefinisi-$\\lambda$, ia terhitung.",
+        "formula": "f \\text{ terhitung} \\iff f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Singkatan $f^n(x)$",
+        "body": "Lambang $f^n(x)$ tidak termasuk sintaks kalkulus lambda. Ia singkatan di luar kalkulus, didefinisikan secara rekursif: $f^0(x) \\equiv x$ dan $f^{n+1}(x) \\equiv f(f^n(x))$. Jadi setiap $\\overline{n}$ adalah satu term tertentu; misalnya $\\overline{2} \\equiv \\lambda fx.\\, f(f\\,x)$. Pangkat menghitung banyaknya penerapan, bukan perkalian.",
+        "formula": "f^0(x) \\equiv x \\qquad f^{n+1}(x) \\equiv f(f^n(x))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Bentuk Berkurung Lengkap",
+        "body": "Dengan konvensi dari bab sintaks, $\\lambda fx.\\, M$ menyingkat $\\lambda f.\\, \\lambda x.\\, M$, dan aplikasi mengikat ke kiri. Bentuk berkurung lengkap $\\overline{3}$ adalah $(\\lambda f.\\, (\\lambda x.\\, (f\\,(f\\,(f\\,x)))))$. Kurung di dalam $f(f(f\\,x))$ wajib ada: $f\\,f\\,f\\,x$ berarti $(((f\\,f)\\,f)\\,x)$.",
+        "formula": "\\overline{3} \\equiv (\\lambda f.\\, (\\lambda x.\\, (f\\,(f\\,(f\\,x)))))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Numeral Bekerja pada Term Apa Pun",
+        "body": "Bila $g$ dan $a$ term yang tidak memuat $f$ maupun $x$ bebas, maka $\\overline{n}\\,g\\,a \\equiv (\\lambda f.\\, \\lambda x.\\, f^n(x))\\,g\\,a \\rightarrow_\\beta (\\lambda x.\\, g^n(x))\\,a \\rightarrow_\\beta g^n(a)$. Untuk $n = 3$: $\\overline{3}\\,g\\,a \\twoheadrightarrow_\\beta g(g(g\\,a))$. Bila $g$ atau $a$ memuat $f$ atau $x$ bebas, variabel terikat numeral diganti nama lebih dulu.",
+        "formula": "\\overline{3}\\,g\\,a \\rightarrow_\\beta (\\lambda x.\\, g(g(g\\,x)))\\,a \\rightarrow_\\beta g(g(g\\,a))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Mengapa Numeral Normal",
+        "body": "Sebuah redeks berbentuk $(\\lambda y.\\, P)\\,Q$: abstraksi yang berada di posisi fungsi sebuah aplikasi. Di badan $f^n(x)$, setiap aplikasi berbentuk $f\\,(\\dots)$, dengan variabel $f$ di posisi fungsi. Karena tak ada abstraksi yang diterapkan, tak ada redeks, dan numeral berada dalam bentuk normal."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Keluaran Terdefinisi dengan Baik",
+        "body": "Agar \"$f(n) = m$ jika dan hanya jika $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$\" benar-benar menetapkan fungsi, dua hal diperlukan. Pertama, ketunggalan bentuk normal dari sifat Church–Rosser: bila $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}$ dan $F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m'}$, maka $\\overline{m} \\equiv \\overline{m'}$. Kedua, numeral yang berbeda adalah term yang berbeda: $\\overline{m}$ memuat tepat $m$ kemunculan $f$, dan penamaan ulang tak mengubah banyaknya. Jadi $m = m'$.",
+        "formula": "\\overline{m} \\equiv \\overline{m'} \\;\\Longrightarrow\\; m = m'"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Arti \"Tidak Punya Bentuk Normal\"",
+        "body": "Term $M$ tidak punya bentuk normal bila tak ada term normal $N$ dengan $M \\twoheadrightarrow_\\beta N$. Ini lebih kuat daripada \"ada satu jalur reduksi yang tak berakhir\". Sebuah term bisa punya jalur yang berputar selamanya dan jalur lain yang berhenti; term seperti itu tetap punya bentuk normal."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Konstan Membuang Argumen Apa Pun",
+        "body": "Karena $x$ tidak muncul bebas di $\\overline{k}$, kita punya $(\\lambda x.\\, \\overline{k})\\,N \\rightarrow_\\beta \\overline{k}$ untuk term apa pun $N$. Dengan $\\Omega \\equiv (\\lambda x.\\, x\\,x)(\\lambda x.\\, x\\,x)$, yang hanya tereduksi ke dirinya sendiri, $C_5\\,\\Omega \\rightarrow_\\beta \\overline{5}$. Argumen yang tak punya bentuk normal bisa dibuang, dan hal ini kembali penting di bagian tentang fungsi rekursif parsial.",
+        "formula": "C_5\\,\\Omega \\rightarrow_\\beta \\overline{5}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Konstan Dua Argumen",
+        "body": "Fungsi $c(n_0, n_1) = k$ didefinisikan-$\\lambda$ oleh $\\lambda x.\\, \\lambda y.\\, \\overline{k}$: $(\\lambda x.\\, \\lambda y.\\, \\overline{k})\\,\\overline{n_0}\\,\\overline{n_1} \\rightarrow_\\beta (\\lambda y.\\, \\overline{k})\\,\\overline{n_1} \\rightarrow_\\beta \\overline{k}$. Ini memeriksa definisi untuk $k = 2$ argumen.",
+        "formula": "(\\lambda x.\\, \\lambda y.\\, \\overline{k})\\,\\overline{n_0}\\,\\overline{n_1} \\twoheadrightarrow_\\beta \\overline{k}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Fungsi yang Hanya Terdefinisi di Nol",
+        "body": "Misalkan $K \\equiv \\lambda z.\\, \\Omega$ dan $Z \\equiv \\lambda n.\\, n\\,K\\,\\overline{0}$. Untuk nol: $Z\\,\\overline{0} \\rightarrow_\\beta \\overline{0}\\,K\\,\\overline{0} \\rightarrow_\\beta (\\lambda x.\\, x)\\,\\overline{0} \\rightarrow_\\beta \\overline{0}$. Untuk $n \\geq 1$: $Z\\,\\overline{n} \\rightarrow_\\beta \\overline{n}\\,K\\,\\overline{0} \\twoheadrightarrow_\\beta K(K^{n-1}(\\overline{0})) \\rightarrow_\\beta \\Omega$. Andaikan $Z\\,\\overline{n}$ punya bentuk normal $N$. Menurut sifat Church–Rosser ada $P$ dengan $N \\twoheadrightarrow_\\beta P$ dan $\\Omega \\twoheadrightarrow_\\beta P$. Karena $N$ normal, $P \\equiv N$; karena $\\Omega$ hanya tereduksi ke dirinya sendiri, $P \\equiv \\Omega$. Maka $N \\equiv \\Omega$, padahal $\\Omega$ memuat redeks. Kontradiksi ini menunjukkan bahwa $Z$ mendefinisikan-$\\lambda$ fungsi parsial $z$ dengan $z(0) = 0$ dan $z(n)$ tak terdefinisi untuk $n \\geq 1$.",
+        "formula": "Z\\,\\overline{0} \\twoheadrightarrow_\\beta \\overline{0} \\qquad Z\\,\\overline{n} \\twoheadrightarrow_\\beta \\Omega \\;\\; (n \\geq 1)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Bentuk Normal yang Bukan Numeral",
+        "body": "Ambil $T \\equiv \\lambda a.\\, \\lambda x.\\, \\lambda y.\\, x$. Untuk setiap $n$, $T\\,\\overline{n} \\rightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x$, term normal. Badan setiap numeral berakhir pada variabel yang diikat abstraksi kedua, sedangkan badan $\\lambda x.\\, \\lambda y.\\, x$ adalah variabel yang diikat abstraksi pertama, jadi term ini bukan numeral. $T$ tidak mendefinisikan-$\\lambda$ fungsi apa pun. Term $\\lambda x.\\, \\lambda y.\\, x$ akan muncul lagi sebagai nilai kebenaran di bagian tentang nilai kebenaran dan relasi.",
+        "formula": "T\\,\\overline{n} \\rightarrow_\\beta \\lambda x.\\, \\lambda y.\\, x"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Peta Bab",
+        "body": "Kesetaraan \"terhitung jika dan hanya jika terdefinisi-$\\lambda$\" dibangun bertahap di bab ini. Arah pertama: fungsi aritmetika dasar, pasangan dan pendahulu, nilai kebenaran dan relasi, fungsi rekursif primitif, titik tetap, minimisasi, dan fungsi rekursif parsial. Arah kedua: fungsi terdefinisi-$\\lambda$ adalah rekursif parsial, dengan sketsa lewat penomoran Gödel term-$\\lambda$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Tambahan: Sejarah Singkat",
+        "body": "Alonzo Church mengembangkan kalkulus lambda pada awal 1930-an. Bersama muridnya Stephen Kleene, ia menunjukkan bahwa banyak fungsi aritmetika terdefinisi-$\\lambda$. Pada 1936 Church mengusulkan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi yang secara intuitif terhitung. Alan Turing, yang di tahun yang sama mengusulkan mesinnya, lalu membuktikan bahwa fungsi terhitung mesin Turing tepat sama dengan fungsi terdefinisi-$\\lambda$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1",
+        "body": "Tulis $\\overline{4}$ dalam bentuk berkurung lengkap. Jawaban: $(\\lambda f.\\, (\\lambda x.\\, (f\\,(f\\,(f\\,(f\\,x))))))$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2",
+        "body": "Reduksi $\\overline{2}\\, C_7\\, \\overline{1}$ sampai normal. Jawaban: $\\overline{2}\\, C_7\\, \\overline{1} \\twoheadrightarrow_\\beta C_7\\,(C_7\\,\\overline{1}) \\rightarrow_\\beta \\overline{7}$. Kontraksi paling luar langsung membuang $C_7\\,\\overline{1}$.",
+        "formula": "\\overline{2}\\, C_7\\, \\overline{1} \\twoheadrightarrow_\\beta C_7\\,(C_7\\,\\overline{1}) \\rightarrow_\\beta \\overline{7}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3",
+        "body": "Fungsi apa yang didefinisikan-$\\lambda$ oleh $E \\equiv \\lambda a.\\, a\\, C_0\\, \\overline{1}$? Jawaban: $E\\,\\overline{n} \\rightarrow_\\beta \\overline{n}\\, C_0\\, \\overline{1} \\twoheadrightarrow_\\beta C_0^n(\\overline{1})$. Untuk $n = 0$ hasilnya $\\overline{1}$. Untuk $n \\geq 1$, $C_0(C_0^{n-1}(\\overline{1})) \\rightarrow_\\beta \\overline{0}$. Jadi $E$ mendefinisikan-$\\lambda$ fungsi $e$ dengan $e(0) = 1$ dan $e(n) = 0$ untuk $n \\geq 1$.",
+        "formula": "E\\,\\overline{0} \\twoheadrightarrow_\\beta \\overline{1} \\qquad E\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{0} \\;\\; (n \\geq 1)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4",
+        "body": "Apakah $\\lambda a.\\, \\lambda f.\\, f$ mendefinisikan-$\\lambda$ sebuah fungsi? Jawaban: tidak. $(\\lambda a.\\, \\lambda f.\\, f)\\,\\overline{n} \\rightarrow_\\beta \\lambda f.\\, f$, term normal dengan satu abstraksi saja, sedangkan setiap numeral punya dua. Walaupun $\\lambda f.\\, f$ setara-$\\eta$ dengan $\\overline{1}$, definisi di sini memakai reduksi-$\\beta$."
+      },
+      {
+        "kind": "explain",
+        "title": "Penutup",
+        "body": "Bagian ini menyiapkan bahasa untuk seluruh bab: numeral Church sebagai wakil bilangan, reduksi sampai normal sebagai cara berhitung, sifat Church–Rosser sebagai penjamin keluaran tunggal, dan definisi term yang mendefinisikan-$\\lambda$ sebuah fungsi parsial. Bagian berikutnya membangun fungsi penerus, penjumlahan, dan perkalian dengan bahan yang sama."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Introduction}\n\nAt first glance, the lambda calculus is just a very abstract calculus\nof expressions that represent functions and applications of them to\nothers. [...]\n\n\\begin{defn}\n  If $n \\in \\Nat$, the corresponding \\emph{Church numeral} $\\num{n}$\n  represents~$n$:\n  \\[\n    \\num{n} \\ident \\lambd[fx][f^n(x)]\n  \\]\n  Here, $f^n(x)$ stands for the result of applying $f$ to~$x$ $n$\n  times. For example, $\\num{0}$ is $\\lambd[fx][x]$, and $\\num{3}$ is\n  $\\lambd[fx][f(f(f\\,x))]$.\n\\end{defn}\n\n[...]\n\n\\begin{defn}\nSuppose $f\\colon \\Nat^k \\to \\Nat$. We say that a lambda term~$F$\n\\emph{!!{lambda define}s} $f$ if for all\n$n_0$, \\dots,~$n_{k-1}$,\n\\[\nF \\, \\num{n_0} \\, \\num{n_1} \\dots \\num{n_{k-1}} \\red \\num{f(n_0, n_1, \\dots,\n  n_{k-1})}\n\\]\nif $f(n_0, \\dots, n_{k-1})$ is defined, and $F \\, \\num{n_0} \\,\n\\num{n_1} \\dots \\num{n_{k-1}}$ has no normal form otherwise.\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "No Numbers in the Syntax",
+        "text": "The syntax of the lambda calculus mentions no natural numbers; its operations, application and abstraction, apply to any function. Still, with some ingenuity, arithmetical functions can be defined.",
+        "formula": "\\lambda x.\\, M \\qquad M\\,N"
+      },
+      {
+        "heading": "Church Numerals",
+        "text": "For each natural number n, the Church numeral is a term that accepts f and x and returns f applied to x n times. Church numerals are in normal form.",
+        "formula": "\\overline{n} \\equiv \\lambda fx.\\, f^n(x)"
+      },
+      {
+        "heading": "Unique Outputs",
+        "text": "Computing means reducing F applied to a numeral to normal form. By the Church–Rosser property normal forms are unique, so the output numeral, if any, is unique.",
+        "formula": "F\\,\\overline{n} \\twoheadrightarrow_\\beta \\overline{m}"
+      },
+      {
+        "heading": "Lambda Definability",
+        "text": "A term defines a possibly partial k-place function if it reduces to the numeral of the value whenever the value is defined, and has no normal form otherwise. Constant functions and the identity are simple examples.",
+        "formula": "C_k \\equiv \\lambda x.\\, \\overline{k}"
+      }
+    ]
+  }
+}

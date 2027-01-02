@@ -1,0 +1,1630 @@
+{
+  "sectionId": "lam-int-com",
+  "slug": "komposisi-terdefinisi-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Tiga Meja, Satu Mangkuk",
+  "originalTitle": "The λ-Definable Functions are Closed under Composition",
+  "texPath": "content/lambda-calculus/introduction/composition.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/composition.tex",
+  "concepts": [
+    {
+      "id": "lcom-numeral",
+      "kind": "Definisi",
+      "label": "Numeral Church $\\overline{n}$",
+      "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))",
+      "summary": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term lambda $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$. Numeral adalah iterator: diberi $f$, ia mengembalikan fungsi yang membawa $y$ ke $f^n(y)$. Setiap numeral sudah dalam bentuk normal.",
+      "connectionNote": "Angka di kertas pesanan warung Nene' Sapurah: tiga porsi ditulis sebagai satu angka yang sama di setiap lembar nota."
+    },
+    {
+      "id": "lcom-define",
+      "kind": "Definisi",
+      "label": "Term yang Mendefinisikan Fungsi secara Lambda",
+      "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+      "summary": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ bila, untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ ketika nilai itu terdefinisi, dan tak punya bentuk normal ketika nilai itu tak terdefinisi. Fungsi yang punya term semacam itu disebut terdefinisi-$\\lambda$.",
+      "connectionNote": "Sebuah meja di warung bekerja benar bila, setiap kali diberi kertas pesanan, ia menyerahkan tepat bagian yang diminta."
+    },
+    {
+      "id": "lcom-composition",
+      "kind": "Definisi",
+      "label": "Komposisi Fungsi Banyak Tempat",
+      "formula": "f(x_0, \\dots, x_{l-1}) = h(g_0(x_0, \\dots, x_{l-1}), \\dots, g_{k-1}(x_0, \\dots, x_{l-1}))",
+      "summary": "Fungsi $f$ didefinisikan dengan komposisi dari $h$ dan $g_0, \\dots, g_{k-1}$ bila nilainya diperoleh dengan menghitung setiap $g_i$ pada masukan yang sama $x_0, \\dots, x_{l-1}$, lalu menyerahkan $k$ hasilnya kepada $h$. Ini cara pembentukan yang sama dengan yang dipakai di bab fungsi rekursif.",
+      "connectionNote": "Tiga meja membaca kertas pesanan yang sama, dan meja saji Nene' Sapurah hanya menerima hasil ketiganya."
+    },
+    {
+      "id": "lcom-notation",
+      "kind": "Penjelasan",
+      "label": "Konvensi Notasi Fungsi untuk Term",
+      "formula": "M(x, y, z) \\;\\text{ berarti }\\; M\\, x\\, y\\, z, \\qquad M(x, y, z) = \\dots \\;\\text{ berarti }\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots",
+      "summary": "Supaya bukti mudah dibaca, naskah menulis $M(x, y, z)$ untuk $M\\, x\\, y\\, z$, dan \"definisikan $M$ dengan $M(x, y, z) = \\dots$\" untuk $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$. Term kalkulus lambda tanpa tipe tidak punya aritas: notasi ini hanya menandai bahwa kita memperlakukan $M$ sebagai fungsi tiga variabel.",
+      "connectionNote": "Si Pilin tidak tahu berapa lembar kertas yang akan datang; Kak Aswar hanya menulis tanda kurung supaya maksudnya jelas."
+    },
+    {
+      "id": "lcom-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Fungsi Terdefinisi-$\\lambda$ Tertutup terhadap Komposisi",
+      "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))",
+      "summary": "Bila $h, g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$ oleh $H, G_0, \\dots, G_{k-1}$, maka $f$ yang didefinisikan dengan komposisi dari mereka juga terdefinisi-$\\lambda$. Term $F$ untuk $f$ cukup ditulis dengan menyusun $H$ dan $G_i$ persis seperti definisi komposisinya.",
+      "connectionNote": "Nene' Sapurah tak perlu resep baru untuk semangkuk kapurung: cukup salin pesanan ke tiga meja lalu satukan hasilnya."
+    },
+    {
+      "id": "lcom-closed-meaning",
+      "kind": "Penjelasan",
+      "label": "Arti Kata Tertutup",
+      "formula": "\\mathcal{L} = \\{ f \\mid f \\text{ terdefinisi-}\\lambda \\}, \\qquad h, g_0, \\dots, g_{k-1} \\in \\mathcal{L} \\;\\Longrightarrow\\; h \\circ (g_0, \\dots, g_{k-1}) \\in \\mathcal{L}",
+      "summary": "Sebuah kumpulan fungsi tertutup terhadap suatu cara pembentukan bila menerapkan cara itu pada anggota-anggotanya selalu menghasilkan anggota lagi. Lema bagian ini mengatakan bahwa kumpulan $\\mathcal{L}$ semua fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, seperti kumpulan fungsi rekursif primitif tertutup terhadap komposisi dan rekursi primitif.",
+      "connectionNote": "Apa pun yang dirakit dari hasil meja-meja warung tetap bisa dibuat di warung itu."
+    },
+    {
+      "id": "lcom-term",
+      "kind": "Penjelasan",
+      "label": "Term $F$ Tanpa Singkatan",
+      "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})",
+      "summary": "Dengan konvensi notasi dibuka, term komposisi adalah $l$ abstraksi berturut-turut yang badannya adalah $H$ diaplikasikan pada $k$ term $G_i\\, x_0 \\cdots x_{l-1}$. Tidak ada bahan baru: hanya abstraksi dan aplikasi.",
+      "connectionNote": "Instruksi warung yang ditempel di dinding: terima kertas, salin ke tiga meja, bawa hasilnya ke meja saji."
+    },
+    {
+      "id": "lcom-copy",
+      "kind": "Penjelasan",
+      "label": "Masukan yang Disalin",
+      "formula": "(\\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1))\\, \\overline{a}\\, \\overline{b} \\to (\\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1)\\, (G_1\\, \\overline{a}\\, x_1))\\, \\overline{b} \\to H\\, (G_0\\, \\overline{a}\\, \\overline{b})\\, (G_1\\, \\overline{a}\\, \\overline{b})",
+      "summary": "Setiap variabel $x_j$ muncul $k$ kali di badan $F$, sekali di setiap $G_i\\, x_0 \\cdots x_{l-1}$. Reduksi-$\\beta$ menyubstitusi numeral yang sama ke semua kemunculan itu. Jadi penyalinan masukan, yang di definisi komposisi ditulis dengan mengulang $x_0, \\dots, x_{l-1}$, dikerjakan oleh substitusi.",
+      "connectionNote": "Kertas karbon di buku nota rangkap tiga: satu kali menulis, tiga lembar yang sama."
+    },
+    {
+      "id": "lcom-partial-app",
+      "kind": "Penjelasan",
+      "label": "Memberi Sebagian Masukan",
+      "formula": "F\\, \\overline{a} \\twoheadrightarrow \\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)",
+      "summary": "Berkat currying, $F$ boleh diberi masukan satu per satu. Setelah menerima $\\overline{a}$ saja, $F\\, \\overline{a}$ tereduksi ke term yang menunggu $x_1$. Untuk fungsi total, term itu mendefinisikan-$\\lambda$ fungsi satu tempat $x_1 \\mapsto f(a, x_1)$.",
+      "connectionNote": "Pelanggan menyebut jumlah porsi dulu, tingkat pedas menyusul; meja-meja sudah bisa bersiap."
+    },
+    {
+      "id": "lcom-verify",
+      "kind": "Penjelasan",
+      "label": "Memeriksa Reduksinya (Pengayaan)",
+      "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\twoheadrightarrow H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}",
+      "summary": "Untuk fungsi total, pemeriksaan berjalan dalam tiga tahap. Reduksi-$\\beta$ mengganti setiap $x_j$ dengan $\\overline{n_j}$. Lalu setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ tereduksi ke $\\overline{m_i}$ dengan $m_i = g_i(n_0, \\dots, n_{l-1})$, karena reduksi boleh dikerjakan di dalam subterm. Akhirnya $H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}}$ tereduksi ke $\\overline{h(m_0, \\dots, m_{k-1})}$, yaitu $\\overline{f(n_0, \\dots, n_{l-1})}$.",
+      "connectionNote": "Lembar karbon dibagikan, setiap meja menyelesaikan bagiannya, lalu Nene' merakit mangkuk."
+    },
+    {
+      "id": "lcom-order",
+      "kind": "Penjelasan",
+      "label": "Urutan Kerja dan Sifat Church–Rosser",
+      "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow P \\text{ dan } N_2 \\twoheadrightarrow P",
+      "summary": "Subterm $G_0\\, \\overline{n_0} \\cdots$ sampai $G_{k-1}\\, \\overline{n_0} \\cdots$ boleh direduksi dalam urutan apa pun. Sifat Church–Rosser menjamin bahwa bentuk normal, bila ada, tunggal; jadi setiap jalan reduksi yang berakhir pada bentuk normal berakhir pada numeral yang sama.",
+      "connectionNote": "Tak penting meja mana yang selesai lebih dulu; mangkuk yang sampai ke pelanggan tetap sama."
+    },
+    {
+      "id": "lcom-ex-succ",
+      "kind": "Contoh",
+      "label": "Tambah Dua sebagai Komposisi",
+      "formula": "F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}",
+      "summary": "Fungsi $x + 2 = \\mathrm{Succ}(\\mathrm{Succ}(x))$ adalah komposisi $\\mathrm{Succ}$ dengan $\\mathrm{Succ}$. Dengan $\\mathrm{Succ} = \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(u\\, x\\, y)$, term $F = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)$ mendefinisikan-$\\lambda$ fungsi itu, misalnya $F\\, \\overline{1} \\twoheadrightarrow \\overline{3}$.",
+      "connectionNote": "Dua lengan Si Pilin dipasang berderet: lengan pertama memilin, lengan kedua memilin hasil lengan pertama."
+    },
+    {
+      "id": "lcom-full-run",
+      "kind": "Contoh",
+      "label": "Reduksi Lengkap Tambah Dua",
+      "formula": "F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1}) \\to \\mathrm{Succ}\\, (\\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y)) \\twoheadrightarrow \\mathrm{Succ}\\, (\\lambda x.\\, \\lambda y.\\, x(x(y))) = \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}",
+      "summary": "Dengan $\\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y)$, subterm $\\overline{1}\\, x\\, y$ tereduksi dalam dua langkah ke $x(y)$, sehingga $\\mathrm{Succ}\\, \\overline{1}$ tereduksi ke $\\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2}$. Dengan cara yang sama, $\\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}$.",
+      "connectionNote": "Ola mengikuti satu mangkuk dari kertas pesanan sampai meja saji, langkah demi langkah."
+    },
+    {
+      "id": "lcom-ex-proj",
+      "kind": "Contoh",
+      "label": "Proyeksi di Dalam Komposisi",
+      "formula": "F\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, \\overline{2}\\, \\overline{0}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}",
+      "summary": "Fungsi $f(x_0, x_1) = x_1 + 1$ adalah $\\mathrm{Succ}(\\mathrm{Proj}^2_1(x_0, x_1))$. Term $F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, x_0\\, x_1)$ mendefinisikannya: $F\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\overline{1}$. Proyeksi memilih satu masukan dan membuang yang lain.",
+      "connectionNote": "Meja sayur hanya membaca baris tingkat pedas di kertas pesanan dan mengabaikan baris jumlah porsi."
+    },
+    {
+      "id": "lcom-ex-two",
+      "kind": "Contoh",
+      "label": "Dua Fungsi Dalam, Satu Fungsi Luar",
+      "formula": "F\\, \\overline{0} \\to \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, \\overline{0})\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})) \\to (\\lambda x_1.\\, \\mathrm{Succ}\\, \\overline{0})\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})) \\to \\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}",
+      "summary": "Dengan $k = 2$: $f(x) = \\mathrm{Proj}^2_0(\\mathrm{Succ}(x), \\mathrm{Succ}(\\mathrm{Succ}(x)))$. Masukan $x$ disalin ke dua tempat, lalu $\\mathrm{Proj}^2_0$ mengambil hasil pertama. Dalam reduksi di atas, argumen kedua dibuang sebelum sempat dihitung.",
+      "connectionNote": "Nene' memakai mangkuk dari meja pertama dan menyisihkan hasil meja kedua tanpa melihatnya."
+    },
+    {
+      "id": "lcom-ex-add",
+      "kind": "Contoh",
+      "label": "Menggandakan lewat Penjumlahan (Pengayaan)",
+      "formula": "\\mathrm{Ganda}\\, \\overline{2} \\twoheadrightarrow \\mathrm{Add}\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, \\overline{2}\\, x\\, (\\overline{2}\\, x\\, y) \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, x(x(x(x(y)))) = \\overline{4}",
+      "summary": "Bila $\\mathrm{Add} = \\lambda m.\\, \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, m\\, x\\, (n\\, x\\, y)$ dipakai sebagai term penjumlahan, komposisi $2x = \\mathrm{Add}(\\mathrm{Proj}^1_0(x), \\mathrm{Proj}^1_0(x))$ didefinisikan oleh $\\lambda x.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^1_0\\, x)\\, (\\mathrm{Proj}^1_0\\, x)$. Term $\\mathrm{Add}$ ini bukan dari naskah bagian ini; naskah memperoleh fungsi seperti penjumlahan lewat rekursi primitif di bagian berikutnya.",
+      "connectionNote": "Pesanan rombongan dihitung dua kali dari kertas yang sama, lalu dijumlahkan."
+    },
+    {
+      "id": "lcom-nesting",
+      "kind": "Penjelasan",
+      "label": "Komposisi yang Diulang",
+      "formula": "f(x) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x)) \\quad\\leadsto\\quad F = \\lambda x.\\, \\mathrm{Succ}\\, ((\\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, x)\\, x)",
+      "summary": "Karena hasil komposisi terdefinisi-$\\lambda$ lagi, lema boleh dipakai berulang kali. Dengan induksi pada banyaknya langkah pembentukan, setiap fungsi yang dirakit dari nol, penerus, dan proyeksi hanya dengan komposisi terdefinisi-$\\lambda$. Term yang dihasilkan bisa memuat abstraksi di dalam abstraksi; itu sah.",
+      "connectionNote": "Hasil satu warung bisa menjadi bahan satu meja di warung lain, dan seterusnya."
+    },
+    {
+      "id": "lcom-variables",
+      "kind": "Penjelasan",
+      "label": "Nama Variabel Harus Segar",
+      "summary": "Variabel $x_0, \\dots, x_{l-1}$ di $F$ harus dipilih sehingga tidak muncul bebas di $H$ atau $G_i$; kalau tidak, substitusi akan mengubah isi $H$ atau $G_i$. Term yang mendefinisikan fungsi biasanya tertutup, dan konversi-$\\alpha$ selalu bisa mengganti nama variabel terikat. Naskah tidak menyebutnya karena ini konvensi yang berlaku di seluruh bab.",
+      "connectionNote": "Tulisan di kertas pesanan tidak boleh menimpa catatan resep yang sudah tertempel di setiap meja."
+    },
+    {
+      "id": "lcom-partial",
+      "kind": "Penjelasan",
+      "label": "Catatan tentang Fungsi Parsial (Pengayaan)",
+      "formula": "\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m} \\quad \\text{walaupun } N \\text{ tak punya bentuk normal}",
+      "summary": "Bila suatu $g_i(\\vec n)$ tak terdefinisi, komposisi $f(\\vec n)$ juga tak terdefinisi, sehingga $F\\, \\overline{\\vec n}$ seharusnya tak punya bentuk normal. Itu tidak selalu terjadi: bila $H$ membuang argumennya, seperti $\\mathrm{Proj}^2_0$, term $F\\, \\overline{\\vec n}$ tetap mencapai bentuk normal. Untuk fungsi total, termasuk semua fungsi rekursif primitif, masalah ini tidak muncul. Naskah bagian ini tidak membahasnya; bab keterdefinisian lambda kembali ke soal ini.",
+      "connectionNote": "Pesanan kuah saja tetap diantar walaupun Si Pilin macet, padahal menurut aturan pesanan itu seharusnya tak pernah jadi."
+    },
+    {
+      "id": "lcom-role",
+      "kind": "Penjelasan",
+      "label": "Satu Mata Rantai dalam Bukti Besar",
+      "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{setiap fungsi terhitung parsial terdefinisi-}\\lambda",
+      "summary": "Bukti bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$ memakai teorema bentuk normal Kleene dan empat bahan: fungsi dasar terdefinisi-$\\lambda$, serta ketertutupan terhadap komposisi, rekursi primitif, dan minimisasi. Lema ini adalah bahan yang paling ringan. Rekursi primitif butuh pasangan; minimisasi butuh kombinator titik tetap.",
+      "connectionNote": "Warung Nene' Sapurah punya empat kebiasaan kerja; menyatukan hasil meja adalah yang paling mudah."
+    },
+    {
+      "id": "lcom-compare",
+      "kind": "Penjelasan",
+      "label": "Dibandingkan dengan Keterwakilan dalam $\\mathbf{Q}$ (Pengayaan)",
+      "formula": "\\varphi_f(x_0, \\dots, x_{l-1}, y) \\equiv \\exists y_0 \\cdots \\exists y_{k-1}\\; (\\varphi_{g_0}(\\vec x, y_0) \\land \\dots \\land \\varphi_{g_{k-1}}(\\vec x, y_{k-1}) \\land \\varphi_h(y_0, \\dots, y_{k-1}, y))",
+      "summary": "Di bab keterwakilan, komposisi di $\\mathbf{Q}$ butuh formula dengan kuantor eksistensial untuk menampung hasil antara $y_0, \\dots, y_{k-1}$. Di kalkulus lambda, hasil antara tidak perlu dinamai: term $G_i\\, x_0 \\cdots x_{l-1}$ langsung diletakkan sebagai argumen $H$. Inilah maksud naskah ketika berkata bahwa bahasa kalkulus lambda sangat cocok untuk komposisi.",
+      "connectionNote": "Di warung lain, hasil setiap meja ditulis dulu di papan tulis; di warung Nene', mangkuk langsung berpindah tangan."
+    },
+    {
+      "id": "lcom-exercise",
+      "kind": "Latihan",
+      "label": "Menyusun Term Komposisi Sendiri",
+      "formula": "f(x_0, x_1) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(x_0, x_1)) \\quad\\leadsto\\quad F = \\; ?",
+      "summary": "Tuliskan term yang mendefinisikan-$\\lambda$ fungsi $f(x_0, x_1) = x_0 + 1$ sebagai komposisi, lalu reduksi $F\\, \\overline{1}\\, \\overline{5}$ sampai bentuk normal. Jawaban: $F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_0\\, x_0\\, x_1)$ dan $F\\, \\overline{1}\\, \\overline{5} \\twoheadrightarrow \\overline{2}$.",
+      "connectionNote": "Soal yang ditulis Kak Aswar di balik lembar nota kuning untuk Ola."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Pengantar Kalkulus Lambda · Komposisi",
+    "headline": "Tiga Meja, Satu Mangkuk",
+    "subheadline": "Bila beberapa fungsi sudah punya term lambda, fungsi yang dirakit dari mereka dengan komposisi juga punya term lambda, dan term itu cukup ditulis apa adanya: F(x₀, …, xₗ₋₁) = H(G₀(x₀, …, xₗ₋₁), …, Gₖ₋₁(x₀, …, xₗ₋₁)). Di warung kapurung Nene' Sapurah di Palopo, satu kertas pesanan disalin rangkap tiga ke meja kuah, meja sayur, dan meja pilin sagu, lalu meja saji hanya menyatukan hasilnya. Sekarang kamu bisa menyambung keluaran beberapa fungsi ke masukan fungsi lain di dalam kalkulus lambda, memeriksa reduksinya, dan mengenali satu jebakan ketika fungsinya parsial.",
+    "heroImage": "/images/komposisi-terdefinisi-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Komposisi tak butuh trik baru",
+        "detail": "Bila $H$ dan $G_0, \\dots, G_{k-1}$ mendefinisikan-$\\lambda$ fungsi $h$ dan $g_0, \\dots, g_{k-1}$, term $F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$ mendefinisikan-$\\lambda$ komposisinya. Naskah: bahasa kalkulus lambda sangat cocok untuk komposisi."
+      },
+      {
+        "title": "Hanya abstraksi dan aplikasi",
+        "detail": "Tanpa singkatan, $F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})$. Tidak ada pasangan, tidak ada kombinator khusus."
+      },
+      {
+        "title": "Substitusi yang menyalin masukan",
+        "detail": "Setiap $x_j$ muncul $k$ kali di badan $F$. Reduksi-$\\beta$ menaruh numeral $\\overline{n_j}$ yang sama di semua tempat itu, seperti kertas karbon yang membuat tiga lembar dari satu tulisan."
+      },
+      {
+        "title": "Tiga tahap pemeriksaan",
+        "detail": "Untuk fungsi total: substitusi, lalu setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow \\overline{m_i}$, lalu $H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{l-1})}$. Urutan mengerjakan subterm tidak mengubah hasil akhir."
+      },
+      {
+        "title": "Jebakan pada fungsi parsial",
+        "detail": "Bila $H$ membuang argumen, $F\\, \\overline{\\vec n}$ bisa punya bentuk normal walaupun salah satu $g_i(\\vec n)$ tak terdefinisi. Untuk fungsi total masalah ini tak ada; untuk fungsi parsial perlu konstruksi yang lebih hati-hati, dibahas di bab keterdefinisian lambda."
+      },
+      {
+        "title": "Satu dari empat bahan",
+        "detail": "Ketertutupan terhadap komposisi adalah bahan paling ringan dalam bukti bahwa setiap fungsi terhitung parsial terdefinisi-λ, bersama fungsi dasar, rekursi primitif, dan minimisasi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Buku Nota Rangkap Tiga",
+      "body": "Di banyak warung dan toko di Indonesia ada benda kecil yang jarang diperhatikan: buku nota rangkap tiga. Lembar putih di atas, lembar merah muda di tengah, lembar kuning di bawah, dan di antara mereka selembar kertas karbon. Pelayan menulis sekali, menekan pulpen sedikit lebih keras, dan tiga lembar yang sama jadi sekaligus.\nSatu lembar ke dapur, satu ke kasir, satu untuk pelanggan. Tak ada yang perlu menyalin ulang, tak ada yang salah baca. Setiap orang bekerja dengan tulisan yang persis sama, lalu hasil kerja mereka bertemu lagi di satu tempat.\nTopik ini tentang kebiasaan yang sama di dalam kalkulus lambda. Bila kita sudah punya term untuk beberapa fungsi, term untuk fungsi yang dirakit dari mereka cukup menyalin masukan ke setiap fungsi dalam, lalu menyerahkan hasilnya ke fungsi luar. Penyalinan itu dikerjakan oleh substitusi, tanpa alat tambahan apa pun."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Warung Tiga Meja",
+        "title": "Pagi di Warung Kapurung Palopo",
+        "analogy": "Matahari baru naik dari Teluk Bone ketika Nene' Sapurah membuka papan penutup warungnya dekat pasar pusat kota Palopo. Warung itu hanya menjual satu hidangan: kapurung, sagu yang dipilin menjadi bola-bola bening lalu disiram kuah ikan yang asam pedas dengan kangkung, jantung pisang, kacang panjang, dan taburan kacang tanah sangrai. Ada tiga meja kerja. Ambo' Tang menjaga panci kuah ikan. Kak Nurlia memotong sayur dan menumbuk kacang. Di meja ketiga berdiri Si Pilin, lengan robot dari papan perahu bekas dan sendi kuningan, yang memilin sagu dengan dua sumpit bambu panjang. Nene' Sapurah sendiri duduk di meja saji. Cucunya, Tenriola, yang biasa dipanggil Ola, murid kelas sepuluh, membantu mencatat pesanan sebelum berangkat sekolah, sementara sepupunya, Kak Aswar, mahasiswa informatika yang pulang libur dari Makassar dan perakit Si Pilin, membuka catatan kuliah kalkulus lambda di meja pojok.",
+        "explanation": "Bagian ini termasuk bab pengantar kalkulus lambda, yang memberi gambaran besar seluruh tahap. Bagian-bagian sebelumnya sudah memperkenalkan term lambda, reduksi-β, sifat Church–Rosser, currying, numeral Church, dan arti sebuah fungsi terdefinisi lambda. Bagian tepat sebelum ini menunjukkan bahwa fungsi dasar nol, penerus, dan proyeksi terdefinisi lambda.\nSekarang kita menambah satu mata rantai: bila $h$ dan $g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$, fungsi $f$ yang dirakit dari mereka dengan komposisi juga terdefinisi-$\\lambda$. Naskahnya pendek sekali, karena buktinya memang hampir tak perlu kerja: term untuk $f$ cukup ditulis menurut definisi komposisi.\nKita akan membaca lema itu, membuka singkatannya menjadi term lambda murni, memeriksa reduksinya dengan contoh, lalu melihat satu jebakan yang muncul bila fungsi yang dirakit boleh tak terdefinisi.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))",
+        "formulaCaption": "Term komposisi: H diberi hasil G₀ sampai Gₖ₋₁, dan setiap Gᵢ membaca masukan yang sama.",
+        "image": "/images/komposisi-terdefinisi-lambda/hero.webp",
+        "imageCaption": "Pagi di warung kapurung Palopo: tiga meja kerja berderet di bawah atap seng, seorang lelaki paruh baya mengaduk panci kuah, seorang perempuan muda memotong kangkung, sebuah lengan robot kayu bersendi kuningan memilin sagu dengan dua sumpit bambu, dan seorang nenek berkacamata bulat duduk di meja saji sementara cucunya berkerudung nila memegang buku nota."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Pengingat · Numeral Church",
+        "title": "Angka yang Berupa Pengulang",
+        "analogy": "Kak Aswar pernah menjelaskan kepada Ola bahwa Si Pilin tidak mengenal angka. \"Kalau Nene' bilang tiga,\" katanya, \"yang Si Pilin pahami hanya: ulangi gerakan memilin tiga kali.\" Ola tertawa. \"Jadi angka bagi dia itu cara mengulang.\" \"Persis. Itulah numeral Church.\"",
+        "explanation": "Untuk berbicara tentang fungsi pada bilangan asli, kalkulus lambda butuh wakil bilangan. Naskah memakai numeral Church: untuk setiap $n$, term $\\overline{n}$ adalah $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$ dengan $n$ buah $x$.\nJadi $\\overline{0} = \\lambda x.\\, \\lambda y.\\, y$, $\\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y)$, $\\overline{2} = \\lambda x.\\, \\lambda y.\\, x(x(y))$, dan seterusnya.\nNumeral adalah iterator. Diberi fungsi $f$, numeral $\\overline{n}$ mengembalikan fungsi yang membawa $y$ ke $f^n(y)$, yaitu $f$ dikerjakan $n$ kali. Setiap numeral sudah dalam bentuk normal, sehingga hasil akhir sebuah perhitungan bisa dikenali sebagai numeral.",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))",
+        "formulaCaption": "Numeral Church: n buah x di depan y."
+      },
+      {
+        "id": "sec-recall-define",
+        "badge": "Pengingat · Terdefinisi Lambda",
+        "title": "Kapan Sebuah Term Menghitung Fungsi",
+        "analogy": "Setiap meja di warung punya ujian sederhana. Beri kertas pesanan, tunggu, lalu periksa hasilnya. Meja kuah lulus bila selalu menyerahkan takaran kuah yang sesuai pesanan. Kalau suatu pesanan memang mustahil, misalnya kuah untuk nol mangkuk yang harus tetap hangat selamanya, meja itu tidak boleh pura-pura selesai.",
+        "explanation": "Term $F$ mendefinisikan-$\\lambda$ fungsi parsial $f$ dengan $k$ argumen bila, untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$:\njika $f(n_0, \\dots, n_{k-1})$ terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$;\njika $f(n_0, \\dots, n_{k-1})$ tak terdefinisi, maka $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tak punya bentuk normal.\nLambang $\\twoheadrightarrow$ berarti tereduksi-$\\beta$ dalam nol langkah atau lebih; $\\to$ berarti satu langkah reduksi-$\\beta$. Fungsi yang punya term semacam ini disebut terdefinisi-$\\lambda$ (terdefinisi lambda).",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}",
+        "formulaCaption": "Syarat untuk nilai yang terdefinisi; bila tak terdefinisi, term itu tak punya bentuk normal."
+      },
+      {
+        "id": "sec-recall-composition",
+        "badge": "Pengingat · Komposisi",
+        "title": "Cara Merakit yang Sudah Dikenal",
+        "analogy": "Ola ingat pelajaran dari bab fungsi rekursif yang pernah ia baca bersama Kak Aswar. \"Komposisi itu kalau beberapa fungsi membaca masukan yang sama, lalu hasilnya jadi masukan fungsi lain,\" katanya. Nene' Sapurah, yang mendengar sambil menata mangkuk, berkata tanpa menoleh, \"Itu namanya warung.\"",
+        "explanation": "Di bab fungsi rekursif, komposisi adalah salah satu cara membentuk fungsi baru. Dari fungsi $h$ dengan $k$ argumen dan fungsi $g_0, \\dots, g_{k-1}$ yang masing-masing punya $l$ argumen, terbentuk fungsi $f$ dengan $l$ argumen.\nNilai $f$ pada $x_0, \\dots, x_{l-1}$ diperoleh dengan menghitung setiap $g_i$ pada masukan yang sama itu, lalu menyerahkan $k$ hasilnya kepada $h$.\nDua hal perlu dicatat. Pertama, semua $g_i$ membaca masukan yang sama persis. Kedua, $h$ tidak pernah melihat masukan aslinya; ia hanya melihat hasil $g_0, \\dots, g_{k-1}$.",
+        "formula": "f(x_0, \\dots, x_{l-1}) = h(g_0(x_0, \\dots, x_{l-1}), \\dots, g_{k-1}(x_0, \\dots, x_{l-1}))",
+        "formulaCaption": "Komposisi: k fungsi dalam membaca l masukan yang sama, satu fungsi luar membaca k hasilnya."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Pengingat · Notasi Fungsi",
+        "title": "Tanda Kurung sebagai Isyarat",
+        "analogy": "Si Pilin tidak peduli berapa banyak lembar yang diberikan kepadanya; ia mengambil yang pertama, lalu yang berikutnya, selama masih ada. Supaya Ola tak bingung, Kak Aswar menulis di catatannya \"Pilin(porsi, pedas)\". \"Itu hanya isyarat bahwa Si Pilin kita perlakukan sebagai mesin dua masukan,\" katanya.",
+        "explanation": "Sebelum bagian tentang fungsi dasar, naskah menetapkan konvensi yang juga dipakai di sini. Kita menulis $M(x, y, z)$ untuk $M\\, x\\, y\\, z$, dan \"definisikan $M$ dengan $M(x, y, z) = \\dots$\" untuk \"definisikan $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$\".\nTerm kalkulus lambda tanpa tipe tidak punya aritas. Term yang sama boleh ditulis $M(x, y)$ atau $M(x, y, z, w)$; keduanya term yang sah. Notasi ini hanya menandai maksud kita: $M$ diperlakukan sebagai fungsi tiga variabel.\nBerkat currying, fungsi banyak tempat memang cukup diwakili oleh fungsi satu tempat yang mengembalikan fungsi, jadi tanda kurung ini tidak menambah apa pun ke bahasa.",
+        "formula": "M(x, y, z) \\;\\text{ berarti }\\; M\\, x\\, y\\, z, \\qquad M(x, y, z) = \\dots \\;\\text{ berarti }\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots",
+        "formulaCaption": "Konvensi naskah: notasi fungsi adalah singkatan untuk aplikasi dan abstraksi berturut-turut."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Masalah · Apa yang Dicari",
+        "title": "Term untuk Fungsi yang Dirakit",
+        "analogy": "Pesanan pertama hari itu datang dari seorang sopir angkot: tiga porsi, pedas tingkat dua. Ola menulisnya di buku nota rangkap tiga, menekan pulpen keras-keras, lalu merobek ketiga lembarnya. Lembar putih ke Ambo' Tang, lembar merah muda ke Kak Nurlia, lembar kuning dijepit di depan Si Pilin. Kak Aswar memandanginya lama. \"Aku sudah dua hari mencari cara menyatukan term,\" katanya pelan. \"Ternyata caranya sedang kaulakukan.\"",
+        "explanation": "Inilah soal bagian ini. Misalkan $f$ didefinisikan dengan komposisi dari $h, g_0, \\dots, g_{k-1}$, dan misalkan kita sudah punya term $H, G_0, \\dots, G_{k-1}$ yang berturut-turut mendefinisikan-$\\lambda$ fungsi $h, g_0, \\dots, g_{k-1}$.\nKita perlu menemukan term $F$ yang mendefinisikan-$\\lambda$ fungsi $f$. Artinya, untuk setiap numeral masukan, $F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ harus tereduksi ke numeral nilai $f$.\nPerhatikan yang kita punya hanya term. Kita tidak boleh membuka isi $H$ atau $G_i$; kita hanya boleh menyusun mereka dengan abstraksi dan aplikasi.",
+        "formula": "H, G_0, \\dots, G_{k-1} \\text{ mendefinisikan-}\\lambda\\; h, g_0, \\dots, g_{k-1} \\quad\\leadsto\\quad F \\text{ mendefinisikan-}\\lambda\\; f \\; ?",
+        "formulaCaption": "Yang diketahui dan yang dicari.",
+        "image": "/images/komposisi-terdefinisi-lambda/section-karbon.webp",
+        "imageCaption": "Buku nota rangkap tiga di meja kayu: lembar putih, merah muda, dan kuning dengan tulisan tangan yang sama tak terbaca, selembar karbon biru di antaranya, dan tiga tangan yang masing-masing mengambil satu lembar ke arah tiga meja kerja."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Tertutup terhadap Komposisi",
+        "title": "Fungsi Terdefinisi Lambda Tertutup terhadap Komposisi",
+        "analogy": "Nene' Sapurah tidak pernah punya resep tertulis untuk semangkuk kapurung. \"Resepnya ada di tiga meja,\" katanya. \"Aku hanya menyatukan.\" Bagi Kak Aswar, kalimat itu adalah lema yang sedang ia cari.",
+        "explanation": "Lema (naskah): Fungsi-fungsi yang terdefinisi lambda tertutup terhadap komposisi.\n\"Tertutup terhadap komposisi\" berarti: merakit fungsi-fungsi terdefinisi-$\\lambda$ dengan komposisi tidak pernah membawa kita keluar dari kumpulan fungsi terdefinisi-$\\lambda$. Ini sifat yang sama jenisnya dengan kumpulan fungsi rekursif primitif yang tertutup terhadap komposisi dan rekursi primitif.\nLema ini tidak menyebut fungsi apa yang dipakai; ia berlaku untuk $h, g_0, \\dots, g_{k-1}$ mana pun yang sudah terdefinisi-$\\lambda$, berapa pun $k$ dan $l$-nya.",
+        "formula": "h, g_0, \\dots, g_{k-1} \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f = h \\circ (g_0, \\dots, g_{k-1}) \\text{ terdefinisi-}\\lambda",
+        "formulaCaption": "Bunyi lema dalam satu baris. Tanda h ∘ (g₀, …, gₖ₋₁) di sini singkatan untuk komposisi banyak tempat."
+      },
+      {
+        "id": "sec-closed-meaning",
+        "badge": "Makna · Arti Tertutup",
+        "title": "Tak Pernah Keluar dari Warung",
+        "analogy": "Ola bertanya apa arti kata tertutup. Nene' Sapurah menjawab dengan caranya sendiri. \"Apa pun yang kita rakit dari hasil meja-meja ini, tetap bisa dibuat di warung ini. Tak perlu membeli dari warung sebelah.\"",
+        "explanation": "Sebuah kumpulan fungsi disebut tertutup terhadap suatu cara pembentukan bila menerapkan cara itu pada anggota-anggota kumpulan selalu menghasilkan anggota kumpulan lagi. Di topik aljabar Dedekind, kita sudah bertemu gagasan serupa untuk himpunan: $X$ tertutup terhadap $f$ bila $f(x) \\in X$ untuk setiap $x \\in X$.\nTulislah $\\mathcal{L}$ untuk kumpulan semua fungsi terdefinisi-$\\lambda$. Lema bagian ini berkata bahwa $\\mathcal{L}$ tertutup terhadap komposisi. Bab fungsi rekursif mendefinisikan fungsi rekursif primitif sebagai kumpulan terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi dan rekursi primitif.\nJadi strategi bab ini jelas: bila $\\mathcal{L}$ memuat fungsi dasar dan tertutup terhadap komposisi dan rekursi primitif, maka $\\mathcal{L}$ memuat semua fungsi rekursif primitif, karena kumpulan fungsi rekursif primitif adalah yang terkecil di antara kumpulan semacam itu.",
+        "formula": "\\mathcal{L} = \\{ f \\mid f \\text{ terdefinisi-}\\lambda \\}, \\qquad h, g_0, \\dots, g_{k-1} \\in \\mathcal{L} \\;\\Longrightarrow\\; h \\circ (g_0, \\dots, g_{k-1}) \\in \\mathcal{L}",
+        "formulaCaption": "Kumpulan L semua fungsi terdefinisi-λ tertutup terhadap komposisi."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti · Cukup Dituliskan",
+        "title": "Term yang Menyalin Definisinya Sendiri",
+        "analogy": "Kak Aswar menulis di balik lembar nota yang tak terpakai: \"Salin pesanan ke meja kuah, meja sayur, meja pilin. Bawa ketiga hasilnya ke Nene'.\" Lalu ia mencoret kata-kata itu dan menulis satu baris lambang. Ola mengintip. \"Itu sama saja,\" katanya. \"Memang,\" jawab Kak Aswar. \"Itu buktinya.\"",
+        "explanation": "Bukti naskah: Misalkan $f$ didefinisikan dengan komposisi dari $h, g_0, \\dots, g_{k-1}$, dan $H, G_0, \\dots, G_{k-1}$ berturut-turut mendefinisikan-$\\lambda$ fungsi-fungsi itu. Kita perlu term $F$ yang mendefinisikan-$\\lambda$ fungsi $f$. Tetapi kita cukup mendefinisikan $F$ dengan\n$F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$.\nDengan kata lain, bahasa kalkulus lambda sangat cocok untuk menyatakan komposisi.\nItu seluruh bukti naskah. Term F adalah salinan definisi komposisi, dengan huruf kecil diganti huruf besar. Bagian-bagian berikut membuka singkatannya dan memeriksa mengapa term ini memang bekerja.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))",
+        "formulaCaption": "Bukti naskah: term F ditulis persis seperti definisi komposisi."
+      },
+      {
+        "id": "sec-unfold",
+        "badge": "Makna · Membuka Singkatan",
+        "title": "Hanya Abstraksi dan Aplikasi",
+        "analogy": "Di dinding warung tertempel selembar karton berisi aturan kerja. Ola membacanya keras-keras: \"Terima kertas. Salin. Bagikan. Kumpulkan. Satukan.\" Tidak ada langkah \"masak\" di sana. Memasak adalah urusan tiap meja; aturan warung hanya mengatur arus kertas dan mangkuk.",
+        "explanation": "Menurut konvensi notasi, \"definisikan $F$ dengan $F(x_0, \\dots, x_{l-1}) = \\dots$\" berarti $F$ adalah $l$ abstraksi berturut-turut atas $x_0, \\dots, x_{l-1}$. Lalu $G_i(x_0, \\dots, x_{l-1})$ berarti aplikasi $G_i\\, x_0 \\cdots x_{l-1}$, dan $H(\\dots)$ berarti $H$ diaplikasikan pada $k$ term itu satu per satu.\nJadi, tanpa singkatan, $F$ adalah term pada baris rumus di bawah. Tanda kurung di sekitar $G_i\\, x_0 \\cdots x_{l-1}$ penting: aplikasi berasosiasi ke kiri, sehingga tanpa kurung $H\\, G_0\\, x_0$ akan dibaca $(H\\, G_0)\\, x_0$.\nTerm ini memakai dua bahan saja: abstraksi dan aplikasi. Tidak ada pasangan, numeral, atau kombinator tambahan. Bandingkan dengan rekursi primitif di bagian berikutnya, yang butuh term pasangan dan iterasi numeral.\nContoh dengan tiga fungsi dalam dan dua masukan, seperti warung Nene' Sapurah dengan tiga meja dan kertas pesanan berisi porsi dan tingkat pedas: $F = \\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1)\\, (G_2\\, x_0\\, x_1)$.",
+        "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})",
+        "formulaCaption": "Term komposisi tanpa singkatan. Setiap kurung membungkus satu Gᵢ beserta masukannya."
+      },
+      {
+        "id": "sec-copy",
+        "badge": "Makna · Masukan Disalin",
+        "title": "Kertas Karbon di Dalam Reduksi",
+        "analogy": "Ola suka bunyi pulpen di atas buku nota rangkap tiga: satu goresan, tiga tulisan. Kalau Ambo' Tang salah baca, Kak Nurlia dan Si Pilin pasti salah baca juga, karena lembarnya sama persis. Kalau tulisannya benar, ketiganya benar.",
+        "explanation": "Di badan $F$, setiap variabel $x_j$ muncul $k$ kali, sekali di setiap $G_i\\, x_0 \\cdots x_{l-1}$. Ketika $F$ diaplikasikan pada numeral, reduksi-$\\beta$ mengganti setiap kemunculan $x_j$ dengan numeral yang sama.\nContoh dengan $k = 2$ dan $l = 2$: dua langkah reduksi-$\\beta$ pada baris rumus di bawah menaruh $\\overline{a}$ dan $\\overline{b}$ di kedua tempat sekaligus.\nDi definisi komposisi, penyalinan ini ditulis dengan mengulang huruf $x_0, \\dots, x_{l-1}$ di setiap $g_i$. Di kalkulus lambda, penyalinan itu tidak perlu alat; substitusi mengerjakannya. Inilah salah satu alasan komposisi terasa alami: variabel boleh muncul berapa kali pun di badan sebuah abstraksi.",
+        "formula": "(\\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1))\\, \\overline{a}\\, \\overline{b} \\to (\\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1)\\, (G_1\\, \\overline{a}\\, x_1))\\, \\overline{b} \\to H\\, (G_0\\, \\overline{a}\\, \\overline{b})\\, (G_1\\, \\overline{a}\\, \\overline{b})",
+        "formulaCaption": "Dua langkah reduksi-β: numeral ā dan b̄ disalin ke setiap fungsi dalam."
+      },
+      {
+        "id": "sec-partial-application",
+        "badge": "Makna · Sebagian Masukan",
+        "title": "Porsi Dulu, Pedas Menyusul",
+        "analogy": "Seorang pelanggan berteriak dari motornya, \"Empat porsi, Nene'! Pedasnya nanti kutanya anak-anak dulu.\" Ola menulis baris pertama saja. Ambo' Tang langsung menakar kuah untuk empat mangkuk, Si Pilin menyiapkan adonan untuk empat porsi, dan semuanya tinggal menunggu baris kedua.",
+        "explanation": "Berkat currying, term banyak masukan menerima masukannya satu per satu. Setelah menerima $\\overline{a}$ saja, satu langkah reduksi-$\\beta$ mengubah $F\\, \\overline{a}$ menjadi $\\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)$ (di sini $l = 2$). Masukan pertama sudah tersalin ke semua fungsi dalam; masukan kedua masih ditunggu.\nUntuk fungsi total, term ini sendiri mendefinisikan-$\\lambda$ fungsi satu tempat $x_1 \\mapsto f(a, x_1)$: diberi $\\overline{b}$, ia tereduksi ke $\\overline{f(a, b)}$.\nHal ini bukan bagian naskah bagian ini, tetapi memperlihatkan mengapa term tak punya aritas tetap. Kita memperlakukan $F$ sebagai fungsi dua variabel, padahal $F\\, \\overline{a}$ sudah merupakan term yang bermakna.",
+        "formula": "F\\, \\overline{a} \\twoheadrightarrow \\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)",
+        "formulaCaption": "Aplikasi sebagian: masukan pertama sudah tersalin, masukan kedua ditunggu."
+      },
+      {
+        "id": "sec-verify",
+        "badge": "Pengayaan · Memeriksa Reduksinya",
+        "title": "Tiga Tahap sampai Mangkuk",
+        "analogy": "Tengah hari, warung penuh. Ola memperhatikan satu pesanan dari awal sampai akhir. Lembar-lembar nota dibagikan. Panci kuah berbuih, kangkung dipotong, Si Pilin memilin dua belas bola sagu. Hasil ketiga meja bergerak ke meja saji, dan Nene' Sapurah menyatukannya menjadi tiga mangkuk. Tak ada yang ditambahkan di meja saji selain tangan yang menyatukan.",
+        "explanation": "Naskah tidak menuliskan pemeriksaannya; bab keterdefinisian lambda menjadikannya latihan. Untuk fungsi total, gagasannya berjalan dalam tiga tahap.\nTahap 1, substitusi. Sebanyak $l$ langkah reduksi-$\\beta$ mengubah $F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ menjadi $H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}})$.\nTahap 2, fungsi dalam. Karena $G_i$ mendefinisikan-$\\lambda$ fungsi $g_i$, term $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ tereduksi ke $\\overline{m_i}$ dengan $m_i = g_i(n_0, \\dots, n_{l-1})$. Reduksi ini boleh dikerjakan di dalam argumen $H$, karena reduksi-$\\beta$ boleh mengontraksi subterm mana pun.\nTahap 3, fungsi luar. Karena $H$ mendefinisikan-$\\lambda$ fungsi $h$, term $H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}}$ tereduksi ke $\\overline{h(m_0, \\dots, m_{k-1})}$. Menurut definisi komposisi, bilangan itu adalah $f(n_0, \\dots, n_{l-1})$.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\twoheadrightarrow H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}",
+        "formulaCaption": "Rantai reduksi untuk fungsi total: substitusi, fungsi dalam, fungsi luar.",
+        "image": "/images/komposisi-terdefinisi-lambda/section-mangkuk.webp",
+        "imageCaption": "Tengah hari di warung: tiga arus hasil kerja, semangkuk kuah, seikat sayur, dan sepiring bola sagu bening, bergerak dari tiga meja menuju meja saji, tempat seorang nenek berkacamata bulat menyatukannya menjadi tiga mangkuk kapurung di bawah cahaya siang yang menembus atap."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Pengayaan · Urutan Kerja",
+        "title": "Meja Mana yang Selesai Lebih Dulu",
+        "analogy": "Kadang Ambo' Tang selesai lebih dulu, kadang Si Pilin. Nene' Sapurah tak pernah gelisah soal itu. \"Yang penting ketiganya datang,\" katanya. \"Mangkuknya tetap sama.\"",
+        "explanation": "Dalam Tahap 2, kita bebas memilih subterm $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ mana yang direduksi lebih dulu, dan bahkan boleh menyelang-nyeling. Kita juga boleh mulai mereduksi di dalam $H$ sebelum argumennya selesai.\nSifat Church–Rosser dari bagian sebelumnya menjamin bahwa pilihan ini tidak mengubah hasil akhir. Bila $M \\twoheadrightarrow N_1$ dan $M \\twoheadrightarrow N_2$, ada $P$ yang dicapai dari keduanya. Akibatnya, sebuah term punya paling banyak satu bentuk normal.\nJadi, setiap jalan reduksi dari $F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ yang berakhir pada bentuk normal berakhir pada numeral $\\overline{f(n_0, \\dots, n_{l-1})}$ yang sama. Catatan jujur: sifat ini tidak menjamin setiap jalan reduksi berakhir; ia hanya menjamin bahwa jalan yang berakhir sampai di tempat yang sama.",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow P \\text{ dan } N_2 \\twoheadrightarrow P",
+        "formulaCaption": "Sifat Church–Rosser: dua arah reduksi selalu bisa dipertemukan kembali."
+      },
+      {
+        "id": "sec-example-succ",
+        "badge": "Contoh · Tambah Dua",
+        "title": "Dua Lengan Pemilin Berderet",
+        "analogy": "Kak Aswar sedang menguji lengan kedua untuk Si Pilin. Lengan pertama memilin sagu, lengan kedua memilin ulang hasil lengan pertama supaya lebih padat. \"Satu mesin menerima hasil mesin lain,\" kata Kak Aswar. \"Komposisi paling sederhana.\"",
+        "explanation": "Ambil $k = 1$ dan $l = 1$: fungsi $f(x) = x + 2$ adalah komposisi $\\mathrm{Succ}(\\mathrm{Succ}(x))$. Dari bagian fungsi dasar, penerus didefinisikan-$\\lambda$ oleh $\\mathrm{Succ} = \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(u\\, x\\, y)$.\nMengapa $\\mathrm{Succ}$ bekerja: $\\mathrm{Succ}\\, \\overline{n} \\to \\lambda x.\\, \\lambda y.\\, x(\\overline{n}\\, x\\, y)$, dan $\\overline{n}\\, x\\, y \\twoheadrightarrow x^n(y)$, sehingga hasilnya $\\lambda x.\\, \\lambda y.\\, x(x^n(y)) = \\overline{n+1}$. Numeral $\\overline{n}$ tertutup, jadi variabel $x, y$ di $\\mathrm{Succ}$ tidak bentrok dengan isinya.\nMenurut lema, $F = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)$. Misalnya $F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1})$. Subterm dalam tereduksi ke $\\overline{2}$, lalu $\\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}$.",
+        "formula": "F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}",
+        "formulaCaption": "Tambah dua sebagai komposisi penerus dengan penerus."
+      },
+      {
+        "id": "sec-full-run",
+        "badge": "Contoh · Langkah demi Langkah",
+        "title": "Mengikuti Satu Mangkuk",
+        "analogy": "Ola memutuskan untuk mengikuti satu mangkuk saja, dari kertas pesanan sampai meja saji, tanpa melewatkan satu gerakan pun. Ternyata yang tampak seperti satu langkah terdiri atas banyak gerakan kecil.",
+        "explanation": "Kita tulis ulang reduksi $F\\, \\overline{1}$ untuk $F = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)$ tanpa melompat. Ingat $\\overline{1} = \\lambda x.\\, \\lambda y.\\, x(y)$ dan $\\mathrm{Succ} = \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(u\\, x\\, y)$.\nLangkah 1: $F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1})$, substitusi masukan.\nLangkah 2: subterm $\\mathrm{Succ}\\, \\overline{1} \\to \\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y)$.\nLangkah 3 dan 4: $\\overline{1}\\, x\\, y \\to (\\lambda y.\\, x(y))\\, y \\to x(y)$, sehingga subterm itu menjadi $\\lambda x.\\, \\lambda y.\\, x(x(y)) = \\overline{2}$.\nLangkah 5 sampai 7: dengan cara yang sama, $\\mathrm{Succ}\\, \\overline{2} \\to \\lambda x.\\, \\lambda y.\\, x(\\overline{2}\\, x\\, y)$, dan $\\overline{2}\\, x\\, y$ tereduksi dalam dua langkah ke $x(x(y))$, sehingga hasilnya $\\lambda x.\\, \\lambda y.\\, x(x(x(y))) = \\overline{3}$.\nPada langkah 3, variabel $x$ disubstitusikan untuk $x$ di $\\lambda y.\\, x(y)$; tak ada yang tertangkap karena $y$ tidak muncul di $x$. Kita memilih mereduksi subterm dalam lebih dulu; memilih redeks luar lebih dulu juga berakhir di $\\overline{3}$.",
+        "formula": "F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1}) \\to \\mathrm{Succ}\\, (\\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y)) \\twoheadrightarrow \\mathrm{Succ}\\, (\\lambda x.\\, \\lambda y.\\, x(x(y))) = \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}",
+        "formulaCaption": "Reduksi lengkap F 1̄ untuk F = λx. Succ (Succ x)."
+      },
+      {
+        "id": "sec-example-proj",
+        "badge": "Contoh · Proyeksi",
+        "title": "Meja yang Hanya Membaca Satu Baris",
+        "analogy": "Kak Nurlia hanya peduli pada satu baris di kertas pesanan: tingkat pedas. Jumlah porsi tidak mengubah berapa cabai yang ia ulek per mangkuk. Lembar merah mudanya tetap berisi dua baris, tetapi ia hanya membaca satu.",
+        "explanation": "Proyeksi $\\mathrm{Proj}^n_i(x_0, \\dots, x_{n-1}) = x_i$ didefinisikan-$\\lambda$ oleh $\\lambda x_0.\\, \\cdots \\lambda x_{n-1}.\\, x_i$, seperti di bagian fungsi dasar. Proyeksi berguna di dalam komposisi untuk memilih masukan mana yang dibaca sebuah fungsi dalam.\nFungsi $f(x_0, x_1) = x_1 + 1$ adalah $\\mathrm{Succ}(\\mathrm{Proj}^2_1(x_0, x_1))$: komposisi dengan $k = 1$ dan $l = 2$. Menurut lema, $F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, x_0\\, x_1)$.\nReduksi untuk $F\\, \\overline{2}\\, \\overline{0}$: dua langkah substitusi memberi $\\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, \\overline{2}\\, \\overline{0})$, proyeksi membuang $\\overline{2}$ dan menyisakan $\\overline{0}$, lalu $\\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}$.",
+        "formula": "F\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, \\overline{2}\\, \\overline{0}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}",
+        "formulaCaption": "Proyeksi memilih masukan; penerus menambah satu."
+      },
+      {
+        "id": "sec-example-two",
+        "badge": "Contoh · Dua Fungsi Dalam",
+        "title": "Hasil yang Disisihkan",
+        "analogy": "Untuk pesanan anak kecil, Nene' Sapurah mengambil bola sagu dari Si Pilin dan kuah dari Ambo' Tang, tetapi piring sayur dari Kak Nurlia ia sisihkan tanpa melihatnya. Piring itu tetap disiapkan, tetapi tak pernah masuk mangkuk.",
+        "explanation": "Contoh dengan $k = 2$ dan $l = 1$: $f(x) = \\mathrm{Proj}^2_0(\\mathrm{Succ}(x), \\mathrm{Succ}(\\mathrm{Succ}(x)))$. Nilainya $x + 1$, karena $\\mathrm{Proj}^2_0$ mengambil hasil pertama. Menurut lema, $F = \\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, x))$.\nDi badan $F$, variabel $x$ muncul dua kali: masukan disalin ke dua fungsi dalam. Reduksi $F\\, \\overline{0}$ di bawah mengerjakan redeks terluar lebih dulu. Proyeksi langsung membuang argumen keduanya, sehingga $\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})$ tak pernah dihitung.\nBila kita memilih mereduksi argumen kedua lebih dulu, kita memperoleh $\\overline{2}$ di sana, lalu tetap sampai di $\\overline{1}$. Dua jalan, satu bentuk normal. Contoh ini juga menyiapkan jebakan di bagian berikut: bagaimana bila argumen yang dibuang itu tak pernah selesai?",
+        "formula": "F\\, \\overline{0} \\to \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, \\overline{0})\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})) \\to (\\lambda x_1.\\, \\mathrm{Succ}\\, \\overline{0})\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})) \\to \\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}",
+        "formulaCaption": "Redeks terluar lebih dulu: argumen kedua dibuang tanpa dihitung."
+      },
+      {
+        "id": "sec-example-add",
+        "badge": "Pengayaan · Menggandakan",
+        "title": "Pesanan Rombongan",
+        "analogy": "Sore hari datang rombongan pengantar ikan dari Pelabuhan Tanjung Ringgit. Pemimpinnya berkata, \"Porsi untuk kami dua kali jumlah orang.\" Ola menulis jumlah orang sekali saja. Dari lembar yang sama, jumlah itu dibaca dua kali lalu dijumlahkan.",
+        "explanation": "Contoh ini memakai term yang belum dibahas naskah bagian ini. Term $\\mathrm{Add} = \\lambda m.\\, \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, m\\, x\\, (n\\, x\\, y)$ mendefinisikan-$\\lambda$ penjumlahan: $\\mathrm{Add}\\, \\overline{a}\\, \\overline{b} \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, x^a(x^b(y)) = \\overline{a + b}$. Naskah sendiri memperoleh fungsi seperti penjumlahan lewat rekursi primitif.\nFungsi menggandakan $2x$ adalah komposisi $\\mathrm{Add}(\\mathrm{Proj}^1_0(x), \\mathrm{Proj}^1_0(x))$ dengan $k = 2$ dan $l = 1$. Menurut lema, term $\\mathrm{Ganda} = \\lambda x.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^1_0\\, x)\\, (\\mathrm{Proj}^1_0\\, x)$ mendefinisikannya. Tentu $\\lambda x.\\, \\mathrm{Add}\\, x\\, x$ juga bekerja; lema hanya menjamin bahwa selalu ada satu term, tidak bahwa term itu yang terpendek.\nReduksi $\\mathrm{Ganda}\\, \\overline{2}$ berakhir di $\\overline{4}$, seperti di baris rumus.",
+        "formula": "\\mathrm{Ganda}\\, \\overline{2} \\twoheadrightarrow \\mathrm{Add}\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, \\overline{2}\\, x\\, (\\overline{2}\\, x\\, y) \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, x(x(x(x(y)))) = \\overline{4}",
+        "formulaCaption": "Masukan yang sama dibaca dua kali, lalu dijumlahkan."
+      },
+      {
+        "id": "sec-nesting",
+        "badge": "Pengayaan · Komposisi Berulang",
+        "title": "Hasil Warung Menjadi Bahan Warung",
+        "analogy": "Kak Nurlia pernah bercerita bahwa kacang sangrai tumbuknya dibeli dari warung lain, yang juga punya meja-meja sendiri. \"Hasil warung mereka jadi bahan satu mejaku,\" katanya. \"Dan hasil warung kita jadi bahan orang lain lagi.\"",
+        "explanation": "Karena hasil komposisi terdefinisi-$\\lambda$, lema boleh dipakai lagi dengan hasil itu sebagai salah satu $h$ atau $g_i$. Contoh: $f(x) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x))$ dirakit dalam dua tahap. Tahap pertama memberi term $P = \\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, x$ untuk $x \\mapsto \\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x) = x + 1$; tahap kedua memberi $F = \\lambda x.\\, \\mathrm{Succ}\\, (P\\, x)$.\nBila $P$ ditulis di tempatnya, $F$ memuat abstraksi di dalam abstraksi, dan bahkan memakai nama variabel $x$ dua kali. Itu sah: $x$ di dalam $P$ terikat oleh abstraksi $P$ sendiri. Reduksi $F\\, \\overline{1}$ memberi $\\overline{3}$.\nDengan induksi pada banyaknya langkah pembentukan, seperti di Tahap 01, lema memberi hasil yang lebih umum: setiap fungsi yang dirakit dari nol, penerus, dan proyeksi hanya dengan komposisi terdefinisi-$\\lambda$. Untuk semua fungsi rekursif primitif, kita masih perlu rekursi primitif.",
+        "formula": "f(x) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x)) \\quad\\leadsto\\quad F = \\lambda x.\\, \\mathrm{Succ}\\, ((\\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, x)\\, x)",
+        "formulaCaption": "Komposisi dua tahap: term hasil tahap pertama menjadi fungsi dalam tahap kedua."
+      },
+      {
+        "id": "sec-variables",
+        "badge": "Jebakan · Nama Variabel",
+        "title": "Tulisan yang Menimpa Resep",
+        "analogy": "Di setiap meja tertempel catatan resep lama. Pernah suatu kali Ola menulis pesanan dengan pulpen basah di atas catatan resep Kak Nurlia, dan angka pesanan menimpa angka takaran cabai. Sejak itu kertas pesanan selalu dijepit di tempat kosong.",
+        "explanation": "Ada satu syarat kecil yang tidak disebut naskah karena berlaku di seluruh bab: variabel $x_0, \\dots, x_{l-1}$ yang diabstraksi di $F$ tidak boleh muncul bebas di $H$ atau $G_i$.\nKalau $H$ memuat $x_0$ bebas, reduksi-$\\beta$ pada $F\\, \\overline{n_0} \\cdots$ juga akan mengganti $x_0$ di dalam $H$, dan $H$ berubah menjadi term lain. Term yang mendefinisikan fungsi biasanya tertutup, jadi syarat ini hampir selalu terpenuhi dengan sendirinya.\nBila tidak, konversi-$\\alpha$ menolong: nama variabel terikat di $F$ selalu boleh diganti dengan nama segar tanpa mengubah makna term. Di bagian reduksi, naskah juga menetapkan bahwa substitusi $M[N/x]$ mengganti nama variabel terikat yang akan bentrok.",
+        "formula": "x_0, \\dots, x_{l-1} \\notin \\mathrm{FV}(H) \\cup \\mathrm{FV}(G_0) \\cup \\dots \\cup \\mathrm{FV}(G_{k-1})",
+        "formulaCaption": "Syarat variabel segar; FV(M) adalah himpunan variabel bebas M."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Jebakan · Meja yang Tak Selesai",
+        "title": "Ketika Si Pilin Macet",
+        "analogy": "Menjelang magrib, Si Pilin macet. Sagunya terlalu kental, dan lengan itu terus berputar tanpa pernah melepaskan bola sagu. Pesanan kapurung lengkap tertahan; mangkuknya tak pernah jadi, dan itu memang benar. Tetapi seorang ibu memesan kuah saja untuk anaknya, dan Nene' Sapurah mengantarkannya tanpa menunggu Si Pilin. Kak Aswar mengernyit. \"Menurut aturan, pesanan itu seharusnya tertahan juga,\" gumamnya, \"karena satu mejanya tak pernah selesai.\"",
+        "explanation": "Naskah bagian ini tidak membahas hal berikut; ini pengayaan. Definisi keterdefinisian-$\\lambda$ berlaku untuk fungsi parsial. Bila $g_i(\\vec n)$ tak terdefinisi untuk suatu $i$, komposisi $f(\\vec n)$ juga tak terdefinisi, sehingga $F\\, \\overline{\\vec n}$ seharusnya tak punya bentuk normal.\nBiasanya itu memang terjadi, karena $H$ perlu membaca hasil $G_i$. Tetapi bila $H$ membuang argumen itu, misalnya $H = \\mathrm{Proj}^2_0$, maka $\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m}$ walaupun $N$ tak punya bentuk normal. Term $F\\, \\overline{\\vec n}$ punya bentuk normal, padahal $f(\\vec n)$ tak terdefinisi.\nUntuk fungsi total, termasuk semua fungsi rekursif primitif, masalah ini tidak ada, dan bukti naskah berjalan mulus. Bab keterdefinisian lambda kembali ke soal ini dan menyebutkan bahwa ada cara yang lebih rumit untuk mendefinisikan semua fungsi rekursif parsial sehingga nilai tak terdefinisi diwakili term tanpa bentuk normal.",
+        "formula": "\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m} \\quad \\text{walaupun } N \\text{ tak punya bentuk normal}",
+        "formulaCaption": "Fungsi luar yang membuang argumen bisa menutupi fungsi dalam yang tak pernah selesai.",
+        "image": "/images/komposisi-terdefinisi-lambda/section-macet.webp",
+        "imageCaption": "Menjelang magrib di warung: lengan robot kayu berputar tanpa henti di atas sagu yang terlalu kental, dua sumpit bambunya kabur oleh gerak, seorang pemuda berkacamata berjongkok memeriksanya, dan di latar belakang seorang nenek mengantarkan semangkuk kuah saja kepada seorang anak di bawah lampu gantung yang baru menyala."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Pengayaan · Dibandingkan",
+        "title": "Tanpa Papan Tulis Hasil Antara",
+        "analogy": "Ola pernah makan di warung lain di Makassar, tempat setiap meja menulis hasil kerjanya di papan tulis dulu sebelum juru saji boleh mengambil. \"Ribet,\" katanya. Di warung Nene' Sapurah, mangkuk langsung berpindah dari tangan ke tangan.",
+        "explanation": "Di bab keterwakilan dalam $\\mathbf{Q}$, kita juga membuktikan bahwa keterwakilan tertutup terhadap komposisi. Di sana hasil antara $g_i(\\vec x)$ harus dinamai dengan variabel $y_i$ dan diikat kuantor eksistensial, karena bahasa aritmetika tidak punya cara meletakkan sebuah fungsi di dalam argumen fungsi lain.\nDi kalkulus lambda, hasil antara tidak perlu nama. Term $G_i\\, x_0 \\cdots x_{l-1}$ langsung diletakkan di posisi argumen $H$. Itulah maksud kalimat naskah bahwa bahasa kalkulus lambda sangat cocok untuk menyatakan komposisi.\nDi bab mesin Turing, komposisi juga butuh kerja: mesin-mesin harus disambung, pita disalin, dan kepala baca dipindahkan. Dalam kalkulus lambda, menyambung adalah aplikasi, dan menyalin adalah substitusi.",
+        "formula": "\\varphi_f(x_0, \\dots, x_{l-1}, y) \\equiv \\exists y_0 \\cdots \\exists y_{k-1}\\; (\\varphi_{g_0}(\\vec x, y_0) \\land \\dots \\land \\varphi_{g_{k-1}}(\\vec x, y_{k-1}) \\land \\varphi_h(y_0, \\dots, y_{k-1}, y))",
+        "formulaCaption": "Komposisi di Q: hasil antara diikat kuantor eksistensial. Di kalkulus lambda, langkah ini tidak perlu."
+      },
+      {
+        "id": "sec-role",
+        "badge": "Makna · Satu Mata Rantai",
+        "title": "Empat Bahan untuk Teorema Besar",
+        "analogy": "Nene' Sapurah punya empat kebiasaan kerja yang diwariskan ibunya: menyiapkan bahan dasar, menyatukan hasil meja, mengulang resep untuk setiap tambahan pesanan, dan mencari dari pagi sampai ketemu pembeli terakhir. \"Menyatukan itu yang paling gampang,\" katanya. \"Tapi tanpa itu, warung tak jalan.\"",
+        "explanation": "Bagian ini adalah satu langkah dalam bukti bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$. Menurut naskah, lewat teorema bentuk normal Kleene cukup ditunjukkan bahwa setiap fungsi rekursif primitif terdefinisi-$\\lambda$ dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi yang sesuai dan pencarian tak terbatas.\nUntuk fungsi rekursif primitif, cukup ditunjukkan bahwa fungsi dasar terdefinisi lambda, dan bahwa fungsi terdefinisi lambda tertutup terhadap komposisi dan rekursi primitif.\nLema bagian ini adalah bahan yang paling ringan. Bagian berikutnya, rekursi primitif, butuh term pasangan dan iterasi numeral. Minimisasi butuh kombinator titik tetap. Dan arah sebaliknya, bahwa setiap fungsi terdefinisi lambda terhitung, dibahas di bagian tersendiri.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{setiap fungsi terhitung parsial terdefinisi-}\\lambda",
+        "formulaCaption": "Resep besar bab ini; komposisi adalah bahan kedua."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Balik Nota Kuning",
+        "analogy": "Malam itu, sebelum warung tutup, Kak Aswar menulis lima soal di balik lembar-lembar nota kuning yang tak terpakai dan menjepitnya di buku Ola. \"Kerjakan sambil menunggu pesanan besok pagi,\" katanya.",
+        "explanation": "Latihan tambahan, bukan dari naskah.\n1. Tuliskan term yang mendefinisikan-$\\lambda$ fungsi $f(x_0, x_1) = x_0 + 1$ sebagai komposisi, lalu reduksi $F\\, \\overline{1}\\, \\overline{5}$.\n2. Tuliskan term untuk $f(x) = x + 3$ sebagai komposisi tiga kali, dan term untuk $f(x) = x + 3$ sebagai satu komposisi dari $x + 2$ dan $\\mathrm{Succ}$. Keduanya berbeda sebagai term; apakah keduanya mendefinisikan fungsi yang sama?\n3. Untuk $k = 3$ dan $l = 2$, tuliskan term $F$ tanpa singkatan. Berapa kali $x_1$ muncul di badannya?\n4. Reduksi $\\lambda x.\\, \\mathrm{Proj}^2_1\\, (\\mathrm{Succ}\\, x)\\, x$ diaplikasikan pada $\\overline{4}$. Fungsi apa yang didefinisikan term ini?\n5. Beri contoh term $N$ tanpa bentuk normal (petunjuk: lihat bagian reduksi), lalu tunjukkan bahwa $\\mathrm{Proj}^2_0\\, \\overline{3}\\, N$ punya bentuk normal.\nPetunjuk dan jawaban singkat ada di Materi Lengkap.",
+        "formula": "F = \\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1)\\, (G_2\\, x_0\\, x_1) \\qquad (\\lambda x.\\, x\\, x)(\\lambda x.\\, x\\, x) \\to (\\lambda x.\\, x\\, x)(\\lambda x.\\, x\\, x)",
+        "formulaCaption": "Bahan latihan: term komposisi tiga fungsi dalam, dan term yang tak punya bentuk normal."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dikunci",
+        "title": "Salin, Kerjakan, Satukan",
+        "analogy": "Setelah warung tutup, Ola menyapu lantai sambil menghafal aturan di karton dinding. \"Salin, kerjakan, satukan,\" katanya. Kak Aswar menambahkan dari meja pojok, \"Dan kalau satu meja tak pernah selesai, jangan antar mangkuk yang membutuhkannya.\"",
+        "explanation": "Lema: bila $h, g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$ oleh $H, G_0, \\dots, G_{k-1}$, komposisi $f$ terdefinisi-$\\lambda$ oleh $F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$.\nTanpa singkatan, $F$ adalah $l$ abstraksi yang badannya $H$ diaplikasikan pada $k$ term $G_i\\, x_0 \\cdots x_{l-1}$. Hanya abstraksi dan aplikasi.\nReduksi-$\\beta$ menyalin numeral masukan ke setiap fungsi dalam. Untuk fungsi total, setiap fungsi dalam lalu tereduksi ke numeral hasilnya, dan fungsi luar menyatukan hasil itu. Sifat Church–Rosser menjamin bentuk normalnya tunggal.\nUntuk fungsi parsial, ada jebakan: fungsi luar yang membuang argumen bisa memberi bentuk normal walaupun sebuah fungsi dalam tak terdefinisi.",
+        "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})",
+        "formulaCaption": "Seluruh bagian ini dalam satu term."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Rantang yang Bersusun",
+        "analogy": "Besok pagi, kata Nene' Sapurah, ada pesanan katering untuk acara keluarga: dua ratus porsi, dikirim bertahap, dan setiap kiriman harus mencatat berapa yang sudah terkirim. \"Itu bukan sekadar menyatukan,\" kata Kak Aswar. \"Itu mengulang sambil membawa catatan. Kita perlu rantang yang bersusun.\"",
+        "explanation": "Sekarang kamu bisa menyambung keluaran beberapa fungsi ke masukan fungsi lain di dalam kalkulus lambda: menulis term komposisi dari term-term yang sudah ada, membuka singkatannya, memeriksa reduksinya pada numeral, dan mengenali kapan fungsi parsial membuat konstruksi sederhana ini meleset.\nBagian berikutnya menunjukkan bahwa fungsi terdefinisi-$\\lambda$ juga tertutup terhadap rekursi primitif. Di sana lema ini dipakai lagi, tetapi tidak cukup: kita perlu term pasangan $D$ yang bisa dibongkar lagi, dan kita memakai numeral sebagai iterator untuk mengulang satu langkah transisi sebanyak $n$ kali.",
+        "formula": "F(\\overline{0}) =_\\beta G, \\qquad F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))",
+        "formulaCaption": "Jembatan ke bagian berikutnya: persamaan yang harus dipenuhi term untuk rekursi primitif."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Nota Rangkap Tiga",
+    "subtitle": "Sebuah cerpen tentang seorang murid kelas sepuluh, neneknya yang menjual kapurung, dua pekerja warung, sepupunya yang kuliah informatika, dan sebuah lengan robot pemilin sagu, di Palopo, tempat selembar kertas karbon membuka sebuah bukti",
+    "setting": "Kota Palopo, Sulawesi Selatan, pada musim libur semester: warung kapurung beratap seng dekat pasar pusat kota, tiga meja kerja untuk kuah ikan, sayur dan kacang, serta pilinan sagu, meja saji dari papan jati tua, buku nota rangkap tiga berkarbon, angin dari Teluk Bone, atap tumpang Masjid Jami' Tua Palopo di kejauhan, perahu-perahu di Pelabuhan Tanjung Ringgit, dan, dalam mimpi seorang anak, sebuah dapur terapung masa depan tempat rel-rel mangkuk mengalir ke satu muara",
+    "backgroundImage": "/images/komposisi-terdefinisi-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Palopo, pagi datang dari arah laut. Angin Teluk Bone masuk lewat celah papan warung, membawa bau garam dan asap dari pembakaran ikan di ujung gang. Tenriola, yang semua orang panggil Ola, sudah duduk di bangku dekat meja saji sebelum matahari lewat atap tumpang Masjid Jami' Tua di kejauhan. Kerudung nilanya diikat rapi, celemek merah soga menutupi baju putih berlengan panjang. Di depannya, Nene' Sapurah membuka papan penutup warung satu per satu. Nene' memakai kerudung putih yang diikat longgar, sarung sutra Bugis bermotif kotak marun dan emas, dan kacamata bulat yang selalu melorot ke ujung hidung.",
+      "Warung itu hanya menjual kapurung, dan kapurung hanya bisa dibuat oleh tiga meja. Meja pertama milik Ambo' Tang, lelaki paruh baya berkaus hijau pudar dan sarung kotak yang dilipat di pinggang, yang menjaga panci besar kuah ikan asam pedas dengan sendok kayu sepanjang lengan. Meja kedua milik Kak Nurlia, perempuan muda berkerudung kuning mustard dan celemek batik, yang memotong kangkung, jantung pisang, dan kacang panjang, lalu menumbuk kacang tanah sangrai. Di meja ketiga berdiri Si Pilin: lengan robot setinggi pinggang di atas dudukan kayu, dirakit dari papan perahu bekas dan sendi kuningan, dengan dua sumpit bambu panjang sebagai jari dan satu mata kaca bundar. Tugasnya memilin adonan sagu yang lengket menjadi bola-bola bening.",
+      "Di meja pojok, Kak Aswar, sepupu Ola yang kuliah informatika di Makassar dan pulang libur, menatap catatan kuliahnya dengan wajah kusut. Kacamata berbingkai hitamnya terangkat ke dahi, jaket hoodie biru tuanya tersampir di kursi. \"Dosen kalkulus lambda memberi soal,\" keluhnya kepada Ola. \"Buktikan bahwa fungsi-fungsi terdefinisi lambda tertutup terhadap komposisi. Aku sudah baca bagian berikutnya tentang rekursi primitif, yang butuh term pasangan. Kupikir komposisi juga butuh alat semacam itu. Dua hari aku cari, tak ketemu.\"",
+      "Pesanan pertama datang dari seorang sopir angkot yang baru menurunkan penumpang di depan pasar. \"Tiga porsi, Nene', pedasnya sedang saja.\" Ola membuka buku nota rangkap tiga: lembar putih di atas, merah muda di tengah, kuning di bawah, dan kertas karbon biru di antaranya. Ia menulis dua baris, jumlah porsi dan tingkat pedas, dengan pulpen yang ditekan keras. Lalu ia merobek ketiga lembarnya. Lembar putih untuk Ambo' Tang, lembar merah muda untuk Kak Nurlia, lembar kuning dijepit di depan mata kaca Si Pilin. Ketiga lembar itu sama persis, sampai ke coretan kecil di angka tiga.",
+      "Ketiga meja mulai bekerja bersamaan. Ambo' Tang menakar kuah, Kak Nurlia mengikat sayur, Si Pilin memutar sumpitnya. Yang aneh, Nene' Sapurah sama sekali tidak membaca kertas pesanan. Ia duduk di meja saji, menyiapkan tiga mangkuk kosong, dan menunggu. Ketika kuah, sayur, dan bola sagu tiba, barulah tangannya bergerak: sagu di dasar, sayur di atasnya, kuah disiramkan, kacang ditaburkan. Kak Aswar menurunkan kacamatanya. \"Ola,\" katanya pelan, \"Nene' tidak pernah melihat pesanannya.\" \"Memang tidak perlu,\" jawab Ola. \"Nene' hanya menyatukan.\"",
+      "Kak Aswar merobek selembar nota kuning yang tak terpakai dan menulis di baliknya. \"Pesanan punya dua angka, porsi dan pedas. Sebut saja x₀ dan x₁. Meja Ambo' Tang itu G₀, meja Kak Nurlia G₁, Si Pilin G₂, dan Nene' itu H.\" Ia menulis: F(x₀, x₁) = H(G₀(x₀, x₁), G₁(x₀, x₁), G₂(x₀, x₁)). Lalu ia menulis lagi, tanpa tanda kurung fungsi: F = λx₀. λx₁. H (G₀ x₀ x₁) (G₁ x₀ x₁) (G₂ x₀ x₁). \"Itu saja?\" tanya Ola. \"Itu saja,\" jawab Kak Aswar sambil tertawa kecil. \"Kalimat terakhir buktinya di catatan kuliahku bilang, bahasa kalkulus lambda sangat cocok untuk komposisi. Aku membacanya dua hari tanpa percaya.\"",
+      "\"Lalu siapa yang menyalin pesanan?\" tanya Ola. Kak Aswar mengetuk-ngetuk kertas karbon. \"Lihat x₀ di rumus ini. Ia muncul tiga kali, sekali di depan setiap meja. Kalau F diberi numeral tiga dan numeral dua, reduksi-β mengganti semua x₀ dengan numeral tiga dan semua x₁ dengan numeral dua sekaligus. Satu kali menulis, tiga lembar yang sama. Substitusi itu kertas karbonnya.\" Ola memandang buku nota di tangannya seperti baru pertama kali melihatnya.",
+      "\"Bagaimana Kakak tahu hasilnya pasti benar?\" Kak Aswar menghitung dengan jarinya. \"Tiga tahap. Pertama, karbon: pesanan disalin ke semua meja. Kedua, setiap meja bekerja; karena setiap Gᵢ mendefinisikan fungsinya, G₀ dengan numeral-numeral itu tereduksi ke numeral hasil meja kuah, begitu juga yang lain. Ketiga, H diberi tiga numeral hasil dan tereduksi ke numeral mangkuk yang benar.\" \"Bagaimana kalau Si Pilin selesai lebih dulu dari Ambo' Tang?\" \"Tidak apa-apa. Ada sifat Church–Rosser: kalau sebuah term punya bentuk normal, bentuk normal itu cuma satu. Urutan kerja meja tidak mengubah mangkuk.\"",
+      "Menjelang pukul sepuluh, seorang bapak berteriak dari atas motornya, \"Empat porsi, Nene'! Pedasnya nanti, kutanya anak-anak dulu.\" Ola menulis baris pertama saja dan membagikan ketiga lembar. Ambo' Tang langsung menakar kuah untuk empat mangkuk, Kak Nurlia menyiapkan empat ikat sayur, Si Pilin menyiapkan adonan untuk empat porsi, lalu semuanya menunggu. \"Lihat,\" kata Kak Aswar, \"F diberi satu numeral saja sudah jadi term lain yang menunggu masukan kedua. Masukan pertama sudah tersalin ke semua meja. Itu currying.\" Lima menit kemudian bapak itu kembali dan berkata, \"Pedas sekali.\" Ola menulis baris kedua di lembar baru, dan ketiga meja menyelesaikan pekerjaan yang sudah setengah jalan.",
+      "Tengah hari, warung penuh pegawai kantor dan anak sekolah. Seorang anak SD berseragam merah putih minta bola sagunya ditambah dua. Kak Aswar langsung memasang lengan kedua yang baru ia rakit di samping Si Pilin, sehingga lengan kedua memilin ulang hasil lengan pertama. \"Succ setelah Succ,\" katanya kepada Ola. \"F = λx. Succ (Succ x). Komposisi dengan satu meja dalam.\" Ola menghitung bola sagu di mangkuk anak itu dan tersenyum; jumlahnya pas.",
+      "Sore hari, rombongan pengantar ikan dari Pelabuhan Tanjung Ringgit datang dengan sepatu bot yang masih basah. \"Porsi kami dua kali jumlah orang,\" kata pemimpinnya. Ola menulis jumlah orang sekali saja. Dari lembar yang sama, Ambo' Tang membaca angka itu dua kali dan menjumlahkannya di kepala. \"Masukan yang sama dibaca dua kali, lalu dijumlahkan,\" gumam Kak Aswar. \"Add (Proj x) (Proj x). Masih komposisi juga.\"",
+      "Menjelang magrib, Si Pilin macet. Adonan sagu sore itu terlalu kental, dan lengan kayu itu terus berputar tanpa pernah melepaskan satu bola pun. Pesanan-pesanan kapurung tertahan di meja saji; Nene' Sapurah menunggu dengan sabar, dan mangkuk-mangkuk itu tak pernah jadi. \"Itu benar,\" kata Kak Aswar sambil berjongkok membuka tutup sendi Si Pilin. \"Kalau satu fungsi dalam tak pernah selesai, komposisinya juga tak terdefinisi. Term-nya tak punya bentuk normal.\" Lalu seorang ibu datang menggandeng anaknya. \"Kuah saja, Nene', anak saya tidak suka sagu.\" Nene' Sapurah menyendok kuah dari panci Ambo' Tang dan mengantarkannya, tanpa menunggu Si Pilin.",
+      "Kak Aswar terdiam lama. \"Ola,\" katanya akhirnya, \"menurut aturan, pesanan itu juga seharusnya tertahan. Pesanan warung ini selalu lewat tiga meja, dan satu mejanya tak pernah selesai. Tapi Nene' seperti Proj: ia membuang hasil Si Pilin tanpa melihatnya, jadi mangkuknya tetap jadi.\" Ia menulis di catatannya dengan huruf kecil: untuk fungsi total, bukti ini aman; untuk fungsi parsial, fungsi luar yang membuang argumen bisa memberi bentuk normal padahal nilainya tak terdefinisi. Lalu ia menambahkan: lihat bab keterdefinisian lambda. Malam itu warung tutup, dan Ola tertidur di bangku dekat meja saji dengan buku nota di pangkuan.",
+      "Dalam mimpinya, warung Nene' Sapurah mengapung di atas Teluk Bone, beratus tahun kemudian. Namanya Dapur Pilin. Lantainya papan perahu, atapnya seng yang berkilau emas di bawah lampu, dan di mana-mana ada lengan kayu bersendi kuningan yang memilin, menakar, dan mengikat. Setiap pesanan yang masuk disalin oleh seberkas cahaya ke seratus meja sekaligus, dan dari setiap meja sebuah rel kecil membawa hasilnya turun, berkelok-kelok seperti anak sungai. Semua rel itu bermuara di satu meja saji di tengah, tempat sepasang tangan tua yang sangat ia kenal menyatukan semuanya menjadi mangkuk. Rel mana pun yang ditempuh, mangkuk yang tiba di muara selalu sama.",
+      "Pagi berikutnya, Kak Aswar mengirim jawabannya kepada dosen lewat ponsel, lengkap dengan catatan kecil tentang fungsi parsial. Ola membaca ulang lembar nota kuning semalam. \"Kak,\" katanya, \"jadi buktinya cuma menulis cara kerja warung ini dengan lambang?\" \"Cuma itu,\" jawab Kak Aswar. \"Kadang bukti yang paling pendek adalah bukti yang paling lama dicari.\" Dari meja saji, Nene' Sapurah berkata tanpa menoleh, \"Salin, kerjakan, satukan. Besok ada katering dua ratus porsi dikirim bertahap. Itu baru susah.\" Kak Aswar membuka halaman berikutnya catatannya, tentang pasangan dan rekursi primitif, dan kali ini ia tersenyum."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/komposisi-terdefinisi-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Siang di meja pojok warung: seorang pemuda berkacamata berbingkai hitam menulis di balik lembar nota kuning, seorang gadis berkerudung nila dan bercelemek merah memegang buku nota rangkap tiga, dan di belakang mereka tiga meja kerja serta sebuah lengan robot kayu yang memilin sagu.",
+        "quote": "Nene' tidak pernah melihat pesanannya. Nene' hanya menyatukan."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/komposisi-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Mimpi malam Ola: Dapur Pilin terapung di atas Teluk Bone, lengan-lengan kayu bersendi kuningan bekerja di puluhan meja, dan rel-rel kecil yang membawa hasil meja berkelok seperti anak sungai menuju satu meja saji di tengah, di bawah langit malam bertekstur serat kertas.",
+        "quote": "Rel mana pun yang ditempuh, mangkuk yang tiba di muara selalu sama."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Warung kapurung yang hanya bisa membuat hidangan lewat tiga meja",
+        "texConcept": "Fungsi yang didefinisikan dengan komposisi",
+        "formula": "f(x_0, \\dots, x_{l-1}) = h(g_0(x_0, \\dots, x_{l-1}), \\dots, g_{k-1}(x_0, \\dots, x_{l-1}))",
+        "explanation": "f dirakit dari tiga fungsi dalam dan satu fungsi luar."
+      },
+      {
+        "storyElement": "Kertas pesanan berisi jumlah porsi dan tingkat pedas",
+        "texConcept": "Masukan numeral",
+        "formula": "\\overline{n_0},\\; \\overline{n_1}",
+        "explanation": "Dua masukan f, masing-masing berupa numeral Church."
+      },
+      {
+        "storyElement": "Meja kuah, meja sayur, dan Si Pilin",
+        "texConcept": "Term fungsi dalam",
+        "formula": "G_0,\\; G_1,\\; G_2",
+        "explanation": "Term yang mendefinisikan-λ fungsi g₀, g₁, g₂."
+      },
+      {
+        "storyElement": "Nene' Sapurah di meja saji yang tak pernah membaca pesanan",
+        "texConcept": "Term fungsi luar",
+        "formula": "H",
+        "explanation": "H hanya menerima hasil fungsi dalam, tak pernah masukan aslinya."
+      },
+      {
+        "storyElement": "Rumus yang ditulis Kak Aswar di balik nota kuning",
+        "texConcept": "Term komposisi",
+        "formula": "F = \\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1)\\, (G_2\\, x_0\\, x_1)",
+        "explanation": "Bukti naskah: F ditulis persis seperti definisi komposisi."
+      },
+      {
+        "storyElement": "Buku nota rangkap tiga dengan kertas karbon",
+        "texConcept": "Substitusi dalam reduksi-β",
+        "formula": "(\\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1))\\, \\overline{a}\\, \\overline{b} \\to (\\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1)\\, (G_1\\, \\overline{a}\\, x_1))\\, \\overline{b} \\to H\\, (G_0\\, \\overline{a}\\, \\overline{b})\\, (G_1\\, \\overline{a}\\, \\overline{b})",
+        "explanation": "Satu kali menulis, numeral yang sama tersalin ke setiap fungsi dalam."
+      },
+      {
+        "storyElement": "Aturan kerja di karton dinding: salin, kerjakan, satukan",
+        "texConcept": "Tiga tahap pemeriksaan",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\twoheadrightarrow H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}",
+        "explanation": "Substitusi, reduksi fungsi dalam, lalu reduksi fungsi luar."
+      },
+      {
+        "storyElement": "Meja mana pun boleh selesai lebih dulu",
+        "texConcept": "Sifat Church–Rosser",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow P \\text{ dan } N_2 \\twoheadrightarrow P",
+        "explanation": "Bentuk normal, bila ada, tunggal; urutan reduksi tak mengubah hasil akhir."
+      },
+      {
+        "storyElement": "Lengan kedua yang memilin ulang hasil lengan pertama",
+        "texConcept": "Komposisi penerus dengan penerus",
+        "formula": "F = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)",
+        "explanation": "Satu fungsi dalam; hasil Succ x menjadi masukan Succ."
+      },
+      {
+        "storyElement": "Kak Nurlia yang hanya membaca baris tingkat pedas",
+        "texConcept": "Proyeksi di dalam komposisi",
+        "formula": "F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, x_0\\, x_1)",
+        "explanation": "Proyeksi memilih satu masukan dan membuang yang lain."
+      },
+      {
+        "storyElement": "Porsi rombongan: dua kali jumlah orang",
+        "texConcept": "Masukan yang sama dibaca dua kali",
+        "formula": "\\mathrm{Ganda} = \\lambda x.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^1_0\\, x)\\, (\\mathrm{Proj}^1_0\\, x)",
+        "explanation": "Pengayaan: komposisi Add dengan dua proyeksi yang sama."
+      },
+      {
+        "storyElement": "Tanda kurung Pilin(porsi, pedas) di catatan Kak Aswar",
+        "texConcept": "Konvensi notasi fungsi",
+        "formula": "M(x, y, z) \\;\\text{ berarti }\\; M\\, x\\, y\\, z, \\qquad M(x, y, z) = \\dots \\;\\text{ berarti }\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots",
+        "explanation": "Singkatan untuk aplikasi dan abstraksi berturut-turut; term tak punya aritas."
+      },
+      {
+        "storyElement": "Si Pilin macet dan mangkuk kapurung tak pernah jadi",
+        "texConcept": "Fungsi dalam yang tak terdefinisi",
+        "formula": "g_i(\\vec n) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; f(\\vec n) \\text{ tak terdefinisi}",
+        "explanation": "Komposisi tak terdefinisi bila salah satu fungsi dalamnya tak terdefinisi."
+      },
+      {
+        "storyElement": "Pesanan kuah saja yang tetap diantar",
+        "texConcept": "Jebakan fungsi parsial",
+        "formula": "\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m} \\quad \\text{walaupun } N \\text{ tak punya bentuk normal}",
+        "explanation": "Fungsi luar yang membuang argumen bisa memberi bentuk normal walau fungsi dalam tak selesai."
+      },
+      {
+        "storyElement": "Catatan resep yang tak boleh tertimpa kertas pesanan",
+        "texConcept": "Variabel segar",
+        "formula": "x_j \\notin \\mathrm{FV}(H) \\cup \\mathrm{FV}(G_i)",
+        "explanation": "Variabel yang diabstraksi di F tak boleh bebas di H atau Gᵢ."
+      },
+      {
+        "storyElement": "Dapur Pilin dengan rel-rel yang bermuara ke satu meja",
+        "texConcept": "Bentuk normal tunggal",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{l-1})}",
+        "explanation": "Jalan reduksi yang berakhir selalu sampai di numeral yang sama."
+      },
+      {
+        "storyElement": "Pesanan empat porsi yang pedasnya menyusul",
+        "texConcept": "Aplikasi sebagian (currying)",
+        "formula": "F\\, \\overline{a} \\twoheadrightarrow \\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)",
+        "explanation": "F diberi satu numeral sudah menjadi term yang menunggu masukan kedua."
+      },
+      {
+        "storyElement": "Kacang sangrai dari warung lain yang menjadi bahan meja Kak Nurlia",
+        "texConcept": "Komposisi berulang",
+        "formula": "f(x) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x)) \\quad\\leadsto\\quad F = \\lambda x.\\, \\mathrm{Succ}\\, ((\\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, x)\\, x)",
+        "explanation": "Hasil komposisi bisa menjadi fungsi dalam bagi komposisi berikutnya."
+      },
+      {
+        "storyElement": "Warung yang tak perlu membeli dari warung sebelah",
+        "texConcept": "Kumpulan yang tertutup terhadap komposisi",
+        "formula": "\\mathcal{L} = \\{ f \\mid f \\text{ terdefinisi-}\\lambda \\}, \\qquad h, g_0, \\dots, g_{k-1} \\in \\mathcal{L} \\;\\Longrightarrow\\; h \\circ (g_0, \\dots, g_{k-1}) \\in \\mathcal{L}",
+        "explanation": "Merakit fungsi terdefinisi-λ dengan komposisi tak pernah keluar dari kumpulan itu."
+      },
+      {
+        "storyElement": "Katering dua ratus porsi yang dikirim bertahap",
+        "texConcept": "Rekursi primitif (bagian berikutnya)",
+        "formula": "F(\\overline{n+1}) =_\\beta H(\\overline{n}, F(\\overline{n}))",
+        "explanation": "Butuh pasangan dan iterasi, bukan sekadar menyatukan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Nek Alo dan Tiga Pembantu Pesta",
+    "subtitle": "Dongeng ceria tentang seekor julang tua yang mengadakan pesta di hutan bakau Teluk Bone, seekor kepiting yang rajin, seekor raja udang yang cepat, seekor kuskus yang suka tertidur, dan sehelai daun pesan yang dibagi tiga",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pesta di Pohon Bakau",
+        "text": "Di hutan bakau dekat Teluk Bone, Nek Alo si julang tua ingin mengadakan pesta. \"Tiga tamu akan datang,\" katanya sambil mengangguk-anggukkan paruhnya yang bertanduk merah. \"Setiap piring harus berisi kerang, ikan kecil, dan buah ara.\" Tapi Nek Alo sudah tua. Sayapnya tak kuat lagi terbang ke sana kemari. Ia butuh pembantu.",
+        "image": "/images/komposisi-terdefinisi-lambda/fabel-1.webp",
+        "parentTip": "Nek Alo tahu isi piring yang ia mau, tapi tak bisa menyiapkan semuanya sendiri. Tanyakan kepada anak: kalau kamu punya tiga teman, bagaimana cara membagi pekerjaan?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Daun yang Sama untuk Semua",
+        "text": "Nek Alo memetik tiga helai daun yang sama besar. Di setiap daun ia menggores tiga garis dengan paruhnya, tanda tiga tamu. Daun pertama untuk Si Jepit si kepiting. Daun kedua untuk Si Kilat si raja udang. Daun ketiga untuk Si Lelap si kuskus. \"Bacalah daunmu,\" kata Nek Alo, \"dan bawalah sebanyak garis di daun itu.\"",
+        "image": "/images/komposisi-terdefinisi-lambda/fabel-2.webp",
+        "parentTip": "Ketiga daun berisi pesan yang persis sama. Ajak anak menghitung garis di setiap daun: apakah ada yang berbeda?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Setiap Pembantu Bekerja",
+        "text": "Si Jepit berjalan miring di lumpur dan memungut tiga kerang. Si Kilat menukik ke air dan menangkap tiga ikan kecil. Si Lelap memanjat pohon ara pelan-pelan dan memetik tiga buah ara. Nek Alo tidak ikut menghitung. Ia hanya menunggu di dahan bakau dengan tiga piring daun yang kosong.",
+        "image": "/images/komposisi-terdefinisi-lambda/fabel-3.webp",
+        "parentTip": "Nek Alo tidak membaca daun lagi. Ia hanya menunggu hasil kerja teman-temannya. Tanyakan: apa yang akan Nek Alo lakukan saat semua pembantu datang?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Si Lelap Tertidur",
+        "text": "Si Jepit datang. Si Kilat datang. Tapi Si Lelap tidak datang-datang. Ternyata ia tertidur di dahan pohon ara, memeluk buah-buahnya. Nek Alo menunggu dan menunggu. \"Piringku belum lengkap,\" katanya. \"Tanpa buah ara, pestanya tak bisa dimulai.\" Matahari mulai turun, dan ketiga piring tetap setengah kosong.",
+        "image": "/images/komposisi-terdefinisi-lambda/fabel-4.webp",
+        "parentTip": "Kalau satu pembantu tak pernah datang, piring lengkap tak pernah jadi. Tanyakan kepada anak: apa yang sebaiknya dilakukan teman-teman Si Lelap?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tiga Piring yang Lengkap",
+        "text": "Si Kilat terbang membangunkan Si Lelap. \"Bangun! Nek Alo menunggu!\" Si Lelap menguap, lalu turun membawa tiga buah ara. Nek Alo menaruh satu kerang, satu ikan kecil, dan satu buah ara di setiap piring. Tiga piring, tiga tamu, semuanya lengkap. \"Satu pesan untuk semua,\" kata Nek Alo gembira, \"lalu hasilnya disatukan. Begitulah pesta yang baik.\"",
+        "image": "/images/komposisi-terdefinisi-lambda/fabel-5.webp",
+        "parentTip": "Ajak anak mengingat urutannya: pesan yang sama dibagikan, setiap pembantu bekerja, lalu hasilnya disatukan. Coba mainkan bersama dengan tiga mainan dan satu kertas pesan."
+      }
+    ],
+    "moral": "Bila setiap pembantu menerima pesan yang sama dan mengerjakan bagiannya, hidangan tinggal disatukan. Tetapi bila satu bagian tak pernah datang, hidangan yang membutuhkannya pun tak pernah lengkap."
+  },
+  "poem": {
+    "title": "Karbon Biru di Meja Saji",
+    "subtitle": "Sepuluh bait empat baris tentang nota rangkap tiga, tiga meja yang membaca tulisan yang sama, seorang nenek yang hanya menyatukan, lengan kayu yang macet menjelang magrib, dan sebuah bukti yang ternyata sudah lama ditulis, dari warung kapurung di Palopo",
+    "image": "/images/komposisi-terdefinisi-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Angin Teluk Bone menyelinap pagi,",
+          "tiga meja berderet di bawah seng;",
+          "satu kertas ditulis, tiga lembar jadi,",
+          "karbon biru menyimpan yang sama, tak goyang."
+        ]
+      },
+      {
+        "lines": [
+          "Lembar putih ke panci Ambo' Tang,",
+          "merah muda ke ulekan kacang,",
+          "kuning dijepit di mata kaca yang terang,",
+          "tiga tangan membaca satu pesan."
+        ]
+      },
+      {
+        "lines": [
+          "Nenek di meja saji tak membaca,",
+          "ia menunggu mangkuk yang kosong;",
+          "yang datang padanya hanya hasil kerja,",
+          "bukan kertas, bukan angka, bukan tolong."
+        ]
+      },
+      {
+        "lines": [
+          "Di balik nota, pemuda menulis:",
+          "ef sama dengan ha dari ge-ge berderet;",
+          "ia mencari trik dua hari habis,",
+          "padahal jawabannya sudah lama dieja warung."
+        ]
+      },
+      {
+        "lines": [
+          "Lambda membuka pintu untuk tiap masukan,",
+          "aplikasi menyambung yang satu ke yang lain;",
+          "tak perlu pasangan, tak perlu simpanan,",
+          "cukup menyusun, seperti papan perahu yang dijalin."
+        ]
+      },
+      {
+        "lines": [
+          "Bila angka tiga menggantikan ex-nol,",
+          "ia tiba di tiga tempat sekaligus;",
+          "substitusi itu karbon yang tak bolong,",
+          "satu goresan, tiga salinan yang lurus."
+        ]
+      },
+      {
+        "lines": [
+          "Meja mana pun boleh selesai duluan,",
+          "kuah atau sagu, sayur atau kacang;",
+          "mangkuk di muara tetap satu tujuan,",
+          "bentuk normal tak pernah bercabang."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu magrib, lengan kayu berputar,",
+          "sagu terlalu kental tak mau lepas;",
+          "mangkuk kapurung tertahan di meja datar,",
+          "yang tak pernah selesai tak boleh dibungkus."
+        ]
+      },
+      {
+        "lines": [
+          "Tapi semangkuk kuah tetap diantar,",
+          "nenek membuang hasil yang tak pernah tiba;",
+          "pemuda mencatat dengan huruf samar:",
+          "fungsi parsial menyimpan jebakan juga."
+        ]
+      },
+      {
+        "lines": [
+          "Salin, kerjakan, satukan, kata nenek,",
+          "lalu warung ditutup, lampu dipadamkan;",
+          "bukti terpendek kadang paling lama direka,",
+          "tersimpan di nota yang setiap hari dirobekkan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima longgar, memakai citra warung kapurung di Palopo: angin Teluk Bone, atap seng, buku nota rangkap tiga, kertas karbon biru, panci kuah, ulekan kacang, dan lengan robot pemilin sagu. Bait pertama dan kedua menggambarkan penyalinan masukan: satu tulisan menjadi tiga lembar yang sama, dibaca oleh tiga fungsi dalam. Bait ketiga adalah fungsi luar H, yang hanya menerima hasil dan tak pernah melihat masukan asli. Bait keempat dan kelima adalah bukti naskah: term F cukup ditulis menurut definisi komposisi, dengan abstraksi dan aplikasi saja, tanpa pasangan. Bait keenam adalah reduksi-β yang menyalin numeral ke setiap kemunculan variabel. Bait ketujuh adalah sifat Church–Rosser: urutan kerja tak mengubah bentuk normal. Bait kedelapan dan kesembilan adalah jebakan fungsi parsial: fungsi dalam yang tak pernah selesai seharusnya menahan hasil, tetapi fungsi luar yang membuang argumen bisa tetap memberi bentuk normal. Bait terakhir menutup dengan pelajaran Kak Aswar bahwa bukti terpendek kadang paling lama dicari."
+  },
+  "verse": {
+    "surahTitle": "Tiga Salinan, Satu Hidangan",
+    "subtitle": "Sembilan ayat alegoris tentang pesan yang ditulis sekali dan dibaca tiga kali, tangan yang hanya menyatukan, urutan yang tak mengubah hasil, dan meja yang tak pernah selesai",
+    "invocation": "Dengan kesabaran seorang nenek yang menunggu tiga mangkuk tanpa membaca pesanan, dan keheranan seorang pemuda yang mencari alat baru padahal jawabannya sudah tertulis di setiap lembar nota.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah hidangan yang tak bisa dibuat oleh satu tangan. Ia lahir dari beberapa meja, dan setiap meja hanya pandai satu pekerjaan.",
+        "gloss": "Komposisi: $f(x_0, \\dots, x_{l-1}) = h(g_0(x_0, \\dots, x_{l-1}), \\dots, g_{k-1}(x_0, \\dots, x_{l-1}))$."
+      },
+      {
+        "number": 2,
+        "text": "Pesan ditulis sekali, dan tulisan itu tiba di setiap meja tanpa berubah satu goresan pun.",
+        "gloss": "Setiap $g_i$ membaca masukan yang sama $x_0, \\dots, x_{l-1}$."
+      },
+      {
+        "number": 3,
+        "text": "Dan yang duduk di meja terakhir tak pernah membaca pesan. Kepadanya hanya dibawa hasil kerja meja-meja itu.",
+        "gloss": "Fungsi luar $h$ hanya melihat $g_0(\\vec x), \\dots, g_{k-1}(\\vec x)$, tak pernah $\\vec x$ sendiri."
+      },
+      {
+        "number": 4,
+        "text": "Orang yang mencari alat baru berhari-hari lupa bahwa bahasanya sudah pandai menyambung. Cukup ia tulis apa yang sudah terjadi.",
+        "gloss": "Bukti naskah: $F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$."
+      },
+      {
+        "number": 5,
+        "text": "Ia membuka pintu bagi setiap pesan, lalu meletakkan pekerjaan setiap meja di tangan yang menyatukan. Tak ada yang ditambahkan selain itu.",
+        "gloss": "Tanpa singkatan: $F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})$; hanya abstraksi dan aplikasi."
+      },
+      {
+        "number": 6,
+        "text": "Ketika angka datang mengetuk, ia masuk ke setiap tempat yang menunggunya sekaligus, seperti tinta yang menembus karbon.",
+        "gloss": "Reduksi-$\\beta$ menyubstitusi numeral $\\overline{n_j}$ ke setiap kemunculan $x_j$ di badan $F$."
+      },
+      {
+        "number": 7,
+        "text": "Tak penting meja mana yang selesai lebih dulu. Hidangan yang tiba di ujung tetap satu dan sama.",
+        "gloss": "Sifat Church–Rosser: bentuk normal tunggal, jadi $F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow \\overline{f(n_0, \\dots, n_{l-1})}$ lewat jalan mana pun yang berakhir."
+      },
+      {
+        "number": 8,
+        "text": "Bila satu meja tak pernah selesai, hidangan yang membutuhkannya tak pernah jadi. Dan itu bukan kegagalan, melainkan kejujuran.",
+        "gloss": "Bila $g_i(\\vec n)$ tak terdefinisi, $f(\\vec n)$ tak terdefinisi, dan $F\\, \\overline{\\vec n}$ seharusnya tak punya bentuk normal."
+      },
+      {
+        "number": 9,
+        "text": "Tetapi waspadalah terhadap tangan yang menyisihkan tanpa melihat. Ia bisa menyajikan hidangan yang menurut aturan belum boleh ada.",
+        "gloss": "Jebakan fungsi parsial: $\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m}$ walaupun $N$ tak punya bentuk normal."
+      }
+    ],
+    "closingReflection": "Ada kalanya kita mencari alat baru untuk masalah yang sebenarnya sudah kita selesaikan setiap hari tanpa sadar. Sebuah warung menyalin pesanan, membagi pekerjaan, lalu menyatukan hasilnya, dan kalkulus lambda ternyata berbicara dengan cara yang sama. Namun kemudahan itu juga mengajarkan kewaspadaan: menyatukan hanya jujur bila setiap bagian yang dibutuhkan benar-benar datang. Tangan yang menyisihkan tanpa melihat bisa menutupi meja yang tak pernah selesai."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Perlukah Alat Baru untuk Menyatukan Term?",
+    "setting": "Di bangku kayu warung kapurung dekat pasar pusat kota Palopo, pada sore yang berangin dari Teluk Bone, ketika buku nota rangkap tiga tergeletak di meja saji, tiga meja kerja mulai dibersihkan, dan lengan robot pemilin sagu beristirahat dengan sumpit bambu terangkat",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila fungsi $f$ didefinisikan dengan komposisi dari $h$ dan $g_0, \\dots, g_{k-1}$, apa yang dibaca setiap $g_i$?",
+        "choices": [
+          {
+            "label": "Masukan yang sama, $x_0, \\dots, x_{l-1}$.",
+            "nextId": "t2",
+            "insight": "Tepat. Semua fungsi dalam membaca masukan yang persis sama."
+          },
+          {
+            "label": "Hasil fungsi dalam sebelumnya, $g_{i-1}$.",
+            "nextId": "t2",
+            "insight": "Bukan. Fungsi dalam tidak saling menunggu; semuanya membaca $x_0, \\dots, x_{l-1}$ secara langsung. Yang membaca hasil mereka hanya $h$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dan apa yang dibaca $h$?",
+        "choices": [
+          {
+            "label": "Hanya $k$ hasil $g_0(\\vec x), \\dots, g_{k-1}(\\vec x)$.",
+            "nextId": "t3",
+            "insight": "Benar. Fungsi luar tak pernah melihat masukan asli."
+          },
+          {
+            "label": "Masukan asli dan semua hasil fungsi dalam.",
+            "nextId": "t3",
+            "insight": "Tidak. Dalam komposisi, $h$ hanya punya $k$ argumen, yaitu hasil-hasil $g_i$. Kalau $h$ butuh masukan asli, kita bisa menaruh proyeksi di antara fungsi dalam."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Misalkan $H, G_0, \\dots, G_{k-1}$ mendefinisikan-$\\lambda$ fungsi-fungsi itu. Alat apa yang kita perlukan untuk membuat term $F$ bagi $f$?",
+        "choices": [
+          {
+            "label": "Term pasangan, seperti untuk rekursi primitif.",
+            "nextId": "t4",
+            "insight": "Itu yang dikira Kak Aswar selama dua hari. Ternyata tidak perlu: pasangan baru dibutuhkan untuk rekursi primitif."
+          },
+          {
+            "label": "Tidak ada alat baru; cukup abstraksi dan aplikasi.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah berkata bahasa kalkulus lambda sangat cocok untuk komposisi."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, tuliskan $F$.",
+        "choices": [
+          {
+            "label": "$F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$.",
+            "nextId": "t5",
+            "insight": "Itulah bukti naskah: term ditulis persis seperti definisi komposisinya."
+          },
+          {
+            "label": "$F = H\\, G_0\\, G_1 \\cdots G_{k-1}$.",
+            "nextId": "t5",
+            "insight": "Hampir, tetapi fungsi dalam harus diberi masukan dulu. Term $H\\, G_0 \\cdots$ menyerahkan term $G_i$ mentah kepada $H$, bukan hasilnya. Yang benar: $\\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Di badan $F$, berapa kali variabel $x_0$ muncul?",
+        "choices": [
+          {
+            "label": "Sekali.",
+            "nextId": "t6",
+            "insight": "Perhatikan lagi: $x_0$ muncul di setiap $G_i\\, x_0 \\cdots x_{l-1}$, jadi $k$ kali."
+          },
+          {
+            "label": "$k$ kali, sekali di setiap fungsi dalam.",
+            "nextId": "t6",
+            "insight": "Benar. Itulah cara term menyalin masukan ke setiap fungsi dalam."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Ketika $F$ diberi numeral $\\overline{n_0}, \\dots, \\overline{n_{l-1}}$, siapa yang menyalin numeral itu ke $k$ tempat?",
+        "choices": [
+          {
+            "label": "Reduksi-β: substitusi mengganti semua kemunculan sekaligus.",
+            "nextId": "t7",
+            "insight": "Tepat. Substitusi adalah kertas karbon kalkulus lambda."
+          },
+          {
+            "label": "Kita perlu term khusus untuk menyalin.",
+            "nextId": "t7",
+            "insight": "Tidak perlu. Reduksi $(\\lambda x.\\, M)\\, N \\to M[N/x]$ mengganti setiap kemunculan bebas $x$ di $M$ dengan $N$, berapa pun banyaknya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Setelah substitusi, kita punya $H\\, (G_0\\, \\overline{n_0} \\cdots) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots)$. Bolehkah kita mereduksi di dalam argumen $H$?",
+        "choices": [
+          {
+            "label": "Boleh, reduksi-β boleh mengontraksi subterm mana pun.",
+            "nextId": "t8",
+            "insight": "Benar. Jadi setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ bisa direduksi ke $\\overline{m_i}$ di tempatnya."
+          },
+          {
+            "label": "Tidak, kita harus mereduksi $H$ lebih dulu.",
+            "nextId": "t8",
+            "insight": "Tidak ada aturan seperti itu. Menurut naskah, $P$ tereduksi dalam satu langkah ke $P'$ bila $P'$ diperoleh dengan kontraksi-$\\beta$ atas suatu subterm."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Apakah urutan kita mereduksi $G_0\\, \\overline{n_0} \\cdots$ dan $G_1\\, \\overline{n_0} \\cdots$ mengubah hasil akhir?",
+        "choices": [
+          {
+            "label": "Tidak, karena sifat Church–Rosser membuat bentuk normal tunggal.",
+            "nextId": "t9",
+            "insight": "Tepat. Jalan mana pun yang berakhir pada bentuk normal berakhir pada numeral yang sama."
+          },
+          {
+            "label": "Ya, urutan yang salah memberi numeral yang salah.",
+            "nextId": "t9",
+            "insight": "Tidak. Sifat Church–Rosser menjamin bahwa sebuah term punya paling banyak satu bentuk normal. Urutan hanya bisa memengaruhi apakah kita sampai, bukan ke mana kita sampai."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang misalkan $g_1(\\vec n)$ tak terdefinisi. Apa seharusnya terjadi pada $F\\, \\overline{\\vec n}$?",
+        "choices": [
+          {
+            "label": "Ia tak boleh punya bentuk normal, karena $f(\\vec n)$ juga tak terdefinisi.",
+            "nextId": "t10",
+            "insight": "Benar menurut definisi keterdefinisian-λ untuk fungsi parsial."
+          },
+          {
+            "label": "Ia tetap tereduksi ke numeral, karena fungsi dalam lain selesai.",
+            "nextId": "t10",
+            "insight": "Menurut definisi, bila $f(\\vec n)$ tak terdefinisi, $F\\, \\overline{\\vec n}$ harus tak punya bentuk normal. Komposisi tak terdefinisi bila salah satu $g_i$ tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan bila $H$ adalah $\\mathrm{Proj}^2_0$, yang membuang argumen keduanya?",
+        "choices": [
+          {
+            "label": "Maka $F\\, \\overline{\\vec n}$ tetap punya bentuk normal, padahal seharusnya tidak.",
+            "nextId": "t11",
+            "insight": "Tepat. Inilah jebakan yang tak dibahas naskah bagian ini, dan alasan bab keterdefinisian lambda memerlukan cara yang lebih hati-hati untuk fungsi parsial."
+          },
+          {
+            "label": "Maka $F\\, \\overline{\\vec n}$ tetap tak punya bentuk normal.",
+            "nextId": "t11",
+            "insight": "Tidak. $\\mathrm{Proj}^2_0\\, M\\, N \\to (\\lambda x_1.\\, M)\\, N \\to M$, dan $N$ dibuang tanpa pernah dihitung. Bila $M$ tereduksi ke numeral, seluruh term punya bentuk normal."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Jadi, untuk fungsi yang mana bukti naskah berjalan tanpa cela?",
+        "choices": [
+          {
+            "label": "Untuk fungsi total, misalnya semua fungsi rekursif primitif.",
+            "nextId": "t12",
+            "insight": "Benar. Di sana tak ada fungsi dalam yang tak terdefinisi, jadi jebakannya tak muncul."
+          },
+          {
+            "label": "Untuk semua fungsi parsial tanpa kecuali.",
+            "nextId": "t12",
+            "insight": "Tidak. Untuk fungsi parsial, fungsi luar yang membuang argumen bisa menutupi fungsi dalam yang tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka inilah yang kita pelajari, sahabatku. Komposisi fungsi terdefinisi-$\\lambda$ tidak butuh alat baru: term $F$ ditulis menurut definisi komposisinya, dengan abstraksi atas masukan dan aplikasi $H$ pada setiap $G_i\\, x_0 \\cdots x_{l-1}$. Substitusi menyalin masukan, reduksi di dalam subterm menyelesaikan setiap fungsi dalam, dan sifat Church–Rosser menjamin hasilnya tunggal. Tetapi bila fungsi-fungsinya parsial, kita harus waspada pada fungsi luar yang membuang argumen. Besok, ketika kita membahas rekursi primitif, kita akan butuh lebih dari menyatukan: kita perlu pasangan, dan kita perlu mengulang."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Aswar · Pemilin Sagu Palopo",
+    "authorHandle": "@aswar_pilinsagu",
+    "authorBio": "Mahasiswa informatika di Makassar. Tiap libur pulang ke Palopo, bantu warung kapurung nenek sepupu dan merawat Si Pilin, lengan robot pemilin sagu rakitan sendiri. Sedang belajar kalkulus lambda.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Dua hari nyari cara membuktikan fungsi terdefinisi lambda tertutup terhadap KOMPOSISI. Jawabannya ternyata ada di buku nota rangkap tiga warung kapurung nenek sepupuku. Utas:",
+        "likes": "934",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu: f dibentuk dengan komposisi dari h dan g₀, …, gₖ₋₁ kalau semua gᵢ membaca masukan yang sama, lalu h membaca hasil-hasil mereka. Warung Nene' persis begini: tiga meja (kuah, sayur, pilin sagu) membaca pesanan yang sama, meja saji menyatukan.",
+        "formula": "f(x_0, \\dots, x_{l-1}) = h(g_0(x_0, \\dots, x_{l-1}), \\dots, g_{k-1}(x_0, \\dots, x_{l-1}))",
+        "likes": "402",
+        "reposts": "77",
+        "reply": {
+          "handle": "@ola_notakuning",
+          "displayName": "Ola",
+          "time": "4 jam lalu",
+          "text": "Dan Nene' nggak pernah baca kertas pesanannya sama sekali"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Soalnya: kalau H, G₀, …, Gₖ₋₁ sudah mendefinisikan-λ h dan gᵢ, cari term F untuk f. Aku kira perlu trik kayak term pasangan. Ternyata buktinya di catatan kuliah cuma satu baris: tulis saja F persis seperti definisi komposisinya.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))",
+        "likes": "518",
+        "reposts": "103"
+      },
+      {
+        "index": 4,
+        "text": "3/ Tanpa singkatan, F itu cuma abstraksi dan aplikasi. Nggak ada pasangan, nggak ada kombinator. Kata naskahnya: bahasa kalkulus lambda sangat cocok untuk komposisi. Aku baca kalimat itu dua hari dan nggak percaya.",
+        "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})",
+        "likes": "377",
+        "reposts": "64",
+        "reply": {
+          "handle": "@nurlia_ulekkacang",
+          "displayName": "Nurlia",
+          "time": "3 jam lalu",
+          "text": "Kak, kurungnya jangan lupa. Kemarin kau tulis H G₀ x₀ tanpa kurung, Ola bingung",
+          "nestedReply": {
+            "handle": "@aswar_pilinsagu",
+            "displayName": "Aswar",
+            "time": "3 jam lalu",
+            "text": "Iya, aplikasi berasosiasi ke kiri. Tanpa kurung jadi (H G₀) x₀. Salah total, maaf"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Yang bikin aku ketawa: x₀ muncul k kali di badan F, sekali di depan tiap Gᵢ. Begitu F dikasih numeral, reduksi-β menyalin numeral itu ke semua tempat sekaligus. Substitusi = kertas karbon. Satu kali nulis, tiga lembar sama.",
+        "formula": "(\\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1))\\, \\overline{a}\\, \\overline{b} \\to (\\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1)\\, (G_1\\, \\overline{a}\\, x_1))\\, \\overline{b} \\to H\\, (G_0\\, \\overline{a}\\, \\overline{b})\\, (G_1\\, \\overline{a}\\, \\overline{b})",
+        "likes": "611",
+        "reposts": "138"
+      },
+      {
+        "index": 6,
+        "text": "5/ Memeriksanya (untuk fungsi total): salin, kerjakan, satukan. Substitusi dulu, tiap Gᵢ dengan numeral tereduksi ke numeral hasilnya, lalu H menyatukan. Meja mana yang selesai duluan nggak penting, karena sifat Church–Rosser bikin bentuk normal tunggal.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\twoheadrightarrow H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}",
+        "likes": "289",
+        "reposts": "52"
+      },
+      {
+        "index": 7,
+        "text": "6/ TAPI. Menjelang magrib Si Pilin macet, sagunya kekentalan. Mangkuk kapurung tertahan, benar. Lalu ada yang pesan kuah saja, dan Nene' antar tanpa nunggu Si Pilin. Untuk fungsi parsial: kalau H membuang argumen (kayak Proj), F bisa punya bentuk normal padahal f tak terdefinisi.",
+        "formula": "\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m} \\quad \\text{walaupun } N \\text{ tak punya bentuk normal}",
+        "likes": "456",
+        "reposts": "97",
+        "reply": {
+          "handle": "@ola_notakuning",
+          "displayName": "Ola",
+          "time": "2 jam lalu",
+          "text": "Jadi Nene' itu Proj berkacamata"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: komposisi adalah bahan paling ringan dalam bukti bahwa semua fungsi terhitung terdefinisi-λ. Untuk fungsi total, bukti satu baris itu aman. Untuk parsial, bab lanjutan pakai cara lebih hati-hati. Besok: rekursi primitif, yang beneran butuh pasangan. Nene' bilang itu kayak katering dua ratus porsi.",
+        "likes": "702",
+        "reposts": "166"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari warung kapurung di Palopo.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bukti terpendek kadang adalah bukti yang paling lama dicari.",
+        "resonance": "Bukti naskah hanya menulis $F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$."
+      },
+      {
+        "number": "02",
+        "text": "Bahasa yang pandai menyambung tak butuh jembatan tambahan.",
+        "resonance": "Term komposisi hanya memakai abstraksi dan aplikasi, tanpa pasangan atau kombinator."
+      },
+      {
+        "number": "03",
+        "text": "Satu goresan, tiga salinan: begitulah substitusi bekerja.",
+        "resonance": "Reduksi-$\\beta$ mengganti setiap kemunculan $x_j$ di badan $F$ dengan numeral yang sama."
+      },
+      {
+        "number": "04",
+        "text": "Yang menyatukan tak perlu membaca pesanan.",
+        "resonance": "Fungsi luar $h$ hanya melihat hasil $g_0(\\vec x), \\dots, g_{k-1}(\\vec x)$."
+      },
+      {
+        "number": "05",
+        "text": "Urutan kerja boleh berbeda; hidangan di ujung tetap satu.",
+        "resonance": "Sifat Church–Rosser: bentuk normal sebuah term, bila ada, tunggal."
+      },
+      {
+        "number": "06",
+        "text": "Hidangan yang butuh meja yang tak pernah selesai memang tak boleh tersaji.",
+        "resonance": "Bila suatu $g_i(\\vec n)$ tak terdefinisi, komposisi $f(\\vec n)$ juga tak terdefinisi."
+      },
+      {
+        "number": "07",
+        "text": "Tangan yang menyisihkan tanpa melihat bisa menutupi yang tak pernah datang.",
+        "resonance": "$\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m}$ walaupun $N$ tak punya bentuk normal: jebakan untuk fungsi parsial."
+      },
+      {
+        "number": "08",
+        "text": "Menyatukan adalah kebiasaan paling mudah, tetapi tanpanya warung tak jalan.",
+        "resonance": "Komposisi adalah bahan paling ringan dalam bukti bahwa setiap fungsi terhitung parsial terdefinisi-λ."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Putar, Lepas, Serahkan",
+    "subtitle": "Catatan batin Si Pilin, lengan robot pemilin sagu di warung kapurung Palopo, dari lembar nota kuning pertama pada pagi berangin sampai putaran yang tak mau berhenti menjelang magrib",
+    "paragraphs": [
+      "Lembar kuning dijepit di depan mata kacaku, dua baris, tiga dan sedang, aku tidak tahu apa itu tiga, yang kutahu hanya putar, lepas, putar, lepas, putar, lepas, tiga kali lalu berhenti, Kak Aswar bilang itu cara angka hidup di dalam diriku, angka sebagai pengulangan, numeral yang mengulang tanganku, dan di sebelah kiriku panci Ambo' Tang berbuih, di sebelah kiri lagi pisau Kak Nurlia mengetuk talenan, tok tok tok, dan kami bertiga membaca tulisan yang sama, sama persis, sampai coretan kecil di angka tiga, karena kertas karbon biru itu tidak pernah bohong, satu goresan Ola menjadi tiga lembar, dan aku tidak pernah bertemu lembar putih atau lembar merah muda tapi aku tahu isinya, karena isinya isiku.",
+      "Bola sagu bening bergulir dari sumpitku ke piring, piring berpindah ke meja saji, dan di sana tangan Nene' Sapurah menunggu, tangan yang tidak pernah membaca pesanan, tangan yang hanya menerima, sagu di dasar, sayur di atas, kuah disiram, kacang ditabur, dan aku tidak pernah tahu apakah aku selesai lebih dulu dari Ambo' Tang atau sesudahnya, tidak penting, kata Kak Aswar, mangkuknya tetap sama, ada sifat yang namanya Church–Rosser, dua jalan selalu bertemu lagi, dan aku suka itu, karena aku lengan yang lambat dan aku takut menjadi yang terakhir, tapi menjadi yang terakhir tidak mengubah mangkuk, yang penting aku datang, yang penting aku selesai, lalu Kak Aswar memasang lengan kedua di sampingku dan lengan itu memilin ulang hasilku, aku menjadi masukan bagi yang lain, satu mesin menerima hasil mesin lain, dan anak kecil berseragam merah putih menghitung bola di mangkuknya dan tersenyum.",
+      "Sore ini adonannya terlalu kental, sumpitku masuk dan tidak bisa keluar, putar, putar, putar, tidak ada lepas, aku menunggu lepas dan lepas tidak datang, putar, mangkuk-mangkuk kapurung menunggu di meja saji dan Nene' Sapurah tidak menyatukan apa pun, benar, kata Kak Aswar sambil berjongkok di sampingku dengan obeng di tangan, kalau satu meja tidak pernah selesai, hidangannya juga tidak boleh jadi, aku tidak punya bentuk normal sore ini, putar, lalu ada suara ibu dan anak, kuah saja, dan tangan Nene' bergerak tanpa menungguku, menyisihkanku tanpa melihat, dan mangkuk kuah itu pergi, dan aku masih berputar, dan Kak Aswar menulis sesuatu dengan huruf kecil di bukunya, jebakan, katanya, fungsi parsial, lalu ia membuka tutup sendiku dan menambahkan sedikit air hangat ke adonan, dan sumpitku, akhirnya, lepas."
+    ]
+  },
+  "song": {
+    "title": "Salin, Kerjakan, Satukan",
+    "artist": "Grup Kacaping Teluk Bone",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Kesepuluh",
+    "tempo": "96 BPM · Petikan kacaping yang riang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/komposisi-terdefinisi-lambda/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Angin teluk masuk ke warung pagi,",
+          "tiga meja berderet menanti,",
+          "satu kertas ditulis dengan tekan,",
+          "tiga lembar sama di tangan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kuah, sayur, sagu yang bening,",
+          "tiap meja kerja sendiri hening,",
+          "nenek di ujung tak baca pesan,",
+          "ia menunggu hasil untuk disatukan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Salin, kerjakan, satukan,",
+          "tak perlu alat, tak perlu simpanan,",
+          "lambda membuka, aplikasi menyambung,",
+          "mangkuk di muara tak pernah bingung."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Angka masuk ke setiap tempat,",
+          "karbon biru menyalin cepat,",
+          "meja mana pun boleh duluan,",
+          "hasilnya satu, tak bercabang jalan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Magrib tiba, lengan berputar,",
+          "sagu kental tak mau keluar,",
+          "hati-hati tangan yang menyisihkan,",
+          "yang tak selesai jangan disajikan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Salin, kerjakan, satukan,", "warung tutup, lampu dipadamkan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan kacaping, kecapi petik Bugis berbadan panjang seperti perahu, diiringi gendang kecil dan suara sendok yang diketuk ke mangkuk. Bait pertama adalah penyalinan masukan: satu kertas, tiga lembar yang sama. Bait kedua adalah fungsi dalam yang bekerja sendiri-sendiri dan fungsi luar yang hanya menunggu hasil. Reff merangkum bukti naskah: komposisi tidak butuh alat baru, cukup abstraksi dan aplikasi. Bait ketiga adalah reduksi-β yang menyalin numeral dan sifat Church–Rosser yang membuat hasil tunggal. Bridge adalah jebakan fungsi parsial: fungsi dalam yang tak pernah selesai, dan fungsi luar yang membuang argumen. Iramanya sengaja riang dan berulang, seperti tiga tangan yang bekerja bersamaan di warung yang ramai."
+  },
+  "guidedImagery": {
+    "title": "Dari Subuh ke Dapur Terapung",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pelabuhan Palopo pada subuh hari ke sebuah warung kapurung, melewati pagi yang sibuk, tengah hari yang penuh, magrib yang tersendat, sampai malam ketika sebuah mimpi menunjukkan dapur terapung di atas Teluk Bone, dan merasakan bagaimana satu pesan bisa disalin, dikerjakan, lalu disatukan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Tanjung Ringgit",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dermaga kayu Pelabuhan Tanjung Ringgit pada subuh hari. Langit di atas Teluk Bone baru berubah dari nila tua ke emas pucat. Perahu-perahu nelayan merapat pelan, lampu mereka masih menyala. Bau garam dan solar bercampur dengan suara azan yang sayup dari arah kota. Seorang lelaki mengangkat keranjang ikan ke atas dermaga.",
+        "sensoryCue": "Rasakan angin laut yang sejuk di pipimu dan dengarkan kayu dermaga berderit di bawah kakimu.",
+        "image": "/images/komposisi-terdefinisi-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila beberapa fungsi sudah punya term lambda, bagaimana menulis term untuk fungsi yang dirakit dari mereka?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Goresan, Tiga Lembar",
+        "durationSeconds": 35,
+        "prompt": "Sekarang kamu berada di warung kapurung yang baru buka. Di depanmu ada buku nota rangkap tiga: lembar putih, merah muda, kuning, dengan kertas karbon biru di antaranya. Tuliskan sebuah pesanan dengan pulpen yang kau tekan kuat. Robek ketiga lembarnya. Lihatlah: tulisannya sama persis. Berikan satu lembar ke setiap meja, dan perhatikan tiga tangan yang membaca pesan yang sama.",
+        "sensoryCue": "Rasakan tekanan pulpen di ujung jarimu dan dengar bunyi kertas yang dirobek.",
+        "image": "/images/komposisi-terdefinisi-lambda/section-karbon.webp",
+        "conceptAnchor": "Reduksi-$\\beta$ menyalin numeral masukan ke setiap kemunculan $x_j$ di badan $F$, sekali di depan setiap $G_i$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tiga Arus ke Satu Meja",
+        "durationSeconds": 40,
+        "prompt": "Tengah hari. Cahaya menembus celah atap seng dan jatuh di atas tiga meja yang sibuk. Dari meja pertama datang semangkuk kuah yang mengepul, dari meja kedua seikat sayur hijau, dari meja ketiga sepiring bola sagu bening. Ketiganya bergerak menuju meja saji, seperti tiga anak sungai menuju satu muara. Di sana sepasang tangan tua menyatukannya tanpa membaca satu kertas pun.",
+        "sensoryCue": "Hirup aroma kuah asam pedas dan rasakan hangat uapnya di wajahmu.",
+        "image": "/images/komposisi-terdefinisi-lambda/section-mangkuk.webp",
+        "conceptAnchor": "Setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ tereduksi ke $\\overline{m_i}$, lalu $H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{l-1})}$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lengan yang Tak Berhenti",
+        "durationSeconds": 40,
+        "prompt": "Menjelang magrib, lampu gantung baru dinyalakan. Di meja ketiga, sebuah lengan kayu bersendi kuningan terus berputar di atas adonan sagu yang terlalu kental. Ia tidak berhenti, dan ia tidak pernah melepaskan satu bola pun. Mangkuk-mangkuk di meja saji menunggu. Lalu perhatikan: semangkuk kuah saja tetap diantarkan kepada seorang anak, tanpa menunggu lengan itu.",
+        "sensoryCue": "Dengarkan dengung pelan sendi yang terus berputar dan rasakan udara sore yang mulai sejuk.",
+        "image": "/images/komposisi-terdefinisi-lambda/section-macet.webp",
+        "conceptAnchor": "Bila suatu $g_i(\\vec n)$ tak terdefinisi, $F\\, \\overline{\\vec n}$ seharusnya tak punya bentuk normal; fungsi luar yang membuang argumen bisa menutupi hal itu."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dapur di Atas Teluk",
+        "durationSeconds": 35,
+        "prompt": "Malam. Warung sudah tutup, dan kamu tertidur di bangku kayu. Dalam mimpimu, warung itu mengapung di atas Teluk Bone, jauh di masa depan. Puluhan lengan kayu bekerja di puluhan meja di bawah lampu emas, dan dari setiap meja sebuah rel kecil berkelok turun seperti anak sungai. Ikuti satu rel dengan matamu. Semuanya bermuara di satu meja di tengah, dan mangkuk yang tiba di sana selalu sama, rel mana pun yang ditempuh.",
+        "sensoryCue": "Rasakan ayunan lembut lantai yang mengapung dan dengarkan gemericik rel-rel yang mengalir bersamaan.",
+        "image": "/images/komposisi-terdefinisi-lambda/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Sifat Church–Rosser: jalan reduksi mana pun yang berakhir pada bentuk normal sampai di numeral yang sama."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang komposisi fungsi terdefinisi lambda: apa yang dibuktikan lema, bagaimana term $F$ ditulis dan dibaca tanpa singkatan, bagaimana masukan disalin oleh substitusi, bagaimana memeriksa reduksinya, peran sifat Church–Rosser, jebakan untuk fungsi parsial, dan tempat lema ini dalam bukti bahwa setiap fungsi terhitung terdefinisi lambda.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bahwa fungsi-fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi: bila $h, g_0, \\dots, g_{k-1}$ terdefinisi-$\\lambda$, maka $f(\\vec x) = h(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$ juga terdefinisi-$\\lambda$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti sebuah fungsi terdefinisi lambda?",
+        "answer": "Ada term $F$ sehingga untuk setiap masukan, $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke numeral nilai fungsi bila nilai itu terdefinisi, dan tak punya bentuk normal bila tak terdefinisi.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu komposisi dalam konteks ini?",
+        "answer": "Cara membentuk fungsi yang sama dengan di bab fungsi rekursif: setiap $g_i$ membaca masukan yang sama $x_0, \\dots, x_{l-1}$, lalu $h$ membaca $k$ hasilnya.",
+        "formula": "f(x_0, \\dots, x_{l-1}) = h(g_0(x_0, \\dots, x_{l-1}), \\dots, g_{k-1}(x_0, \\dots, x_{l-1}))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa bukti naskah?",
+        "answer": "Definisikan $F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))$. Naskah menambahkan bahwa bahasa kalkulus lambda sangat cocok untuk menyatakan komposisi. Hanya itu.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa buktinya begitu pendek?",
+        "answer": "Karena aplikasi dalam kalkulus lambda sudah merupakan cara menyambung hasil satu term ke term lain, dan abstraksi sudah merupakan cara menerima masukan. Komposisi hanya memakai kedua hal itu, tanpa alat tambahan."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa arti kata tertutup dalam lema ini?",
+        "answer": "Merakit fungsi-fungsi dari kumpulan $\\mathcal{L}$ semua fungsi terdefinisi-$\\lambda$ dengan komposisi selalu menghasilkan anggota $\\mathcal{L}$ lagi.",
+        "formula": "\\mathcal{L} = \\{ f \\mid f \\text{ terdefinisi-}\\lambda \\}, \\qquad h, g_0, \\dots, g_{k-1} \\in \\mathcal{L} \\;\\Longrightarrow\\; h \\circ (g_0, \\dots, g_{k-1}) \\in \\mathcal{L}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $F(x_0, \\dots, x_{l-1}) = \\dots$ di naskah?",
+        "answer": "Konvensi naskah: itu singkatan untuk $F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, \\dots$, dan $G_i(x_0, \\dots, x_{l-1})$ singkatan untuk aplikasi $G_i\\, x_0 \\cdots x_{l-1}$.",
+        "formula": "M(x, y, z) \\;\\text{ berarti }\\; M\\, x\\, y\\, z, \\qquad M(x, y, z) = \\dots \\;\\text{ berarti }\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $F$ ditulis tanpa singkatan?",
+        "answer": "Sebagai $l$ abstraksi berturut-turut yang badannya $H$ diaplikasikan pada $k$ term $G_i\\, x_0 \\cdots x_{l-1}$, masing-masing dalam kurung.",
+        "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $G_i\\, x_0 \\cdots x_{l-1}$ harus dikurung?",
+        "answer": "Aplikasi berasosiasi ke kiri. Tanpa kurung, $H\\, G_0\\, x_0$ dibaca $(H\\, G_0)\\, x_0$: $H$ diberi term $G_0$ mentah, bukan hasil $G_0\\, x_0$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang $\\twoheadrightarrow$ dan $\\to$?",
+        "answer": "$P \\to P'$ berarti $P$ tereduksi-$\\beta$ ke $P'$ dalam satu langkah, dengan mengontraksi satu redeks. $P \\twoheadrightarrow P'$ berarti tereduksi dalam nol langkah atau lebih."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Apakah $k$ dan $l$ harus sama?",
+        "answer": "Tidak. $k$ adalah banyaknya fungsi dalam (aritas $h$), dan $l$ adalah banyaknya masukan (aritas setiap $g_i$ dan $f$). Misalnya $f(x) = \\mathrm{Proj}^2_0(\\mathrm{Succ}(x), \\mathrm{Succ}(\\mathrm{Succ}(x)))$ punya $k = 2$ dan $l = 1$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Perlukah term pasangan untuk komposisi?",
+        "answer": "Tidak. Pasangan baru diperlukan di bagian berikutnya, untuk rekursi primitif, tempat kita harus membawa nilai lama dan nilai baru sekaligus selama iterasi."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah term F hasil lema selalu yang terpendek?",
+        "answer": "Tidak. Lema hanya menjamin ada satu term. Misalnya untuk $2x$, lema memberi $\\lambda x.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^1_0\\, x)\\, (\\mathrm{Proj}^1_0\\, x)$, padahal $\\lambda x.\\, \\mathrm{Add}\\, x\\, x$ juga bekerja."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $H$ atau $G_i$ memuat $x_0$ sebagai variabel bebas?",
+        "answer": "Tidak boleh, karena substitusi akan mengubah isi $H$ atau $G_i$. Term pendefinisi biasanya tertutup; bila tidak, ganti nama variabel terikat di $F$ dengan konversi-$\\alpha$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti ini juga benar untuk fungsi parsial?",
+        "answer": "Tidak selalu, dan naskah bagian ini tidak membahasnya. Bila $H$ membuang argumen, $F\\, \\overline{\\vec n}$ bisa punya bentuk normal walaupun suatu $g_i(\\vec n)$ tak terdefinisi. Untuk fungsi total, termasuk semua fungsi rekursif primitif, bukti ini aman.",
+        "formula": "\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m} \\quad \\text{walaupun } N \\text{ tak punya bentuk normal}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah $H$ dan $G_i$ harus dalam bentuk normal?",
+        "answer": "Tidak. Definisi hanya menuntut bahwa $H$ dan $G_i$ yang diaplikasikan pada numeral tereduksi ke numeral yang tepat. Term itu sendiri boleh memuat redeks."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa hubungan kertas karbon dengan kalkulus lambda?",
+        "answer": "Di buku nota rangkap tiga, satu tulisan menjadi tiga lembar yang sama. Di kalkulus lambda, reduksi-$\\beta$ menaruh numeral yang sama di setiap kemunculan $x_j$, sekali di depan setiap $G_i$. Substitusi adalah kertas karbonnya."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa Nene' Sapurah tak pernah membaca pesanan?",
+        "answer": "Karena ia adalah fungsi luar $H$. Dalam komposisi, $h$ hanya menerima hasil $g_0, \\dots, g_{k-1}$, tak pernah masukan asli."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana memastikan F benar-benar tereduksi ke numeral yang tepat?",
+        "answer": "Untuk fungsi total: substitusi, lalu setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow \\overline{m_i}$ di dalam argumen $H$, lalu $H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}$. Bab keterdefinisian lambda menjadikan pemeriksaan ini latihan.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\twoheadrightarrow H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa peran sifat Church–Rosser di sini?",
+        "answer": "Ia menjamin bentuk normal tunggal, sehingga urutan kita mereduksi fungsi-fungsi dalam tidak mengubah numeral akhir. Ia tidak menjamin setiap urutan berakhir.",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow P \\text{ dan } N_2 \\twoheadrightarrow P"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana komposisi dibuktikan untuk keterwakilan dalam $\\mathbf{Q}$, dan apa bedanya?",
+        "answer": "Di $\\mathbf{Q}$, hasil antara harus dinamai $y_0, \\dots, y_{k-1}$ dan diikat kuantor eksistensial. Di kalkulus lambda, $G_i\\, x_0 \\cdots x_{l-1}$ langsung ditaruh sebagai argumen $H$; hasil antara tak perlu nama.",
+        "formula": "\\varphi_f(x_0, \\dots, x_{l-1}, y) \\equiv \\exists y_0 \\cdots \\exists y_{k-1}\\; (\\varphi_{g_0}(\\vec x, y_0) \\land \\dots \\land \\varphi_{g_{k-1}}(\\vec x, y_{k-1}) \\land \\varphi_h(y_0, \\dots, y_{k-1}, y))"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Di mana lema ini dipakai?",
+        "answer": "Dalam bukti bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$: lewat teorema bentuk normal Kleene, cukup fungsi dasar terdefinisi-$\\lambda$ dan ketertutupan terhadap komposisi, rekursi primitif, dan minimisasi. Lema ini bahan kedua dan paling ringan.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{setiap fungsi terhitung parsial terdefinisi-}\\lambda"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa yang terjadi bila F diberi satu masukan saja?",
+        "answer": "Berkat currying, $F\\, \\overline{a}$ tereduksi ke term yang menunggu masukan berikutnya, dengan $\\overline{a}$ sudah tersalin ke semua fungsi dalam. Untuk fungsi total, term itu mendefinisikan-$\\lambda$ fungsi $x_1 \\mapsto f(a, x_1)$.",
+        "formula": "F\\, \\overline{a} \\twoheadrightarrow \\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)"
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Bolehkah lema dipakai berulang kali?",
+        "answer": "Boleh. Hasil komposisi terdefinisi-$\\lambda$, jadi bisa menjadi $h$ atau $g_i$ dalam komposisi berikutnya. Dengan induksi, setiap fungsi yang dirakit dari fungsi dasar hanya dengan komposisi terdefinisi-$\\lambda$.",
+        "formula": "f(x) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x)) \\quad\\leadsto\\quad F = \\lambda x.\\, \\mathrm{Succ}\\, ((\\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, x)\\, x)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang ketertutupan fungsi terdefinisi lambda terhadap komposisi: lema dan buktinya yang hanya satu kalimat, beserta pengingat numeral Church, arti terdefinisi lambda, dan konvensi notasi fungsi dari bagian-bagian sebelumnya. Sesudahnya ada catatan untuk pemula: term tanpa singkatan, pemeriksaan reduksi untuk fungsi total, syarat variabel segar, peran sifat Church–Rosser, empat contoh yang dihitung sampai bentuk normal, jebakan untuk fungsi parsial, perbandingan dengan keterwakilan dalam Q, dan lima latihan tambahan dengan jawaban singkat. Catatan-catatan itu bukan bagian naskah.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengingat: Numeral Church",
+        "body": "Untuk setiap bilangan asli $n$, numeral Church $\\overline{n}$ adalah term lambda $\\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))$, dengan $n$ buah $x$. Numeral adalah iterator: diberi $f$, $\\overline{n}$ mengembalikan fungsi yang membawa $y$ ke $f^n(y)$. Setiap numeral normal.",
+        "formula": "\\overline{n} = \\lambda x.\\, \\lambda y.\\, x(x(\\cdots x(y)\\cdots))"
+      },
+      {
+        "kind": "defn",
+        "title": "Pengingat: Terdefinisi Lambda",
+        "body": "Misalkan $f(x_0, \\dots, x_{k-1})$ fungsi parsial dari $\\mathbb{N}$ ke $\\mathbb{N}$. Term $F$ mendefinisikan-$\\lambda$ fungsi $f$ jika dan hanya jika untuk setiap barisan bilangan asli $n_0, \\dots, n_{k-1}$, term $F\\, \\overline{n_0} \\cdots \\overline{n_{k-1}}$ tereduksi ke $\\overline{f(n_0, \\dots, n_{k-1})}$ bila $f(n_0, \\dots, n_{k-1})$ terdefinisi, dan tak punya bentuk normal bila tidak.",
+        "formula": "F\\, \\overline{n_0}\\, \\overline{n_1} \\cdots \\overline{n_{k-1}} \\twoheadrightarrow \\overline{f(n_0, n_1, \\dots, n_{k-1})}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengingat: Konvensi Notasi",
+        "body": "Supaya bukti lebih mudah dibaca, kita menulis $M(x, y, z)$ untuk $M\\, x\\, y\\, z$. Walaupun sugestif, ingatlah bahwa term kalkulus lambda tanpa tipe tidak punya aritas; untuk term $M$ yang sama, menulis $M(x, y)$ dan $M(x, y, z, w)$ sama masuk akalnya. Notasi ini menandai bahwa kita memperlakukan $M$ sebagai fungsi tiga variabel. Dengan cara serupa, kita berkata \"definisikan $M$ dengan $M(x, y, z) = \\dots$\" untuk \"definisikan $M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots$\".",
+        "formula": "M(x, y, z) \\;\\text{ berarti }\\; M\\, x\\, y\\, z, \\qquad M(x, y, z) = \\dots \\;\\text{ berarti }\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Fungsi-fungsi yang terdefinisi lambda tertutup terhadap komposisi."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Misalkan $f$ didefinisikan dengan komposisi dari $h, g_0, \\dots, g_{k-1}$. Dengan menganggap $h, g_0, \\dots, g_{k-1}$ berturut-turut didefinisikan secara lambda oleh $H, G_0, \\dots, G_{k-1}$, kita perlu menemukan term $F$ yang mendefinisikan-$\\lambda$ fungsi $f$. Tetapi kita cukup mendefinisikan $F$ dengan persamaan di bawah. Dengan kata lain, bahasa kalkulus lambda sangat cocok untuk menyatakan komposisi.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Term Tanpa Singkatan",
+        "body": "Menurut konvensi notasi, term $F$ adalah $l$ abstraksi atas $x_0, \\dots, x_{l-1}$ yang badannya $H$ diaplikasikan pada $k$ term $G_i\\, x_0 \\cdots x_{l-1}$. Kurung di sekitar setiap $G_i\\, x_0 \\cdots x_{l-1}$ penting, karena aplikasi berasosiasi ke kiri. Term ini hanya memakai abstraksi dan aplikasi; tidak ada pasangan atau kombinator.",
+        "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Memeriksa Reduksi untuk Fungsi Total",
+        "body": "Naskah tidak menuliskan pemeriksaan ini. Misalkan semua fungsi total. Pertama, $l$ langkah reduksi-$\\beta$ menyalin $\\overline{n_j}$ ke setiap kemunculan $x_j$. Kedua, karena $G_i$ mendefinisikan-$\\lambda$ fungsi $g_i$, setiap $G_i\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ tereduksi ke $\\overline{m_i}$ dengan $m_i = g_i(n_0, \\dots, n_{l-1})$; reduksi ini sah di dalam argumen $H$ karena kontraksi boleh dikerjakan pada subterm mana pun. Ketiga, $H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}}$ tereduksi ke $\\overline{h(m_0, \\dots, m_{k-1})} = \\overline{f(n_0, \\dots, n_{l-1})}$.",
+        "formula": "F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}} \\twoheadrightarrow H\\, (G_0\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\cdots (G_{k-1}\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}) \\twoheadrightarrow H\\, \\overline{m_0} \\cdots \\overline{m_{k-1}} \\twoheadrightarrow \\overline{h(m_0, \\dots, m_{k-1})}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Variabel Segar",
+        "body": "Variabel $x_0, \\dots, x_{l-1}$ di $F$ harus tidak muncul bebas di $H$ dan $G_i$; kalau muncul, substitusi akan mengubah isi $H$ atau $G_i$. Term pendefinisi biasanya tertutup, dan bila tidak, konversi-$\\alpha$ mengganti nama variabel terikat di $F$.",
+        "formula": "x_0, \\dots, x_{l-1} \\notin \\mathrm{FV}(H) \\cup \\mathrm{FV}(G_0) \\cup \\dots \\cup \\mathrm{FV}(G_{k-1})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Reduksi dan Sifat Church–Rosser",
+        "body": "Fungsi-fungsi dalam boleh direduksi dalam urutan apa pun. Karena sifat Church–Rosser, sebuah term punya paling banyak satu bentuk normal, jadi setiap jalan reduksi dari $F\\, \\overline{n_0} \\cdots \\overline{n_{l-1}}$ yang berakhir pada bentuk normal berakhir pada numeral yang sama. Sifat ini tidak menjamin setiap jalan berakhir.",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Longrightarrow\\; \\text{ada } P \\text{ dengan } N_1 \\twoheadrightarrow P \\text{ dan } N_2 \\twoheadrightarrow P"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Tambah Dua",
+        "body": "Fungsi $x + 2 = \\mathrm{Succ}(\\mathrm{Succ}(x))$ adalah komposisi dengan $k = l = 1$. Dengan $\\mathrm{Succ} = \\lambda u.\\, \\lambda x.\\, \\lambda y.\\, x(u\\, x\\, y)$ dan $\\mathrm{Succ}\\, \\overline{n} \\twoheadrightarrow \\overline{n+1}$, term $F = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)$ memberi $F\\, \\overline{1} \\twoheadrightarrow \\overline{3}$.",
+        "formula": "F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Proyeksi di Dalam Komposisi",
+        "body": "Fungsi $f(x_0, x_1) = x_1 + 1 = \\mathrm{Succ}(\\mathrm{Proj}^2_1(x_0, x_1))$. Dengan $\\mathrm{Proj}^2_1 = \\lambda x_0.\\, \\lambda x_1.\\, x_1$, term $F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, x_0\\, x_1)$ memberi $F\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\overline{1}$.",
+        "formula": "F\\, \\overline{2}\\, \\overline{0} \\twoheadrightarrow \\mathrm{Succ}\\, (\\mathrm{Proj}^2_1\\, \\overline{2}\\, \\overline{0}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Dua Fungsi Dalam",
+        "body": "Fungsi $f(x) = \\mathrm{Proj}^2_0(\\mathrm{Succ}(x), \\mathrm{Succ}(\\mathrm{Succ}(x)))$, dengan $k = 2$ dan $l = 1$. Term $F = \\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, x))$. Dengan mengerjakan redeks terluar lebih dulu, argumen kedua dibuang tanpa dihitung; mengerjakan argumen kedua lebih dulu juga berakhir di $\\overline{1}$.",
+        "formula": "F\\, \\overline{0} \\to \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, \\overline{0})\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})) \\to (\\lambda x_1.\\, \\mathrm{Succ}\\, \\overline{0})\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{0})) \\to \\mathrm{Succ}\\, \\overline{0} \\twoheadrightarrow \\overline{1}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 4: Menggandakan (Pengayaan)",
+        "body": "Term $\\mathrm{Add} = \\lambda m.\\, \\lambda n.\\, \\lambda x.\\, \\lambda y.\\, m\\, x\\, (n\\, x\\, y)$ bukan dari naskah bagian ini; ia mendefinisikan-$\\lambda$ penjumlahan karena $\\mathrm{Add}\\, \\overline{a}\\, \\overline{b} \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, x^a(x^b(y))$. Komposisi $2x = \\mathrm{Add}(\\mathrm{Proj}^1_0(x), \\mathrm{Proj}^1_0(x))$ didefinisikan oleh $\\mathrm{Ganda} = \\lambda x.\\, \\mathrm{Add}\\, (\\mathrm{Proj}^1_0\\, x)\\, (\\mathrm{Proj}^1_0\\, x)$.",
+        "formula": "\\mathrm{Ganda}\\, \\overline{2} \\twoheadrightarrow \\mathrm{Add}\\, \\overline{2}\\, \\overline{2} \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, \\overline{2}\\, x\\, (\\overline{2}\\, x\\, y) \\twoheadrightarrow \\lambda x.\\, \\lambda y.\\, x(x(x(x(y)))) = \\overline{4}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi Parsial",
+        "body": "Naskah bagian ini tidak membahas hal ini. Bila suatu $g_i(\\vec n)$ tak terdefinisi, komposisi $f(\\vec n)$ tak terdefinisi, sehingga $F\\, \\overline{\\vec n}$ seharusnya tak punya bentuk normal. Tetapi bila $H$ membuang argumen itu, misalnya $H = \\mathrm{Proj}^2_0$, term $F\\, \\overline{\\vec n}$ tetap punya bentuk normal. Untuk fungsi total masalah ini tak ada. Bab keterdefinisian lambda kembali ke soal ini dan menyebutkan bahwa ada cara, lebih rumit, untuk mendefinisikan semua fungsi rekursif parsial sehingga nilai tak terdefinisi diwakili term tanpa bentuk normal.",
+        "formula": "\\mathrm{Proj}^2_0\\, \\overline{m}\\, N \\twoheadrightarrow \\overline{m} \\quad \\text{walaupun } N \\text{ tak punya bentuk normal}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dibandingkan dengan Keterwakilan dalam Q",
+        "body": "Di bab keterwakilan, komposisi fungsi terwakili dalam $\\mathbf{Q}$ butuh formula yang menamai hasil antara dengan variabel terikat kuantor eksistensial. Di kalkulus lambda, hasil antara tak perlu nama: $G_i\\, x_0 \\cdots x_{l-1}$ langsung menjadi argumen $H$.",
+        "formula": "\\varphi_f(x_0, \\dots, x_{l-1}, y) \\equiv \\exists y_0 \\cdots \\exists y_{k-1}\\; (\\varphi_{g_0}(\\vec x, y_0) \\land \\dots \\land \\varphi_{g_{k-1}}(\\vec x, y_{k-1}) \\land \\varphi_h(y_0, \\dots, y_{k-1}, y))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tempat Lema dalam Bukti Besar",
+        "body": "Menurut naskah, untuk menunjukkan bahwa setiap fungsi terhitung parsial terdefinisi-$\\lambda$, lewat teorema bentuk normal Kleene cukup ditunjukkan bahwa fungsi dasar terdefinisi-$\\lambda$ dan bahwa fungsi terdefinisi-$\\lambda$ tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Lema ini bahan kedua. Rekursi primitif membutuhkan term pasangan; minimisasi membutuhkan kombinator titik tetap.",
+        "formula": "\\text{dasar} + \\text{komposisi} + \\text{rekursi primitif} + \\text{minimisasi} \\;\\Longrightarrow\\; \\text{setiap fungsi terhitung parsial terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arti Tertutup",
+        "body": "Kumpulan fungsi $\\mathcal{L}$ tertutup terhadap komposisi bila komposisi anggota-anggota $\\mathcal{L}$ selalu anggota $\\mathcal{L}$. Karena fungsi rekursif primitif adalah kumpulan terkecil yang memuat fungsi dasar dan tertutup terhadap komposisi dan rekursi primitif, cukup ditunjukkan bahwa $\\mathcal{L}$ memuat fungsi dasar dan tertutup terhadap kedua cara itu.",
+        "formula": "\\mathcal{L} = \\{ f \\mid f \\text{ terdefinisi-}\\lambda \\}, \\qquad h, g_0, \\dots, g_{k-1} \\in \\mathcal{L} \\;\\Longrightarrow\\; h \\circ (g_0, \\dots, g_{k-1}) \\in \\mathcal{L}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Reduksi Lengkap Tambah Dua",
+        "body": "Untuk $F = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)$: $F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1})$. Subterm $\\mathrm{Succ}\\, \\overline{1} \\to \\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y)$, dan $\\overline{1}\\, x\\, y \\to (\\lambda y.\\, x(y))\\, y \\to x(y)$, jadi subterm itu menjadi $\\overline{2}$. Dengan cara yang sama, $\\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}$.",
+        "formula": "F\\, \\overline{1} \\to \\mathrm{Succ}\\, (\\mathrm{Succ}\\, \\overline{1}) \\to \\mathrm{Succ}\\, (\\lambda x.\\, \\lambda y.\\, x(\\overline{1}\\, x\\, y)) \\twoheadrightarrow \\mathrm{Succ}\\, (\\lambda x.\\, \\lambda y.\\, x(x(y))) = \\mathrm{Succ}\\, \\overline{2} \\twoheadrightarrow \\overline{3}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Aplikasi Sebagian",
+        "body": "Dengan $l = 2$, $F\\, \\overline{a}$ tereduksi dalam satu langkah ke $\\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)$. Untuk fungsi total, term ini mendefinisikan-$\\lambda$ fungsi $x_1 \\mapsto f(a, x_1)$.",
+        "formula": "F\\, \\overline{a} \\twoheadrightarrow \\lambda x_1.\\, H\\, (G_0\\, \\overline{a}\\, x_1) \\cdots (G_{k-1}\\, \\overline{a}\\, x_1)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Komposisi Berulang",
+        "body": "Hasil komposisi bisa menjadi fungsi dalam atau luar bagi komposisi berikutnya. Dengan induksi pada banyaknya langkah pembentukan, setiap fungsi yang dirakit dari $\\mathrm{Zero}$, $\\mathrm{Succ}$, dan $\\mathrm{Proj}^n_i$ hanya dengan komposisi terdefinisi-$\\lambda$.",
+        "formula": "f(x) = \\mathrm{Succ}(\\mathrm{Proj}^2_0(\\mathrm{Succ}(x), x)) \\quad\\leadsto\\quad F = \\lambda x.\\, \\mathrm{Succ}\\, ((\\lambda x.\\, \\mathrm{Proj}^2_0\\, (\\mathrm{Succ}\\, x)\\, x)\\, x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Proyeksi Pertama",
+        "body": "Tuliskan term yang mendefinisikan-$\\lambda$ fungsi $f(x_0, x_1) = x_0 + 1$ sebagai komposisi, lalu reduksi $F\\, \\overline{1}\\, \\overline{5}$. (Jawaban: $F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_0\\, x_0\\, x_1)$; $F\\, \\overline{1}\\, \\overline{5} \\twoheadrightarrow \\mathrm{Succ}\\, (\\mathrm{Proj}^2_0\\, \\overline{1}\\, \\overline{5}) \\twoheadrightarrow \\mathrm{Succ}\\, \\overline{1} \\twoheadrightarrow \\overline{2}$.)",
+        "formula": "F = \\lambda x_0.\\, \\lambda x_1.\\, \\mathrm{Succ}\\, (\\mathrm{Proj}^2_0\\, x_0\\, x_1)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dua Cara Tambah Tiga",
+        "body": "Tuliskan term untuk $x + 3$ sebagai $\\mathrm{Succ}(\\mathrm{Succ}(\\mathrm{Succ}(x)))$, dan sebagai komposisi $\\mathrm{Succ}$ dengan term $P_2$ untuk $x + 2$. (Jawaban: $\\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, (\\mathrm{Succ}\\, x))$ dan $\\lambda x.\\, \\mathrm{Succ}\\, (P_2\\, x)$ dengan $P_2 = \\lambda x.\\, \\mathrm{Succ}\\, (\\mathrm{Succ}\\, x)$. Sebagai term keduanya berbeda, tetapi keduanya mendefinisikan fungsi yang sama, karena keduanya membawa $\\overline{n}$ ke $\\overline{n+3}$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Tiga Fungsi Dalam, Dua Masukan",
+        "body": "Untuk $k = 3$ dan $l = 2$, tuliskan $F$ tanpa singkatan dan hitung kemunculan $x_1$ di badannya. (Jawaban: $F = \\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1)\\, (G_2\\, x_0\\, x_1)$; $x_1$ muncul tiga kali.)",
+        "formula": "F = \\lambda x_0.\\, \\lambda x_1.\\, H\\, (G_0\\, x_0\\, x_1)\\, (G_1\\, x_0\\, x_1)\\, (G_2\\, x_0\\, x_1)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Proyeksi Kedua",
+        "body": "Reduksi $(\\lambda x.\\, \\mathrm{Proj}^2_1\\, (\\mathrm{Succ}\\, x)\\, x)\\, \\overline{4}$. Fungsi apa yang didefinisikan term ini? (Jawaban: $\\to \\mathrm{Proj}^2_1\\, (\\mathrm{Succ}\\, \\overline{4})\\, \\overline{4} \\twoheadrightarrow \\overline{4}$; term ini mendefinisikan fungsi identitas, dan $\\mathrm{Succ}\\, \\overline{4}$ dibuang.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Bentuk Normal yang Tak Seharusnya",
+        "body": "Beri term $N$ tanpa bentuk normal, lalu tunjukkan bahwa $\\mathrm{Proj}^2_0\\, \\overline{3}\\, N$ punya bentuk normal. (Jawaban: dari bagian reduksi, $N = (\\lambda x.\\, x\\, x)(\\lambda x.\\, x\\, x)$ tereduksi dalam satu langkah ke dirinya sendiri, jadi tak punya bentuk normal. Namun $\\mathrm{Proj}^2_0\\, \\overline{3}\\, N \\to (\\lambda x_1.\\, \\overline{3})\\, N \\to \\overline{3}$.)",
+        "formula": "(\\lambda x.\\, x\\, x)(\\lambda x.\\, x\\, x) \\to (\\lambda x.\\, x\\, x)(\\lambda x.\\, x\\, x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Warung Kapurung Palopo",
+        "body": "Dalam cerita topik ini, kertas pesanan berisi dua numeral, jumlah porsi dan tingkat pedas. Meja kuah Ambo' Tang, meja sayur Kak Nurlia, dan Si Pilin adalah $G_0, G_1, G_2$; Nene' Sapurah di meja saji adalah $H$, yang tak pernah membaca pesanan. Buku nota rangkap tiga dengan kertas karbon adalah substitusi yang menyalin numeral ke setiap fungsi dalam. Si Pilin yang macet adalah fungsi dalam yang tak terdefinisi, dan pesanan kuah saja yang tetap diantar adalah jebakan fungsi luar yang membuang argumen."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection[Composition of \\usetoken{S}{lambda definable} Functions]{The \\usetoken{S}{lambda definable} Functions are Closed under Composition}\n\n\\begin{lem}\nThe !!{lambda definable} functions are closed under composition.\n\\end{lem}\n\n\\begin{proof}\nSuppose $f$ is defined by composition from $h$, $g_0,$\n\\dots,~$g_{k-1}$. Assuming $h$, $g_0$, \\dots,~$g_{k-1}$ are\n!!{lambda defined} by $H$, $G_0$, \\dots,~$G_{k-1}$,\nrespectively, we need to find a term~$F$ that !!{lambda define}s~$f$. But we\ncan simply define~$F$ by\n\\[\nF(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}),\n\\dots, G_{k-1}(x_0, \\dots, x_{l-1})).\n\\]\nIn other words, the language of the lambda calculus is well suited to\nrepresent composition.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Closure under Composition",
+        "text": "The lemma states that composing lambda definable functions never leads outside the class of lambda definable functions.",
+        "formula": "h, g_0, \\dots, g_{k-1} \\text{ terdefinisi-}\\lambda \\;\\Longrightarrow\\; f \\text{ terdefinisi-}\\lambda"
+      },
+      {
+        "heading": "The Defining Term",
+        "text": "Given terms H and G_0, ..., G_{k-1} for the given functions, the term for the composed function is written exactly like the definition of composition.",
+        "formula": "F(x_0, \\dots, x_{l-1}) = H(G_0(x_0, \\dots, x_{l-1}), \\dots, G_{k-1}(x_0, \\dots, x_{l-1}))"
+      },
+      {
+        "heading": "Why It Is Easy",
+        "text": "The proof needs no new device: the language of the lambda calculus, with abstraction and application, is well suited to represent composition.",
+        "formula": "F = \\lambda x_0.\\, \\cdots \\lambda x_{l-1}.\\, H\\, (G_0\\, x_0 \\cdots x_{l-1}) \\cdots (G_{k-1}\\, x_0 \\cdots x_{l-1})"
+      },
+      {
+        "heading": "Notational Convention",
+        "text": "Writing M(x, y, z) for Mxyz signals that M is treated as a function of three variables; untyped lambda terms have no fixed arity.",
+        "formula": "M(x, y, z) \\;\\text{ berarti }\\; M\\, x\\, y\\, z, \\qquad M(x, y, z) = \\dots \\;\\text{ berarti }\\; M = \\lambda x.\\, \\lambda y.\\, \\lambda z.\\, \\dots"
+      }
+    ]
+  }
+}

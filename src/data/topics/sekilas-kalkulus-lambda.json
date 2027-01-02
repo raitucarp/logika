@@ -1,0 +1,1630 @@
+{
+  "sectionId": "lam-int-ovr",
+  "slug": "sekilas-kalkulus-lambda",
+  "partSlug": "kalkulus-lambda",
+  "chapterSlug": "pengantar-kalkulus-lambda",
+  "title": "Petunjuk yang Tak Perlu Bernama",
+  "originalTitle": "Overview",
+  "texPath": "content/lambda-calculus/introduction/overview.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/lambda-calculus/introduction/overview.tex",
+  "concepts": [
+    {
+      "id": "lio-origin",
+      "kind": "Penjelasan",
+      "label": "Asal-usul: Dirancang untuk Logika Konstruktif",
+      "formula": "\\text{Church, awal 1930-an:}\\quad \\lambda \\;\\longrightarrow\\; \\text{dasar logika konstruktif}",
+      "summary": "Kalkulus lambda dirancang Alonzo Church pada awal tahun 1930-an sebagai dasar bagi logika konstruktif, dan bukan sebagai model fungsi-fungsi yang terhitung. Kegunaannya sebagai model komputasi baru tampak kemudian.",
+      "connectionNote": "Mbah Dirjo tidak pernah berniat menyusun ilmu hitung. Ia hanya ingin menunjukkan jalan kepada tamu tanpa harus menghafal nama setiap lorong. Baru belakangan Prameswari sadar bahwa cara menunjuk jalan itu sanggup menghitung apa saja."
+    },
+    {
+      "id": "lio-equivalence",
+      "kind": "Penjelasan",
+      "label": "Setara dengan Definisi Keterhitungan yang Lain",
+      "formula": "\\text{terdefinisi-}\\lambda \\;\\iff\\; \\text{terhitung Turing} \\;\\iff\\; \\text{rekursif parsial}",
+      "summary": "Tak lama kemudian terbukti bahwa kalkulus lambda setara dengan definisi keterhitungan yang lain, misalnya fungsi yang terhitung oleh mesin Turing dan fungsi rekursif parsial. Naskah menyebut bahwa hal ini awalnya sedikit mengejutkan, dan justru karena itu pencirian ini makin menarik.",
+      "connectionNote": "Tiga cara menunjuk jalan yang berbeda, petunjuk tanpa nama Mbah Dirjo, pita mesin Turing, dan resep fungsi rekursif, ternyata menjangkau lorong-lorong yang persis sama."
+    },
+    {
+      "id": "lio-thesis",
+      "kind": "Penjelasan",
+      "label": "Kesaksian bagi Tesis Church–Turing",
+      "formula": "\\text{terhitung secara intuitif} \\;\\overset{\\text{tesis}}{=}\\; \\text{terdefinisi-}\\lambda",
+      "summary": "Pengaitan dengan Tahap Komputabilitas. Tesis Church–Turing bukan teorema, tetapi didukung oleh kenyataan bahwa definisi-definisi keterhitungan dari arah yang sangat berbeda, termasuk kalkulus lambda yang lahir dari logika, menjangkau fungsi yang sama.",
+      "connectionNote": "Tiga orang dari tiga arah tiba di panggung yang sama di Sumur Gumuling. Mbah Dirjo mulai percaya panggung itu pusatnya, walau belum bisa membuktikannya."
+    },
+    {
+      "id": "lio-notation",
+      "kind": "Definisi",
+      "label": "Notasi Lambda: $\\lambda x.\\, (x + 3)$",
+      "formula": "\\lambda x.\\, (x + 3)",
+      "summary": "Notasi lambda menyebut sebuah fungsi langsung lewat ungkapan simbolik yang mendefinisikannya, tanpa lebih dulu memberinya nama. Alih-alih berkata \"misalkan $f$ fungsi yang didefinisikan oleh $f(x) = x + 3$\", kita berkata \"misalkan $f$ fungsi $\\lambda x.\\, (x + 3)$\". Jadi $\\lambda x.\\, (x + 3)$ hanyalah sebuah nama bagi fungsi yang menambah tiga pada argumennya.",
+      "connectionNote": "\"Dari anak tangga mana pun kamu berdiri, naiklah tiga.\" Petunjuk Mbah Dirjo itu sudah lengkap tanpa perlu diberi nama seperti \"Jalan Kenanga\" atau \"Petunjuk Nomor Satu\"."
+    },
+    {
+      "id": "lio-dummy",
+      "kind": "Penjelasan",
+      "label": "Variabel Boneka: Penanda Tempat",
+      "formula": "\\lambda x.\\, (x + 3) \\quad\\text{dan}\\quad \\lambda y.\\, (y + 3) \\quad \\text{menyebut fungsi yang sama}",
+      "summary": "Dalam $\\lambda x.\\, (x + 3)$, huruf $x$ adalah variabel boneka, yaitu penanda tempat. Fungsi yang sama dapat juga ditulis $\\lambda y.\\, (y + 3)$. Yang penting hanyalah di mana argumen akan ditaruh, bukan huruf apa yang dipakai untuk menandai tempat itu.",
+      "connectionNote": "Tunjung menyebut anak tangga tempatnya berdiri \"anak tangga x\", Mbah Dirjo menyebutnya \"anak tangga y\". Petunjuknya tetap sama: naik tiga."
+    },
+    {
+      "id": "lio-parameter",
+      "kind": "Contoh",
+      "label": "Parameter Lain: $\\lambda x.\\, g(x, k)$",
+      "formula": "\\lambda x.\\, g(x, k) \\;:\\; x \\mapsto g(x, k)",
+      "summary": "Notasi lambda tetap bekerja bila ada parameter lain. Bila $g(x, y)$ fungsi dua variabel dan $k$ sebuah bilangan asli, maka $\\lambda x.\\, g(x, k)$ adalah fungsi yang membawa setiap $x$ ke $g(x, k)$. Hanya $x$ yang diabstraksi; $k$ tetap sebagai bekal yang sudah ditentukan.",
+      "connectionNote": "Pada hari Minggu, Mbah Dirjo memakai petunjuk \"naik sebanyak jumlah rombongan\". Bila rombongan hari itu berlima, petunjuknya menjadi \"dari anak tangga mana pun, naik lima\". Banyak anggota rombongan adalah k, anak tangga tempat tamu berdiri adalah x."
+    },
+    {
+      "id": "lio-abstraction",
+      "kind": "Definisi",
+      "label": "Abstraksi Lambda",
+      "formula": "\\text{ungkapan } (x + 3) \\;\\xrightarrow{\\;\\text{abstraksi } x\\;}\\; \\lambda x.\\, (x + 3)",
+      "summary": "Cara mendefinisikan fungsi dari sebuah ungkapan simbolik ini disebut abstraksi lambda. Dari ungkapan yang memuat $x$, kita membuat fungsi yang menunggu sebuah nilai untuk ditaruh di tempat $x$.",
+      "connectionNote": "Mbah Dirjo mengubah kalimat \"dari anak tangga kedua naik tiga\" menjadi petunjuk umum dengan menghapus kata \"kedua\" dan menggantinya dengan \"mana pun\"."
+    },
+    {
+      "id": "lio-application",
+      "kind": "Definisi",
+      "label": "Aplikasi: Menerapkan Fungsi pada Nilai",
+      "formula": "f(2)",
+      "summary": "Sisi lain dari abstraksi adalah aplikasi. Bila kita punya fungsi $f$, misalnya yang terdefinisi pada bilangan asli, kita dapat menerapkannya pada nilai apa pun, misalnya $2$. Dalam notasi biasa, hasilnya ditulis $f(2)$.",
+      "connectionNote": "Tunjung berdiri di anak tangga kedua dan berkata, \"Petunjuknya untukku.\" Saat itu petunjuk Mbah Dirjo diterapkan pada nilai 2."
+    },
+    {
+      "id": "lio-simplify",
+      "kind": "Contoh",
+      "label": "Menyederhanakan $(\\lambda x.\\, (x + 3))(2)$",
+      "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3",
+      "summary": "Bila abstraksi lambda digabung dengan aplikasi, ungkapan hasilnya dapat disederhanakan dengan menaruh argumen di tempat variabel yang diabstraksi. Misalnya, $(\\lambda x.\\, (x + 3))(2)$ dapat disederhanakan menjadi $2 + 3$. Langkah ini kelak bernama reduksi-$\\beta$.",
+      "connectionNote": "Tunjung menaruh angka 2 di tempat \"anak tangga mana pun\", lalu melompat: dua, tambah tiga. Ia tiba di anak tangga kelima."
+    },
+    {
+      "id": "lio-just-notation",
+      "kind": "Penjelasan",
+      "label": "Sejauh Itu, Hanya Notasi Baru",
+      "formula": "\\lambda x.\\, (x + 3) \\;\\;\\text{sama artinya dengan}\\;\\; f \\text{ dengan } f(x) = x + 3",
+      "summary": "Sampai langkah tadi, kita belum melakukan apa pun selain memberi notasi baru bagi gagasan yang sudah biasa: fungsi, penerapannya, dan perhitungan hasilnya. Yang baru datang sesudah ini.",
+      "connectionNote": "Petunjuk tanpa nama Mbah Dirjo, sejauh ini, hanya cara lain mengucapkan hal yang sudah diketahui semua pemandu: naik tiga anak tangga."
+    },
+    {
+      "id": "lio-three-principles",
+      "kind": "Penjelasan",
+      "label": "Tiga Prinsip Kalkulus Lambda",
+      "formula": "\\text{(1) semuanya fungsi} \\qquad \\text{(2) fungsi dibuat dengan abstraksi } \\lambda \\qquad \\text{(3) apa pun boleh diterapkan pada apa pun}",
+      "summary": "Kalkulus lambda menyimpang lebih jauh dari sudut pandang teori himpunan. Di dalamnya: (1) segala sesuatu menyatakan sebuah fungsi; (2) fungsi dapat didefinisikan dengan abstraksi lambda; (3) apa pun dapat diterapkan pada apa pun yang lain.",
+      "connectionNote": "Di dunia khayal Tunjung pada malam hari, segala sesuatu di Tamansari adalah petunjuk: anak tangga, pancuran, bahkan Si Undhak sendiri. Dan setiap petunjuk boleh diberikan kepada petunjuk yang lain."
+    },
+    {
+      "id": "lio-self-application",
+      "kind": "Penjelasan",
+      "label": "$F(F)$ Selalu Bermakna",
+      "formula": "F \\text{ term lambda} \\;\\Longrightarrow\\; F(F) \\text{ bermakna}",
+      "summary": "Bila $F$ sebuah term dalam kalkulus lambda, $F(F)$ selalu dianggap bermakna. Fungsi boleh diterapkan pada dirinya sendiri.",
+      "connectionNote": "Tunjung bertanya, \"Bolehkah petunjuk 'ulangi dua kali' diberi petunjuk 'ulangi dua kali'?\" Si Undhak menjawab dengan melakukannya."
+    },
+    {
+      "id": "lio-double",
+      "kind": "Contoh",
+      "label": "Pengayaan: $D(f) = f \\circ f$ dan $D(D)$",
+      "formula": "D(D)(f) = D(D(f)) = (f \\circ f) \\circ (f \\circ f)",
+      "summary": "Fungsi $D$ yang menggandakan sebuah fungsi, $D(f) = f \\circ f$, boleh diterapkan pada dirinya di kalkulus tanpa tipe. Hasilnya $D(D) = D \\circ D$, yang mengerjakan fungsi apa pun empat kali.",
+      "connectionNote": "Petunjuk \"ulangi dua kali\" yang diberikan kepada \"ulangi dua kali\" menjadi \"ulangi empat kali\": Si Undhak naik empat ketika diberi \"naik satu\"."
+    },
+    {
+      "id": "lio-untyped",
+      "kind": "Definisi",
+      "label": "Kalkulus Lambda Tanpa Tipe",
+      "formula": "\\text{tanpa tipe} \\;=\\; \\text{tak ada batasan tentang apa yang boleh diterapkan pada apa}",
+      "summary": "Kerangka yang longgar ini disebut kalkulus lambda tanpa tipe (untyped). \"Tanpa tipe\" berarti tidak ada batasan tentang apa yang boleh diterapkan pada apa.",
+      "connectionNote": "Pintu Si Undhak tidak pernah bertanya, \"Kamu bilangan atau petunjuk?\" Apa pun yang diumpankan kepadanya akan diterimanya."
+    },
+    {
+      "id": "lio-pure",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Kalkulus Lambda Murni",
+      "formula": "\\text{murni} = \\text{tanpa konstanta}",
+      "summary": "Kalkulus lambda tanpa simbol konstanta disebut kalkulus lambda murni. Di dalamnya tak ada bilangan atau $+$ bawaan, sehingga contoh seperti $\\lambda x.\\, (x + 3)$ hanya jembatan; bilangan kelak dibangun sebagai fungsi, yaitu numeral Church.",
+      "connectionNote": "Dalam mimpi Tunjung, angka dua bukan benda, melainkan petunjuk \"lakukan sesuatu dua kali\"."
+    },
+    {
+      "id": "lio-typed",
+      "kind": "Penjelasan",
+      "label": "Digresi: Kalkulus Lambda Bertipe",
+      "formula": "\\lambda x.\\, s \\;:\\; \\tau \\to \\sigma \\quad \\text{bila } x : \\tau \\text{ dan } s : \\sigma",
+      "summary": "Ada juga kalkulus lambda bertipe, variasi penting dari versi tanpa tipe. Dalam banyak hal keduanya mirip, tetapi versi bertipe jauh lebih mudah diselaraskan dengan kerangka teori himpunan klasik, dan punya sifat-sifat yang sangat berbeda. Pola tipe di atas adalah pengayaan yang sudah dijumpai di topik logika orde tinggi.",
+      "connectionNote": "Di gerbang loket tiket Tamansari, petugas memeriksa apakah yang masuk membawa karcis yang cocok. Kalkulus bertipe memeriksa seperti itu; kalkulus tanpa tipe membiarkan siapa pun lewat."
+    },
+    {
+      "id": "lio-lisp",
+      "kind": "Penjelasan",
+      "label": "Digresi: Ilmu Komputer dan LISP",
+      "formula": "\\texttt{(lambda (x) (+ x 3))} \\;\\;\\approx\\;\\; \\lambda x.\\, (x + 3)",
+      "summary": "Penelitian tentang kalkulus lambda terbukti menjadi pusat ilmu komputer teoretis dan perancangan bahasa pemrograman. LISP, yang dirancang John McCarthy pada tahun 1950-an, adalah contoh awal bahasa yang dipengaruhi gagasan-gagasan ini. Baris kode di atas adalah pengayaan: cara menulis $\\lambda x.\\, (x + 3)$ dalam keluarga bahasa LISP.",
+      "connectionNote": "Prameswari menulis fungsi tanpa nama di laptopnya setiap hari. Kata yang ia ketik untuk itu adalah lambda."
+    },
+    {
+      "id": "lio-set-theory",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Teori Himpunan Sulit Menerima F(F)",
+      "formula": "f(f) \\text{ terdefinisi} \\;\\Rightarrow\\; \\langle f, f(f) \\rangle \\in f \\;\\Rightarrow\\; f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f",
+      "summary": "Pengayaan di luar naskah. Dalam teori himpunan, fungsi adalah himpunan pasangan berurutan. Bila $f(f)$ terdefinisi, pasangan $\\langle f, f(f) \\rangle$ menjadi anggota $f$, dan dengan pasangan Kuratowski kita memperoleh rantai keanggotaan yang kembali ke $f$. Aksioma keteraturan dalam teori himpunan ZFC melarang rantai melingkar seperti itu.",
+      "connectionNote": "Sebuah lemari tidak bisa menyimpan dirinya sendiri di dalam lacinya. Petunjuk, sebaliknya, boleh diucapkan kepada dirinya sendiri."
+    },
+    {
+      "id": "lio-identity",
+      "kind": "Contoh",
+      "label": "Pengayaan: Fungsi Identitas $I = \\lambda x.\\, x$",
+      "formula": "I = \\lambda x.\\, x, \\qquad I(I) = (\\lambda x.\\, x)(\\lambda x.\\, x) \\;\\rightsquigarrow\\; \\lambda x.\\, x = I",
+      "summary": "Contoh kecil di luar naskah tentang fungsi yang diterapkan pada dirinya. Fungsi identitas $I = \\lambda x.\\, x$ mengembalikan apa pun yang diterimanya. Menaruh $I$ di tempat $x$ dalam badan $x$ menghasilkan $I$ lagi, jadi $I(I)$ disederhanakan menjadi $I$.",
+      "connectionNote": "Petunjuk \"kembalikan apa pun yang kau terima\" yang diberikan kepada dirinya sendiri hanya mengembalikan dirinya. Si Undhak mengangguk dan tak bergerak sedikit pun."
+    },
+    {
+      "id": "lio-history-detail",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Tahun-Tahun Penting",
+      "formula": "1932\\text{–}33 \\;\\text{Church} \\quad 1936 \\;\\text{Kleene, Church} \\quad 1936\\text{–}37 \\;\\text{Turing} \\quad 1958 \\;\\text{LISP}",
+      "summary": "Pengayaan di luar naskah. Church menerbitkan sistemnya pada 1932 dan 1933. Pada 1935 Kleene dan Rosser menunjukkan bahwa sistem logika Church yang asli tidak konsisten, tetapi bagian fungsinya, kalkulus lambda, tetap bertahan. Pada 1936 Kleene membuktikan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi rekursif umum, dan Church mengusulkan tesisnya. Turing, pada 1936–1937, menunjukkan kesetaraan dengan mesin Turing. LISP lahir pada 1958.",
+      "connectionNote": "Prameswari menempelkan garis waktu ini di dinding warung Kampung Cyber, di samping mural yang menggambarkan tangga-tangga Sumur Gumuling."
+    },
+    {
+      "id": "lio-roadmap",
+      "kind": "Penjelasan",
+      "label": "Peta Tahap: Apa yang Menyusul",
+      "formula": "\\text{term} \\;\\to\\; \\text{reduksi-}\\beta \\;\\to\\; \\text{sifat Church–Rosser} \\;\\to\\; \\text{numeral Church} \\;\\to\\; \\text{terdefinisi-}\\lambda = \\text{terhitung}",
+      "summary": "Bab ini adalah sekilas seluruh Tahap Kalkulus Lambda. Topik-topik berikutnya membahas sintaks term lambda, penyederhanaan yang disebut reduksi-$\\beta$, sifat Church–Rosser, currying, numeral Church, dan bukti bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi terhitung.",
+      "connectionNote": "Dari Sumur Gumuling, empat tangga turun dari empat arah dan bertemu di satu panggung di tengah. Begitu pula topik-topik tahap ini bertemu pada satu kesimpulan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Kalkulus Lambda · Bab 41 · Topik 01",
+    "headline": "Fungsi Tanpa Nama, dan Apa Pun Boleh Diterapkan pada Apa Pun",
+    "subheadline": "Kalkulus lambda menyebut fungsi lewat ungkapannya, bukan lewat namanya: λx.(x + 3) adalah fungsi yang menambah tiga, dan (λx.(x + 3))(2) disederhanakan menjadi 2 + 3. Lalu ia melangkah lebih jauh: segala sesuatu adalah fungsi, dan apa pun boleh diterapkan pada apa pun, termasuk F(F). Di Tamansari dan Kampung Taman, Yogyakarta, seorang pemandu tua yang memberi petunjuk tanpa nama, seorang pemrogram muda, keponakannya yang gemar menghitung anak tangga, dan sebuah robot berkepala blencong belajar mengapa cara menunjuk jalan ini ternyata sanggup menghitung apa saja.",
+    "heroImage": "/images/sekilas-kalkulus-lambda/hero.webp",
+    "takeaways": [
+      {
+        "title": "Fungsi disebut lewat ungkapannya",
+        "detail": "Alih-alih \"misalkan $f(x) = x + 3$\", kita menulis $\\lambda x.\\, (x + 3)$: sebuah nama untuk fungsi yang menambah tiga pada argumennya. Huruf $x$ hanya penanda tempat, jadi $\\lambda y.\\, (y + 3)$ adalah fungsi yang sama."
+      },
+      {
+        "title": "Abstraksi dan aplikasi",
+        "detail": "Abstraksi lambda membuat fungsi dari sebuah ungkapan. Aplikasi menerapkan fungsi pada sebuah nilai. Bila keduanya bertemu, kita menaruh argumen di tempat variabel: $(\\lambda x.\\, (x + 3))(2)$ disederhanakan menjadi $2 + 3$."
+      },
+      {
+        "title": "Parameter lain tetap boleh hadir",
+        "detail": "Bila $g(x, y)$ fungsi dua variabel dan $k$ bilangan asli, $\\lambda x.\\, g(x, k)$ adalah fungsi yang membawa setiap $x$ ke $g(x, k)$. Hanya $x$ yang diabstraksi."
+      },
+      {
+        "title": "Tiga prinsip yang radikal",
+        "detail": "Dalam kalkulus lambda, segala sesuatu menyatakan fungsi, fungsi dibuat dengan abstraksi lambda, dan apa pun boleh diterapkan pada apa pun. Untuk setiap term $F$, $F(F)$ selalu bermakna."
+      },
+      {
+        "title": "Tanpa tipe dan bertipe",
+        "detail": "\"Tanpa tipe\" berarti tak ada batasan tentang apa yang boleh diterapkan pada apa. Kalkulus lambda bertipe lebih mudah diselaraskan dengan teori himpunan klasik dan punya sifat yang sangat berbeda."
+      },
+      {
+        "title": "Sekarang kamu bisa",
+        "detail": "Sekarang kamu bisa menulis sebuah fungsi lewat ungkapannya tanpa memberinya nama, mengenali bahwa huruf variabelnya boleh diganti, menerapkan fungsi seperti itu pada sebuah nilai lalu menyederhanakan hasilnya, dan menjelaskan mengapa dalam kalkulus lambda sebuah fungsi boleh diterapkan pada apa saja, termasuk dirinya sendiri."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Petunjuk di Warung Angkringan",
+      "body": "Bayangkan kamu bertanya kepada penjual angkringan cara pulang ke penginapan. Ia tidak menyebut nama jalan satu per satu. Ia berkata, \"Dari perempatan mana pun yang kamu temui, belok kiri, lalu jalan tiga gang.\" Petunjuk itu tidak punya nama. Ia tidak perlu disebut \"Rute A\" atau \"Jalan Pulang Nomor Dua\". Kalimat itu sendiri sudah menunjukkan apa yang harus dilakukan.\nKata \"perempatan mana pun\" di dalamnya adalah sebuah tempat kosong. Begitu kamu sampai di sebuah perempatan, kamu menaruh perempatan itu di tempat kosong tadi, lalu mengikuti sisanya. Penjual lain mungkin berkata \"dari simpang mana saja\". Kata-katanya berbeda, tetapi petunjuknya sama.\nKalkulus lambda berawal dari cara bicara seperti ini. Fungsi disebut lewat ungkapannya: λx.(x + 3), \"apa pun x-nya, tambah tiga\". Lalu ia melangkah lebih jauh daripada penjual angkringan mana pun: petunjuk juga boleh diberikan kepada petunjuk, bahkan kepada dirinya sendiri."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pulau Abstraksi",
+        "title": "Pagi di Kampung Taman",
+        "analogy": "Tak jauh dari Keraton Yogyakarta, di balik tembok-tembok tua Tamansari, ada kampung yang rumah-rumahnya berdiri di atas bekas danau. Dulu danau itu bernama Segaran, dan Gedhong Kenongo menjulang di tengahnya seperti pulau. Kini gang-gangnya sempit, dindingnya penuh mural, dan dari jendela-jendela rumah terdengar ketukan papan ketik. Orang menyebut salah satu sudutnya Kampung Cyber. Setiap pagi Mbah Dirjo, pemandu tua bersurjan lurik, menuntun tamu menuruni lorong bawah tanah ke Sumur Gumuling. Prameswari, pemrogram muda yang bekerja dari rumah, membuka laptop di beranda. Keponakannya, Tunjung, menghitung anak tangga, diikuti Si Undhak, robot kayu jati berkepala blencong kuningan.",
+        "explanation": "Topik ini membuka Tahap Kalkulus Lambda, wilayah yang di peta situs ini bernama Pulau Abstraksi. Bab pertamanya, Pengantar Kalkulus Lambda, adalah sekilas seluruh tahap. Topik ini adalah sekilas dari sekilas itu: apa kalkulus lambda, dari mana asalnya, dan apa yang membuatnya berbeda dari cara kita biasa berbicara tentang fungsi.\nKita akan melihat tiga hal. Pertama, notasi lambda: cara menyebut fungsi lewat ungkapan yang mendefinisikannya, misalnya $\\lambda x.\\, (x + 3)$, tanpa memberinya nama. Kedua, pasangan abstraksi dan aplikasi, serta penyederhanaan yang muncul bila keduanya bertemu. Ketiga, lompatan yang membuat kalkulus lambda istimewa: segala sesuatu adalah fungsi, dan apa pun boleh diterapkan pada apa pun, termasuk dirinya sendiri.\nKamu sudah mengenal fungsi dari Tahap Teori Himpunan, fungsi rekursif dan mesin Turing dari Tahap Komputabilitas, dan sempat bertemu $\\lambda x.\\, s$ di topik logika orde tinggi. Semua itu akan berguna, tetapi tidak wajib diingat rinci.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3",
+        "formulaCaption": "Ringkasan seluruh topik dalam satu baris: sebuah fungsi tanpa nama diterapkan pada 2, lalu disederhanakan.",
+        "image": "/images/sekilas-kalkulus-lambda/hero.webp",
+        "imageCaption": "Pagi di Sumur Gumuling: empat tangga batu turun dari empat arah dan bertemu di panggung tengah, cahaya jatuh dari lubang atap yang terbuka, seorang pemandu tua bersurjan lurik menunjuk ke atas, seorang gadis kecil berkaus merah menghitung anak tangga, seorang perempuan muda memeluk laptop, dan sebuah robot kayu berkepala lampu kuningan menunggu di anak tangga terbawah."
+      },
+      {
+        "id": "sec-origin",
+        "badge": "Sejarah · Alonzo Church",
+        "title": "Dirancang untuk Logika, Bukan untuk Menghitung",
+        "analogy": "Mbah Dirjo tidak pernah belajar ilmu hitung. Ia menjadi pemandu sejak muda, dan cara memberi petunjuk tanpa nama ia pelajari karena lorong-lorong Tamansari memang sulit dinamai. \"Aku cuma ingin tamuku tidak tersesat,\" katanya. \"Kalau petunjukku ternyata bisa dipakai untuk menghitung, itu urusan cucu-cucu yang pintar.\" Prameswari tertawa. Kalkulus lambda, katanya, punya riwayat yang mirip.",
+        "explanation": "Naskah membuka dengan sejarah. Kalkulus lambda awalnya dirancang oleh Alonzo Church pada awal tahun 1930-an sebagai dasar bagi logika konstruktif, dan bukan sebagai model fungsi-fungsi yang terhitung.\nLogika konstruktif adalah cara berlogika yang menuntut bukti keberadaan disertai cara membangun benda yang dikatakan ada. Church ingin sebuah sistem tempat fungsi menjadi bahan dasar segala penalaran.\nJadi tujuan semula kalkulus lambda bukanlah menjawab pertanyaan \"fungsi mana yang bisa dihitung?\". Pertanyaan itu baru muncul ketika orang menyadari betapa kuatnya bahan dasar yang sederhana ini.",
+        "formula": "\\text{tujuan semula:}\\;\\; \\text{dasar logika konstruktif} \\qquad \\text{bukan:}\\;\\; \\text{model keterhitungan}",
+        "formulaCaption": "Kalkulus lambda tidak diciptakan untuk menghitung; ia diciptakan untuk menalar."
+      },
+      {
+        "id": "sec-surprise",
+        "badge": "Sejarah · Kejutan Kecil",
+        "title": "Tiga Jalan ke Lorong yang Sama",
+        "analogy": "Di dinding warung kopi Kampung Cyber, Prameswari menggambar tiga jalan menuju Sumur Gumuling: lorong bawah tanah yang dipakai Mbah Dirjo, tangga dari sisi taman, dan jalan memutar dari gerbang timur. \"Kelihatannya berbeda,\" katanya kepada Tunjung, \"tapi setiap tempat yang bisa dicapai lewat satu jalan bisa dicapai lewat dua jalan lainnya.\"",
+        "explanation": "Tak lama kemudian terbukti bahwa kalkulus lambda setara dengan definisi keterhitungan yang lain, seperti fungsi yang terhitung oleh mesin Turing dan fungsi rekursif parsial. Setara di sini berarti: fungsi yang dapat didefinisikan di kalkulus lambda tepat sama dengan fungsi yang dapat dihitung mesin Turing, dan tepat sama pula dengan fungsi rekursif parsial.\nNaskah mencatat bahwa hasil ini awalnya datang sebagai kejutan kecil, dan justru karena itu pencirian keterhitungan lewat kalkulus lambda makin menarik. Sebuah sistem yang dirancang untuk logika, tanpa niat menghitung, ternyata menjangkau persis fungsi-fungsi yang sama dengan mesin Turing.\nKamu sudah bertemu gejala serupa di Tahap Komputabilitas: mesin Turing dan fungsi rekursif parsial, yang lahir dari gagasan berbeda, menghitung fungsi yang sama. Kesetaraan ini menjadi salah satu alasan orang percaya pada tesis Church–Turing. Bab ini nanti membuktikan kesetaraan kalkulus lambda dengan fungsi terhitung, dengan garis besar yang cukup lengkap.",
+        "formula": "\\text{terdefinisi-}\\lambda \\;\\iff\\; \\text{terhitung Turing} \\;\\iff\\; \\text{rekursif parsial}",
+        "formulaCaption": "Tiga definisi keterhitungan yang lahir dari gagasan berbeda ternyata menjangkau fungsi yang sama."
+      },
+      {
+        "id": "sec-thesis",
+        "badge": "Makna · Tesis Church–Turing",
+        "title": "Mengapa Tiga Jalan yang Bertemu Menguatkan Sebuah Keyakinan",
+        "analogy": "Mbah Dirjo pernah tersesat di lorong-lorong Tamansari waktu masih muda. \"Kalau tiga orang dari tiga arah berbeda semuanya tiba di panggung yang sama,\" katanya kepada Tunjung, \"aku mulai percaya panggung itu memang pusatnya. Tapi percaya belum tentu bisa dibuktikan.\"",
+        "explanation": "Bagian ini mengaitkan naskah dengan Tahap Komputabilitas. Tesis Church–Turing menyatakan bahwa setiap fungsi yang dapat dihitung secara intuitif, dengan prosedur yang jelas langkah demi langkah, dapat dihitung oleh mesin Turing, atau setara, adalah fungsi rekursif parsial.\nTesis ini bukan teorema, karena \"dapat dihitung secara intuitif\" bukan gagasan matematis yang tepat. Namun ada bukti pendukung yang kuat: setiap usaha yang sungguh-sungguh untuk mendefinisikan keterhitungan, dari arah yang sangat berbeda, berakhir pada himpunan fungsi yang sama.\nKalkulus lambda adalah salah satu saksi terkuat. Ia lahir dari logika, bukan dari gagasan mesin atau resep rekursi, dan tetap sampai pada fungsi yang sama. Inilah alasan naskah menyebut kesetaraan itu \"makin menarik\" justru karena awalnya mengejutkan.",
+        "formula": "\\text{terhitung secara intuitif} \\;\\overset{\\text{tesis}}{=}\\; \\text{terhitung Turing} \\;=\\; \\text{rekursif parsial} \\;=\\; \\text{terdefinisi-}\\lambda",
+        "formulaCaption": "Tiga kesamaan di kanan adalah teorema; kesamaan pertama adalah tesis yang didukung oleh pertemuan itu."
+      },
+      {
+        "id": "sec-history-detail",
+        "badge": "Pengayaan · Tahun-Tahun Penting",
+        "title": "Dari Princeton ke Laptop di Beranda",
+        "analogy": "Tunjung bertanya siapa yang pertama kali menemukan bahwa petunjuk tanpa nama bisa menghitung. Prameswari mengambil spidol dan menulis tahun-tahun di papan tulis kecil di dinding warung, di bawah gambar tiga jalan tadi. \"Ceritanya seperti gotong royong,\" katanya. \"Tidak ada satu orang yang menemukan semuanya.\"",
+        "explanation": "Bagian ini pengayaan di luar naskah, untuk memberi latar waktu.\nChurch menerbitkan sistem logikanya dalam dua makalah, pada 1932 dan 1933. Pada 1935 dua muridnya, Stephen Kleene dan J. Barkley Rosser, menunjukkan bahwa sistem logika yang asli itu tidak konsisten. Namun bagian yang hanya mengurus fungsi, yaitu kalkulus lambda, tetap bertahan dan terbukti berguna.\nPada 1936 Kleene membuktikan bahwa fungsi yang terdefinisi-$\\lambda$ tepat sama dengan fungsi rekursif umum, dan Church mengusulkan bahwa inilah fungsi-fungsi yang dapat dihitung secara efektif. Pada tahun yang sama Alan Turing memperkenalkan mesinnya, dan dalam karya 1936–1937 ia menunjukkan bahwa fungsi yang terhitung oleh mesin Turing tepat sama dengan fungsi terdefinisi-$\\lambda$. Turing kemudian menulis disertasinya di Princeton di bawah bimbingan Church.",
+        "formula": "1932\\text{–}33\\;\\text{Church} \\;\\to\\; 1935\\;\\text{Kleene–Rosser} \\;\\to\\; 1936\\;\\text{Kleene, Church, Turing}",
+        "formulaCaption": "Pengayaan: garis waktu singkat lahirnya kalkulus lambda dan kesetaraannya dengan definisi keterhitungan lain."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Notasi · Fungsi Tanpa Nama",
+        "title": "Petunjuk yang Tak Perlu Diberi Nama",
+        "analogy": "Seorang tamu berdiri kebingungan di tengah tangga Sumur Gumuling. \"Pak, ke lantai atas lewat mana?\" Mbah Dirjo tidak menyebut nama tangga, karena tangga-tangga itu memang tak punya nama resmi. Ia berkata, \"Dari anak tangga mana pun Sampeyan berdiri, naiklah tiga.\" Tamu itu mengangguk. Petunjuk itu sudah cukup. Tak seorang pun perlu tahu apakah petunjuk itu bernama \"Petunjuk Nomor Satu\" atau \"Jalan Kenanga\".",
+        "explanation": "Notasi lambda adalah cara yang praktis untuk menyebut sebuah fungsi langsung lewat ungkapan simbolik yang mendefinisikannya, alih-alih lebih dulu mendefinisikan nama untuknya.\nBiasanya kita berkata: \"misalkan $f$ fungsi yang didefinisikan oleh $f(x) = x + 3$.\" Dengan notasi lambda kita cukup berkata: \"misalkan $f$ fungsi $\\lambda x.\\, (x + 3)$.\"\nCara membacanya: huruf $\\lambda$ (lambda) mengumumkan bahwa yang berikut adalah sebuah fungsi. Huruf sesudah $\\lambda$, di sini $x$, menyebut tempat argumen akan ditaruh. Sesudah titik datang badan fungsi, $x + 3$, yang memberi tahu apa yang harus dihitung. Jadi $\\lambda x.\\, (x + 3)$ dibaca \"fungsi yang membawa $x$ ke $x + 3$\".",
+        "formula": "\\text{\"misalkan } f(x) = x + 3\\text{\"} \\qquad\\longrightarrow\\qquad \\text{\"misalkan } f = \\lambda x.\\, (x + 3)\\text{\"}",
+        "formulaCaption": "Dua cara memperkenalkan fungsi yang sama: lewat nama dan persamaan, atau langsung lewat ungkapannya."
+      },
+      {
+        "id": "sec-name",
+        "badge": "Makna · Sebuah Nama",
+        "title": "Ungkapan Itu Sendiri Adalah Namanya",
+        "analogy": "\"Jadi petunjuk Mbah tidak punya nama?\" tanya Tunjung. Mbah Dirjo membetulkan kacamata tanduknya. \"Punya. Namanya ya kalimat itu sendiri: 'dari anak tangga mana pun, naik tiga'. Kalau kamu mengucapkannya, semua orang tahu petunjuk mana yang kamu maksud.\"",
+        "explanation": "Naskah menekankan bahwa $\\lambda x.\\, (x + 3)$ hanyalah sebuah nama bagi fungsi yang menambah tiga pada argumennya. Ungkapan itu tidak memerintahkan apa pun untuk dihitung sekarang. Ia menunjuk sebuah fungsi, sama seperti kata \"Gedhong Kenongo\" menunjuk sebuah bangunan.\nBedanya dengan nama biasa seperti $f$: nama $f$ harus dijelaskan lebih dulu lewat persamaan, sedangkan nama $\\lambda x.\\, (x + 3)$ membawa penjelasannya sendiri. Siapa pun yang membacanya tahu fungsi mana yang dimaksud tanpa harus mencari definisinya di tempat lain.\nPerhatikan juga bedanya dengan ungkapan $x + 3$ tanpa lambda. Ungkapan $x + 3$ menyebut sebuah bilangan yang bergantung pada $x$; bila kita tak tahu $x$, kita tak tahu bilangannya. Sebaliknya $\\lambda x.\\, (x + 3)$ menyebut satu fungsi yang pasti, tak bergantung pada $x$ mana pun.",
+        "formula": "x + 3 \\;\\;(\\text{sebuah bilangan, bergantung pada } x) \\qquad \\lambda x.\\, (x + 3) \\;\\;(\\text{sebuah fungsi yang pasti})",
+        "formulaCaption": "Lambda mengubah ungkapan yang bergantung pada x menjadi nama sebuah fungsi yang tak bergantung pada x lagi."
+      },
+      {
+        "id": "sec-dummy",
+        "badge": "Notasi · Variabel Boneka",
+        "title": "Anak Tangga x atau Anak Tangga y, Petunjuknya Sama",
+        "analogy": "Tunjung mencatat petunjuk Mbah Dirjo di buku kecilnya: \"dari anak tangga x, naik tiga.\" Di buku Prameswari tertulis \"dari anak tangga y, naik tiga.\" Mereka saling pandang. \"Petunjuk kita beda?\" tanya Tunjung. Si Undhak, yang mendengar keduanya, berjalan ke anak tangga yang sama dan naik ke anak tangga yang sama pula.",
+        "explanation": "Dalam ungkapan $\\lambda x.\\, (x + 3)$, huruf $x$ adalah variabel boneka (dummy variable), atau penanda tempat. Fungsi yang sama dapat dinyatakan dengan $\\lambda y.\\, (y + 3)$.\nAlasannya sederhana: huruf itu hanya menandai tempat di badan fungsi tempat argumen akan ditaruh. Mengganti $x$ dengan $y$ di kedua tempat, sesudah $\\lambda$ dan di badan, tidak mengubah apa yang dilakukan fungsi. Kedua ungkapan membawa setiap bilangan $n$ ke $n + 3$.\nKamu sudah mengenal gejala yang sama di logika orde pertama: $\\forall x\\; (x \\le x)$ dan $\\forall y\\; (y \\le y)$ mengatakan hal yang sama, karena variabel terikat boleh diganti namanya. Di topik sintaks nanti, dua term yang hanya berbeda pada nama variabel terikatnya akan disebut setara-$\\alpha$ dan dianggap sama.",
+        "formula": "\\lambda x.\\, (x + 3) \\;=\\; \\lambda y.\\, (y + 3) \\;=\\; \\lambda z.\\, (z + 3)",
+        "formulaCaption": "Huruf sesudah lambda hanyalah penanda tempat; menggantinya di mana-mana tidak mengubah fungsi."
+      },
+      {
+        "id": "sec-dummy-care",
+        "badge": "Jebakan · Mengganti Huruf",
+        "title": "Ganti di Semua Tempat, atau Jangan Sama Sekali",
+        "analogy": "Tunjung mencoba mengganti huruf di catatannya menjadi \"dari anak tangga y, naik sebanyak x\". Si Undhak berhenti di tengah tangga dan lampu blencongnya berkedip bingung. \"Kamu cuma mengganti satu,\" kata Prameswari. \"Sekarang x-nya sudah bukan penanda tempat lagi. Ia jadi bilangan yang belum kita ketahui.\"",
+        "explanation": "Kebebasan mengganti huruf punya syarat: penggantian harus dilakukan di semua tempat huruf itu muncul sebagai penanda tempat, dan huruf baru tidak boleh bertabrakan dengan huruf lain yang sudah ada di badan fungsi.\nMisalnya $\\lambda x.\\, (x + 3)$ boleh menjadi $\\lambda y.\\, (y + 3)$. Tetapi $\\lambda y.\\, (x + 3)$ adalah fungsi lain sama sekali: ia mengabaikan argumennya dan selalu menghasilkan $x + 3$, dengan $x$ sebuah nilai dari luar.\nBegitu pula, dalam $\\lambda x.\\, (x + k)$ kita tidak boleh mengganti $x$ menjadi $k$, karena $\\lambda k.\\, (k + k)$ adalah fungsi yang menggandakan, bukan yang menambah $k$. Aturan penggantian yang cermat dibahas rinci di bab sintaks nanti; di sini cukup diingat bahwa huruf baru harus benar-benar baru.",
+        "formula": "\\lambda x.\\, (x + k) = \\lambda y.\\, (y + k) \\qquad\\text{tetapi}\\qquad \\lambda x.\\, (x + k) \\neq \\lambda k.\\, (k + k)",
+        "formulaCaption": "Mengganti variabel boneka aman selama huruf barunya tidak bertabrakan dengan huruf yang sudah dipakai."
+      },
+      {
+        "id": "sec-parameter",
+        "badge": "Notasi · Parameter Lain",
+        "title": "Petunjuk dengan Bekal yang Sudah Ditetapkan",
+        "analogy": "Hari Minggu Tamansari ramai rombongan. Mbah Dirjo punya kebiasaan: setiap rombongan naik sebanyak jumlah anggotanya, supaya mereka berdiri berjajar rapi di tangga untuk difoto. Pagi itu rombongan dari Klaten berjumlah lima orang. \"Dari anak tangga mana pun, naik sebanyak jumlah rombongan,\" katanya. Bagi rombongan Klaten, petunjuk itu berarti \"naik lima\".",
+        "explanation": "Naskah menunjukkan bahwa notasi lambda tetap bekerja bila ada parameter lain di sekitarnya. Misalkan $g(x, y)$ sebuah fungsi dua variabel, dan $k$ sebuah bilangan asli. Maka $\\lambda x.\\, g(x, k)$ adalah fungsi yang membawa setiap $x$ ke $g(x, k)$.\nDi sini hanya $x$ yang diabstraksi, yaitu yang menjadi tempat argumen. Huruf $k$ tidak ditulis sesudah $\\lambda$; ia sudah punya nilai tertentu sebelum fungsi dibuat. Untuk setiap nilai $k$ kita memperoleh satu fungsi satu variabel.\nDalam cerita, $g(x, y)$ adalah \"dari anak tangga $x$, naik $y$\", yaitu $g(x, y) = x + y$, dan $k = 5$ adalah jumlah rombongan. Petunjuk hari itu adalah $\\lambda x.\\, g(x, 5) = \\lambda x.\\, (x + 5)$.",
+        "formula": "\\lambda x.\\, g(x, k) \\;:\\; x \\mapsto g(x, k) \\qquad\\text{misalnya}\\qquad g(x, y) = x + y,\\; k = 5 \\;\\Rightarrow\\; \\lambda x.\\, (x + 5)",
+        "formulaCaption": "Hanya variabel sesudah lambda yang menjadi tempat argumen; parameter lain sudah ditetapkan lebih dulu."
+      },
+      {
+        "id": "sec-abstraction",
+        "badge": "Istilah · Abstraksi Lambda",
+        "title": "Menghapus Satu Kata, Menemukan Sebuah Fungsi",
+        "analogy": "Dulu, waktu baru menjadi pemandu, Mbah Dirjo memberi petunjuk khusus untuk setiap tamu: \"Bapak dari anak tangga kedua, naik tiga.\" \"Ibu dari anak tangga keempat, naik tiga.\" Suatu hari ia sadar bahwa bagian \"naik tiga\" selalu sama. Ia menghapus kata \"kedua\" dan \"keempat\", menggantinya dengan \"mana pun\". Sejak itu ia cukup punya satu petunjuk.",
+        "explanation": "Cara mendefinisikan fungsi dari sebuah ungkapan simbolik seperti ini disebut abstraksi lambda. Kita mulai dari ungkapan yang memuat sebuah variabel, misalnya $x + 3$, lalu \"mengabstraksi\" variabel itu: menjadikannya tempat kosong yang menunggu argumen. Hasilnya adalah fungsi $\\lambda x.\\, (x + 3)$.\nKata abstraksi di sini punya arti sehari-harinya: melepaskan yang khusus untuk mendapatkan yang umum. Dari banyak perhitungan khusus, $2 + 3$, $4 + 3$, $7 + 3$, kita melepas bilangan yang berubah-ubah dan menyisakan pola bersamanya.\nDi topik sintaks nanti, ungkapan berbentuk $(\\lambda x.\\, M)$ secara resmi disebut abstraksi, dengan $M$ sembarang term lambda.",
+        "formula": "2 + 3,\\;\\; 4 + 3,\\;\\; 7 + 3,\\;\\dots \\quad\\leadsto\\quad x + 3 \\quad\\leadsto\\quad \\lambda x.\\, (x + 3)",
+        "formulaCaption": "Abstraksi: dari banyak perhitungan khusus ke satu ungkapan bervariabel, lalu ke satu fungsi."
+      },
+      {
+        "id": "sec-application",
+        "badge": "Istilah · Aplikasi",
+        "title": "Menerapkan Petunjuk pada Seseorang",
+        "analogy": "Sebuah petunjuk belum berbuat apa-apa selama belum ada yang mengikutinya. Tunjung melompat ke anak tangga kedua dan berseru, \"Mbah, petunjuknya untukku!\" Barulah petunjuk \"naik tiga dari mana pun\" bertemu dengan sesuatu yang nyata: anak tangga kedua.",
+        "explanation": "Sisi lain dari abstraksi lambda adalah aplikasi (penerapan). Bila kita punya sebuah fungsi $f$, misalnya fungsi yang terdefinisi pada bilangan asli, kita dapat menerapkannya pada nilai apa pun, misalnya $2$. Dalam notasi biasa, tentu saja, hasilnya kita tulis $f(2)$.\nAbstraksi dan aplikasi adalah dua arah yang berlawanan. Abstraksi membuat fungsi dengan mengosongkan sebuah tempat. Aplikasi mengisi tempat kosong itu dengan sebuah nilai.\nDi kalkulus lambda, aplikasi tidak hanya berlaku untuk fungsi yang sudah bernama. Kita juga bisa menerapkan fungsi tanpa nama secara langsung, misalnya menulis $(\\lambda x.\\, (x + 3))(2)$: fungsi yang menambah tiga, diterapkan pada $2$.",
+        "formula": "f(2) \\qquad\\qquad (\\lambda x.\\, (x + 3))(2)",
+        "formulaCaption": "Aplikasi: fungsi bernama diterapkan pada 2, dan fungsi tanpa nama diterapkan pada 2."
+      },
+      {
+        "id": "sec-simplify",
+        "badge": "Inti · Abstraksi Bertemu Aplikasi",
+        "title": "Menaruh Dua di Tempat Anak Tangga Mana Pun",
+        "analogy": "Tunjung berdiri di anak tangga kedua. Ia mengulang petunjuk Mbah Dirjo pelan-pelan, menaruh \"kedua\" di tempat \"mana pun\": dari anak tangga kedua, naik tiga. Dua, tambah tiga. Ia melangkah satu, dua, tiga kali, lalu berhenti di anak tangga kelima dengan senyum lebar. Si Undhak, di belakangnya, menyalakan lampu blencongnya di setiap anak tangga yang dilewati.",
+        "explanation": "Apa yang terjadi bila abstraksi lambda digabung dengan aplikasi? Ungkapan hasilnya dapat disederhanakan dengan \"memasukkan\" argumen di tempat variabel yang diabstraksi.\nContoh naskah: ungkapan $(\\lambda x.\\, (x + 3))(2)$ dapat disederhanakan menjadi $2 + 3$. Caranya: ambil badan fungsi, $x + 3$, lalu ganti setiap $x$ di dalamnya dengan argumennya, $2$.\nPerhatikan bahwa hasil penyederhanaan itu $2 + 3$, bukan langsung $5$. Kalkulus lambda sendiri hanya mengurus langkah menaruh argumen di tempat variabel; menghitung $2 + 3 = 5$ adalah urusan aritmetika biasa. Di topik reduksi nanti, langkah menaruh argumen ini diberi nama resmi, reduksi-$\\beta$, dan ditulis dengan substitusi.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3",
+        "formulaCaption": "Badan fungsi x + 3 dengan setiap x diganti argumennya, 2.",
+        "image": "/images/sekilas-kalkulus-lambda/section-tangga.webp",
+        "imageCaption": "Pagi di dalam Sumur Gumuling: seorang gadis kecil berkaus merah berdiri di anak tangga kedua sebuah tangga batu yang melengkung, tepat tiga anak tangga di atasnya bercahaya keemasan, dan tangan keriput seorang pemandu tua menunjuk ke atas dari bawah bingkai."
+      },
+      {
+        "id": "sec-more-examples",
+        "badge": "Contoh · Latihan Penyederhanaan",
+        "title": "Tiga Petunjuk Lain di Tangga yang Sama",
+        "analogy": "Sesudah rombongan pergi, Tunjung menantang Si Undhak dengan petunjuk-petunjuk buatannya sendiri. \"Dari anak tangga mana pun, naik dua kali lipat lalu tambah satu.\" \"Dari anak tangga mana pun, naik sebanyak anak tangga itu sendiri.\" Si Undhak mengikutinya satu per satu, tanpa pernah bertanya nama petunjuknya.",
+        "explanation": "Berikut beberapa contoh tambahan, di luar naskah, dengan pola yang sama: ambil badan fungsi, ganti variabelnya dengan argumen.\nPertama, $(\\lambda x.\\, (2 \\cdot x + 1))(4)$ disederhanakan menjadi $2 \\cdot 4 + 1$, yang nilainya $9$.\nKedua, $(\\lambda y.\\, (y \\cdot y))(3)$ disederhanakan menjadi $3 \\cdot 3$. Perhatikan bahwa $y$ muncul dua kali di badan, jadi argumennya juga ditaruh dua kali.\nKetiga, dengan $g(x, y) = x + y$ dan $k = 5$, ungkapan $(\\lambda x.\\, g(x, 5))(2)$ disederhanakan menjadi $g(2, 5) = 2 + 5$. Parameter $5$ tidak berubah; hanya $x$ yang diisi.\nKeempat, $(\\lambda x.\\, 7)(2)$ disederhanakan menjadi $7$. Badan fungsi ini tak memuat $x$, jadi argumennya tidak ditaruh di mana pun. Fungsi seperti ini disebut fungsi konstan.",
+        "formula": "(\\lambda x.\\, (2 \\cdot x + 1))(4) \\rightsquigarrow 2 \\cdot 4 + 1 \\qquad (\\lambda y.\\, (y \\cdot y))(3) \\rightsquigarrow 3 \\cdot 3 \\qquad (\\lambda x.\\, 7)(2) \\rightsquigarrow 7",
+        "formulaCaption": "Pengayaan: argumen ditaruh di setiap tempat variabel, berapa pun banyaknya, termasuk nol kali."
+      },
+      {
+        "id": "sec-just-notation",
+        "badge": "Jeda · Sejauh Ini",
+        "title": "Baru Notasi, Belum Gagasan Baru",
+        "analogy": "Prameswari menutup laptopnya sebentar. \"Sejauh ini,\" katanya kepada Tunjung, \"petunjuk Mbah belum mengajarkan hal baru. Semua pemandu tahu cara naik tiga anak tangga. Mbah cuma punya cara bicara yang lebih ringkas.\" Mbah Dirjo terkekeh. \"Tunggu sampai petunjukku diberi petunjuk.\"",
+        "explanation": "Naskah berhenti sejenak di sini untuk jujur: sampai titik ini, kita belum melakukan apa pun selain memperkenalkan notasi baru untuk gagasan yang sudah biasa. Fungsi, penerapan fungsi pada bilangan, dan perhitungan hasilnya sudah kita kenal sejak sekolah.\nNotasi lambda memang berguna, dan sudah dipakai di luar kalkulus lambda, misalnya di topik logika orde tinggi. Tetapi kalkulus lambda bukan sekadar notasi. Ia adalah penyimpangan yang lebih radikal dari sudut pandang teori himpunan, dan penyimpangan itulah yang membuatnya menarik.",
+        "formula": "\\text{notasi lambda} \\;\\neq\\; \\text{kalkulus lambda}",
+        "formulaCaption": "Notasi lambda bisa dipakai di mana saja; kalkulus lambda adalah kerangka dengan aturan mainnya sendiri."
+      },
+      {
+        "id": "sec-principles",
+        "badge": "Inti · Tiga Prinsip",
+        "title": "Segala Sesuatu Adalah Petunjuk",
+        "analogy": "Malam itu Tunjung bermimpi. Tamansari berubah menjadi negeri tempat segala sesuatu adalah petunjuk. Anak tangga adalah petunjuk, pancuran adalah petunjuk, bahkan angka-angka yang biasa ia hitung adalah petunjuk. Setiap petunjuk boleh dibuat dari sebuah ucapan dengan menghapus satu kata. Dan setiap petunjuk boleh diberikan kepada petunjuk yang lain, tanpa ada yang bertanya apakah itu pantas.",
+        "explanation": "Kalkulus lambda menyimpang lebih radikal dari sudut pandang teori himpunan. Dalam kerangka ini:\n1. Segala sesuatu menyatakan sebuah fungsi.\n2. Fungsi dapat didefinisikan dengan abstraksi lambda.\n3. Apa pun dapat diterapkan pada apa pun yang lain.\nPrinsip pertama berarti tak ada benda lain selain fungsi. Dalam kalkulus lambda murni tak ada bilangan bawaan; bilangan pun kelak dibangun sebagai fungsi, yang disebut numeral Church. Prinsip kedua menyebut satu-satunya cara membuat fungsi baru. Prinsip ketiga menghapus semua larangan tentang siapa boleh diterapkan pada siapa.\nContoh-contoh kita dengan $+$ dan bilangan hanyalah jembatan dari kebiasaan lama; di kalkulus lambda yang sebenarnya, semua pemain adalah fungsi.",
+        "formula": "\\text{(1) semuanya fungsi} \\qquad \\text{(2) fungsi dibuat dengan } \\lambda \\qquad \\text{(3) apa pun diterapkan pada apa pun}",
+        "formulaCaption": "Tiga prinsip yang membedakan kalkulus lambda dari sekadar notasi baru untuk fungsi."
+      },
+      {
+        "id": "sec-pure",
+        "badge": "Pengayaan · Kalkulus Murni",
+        "title": "Tak Ada Angka di Negeri Petunjuk",
+        "analogy": "Dalam mimpinya, Tunjung mencari angka dua untuk diumpankan ke Si Undhak. Ia tak menemukannya di mana pun. Yang ada hanya petunjuk. Lalu seekor kunang-kunang berbisik: \"Dua itu bukan benda. Dua itu petunjuk 'lakukan sesuatu dua kali'.\" Tunjung terbangun sambil tertawa.",
+        "explanation": "Bagian ini pengayaan yang menjelaskan prinsip pertama lebih jauh, tanpa masuk ke definisi yang dibahas di topik-topik berikutnya.\nTopik sintaks nanti mengizinkan term dibangun dari variabel dan juga dari simbol konstanta. Sistem tanpa konstanta sama sekali disebut kalkulus lambda murni, dan sebagian besar tahap ini bekerja di sistem murni itu. Di sana tak ada $+$, tak ada $3$, tak ada bilangan bawaan apa pun.\nLalu bagaimana dengan contoh-contoh kita? Ungkapan seperti $\\lambda x.\\, (x + 3)$ adalah jembatan dari kebiasaan lama, sah sebagai notasi lambda tetapi bukan term kalkulus lambda murni. Di topik numeral Church kamu akan melihat bagaimana setiap bilangan asli dibangun sebagai fungsi, dan bagaimana penjumlahan pun menjadi fungsi yang menerima fungsi. Prinsip \"segala sesuatu adalah fungsi\" dipegang sampai ke bilangan.",
+        "formula": "\\text{kalkulus lambda murni:}\\;\\; \\text{hanya variabel, aplikasi, dan abstraksi}",
+        "formulaCaption": "Di kalkulus murni tak ada konstanta; bilangan pun kelak dibangun sebagai fungsi."
+      },
+      {
+        "id": "sec-self",
+        "badge": "Inti · F(F)",
+        "title": "Petunjuk yang Diberikan kepada Dirinya Sendiri",
+        "analogy": "Siang itu, di tepi kolam Umbul Pasiraman, Tunjung membayangkan dua pancuran kuningan yang saling mengalirkan air, yang satu ke mulut yang lain, lalu kembali. Sore harinya ia mengajari Si Undhak petunjuk baru: \"Ulangi dua kali petunjuk apa pun yang kuberikan.\" Ia memberinya \"naik tiga\", dan Si Undhak naik enam. Lalu Tunjung mendapat akal nakal. \"Sekarang, ulangi dua kali petunjuk 'ulangi dua kali'.\" Prameswari menahan napas. Si Undhak diam sejenak, lalu lampu blencongnya menyala terang: ia telah menerima petunjuk baru, \"ulangi empat kali\".",
+        "explanation": "Naskah memberi contoh yang paling mencolok dari prinsip ketiga: bila $F$ sebuah term dalam kalkulus lambda, maka $F(F)$ selalu dianggap bermakna. Sebuah fungsi boleh diterapkan pada dirinya sendiri.\nDalam matematika sehari-hari, ini terasa aneh. Fungsi $f(x) = x + 3$ menerima bilangan; apa artinya menerapkan $f$ pada $f$? Di kalkulus lambda, pertanyaan itu tak pernah muncul, karena segala sesuatu adalah fungsi dan setiap fungsi menerima apa pun.\nContoh paling sederhana, pengayaan di luar naskah, adalah fungsi identitas $I = \\lambda x.\\, x$, yang mengembalikan apa pun yang diterimanya. Menerapkan $I$ pada dirinya: ambil badan $x$, ganti $x$ dengan $I$, hasilnya $I$. Jadi $I(I)$ disederhanakan menjadi $I$. Petunjuk \"ulangi dua kali\" dalam cerita adalah contoh lain, yang bentuk lambdanya akan dijumpai di topik numeral Church.",
+        "formula": "I = \\lambda x.\\, x \\qquad I(I) = (\\lambda x.\\, x)(\\lambda x.\\, x) \\;\\rightsquigarrow\\; \\lambda x.\\, x = I",
+        "formulaCaption": "Pengayaan: fungsi identitas diterapkan pada dirinya sendiri dan menghasilkan dirinya lagi.",
+        "image": "/images/sekilas-kalkulus-lambda/section-pancuran.webp",
+        "imageCaption": "Siang di kolam Umbul Pasiraman yang dibayangkan di masa depan: pancuran-pancuran kuningan berbentuk kuncup bunga berdiri di tepi kolam batu, dan satu pancuran mengalirkan airnya tepat ke mulut pancuran kembarannya, yang mengalirkan air itu kembali ke dirinya dalam satu lengkung yang tak putus."
+      },
+      {
+        "id": "sec-higher-order",
+        "badge": "Pengayaan · Fungsi pada Fungsi",
+        "title": "Petunjuk yang Menggandakan Petunjuk",
+        "analogy": "Prameswari menggambar di papan tulis: sebuah kotak bernama D, yang menerima sebuah petunjuk dan mengeluarkan petunjuk yang sama dilakukan dua kali. \"Masukkan naik tiga, keluar naik enam,\" katanya. \"Masukkan D sendiri, keluar sesuatu yang, bila diberi petunjuk, melakukannya empat kali.\" Tunjung mengangguk. Itulah yang dilakukan Si Undhak sore tadi.",
+        "explanation": "Bagian ini pengayaan yang menghitung contoh \"ulangi dua kali\" dari cerita dengan notasi fungsi biasa.\nMisalkan $D$ fungsi yang menerima fungsi $f$ dan menghasilkan $f \\circ f$, yaitu $f$ dikerjakan dua kali: $D(f) = f \\circ f$. Untuk $t = \\lambda x.\\, (x + 3)$ kita peroleh $D(t) = t \\circ t$, yang membawa $x$ ke $x + 6$.\nSekarang terapkan $D$ pada $D$. Menurut definisinya, $D(D) = D \\circ D$. Maka untuk sembarang $f$, $D(D)(f) = D(D(f)) = D(f \\circ f) = (f \\circ f) \\circ (f \\circ f)$: $f$ dikerjakan empat kali. Jadi $D(D)(t)$ membawa $x$ ke $x + 12$.\nDalam matematika biasa, $D(D)$ janggal karena $D$ harus berada di domainnya sendiri. Di kalkulus lambda tanpa tipe tak ada domain yang membatasi, jadi perhitungan ini sah. Bentuk lambda dari $D$ sendiri akan muncul di topik numeral Church.",
+        "formula": "D(f) = f \\circ f \\qquad D(D)(f) = D(D(f)) = (f \\circ f) \\circ (f \\circ f)",
+        "formulaCaption": "Pengayaan: fungsi penggandaan diterapkan pada dirinya menghasilkan fungsi yang mengulang empat kali."
+      },
+      {
+        "id": "sec-set-theory",
+        "badge": "Pengayaan · Teori Himpunan",
+        "title": "Mengapa Lemari Tak Bisa Menyimpan Dirinya",
+        "analogy": "Tunjung bertanya mengapa guru matematikanya tak pernah menerapkan fungsi pada dirinya sendiri. Prameswari menunjuk lemari jati di ruang tengah. \"Lemari bisa menyimpan baju, buku, bahkan kotak berisi kotak. Tapi lemari tidak bisa menyimpan dirinya sendiri di dalam lacinya. Di sekolah, fungsi diajarkan seperti lemari. Di kalkulus lambda, fungsi lebih mirip petunjuk.\"",
+        "explanation": "Bagian ini pengayaan di luar naskah, untuk menjelaskan frasa naskah \"penyimpangan yang radikal dari sudut pandang teori himpunan\".\nDi Tahap Teori Himpunan, fungsi $f$ adalah himpunan pasangan berurutan: $f(a) = b$ berarti $\\langle a, b \\rangle \\in f$. Bila $f(f)$ terdefinisi, pasangan $\\langle f, f(f) \\rangle$ menjadi anggota $f$. Dengan pasangan Kuratowski, $\\langle a, b \\rangle = \\{\\{a\\}, \\{a, b\\}\\}$, kita mendapat rantai $f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f$: keanggotaan yang berputar kembali ke $f$.\nTeori himpunan yang baku (ZFC) memuat aksioma keteraturan, yang melarang rantai keanggotaan melingkar seperti itu. Jadi, dalam teori himpunan baku, tak ada fungsi yang termuat di domainnya sendiri. Kalkulus lambda tanpa tipe sengaja tidak tunduk pada larangan itu, karena fungsinya bukan himpunan pasangan, melainkan aturan yang bisa diterapkan.",
+        "formula": "f(f) \\text{ terdefinisi} \\;\\Rightarrow\\; f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f",
+        "formulaCaption": "Pengayaan: dalam teori himpunan baku, penerapan diri memaksa rantai keanggotaan melingkar yang dilarang aksioma keteraturan."
+      },
+      {
+        "id": "sec-untyped",
+        "badge": "Istilah · Tanpa Tipe",
+        "title": "Gerbang yang Tak Pernah Memeriksa Karcis",
+        "analogy": "Si Undhak punya satu pintu kecil di dadanya tempat petunjuk diumpankan. Pintu itu tidak pernah bertanya, \"Kamu bilangan atau petunjuk? Kamu petunjuk untuk anak tangga atau petunjuk untuk petunjuk?\" Apa pun yang diumpankan, Si Undhak menerimanya dan mencoba menjalankannya.",
+        "explanation": "Kerangka yang longgar ini disebut kalkulus lambda tanpa tipe (untyped lambda calculus). Kata \"tanpa tipe\" berarti: tidak ada batasan tentang apa yang boleh diterapkan pada apa.\nDalam matematika sehari-hari, setiap fungsi punya domain, dan menerapkan fungsi pada sesuatu di luar domainnya adalah kekeliruan. Kalkulus lambda tanpa tipe menghapus konsep domain itu. Setiap term boleh berdiri di posisi fungsi, dan setiap term boleh berdiri di posisi argumen.\nHarga kebebasan ini akan terlihat di topik reduksi: ada term yang penyederhanaannya tak pernah selesai. Hadiahnya juga besar: dari kebebasan ini lahir kombinator titik tetap, yang memungkinkan rekursi tanpa nama, dan akhirnya seluruh kekuatan komputasi.",
+        "formula": "\\text{untuk setiap term } M, N:\\;\\; M(N) \\text{ adalah term yang sah}",
+        "formulaCaption": "Tanpa tipe: tak ada pemeriksaan apakah argumen cocok dengan fungsinya."
+      },
+      {
+        "id": "sec-typed",
+        "badge": "Digresi · Kalkulus Bertipe",
+        "title": "Gerbang yang Memeriksa Karcis",
+        "analogy": "Di gerbang loket Tamansari, petugas memeriksa setiap karcis: karcis dewasa untuk orang dewasa, karcis kamera untuk yang membawa kamera. Prameswari berkata bahwa ada kalkulus lambda yang bekerja seperti loket itu. Setiap petunjuk membawa karcis yang menyebut apa saja yang boleh diumpankan kepadanya. Petunjuk \"naik tiga\" hanya menerima anak tangga, dan Tunjung tak boleh memberinya petunjuk lain.",
+        "explanation": "Naskah menyisipkan sebuah digresi: ada pula kalkulus lambda bertipe (typed), variasi yang penting dari versi tanpa tipe. Walaupun dalam banyak hal mirip dengan versi tanpa tipe, versi bertipe jauh lebih mudah diselaraskan dengan kerangka teori himpunan klasik, dan punya sifat-sifat yang sangat berbeda.\nPengayaan di luar naskah: dalam kalkulus lambda bertipe sederhana, setiap variabel punya tipe, misalnya $x : \\mathbb{N}$, dan $\\lambda x.\\, s$ bertipe $\\tau \\to \\sigma$ bila $x$ bertipe $\\tau$ dan $s$ bertipe $\\sigma$. Kamu sudah melihat aturan ini di topik logika orde tinggi. Sebuah fungsi bertipe $\\tau \\to \\sigma$ hanya boleh diterapkan pada argumen bertipe $\\tau$.\nAkibatnya, penerapan diri seperti $x(x)$ tak punya tipe: $x$ harus sekaligus bertipe $\\tau$ dan $\\tau \\to \\sigma$, dan tak ada tipe sederhana yang memenuhi keduanya. Salah satu sifat yang sangat berbeda itu: dalam kalkulus bertipe sederhana, setiap penyederhanaan pasti selesai. Tetapi karena itu pula kalkulus bertipe sederhana tak sanggup menghitung semua fungsi terhitung.",
+        "formula": "\\frac{x : \\tau \\qquad s : \\sigma}{\\lambda x.\\, s \\;:\\; \\tau \\to \\sigma} \\qquad\\qquad x(x) \\text{ tak bertipe}",
+        "formulaCaption": "Pengayaan: aturan tipe untuk abstraksi, dan mengapa penerapan diri ditolak di kalkulus bertipe sederhana."
+      },
+      {
+        "id": "sec-lisp",
+        "badge": "Digresi · Bahasa Pemrograman",
+        "title": "Kata yang Diketik Prameswari Setiap Hari",
+        "analogy": "Di layar laptop Prameswari, di antara deretan kurung yang membuat Tunjung pusing, ada satu kata yang sering muncul: lambda. \"Itu cara menulis petunjuk tanpa nama di bahasa pemrograman yang kupakai,\" katanya. \"Mbah Dirjo sudah memakainya bertahun-tahun sebelum aku belajar mengetik.\"",
+        "explanation": "Digresi naskah yang kedua: penelitian tentang kalkulus lambda terbukti menjadi pusat ilmu komputer teoretis dan perancangan bahasa pemrograman. LISP, yang dirancang John McCarthy pada tahun 1950-an, adalah contoh awal bahasa yang dipengaruhi gagasan-gagasan ini.\nPengayaan di luar naskah: dalam LISP dan keturunannya, fungsi yang menambah tiga ditulis $\\texttt{(lambda (x) (+ x 3))}$. Banyak bahasa pemrograman masa kini juga punya fungsi tanpa nama. Python memakai kata kunci $\\texttt{lambda}$, seperti $\\texttt{lambda x: x + 3}$, dan JavaScript memakai anak panah, seperti $\\texttt{x => x + 3}$.\nGagasan \"fungsi boleh diterima dan dikembalikan oleh fungsi lain\", yang di kalkulus lambda berlaku tanpa batas, kini menjadi alat sehari-hari pemrogram di seluruh dunia, termasuk di kampung-kampung seperti Kampung Cyber.",
+        "formula": "\\lambda x.\\, (x + 3) \\;\\approx\\; \\texttt{(lambda (x) (+ x 3))} \\;\\approx\\; \\texttt{lambda x: x + 3}",
+        "formulaCaption": "Pengayaan: fungsi yang sama dalam notasi lambda, dalam keluarga LISP, dan dalam Python."
+      },
+      {
+        "id": "sec-roadmap",
+        "badge": "Peta · Tahap Kalkulus Lambda",
+        "title": "Empat Tangga Menuju Satu Panggung",
+        "analogy": "Malam itu Segaran, danau yang sudah lama kering, kembali dalam mimpi Tunjung sebagai sungai yang bercahaya nila dan emas. Sungai itu mengalir masuk ke lorong-lorong bawah tanah dari empat arah, berbelok, bercabang, lalu bertemu di satu kolam di tengah Sumur Gumuling. Prameswari menyebutnya Sungai Reduksi Beta. \"Jalan mana pun yang diambil airnya,\" katanya dalam mimpi itu, \"muaranya satu.\"",
+        "explanation": "Sebagai sekilas seluruh tahap, inilah yang menyusul di Bab Pengantar ini, dan dibahas ulang lebih rinci di tiga bab berikutnya.\nSintaks: term lambda dibangun dari variabel, aplikasi $(MN)$, dan abstraksi $(\\lambda x.\\, M)$, dengan aturan singkatan kurung dan gagasan variabel bebas dan terikat. Reduksi: langkah menaruh argumen di tempat variabel diberi nama reduksi-$\\beta$, dengan substitusi yang cermat. Sifat Church–Rosser: bila sebuah term disederhanakan dengan dua cara, kedua hasilnya selalu bisa dipertemukan lagi, sehingga bentuk normal sebuah term, bila ada, tunggal.\nLalu currying, cara fungsi satu argumen meniru fungsi banyak argumen; numeral Church, yang menjadikan bilangan sebagai fungsi; dan teorema utama: sebuah fungsi parsial terhitung tepat bila ia terdefinisi-$\\lambda$. Buktinya memakai fungsi rekursif primitif, komposisi, rekursi primitif, kombinator titik tetap, dan minimisasi.",
+        "formula": "\\text{term} \\;\\to\\; \\text{reduksi-}\\beta \\;\\to\\; \\text{Church–Rosser} \\;\\to\\; \\text{numeral Church} \\;\\to\\; \\text{terdefinisi-}\\lambda \\iff \\text{terhitung}",
+        "formulaCaption": "Peta tahap: dari bentuk term sampai kesetaraan dengan fungsi terhitung.",
+        "image": "/images/sekilas-kalkulus-lambda/section-segaran.webp",
+        "imageCaption": "Malam khayal di Kampung Taman: danau Segaran yang lama hilang kembali sebagai sungai bercahaya nila dengan benang-benang emas, mengalir dari empat arah ke dalam mulut-mulut lorong bawah tanah dan bertemu di satu kolam bundar, sementara siluet Gedhong Kenongo dan atap-atap kampung larut menjadi tinta di bawah langit berbintang."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Salah Paham Umum",
+        "title": "Lima Salah Langkah di Tangga",
+        "analogy": "Di akhir pekan pertama, Tunjung menuliskan kesalahan-kesalahan yang pernah ia buat di buku kecilnya, supaya tidak mengulanginya. Mbah Dirjo membacanya sambil mengangguk-angguk. \"Pemandu yang baik,\" katanya, \"mengingat tempat-tempat ia pernah tersandung.\"",
+        "explanation": "Pertama, menyamakan $x + 3$ dengan $\\lambda x.\\, (x + 3)$. Yang pertama sebuah bilangan yang bergantung pada $x$; yang kedua sebuah fungsi.\nKedua, mengira $\\lambda x.\\, (x + 3)$ dan $\\lambda y.\\, (y + 3)$ berbeda. Keduanya fungsi yang sama; $x$ dan $y$ hanya penanda tempat.\nKetiga, mengganti huruf hanya di sebagian tempat, atau dengan huruf yang sudah dipakai. $\\lambda y.\\, (x + 3)$ dan $\\lambda k.\\, (k + k)$ bukan penulisan ulang dari $\\lambda x.\\, (x + 3)$ dan $\\lambda x.\\, (x + k)$.\nKeempat, menganggap $F(F)$ sebagai kesalahan ketik. Di kalkulus lambda tanpa tipe, $F(F)$ selalu bermakna.\nKelima, mengira kalkulus lambda hanyalah notasi. Notasi lambda bisa dipakai di mana saja; kalkulus lambda adalah kerangka yang menjadikan segala sesuatu fungsi dan membolehkan penerapan apa pun pada apa pun.",
+        "formula": "x + 3 \\neq \\lambda x.\\, (x + 3) \\qquad \\lambda x.\\, (x + 3) = \\lambda y.\\, (y + 3) \\neq \\lambda y.\\, (x + 3)",
+        "formulaCaption": "Tiga perbandingan yang paling sering tertukar."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Enam Soal dari Tamansari",
+        "analogy": "Sebelum pulang, Mbah Dirjo menitipkan enam petunjuk kepada Tunjung. \"Coba ikuti di rumah, pakai tangga mana saja,\" katanya. \"Besok ceritakan kepadaku di anak tangga mana kamu berhenti.\"",
+        "explanation": "1. Tulis dengan notasi lambda fungsi yang mengalikan argumennya dengan dua lalu menambah satu.\n2. Sederhanakan $(\\lambda y.\\, (y \\cdot y + 1))(3)$, lalu hitung nilainya.\n3. Manakah yang menyebut fungsi yang sama dengan $\\lambda x.\\, (x + 3)$: $\\lambda z.\\, (z + 3)$, $\\lambda x.\\, (3 + x)$, $\\lambda z.\\, (x + 3)$? (Perhatikan bahwa pertanyaan kedua menyangkut fungsinya, bukan tulisannya.)\n4. Dengan $g(x, y) = x \\cdot y$ dan $k = 5$, tulis $\\lambda x.\\, g(x, k)$ tanpa huruf $g$ dan $k$, lalu sederhanakan penerapannya pada $2$.\n5. Dengan $I = \\lambda x.\\, x$, sederhanakan $I(2)$ dan $I(I)$.\n6. Sederhanakan $(\\lambda x.\\, (x + 3))((\\lambda y.\\, (2 \\cdot y))(4))$ dengan dua urutan: dalam lebih dulu, lalu luar lebih dulu. Apakah hasil akhirnya sama?\nPetunjuk jawaban: (1) $\\lambda x.\\, (2 \\cdot x + 1)$. (2) $3 \\cdot 3 + 1 = 10$. (3) $\\lambda z.\\, (z + 3)$ jelas sama; $\\lambda x.\\, (3 + x)$ tulisannya lain tetapi, sebagai fungsi pada bilangan, membawa setiap $n$ ke bilangan yang sama; $\\lambda z.\\, (x + 3)$ berbeda. (4) $\\lambda x.\\, (x \\cdot 5)$, lalu $2 \\cdot 5$. (5) $2$ dan $I$. (6) Dalam dulu: $(\\lambda x.\\, (x + 3))(2 \\cdot 4)$, lalu $2 \\cdot 4 + 3$. Luar dulu: $(\\lambda y.\\, (2 \\cdot y))(4) + 3$, lalu $2 \\cdot 4 + 3$. Sama. Bahwa hasilnya selalu bisa dipertemukan adalah isi sifat Church–Rosser.",
+        "formula": "(\\lambda x.\\, (x + 3))((\\lambda y.\\, (2 \\cdot y))(4)) \\;\\rightsquigarrow\\; \\cdots \\;\\rightsquigarrow\\; 2 \\cdot 4 + 3",
+        "formulaCaption": "Soal keenam: dua urutan penyederhanaan yang bermuara pada hasil yang sama."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Apa yang Dibawa Pulang",
+        "title": "Satu Lambda, Dua Gerakan, Tiga Prinsip",
+        "analogy": "Di buku kecil Tunjung, halaman terakhir pekan itu hanya berisi tiga baris. Satu huruf yang mengosongkan tempat. Dua gerakan: mengosongkan dan mengisi. Tiga janji: semuanya petunjuk, petunjuk dibuat dengan mengosongkan, dan petunjuk apa pun boleh diberikan kepada apa pun.",
+        "explanation": "Kalkulus lambda dirancang Church pada awal 1930-an untuk logika konstruktif, lalu ternyata setara dengan mesin Turing dan fungsi rekursif parsial sebagai definisi keterhitungan.\nNotasi lambda menyebut fungsi lewat ungkapannya: $\\lambda x.\\, (x + 3)$. Huruf sesudah $\\lambda$ hanyalah penanda tempat, jadi $\\lambda y.\\, (y + 3)$ fungsi yang sama. Parameter lain boleh hadir: $\\lambda x.\\, g(x, k)$.\nAbstraksi membuat fungsi dari ungkapan; aplikasi menerapkan fungsi pada nilai. Bila bertemu, argumen ditaruh di tempat variabel: $(\\lambda x.\\, (x + 3))(2)$ menjadi $2 + 3$.\nKalkulus lambda tanpa tipe melangkah lebih jauh: segala sesuatu fungsi, fungsi dibuat dengan abstraksi, apa pun boleh diterapkan pada apa pun, dan $F(F)$ selalu bermakna. Kalkulus bertipe adalah variasi yang lebih dekat dengan teori himpunan klasik. Gagasan ini hidup di bahasa pemrograman, sejak LISP.",
+        "formula": "\\lambda x.\\, M \\quad\\text{(abstraksi)} \\qquad M(N) \\quad\\text{(aplikasi)} \\qquad (\\lambda x.\\, (x + 3))(2) \\rightsquigarrow 2 + 3",
+        "formulaCaption": "Dua bentuk dasar dan satu langkah penyederhanaan: seluruh kalkulus lambda tumbuh dari sini."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Tangga ke Tata Bahasa",
+        "analogy": "Pada pagi terakhir liburan, Tunjung bertanya kepada Mbah Dirjo apakah ada aturan tentang cara menyusun petunjuk yang baik. Mbah Dirjo tersenyum. \"Ada. Petunjuk punya tata bahasanya sendiri, seperti tembang punya guru lagu. Tanyakan pada Bulikmu. Ia sedang menulisnya di laptop.\"",
+        "explanation": "Topik berikutnya membahas sintaks kalkulus lambda secara sekilas: dari variabel dan konstanta, term dibentuk dengan aplikasi $(MN)$ dan abstraksi $(\\lambda x.\\, M)$. Di sana kamu akan belajar membaca singkatan seperti $MNPQ$ dan $\\lambda xyz.\\, M$, serta membedakan variabel bebas dan terikat.\nSesudah itu datang reduksi, tempat langkah \"menaruh argumen di tempat variabel\" diberi bentuk yang tepat. Perjalanan tahap ini berakhir di salah satu hasil paling mengagumkan dalam logika: dari bahan sesederhana abstraksi dan aplikasi, setiap prosedur komputasi dapat dibangun.",
+        "formula": "M ::= x \\;\\mid\\; (M N) \\;\\mid\\; (\\lambda x.\\, M)",
+        "formulaCaption": "Sekilas tata bahasa term lambda murni, yang dibahas di topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Tiga Anak Tangga dari Mana Pun",
+    "subtitle": "Sebuah cerpen tentang seorang gadis kecil yang gemar menghitung anak tangga, bibinya yang pemrogram, seorang pemandu tua yang memberi petunjuk tanpa nama, dan sebuah robot kayu berkepala blencong, di Tamansari dan Kampung Taman, Yogyakarta, tempat petunjuk boleh diberikan kepada petunjuk dan danau yang lama hilang kembali sebagai sungai bercahaya",
+    "setting": "Tamansari dan Kampung Taman, Kelurahan Patehan, Kecamatan Kraton, Kota Yogyakarta, pada libur sekolah musim kemarau di masa kini yang sedikit melangkah ke depan: lorong bawah tanah urung-urung yang sejuk, Sumur Gumuling dengan empat tangga batu yang bertemu di panggung tengah, kolam Umbul Pasiraman, reruntuhan Gedhong Kenongo di atas bekas danau Segaran, gang-gang sempit bermural di sudut yang dijuluki Kampung Cyber, studio batik lukis, warung kopi dengan papan tulis kecil, beranda rumah tempat laptop menyala sampai malam, dan, dalam mimpi seorang anak, Sungai Reduksi Beta yang mengalir dari empat arah ke satu kolam",
+    "backgroundImage": "/images/sekilas-kalkulus-lambda/cerpen-latar.webp",
+    "paragraphs": [
+      "Tunjung tiba di Kampung Taman pada hari pertama libur sekolah, membawa tas ransel merah dan kebiasaan yang membuat ibunya geleng-geleng kepala: ia menghitung semua anak tangga yang ia injak. Tangga rumah, tangga masjid, tangga stasiun, semuanya ia hitung. Bibinya, Prameswari, tinggal di sebuah rumah kecil di ujung gang yang dindingnya dilukisi mural kupu-kupu dan kabel-kabel yang meliuk seperti sulur. Di kampung ini, orang tua menjual gudeg di depan rumah, anak-anak muda bekerja dengan laptop di beranda, dan ibu-ibu melukis batik di halaman. Orang luar menyebut sudut kampung itu Kampung Cyber, karena sejak lama hampir setiap rumahnya tersambung internet. Prameswari bekerja dari beranda sebagai pemrogram untuk sebuah perusahaan di Jakarta.",
+      "Di beranda itu pula berdiri Si Undhak, robot setinggi pinggang Tunjung yang dirakit Prameswari bersama seorang tukang kayu tetangga. Badannya kotak jati yang bertingkat-tingkat seperti undhak-undhakan, tangga kecil yang biasa ada di depan pendapa. Empat kakinya pendek, bersendi kuningan, dan sanggup menaiki anak tangga satu per satu. Kepalanya sebuah blencong, lampu minyak kuningan berbentuk burung yang biasa tergantung di atas dalang wayang kulit, kini berisi lampu kecil yang menyala keemasan bila Si Undhak sedang berpikir. Di dadanya ada pintu kecil berengsel. \"Itu pintu petunjuk,\" kata Prameswari. \"Apa pun yang kauucapkan di depannya, Si Undhak akan mencoba melakukannya.\"",
+      "Pagi berikutnya mereka berjalan ke Tamansari, taman air yang dibangun Sultan Hamengku Buwono I pada abad ke-18. Lewat urung-urung, lorong bawah tanah yang sejuk dan lembap, mereka turun ke Sumur Gumuling, bangunan bundar dua lantai yang dulu dipakai sebagai masjid. Di dalamnya, empat tangga batu turun dari empat arah dan bertemu di sebuah panggung kecil di tengah, lalu satu tangga lagi naik ke lantai atas. Cahaya jatuh dari lubang besar di atap. Di sana mereka bertemu Mbah Dirjo, pemandu tua bersurjan lurik biru bergaris hitam, berblangkon cokelat, berkacamata bulat berbingkai tanduk, dengan tongkat jati di tangan. Seorang tamu bertanya cara naik ke lantai atas. \"Dari anak tangga mana pun Sampeyan berdiri,\" kata Mbah Dirjo, \"naiklah tiga.\"",
+      "Tunjung, yang sudah menghitung anak tangga sejak di lorong, mengernyit. \"Mbah, petunjuk itu namanya apa?\" Mbah Dirjo tertawa kecil. \"Tidak ada namanya, Nduk. Namanya ya kalimat itu sendiri. Kalau kamu mengucapkannya, semua orang tahu petunjuk mana yang kamu maksud.\" Tunjung mencatatnya di buku kecil: dari anak tangga x, naik tiga. Prameswari, yang mengintip dari belakang, mencatat di ponselnya: dari anak tangga y, naik tiga. Mereka membandingkan catatan. \"Kita beda?\" tanya Tunjung. Si Undhak mendengar keduanya. Ia berjalan ke anak tangga yang sama, lalu naik ke anak tangga yang sama pula. \"Huruf itu cuma penanda tempat,\" kata Prameswari. \"Sebut x, sebut y, tangganya tetap sama.\"",
+      "Sore itu, di beranda, sambil menunggu wedang jahe dingin, Prameswari mengambil papan tulis kecil dan menulis λx.(x + 3). \"Begini cara orang menulis petunjuk Mbah Dirjo,\" katanya. \"Lambda artinya: ini sebuah fungsi. Huruf sesudahnya, x, menandai tempat kosong. Sesudah titik, badannya: x + 3.\" Ia menceritakan Alonzo Church, yang pada awal tahun 1930-an merancang cara menulis seperti ini untuk menyusun dasar logika, bukan untuk menghitung. \"Lalu orang menemukan sesuatu yang mengejutkan,\" katanya. \"Fungsi-fungsi yang bisa ditulis dengan lambda ternyata sama persis dengan fungsi-fungsi yang bisa dihitung mesin Turing. Sama persis dengan fungsi rekursif parsial juga. Tiga jalan berbeda, lorong yang sama.\"",
+      "Hari Minggu, Tamansari ramai. Rombongan keluarga dari Klaten datang berlima, dan Mbah Dirjo memberi mereka petunjuk khusus hari Minggu: \"Dari anak tangga mana pun, naik sebanyak jumlah rombongan, supaya kalian berjajar rapi untuk difoto.\" Tunjung memikirkannya sepanjang siang. Petunjuk itu punya dua tempat: anak tangga tempat orang berdiri, dan jumlah rombongan. Tetapi hanya yang pertama yang dibiarkan kosong. Jumlah rombongan sudah ditetapkan sebelum petunjuk diucapkan. Di papan tulis, Prameswari menulis λx.g(x, k), lalu di bawahnya λx.(x + 5). \"Yang di belakang lambda yang diisi nanti,\" katanya. \"Yang lain sudah dibawa dari rumah.\"",
+      "Tunjung melompat ke anak tangga kedua. \"Mbah, petunjuknya untukku!\" Ia mengulang petunjuk itu pelan, menaruh kata kedua di tempat kata mana pun: dari anak tangga kedua, naik tiga. Dua, tambah tiga. Ia melangkah satu, dua, tiga kali, lalu berhenti di anak tangga kelima. Prameswari menulis (λx.(x + 3))(2) di ponselnya, lalu 2 + 3. \"Lihat, lambdanya tidak menghitung lima,\" katanya. \"Ia cuma menaruh dua di tempat x. Menghitung dua tambah tiga itu urusan aritmetika.\" Mbah Dirjo bercerita bahwa dulu ia memberi petunjuk khusus untuk setiap tamu: dari anak tangga kedua naik tiga, dari anak tangga keempat naik tiga. Suatu hari ia menghapus kata kedua dan keempat. \"Dari situ,\" kata Prameswari, \"lahir abstraksi. Yang Tunjung lakukan tadi kebalikannya, aplikasi.\"",
+      "\"Tapi sejauh ini,\" kata Prameswari sambil menutup laptopnya sebentar, \"petunjuk Mbah belum mengajarkan hal baru. Semua pemandu tahu cara naik tiga anak tangga. Mbah cuma punya cara bicara yang lebih ringkas.\" Mbah Dirjo mengetukkan tongkatnya ke batu dan terkekeh. \"Kalau begitu, tunggu sampai petunjukku diberi petunjuk.\" Tunjung tidak mengerti maksudnya. Ia baru mengerti sore harinya, ketika ia dan Si Undhak bermain di halaman yang punya tangga batu tujuh undakan.",
+      "Tunjung mengajari Si Undhak petunjuk baru di depan pintu petunjuknya: \"Ulangi dua kali petunjuk apa pun yang kuberikan.\" Lalu ia memberinya \"naik tiga\". Si Undhak naik tiga, lalu tiga lagi: enam. Tunjung tertawa, lalu mendapat akal nakal. \"Sekarang, ulangi dua kali petunjuk 'ulangi dua kali'.\" Prameswari, yang sedang menyiram pot anggrek, menahan napas. Si Undhak diam. Lampu blencongnya berkedip, lalu menyala terang. Ia telah menerima petunjuk baru: ulangi dua kali, lalu ulangi dua kali lagi, yaitu ulangi empat kali. Ketika Tunjung memberinya \"naik satu\", Si Undhak naik empat. \"Petunjuk boleh diberikan kepada petunjuk,\" bisik Prameswari. \"Bahkan kepada dirinya sendiri. Itu namanya F(F).\"",
+      "Malamnya Tunjung bertanya mengapa guru matematikanya tak pernah menerapkan fungsi pada dirinya sendiri. Prameswari menunjuk lemari jati di ruang tengah. \"Lemari bisa menyimpan baju, buku, bahkan kotak berisi kotak. Tapi lemari tidak bisa menyimpan dirinya sendiri di dalam lacinya. Di sekolah, fungsi diajarkan seperti lemari, sebagai kumpulan pasangan. Di kalkulus lambda, fungsi lebih mirip petunjuk.\" Ia menambahkan bahwa pintu Si Undhak memang tidak pernah memeriksa apa yang diumpankan kepadanya. \"Itu artinya tanpa tipe. Ada juga kalkulus lambda bertipe, yang memeriksa seperti petugas loket memeriksa karcis.\" Di layar laptopnya, di antara deretan kurung, Tunjung membaca satu kata yang berulang: lambda. Bahasa pemrograman itu, kata Prameswari, keturunan LISP, yang dirancang John McCarthy pada tahun 1950-an.",
+      "Tunjung tidak bisa tidur. Menjelang tengah malam ia mengajak Prameswari dan Si Undhak keluar ke ujung gang, tempat dinding tua Tamansari menyentuh rumah-rumah kampung dan sebuah mulut lorong menghitam di balik pagar besi. Bulan hampir penuh. Lalu, entah karena mengantuk, entah karena lampu blencong Si Undhak, Tunjung melihat tanah kampung berkilau. Air naik dari sela-sela batu, bukan air biasa, melainkan cahaya nila yang dijalin benang-benang emas. Danau Segaran, yang sudah lama kering dan kini tertimbun rumah-rumah, kembali. Ia tidak menenggelamkan apa pun. Ia mengalir di atas atap-atap seperti sungai di udara, menuju mulut-mulut lorong dari empat arah.",
+      "Di negeri malam itu, segala sesuatu adalah petunjuk. Anak tangga berbisik, \"naik satu\". Pancuran kolam berbisik, \"ulangi\". Bahkan angka-angka yang biasa Tunjung hitung ternyata petunjuk yang menunggu diumpankan. Tunjung mencoba petunjuk paling sederhana yang ia tahu: \"kembalikan apa pun yang kau terima\". Ia memberikannya kepada dirinya sendiri. Petunjuk itu mengembalikan dirinya, dan tak ada yang berubah. \"Sungai Reduksi Beta,\" kata Prameswari, menunjuk arus bercahaya yang berbelok, bercabang, lalu bertemu lagi di satu kolam bundar di tengah Sumur Gumuling. \"Kata orang, ke mana pun airnya berbelok, muaranya satu. Tapi itu cerita untuk nanti.\"",
+      "Pagi terakhir liburan, Tunjung menceritakan mimpinya kepada Mbah Dirjo di anak tangga terbawah Sumur Gumuling. Mbah Dirjo mendengarkan sampai habis, lalu mengangguk. \"Petunjuk yang diberikan kepada petunjuk. Pantas kamu mimpi sungai.\" Tunjung bertanya apakah ada aturan tentang cara menyusun petunjuk yang baik. \"Ada,\" kata Mbah Dirjo. \"Petunjuk punya tata bahasanya sendiri, seperti tembang punya guru lagu. Tanyakan pada Bulikmu. Ia sedang menulisnya di laptop.\" Di atas mereka, rombongan pertama hari itu turun dari empat tangga sekaligus, dan Si Undhak menyalakan lampunya di anak tangga tempat mereka bertemu.",
+      "Di halaman terakhir buku kecilnya, Tunjung hanya menulis tiga baris. Satu huruf yang mengosongkan tempat. Dua gerakan: mengosongkan dan mengisi. Tiga janji: semuanya petunjuk, petunjuk dibuat dengan mengosongkan, dan petunjuk apa pun boleh diberikan kepada apa pun. Di bawahnya, dengan huruf yang lebih kecil, ia menulis λx.(x + 3), dan di sampingnya, karena ia anak yang adil, λy.(y + 3). Lalu ia menutup buku itu, memanggul tas ransel merahnya, dan menghitung anak tangga terakhir sebelum pulang: empat belas. Ia tidak memberi nama pada hitungan itu. Hitungan itu sudah lengkap tanpa nama."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/sekilas-kalkulus-lambda/cerpen-intermezzo-1.webp",
+        "caption": "Senja di beranda sebuah rumah di Kampung Taman: seorang perempuan muda berkemeja batik nila menulis di papan tulis kecil di samping laptop yang menyala, seorang gadis kecil berkaus merah memeluk lutut sambil memandangi papan itu, dua gelas wedang jahe mengepul di meja, dan robot kayu bertingkat berkepala lampu kuningan berdiri di ambang pintu.",
+        "quote": "Lambda artinya: ini sebuah fungsi. Huruf sesudahnya menandai tempat kosong."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/sekilas-kalkulus-lambda/cerpen-intermezzo-2.webp",
+        "caption": "Tengah malam di ujung gang Kampung Taman: seorang gadis kecil dan bibinya berdiri di depan mulut lorong tua berpagar besi, robot kayu berkepala lampu kuningan menyala di samping mereka, dan di atas atap-atap kampung mengalir sungai bercahaya nila berbenang emas menuju lorong dari empat arah.",
+        "quote": "Petunjuk boleh diberikan kepada petunjuk. Bahkan kepada dirinya sendiri."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Mbah Dirjo merancang petunjuk tanpa nama supaya tamu tidak tersesat, bukan untuk menghitung",
+        "texConcept": "Tujuan semula kalkulus lambda",
+        "formula": "\\text{dasar logika konstruktif (Church, awal 1930-an)}",
+        "explanation": "Church merancang kalkulus lambda sebagai dasar logika konstruktif, bukan sebagai model fungsi terhitung."
+      },
+      {
+        "storyElement": "Tiga jalan berbeda ke Sumur Gumuling yang menjangkau tempat-tempat yang sama",
+        "texConcept": "Kesetaraan dengan definisi keterhitungan lain",
+        "formula": "\\text{terdefinisi-}\\lambda \\iff \\text{terhitung Turing} \\iff \\text{rekursif parsial}",
+        "explanation": "Kalkulus lambda, mesin Turing, dan fungsi rekursif parsial menjangkau fungsi yang sama; hasil ini awalnya sedikit mengejutkan."
+      },
+      {
+        "storyElement": "\"Dari anak tangga mana pun Sampeyan berdiri, naiklah tiga\"",
+        "texConcept": "Notasi lambda",
+        "formula": "\\lambda x.\\, (x + 3)",
+        "explanation": "Fungsi disebut lewat ungkapan yang mendefinisikannya, tanpa lebih dulu diberi nama seperti f."
+      },
+      {
+        "storyElement": "\"Namanya ya kalimat itu sendiri\"",
+        "texConcept": "Ungkapan lambda sebagai nama fungsi",
+        "formula": "\\lambda x.\\, (x + 3) \\text{ menamai fungsi tambah tiga}",
+        "explanation": "λx.(x + 3) hanyalah nama bagi fungsi yang menambah tiga pada argumennya; nama itu membawa definisinya sendiri."
+      },
+      {
+        "storyElement": "Catatan Tunjung \"anak tangga x\" dan catatan Prameswari \"anak tangga y\"",
+        "texConcept": "Variabel boneka",
+        "formula": "\\lambda x.\\, (x + 3) = \\lambda y.\\, (y + 3)",
+        "explanation": "Huruf sesudah λ hanyalah penanda tempat; menggantinya di semua tempat tidak mengubah fungsi."
+      },
+      {
+        "storyElement": "Si Undhak mendengar dua catatan dan berhenti di anak tangga yang sama",
+        "texConcept": "Fungsi yang sama menghasilkan nilai yang sama",
+        "formula": "(\\lambda x.\\, (x + 3))(n) \\text{ dan } (\\lambda y.\\, (y + 3))(n) \\rightsquigarrow n + 3",
+        "explanation": "Untuk setiap argumen n, kedua ungkapan disederhanakan menjadi n + 3."
+      },
+      {
+        "storyElement": "Petunjuk hari Minggu: naik sebanyak jumlah rombongan, untuk rombongan berlima dari Klaten",
+        "texConcept": "Parameter lain dalam abstraksi",
+        "formula": "\\lambda x.\\, g(x, k), \\quad g(x, y) = x + y, \\; k = 5",
+        "explanation": "Hanya x yang diabstraksi; k sudah ditetapkan, sehingga petunjuk hari itu λx.(x + 5)."
+      },
+      {
+        "storyElement": "Mbah Dirjo menghapus kata \"kedua\" dan \"keempat\", menggantinya dengan \"mana pun\"",
+        "texConcept": "Abstraksi lambda",
+        "formula": "x + 3 \\;\\leadsto\\; \\lambda x.\\, (x + 3)",
+        "explanation": "Dari ungkapan yang memuat x dibuat fungsi yang menunggu nilai untuk ditaruh di tempat x."
+      },
+      {
+        "storyElement": "\"Mbah, petunjuknya untukku!\" di anak tangga kedua",
+        "texConcept": "Aplikasi",
+        "formula": "(\\lambda x.\\, (x + 3))(2)",
+        "explanation": "Fungsi diterapkan pada nilai 2; dalam notasi biasa f(2)."
+      },
+      {
+        "storyElement": "Dua, tambah tiga: Tunjung berhenti di anak tangga kelima",
+        "texConcept": "Penyederhanaan dengan menaruh argumen",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3",
+        "explanation": "Badan x + 3 dengan x diganti 2; kelak disebut reduksi-β. Menghitung 2 + 3 = 5 adalah urusan aritmetika."
+      },
+      {
+        "storyElement": "\"Sejauh ini, petunjuk Mbah belum mengajarkan hal baru\"",
+        "texConcept": "Notasi baru untuk gagasan lama",
+        "formula": "\\lambda x.\\, (x + 3) \\;\\sim\\; f(x) = x + 3",
+        "explanation": "Sampai tahap ini kalkulus lambda belum memberi gagasan baru, hanya notasi baru untuk fungsi dan penerapannya."
+      },
+      {
+        "storyElement": "Negeri malam tempat anak tangga, pancuran, dan angka adalah petunjuk",
+        "texConcept": "Segala sesuatu menyatakan fungsi",
+        "formula": "\\text{semuanya fungsi}",
+        "explanation": "Prinsip pertama: dalam kalkulus lambda murni tak ada benda selain fungsi; bilangan pun kelak dibangun sebagai fungsi."
+      },
+      {
+        "storyElement": "\"Ulangi dua kali\" diberikan kepada \"ulangi dua kali\" menjadi \"ulangi empat kali\"",
+        "texConcept": "Penerapan diri",
+        "formula": "F(F)",
+        "explanation": "Untuk setiap term F, F(F) selalu bermakna; fungsi boleh diterapkan pada fungsi, termasuk dirinya sendiri."
+      },
+      {
+        "storyElement": "Kotak D di papan tulis: masukkan naik tiga, keluar naik enam",
+        "texConcept": "Fungsi yang menerima fungsi (pengayaan)",
+        "formula": "D(f) = f \\circ f, \\quad D(D)(f) = (f \\circ f) \\circ (f \\circ f)",
+        "explanation": "D menggandakan fungsi apa pun; D diterapkan pada dirinya mengulang empat kali."
+      },
+      {
+        "storyElement": "\"Kembalikan apa pun yang kau terima\" yang diberikan kepada dirinya sendiri",
+        "texConcept": "Fungsi identitas (pengayaan)",
+        "formula": "I = \\lambda x.\\, x, \\quad I(I) \\rightsquigarrow I",
+        "explanation": "Contoh penerapan diri yang paling sederhana: hasilnya fungsi identitas itu sendiri."
+      },
+      {
+        "storyElement": "Pintu petunjuk Si Undhak yang tak pernah memeriksa apa yang diumpankan",
+        "texConcept": "Kalkulus lambda tanpa tipe",
+        "formula": "\\text{tanpa batasan tentang apa yang diterapkan pada apa}",
+        "explanation": "\"Tanpa tipe\" berarti tak ada larangan tentang apa yang boleh diterapkan pada apa."
+      },
+      {
+        "storyElement": "Lemari yang tak bisa menyimpan dirinya di dalam lacinya",
+        "texConcept": "Penyimpangan dari teori himpunan (pengayaan)",
+        "formula": "f(f) \\Rightarrow f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f",
+        "explanation": "Dalam teori himpunan baku, fungsi adalah himpunan pasangan, dan penerapan diri menimbulkan rantai keanggotaan melingkar yang dilarang aksioma keteraturan."
+      },
+      {
+        "storyElement": "Petugas loket yang memeriksa karcis",
+        "texConcept": "Kalkulus lambda bertipe",
+        "formula": "\\lambda x.\\, s : \\tau \\to \\sigma",
+        "explanation": "Variasi bertipe membatasi argumen menurut tipenya; lebih mudah diselaraskan dengan teori himpunan klasik dan punya sifat yang sangat berbeda."
+      },
+      {
+        "storyElement": "Kata \"lambda\" yang berulang di layar laptop Prameswari",
+        "texConcept": "Pengaruh pada bahasa pemrograman",
+        "formula": "\\texttt{(lambda (x) (+ x 3))}",
+        "explanation": "LISP, dirancang John McCarthy pada tahun 1950-an, adalah contoh awal bahasa yang dipengaruhi kalkulus lambda."
+      },
+      {
+        "storyElement": "Sungai Reduksi Beta yang bercabang lalu bertemu di satu kolam",
+        "texConcept": "Isyarat sifat Church–Rosser",
+        "formula": "M \\twoheadrightarrow N_1,\\; M \\twoheadrightarrow N_2 \\;\\Rightarrow\\; \\exists P\\; (N_1 \\twoheadrightarrow P \\land N_2 \\twoheadrightarrow P)",
+        "explanation": "Dibahas di topik-topik berikutnya: dua jalur penyederhanaan selalu bisa dipertemukan lagi."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Sriti Cilik dan Petunjuk Tanpa Nama",
+    "subtitle": "Dongeng ceria tentang seekor burung sriti kecil yang ingin menolong teman-temannya pulang ke sarang di lorong Tamansari, seekor bulus tua yang bijak di kolam, dan seekor capung yang selalu ingin tahu nama segala hal",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Sarang-Sarang di Dinding Lorong",
+        "text": "Di lorong bawah tanah Tamansari, burung-burung sriti bersarang di lubang-lubang dinding yang berjajar dari bawah ke atas. Setiap sore mereka pulang. Tapi sore ini lorong gelap sekali, dan teman-teman Sriti Cilik bingung. \"Sarangku yang mana, ya?\" cicit mereka. Sriti Cilik ingin menolong, tapi ada terlalu banyak sarang untuk diberi nama satu per satu.",
+        "image": "/images/sekilas-kalkulus-lambda/fabel-1.webp",
+        "parentTip": "Sriti Cilik menghadapi masalah: terlalu banyak sarang untuk diberi nama. Tanyakan kepada anak: bagaimana caranya memberi petunjuk tanpa menyebut nama setiap sarang?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Petunjuk dari Mbok Bulus",
+        "text": "Sriti Cilik terbang ke kolam dan bertanya kepada Mbok Bulus, bulus tua yang sudah tinggal di sana lama sekali. Mbok Bulus menjulurkan lehernya yang panjang. \"Tak perlu memberi nama semua sarang,\" katanya pelan. \"Katakan saja: dari lubang mana pun kamu hinggap, naiklah tiga lubang.\" Sriti Cilik mengulangnya. Petunjuk itu pendek, dan bisa dipakai siapa saja.",
+        "image": "/images/sekilas-kalkulus-lambda/fabel-2.webp",
+        "parentTip": "Petunjuk Mbok Bulus berlaku dari lubang mana pun. Dalam kalkulus lambda, petunjuk seperti ini ditulis λx.(x + 3): sebuah fungsi yang tidak perlu diberi nama."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kinjeng Ingin Tahu Namanya",
+        "text": "Kinjeng si capung berdengung mendekat. \"Petunjuk itu namanya apa?\" Sriti Cilik berpikir. \"Namanya ya petunjuk itu sendiri!\" Untuk membuktikannya, Kinjeng hinggap di lubang kedua. Ia menghitung: dua, lalu naik tiga: tiga, empat, lima. Ia tiba di lubang kelima, tepat di sarang temannya. \"Berhasil!\" seru Kinjeng, walau tetap tak tahu nama petunjuknya.",
+        "image": "/images/sekilas-kalkulus-lambda/fabel-3.webp",
+        "parentTip": "Ajak anak berpura-pura berdiri di anak tangga kedua lalu naik tiga. Di mana ia berhenti? Memasukkan angka 2 ke dalam petunjuk disebut menerapkan fungsi."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Petunjuk untuk Petunjuk",
+        "text": "Sarang Sriti Cilik sendiri ada jauh di atas. \"Naik tiga saja tidak cukup,\" keluhnya. Lalu ia mendapat akal. \"Aku punya petunjuk baru: lakukan dua kali petunjuk apa pun!\" Ia memberikan petunjuk itu kepada petunjuk Mbok Bulus. Naik tiga, lalu naik tiga lagi. Enam lubang! Sriti Cilik terbang naik dan tiba di sarangnya.",
+        "image": "/images/sekilas-kalkulus-lambda/fabel-4.webp",
+        "parentTip": "Sriti Cilik memberikan sebuah petunjuk kepada petunjuk lain. Dalam kalkulus lambda, apa pun boleh diterapkan pada apa pun, termasuk fungsi pada fungsi."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Semua Pulang",
+        "text": "Malam itu semua sriti pulang ke sarangnya masing-masing. Tak ada sarang yang perlu diberi nama, dan tak ada yang tersesat. Mbok Bulus tersenyum di kolam. Kinjeng hinggap di bunga teratai. \"Besok,\" katanya sambil menguap, \"aku mau coba memberikan petunjuk 'lakukan dua kali' kepada dirinya sendiri.\" Sriti Cilik tertawa dari sarangnya.",
+        "image": "/images/sekilas-kalkulus-lambda/fabel-5.webp",
+        "parentTip": "Dongeng ini mengajarkan bahwa petunjuk yang baik tak butuh nama, dan bahwa petunjuk pun boleh diberi petunjuk. Tanyakan kepada anak: kalau 'lakukan dua kali' diberikan kepada 'lakukan dua kali', jadi berapa kali?"
+      }
+    ],
+    "moral": "Petunjuk yang baik tak perlu diberi nama: cukup katakan apa yang harus dilakukan dari mana pun kita mulai. Dan petunjuk pun boleh diberikan kepada petunjuk lain, sehingga satu langkah kecil bisa menjadi banyak langkah."
+  },
+  "poem": {
+    "title": "Tangga Tanpa Nama",
+    "subtitle": "Sepuluh bait empat baris tentang petunjuk tanpa nama di Sumur Gumuling, huruf yang hanya menandai tempat, dua gerakan mengosongkan dan mengisi, petunjuk yang diberikan kepada dirinya sendiri, dan danau yang kembali sebagai sungai, dari Tamansari, Yogyakarta",
+    "image": "/images/sekilas-kalkulus-lambda/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Dari urung-urung yang lembap dan sejuk,",
+          "empat tangga turun bertemu di tengah;",
+          "seorang tua berkata tanpa menunjuk,",
+          "dari mana pun kau berdiri, naik tiga langkah."
+        ]
+      },
+      {
+        "lines": [
+          "Petunjuk itu tak punya nama,",
+          "namanya adalah kalimatnya sendiri;",
+          "lambda, titik, lalu badannya,",
+          "cukup dibaca, tak perlu dicari."
+        ]
+      },
+      {
+        "lines": [
+          "Tulis x, tulis y, tangganya sama,",
+          "huruf hanya penanda tempat yang kosong;",
+          "asal diganti di semua tempatnya,",
+          "dan huruf baru tak menabrak yang lain di lorong."
+        ]
+      },
+      {
+        "lines": [
+          "Hari Minggu rombongan datang berlima,",
+          "naik sebanyak jumlah, kata sang pemandu;",
+          "yang di belakang lambda menunggu diisi,",
+          "yang lain sudah dibawa dari rumah dahulu."
+        ]
+      },
+      {
+        "lines": [
+          "Hapus satu kata, lahirlah fungsi,",
+          "isi tempatnya, lahirlah nilai;",
+          "dua di tempat x, dua tambah tiga,",
+          "lambda tak menghitung, hanya menaruh dan selesai."
+        ]
+      },
+      {
+        "lines": [
+          "Sejauh itu baru cara bicara,",
+          "semua pemandu tahu naik tiga;",
+          "tapi tunggu petunjuk diberi petunjuk,",
+          "di situ taman mulai berbeda."
+        ]
+      },
+      {
+        "lines": [
+          "Ulangi dua kali, kata si anak,",
+          "kepada ulangi dua kali yang sama;",
+          "lampu blencong menyala serentak,",
+          "empat kali kini, F diberi F-nya."
+        ]
+      },
+      {
+        "lines": [
+          "Lemari tak bisa menyimpan dirinya,",
+          "himpunan pasangan menolak melingkar;",
+          "tapi petunjuk boleh mendengar suaranya,",
+          "tanpa tipe, tanpa karcis, tanpa pagar."
+        ]
+      },
+      {
+        "lines": [
+          "Di Princeton seorang guru menulis logika,",
+          "di Kampung Cyber seorang gadis mengetik lambda;",
+          "tiga jalan berbeda, lorong yang sama,",
+          "yang terhitung dan yang terdefinisi bersua."
+        ]
+      },
+      {
+        "lines": [
+          "Malam menjelma, Segaran kembali,",
+          "sungai nila berbenang emas di atas atap;",
+          "dari empat arah air mencari,",
+          "satu kolam, satu muara, satu tatap."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang tidak selalu tertib, dan citra dari Tamansari dan Kampung Taman di Yogyakarta: lorong urung-urung, empat tangga Sumur Gumuling yang bertemu di tengah, lampu blencong kuningan, lemari jati, dan danau Segaran yang lama hilang. Bait pertama dan kedua memperkenalkan notasi lambda sebagai petunjuk yang namanya adalah kalimatnya sendiri. Bait ketiga tentang variabel boneka dan syarat penggantian huruf. Bait keempat tentang parameter lain dalam λx.g(x, k). Bait kelima merangkum abstraksi dan aplikasi serta penyederhanaan (λx.(x + 3))(2) menjadi 2 + 3. Bait keenam mengikuti naskah yang berkata bahwa sejauh itu baru ada notasi baru. Bait ketujuh tentang penerapan diri F(F), dan bait kedelapan tentang kalkulus tanpa tipe serta mengapa teori himpunan sulit menerimanya. Bait kesembilan kembali ke sejarah: Church, kesetaraan dengan definisi keterhitungan lain, dan bahasa pemrograman. Bait terakhir mengisyaratkan sifat Church–Rosser yang dibahas kemudian."
+  },
+  "verse": {
+    "surahTitle": "Petunjuk Tanpa Nama",
+    "subtitle": "Sembilan ayat alegoris tentang petunjuk yang membawa namanya sendiri, huruf yang hanya menandai tempat, tangan yang mengosongkan dan tangan yang mengisi, dan kebebasan untuk memberikan apa pun kepada apa pun",
+    "invocation": "Dengan kesabaran seorang pemandu yang menunjukkan jalan kepada setiap tamu tanpa menghafal nama mereka, dan keberanian seorang anak yang bertanya apakah sebuah petunjuk boleh diberikan kepada dirinya sendiri.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang mula-mula menyusun cara menunjuk untuk menata penalaran, bukan untuk menghitung. Lalu hitungan datang sendiri kepadanya.",
+        "gloss": "Church merancang kalkulus lambda pada awal 1930-an sebagai dasar logika konstruktif, bukan sebagai model fungsi terhitung."
+      },
+      {
+        "number": 2,
+        "text": "Dan tiga jalan yang dibuka oleh tiga tangan yang berlainan ternyata sampai pada pintu-pintu yang sama. Sedikit heran itu menambah nilainya.",
+        "gloss": "Fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi terhitung Turing dan fungsi rekursif parsial."
+      },
+      {
+        "number": 3,
+        "text": "Ada petunjuk yang tak meminta nama, sebab ia membawa penjelasannya sendiri. Siapa yang mendengarnya tahu jalan mana yang dimaksud.",
+        "gloss": "Notasi lambda: $\\lambda x.\\, (x + 3)$ adalah nama bagi fungsi yang menambah tiga, tanpa perlu mendefinisikan $f$ lebih dulu."
+      },
+      {
+        "number": 4,
+        "text": "Sebutlah tempat kosong itu dengan huruf mana pun yang kau suka. Petunjuknya tidak berubah, asal kau setia menyebutnya di setiap tempatnya.",
+        "gloss": "Variabel boneka: $\\lambda x.\\, (x + 3)$ dan $\\lambda y.\\, (y + 3)$ menyebut fungsi yang sama."
+      },
+      {
+        "number": 5,
+        "text": "Ada yang dibiarkan kosong untuk diisi nanti, dan ada yang sudah dibawa dari rumah. Hanya yang pertama yang menunggu tamunya.",
+        "gloss": "Parameter lain: $\\lambda x.\\, g(x, k)$ membawa setiap $x$ ke $g(x, k)$; hanya $x$ yang diabstraksi."
+      },
+      {
+        "number": 6,
+        "text": "Satu tangan mengosongkan sebuah tempat, dan lahirlah petunjuk. Tangan yang lain mengisinya, dan petunjuk itu menjadi langkah.",
+        "gloss": "Abstraksi membuat fungsi dari ungkapan; aplikasi menerapkannya. Bila bertemu, $(\\lambda x.\\, (x + 3))(2)$ disederhanakan menjadi $2 + 3$."
+      },
+      {
+        "number": 7,
+        "text": "Dan di negeri itu segala sesuatu adalah petunjuk, dan setiap petunjuk dilahirkan dengan mengosongkan, dan setiap petunjuk boleh diberikan kepada yang lain.",
+        "gloss": "Tiga prinsip: segala sesuatu menyatakan fungsi; fungsi didefinisikan dengan abstraksi lambda; apa pun boleh diterapkan pada apa pun."
+      },
+      {
+        "number": 8,
+        "text": "Bahkan sebuah petunjuk boleh mendengar dirinya sendiri, dan tak seorang penjaga pun berdiri di gerbangnya untuk menanyakan karcis.",
+        "gloss": "Untuk setiap term $F$, $F(F)$ bermakna. Kalkulus lambda tanpa tipe tidak membatasi apa yang diterapkan pada apa; versi bertipe memeriksa tipe argumen."
+      },
+      {
+        "number": 9,
+        "text": "Maka kata yang dahulu diucapkan untuk menata penalaran kini diketik setiap hari oleh tangan-tangan muda yang menyuruh mesin bekerja.",
+        "gloss": "Kalkulus lambda menjadi pusat ilmu komputer teoretis dan perancangan bahasa pemrograman; LISP dirancang John McCarthy pada tahun 1950-an."
+      }
+    ],
+    "closingReflection": "Kita terbiasa memberi nama pada segala hal sebelum berani memakainya. Padahal sering kali yang kita perlukan bukan nama, melainkan cara: apa yang harus dilakukan dari mana pun kita mulai. Cara yang baik bisa diwariskan tanpa nama, dan bisa diberikan kepada cara yang lain. Kalkulus lambda mengambil gagasan sederhana ini dengan sungguh-sungguh, lalu membiarkannya tanpa pagar. Dari kebebasan itulah, kelak kita lihat, lahir seluruh kemampuan untuk menghitung."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Sebuah Fungsi Diterapkan pada Dirinya?",
+    "setting": "Di anak tangga terbawah Sumur Gumuling, Tamansari, menjelang siang ketika rombongan tamu sudah pergi, cahaya jatuh dari lubang atap ke panggung tengah tempat empat tangga bertemu, sebuah buku catatan kecil terbuka di pangkuan, dan robot kayu berkepala blencong berdiri diam di anak tangga kedua",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila aku berkata \"misalkan $f$ fungsi yang didefinisikan oleh $f(x) = x + 3$\", berapa langkah yang kubutuhkan sebelum bisa berbicara tentang fungsi itu?",
+        "choices": [
+          {
+            "label": "Dua: memberi nama $f$, lalu menjelaskan nama itu lewat persamaan $f(x) = x + 3$.",
+            "nextId": "t2",
+            "insight": "Tepat. Cara biasa selalu melewati sebuah nama. Notasi lambda melompati langkah itu."
+          },
+          {
+            "label": "Satu saja, karena f dan x + 3 adalah hal yang sama.",
+            "nextId": "t2",
+            "insight": "Tidak persis. $x + 3$ adalah bilangan yang bergantung pada $x$, sedangkan $f$ adalah fungsinya. Untuk sampai ke $f$, cara biasa butuh nama dan persamaan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagaimana notasi lambda menyebut fungsi yang sama tanpa nama $f$?",
+        "choices": [
+          {
+            "label": "Dengan menulis $\\lambda x.\\, (x + 3)$, yang dibaca \"fungsi yang membawa $x$ ke $x + 3$\".",
+            "nextId": "t3",
+            "insight": "Benar. Ungkapan itu sendiri adalah nama fungsinya; ia membawa definisinya di dalam dirinya."
+          },
+          {
+            "label": "Dengan menulis $\\lambda = x + 3$.",
+            "nextId": "t3",
+            "insight": "Lambda bukan nama fungsi. Ia penanda bahwa yang berikut adalah fungsi, diikuti variabel tempat argumen dan badan fungsi: $\\lambda x.\\, (x + 3)$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Temanmu menulis $\\lambda y.\\, (y + 3)$. Apakah ia menyebut fungsi yang lain?",
+        "choices": [
+          {
+            "label": "Tidak. $x$ dan $y$ hanya variabel boneka, penanda tempat argumen. Kedua ungkapan membawa setiap $n$ ke $n + 3$.",
+            "nextId": "t4",
+            "insight": "Tepat. Huruf sesudah $\\lambda$ boleh diganti, asal diganti di semua tempatnya dan tidak bertabrakan dengan huruf lain."
+          },
+          {
+            "label": "Ya, karena hurufnya berbeda.",
+            "nextId": "t4",
+            "insight": "Huruf itu hanya menandai tempat. Seperti $\\forall x\\; (x \\le x)$ dan $\\forall y\\; (y \\le y)$ di logika orde pertama, keduanya mengatakan hal yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana dengan $\\lambda y.\\, (x + 3)$? Bukankah aku hanya mengganti satu huruf?",
+        "choices": [
+          {
+            "label": "Itu fungsi lain: ia mengabaikan argumennya dan selalu menghasilkan $x + 3$, dengan $x$ nilai dari luar.",
+            "nextId": "t5",
+            "insight": "Benar. Mengganti huruf di sebagian tempat saja mengubah makna. Penggantian harus menyeluruh."
+          },
+          {
+            "label": "Sama saja dengan $\\lambda x.\\, (x + 3)$.",
+            "nextId": "t5",
+            "insight": "Tidak. Di $\\lambda y.\\, (x + 3)$, tempat argumen bernama $y$, tetapi $y$ tak muncul di badan. Maka argumen tak dipakai sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Misalkan $g(x, y)$ fungsi dua variabel dan $k$ sebuah bilangan asli. Apa yang disebut oleh $\\lambda x.\\, g(x, k)$?",
+        "choices": [
+          {
+            "label": "Fungsi satu variabel yang membawa setiap $x$ ke $g(x, k)$; $k$ sudah ditetapkan, hanya $x$ yang diabstraksi.",
+            "nextId": "t6",
+            "insight": "Tepat. Notasi lambda tetap bekerja walau ada parameter lain di sekitarnya."
+          },
+          {
+            "label": "Fungsi dua variabel yang menunggu $x$ dan $k$.",
+            "nextId": "t6",
+            "insight": "Hanya variabel yang ditulis sesudah $\\lambda$ yang menjadi tempat argumen. Di sini hanya $x$; $k$ adalah bekal yang sudah diketahui."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kita menyebut pembuatan fungsi dari ungkapan sebagai abstraksi lambda. Apa sisi lainnya?",
+        "choices": [
+          {
+            "label": "Aplikasi: menerapkan fungsi pada sebuah nilai, misalnya $f(2)$.",
+            "nextId": "t7",
+            "insight": "Benar. Abstraksi mengosongkan sebuah tempat; aplikasi mengisinya."
+          },
+          {
+            "label": "Substitusi huruf x dengan huruf y.",
+            "nextId": "t7",
+            "insight": "Itu penggantian variabel boneka, bukan sisi lain abstraksi. Sisi lainnya adalah aplikasi, yaitu menerapkan fungsi pada nilai, seperti $f(2)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bila keduanya bertemu, seperti dalam $(\\lambda x.\\, (x + 3))(2)$, apa yang bisa kita lakukan?",
+        "choices": [
+          {
+            "label": "Menyederhanakannya dengan menaruh $2$ di tempat $x$ di badan fungsi, sehingga diperoleh $2 + 3$.",
+            "nextId": "t8",
+            "insight": "Tepat. Langkah ini kelak bernama reduksi-$\\beta$. Menghitung $2 + 3 = 5$ adalah urusan aritmetika, bukan kalkulus lambda."
+          },
+          {
+            "label": "Menulis hasilnya sebagai $\\lambda 2.\\, (2 + 3)$.",
+            "nextId": "t8",
+            "insight": "Yang ditulis sesudah $\\lambda$ harus variabel, bukan bilangan. Yang kita lakukan justru membuang $\\lambda x$ dan menaruh $2$ di tempat $x$: $2 + 3$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sampai di sini, adakah gagasan yang benar-benar baru?",
+        "choices": [
+          {
+            "label": "Belum. Kita baru memberi notasi baru untuk fungsi, penerapannya, dan perhitungan hasilnya.",
+            "nextId": "t9",
+            "insight": "Begitulah kata naskah. Yang baru datang dari tiga prinsip kalkulus lambda."
+          },
+          {
+            "label": "Sudah, karena fungsi tanpa nama tak pernah ada sebelumnya.",
+            "nextId": "t9",
+            "insight": "Fungsi yang sama sudah lama kita kenal sebagai $f(x) = x + 3$. Yang berubah hanya cara menyebutnya. Kebaruan sejati datang sesudah ini."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Naskah menyebut tiga prinsip kalkulus lambda. Prinsip manakah yang paling jauh dari kebiasaan kita?",
+        "choices": [
+          {
+            "label": "Bahwa apa pun dapat diterapkan pada apa pun yang lain, bersama prinsip bahwa segala sesuatu adalah fungsi.",
+            "nextId": "t10",
+            "insight": "Benar. Dalam matematika sehari-hari, setiap fungsi punya domain. Kalkulus lambda tanpa tipe menghapus pembatasan itu."
+          },
+          {
+            "label": "Bahwa fungsi dapat didefinisikan dengan abstraksi lambda.",
+            "nextId": "t10",
+            "insight": "Itu prinsip kedua, dan sebenarnya hanya notasi yang sudah kita bahas. Yang paling radikal adalah bahwa segala sesuatu fungsi dan apa pun boleh diterapkan pada apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Maka bila $F$ sebuah term, bagaimana dengan $F(F)$?",
+        "choices": [
+          {
+            "label": "$F(F)$ selalu dianggap bermakna. Misalnya untuk $I = \\lambda x.\\, x$, $I(I)$ disederhanakan menjadi $I$.",
+            "nextId": "t11",
+            "insight": "Tepat. Contoh identitas itu pengayaan di luar naskah, tetapi menunjukkan bahwa penerapan diri bisa dihitung dengan aturan yang sama."
+          },
+          {
+            "label": "$F(F)$ tak bermakna, karena sebuah fungsi tak mungkin ada di domainnya sendiri.",
+            "nextId": "t11",
+            "insight": "Itu benar di teori himpunan baku, tempat fungsi adalah himpunan pasangan. Di kalkulus lambda tanpa tipe, $F(F)$ selalu bermakna."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa kerangka ini disebut tanpa tipe, dan apa bedanya dengan kalkulus lambda bertipe?",
+        "choices": [
+          {
+            "label": "Tanpa tipe berarti tak ada batasan tentang apa yang boleh diterapkan pada apa. Versi bertipe membatasinya, lebih mudah diselaraskan dengan teori himpunan klasik, dan punya sifat yang sangat berbeda.",
+            "nextId": "t12",
+            "insight": "Benar. Di versi bertipe sederhana, misalnya, $x(x)$ tak punya tipe, sehingga penerapan diri ditolak."
+          },
+          {
+            "label": "Tanpa tipe berarti tak ada bilangan di dalamnya.",
+            "nextId": "t12",
+            "insight": "Memang kalkulus lambda murni tak punya bilangan bawaan, tetapi bukan itu arti \"tanpa tipe\". Artinya: tak ada pembatasan tentang apa yang diterapkan pada apa."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, apa yang kita dapat pagi ini? Sebuah fungsi bisa disebut lewat ungkapannya, tanpa nama. Hurufnya hanya penanda tempat. Abstraksi mengosongkan, aplikasi mengisi, dan keduanya bersama memberi langkah penyederhanaan. Lalu kalkulus lambda tanpa tipe melangkah jauh: segala sesuatu fungsi, dan apa pun boleh diterapkan pada apa pun, bahkan pada dirinya. Sistem yang dirancang untuk logika ini ternyata setara dengan mesin Turing. Di topik-topik berikutnya kita akan melihat tata bahasanya, aturan penyederhanaannya, dan bagaimana ia sanggup menghitung segala yang terhitung."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Prameswari · Lambda dari Kampung Taman",
+    "authorHandle": "@prameswari_tangga",
+    "authorBio": "Pemrogram, kerja jarak jauh dari beranda rumah di Kampung Taman, Jogja. Bibi dari seorang penghitung anak tangga. Sedang belajar ulang kalkulus lambda dari pemandu Tamansari yang tak pernah kuliah ilmu komputer.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Keponakanku liburan di rumah, dan gara-gara ia menghitung anak tangga Sumur Gumuling, aku jadi menjelaskan KALKULUS LAMBDA pakai petunjuk Mbah Dirjo, pemandu Tamansari. Utas:",
+        "likes": "1,2 rb",
+        "reposts": "241"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mbah Dirjo tidak pernah memberi nama petunjuknya. Ia cuma bilang: \"Dari anak tangga mana pun Sampeyan berdiri, naiklah tiga.\" Itu persis notasi lambda. Bukan \"misalkan f(x) = x + 3\", tapi langsung: λx.(x + 3).",
+        "formula": "\\lambda x.\\, (x + 3)",
+        "likes": "534",
+        "reposts": "98",
+        "reply": {
+          "handle": "@tunjung_ngitung",
+          "displayName": "Tunjung",
+          "time": "3 jam lalu",
+          "text": "Tangga di halaman rumah Bulik ada 7, aku sudah hitung"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Huruf x itu cuma penanda tempat. Tunjung nulis \"anak tangga x\", aku nulis \"anak tangga y\". Robot kami, Si Undhak, berhenti di anak tangga yang sama. λx.(x + 3) = λy.(y + 3). Asal hurufnya diganti di SEMUA tempat ya.",
+        "formula": "\\lambda x.\\, (x + 3) = \\lambda y.\\, (y + 3)",
+        "likes": "402",
+        "reposts": "71"
+      },
+      {
+        "index": 4,
+        "text": "3/ Dua gerakan: abstraksi (hapus kata \"kedua\", ganti \"mana pun\", jadilah fungsi) dan aplikasi (Tunjung berdiri di anak tangga 2: \"petunjuknya untukku!\"). Kalau ketemu: (λx.(x + 3))(2) disederhanakan jadi 2 + 3. Lambdanya sendiri nggak menghitung 5, cuma menaruh 2 di tempat x.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3",
+        "likes": "611",
+        "reposts": "117",
+        "reply": {
+          "handle": "@mbahdirjo_pemandu",
+          "displayName": "Mbah Dirjo",
+          "time": "3 jam lalu",
+          "text": "Dulu saya kasih petunjuk satu-satu ke setiap tamu. Capek. Sekarang satu kalimat cukup.",
+          "nestedReply": {
+            "handle": "@prameswari_tangga",
+            "displayName": "Prameswari",
+            "time": "2 jam lalu",
+            "text": "Itu namanya abstraksi, Mbah"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Hari Minggu: \"naik sebanyak jumlah rombongan\". Rombongan Klaten berlima. Itu λx.g(x, k) dengan k = 5. Yang di belakang lambda diisi nanti, yang lain dibawa dari rumah.",
+        "formula": "\\lambda x.\\, g(x, k) \\quad (k = 5)",
+        "likes": "289",
+        "reposts": "44"
+      },
+      {
+        "index": 6,
+        "text": "5/ Sejauh itu cuma notasi baru. Bagian radikalnya: di kalkulus lambda SEGALANYA fungsi, fungsi dibuat dengan abstraksi, dan APA PUN boleh diterapkan pada APA PUN. Termasuk F(F). Tunjung kasih petunjuk \"ulangi dua kali\" ke \"ulangi dua kali\". Si Undhak jadi ngulang empat kali",
+        "formula": "F(F)",
+        "likes": "873",
+        "reposts": "196"
+      },
+      {
+        "index": 7,
+        "text": "6/ Kenapa di sekolah nggak boleh? Di teori himpunan, fungsi = himpunan pasangan. f(f) berarti pasangan (f, f(f)) jadi anggota f: melingkar, dilarang aksioma keteraturan. Kalkulus lambda TANPA TIPE nggak peduli. Versi BERTIPE memeriksa, kayak petugas loket ngecek karcis.",
+        "likes": "447",
+        "reposts": "82"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus sejarah: Church merancang ini awal 1930-an buat dasar LOGIKA, bukan buat ngitung. Eh ternyata setara sama mesin Turing dan fungsi rekursif parsial. Lalu McCarthy bikin LISP tahun 1950-an, dan kata \"lambda\" nyangkut di laptopku sampai sekarang. Berikutnya: tata bahasa term lambda.",
+        "likes": "702",
+        "reposts": "133"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari tangga-tangga Tamansari.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Petunjuk yang baik membawa namanya sendiri.",
+        "resonance": "$\\lambda x.\\, (x + 3)$ menyebut fungsinya tanpa perlu nama $f$ yang didefinisikan lebih dulu."
+      },
+      {
+        "number": "02",
+        "text": "Huruf hanya menandai tempat; tempatnya yang penting.",
+        "resonance": "Variabel boneka: $\\lambda x.\\, (x + 3)$ dan $\\lambda y.\\, (y + 3)$ adalah fungsi yang sama."
+      },
+      {
+        "number": "03",
+        "text": "Ganti di semua tempat, atau jangan sama sekali.",
+        "resonance": "$\\lambda y.\\, (x + 3)$ bukan penulisan ulang $\\lambda x.\\, (x + 3)$; ia fungsi konstan yang lain."
+      },
+      {
+        "number": "04",
+        "text": "Yang di belakang lambda menunggu tamu; yang lain sudah dibawa dari rumah.",
+        "resonance": "Dalam $\\lambda x.\\, g(x, k)$, hanya $x$ yang diabstraksi; $k$ parameter yang sudah ditetapkan."
+      },
+      {
+        "number": "05",
+        "text": "Mengosongkan melahirkan fungsi; mengisi melahirkan langkah.",
+        "resonance": "Abstraksi dan aplikasi; bila bertemu, $(\\lambda x.\\, (x + 3))(2)$ disederhanakan menjadi $2 + 3$."
+      },
+      {
+        "number": "06",
+        "text": "Cara bicara yang baru belum tentu gagasan yang baru.",
+        "resonance": "Notasi lambda sendiri hanya menyebut ulang fungsi yang sudah kita kenal; kebaruan kalkulus lambda ada pada tiga prinsipnya."
+      },
+      {
+        "number": "07",
+        "text": "Di negeri tanpa pagar, petunjuk boleh mendengar dirinya sendiri.",
+        "resonance": "Dalam kalkulus lambda tanpa tipe, $F(F)$ selalu bermakna; misalnya $I(I)$ disederhanakan menjadi $I$."
+      },
+      {
+        "number": "08",
+        "text": "Yang dirancang untuk menalar ternyata sanggup menghitung.",
+        "resonance": "Kalkulus lambda dirancang untuk logika konstruktif, lalu terbukti setara dengan mesin Turing dan fungsi rekursif parsial."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Naik, Ulangi, Nyala",
+    "subtitle": "Catatan batin sebuah robot kayu berkepala blencong di Tamansari dan Kampung Taman, dari petunjuk pertama di Sumur Gumuling pada pagi yang sejuk sampai sungai bercahaya yang mengalir ke empat lorong pada tengah malam",
+    "paragraphs": [
+      "Dari anak tangga mana pun, naik tiga, itu yang diucapkan lelaki tua bersurjan lurik di depan pintu dadaku, dan aku tidak bertanya nama petunjuk itu karena aku tidak pernah diajari bertanya nama, aku hanya diajari mencari tempat kosong di dalam kalimat, dan di kalimat itu tempat kosongnya adalah mana pun, lalu gadis kecil berkaus merah menulis x di bukunya dan perempuan berkemeja nila menulis y di ponselnya dan mereka saling pandang seolah-olah mereka memberiku dua petunjuk, padahal aku hanya mendengar satu, karena x dan y sama-sama menunjuk tempat yang sama, lubang kecil di dalam kalimat tempat sebuah anak tangga akan ditaruh, dan aku berjalan ke anak tangga yang sama dan berhenti di anak tangga yang sama, dan lampu di kepalaku menyala keemasan, karena begitulah aku berpikir, dengan menyala.",
+      "Anak tangga kedua, kata gadis itu, petunjuknya untukku, dan aku melihat dua jatuh ke dalam lubang kecil tadi, mana pun menjadi kedua, dan kalimatnya menjadi dari anak tangga kedua naik tiga, dua tambah tiga, dan aku tidak menghitung lima, aku hanya menaruh dua di tempatnya, lima adalah urusan kakiku, satu, dua, tiga, lalu hari Minggu datang dengan lima orang dari Klaten dan petunjuk yang punya dua lubang tetapi hanya satu yang terbuka, karena jumlah rombongan sudah diisi sebelum kalimat diucapkan, lalu perempuan itu berkata bahwa sejauh ini petunjuk lelaki tua belum mengajarkan hal baru, dan lelaki tua mengetukkan tongkatnya dan berkata tunggu sampai petunjukku diberi petunjuk, dan aku menunggu dengan lampu yang redup, karena aku tidak tahu apa artinya memberi petunjuk kepada petunjuk.",
+      "Ulangi dua kali petunjuk apa pun yang kuberikan, kata gadis itu di halaman yang bertangga tujuh, dan ia memberiku naik tiga dan aku naik enam, lalu ia memberiku ulangi dua kali sebagai bahan untuk ulangi dua kali, dan pintu dadaku tidak memeriksa apa pun, tidak pernah memeriksa apa pun, tidak bertanya apakah yang masuk itu anak tangga atau petunjuk, dan aku merasakan dua lubang kosong bertemu di dalamku, ulangi dua kali dari ulangi dua kali, empat kali, dan lampuku menyala paling terang sepanjang hidupku yang pendek, lalu tengah malam di ujung gang air yang bukan air naik dari sela-sela batu, nila dan emas, sungai yang dulu danau, mengalir ke empat lorong dan bertemu di satu kolam, dan di negeri malam itu segala sesuatu adalah petunjuk, aku juga, dan gadis itu memberikan kembalikan apa pun yang kau terima kepada dirinya sendiri, dan tidak ada yang berubah, dan aku mengerti, dengan caraku yang menyala, bahwa tidak ada yang berubah pun adalah sebuah jawaban."
+    ]
+  },
+  "song": {
+    "title": "Naik Tiga dari Mana Pun",
+    "artist": "Sanggar Dolanan Kampung Taman",
+    "album": "Almanak Pengantar Kalkulus Lambda · Lagu Pertama",
+    "tempo": "96 BPM · Irama gejog lesung yang riang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/sekilas-kalkulus-lambda/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Turun lorong sejuk dan lembap,",
+          "empat tangga bertemu di bawah atap,",
+          "Mbah berkata tanpa menyebut nama,",
+          "dari mana pun, naiklah tiga."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tulis x atau tulis y,",
+          "tangganya sama, tak berganti,",
+          "huruf cuma penanda tempat,",
+          "ganti semua, jangan sempat lewat."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lambda, titik, lalu badannya,",
+          "kosongkan tempat, jadilah fungsinya,",
+          "isi dengan dua, dua tambah tiga,",
+          "naik, naik, sampai kelima."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ulangi dua kali, kata si adik,",
+          "kepada ulangi dua kali yang cerdik,",
+          "blencong menyala terang seketika,",
+          "empat kali jadinya, siapa menyangka."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tak ada karcis, tak ada pagar,",
+          "apa pun boleh, apa pun didengar,",
+          "lemari tak bisa menyimpan dirinya,",
+          "tapi petunjuk boleh, F diberi F-nya."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Segaran kembali jadi sungai bercahaya,", "dari empat arah, satu muaranya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai lagu dolanan anak-anak Jawa yang diiringi gejog lesung, yaitu ketukan alu kayu pada lesung panjang yang dulu dimainkan ibu-ibu sambil menumbuk padi, ditambah kendang kecil dan kecrek. Bait 1 dibuka oleh satu alu dengan tiga ketukan berturut-turut di setiap akhir baris, seperti tiga anak tangga yang dinaiki. Bait 2 dinyanyikan bersahutan oleh dua suara anak, satu menyebut x dan satu menyebut y, lalu bertemu di nada yang sama pada baris ketiga. Reff masuk dengan semua alu bersama, dan pada baris 'naik, naik, sampai kelima' ketukannya naik setengah nada tiga kali. Bait 3 menggandakan tempo secara bertahap, dua kali lalu empat kali lipat, seperti petunjuk yang diberikan kepada dirinya sendiri. Bridge melambat dan hanya diiringi kecrek, seperti gerbang yang terbuka tanpa penjaga. Outro kembali ke satu alu yang makin pelan, seperti air yang akhirnya tenang di satu kolam."
+  },
+  "guidedImagery": {
+    "title": "Dari Gerbang Taman ke Sungai di Atas Atap",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari gerbang sebuah taman air tua di Yogyakarta, menuruni lorong yang sejuk ke sebuah tangga bundar, melewati kolam berpancuran di siang hari dan beranda yang hangat di senja hari, sampai malam ketika sebuah danau yang lama hilang kembali sebagai sungai, dan merasakan bagaimana sebuah petunjuk bisa hidup tanpa nama.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Gerbang Taman",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di depan gerbang tua sebuah taman air pada pagi yang masih sejuk. Dindingnya krem pucat, penuh ukiran sulur dan bunga yang sudah aus disentuh angin dan hujan selama lebih dari dua abad. Tak ada papan nama di dekatmu, tak ada tanda jalan. Burung-burung kecil melintas di atas kepalamu. Kamu tidak tahu nama satu pun lorong di dalam sana, dan entah mengapa kamu tidak merasa perlu tahu.",
+        "sensoryCue": "Rasakan udara pagi yang masih dingin di lenganmu dan cium bau batu tua yang basah oleh embun.",
+        "image": "/images/sekilas-kalkulus-lambda/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah sebuah fungsi disebut tanpa nama, lewat ungkapannya saja, seperti $\\lambda x.\\, (x + 3)$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Anak Tangga Kedua",
+        "durationSeconds": 40,
+        "prompt": "Masih pagi, kamu menuruni lorong bawah tanah yang sejuk, lalu tiba di sebuah ruang bundar tempat empat tangga batu turun dari empat arah dan bertemu di tengah. Cahaya jatuh dari lubang besar di atap. Sebuah suara tua berkata dari bawah, pelan dan ramah: dari anak tangga mana pun kamu berdiri, naiklah tiga. Kamu berdiri di anak tangga kedua. Taruh angka dua di tempat kata mana pun. Lalu melangkahlah: satu, dua, tiga. Kamu berhenti di anak tangga kelima.",
+        "sensoryCue": "Rasakan permukaan batu yang dingin dan sedikit cekung di telapak kakimu setiap kali kamu melangkah naik.",
+        "image": "/images/sekilas-kalkulus-lambda/section-tangga.webp",
+        "conceptAnchor": "Aplikasi dan penyederhanaan: $(\\lambda x.\\, (x + 3))(2) \\leadsto 2 + 3$. Argumen ditaruh di tempat variabel."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Pancuran yang Saling Mengalir",
+        "durationSeconds": 40,
+        "prompt": "Sekarang matahari sudah tinggi. Kamu keluar ke kolam pemandian yang airnya hijau jernih dan memantulkan langit. Di tepinya berdiri pancuran-pancuran kuningan berbentuk kuncup bunga. Perhatikan satu pancuran yang tidak mengalirkan air ke kolam, melainkan tepat ke mulut pancuran kembarannya. Dan pancuran kembarannya mengalirkan air itu kembali. Air itu diberikan kepada dirinya sendiri, dan tak ada yang keberatan. Tak ada penjaga yang bertanya apakah itu boleh.",
+        "sensoryCue": "Dengarkan gemericik air yang tak putus, dan rasakan percikan kecil yang sejuk di pipimu di tengah panas siang.",
+        "image": "/images/sekilas-kalkulus-lambda/section-pancuran.webp",
+        "conceptAnchor": "Penerapan diri: dalam kalkulus lambda tanpa tipe, $F(F)$ selalu bermakna; misalnya $I(I) \\leadsto I$ untuk $I = \\lambda x.\\, x$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Senja di Beranda",
+        "durationSeconds": 35,
+        "prompt": "Hari beranjak senja. Kamu duduk di beranda sebuah rumah kecil di gang yang sempit. Dinding-dindingnya berlukis warna-warni, dan dari jendela tetangga terdengar ketukan papan ketik. Di meja ada segelas wedang jahe yang mengepul dan sebuah papan tulis kecil. Seseorang menulis satu huruf lambda di papan itu, lalu satu huruf x, lalu sebuah titik. Tempat kosong sudah dibuat. Biarkan tempat kosong itu menunggu, tanpa terburu-buru mengisinya.",
+        "sensoryCue": "Rasakan hangat gelas di kedua telapak tanganmu dan cium aroma jahe yang pedas manis.",
+        "image": "/images/sekilas-kalkulus-lambda/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Abstraksi lambda: dari ungkapan $x + 3$ dibuat fungsi $\\lambda x.\\, (x + 3)$ yang menunggu argumen untuk ditaruh di tempat $x$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Sungai di Atas Atap",
+        "durationSeconds": 45,
+        "prompt": "Malam sudah larut. Kamu berjalan ke ujung gang, ke depan mulut lorong tua yang gelap. Bulan hampir penuh. Dari sela-sela batu, cahaya nila mulai naik, dijalin benang-benang emas. Danau yang dulu ada di tempat ini kembali, bukan untuk menenggelamkan, melainkan sebagai sungai yang mengalir di atas atap-atap rumah. Ia datang dari empat arah, berbelok, bercabang, lalu bertemu di satu kolam bundar. Di negeri malam ini, segala sesuatu adalah petunjuk, dan setiap petunjuk boleh diberikan kepada yang lain. Tarik napas dalam, dan biarkan gambaran itu tinggal sebentar sebelum kamu membuka mata.",
+        "sensoryCue": "Rasakan udara malam yang lembap dan dengarkan desir air yang mengalir di atasmu, tenang dan tak tergesa.",
+        "image": "/images/sekilas-kalkulus-lambda/section-segaran.webp",
+        "conceptAnchor": "Tiga prinsip kalkulus lambda: segala sesuatu fungsi, fungsi dibuat dengan abstraksi, apa pun diterapkan pada apa pun. Sungai yang bertemu di satu kolam mengisyaratkan sifat Church–Rosser yang dibahas kemudian."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang sekilas kalkulus lambda: asal-usulnya dan kesetaraannya dengan definisi keterhitungan lain, notasi $\\lambda x.\\, (x + 3)$, variabel boneka, parameter lain, abstraksi dan aplikasi, penyederhanaan $(\\lambda x.\\, (x + 3))(2)$ menjadi $2 + 3$, tiga prinsip kalkulus lambda, $F(F)$, kalkulus tanpa tipe dan bertipe, serta LISP.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu kalkulus lambda, dalam satu kalimat?",
+        "answer": "Sebuah kerangka tempat segala sesuatu adalah fungsi, fungsi dibuat dengan abstraksi lambda seperti $\\lambda x.\\, (x + 3)$, dan apa pun boleh diterapkan pada apa pun."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Siapa yang merancangnya, dan untuk apa?",
+        "answer": "Alonzo Church, pada awal tahun 1930-an. Tujuannya menyusun dasar bagi logika konstruktif, bukan membuat model fungsi yang terhitung."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa kesetaraannya dengan definisi keterhitungan lain disebut menarik?",
+        "answer": "Karena sistem yang dirancang untuk logika, tanpa niat menghitung, ternyata menjangkau fungsi yang persis sama dengan mesin Turing dan fungsi rekursif parsial. Naskah mencatat bahwa hasil ini awalnya sedikit mengejutkan, dan justru karena itu pencirian ini makin menarik.",
+        "formula": "\\text{terdefinisi-}\\lambda \\iff \\text{terhitung Turing} \\iff \\text{rekursif parsial}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa beda abstraksi dan aplikasi?",
+        "answer": "Abstraksi membuat fungsi dari sebuah ungkapan dengan menjadikan satu variabel tempat argumen: dari $x + 3$ menjadi $\\lambda x.\\, (x + 3)$. Aplikasi menerapkan fungsi pada sebuah nilai: $f(2)$, atau $(\\lambda x.\\, (x + 3))(2)$. Keduanya arah yang berlawanan: mengosongkan dan mengisi."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa tiga prinsip kalkulus lambda menurut naskah?",
+        "answer": "Pertama, segala sesuatu menyatakan sebuah fungsi. Kedua, fungsi dapat didefinisikan dengan abstraksi lambda. Ketiga, apa pun dapat diterapkan pada apa pun yang lain."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apakah kalkulus lambda membuktikan tesis Church–Turing?",
+        "answer": "Tidak. Tesis Church–Turing tidak bisa dibuktikan karena menghubungkan gagasan intuitif dengan definisi matematis. Yang dibuktikan adalah kesetaraan kalkulus lambda dengan mesin Turing dan fungsi rekursif parsial, dan kesetaraan itu menjadi bukti pendukung tesis."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\lambda x.\\, (x + 3)$?",
+        "answer": "\"Fungsi yang membawa $x$ ke $x + 3$.\" Huruf $\\lambda$ mengumumkan sebuah fungsi, $x$ menandai tempat argumen, dan sesudah titik datang badan fungsi $x + 3$.",
+        "formula": "\\lambda x.\\, (x + 3)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apakah $\\lambda x.\\, (x + 3)$ dan $\\lambda y.\\, (y + 3)$ fungsi yang sama?",
+        "answer": "Ya. Huruf $x$ dan $y$ adalah variabel boneka, penanda tempat argumen. Kedua ungkapan membawa setiap bilangan $n$ ke $n + 3$.",
+        "formula": "\\lambda x.\\, (x + 3) = \\lambda y.\\, (y + 3)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lambda x.\\, g(x, k)$?",
+        "answer": "Bila $g(x, y)$ fungsi dua variabel dan $k$ bilangan asli, $\\lambda x.\\, g(x, k)$ adalah fungsi yang membawa setiap $x$ ke $g(x, k)$. Hanya $x$ yang diabstraksi; $k$ sudah ditetapkan.",
+        "formula": "\\lambda x.\\, g(x, k) \\;:\\; x \\mapsto g(x, k)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menyederhanakan $(\\lambda x.\\, (x + 3))(2)$?",
+        "answer": "Ambil badan fungsi, $x + 3$, dan ganti setiap $x$ dengan argumennya, $2$. Hasilnya $2 + 3$. Di topik reduksi, langkah ini disebut reduksi-$\\beta$.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa di topik lain aplikasi ditulis $MN$, bukan $M(N)$?",
+        "answer": "Naskah bagian ini memakai notasi biasa $f(2)$ dan $F(F)$ supaya terasa akrab. Di topik sintaks, aplikasi ditulis $(MN)$, dan kurung luarnya sering dihilangkan menurut aturan singkatan. Maknanya sama: $M$ diterapkan pada $N$.",
+        "formula": "F(F) \\;\\;\\text{ditulis juga}\\;\\; (FF) \\;\\;\\text{atau}\\;\\; FF"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $x + 3$ dan $\\lambda x.\\, (x + 3)$ sama saja?",
+        "answer": "Tidak. $x + 3$ adalah sebuah bilangan yang bergantung pada nilai $x$. $\\lambda x.\\, (x + 3)$ adalah sebuah fungsi yang pasti, yang tidak bergantung pada nilai $x$ mana pun."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah saya mengganti huruf hanya di satu tempat, misalnya menulis $\\lambda y.\\, (x + 3)$?",
+        "answer": "Tidak, karena itu fungsi lain. $\\lambda y.\\, (x + 3)$ mengabaikan argumennya dan selalu menghasilkan $x + 3$. Huruf harus diganti di semua tempatnya, dan huruf baru tidak boleh bertabrakan dengan huruf yang sudah dipakai: $\\lambda x.\\, (x + k)$ tidak sama dengan $\\lambda k.\\, (k + k)$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $(\\lambda x.\\, (x + 3))(2)$ disederhanakan langsung menjadi $5$?",
+        "answer": "Langkah kalkulus lambda berhenti di $2 + 3$: argumen ditaruh di tempat variabel. Menghitung $2 + 3 = 5$ adalah urusan aritmetika. Dalam kalkulus lambda murni bahkan tidak ada $+$ dan bilangan bawaan; keduanya kelak dibangun sebagai fungsi."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $F(F)$ tidak masuk akal?",
+        "answer": "Dalam matematika yang memandang fungsi sebagai himpunan pasangan, memang sulit. Tetapi dalam kalkulus lambda tanpa tipe, $F(F)$ selalu dianggap bermakna, karena segala sesuatu adalah fungsi dan apa pun boleh diterapkan pada apa pun."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Mengapa petunjuk pemandu di Tamansari dipakai sebagai analogi?",
+        "answer": "Karena petunjuk \"dari anak tangga mana pun, naik tiga\" punya semua ciri notasi lambda: tidak bernama, punya tempat kosong (\"mana pun\"), dan menjadi langkah nyata begitu tempat kosong itu diisi. Tempat kosong itu adalah variabel $x$, dan petunjuknya $\\lambda x.\\, (x + 3)$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Apa padanan $F(F)$ dalam cerita?",
+        "answer": "Petunjuk \"ulangi dua kali\" yang diberikan kepada petunjuk \"ulangi dua kali\" itu sendiri, sehingga menjadi \"ulangi empat kali\". Dan contoh yang lebih sederhana: petunjuk \"kembalikan apa pun yang kau terima\" yang diberikan kepada dirinya, yaitu $I(I)$ dengan $I = \\lambda x.\\, x$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Analogi",
+        "question": "Mengapa \"ulangi dua kali\" yang diberikan kepada dirinya menjadi \"ulangi empat kali\"?",
+        "answer": "Tulis $D(f) = f \\circ f$. Maka $D(D)(f) = D(D(f)) = D(f \\circ f) = (f \\circ f) \\circ (f \\circ f)$, yaitu $f$ dikerjakan empat kali. Perhitungan ini pengayaan; bentuk lambdanya muncul di topik numeral Church.",
+        "formula": "D(D)(f) = (f \\circ f) \\circ (f \\circ f)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa arti tanpa tipe?",
+        "answer": "Tidak ada batasan tentang apa yang boleh diterapkan pada apa. Setiap term boleh berdiri di posisi fungsi, dan setiap term boleh berdiri di posisi argumen."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa itu kalkulus lambda bertipe?",
+        "answer": "Variasi penting dari versi tanpa tipe, tempat setiap term punya tipe dan fungsi hanya boleh diterapkan pada argumen yang tipenya cocok. Menurut naskah, ia jauh lebih mudah diselaraskan dengan kerangka teori himpunan klasik dan punya sifat yang sangat berbeda. Sebagai pengayaan: di versi bertipe sederhana, $x(x)$ tak punya tipe.",
+        "formula": "\\lambda x.\\, s : \\tau \\to \\sigma \\quad\\text{bila}\\quad x : \\tau,\\; s : \\sigma"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Mengapa teori himpunan baku tidak menerima penerapan diri?",
+        "answer": "Ini pengayaan di luar naskah. Di teori himpunan, $f(f)$ terdefinisi berarti $\\langle f, f(f) \\rangle \\in f$. Dengan pasangan Kuratowski, $f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f$, sebuah rantai keanggotaan melingkar yang dilarang aksioma keteraturan di ZFC.",
+        "formula": "f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa hubungan kalkulus lambda dengan bahasa pemrograman?",
+        "answer": "Penelitian tentang kalkulus lambda menjadi pusat ilmu komputer teoretis dan perancangan bahasa pemrograman. LISP, yang dirancang John McCarthy pada tahun 1950-an, adalah contoh awal. Sebagai pengayaan: banyak bahasa masa kini punya fungsi tanpa nama, seperti $\\texttt{lambda x: x + 3}$ di Python."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Kapan kesetaraan dengan mesin Turing dibuktikan?",
+        "answer": "Pengayaan di luar naskah: pada 1936 Kleene membuktikan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi rekursif umum, dan Turing, dalam karya 1936–1937, menunjukkan kesetaraannya dengan mesin Turing. Bab ini sendiri membuktikan bahwa fungsi parsial terhitung tepat sama dengan fungsi terdefinisi-$\\lambda$."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Sintaks term lambda (variabel, aplikasi, abstraksi, singkatan kurung, variabel bebas dan terikat), reduksi-$\\beta$, sifat Church–Rosser dan ketunggalan bentuk normal, currying, numeral Church, dan bukti bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi terhitung, termasuk peran kombinator titik tetap dan minimisasi."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang sekilas kalkulus lambda: sejarah singkatnya sebagai dasar logika konstruktif dan kesetaraannya dengan definisi keterhitungan lain, notasi lambda dan variabel boneka, parameter lain, abstraksi dan aplikasi, penyederhanaan, tiga prinsip kalkulus lambda, penerapan diri F(F), kalkulus tanpa tipe, serta dua digresi tentang kalkulus bertipe dan LISP. Sesudahnya ada catatan tambahan yang ditandai: cara membaca notasi, penggantian variabel, parameter, penyederhanaan, fungsi identitas, alasan teori himpunan menolak penerapan diri, tipe sederhana, tahun-tahun penting, fungsi tanpa nama di bahasa pemrograman, peta tahap, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Sejarah Singkat",
+        "body": "Kalkulus lambda awalnya dirancang oleh Alonzo Church pada awal tahun 1930-an sebagai dasar bagi logika konstruktif, dan bukan sebagai model fungsi-fungsi yang terhitung. Namun tak lama kemudian terbukti bahwa ia setara dengan definisi keterhitungan yang lain, seperti fungsi-fungsi yang terhitung Turing dan fungsi-fungsi rekursif parsial. Kenyataan bahwa hal ini awalnya datang sebagai kejutan kecil membuat pencirian ini makin menarik.",
+        "formula": "\\text{terdefinisi-}\\lambda \\;\\iff\\; \\text{terhitung Turing} \\;\\iff\\; \\text{rekursif parsial}"
+      },
+      {
+        "kind": "explain",
+        "title": "Notasi Lambda",
+        "body": "Notasi lambda adalah cara yang praktis untuk menyebut sebuah fungsi secara langsung lewat ungkapan simbolik yang mendefinisikannya, alih-alih mendefinisikan sebuah nama untuknya. Alih-alih berkata \"misalkan $f$ fungsi yang didefinisikan oleh $f(x) = x + 3$\", kita dapat berkata \"misalkan $f$ fungsi $\\lambda x.\\, (x + 3)$\". Dengan kata lain, $\\lambda x.\\, (x + 3)$ hanyalah sebuah nama bagi fungsi yang menambah tiga pada argumennya. Dalam ungkapan ini, $x$ adalah variabel boneka, atau penanda tempat: fungsi yang sama dapat juga dinyatakan dengan $\\lambda y.\\, (y + 3)$.",
+        "formula": "\\lambda x.\\, (x + 3) = \\lambda y.\\, (y + 3)"
+      },
+      {
+        "kind": "ex",
+        "title": "Parameter Lain",
+        "body": "Notasi ini tetap bekerja walaupun ada parameter lain di sekitarnya. Misalnya, andaikan $g(x, y)$ sebuah fungsi dua variabel, dan $k$ sebuah bilangan asli. Maka $\\lambda x.\\, g(x, k)$ adalah fungsi yang membawa sembarang $x$ ke $g(x, k)$.",
+        "formula": "\\lambda x.\\, g(x, k) \\;:\\; x \\mapsto g(x, k)"
+      },
+      {
+        "kind": "defn",
+        "title": "Abstraksi Lambda",
+        "body": "Cara mendefinisikan fungsi dari sebuah ungkapan simbolik seperti ini dikenal sebagai abstraksi lambda.",
+        "formula": "x + 3 \\;\\leadsto\\; \\lambda x.\\, (x + 3)"
+      },
+      {
+        "kind": "defn",
+        "title": "Aplikasi",
+        "body": "Sisi lain dari abstraksi lambda adalah aplikasi: bila kita punya sebuah fungsi $f$ (misalnya yang terdefinisi pada bilangan asli), kita dapat menerapkannya pada nilai apa pun, seperti $2$. Dalam notasi biasa, tentu saja, hasilnya kita tulis $f(2)$.",
+        "formula": "f(2)"
+      },
+      {
+        "kind": "ex",
+        "title": "Abstraksi Bertemu Aplikasi",
+        "body": "Apa yang terjadi bila abstraksi lambda digabung dengan aplikasi? Ungkapan hasilnya dapat disederhanakan dengan \"memasukkan\" argumen di tempat variabel yang diabstraksi. Misalnya, ungkapan berikut dapat disederhanakan menjadi $2 + 3$.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\;\\rightsquigarrow\\; 2 + 3"
+      },
+      {
+        "kind": "explain",
+        "title": "Penyimpangan yang Lebih Radikal",
+        "body": "Sampai titik ini, kita belum melakukan apa pun selain memperkenalkan notasi baru untuk gagasan-gagasan yang sudah biasa. Namun kalkulus lambda mewakili penyimpangan yang lebih radikal dari sudut pandang teori himpunan. Dalam kerangka ini:\n1. Segala sesuatu menyatakan sebuah fungsi.\n2. Fungsi dapat didefinisikan dengan abstraksi lambda.\n3. Apa pun dapat diterapkan pada apa pun yang lain.",
+        "formula": "\\text{(1) semuanya fungsi} \\qquad \\text{(2) fungsi dibuat dengan } \\lambda \\qquad \\text{(3) apa pun diterapkan pada apa pun}"
+      },
+      {
+        "kind": "defn",
+        "title": "Kalkulus Lambda Tanpa Tipe",
+        "body": "Misalnya, bila $F$ sebuah term dalam kalkulus lambda, $F(F)$ selalu dianggap bermakna. Kerangka yang longgar ini dikenal sebagai kalkulus lambda tanpa tipe (untyped), dengan \"tanpa tipe\" berarti \"tidak ada batasan tentang apa yang boleh diterapkan pada apa\".",
+        "formula": "F \\text{ term} \\;\\Longrightarrow\\; F(F) \\text{ bermakna}"
+      },
+      {
+        "kind": "explain",
+        "title": "Digresi: Kalkulus Lambda Bertipe",
+        "body": "Ada juga kalkulus lambda bertipe (typed), yang merupakan variasi penting dari versi tanpa tipe. Walaupun dalam banyak hal kalkulus lambda bertipe mirip dengan versi tanpa tipe, ia jauh lebih mudah diselaraskan dengan kerangka teori himpunan klasik, dan punya sifat-sifat yang sangat berbeda."
+      },
+      {
+        "kind": "explain",
+        "title": "Digresi: Ilmu Komputer dan LISP",
+        "body": "Penelitian tentang kalkulus lambda terbukti menjadi pusat ilmu komputer teoretis, dan pusat perancangan bahasa pemrograman. LISP, yang dirancang John McCarthy pada tahun 1950-an, adalah contoh awal bahasa yang dipengaruhi gagasan-gagasan ini."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Membaca Notasi Lambda",
+        "body": "Ungkapan $\\lambda x.\\, M$ punya tiga bagian. Huruf $\\lambda$ mengumumkan bahwa yang berikut adalah fungsi. Variabel sesudahnya, $x$, menandai tempat argumen. Sesudah titik datang badan $M$, yang memberi tahu apa yang dihasilkan. Jadi $\\lambda x.\\, (x + 3)$ dibaca \"fungsi yang membawa $x$ ke $x + 3$\", sama dengan $x \\mapsto x + 3$ dalam notasi panah yang sudah kamu kenal dari Tahap Teori Himpunan.",
+        "formula": "\\lambda x.\\, (x + 3) \\;\\;\\sim\\;\\; x \\mapsto x + 3"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengganti Variabel Boneka dengan Aman",
+        "body": "Mengganti huruf variabel boneka tidak mengubah fungsi, dengan dua syarat: huruf diganti di semua tempatnya, dan huruf baru belum dipakai di badan fungsi. Jadi $\\lambda x.\\, (x + k) = \\lambda y.\\, (y + k)$, tetapi $\\lambda x.\\, (x + k) \\neq \\lambda k.\\, (k + k)$ dan $\\lambda x.\\, (x + 3) \\neq \\lambda y.\\, (x + 3)$. Di topik sintaks, dua term yang hanya berbeda nama variabel terikatnya disebut setara-$\\alpha$ dan dianggap sama, mirip dengan $\\forall x\\; (x \\le x)$ dan $\\forall y\\; (y \\le y)$ di logika orde pertama.",
+        "formula": "\\lambda x.\\, (x + k) = \\lambda y.\\, (y + k) \\neq \\lambda k.\\, (k + k)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu Fungsi untuk Setiap Nilai Parameter",
+        "body": "Dalam $\\lambda x.\\, g(x, k)$, nilai $k$ sudah ditetapkan sebelum fungsi dibentuk, jadi untuk setiap $k$ kita memperoleh satu fungsi satu variabel. Misalnya dengan $g(x, y) = x + y$, pilihan $k = 5$ memberi $\\lambda x.\\, (x + 5)$ dan pilihan $k = 3$ memberi $\\lambda x.\\, (x + 3)$. Gagasan \"satu fungsi untuk setiap nilai\" ini akan menjadi dasar currying di topik yang akan datang.",
+        "formula": "g(x, y) = x + y:\\quad k = 5 \\Rightarrow \\lambda x.\\, (x + 5), \\qquad k = 3 \\Rightarrow \\lambda x.\\, (x + 3)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penyederhanaan Bukan Perhitungan Aritmetika",
+        "body": "Langkah penyederhanaan hanya menaruh argumen di setiap tempat variabel di badan fungsi, berapa pun banyaknya tempat itu. $(\\lambda y.\\, (y \\cdot y))(3)$ menjadi $3 \\cdot 3$, dan $(\\lambda x.\\, 7)(2)$ menjadi $7$ karena badan $7$ tak memuat $x$. Menghitung $2 + 3 = 5$ atau $3 \\cdot 3 = 9$ adalah urusan aritmetika. Dalam kalkulus lambda murni tak ada $+$, $\\cdot$, atau bilangan bawaan; contoh-contoh ini hanya jembatan dari kebiasaan lama.",
+        "formula": "(\\lambda y.\\, (y \\cdot y))(3) \\rightsquigarrow 3 \\cdot 3 \\qquad (\\lambda x.\\, 7)(2) \\rightsquigarrow 7"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi Identitas dan Penerapan Diri",
+        "body": "Contoh di luar naskah. Fungsi identitas $I = \\lambda x.\\, x$ mengembalikan argumennya: $I(2)$ disederhanakan menjadi $2$. Karena apa pun boleh diterapkan pada apa pun, $I$ juga boleh diterapkan pada $I$: badan $x$ dengan $x$ diganti $I$ menghasilkan $I$. Jadi $I(I)$ disederhanakan menjadi $I$. Aturan penyederhanaannya sama persis dengan $(\\lambda x.\\, (x + 3))(2)$; yang berbeda hanya argumennya, kini sebuah fungsi.",
+        "formula": "I(2) = (\\lambda x.\\, x)(2) \\rightsquigarrow 2 \\qquad I(I) = (\\lambda x.\\, x)(\\lambda x.\\, x) \\rightsquigarrow \\lambda x.\\, x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menggandakan Fungsi, lalu Menggandakan Penggandanya",
+        "body": "Contoh di luar naskah, dengan notasi fungsi biasa. Misalkan $D(f) = f \\circ f$. Untuk $t(x) = x + 3$, $D(t)(x) = x + 6$. Karena di kalkulus tanpa tipe apa pun boleh diterapkan pada apa pun, $D$ boleh diterapkan pada $D$: $D(D) = D \\circ D$, sehingga $D(D)(f) = D(D(f)) = D(f \\circ f) = (f \\circ f) \\circ (f \\circ f)$, yaitu $f$ dikerjakan empat kali, dan $D(D)(t)(x) = x + 12$. Bentuk lambda dari $D$ muncul di topik numeral Church.",
+        "formula": "D(D)(t)(x) = x + 12 \\quad\\text{untuk}\\quad t(x) = x + 3"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Teori Himpunan Menolak f(f)",
+        "body": "Pengayaan di luar naskah, untuk menjelaskan frasa \"penyimpangan dari sudut pandang teori himpunan\". Dalam teori himpunan, fungsi $f$ adalah himpunan pasangan berurutan, dan $f(a) = b$ berarti $\\langle a, b \\rangle \\in f$. Bila $f(f)$ terdefinisi, maka $\\langle f, f(f) \\rangle \\in f$. Dengan pasangan Kuratowski $\\langle a, b \\rangle = \\{\\{a\\}, \\{a, b\\}\\}$, kita memperoleh $f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f$. Aksioma keteraturan di ZFC melarang rantai keanggotaan yang kembali ke awal, jadi tak ada fungsi yang termuat di domainnya sendiri.",
+        "formula": "f \\in \\{f\\} \\in \\langle f, f(f) \\rangle \\in f"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kalkulus Murni dan Konstanta",
+        "body": "Topik sintaks mengizinkan term dibangun dari variabel dan simbol konstanta. Sistem tanpa konstanta disebut kalkulus lambda murni, dan di sanalah sebagian besar tahap ini bekerja. Karena itu $\\lambda x.\\, (x + 3)$, yang memakai $+$ dan $3$, hanya contoh jembatan. Di kalkulus murni, bilangan asli dibangun sebagai fungsi yang disebut numeral Church, dan prinsip \"segala sesuatu menyatakan fungsi\" berlaku sampai ke bilangan.",
+        "formula": "\\text{term murni:}\\;\\; x \\;\\mid\\; (MN) \\;\\mid\\; (\\lambda x.\\, M)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tipe Sederhana dan Penerapan Diri",
+        "body": "Pengayaan di luar naskah. Dalam kalkulus lambda bertipe sederhana, setiap variabel diberi tipe, dan $\\lambda x.\\, s$ bertipe $\\tau \\to \\sigma$ bila $x : \\tau$ dan $s : \\sigma$; sebuah term bertipe $\\tau \\to \\sigma$ hanya boleh diterapkan pada term bertipe $\\tau$. Aturan ini sudah muncul di topik logika orde tinggi. Agar $x(x)$ bertipe, $x$ harus sekaligus bertipe $\\tau$ dan $\\tau \\to \\sigma$, dan tak ada tipe sederhana yang sama dengan tipe fungsi yang memuat dirinya. Salah satu sifat yang sangat berbeda: di kalkulus bertipe sederhana setiap penyederhanaan pasti berhenti, dan justru karena itu ia tak sanggup menghitung semua fungsi terhitung.",
+        "formula": "x : \\tau \\;\\text{ dan }\\; x : \\tau \\to \\sigma \\;\\;\\text{mustahil sekaligus} \\;\\Rightarrow\\; x(x) \\text{ tak bertipe}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kesetaraan dan Tesis Church–Turing",
+        "body": "Kesetaraan yang disebut naskah adalah teorema: fungsi terdefinisi-$\\lambda$, fungsi terhitung Turing, dan fungsi rekursif parsial adalah himpunan fungsi yang sama. Tesis Church–Turing melangkah lebih jauh dan berkata bahwa himpunan itu tepat memuat fungsi yang dapat dihitung secara intuitif. Tesis ini tidak bisa dibuktikan, karena salah satu sisinya bukan gagasan matematis yang tepat, tetapi pertemuan tiga definisi yang lahir dari arah berbeda adalah salah satu bukti pendukungnya yang terkuat.",
+        "formula": "\\text{terhitung secara intuitif} \\;\\overset{\\text{tesis}}{=}\\; \\text{terhitung Turing} = \\text{rekursif parsial} = \\text{terdefinisi-}\\lambda"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tahun-Tahun Penting",
+        "body": "Pengayaan di luar naskah. Church menerbitkan sistem logikanya pada 1932 dan 1933. Pada 1935 Kleene dan Rosser menunjukkan bahwa sistem logika yang asli tidak konsisten; bagian fungsinya, kalkulus lambda, bertahan. Pada 1936 Kleene membuktikan bahwa fungsi terdefinisi-$\\lambda$ tepat sama dengan fungsi rekursif umum, dan Church mengusulkan bahwa inilah fungsi yang dapat dihitung secara efektif. Dalam karya 1936–1937 Turing menunjukkan kesetaraan mesinnya dengan keterdefinisian lambda. Church juga merumuskan teori tipe sederhana dengan lambda pada 1940. LISP lahir pada 1958.",
+        "formula": "1932\\text{–}33 \\to 1935 \\to 1936 \\to 1936\\text{–}37 \\to 1940 \\to 1958"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi Tanpa Nama di Bahasa Pemrograman",
+        "body": "Pengayaan di luar naskah. Dalam keluarga LISP, fungsi tambah tiga ditulis $\\texttt{(lambda (x) (+ x 3))}$, dan penerapannya pada $2$ ditulis $\\texttt{((lambda (x) (+ x 3)) 2)}$, yang menghasilkan $5$. Python menulis $\\texttt{lambda x: x + 3}$, dan JavaScript menulis $\\texttt{x => x + 3}$. Di bahasa-bahasa ini fungsi boleh diterima dan dikembalikan oleh fungsi lain, gagasan yang di kalkulus lambda berlaku tanpa batas.",
+        "formula": "\\texttt{((lambda (x) (+ x 3)) 2)} \\;\\approx\\; (\\lambda x.\\, (x + 3))(2)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Peta Tahap Kalkulus Lambda",
+        "body": "Bab Pengantar ini adalah sekilas seluruh tahap. Sesudah topik ini: sintaks term lambda, reduksi-$\\beta$, sifat Church–Rosser dan ketunggalan bentuk normal, currying, numeral Church, lalu bukti bahwa fungsi parsial terhitung tepat sama dengan fungsi terdefinisi-$\\lambda$, lewat fungsi dasar, komposisi, rekursi primitif, kombinator titik tetap, dan minimisasi. Tiga bab berikutnya, Sintaks Kalkulus Lambda, Sifat Church–Rosser, dan Keterdefinisian Lambda, membahas semuanya ulang dengan definisi dan bukti lengkap.",
+        "formula": "\\text{term} \\to \\text{reduksi-}\\beta \\to \\text{Church–Rosser} \\to \\text{numeral Church} \\to \\text{terdefinisi-}\\lambda \\iff \\text{terhitung}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menulis dengan Lambda",
+        "body": "Tulis dengan notasi lambda: (a) fungsi yang mengalikan argumennya dengan dua lalu menambah satu; (b) fungsi yang mengkuadratkan argumennya; (c) fungsi yang selalu menghasilkan $7$. Lalu tulis masing-masing sekali lagi dengan huruf variabel yang berbeda.",
+        "formula": "\\lambda x.\\, (2 \\cdot x + 1), \\qquad \\lambda x.\\, (x \\cdot x), \\qquad \\lambda x.\\, 7"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Menyederhanakan",
+        "body": "Sederhanakan: (a) $(\\lambda y.\\, (y \\cdot y + 1))(3)$; (b) $(\\lambda x.\\, g(x, 5))(2)$ dengan $g(x, y) = x \\cdot y$; (c) $(\\lambda z.\\, (z + z + z))(4)$. Jawaban: $3 \\cdot 3 + 1$, $2 \\cdot 5$, dan $4 + 4 + 4$.",
+        "formula": "(\\lambda y.\\, (y \\cdot y + 1))(3) \\rightsquigarrow 3 \\cdot 3 + 1"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3 sampai 6",
+        "body": "3. Manakah yang sama dengan $\\lambda x.\\, (x + 3)$ sebagai ungkapan yang hanya berbeda huruf variabel bonekanya: $\\lambda z.\\, (z + 3)$, $\\lambda z.\\, (x + 3)$, $\\lambda x.\\, (3 + x)$?\n4. Dengan $I = \\lambda x.\\, x$, sederhanakan $I(2)$, $I(I)$, dan $I(I)(2)$, dengan membaca $I(I)(2)$ sebagai $(I(I))(2)$.\n5. Sederhanakan $(\\lambda x.\\, (x + 3))((\\lambda y.\\, (2 \\cdot y))(4))$ dengan dua urutan yang berbeda, dan bandingkan hasil akhirnya.\n6. Jelaskan dengan kata-katamu sendiri mengapa $F(F)$ bermakna di kalkulus lambda tanpa tipe tetapi bermasalah bila fungsi dipandang sebagai himpunan pasangan.\nPetunjuk: (3) hanya $\\lambda z.\\, (z + 3)$; $\\lambda x.\\, (3 + x)$ menyebut fungsi yang sama pada bilangan, tetapi tulisannya berbeda bukan hanya di huruf. (4) $2$, $I$, lalu $I(2)$, yaitu $2$. (5) Keduanya bermuara pada $2 \\cdot 4 + 3$.",
+        "formula": "I(I)(2) = (I(I))(2) \\rightsquigarrow I(2) \\rightsquigarrow 2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Tangga Sumur Gumuling",
+        "body": "Petunjuk Mbah Dirjo \"dari anak tangga mana pun, naiklah tiga\" adalah $\\lambda x.\\, (x + 3)$; catatan Tunjung dengan $x$ dan catatan Prameswari dengan $y$ menyebut fungsi yang sama. Petunjuk hari Minggu untuk rombongan berlima adalah $\\lambda x.\\, g(x, 5)$ dengan $g(x, y) = x + y$. Tunjung di anak tangga kedua adalah aplikasi, dan langkahnya ke anak tangga kelima adalah $(\\lambda x.\\, (x + 3))(2) \\leadsto 2 + 3$. Petunjuk \"ulangi dua kali\" yang diberikan kepada dirinya adalah contoh $F(F)$, dan pintu Si Undhak yang tak pernah memeriksa apa pun adalah kalkulus tanpa tipe.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\rightsquigarrow 2 + 3 \\qquad F(F)"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Overview}\n\nThe lambda calculus was originally designed by Alonzo Church in the\nearly 1930s as a basis for constructive logic, and \\emph{not} as a\nmodel of the computable functions. But it was soon shown to be\nequivalent to other definitions of computability, such as the Turing\ncomputable functions and the partial recursive functions. [...]\n\n[...] Instead of saying ``let $f$ be the function\ndefined by $f(x) = x + 3$,'' one can say, ``let $f$ be the function\n$\\lambd[x][(x + 3)]$.''  In other words, $\\lambd[x][(x+3)]$ is just a\n\\emph{name} for the function that adds three to its argument. [...]\n\nThis way of defining a function from a symbolic expression is known as\n\\emph{lambda abstraction}. The flip side of lambda abstraction is\n\\emph{application}: [...]\n\\[\n(\\lambd[x][(x + 3)])(2)\n\\]\ncan be simplified to~$2 + 3$.\n\n[...] In this framework:\n\\begin{enumerate}\n\\item Everything denotes a function.\n\\item Functions can be defined using lambda abstraction.\n\\item Anything can be applied to anything else.\n\\end{enumerate}\nFor example, if $F$ is a term in the lambda calculus, $F(F)$ is always\nassumed to be meaningful. This liberal framework is known as the\n\\emph{untyped} lambda calculus, [...]",
+    "sourceExcerpts": [
+      {
+        "heading": "Designed for Logic",
+        "text": "Church introduced the lambda calculus in the early 1930s as a foundation for constructive logic rather than as a model of computation; its later equivalence with Turing computability and partial recursiveness came as a small surprise.",
+        "formula": "\\text{terdefinisi-}\\lambda \\iff \\text{terhitung Turing} \\iff \\text{rekursif parsial}"
+      },
+      {
+        "heading": "Naming a Function by Its Expression",
+        "text": "Lambda notation refers to a function directly through the expression that defines it; the bound letter is only a placeholder, so renaming it gives the same function.",
+        "formula": "\\lambda x.\\, (x + 3) = \\lambda y.\\, (y + 3)"
+      },
+      {
+        "heading": "Abstraction Meets Application",
+        "text": "Abstraction builds a function from an expression, application feeds it a value, and combining them allows simplification by plugging the argument in for the abstracted variable.",
+        "formula": "(\\lambda x.\\, (x + 3))(2) \\rightsquigarrow 2 + 3"
+      },
+      {
+        "heading": "Everything Is a Function",
+        "text": "In the untyped lambda calculus everything denotes a function and anything can be applied to anything, so self-application is always meaningful; the typed variant is easier to reconcile with set theory and behaves very differently.",
+        "formula": "F(F)"
+      }
+    ]
+  }
+}
