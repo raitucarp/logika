@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import katex from "katex";
+import { memoize } from "lodash-es";
 import { mathTex, type MathTone } from "./MathTex.styles";
 
 interface MathTexProps {
@@ -30,15 +31,25 @@ export const OPENLOGIC_MACROS: Record<string, string> = {
 };
 
 /** KaTeX's markup for the formula, or the source text if KaTeX cannot read it at all. */
+function renderKatexMarkup(tex: string, isDisplay: boolean) {
+  const katexOptions = { displayMode: isDisplay, throwOnError: false, strict: false, macros: OPENLOGIC_MACROS };
+  try {
+    return katex.renderToString(tex, katexOptions);
+  } catch {
+    return tex;
+  }
+}
+
+const formulaKeyOf = (tex: string, isDisplay: boolean) => `${isDisplay ? "block" : "inline"}\u0000${tex}`;
+
+/**
+ * The same formula turns up on many pages (the topic, its formats, the footer of the glossary), and the static export
+ * renders thousands of pages in a few long-lived workers, so each formula is drawn once per worker and then reused.
+ */
+const renderCachedKatexMarkup = memoize(renderKatexMarkup, formulaKeyOf);
+
 function useKatexMarkup(tex: string, isDisplay: boolean) {
-  return useMemo(() => {
-    const katexOptions = { displayMode: isDisplay, throwOnError: false, strict: false, macros: OPENLOGIC_MACROS };
-    try {
-      return katex.renderToString(tex, katexOptions);
-    } catch {
-      return tex;
-    }
-  }, [tex, isDisplay]);
+  return useMemo(() => renderCachedKatexMarkup(tex, isDisplay), [tex, isDisplay]);
 }
 
 interface KatexBoxProps {

@@ -45,6 +45,8 @@ Buka `http://localhost:3000`.
 | `node scripts/lint/build-class-baseline.mjs`    | Mencatat ulang kelas Tailwind berulang yang masih tersisa (jalankan setelah menyatukannya ke resep bersama)                           |
 | `node scripts/textures/derive-maps.mjs`         | Menurunkan peta tekstur bahan 3D, lalu `shrink-maps.mjs` dan `avif-maps.mjs`                                                          |
 
+Bila `npx tsc --noEmit` baru saja lulus, set `LOGIKA_TYPES_CHECKED=1` sebelum `npm run build` agar build lokal tidak memeriksa tipe dua kali. GitHub Actions tidak memakainya, jadi deploy tetap memeriksa tipe.
+
 Sebelum setiap commit, hook git di `.githooks/` (terpasang lewat `npm install`) memeriksa panjang berkas, ESLint, dan format Prettier berkas baru. Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages.
 
 ## Struktur folder

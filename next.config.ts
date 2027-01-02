@@ -8,6 +8,13 @@ const nextConfiguration: NextConfig = {
   images: {
     unoptimized: true,
   },
+  typescript: {
+    /*
+     * The build checks types again, minutes after `npx tsc --noEmit` did the same. LOGIKA_TYPES_CHECKED=1 says that
+     * check has just passed, so a local build skips the repeat; CI never sets it, so the deploy still checks.
+     */
+    ignoreBuildErrors: process.env.LOGIKA_TYPES_CHECKED === "1",
+  },
   turbopack: {
     root: process.cwd(),
   },
