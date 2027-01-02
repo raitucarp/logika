@@ -8,7 +8,7 @@ Jejak halaman (breadcrumb) selalu berakhir dengan judul asli halaman yang sedang
 
 ## Halaman yang ringan
 
-Setiap halaman hanya membawa isi yang ia tampilkan. Simulasi, animasi, diorama, dan permainan baru diunduh saat dibuka. Footer tetap mendaftar setiap bab yang terbit beserta semua topiknya.
+Setiap halaman hanya membawa isi yang ia tampilkan. Simulasi, animasi, diorama, dan permainan baru diunduh saat dibuka. Footer tetap mendaftar setiap bab yang terbit beserta semua topiknya. Setiap Tahap di footer punya gradien lembutnya sendiri, dipetik dari warna sampul Tahap itu, sehingga batas antartahap mudah dikenali.
 
 ## Teks alternatif gambar
 

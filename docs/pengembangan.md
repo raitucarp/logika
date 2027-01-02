@@ -26,23 +26,24 @@ npm run dev
 
 Buka `http://localhost:3000`.
 
-| Perintah                                       | Kegunaan                                                                                                    |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                  | Server pengembangan                                                                                         |
-| `npm run build`                                | Ekspor statis ke folder `out/`                                                                              |
-| `npm run lint`                                 | ESLint; galat maupun peringatan menggagalkannya                                                             |
-| `npx prettier --write <berkas>`                | Merapikan format berkas                                                                                     |
-| `npm run check:lines`                          | Memastikan setiap berkas kode di bawah 150 baris                                                            |
-| `npm test`                                     | Test unit dan snapshot (Vitest)                                                                             |
-| `npm run test:e2e`                             | Membangun situs, lalu test end-to-end di Chromium (Playwright)                                              |
-| `npm run test:e2e:baseline`                    | Mengambil ulang gambar acuan diorama dari kode saat ini                                                     |
-| `npm run build:world`                          | Menggambar ulang peta Benua Nalar                                                                           |
-| `node scripts/curriculum/build-curriculum.mjs` | Membangun ulang graf kurikulum dari salinan lokal naskah Open Logic                                         |
-| `node scripts/gamification/weigh-sections.mjs` | Menghitung ulang nilai poin setiap bagian (jalankan saat bagian terbit)                                     |
-| `node scripts/brand/render-open-graph.mjs`     | Membuat gambar pratinjau sosial setiap bagian                                                               |
-| `node scripts/glossary/build-tints.mjs`        | Menghitung warna khas tahap dan bab (jalankan saat bab baru masuk)                                          |
-| `node scripts/lint/build-class-baseline.mjs`   | Mencatat ulang kelas Tailwind berulang yang masih tersisa (jalankan setelah menyatukannya ke resep bersama) |
-| `node scripts/textures/derive-maps.mjs`        | Menurunkan peta tekstur bahan 3D, lalu `shrink-maps.mjs` dan `avif-maps.mjs`                                |
+| Perintah                                        | Kegunaan                                                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                   | Server pengembangan                                                                                                                   |
+| `npm run build`                                 | Ekspor statis ke folder `out/`                                                                                                        |
+| `npm run lint`                                  | ESLint; galat maupun peringatan menggagalkannya                                                                                       |
+| `npx prettier --write <berkas>`                 | Merapikan format berkas                                                                                                               |
+| `npm run check:lines`                           | Memastikan setiap berkas kode di bawah 150 baris                                                                                      |
+| `npm test`                                      | Test unit dan snapshot (Vitest)                                                                                                       |
+| `npm run test:e2e`                              | Membangun situs, lalu test end-to-end di Chromium (Playwright)                                                                        |
+| `npm run test:e2e:baseline`                     | Mengambil ulang gambar acuan diorama dari kode saat ini                                                                               |
+| `npm run build:world`                           | Menggambar ulang peta Benua Nalar                                                                                                     |
+| `node scripts/curriculum/build-curriculum.mjs`  | Membangun ulang graf kurikulum dari salinan lokal naskah Open Logic                                                                   |
+| `node scripts/gamification/weigh-sections.mjs`  | Menghitung ulang nilai poin setiap bagian (jalankan saat bagian terbit)                                                               |
+| `node scripts/brand/render-open-graph.mjs`      | Membuat gambar pratinjau sosial setiap bagian                                                                                         |
+| `node scripts/glossary/build-tints.mjs`         | Menghitung warna khas tahap dan bab (jalankan saat bab baru masuk)                                                                    |
+| `node scripts/palette/build-stage-palettes.mjs` | Menyurvei palet sampul tiap tahap untuk gradien footer dan memeriksa kontrasnya (jalankan saat sampul berganti atau tahap baru masuk) |
+| `node scripts/lint/build-class-baseline.mjs`    | Mencatat ulang kelas Tailwind berulang yang masih tersisa (jalankan setelah menyatukannya ke resep bersama)                           |
+| `node scripts/textures/derive-maps.mjs`         | Menurunkan peta tekstur bahan 3D, lalu `shrink-maps.mjs` dan `avif-maps.mjs`                                                          |
 
 Sebelum setiap commit, hook git di `.githooks/` (terpasang lewat `npm install`) memeriksa panjang berkas, ESLint, dan format Prettier berkas baru. Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub Pages.
 

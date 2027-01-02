@@ -10,6 +10,23 @@
 @utility canvas-tint-* {
   background-color: color-mix(in srgb, --value(--color-*) calc(--modifier(integer) * 1%), var(--bg-canvas));
 }
+/*
+ * A stage's band in the footer: a faint gradient through the three colours surveyed from the stage's cover
+ * (src/data/stage-palettes.json, set inline by stageWashStyleOf), each mixed into the surface. Night has its own
+ * darker tints, mixed a little stronger. Keep the shares equal to MIX_SHARES in scripts/palette/theme-contrast.mjs,
+ * which checks every footer text colour over every stop.
+ */
+@utility stage-wash {
+  --stage-from: color-mix(in oklab, var(--stage-day-from) 16%, var(--bg-surface));
+  --stage-via: color-mix(in oklab, var(--stage-day-via) 8%, var(--bg-surface));
+  --stage-to: color-mix(in oklab, var(--stage-day-to) 13%, var(--bg-surface));
+  background-image: linear-gradient(100deg, var(--stage-from), var(--stage-via) 55%, var(--stage-to));
+  @variant dark {
+    --stage-from: color-mix(in oklab, var(--stage-night-from) 34%, var(--bg-surface));
+    --stage-via: color-mix(in oklab, var(--stage-night-via) 16%, var(--bg-surface));
+    --stage-to: color-mix(in oklab, var(--stage-night-to) 26%, var(--bg-surface));
+  }
+}
 
 /* A game stage lit by day stays in daylight on a dark site, HUD and all (see games/stage-tone.ts). */
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *):not(:where([data-stage-tone="day"], [data-stage-tone="day"] *)));
