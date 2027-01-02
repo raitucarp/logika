@@ -3,10 +3,21 @@ import { CHAPTER_PATHS, FORMAT_PATHS, PART_PATHS, STATIC_PATHS, TOPIC_PATHS } fr
 import { expect, test } from "./support/test";
 
 /**
- * Time for hydration and lazily loaded parts to report errors after the page has loaded. Waiting for the network
- * to go quiet does not work: in production, links prefetch the pages they point to for as long as they are shown.
+ * The app marks <html> once React has taken the page over (useHydrationMark). Waiting for the network to go quiet does
+ * not work: in production, links prefetch the pages they point to for as long as they are shown.
  */
-const HYDRATION_SETTLE_MILLISECONDS = 1_500;
+const HYDRATED_DOCUMENT = "html[data-hydrated]";
+const HYDRATED_STATE = { state: "attached" } as const;
+/** The longest wait for the browser to go idle after hydration, so effects started by it can report their errors. */
+const IDLE_TIMEOUT_MILLISECONDS = 1_000;
+
+/** Resolves when the main thread has nothing left to run, or after the given time on a page that never goes idle. */
+function waitForIdleBrowser(timeoutMilliseconds: number) {
+  const waitOneIdlePeriod = (resolve: VoidFunction) => {
+    requestIdleCallback(resolve, { timeout: timeoutMilliseconds });
+  };
+  return new Promise<void>(waitOneIdlePeriod);
+}
 
 const ROUTE_GROUPS = [
   ["halaman utama", STATIC_PATHS],
@@ -23,7 +34,8 @@ const testRoutePath = (routePath: string) => {
     expect(response?.status()).toBe(200);
     await expect(page.locator("main")).toBeVisible();
     await expect(page).toHaveTitle(/\S/);
-    await page.waitForTimeout(HYDRATION_SETTLE_MILLISECONDS);
+    await page.locator(HYDRATED_DOCUMENT).waitFor(HYDRATED_STATE);
+    await page.evaluate(waitForIdleBrowser, IDLE_TIMEOUT_MILLISECONDS);
     expect(problems).toEqual(NO_PROBLEMS);
   });
 };

@@ -125,3 +125,15 @@ export function useToastTimeout(toast: unknown, clearToast: VoidFunction) {
   };
   useEffect(scheduleToastClear, [toast, clearToast]);
 }
+
+const markDocumentHydrated = () => {
+  document.documentElement.setAttribute("data-hydrated", "");
+};
+
+/**
+ * Marks the page once React has taken it over, so the browser tests wait for that instead of a fixed pause. It runs
+ * after the children's effects, because a parent's effect always follows its children's.
+ */
+export function useHydrationMark() {
+  useEffect(markDocumentHydrated, []);
+}

@@ -13,6 +13,7 @@ import { xpToast as xpToastStyles } from "./Providers.styles";
 import { ActivityTracker } from "./analytics/ActivityTracker";
 import { GameStarsSynchronizer } from "./GameStarsSynchronizer";
 import {
+  useHydrationMark,
   useLoadedGamification,
   useServiceWorker,
   useStoredTheme,
@@ -86,6 +87,7 @@ function RuntimeHydrator({ children }: RuntimeHydratorProps) {
   useLoadedGamification(setGamification);
   useServiceWorker();
   useToastTimeout(toast, clearToast);
+  useHydrationMark();
 
   // AnimatePresence animates the exit of its direct child, so the toast itself must come and go here.
   const shownToast = toast ? <XpToast key={toast.id} toast={toast} /> : null;

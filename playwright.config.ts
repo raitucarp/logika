@@ -26,13 +26,14 @@ const webGlChrome = {
 const WEBGL_SPECIFICATIONS = /(games|scenes)\.spec\.ts$/;
 /**
  * Page checks are light and run side by side. They need no WebGL, and drawing pages in software can freeze the
- * browser for twenty seconds or more, so they run without those arguments.
+ * browser for twenty seconds or more, so they run without those arguments. Alone on a developer's machine, eight
+ * browsers check the 850-odd routes in roughly half the time three take.
  */
 const pagesProject = {
   name: "halaman",
   use: desktopChrome,
   testIgnore: WEBGL_SPECIFICATIONS,
-  workers: isContinuousIntegration ? 2 : 3,
+  workers: isContinuousIntegration ? 2 : 8,
 };
 /**
  * A graphics card keeps up with four scenes at once. On the processor a scene draws a few frames a second and takes
@@ -72,7 +73,7 @@ export default defineConfig({
   timeout: 90_000,
   expect: expectOptions,
   fullyParallel: true,
-  workers: isContinuousIntegration ? 2 : 4,
+  workers: isContinuousIntegration ? 2 : 8,
   retries: isContinuousIntegration ? 1 : 0,
   /** On a developer's machine the first failure ends the run, so it can be fixed at once. */
   maxFailures: isContinuousIntegration ? 0 : 1,
