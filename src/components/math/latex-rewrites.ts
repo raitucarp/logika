@@ -45,7 +45,7 @@ export const LATEX_REWRITES: readonly LatexRewrite[] = [
   [/\\underline\{([A-Za-z0-9])((?:_[A-Za-z0-9])?'?)\}/g, "$1\u0332$2"],
   [/\\overline\{((?:[^{}]|\{[^{}]*\})+)\}/g, overlinedExpressionOf],
   [/\\vec\s*\{([A-Za-z])\}|\\vec\s*([A-Za-z])/g, "$1$2\u20D7"],
-  [/\\widetilde\s*\{([^{}]+)\}/g, "$1\u0303"],
+  [/\\(?:widetilde|tilde)\s*\{([^{}]+)\}/g, "$1\u0303"],
   [/\\bar\s*\{([A-Za-z0-9])\}|\\bar\s+([A-Za-z0-9])/g, "$1$2\u0304"],
   [/\\twoheadrightarrow/g, "↠"],
   [/\\triangle(?![A-Za-z])/g, "△"],

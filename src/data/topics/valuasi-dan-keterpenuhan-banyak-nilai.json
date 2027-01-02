@@ -1,0 +1,1544 @@
+{
+  "sectionId": "mvl-syn-val",
+  "slug": "valuasi-dan-keterpenuhan-banyak-nilai",
+  "partSlug": "logika-banyak-nilai",
+  "chapterSlug": "sintaks-dan-semantik-banyak-nilai",
+  "title": "Halimun yang Cukup untuk Kapal Besar",
+  "originalTitle": "Valuations and Satisfaction",
+  "texPath": "content/many-valued-logic/syntax-and-semantics/valuations-sat.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/many-valued-logic/syntax-and-semantics/valuations-sat.tex",
+  "concepts": [
+    {
+      "id": "val-general",
+      "kind": "Penjelasan",
+      "label": "Mengapa Perlu Cara yang Lebih Umum",
+      "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V \\quad\\leadsto\\quad \\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V",
+      "summary": "Di logika proposisional dua nilai, keterpenuhan bisa didefinisikan dengan syarat kebenaran, satu klausa per penghubung. Untuk logika banyak nilai, naskah memakai jalan yang lebih umum: valuasi memetakan variabel proposisi ke nilai kebenaran yang tersedia, lalu pemetaan itu diperluas ke semua formula dengan memakai fungsi kebenaran setiap penghubung.",
+      "connectionNote": "Abah Kosasih dulu cukup bertanya apakah tanda laut ada atau tidak. Sejak halimun turun, ia perlu papan yang mencatat nilai setiap tanda lebih dulu, lalu menghitung aturan berangkat dari nilai-nilai itu."
+    },
+    {
+      "id": "val-valuation",
+      "kind": "Definisi",
+      "label": "Valuasi ke Himpunan Nilai $V$",
+      "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V",
+      "summary": "Misalkan $V$ himpunan nilai kebenaran. Valuasi untuk bahasa $\\mathcal{L}$ ke dalam $V$ adalah fungsi $\\mathfrak{v}$ yang memberi setiap variabel proposisi $p_0, p_1, p_2, \\dots$ satu anggota $V$. Tak ada syarat lain: fungsi apa pun dari $\\mathrm{PVar}$ ke $V$ adalah valuasi.",
+      "connectionNote": "Setiap pagi Resti memutar satu piringan untuk setiap tanda laut di papan dermaga. Setelan semua piringan pagi itu adalah satu valuasi."
+    },
+    {
+      "id": "val-valuation-example",
+      "kind": "Contoh",
+      "label": "Tiga Pagi, Tiga Valuasi",
+      "formula": "\\mathfrak{v}_1(p_0) = \\mathbb{T},\\; \\mathfrak{v}_1(p_1) = \\mathbb{U},\\; \\mathfrak{v}_1(p_2) = \\mathbb{U} \\qquad \\mathfrak{v}_2(p_0) = \\mathbb{T},\\; \\mathfrak{v}_2(p_1) = \\mathbb{F},\\; \\mathfrak{v}_2(p_2) = \\mathbb{U}",
+      "summary": "Contoh tambahan, bukan dari naskah. Dengan $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$, setiap cara memberi nilai kepada $p_0, p_1, p_2, \\dots$ adalah valuasi. Dua valuasi berbeda bila ada satu variabel saja yang nilainya berbeda. Bila hanya tiga variabel yang kita perhatikan, ada $3^3 = 27$ setelan untuk ketiganya.",
+      "connectionNote": "Pagi berhalimun, pagi cerah, dan pagi berangin darat memberi setelan piringan yang berbeda; setiap setelan adalah valuasi tersendiri."
+    },
+    {
+      "id": "val-other-values",
+      "kind": "Penjelasan",
+      "label": "Nilai yang Bukan Benar atau Salah",
+      "formula": "\\mathfrak{v}(p_0) = \\tfrac{1}{2}, \\quad \\mathfrak{v}(p_1) = \\tfrac{3}{4}, \\quad \\mathfrak{v}(p_2) = 1 \\qquad (V = \\mathbb{Q} \\cap [0, 1])",
+      "summary": "Himpunan $V$ tak harus memuat $\\mathbb{T}$ dan $\\mathbb{F}$. Pengantar bab ini menyebut logika yang memakai semua bilangan rasional antara $0$ dan $1$ sebagai nilai kebenaran. Definisi valuasi tetap sama: fungsi dari variabel proposisi ke $V$. Valuasi hanya bergantung pada $V$, bukan pada fungsi kebenaran, sehingga satu valuasi bisa dipakai oleh beberapa logika yang himpunan nilainya sama.",
+      "connectionNote": "Piringan di papan dermaga punya tiga warna. Papan lain di masa depan mungkin punya piringan bergradasi halus, tetapi memutar piringan tetap berarti memberi nilai, belum menghitung apa pun."
+    },
+    {
+      "id": "val-evaluation",
+      "kind": "Definisi",
+      "label": "Fungsi Evaluasi $\\overline{\\mathfrak{v}}$",
+      "formula": "\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n), \\qquad \\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}, \\qquad \\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))",
+      "summary": "Diberikan valuasi $\\mathfrak{v}$ ke himpunan nilai $V$ dari logika banyak nilai $\\mathbf{L}$, fungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V$ didefinisikan secara induktif dengan tiga klausa: variabel proposisi mengikuti $\\mathfrak{v}$; penghubung $0$-tempat $\\star$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}$; dan formula $\\star(\\varphi_1, \\dots, \\varphi_n)$ bernilai fungsi kebenaran $\\widetilde{\\star}_{\\mathbf{L}}$ yang diterapkan pada nilai-nilai bagiannya.",
+      "connectionNote": "Si Tenjo membaca piringan untuk tanda-tanda tunggal, lalu memakai tabel yang dicat di papan untuk setiap penghubung, dari bagian terdalam aturan berangkat sampai ke luar."
+    },
+    {
+      "id": "val-clause-atom",
+      "kind": "Penjelasan",
+      "label": "Klausa Variabel: Nilai Dibaca, Bukan Dihitung",
+      "formula": "\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)",
+      "summary": "Pada variabel proposisi, fungsi evaluasi tak menambah apa pun: nilainya persis nilai yang diberikan valuasi. Klausa inilah yang membuat $\\overline{\\mathfrak{v}}$ disebut perluasan $\\mathfrak{v}$: keduanya sepakat pada semua variabel.",
+      "connectionNote": "Nilai tanda tunggal seperti \"ombak pecah di ambang muara\" dibaca langsung dari piringannya."
+    },
+    {
+      "id": "val-clause-constant",
+      "kind": "Penjelasan",
+      "label": "Klausa Konstanta: Nilai yang Tak Peduli Valuasi",
+      "formula": "\\overline{\\mathfrak{v}}(\\bot) = \\widetilde{\\bot}_{\\mathbf{C}} = \\mathbb{F} \\quad \\text{untuk setiap valuasi } \\mathfrak{v}",
+      "summary": "Penghubung $0$-tempat (konstanta proposisi) adalah formula atom, dan nilainya ditentukan oleh matriks: $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$, sebuah anggota $V$. Valuasi tak ikut menentukan. Di matriks klasik $\\mathbf{C}$, misalnya, $\\widetilde{\\bot} = \\mathbb{F}$, jadi $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$ apa pun $\\mathfrak{v}$-nya.",
+      "connectionNote": "Di sudut papan ada satu bilah yang dipaku mati berwarna tinta. Ia tak punya piringan, jadi tak ada yang bisa memutarnya."
+    },
+    {
+      "id": "val-clause-compound",
+      "kind": "Penjelasan",
+      "label": "Klausa Penghubung: Dari Nilai Bagian ke Nilai Seluruhnya",
+      "formula": "\\overline{\\mathfrak{v}}(\\varphi \\land \\psi) = \\widetilde{\\land}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi), \\overline{\\mathfrak{v}}(\\psi))",
+      "summary": "Untuk penghubung $n$-tempat $\\star$, nilai $\\star(\\varphi_1, \\dots, \\varphi_n)$ diperoleh dengan memasukkan nilai $\\varphi_1, \\dots, \\varphi_n$ ke fungsi kebenaran $\\widetilde{\\star}_{\\mathbf{L}} \\colon V^n \\to V$. Untuk konjungsi, yang biasa ditulis $(\\varphi \\land \\psi)$, klausa ini berbunyi seperti persamaan di atas. Tak ada syarat kebenaran khusus per penghubung: yang ada hanya tabel, apa pun isinya.",
+      "connectionNote": "Tabel \"dan\", \"atau\", \"tidak\", dan \"jika-maka\" dicat di papan; nilai gabungan selalu dicari di tabel dari nilai bagian-bagiannya."
+    },
+    {
+      "id": "val-truth-functional",
+      "kind": "Penjelasan",
+      "label": "Satu Valuasi, Satu Nilai untuk Setiap Formula",
+      "summary": "Karena setiap formula dibangun secara induktif dan terbaca dengan satu cara saja, tiga klausa di atas memberi setiap formula tepat satu nilai. Begitu fungsi kebenaran logika $\\mathbf{L}$ dipilih, nilai $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ ditentukan sepenuhnya oleh valuasi $\\mathfrak{v}$. Inilah maksud pengantar bab ketika menyebut logika banyak nilai fungsional kebenaran (truth functional). Alasan keterbacaan tunggal adalah pengayaan dari bab sintaks logika proposisional.",
+      "connectionNote": "Begitu Resti selesai memutar piringan, nilai setiap aturan di papan sudah pasti, walau belum ada yang menghitungnya."
+    },
+    {
+      "id": "val-example-classical",
+      "kind": "Contoh",
+      "label": "Menghitung di Matriks Klasik",
+      "formula": "\\overline{\\mathfrak{v}}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\widetilde{\\to}(\\mathbb{T}, \\widetilde{\\land}(\\mathbb{T}, \\widetilde{\\lnot}(\\mathbb{F}))) = \\widetilde{\\to}(\\mathbb{T}, \\mathbb{T}) = \\mathbb{T}",
+      "summary": "Contoh tambahan. Di matriks klasik $\\mathbf{C}$ dengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$, formula contoh naskah $p_1 \\to (p_1 \\land \\lnot p_2)$ dihitung dari dalam: $\\overline{\\mathfrak{v}}(\\lnot p_2) = \\mathbb{T}$, lalu $\\overline{\\mathfrak{v}}(p_1 \\land \\lnot p_2) = \\mathbb{T}$, lalu seluruhnya $\\mathbb{T}$. Bila $\\mathfrak{v}(p_2) = \\mathbb{T}$, hasilnya $\\mathbb{F}$.",
+      "connectionNote": "Pada pagi tanpa halimun, papan Abah bekerja seperti papan benar-salah biasa."
+    },
+    {
+      "id": "val-three-tables",
+      "kind": "Penjelasan",
+      "label": "Dua Matriks Tiga Nilai untuk Berlatih",
+      "formula": "\\widetilde{\\to}_{\\mathbf{Ks}}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U} \\qquad \\widetilde{\\to}_{\\textbf{Ł}_3}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{T}",
+      "summary": "Pengayaan yang meminjam tabel dari Bab 46. Logika Kleene kuat $\\mathbf{Ks}$ dan logika Łukasiewicz tiga nilai $\\textbf{Ł}_3$ sama-sama memakai $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$ dan $V^+ = \\{\\mathbb{T}\\}$, dengan tabel $\\lnot$, $\\land$, $\\lor$ yang sama. Tabel $\\to$ keduanya hanya berbeda pada satu sel: $\\mathbb{U}$ ke $\\mathbb{U}$.",
+      "connectionNote": "Tabel jika-maka yang dicat guru Abah dan tabel di aplikasi Teh Anisa hanya berselisih di satu kotak: halimun ke halimun."
+    },
+    {
+      "id": "val-example-three",
+      "kind": "Contoh",
+      "label": "Satu Formula, Dua Logika, Dua Nilai",
+      "formula": "\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\mathbb{T}, \\qquad \\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\mathbb{U}",
+      "summary": "Contoh tambahan. Dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$: $\\overline{\\mathfrak{v}}(\\lnot p_2) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(p_1 \\land \\lnot p_2) = \\mathbb{U}$ di kedua logika. Langkah terakhir memakai $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U})$, yang di $\\textbf{Ł}_3$ bernilai $\\mathbb{T}$ dan di $\\mathbf{Ks}$ bernilai $\\mathbb{U}$.",
+      "connectionNote": "Valuasinya sama, formulanya sama; yang berbeda hanya tabel yang dipakai untuk langkah terakhir."
+    },
+    {
+      "id": "val-delta",
+      "kind": "Contoh",
+      "label": "Penghubung Satu Tempat yang Baru: $\\triangle$",
+      "formula": "\\overline{\\mathfrak{v}}(\\triangle (p_1 \\land p_2) \\to (\\triangle p_1 \\land \\triangle p_2)) = \\widetilde{\\to}(\\mathbb{F}, \\mathbb{F}) = \\mathbb{T}",
+      "summary": "Contoh tambahan. Naskah menyebut operator ketentuan $\\triangle$ ($1$-tempat). Misalkan kita menambahkannya ke $\\mathbf{Ks}$ dengan tabel $\\widetilde{\\triangle}(\\mathbb{T}) = \\mathbb{T}$, $\\widetilde{\\triangle}(\\mathbb{U}) = \\widetilde{\\triangle}(\\mathbb{F}) = \\mathbb{F}$. Dengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{U}$: $\\triangle(p_1 \\land p_2)$ bernilai $\\mathbb{F}$, $\\triangle p_1 \\land \\triangle p_2$ bernilai $\\mathbb{F}$, dan seluruh formula bernilai $\\mathbb{T}$. Klausa ketiga bekerja sama untuk penghubung yang tak punya padanan klasik.",
+      "connectionNote": "Si Tenjo punya tuas \"pasti\" yang hanya terangkat bila sebuah tanda jelas ya; halimun dan tidak sama-sama membuatnya turun."
+    },
+    {
+      "id": "val-satisfaction",
+      "kind": "Definisi",
+      "label": "Keterpenuhan: Nilai Termasuk Nilai Terpilih",
+      "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+",
+      "summary": "Formula $\\varphi$ terpenuhi oleh valuasi $\\mathfrak{v}$, ditulis $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$, jika dan hanya jika $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$, dengan $V^+$ himpunan nilai terpilih logika $\\mathbf{L}$. Keterpenuhan adalah relasi antara valuasi dan formula, bukan nilai kebenaran ketiga atau keempat.",
+      "connectionNote": "Aturan berangkat terpenuhi bagi sebuah kapal bila nilainya termasuk daftar nilai yang dianggap cukup oleh awak kapal itu."
+    },
+    {
+      "id": "val-designated-example",
+      "kind": "Contoh",
+      "label": "Tabel Sama, Nilai Terpilih Berbeda",
+      "formula": "\\overline{\\mathfrak{v}}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\mathbb{U}: \\qquad \\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_0 \\land (\\lnot p_1 \\lor p_2), \\qquad \\mathfrak{v} \\vDash_{\\mathbf{LP}} p_0 \\land (\\lnot p_1 \\lor p_2)",
+      "summary": "Contoh tambahan. Logika Paradoks $\\mathbf{LP}$ memakai tabel yang sama dengan $\\mathbf{Ks}$, tetapi $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$. Dengan $\\mathfrak{v}(p_0) = \\mathbb{T}$, $\\mathfrak{v}(p_1) = \\mathfrak{v}(p_2) = \\mathbb{U}$, nilai $p_0 \\land (\\lnot p_1 \\lor p_2)$ adalah $\\mathbb{U}$ di keduanya. Karena $\\mathbb{U} \\notin \\{\\mathbb{T}\\}$ tetapi $\\mathbb{U} \\in \\{\\mathbb{T}, \\mathbb{U}\\}$, formula itu tak terpenuhi di $\\mathbf{Ks}$ dan terpenuhi di $\\mathbf{LP}$.",
+      "connectionNote": "Nilai aturan berangkat pagi itu halimun. Perahu kecil Abah menunggu; kapal besar Mang Entis berangkat."
+    },
+    {
+      "id": "val-not-satisfied",
+      "kind": "Penjelasan",
+      "label": "Tak Terpenuhi Bukan Berarti Negasinya Terpenuhi",
+      "formula": "\\mathfrak{v}(p_1) = \\mathbb{U}: \\quad \\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_1,\\; \\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\lnot p_1 \\qquad \\mathfrak{v} \\vDash_{\\mathbf{LP}} p_1,\\; \\mathfrak{v} \\vDash_{\\mathbf{LP}} \\lnot p_1",
+      "summary": "Naskah menulis $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ untuk \"bukan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$\". Pengayaan: di logika banyak nilai, ini tidak sama dengan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\lnot \\varphi$. Bila $\\mathfrak{v}(p_1) = \\mathbb{U}$, baik $p_1$ maupun $\\lnot p_1$ bernilai $\\mathbb{U}$. Di $\\mathbf{Ks}$ keduanya tak terpenuhi; di $\\mathbf{LP}$ keduanya terpenuhi.",
+      "connectionNote": "Bagi perahu kecil, \"ombak pecah\" dan \"ombak tidak pecah\" sama-sama belum cukup pada pagi berhalimun; bagi kapal besar, keduanya sama-sama lolos."
+    },
+    {
+      "id": "val-set",
+      "kind": "Definisi",
+      "label": "Memenuhi Sebuah Himpunan Formula",
+      "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma \\iff \\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\text{ untuk setiap } \\varphi \\in \\Gamma",
+      "summary": "Bila $\\Gamma$ himpunan formula, $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ berarti $\\mathfrak{v}$ memenuhi setiap anggota $\\Gamma$. Contoh tambahan: di $\\mathbf{LP}$, dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$, valuasi ini memenuhi $\\{p_1, p_1 \\to p_2\\}$ tetapi tidak memenuhi $p_2$.",
+      "connectionNote": "Buku aturan koperasi dianggap terpenuhi pagi itu hanya bila setiap butirnya terpenuhi, bukan sebagian."
+    },
+    {
+      "id": "val-counting",
+      "kind": "Penjelasan",
+      "label": "Berapa Setelan yang Perlu Diperiksa",
+      "formula": "|V|^n \\text{ setelan untuk } n \\text{ variabel} \\qquad 3^2 = 9, \\quad 3^3 = 27",
+      "summary": "Pengayaan di luar naskah. Dengan induksi pada formula dapat ditunjukkan bahwa nilai $\\overline{\\mathfrak{v}}(\\varphi)$ hanya bergantung pada nilai $\\mathfrak{v}$ di variabel yang muncul dalam $\\varphi$. Jadi untuk formula dengan $n$ variabel dan $V$ berhingga, cukup memeriksa $|V|^n$ setelan; untuk tiga nilai, $3^n$.",
+      "connectionNote": "Resti menghitung: tiga tanda, masing-masing tiga warna, berarti dua puluh tujuh kemungkinan pagi."
+    },
+    {
+      "id": "val-classical-case",
+      "kind": "Penjelasan",
+      "label": "Logika Klasik sebagai Kasus Khusus",
+      "formula": "V = \\{\\mathbb{T}, \\mathbb{F}\\},\\; V^+ = \\{\\mathbb{T}\\}: \\qquad \\mathfrak{v} \\vDash_{\\mathbf{C}} \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}",
+      "summary": "Dengan matriks klasik $\\mathbf{C}$, definisi bagian ini menghasilkan kembali valuasi dan keterpenuhan yang sudah dikenal dari logika proposisional: terpenuhi berarti bernilai $\\mathbb{T}$. Di $\\mathbf{C}$, tepat satu dari $\\mathfrak{v} \\vDash \\varphi$ dan $\\mathfrak{v} \\vDash \\lnot \\varphi$ berlaku.",
+      "connectionNote": "Pada hari tanpa halimun, papan tiga warna Abah berperilaku seperti papan dua warna zaman dulu."
+    },
+    {
+      "id": "val-exercise",
+      "kind": "Latihan",
+      "label": "Menghitung dan Memutuskan",
+      "formula": "\\mathfrak{v}(p_0) = \\mathbb{U},\\; \\mathfrak{v}(p_1) = \\mathbb{T}: \\qquad \\overline{\\mathfrak{v}}(\\lnot p_0 \\lor (p_0 \\to p_1)) = \\; ?",
+      "summary": "Latihan tambahan. Hitung nilai $\\lnot p_0 \\lor (p_0 \\to p_1)$ dengan $\\mathfrak{v}(p_0) = \\mathbb{U}$ dan $\\mathfrak{v}(p_1) = \\mathbb{T}$ di $\\mathbf{Ks}$, lalu putuskan apakah formula itu terpenuhi di $\\mathbf{Ks}$ dan di $\\mathbf{LP}$. Kemudian ulangi dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$, di $\\mathbf{Ks}$ dan di $\\textbf{Ł}_3$.",
+      "connectionNote": "Teh Anisa meninggalkan soal serupa di buku Resti, dengan tanda-tanda laut sebagai variabelnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Banyak Nilai · Bab 45 · Topik 05",
+    "headline": "Satu Nilai Halimun, Dua Putusan di Dermaga",
+    "subheadline": "Di dermaga Palabuhanratu, halimun membuat tanda laut tak selalu ya atau tidak. Abah Kosasih mencatat setiap tanda dengan tiga warna, lalu menghitung aturan berangkat dengan tabel yang dicat di papan. Logika banyak nilai bekerja persis begitu. Valuasi 𝔳 memberi setiap variabel proposisi satu nilai dari V, fungsi evaluasi menghitung nilai setiap formula lapis demi lapis dengan fungsi kebenaran penghubungnya, dan formula terpenuhi bila nilainya termasuk nilai terpilih V⁺. Di topik ini kamu belajar menghitung nilai formula di sebuah matriks, membaca 𝔳 ⊨ φ, dan melihat mengapa satu nilai yang sama bisa lolos di satu logika tetapi gagal di logika lain.",
+    "heroImage": "/images/valuasi-dan-keterpenuhan-banyak-nilai/hero.webp",
+    "takeaways": [
+      {
+        "title": "Valuasi memberi nilai, tidak menghitung",
+        "detail": "Valuasi ke himpunan nilai $V$ adalah fungsi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$. Ia hanya memberi nilai kepada variabel proposisi; fungsi apa pun dari variabel ke $V$ boleh."
+      },
+      {
+        "title": "Nilai formula dihitung lapis demi lapis",
+        "detail": "Fungsi evaluasi $\\overline{\\mathfrak{v}}$ memperluas $\\mathfrak{v}$ ke semua formula: variabel mengikuti $\\mathfrak{v}$, konstanta $\\star$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}$, dan $\\star(\\varphi_1, \\dots, \\varphi_n)$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$."
+      },
+      {
+        "title": "Tabel berbeda, nilai berbeda",
+        "detail": "Valuasi yang sama bisa memberi formula yang sama nilai berbeda di dua logika. Itulah sebabnya kita menulis $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$, dengan nama logika di bawah."
+      },
+      {
+        "title": "Terpenuhi berarti nilainya terpilih",
+        "detail": "$\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$. Nilai yang sama bisa terpenuhi di satu logika dan tidak di logika lain bila himpunan nilai terpilihnya berbeda."
+      },
+      {
+        "title": "Tak terpenuhi bukan negasi terpenuhi",
+        "detail": "$\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ hanya berarti \"bukan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$\". Dengan tiga nilai, $\\varphi$ dan $\\lnot \\varphi$ bisa sama-sama tak terpenuhi, atau sama-sama terpenuhi."
+      },
+      {
+        "title": "Himpunan terpenuhi bila semua anggotanya terpenuhi",
+        "detail": "$\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ berarti $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$. Dari sini topik berikutnya membangun tautologi dan konsekuensi semantik."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Lampu Kuning di Dua Kota",
+      "body": "Di sebuah perempatan, lampu lalu lintas menyala kuning. Seorang pengemudi menginjak rem. Pengemudi di belakangnya mengomel, karena di kotanya kuning berarti masih boleh lewat asal hati-hati. Lampunya sama, warnanya sama, detiknya sama. Yang berbeda hanya satu hal: daftar warna yang dianggap cukup untuk jalan terus.\nSekarang bayangkan perjalanan yang melewati dua perempatan berturut-turut. Untuk tahu apakah perjalanan itu lancar, kita tak cukup melihat satu lampu. Kita membaca warna setiap lampu, lalu memakai aturan gabungan: perjalanan hanya selancar lampu yang paling menahan. Hijau dan kuning menghasilkan kuning. Kuning dan merah menghasilkan merah.\nTiga langkah itu adalah seluruh isi topik ini. Membaca warna setiap lampu adalah valuasi. Menggabungkan warna dengan aturan yang tetap adalah fungsi evaluasi. Memutuskan apakah hasilnya cukup adalah keterpenuhan, dan daftar warna yang cukup itu adalah himpunan nilai terpilih."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Teluk Berhalimun",
+        "title": "Subuh di Dermaga Palabuhanratu",
+        "analogy": "Halimun turun dari arah pegunungan ke Teluk Palabuhanratu sebelum azan subuh selesai. Di dermaga pelabuhan ikan, di Kabupaten Sukabumi, Abah Kosasih, juru mudi tua, berdiri di depan sebuah papan kayu bercat biru. Di papan itu ada tiga piringan putar, satu untuk setiap tanda laut yang ia baca tiap pagi: angin darat, ombak di ambang muara Cimandiri, dan langit timur. Setiap piringan punya tiga warna, bukan dua. Cucunya, Resti, memutar piringan-piringan itu. Di sampingnya berdiri Si Tenjo, robot pembaca langit dari rotan, bambu, dan kuningan, yang kepalanya berupa prisma kaca laut.",
+        "explanation": "Topik sebelumnya menyusun matriks: bahasa, himpunan nilai kebenaran $V$, himpunan nilai terpilih $V^+ \\subseteq V$, dan fungsi kebenaran $\\widetilde{\\star}$ untuk setiap penghubung. Matriks adalah perlengkapan. Topik ini memakainya.\nKita akan belajar tiga hal. Pertama, valuasi: cara memberi setiap variabel proposisi satu nilai dari $V$. Kedua, fungsi evaluasi: cara menghitung nilai setiap formula dari nilai variabelnya, lapis demi lapis, dengan fungsi kebenaran. Ketiga, keterpenuhan: sebuah formula terpenuhi bila nilainya termasuk nilai terpilih.\nDi akhir topik kamu bisa menghitung nilai formula apa pun di sebuah matriks yang diberikan, dan memutuskan apakah sebuah valuasi memenuhi formula atau himpunan formula di logika itu.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V \\qquad \\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V \\qquad \\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+",
+        "formulaCaption": "Tiga tokoh utama topik ini: valuasi, fungsi evaluasi, dan keterpenuhan.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/hero.webp",
+        "imageCaption": "Subuh di dermaga Palabuhanratu: halimun menutupi teluk, perahu kayu kecil bercadik berjajar di samping sebuah kapal kayu besar, seorang juru mudi tua dan cucunya berdiri di depan papan tiga piringan, dan robot rotan berkepala prisma memecah cahaya pertama menjadi tiga pita."
+      },
+      {
+        "id": "sec-recall-matrix",
+        "badge": "Pengingat · Matriks",
+        "title": "Perlengkapan yang Sudah Tersedia",
+        "analogy": "Papan Abah tidak jatuh dari langit. Guru Abah, seorang juru mudi tua yang sudah lama wafat, memilih tiga warna untuk piringannya, mengecat tabel untuk \"dan\", \"atau\", \"tidak\", dan \"jika-maka\" di sisi kanan papan, dan menuliskan di bagian bawah warna mana yang dianggap cukup untuk berangkat. Semua itu sudah ada sebelum Resti memutar piringan pertamanya.",
+        "explanation": "Ingat dari topik matriks: matriks untuk logika $\\mathbf{L}$ terdiri atas himpunan penghubung yang membentuk bahasa $\\mathcal{L}$, himpunan nilai kebenaran $V \\neq \\emptyset$, himpunan nilai terpilih $V^+ \\subseteq V$, dan untuk setiap penghubung $n$-tempat $\\star$ sebuah fungsi kebenaran $\\widetilde{\\star} \\colon V^n \\to V$. Bila $n = 0$, $\\widetilde{\\star}$ hanyalah sebuah anggota $V$.\nContoh yang paling dikenal adalah matriks klasik $\\mathbf{C}$: bahasa baku $\\mathcal{L}_0$ dengan $\\bot$, $\\lnot$, $\\land$, $\\lor$, $\\to$; nilai $V = \\{\\mathbb{T}, \\mathbb{F}\\}$; nilai terpilih $V^+ = \\{\\mathbb{T}\\}$; $\\widetilde{\\bot} = \\mathbb{F}$; dan tabel kebenaran biasa untuk penghubung lainnya.\nMatriks tidak menyebut variabel tertentu dan tidak menyebut formula tertentu. Ia hanya menyediakan nilai dan aturan. Untuk menghitung nilai sebuah formula, kita masih perlu tahu nilai variabel-variabelnya. Di situlah valuasi masuk.",
+        "formula": "\\langle \\mathcal{L},\\; V,\\; V^+,\\; \\{\\widetilde{\\star}\\}_{\\star \\in \\mathcal{L}} \\rangle \\qquad \\widetilde{\\star} \\colon V^n \\to V",
+        "formulaCaption": "Matriks: bahasa, nilai kebenaran, nilai terpilih, dan satu fungsi kebenaran untuk setiap penghubung."
+      },
+      {
+        "id": "sec-why-general",
+        "badge": "Naskah · Jalan yang Lebih Umum",
+        "title": "Dulu Cukup Ya atau Tidak",
+        "analogy": "Dulu, kata Abah, juru mudi cukup bertanya: anginnya ada atau tidak? Ombaknya pecah atau tidak? Setiap jawaban ya atau tidak, dan aturan berangkat bisa dihafal seperti pantun. Lalu datang pagi-pagi berhalimun, ketika ambang muara tak kelihatan dari dermaga. \"Ditanya pecah atau tidak, Abah tidak bisa jawab,\" katanya. \"Jadi Abah butuh warna ketiga, dan butuh papan untuk menghitung.\"",
+        "explanation": "Naskah membuka bagian ini dengan perbandingan. Di logika proposisional dua nilai, keterpenuhan sebuah formula bisa didefinisikan dengan memberi syarat kebenaran: $\\mathfrak{v} \\vDash \\lnot \\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$, $\\mathfrak{v} \\vDash \\varphi \\land \\psi$ jika dan hanya jika keduanya terpenuhi, dan seterusnya, satu klausa untuk setiap penghubung.\nUntuk logika banyak nilai, kita perlu pendekatan yang sedikit lebih umum. Valuasi memetakan variabel proposisi ke nilai kebenaran yang tersedia, lalu pemetaan ini diperluas ke semua formula dengan memakai tabel kebenaran penghubung-penghubungnya.\nMengapa syarat kebenaran tak cukup? Karena syarat seperti \"terpenuhi jika dan hanya jika tidak terpenuhi\" hanya membedakan dua keadaan. Dengan tiga nilai atau lebih, kita perlu tahu nilai persisnya, bukan hanya lolos atau tidak, sebab tabel penghubung bisa memperlakukan $\\mathbb{U}$ dan $\\mathbb{F}$ secara berbeda.",
+        "formula": "\\text{dua nilai: } \\mathfrak{v} \\vDash \\lnot\\varphi \\iff \\mathfrak{v} \\nvDash \\varphi \\qquad \\text{banyak nilai: } \\overline{\\mathfrak{v}}(\\lnot\\varphi) = \\widetilde{\\lnot}(\\overline{\\mathfrak{v}}(\\varphi))",
+        "formulaCaption": "Syarat kebenaran dua nilai digantikan perhitungan nilai lewat fungsi kebenaran."
+      },
+      {
+        "id": "sec-valuation-def",
+        "badge": "Definisi · Valuasi",
+        "title": "Memutar Piringan, Belum Menghitung",
+        "analogy": "Tugas pertama Resti setiap pagi hanya satu: memutar setiap piringan ke warna yang sesuai dengan yang dilaporkan Abah. Emas berarti ya, tanda itu jelas ada. Tinta berarti tidak, tanda itu jelas tidak ada. Nila pucat berarti halimun, belum bisa dikatakan ada atau tidak. Resti tak perlu tahu aturan berangkat untuk memutar piringan. Ia hanya mencatat.",
+        "explanation": "Definisi dari naskah. Misalkan $V$ himpunan nilai kebenaran. Valuasi untuk $\\mathcal{L}$ ke dalam $V$ adalah fungsi $\\mathfrak{v}$ yang memberi setiap variabel proposisi bahasa itu satu anggota $V$, yaitu $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$.\nTiga hal patut diperhatikan. Pertama, valuasi hanya bekerja pada variabel proposisi $p_0, p_1, p_2, \\dots$, bukan pada formula majemuk. Kedua, valuasi memberi nilai kepada semua variabel, termasuk yang tak muncul di formula yang sedang kita pikirkan. Ketiga, tak ada syarat tambahan: fungsi apa pun dari $\\mathrm{PVar}$ ke $V$ adalah valuasi.\nDibandingkan dengan logika proposisional, yang berubah hanya kodomainnya. Dulu $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$; sekarang $V$ boleh berisi tiga nilai, sepuluh nilai, atau tak hingga banyak nilai.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V, \\qquad \\mathrm{PVar} = \\{p_0, p_1, p_2, \\dots\\}",
+        "formulaCaption": "Valuasi: fungsi dari himpunan variabel proposisi ke himpunan nilai kebenaran."
+      },
+      {
+        "id": "sec-valuation-examples",
+        "badge": "Contoh · Tiga Pagi",
+        "title": "Pagi Berhalimun, Pagi Cerah, Pagi Berangin",
+        "analogy": "Resti mencatat tiga pagi berturut-turut di buku tulisnya. Senin: angin darat ya, ombak muara halimun, langit timur halimun. Selasa: angin darat ya, ombak muara tidak pecah, langit timur halimun. Rabu: angin darat tidak, ombak muara tidak pecah, langit timur ya. \"Tiga pagi, tiga setelan,\" kata Teh Anisa. \"Setiap setelan itu satu valuasi.\"",
+        "explanation": "Contoh tambahan, bukan dari naskah. Ambil $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$: benar, nilai ketiga, dan salah. Bacalah $p_0$ sebagai \"angin darat bertiup\", $p_1$ sebagai \"ombak pecah di ambang muara\", dan $p_2$ sebagai \"langit timur bersih\".\nCatatan Resti memberi tiga valuasi, masing-masing ditentukan pada tiga variabel itu: $\\mathfrak{v}_1$ dengan $\\mathfrak{v}_1(p_0) = \\mathbb{T}$, $\\mathfrak{v}_1(p_1) = \\mathbb{U}$, $\\mathfrak{v}_1(p_2) = \\mathbb{U}$; $\\mathfrak{v}_2$ dengan $\\mathbb{T}, \\mathbb{F}, \\mathbb{U}$; dan $\\mathfrak{v}_3$ dengan $\\mathbb{F}, \\mathbb{F}, \\mathbb{T}$.\nSecara resmi, valuasi juga harus memberi nilai kepada $p_3, p_4, \\dots$. Kita bisa memilih, misalnya, $\\mathbb{F}$ untuk semuanya. Untuk menghitung formula yang hanya memuat $p_0, p_1, p_2$, pilihan itu tak berpengaruh, seperti yang akan kita lihat di bagian pengayaan.\nPerhatikan bahwa $p_1$ berbunyi \"ombak pecah\", bukan \"aman berangkat\". Nilai $\\mathbb{T}$ untuk $p_1$ berarti ombak memang pecah. Valuasi tidak menilai baik-buruk; ia hanya memberi setiap kalimat nilai kebenarannya.",
+        "formula": "\\begin{array}{c|ccc} & p_0 & p_1 & p_2 \\\\ \\hline \\mathfrak{v}_1 & \\mathbb{T} & \\mathbb{U} & \\mathbb{U} \\\\ \\mathfrak{v}_2 & \\mathbb{T} & \\mathbb{F} & \\mathbb{U} \\\\ \\mathfrak{v}_3 & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Tiga valuasi ke V = {𝕋, 𝕌, 𝔽}, ditunjukkan pada tiga variabel pertama."
+      },
+      {
+        "id": "sec-valuation-other-v",
+        "badge": "Contoh · Nilai Bergradasi",
+        "title": "Piringan yang Tak Hanya Tiga Warna",
+        "analogy": "Teh Anisa menunjukkan gambar di tabletnya: rancangan papan generasi baru, dengan piringan yang bergradasi halus dari emas ke tinta, tanpa sekat. \"Kalau piringannya begini, memutar tetap memutar,\" katanya. \"Kita tetap memberi satu nilai untuk satu tanda. Hanya pilihannya lebih banyak.\"",
+        "explanation": "Pengantar bab ini menegaskan bahwa $V$ tak wajib memuat $\\mathbb{T}$. Beberapa logika banyak nilai memakai bilangan, misalnya semua bilangan rasional antara $0$ dan $1$, dan biasanya $1$ berperan sebagai $\\mathbb{T}$.\nDefinisi valuasi tidak berubah sedikit pun. Dengan $V = \\mathbb{Q} \\cap [0, 1]$, valuasi adalah fungsi dari variabel ke bilangan-bilangan itu, misalnya $\\mathfrak{v}(p_0) = \\frac{1}{2}$, $\\mathfrak{v}(p_1) = \\frac{3}{4}$, $\\mathfrak{v}(p_2) = 1$.\nSatu hal lagi: valuasi hanya bergantung pada $V$, bukan pada tabel penghubung atau nilai terpilih. Jadi valuasi yang sama bisa dipakai bersama oleh beberapa logika yang himpunan nilainya sama. Logika-logika itu baru berbeda ketika kita mulai menghitung nilai formula majemuk. Tabel untuk nilai bergradasi dibahas di Bab 47, Logika Tak Hingga Nilai.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\mathbb{Q} \\cap [0, 1], \\qquad \\mathfrak{v}(p_0) = \\tfrac{1}{2}, \\;\\; \\mathfrak{v}(p_1) = \\tfrac{3}{4}, \\;\\; \\mathfrak{v}(p_2) = 1",
+        "formulaCaption": "Valuasi ke bilangan rasional antara 0 dan 1: definisinya sama, hanya himpunan nilainya berbeda."
+      },
+      {
+        "id": "sec-eval-def",
+        "badge": "Definisi · Fungsi Evaluasi",
+        "title": "Dari Piringan ke Aturan Berangkat",
+        "analogy": "Aturan berangkat ditulis di papan dengan cat putih: \"Angin darat bertiup, dan ombak muara tidak pecah atau langit timur bersih.\" Tak ada piringan untuk aturan itu. Nilainya harus dihitung. Si Tenjo membaca piringan, lalu menoleh ke tabel-tabel yang dicat di sisi kanan papan, satu tabel untuk setiap penghubung.",
+        "explanation": "Definisi dari naskah. Diberikan valuasi $\\mathfrak{v}$ ke himpunan nilai kebenaran $V$ dari logika banyak nilai $\\mathbf{L}$. Fungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V$ didefinisikan secara induktif:\n1. $\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$;\n2. bila $\\star$ penghubung $0$-tempat, maka $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$;\n3. bila $\\star$ penghubung $n$-tempat, maka $\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$.\nBentuk ketiga klausa ini mengikuti definisi formula dari dua topik lalu: variabel proposisi, konstanta, dan penghubung yang diterapkan pada formula. Setiap cara membangun formula mendapat satu cara menghitung nilainya.",
+        "formula": "\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))",
+        "formulaCaption": "Klausa inti fungsi evaluasi: nilai seluruh formula adalah fungsi kebenaran dari nilai bagian-bagiannya."
+      },
+      {
+        "id": "sec-eval-atom",
+        "badge": "Klausa 1 · Variabel",
+        "title": "Tanda Tunggal Dibaca Langsung",
+        "analogy": "\"Berapa nilai 'ombak pecah di ambang muara' pagi ini?\" tanya Teh Anisa. Resti tak perlu berpikir. Ia menunjuk piringan kedua yang menghadap ke warna nila pucat. \"Halimun.\" Untuk tanda tunggal, menghitung sama dengan membaca.",
+        "explanation": "Klausa pertama berkata: pada variabel proposisi, fungsi evaluasi memberi nilai yang sama dengan valuasi, $\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$.\nInilah alasan $\\overline{\\mathfrak{v}}$ disebut perluasan $\\mathfrak{v}$. Valuasi hanya terdefinisi pada $\\mathrm{PVar}$; fungsi evaluasi terdefinisi pada seluruh $\\mathrm{Frm}(\\mathcal{L})$, dan pada $\\mathrm{PVar}$ keduanya sepakat.\nDengan valuasi Senin $\\mathfrak{v}_1$, misalnya, $\\overline{\\mathfrak{v}_1}(p_0) = \\mathbb{T}$, $\\overline{\\mathfrak{v}_1}(p_1) = \\mathbb{U}$, dan $\\overline{\\mathfrak{v}_1}(p_2) = \\mathbb{U}$.",
+        "formula": "\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n) \\qquad \\overline{\\mathfrak{v}} \\upharpoonright \\mathrm{PVar} = \\mathfrak{v}",
+        "formulaCaption": "Pada variabel proposisi, fungsi evaluasi dan valuasi sepakat."
+      },
+      {
+        "id": "sec-eval-const",
+        "badge": "Klausa 2 · Konstanta",
+        "title": "Bilah yang Dipaku Mati",
+        "analogy": "Di pojok kiri bawah papan ada bilah kayu kecil bercat tinta yang tak punya poros. \"Itu untuk 'kapal tenggelam di dermaga',\" kata Abah sambil tertawa. \"Tidak pernah ya, setiap pagi tidak.\" Resti mencoba memutarnya. Bilah itu dipaku mati.",
+        "explanation": "Klausa kedua mengurus penghubung $0$-tempat, yang juga disebut konstanta proposisi. Konstanta adalah formula atom, tetapi nilainya tak diambil dari valuasi. Nilainya sudah ditetapkan matriks: $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$, dan menurut definisi matriks, untuk $n = 0$ fungsi kebenaran $\\widetilde{\\star}$ hanyalah sebuah anggota $V$.\nDi matriks klasik $\\mathbf{C}$, $\\widetilde{\\bot} = \\mathbb{F}$. Jadi $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$ untuk setiap valuasi $\\mathfrak{v}$. Dua valuasi yang berbeda di semua variabel tetap sepakat tentang $\\bot$.\nTidak setiap logika punya konstanta. Logika tiga nilai yang kita pinjam untuk berlatih di topik ini, $\\mathbf{Ks}$, $\\textbf{Ł}_3$, dan $\\mathbf{LP}$, memakai bahasa dengan $\\lnot$, $\\land$, $\\lor$, $\\to$ saja, tanpa $\\bot$. Karena itu contoh konstanta kita ambil dari $\\mathbf{C}$.",
+        "formula": "\\overline{\\mathfrak{v}}(\\bot) = \\widetilde{\\bot}_{\\mathbf{C}} = \\mathbb{F} \\quad \\text{untuk setiap } \\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "formulaCaption": "Konstanta mengambil nilainya dari matriks, bukan dari valuasi."
+      },
+      {
+        "id": "sec-eval-compound",
+        "badge": "Klausa 3 · Penghubung",
+        "title": "Tabel di Sisi Kanan Papan",
+        "analogy": "Di sisi kanan papan, guru Abah mengecat empat tabel kecil berkotak-kotak. Tabel \"tidak\" punya tiga baris. Tabel \"dan\", \"atau\", dan \"jika-maka\" masing-masing punya sembilan kotak, tiga kali tiga. Setiap kotak diisi satu warna. Untuk menggabungkan dua tanda, Resti mencari baris warna tanda pertama, lalu kolom warna tanda kedua, dan membaca warna di kotak pertemuannya.",
+        "explanation": "Klausa ketiga adalah inti fungsi evaluasi. Bila $\\star$ penghubung $n$-tempat dan $\\varphi_1, \\dots, \\varphi_n$ formula, nilai $\\star(\\varphi_1, \\dots, \\varphi_n)$ adalah hasil fungsi kebenaran $\\widetilde{\\star}_{\\mathbf{L}}$ pada nilai-nilai $\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n)$.\nUntuk penghubung yang sudah dikenal, klausa ini berbunyi $\\overline{\\mathfrak{v}}(\\lnot \\varphi) = \\widetilde{\\lnot}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi))$ dan $\\overline{\\mathfrak{v}}(\\varphi \\land \\psi) = \\widetilde{\\land}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi), \\overline{\\mathfrak{v}}(\\psi))$; begitu pula untuk $\\lor$ dan $\\to$.\nSatu klausa melayani semua penghubung. Tidak ada aturan khusus untuk negasi atau konjungsi; yang membedakan hanyalah tabelnya. Inilah keuntungan pendekatan umum: menambah penghubung baru berarti menambah satu tabel, bukan menulis ulang definisi.",
+        "formula": "\\overline{\\mathfrak{v}}(\\lnot \\varphi) = \\widetilde{\\lnot}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi)) \\qquad \\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\widetilde{\\to}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi), \\overline{\\mathfrak{v}}(\\psi))",
+        "formulaCaption": "Klausa ketiga untuk penghubung satu tempat dan dua tempat.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/section-papan.webp",
+        "imageCaption": "Papan tanda di dermaga: tiga piringan kayu berwarna emas, nila pucat, dan tinta di sisi kiri, empat tabel berkotak yang dicat tangan di sisi kanan, dan seorang anak perempuan berjaket merah menelusuri satu baris tabel dengan jarinya."
+      },
+      {
+        "id": "sec-induction",
+        "badge": "Makna · Definisi Induktif",
+        "title": "Begitu Piringan Diputar, Semua Sudah Pasti",
+        "analogy": "Resti bertanya apakah aturan berangkat bisa punya dua nilai kalau dihitung dengan urutan berbeda. Abah menggeleng. \"Setiap aturan di papan ini dibangun dari tanda-tanda dengan satu cara saja. Hitung dari mana pun, hasilnya sama.\" Teh Anisa menambahkan bahwa begitu piringan diputar, nilai setiap aturan sudah tertentu, bahkan aturan yang belum pernah ditulis.",
+        "explanation": "Fungsi evaluasi didefinisikan dengan rekursi pada formula, mengikuti definisi induktif $\\mathrm{Frm}(\\mathcal{L})$. Setiap formula adalah variabel, konstanta, atau $\\star(\\varphi_1, \\dots, \\varphi_n)$ untuk formula yang lebih sederhana, dan klausa yang cocok memberi nilainya dari nilai bagian-bagian itu.\nPengayaan di luar naskah bagian ini: agar definisi semacam itu memberi tepat satu nilai, setiap formula harus terbaca dengan satu cara saja. Untuk logika proposisional hal ini dibuktikan di bab sintaks dan semantik proposisi, dan argumen yang sama berlaku untuk bahasa umum di sini.\nPengantar bab menarik kesimpulannya: begitu fungsi kebenaran dipilih untuk logika $\\mathbf{L}$, nilai $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ ditentukan secara tunggal oleh valuasi, sama seperti di logika klasik. Logika banyak nilai, seperti logika klasik, bersifat fungsional kebenaran (truth functional).",
+        "formula": "\\mathfrak{v} \\;\\longmapsto\\; \\overline{\\mathfrak{v}}_{\\mathbf{L}} \\quad \\text{(tunggal)}",
+        "formulaCaption": "Setiap valuasi menentukan tepat satu fungsi evaluasi untuk logika yang tabelnya sudah dipilih."
+      },
+      {
+        "id": "sec-example-classical",
+        "badge": "Contoh · Matriks Klasik",
+        "title": "Pagi Tanpa Halimun",
+        "analogy": "Kamis pagi langit bening. Tak satu piringan pun menunjuk nila pucat. Abah menyuruh Resti menghitung aturan lama dari zaman gurunya, yang hanya memakai dua warna: \"Kalau ada ikan di rumpon, maka ada ikan di rumpon dan tidak ada kapal asing di dekatnya.\" Resti menghitung dari kurung terdalam, lalu keluar.",
+        "explanation": "Contoh tambahan dengan formula dari contoh naskah tentang formula: $p_1 \\to (p_1 \\land \\lnot p_2)$. Kita hitung di matriks klasik $\\mathbf{C}$ dengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$. Di contoh ini, bacalah $p_1$ sebagai \"ada ikan di rumpon\" dan $p_2$ sebagai \"ada kapal asing di dekat rumpon\"; variabelnya sama dengan contoh tiga tanda laut, tetapi kalimat yang diwakilinya lain.\nLapis pertama, variabel: $\\overline{\\mathfrak{v}}(p_1) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(p_2) = \\mathbb{F}$.\nLapis kedua: $\\overline{\\mathfrak{v}}(\\lnot p_2) = \\widetilde{\\lnot}(\\mathbb{F}) = \\mathbb{T}$.\nLapis ketiga: $\\overline{\\mathfrak{v}}(p_1 \\land \\lnot p_2) = \\widetilde{\\land}(\\mathbb{T}, \\mathbb{T}) = \\mathbb{T}$.\nLapis keempat: $\\overline{\\mathfrak{v}}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\widetilde{\\to}(\\mathbb{T}, \\mathbb{T}) = \\mathbb{T}$.\nKarena $V^+ = \\{\\mathbb{T}\\}$ di $\\mathbf{C}$, valuasi ini memenuhi formula itu. Dengan $\\mathfrak{v}'(p_1) = \\mathfrak{v}'(p_2) = \\mathbb{T}$, hasilnya berbeda: $\\lnot p_2$ bernilai $\\mathbb{F}$, konjungsinya $\\mathbb{F}$, dan $\\widetilde{\\to}(\\mathbb{T}, \\mathbb{F}) = \\mathbb{F}$.",
+        "formula": "\\overline{\\mathfrak{v}}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\widetilde{\\to}\\big(\\mathbb{T},\\, \\widetilde{\\land}(\\mathbb{T},\\, \\widetilde{\\lnot}(\\mathbb{F}))\\big) = \\widetilde{\\to}(\\mathbb{T}, \\mathbb{T}) = \\mathbb{T}",
+        "formulaCaption": "Perhitungan di matriks klasik, dari dalam ke luar."
+      },
+      {
+        "id": "sec-three-tables",
+        "badge": "Pengayaan · Tabel Tiga Nilai",
+        "title": "Dua Tabel Jika-Maka",
+        "analogy": "Teh Anisa membuka aplikasi cuaca koperasi di tabletnya dan menjajarkannya dengan papan Abah. Tabel \"tidak\", \"dan\", \"atau\" di kedua tempat sama persis. Tabel \"jika-maka\" hampir sama, tetapi tidak persis. Resti menemukan bedanya lebih dulu: kotak di tengah, halimun ke halimun. Di papan guru Abah kotak itu emas. Di aplikasi, nila pucat.",
+        "explanation": "Pengayaan: untuk berlatih, kita meminjam tabel dua logika tiga nilai yang akan dibahas lengkap di Bab 46, Logika Tiga Nilai. Keduanya memakai $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$ dan $V^+ = \\{\\mathbb{T}\\}$, serta bahasa dengan $\\lnot$, $\\land$, $\\lor$, $\\to$.\nLogika Kleene kuat $\\mathbf{Ks}$ dan logika Łukasiewicz tiga nilai $\\textbf{Ł}_3$ memakai tabel yang sama untuk $\\lnot$, $\\land$, dan $\\lor$: negasi menukar $\\mathbb{T}$ dan $\\mathbb{F}$ dan membiarkan $\\mathbb{U}$; konjungsi mengambil nilai yang lebih rendah dan disjungsi yang lebih tinggi, dengan urutan $\\mathbb{F}$, $\\mathbb{U}$, $\\mathbb{T}$.\nTabel $\\to$ keduanya hanya berbeda pada satu sel: $\\widetilde{\\to}_{\\mathbf{Ks}}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}$, sedangkan $\\widetilde{\\to}_{\\textbf{Ł}_3}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{T}$. Alasan di balik pilihan itu adalah urusan Bab 46. Bagi kita sekarang, tabel-tabel ini cukup sebagai bahan hitung.",
+        "formula": "\\begin{array}{c|c} \\widetilde{\\lnot} & \\\\ \\hline \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\land} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{U} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\lor} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{U} & \\mathbb{T} & \\mathbb{U} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\to}_{\\mathbf{Ks}} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{T} & \\mathbb{U} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\to}_{\\textbf{Ł}_3} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{T} & \\mathbb{T} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Tabel Kleene kuat untuk ¬, ∧, ∨, →, dan tabel → Łukasiewicz tiga nilai; hanya sel tengah → yang berbeda."
+      },
+      {
+        "id": "sec-example-three",
+        "badge": "Contoh · Lapis demi Lapis",
+        "title": "Langkah Terakhir yang Berselisih",
+        "analogy": "Resti menghitung aturan lama itu lagi, kali ini pada pagi ketika ikan di rumpon tertutup halimun dan jelas tak ada kapal asing. Tiga langkah pertama sama di papan Abah dan di aplikasi. Langkah keempat, halimun ke halimun, memberi emas di papan dan nila pucat di aplikasi.",
+        "explanation": "Contoh tambahan. Formula yang sama, $p_1 \\to (p_1 \\land \\lnot p_2)$, dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$.\nLapis kedua: $\\overline{\\mathfrak{v}}(\\lnot p_2) = \\widetilde{\\lnot}(\\mathbb{F}) = \\mathbb{T}$, di kedua logika.\nLapis ketiga: $\\overline{\\mathfrak{v}}(p_1 \\land \\lnot p_2) = \\widetilde{\\land}(\\mathbb{U}, \\mathbb{T}) = \\mathbb{U}$, di kedua logika.\nLapis keempat: $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U})$. Di $\\textbf{Ł}_3$ hasilnya $\\mathbb{T}$; di $\\mathbf{Ks}$ hasilnya $\\mathbb{U}$.\nJadi $\\mathfrak{v} \\vDash_{\\textbf{Ł}_3} p_1 \\to (p_1 \\land \\lnot p_2)$, tetapi $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_1 \\to (p_1 \\land \\lnot p_2)$. Valuasinya satu, formulanya satu, nilai terpilihnya pun sama, $\\{\\mathbb{T}\\}$; perbedaan datang dari satu sel tabel.",
+        "formula": "\\begin{array}{l|c|c} & \\mathbf{Ks} & \\textbf{Ł}_3 \\\\ \\hline \\lnot p_2 & \\mathbb{T} & \\mathbb{T} \\\\ p_1 \\land \\lnot p_2 & \\mathbb{U} & \\mathbb{U} \\\\ p_1 \\to (p_1 \\land \\lnot p_2) & \\mathbb{U} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Nilai setiap subformula dengan 𝔳(p₁) = 𝕌 dan 𝔳(p₂) = 𝔽 di dua logika."
+      },
+      {
+        "id": "sec-subscript",
+        "badge": "Notasi · Nama Logika di Bawah",
+        "title": "Satu Setelan, Dua Papan",
+        "analogy": "\"Jadi nilai aturan itu emas atau nila?\" tanya Resti. \"Di papan siapa?\" balas Teh Anisa. Sejak pagi itu, Resti selalu menulis kecil di bawah hasilnya: \"papan Abah\" atau \"aplikasi\".",
+        "explanation": "Definisi fungsi evaluasi menulis $\\widetilde{\\star}_{\\mathbf{L}}$: fungsi kebenaran milik logika $\\mathbf{L}$. Bila hanya satu logika yang sedang dibicarakan, kita cukup menulis $\\overline{\\mathfrak{v}}(\\varphi)$. Bila dua logika berbagi himpunan nilai $V$, valuasi yang sama menghasilkan dua fungsi evaluasi, dan kita menulis $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ untuk membedakannya.\nContoh sebelumnya menunjukkan mengapa penanda itu perlu: $\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(\\varphi) = \\mathbb{T}$ sementara $\\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\varphi) = \\mathbb{U}$, untuk $\\varphi = p_1 \\to (p_1 \\land \\lnot p_2)$.\nPenanda yang sama muncul pada keterpenuhan: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$. Bab ini juga akan memakai $\\overline{\\mathfrak{v}}_{\\mathbf{C}}$ untuk logika klasik ketika membandingkan logika banyak nilai dengan logika klasik.",
+        "formula": "\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(\\varphi) = \\mathbb{T} \\neq \\mathbb{U} = \\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\varphi)",
+        "formulaCaption": "Satu valuasi, dua fungsi evaluasi: nama logika di bawah tanda membedakan keduanya."
+      },
+      {
+        "id": "sec-delta",
+        "badge": "Contoh · Penghubung Baru",
+        "title": "Tuas yang Hanya Terangkat bila Pasti",
+        "analogy": "Si Tenjo punya satu tuas kuningan di dadanya yang tak ada di papan Abah. Tuas itu terangkat hanya bila tanda yang ditunjuk jelas ya. Bila halimun atau tidak, tuas itu turun. \"Ini tuas pasti,\" kata Teh Anisa. \"Ia bukan 'dan', bukan 'atau', bukan 'tidak'. Ia penghubung baru dengan satu masukan.\"",
+        "explanation": "Naskah topik bahasa dan penghubung menyebut bahwa kadang berguna menambah operator baru, misalnya operator ketentuan $\\triangle$ ($1$-tempat), dan topik formula memberi contoh formula $\\triangle (p_1 \\land p_2) \\to (\\triangle p_1 \\land \\triangle p_2)$.\nContoh tambahan: misalkan kita menambahkan $\\triangle$ ke $\\mathbf{Ks}$ dengan tabel $\\widetilde{\\triangle}(\\mathbb{T}) = \\mathbb{T}$, $\\widetilde{\\triangle}(\\mathbb{U}) = \\mathbb{F}$, $\\widetilde{\\triangle}(\\mathbb{F}) = \\mathbb{F}$. Tabel ini pilihan kita untuk berlatih; logika yang memakai $\\triangle$ punya tabelnya sendiri.\nDengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{U}$: $\\overline{\\mathfrak{v}}(p_1 \\land p_2) = \\mathbb{U}$, jadi $\\overline{\\mathfrak{v}}(\\triangle (p_1 \\land p_2)) = \\mathbb{F}$. Di sisi lain $\\overline{\\mathfrak{v}}(\\triangle p_1) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\triangle p_2) = \\mathbb{F}$, jadi konjungsinya $\\mathbb{F}$. Akhirnya $\\widetilde{\\to}(\\mathbb{F}, \\mathbb{F}) = \\mathbb{T}$.\nKlausa ketiga tidak perlu diubah sedikit pun untuk penghubung baru ini. Cukup tabelnya.",
+        "formula": "\\begin{array}{c|c} \\widetilde{\\triangle} & \\\\ \\hline \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} \\end{array} \\qquad \\overline{\\mathfrak{v}}\\big(\\triangle (p_1 \\land p_2) \\to (\\triangle p_1 \\land \\triangle p_2)\\big) = \\widetilde{\\to}(\\mathbb{F}, \\mathbb{F}) = \\mathbb{T}",
+        "formulaCaption": "Contoh tambahan: tabel △ pilihan kita dan nilai formula contoh naskah dengan 𝔳(p₁) = 𝕋, 𝔳(p₂) = 𝕌."
+      },
+      {
+        "id": "sec-sat-def",
+        "badge": "Definisi · Keterpenuhan",
+        "title": "Daftar Warna yang Cukup",
+        "analogy": "Di bagian bawah papan, guru Abah menulis satu baris dengan cat emas: \"Perahu kecil berangkat hanya bila aturan berangkat emas.\" Di bawahnya, dengan cat yang lebih baru, Mang Entis, pemilik kapal kayu besar, menambahkan baris kedua: \"Kapal besar berangkat bila emas atau nila pucat.\"",
+        "explanation": "Definisi dari naskah. Formula $\\varphi$ terpenuhi oleh valuasi $\\mathfrak{v}$, ditulis $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$, jika dan hanya jika $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$, dengan $V^+$ himpunan nilai kebenaran terpilih logika $\\mathbf{L}$.\nPerhatikan pembagian kerjanya. Valuasi memberi nilai kepada variabel. Fungsi kebenaran menghitung nilai formula. Himpunan nilai terpilih, yang sudah tercantum di matriks, memutuskan nilai mana yang dihitung sebagai \"lolos\". Keterpenuhan menggabungkan ketiganya menjadi satu pertanyaan ya atau tidak.\nWalaupun formula punya tiga nilai atau lebih, keterpenuhan tetap dua keadaan: terpenuhi atau tidak. Keterpenuhan bukan nilai kebenaran; ia relasi antara valuasi dan formula.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+",
+        "formulaCaption": "Keterpenuhan: nilai formula termasuk himpunan nilai terpilih."
+      },
+      {
+        "id": "sec-designated",
+        "badge": "Contoh · Dua Daftar Lolos",
+        "title": "Kapal Besar Berangkat, Perahu Kecil Menunggu",
+        "analogy": "Senin pagi, Si Tenjo menghitung aturan berangkat dan prismanya memancarkan pita nila pucat: halimun. Abah melepas tali perahu kecilnya dari tiang, lalu mengikatnya kembali. Di ujung dermaga, mesin kapal Mang Entis sudah menderu. Kapal besar itu keluar pelan-pelan menembus halimun, sementara perahu-perahu kecil tetap tertambat.",
+        "explanation": "Contoh tambahan. Aturan berangkat adalah $\\varphi_B = p_0 \\land (\\lnot p_1 \\lor p_2)$: angin darat bertiup, dan ombak muara tidak pecah atau langit timur bersih. Valuasi Senin: $\\mathfrak{v}_1(p_0) = \\mathbb{T}$, $\\mathfrak{v}_1(p_1) = \\mathfrak{v}_1(p_2) = \\mathbb{U}$.\nDengan tabel Kleene kuat: $\\overline{\\mathfrak{v}_1}(\\lnot p_1) = \\mathbb{U}$, lalu $\\overline{\\mathfrak{v}_1}(\\lnot p_1 \\lor p_2) = \\widetilde{\\lor}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}$, lalu $\\overline{\\mathfrak{v}_1}(\\varphi_B) = \\widetilde{\\land}(\\mathbb{T}, \\mathbb{U}) = \\mathbb{U}$.\nDi $\\mathbf{Ks}$, $V^+ = \\{\\mathbb{T}\\}$, jadi $\\mathfrak{v}_1 \\nvDash_{\\mathbf{Ks}} \\varphi_B$. Logika Paradoks $\\mathbf{LP}$, yang juga akan dibahas di Bab 46, memakai tabel yang persis sama tetapi $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$; jadi $\\mathfrak{v}_1 \\vDash_{\\mathbf{LP}} \\varphi_B$.\nDengan valuasi Selasa, $\\mathfrak{v}_2(p_1) = \\mathbb{F}$, nilai $\\lnot p_1$ menjadi $\\mathbb{T}$, disjungsinya $\\mathbb{T}$, dan $\\varphi_B$ bernilai $\\mathbb{T}$: terpenuhi di kedua logika. Dengan valuasi Rabu, $\\mathfrak{v}_3(p_0) = \\mathbb{F}$, nilai $\\varphi_B$ adalah $\\mathbb{F}$: tak terpenuhi di keduanya.",
+        "formula": "\\overline{\\mathfrak{v}_1}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\mathbb{U}: \\qquad \\mathbb{U} \\notin \\{\\mathbb{T}\\} = V^+_{\\mathbf{Ks}}, \\qquad \\mathbb{U} \\in \\{\\mathbb{T}, \\mathbb{U}\\} = V^+_{\\mathbf{LP}}",
+        "formulaCaption": "Nilai yang sama, dua himpunan nilai terpilih, dua putusan keterpenuhan.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/section-dua-perahu.webp",
+        "imageCaption": "Ujung dermaga Palabuhanratu berhalimun: sebuah kapal kayu besar bertiang keluar pelan ke teluk, sementara tiga perahu kecil bercadik tetap tertambat, dan seorang juru mudi tua mengikat kembali tali perahunya."
+      },
+      {
+        "id": "sec-not-sat",
+        "badge": "Notasi · Tak Terpenuhi",
+        "title": "Pecah dan Tidak Pecah Sama-Sama Belum Cukup",
+        "analogy": "Resti mengira ia menemukan jalan pintas. \"Kalau 'ombak pecah' tidak terpenuhi, berarti 'ombak tidak pecah' terpenuhi, kan?\" Teh Anisa memintanya menghitung. Pagi itu ombak muara halimun. \"Ombak pecah\": nila pucat. \"Ombak tidak pecah\": tabel \"tidak\" membawa nila pucat ke nila pucat. Bagi perahu kecil, keduanya belum cukup. Bagi kapal besar, keduanya sama-sama lolos.",
+        "explanation": "Naskah menulis $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ untuk \"bukan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$\". Itu saja artinya: nilai $\\varphi$ tidak termasuk $V^+$.\nPengayaan: di logika banyak nilai, $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ tidak sama dengan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\lnot \\varphi$. Ambil $\\mathfrak{v}(p_1) = \\mathbb{U}$. Maka $\\overline{\\mathfrak{v}}(p_1) = \\mathbb{U}$ dan $\\overline{\\mathfrak{v}}(\\lnot p_1) = \\widetilde{\\lnot}(\\mathbb{U}) = \\mathbb{U}$.\nDi $\\mathbf{Ks}$, dengan $V^+ = \\{\\mathbb{T}\\}$, keduanya tak terpenuhi: $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_1$ dan $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\lnot p_1$. Di $\\mathbf{LP}$, dengan $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$, keduanya terpenuhi.\nDi matriks klasik $\\mathbf{C}$ hal ini tak mungkin: $\\widetilde{\\lnot}$ menukar $\\mathbb{T}$ dan $\\mathbb{F}$, dan $V^+ = \\{\\mathbb{T}\\}$, jadi tepat satu dari $\\varphi$ dan $\\lnot \\varphi$ terpenuhi.",
+        "formula": "\\mathfrak{v}(p_1) = \\mathbb{U}: \\qquad \\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_1 \\;\\text{ dan }\\; \\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\lnot p_1 \\qquad \\mathfrak{v} \\vDash_{\\mathbf{LP}} p_1 \\;\\text{ dan }\\; \\mathfrak{v} \\vDash_{\\mathbf{LP}} \\lnot p_1",
+        "formulaCaption": "Dengan nilai ketiga, sebuah formula dan negasinya bisa sama-sama gagal atau sama-sama lolos.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/section-halimun.webp",
+        "imageCaption": "Ambang muara Cimandiri tertutup halimun: seorang anak perempuan berjaket merah dan robot rotan berkepala prisma berdiri di ujung tanggul batu, menatap ke arah ombak yang tak kelihatan, sementara prisma memancarkan satu pita cahaya nila pucat."
+      },
+      {
+        "id": "sec-set",
+        "badge": "Definisi · Memenuhi Himpunan",
+        "title": "Semua Butir Buku Aturan",
+        "analogy": "Koperasi nelayan punya buku aturan tipis dengan beberapa butir. Pagi dianggap aman menurut buku itu hanya bila setiap butirnya terpenuhi. \"Kalau satu butir saja gagal,\" kata Abah, \"bukunya gagal.\" Resti mencoba pada kapal besar: butir pertama lolos, butir kedua lolos, tetapi ada tanda lain yang tetap tinta.",
+        "explanation": "Definisi dari naskah. Bila $\\Gamma$ himpunan formula, $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ jika dan hanya jika $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$.\nContoh tambahan di $\\mathbf{LP}$. Ambil $\\Gamma = \\{p_1, p_1 \\to p_2\\}$ dan $\\mathfrak{v}(p_1) = \\mathbb{U}$, $\\mathfrak{v}(p_2) = \\mathbb{F}$. Nilai $p_1$ adalah $\\mathbb{U} \\in V^+$. Nilai $p_1 \\to p_2$ adalah $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{F}) = \\mathbb{U} \\in V^+$. Jadi $\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\Gamma$.\nTetapi $\\overline{\\mathfrak{v}}(p_2) = \\mathbb{F} \\notin V^+$, jadi $\\mathfrak{v} \\nvDash_{\\mathbf{LP}} p_2$. Sebuah valuasi memenuhi $p_1$ dan $p_1 \\to p_2$ tanpa memenuhi $p_2$. Di logika klasik itu mustahil. Topik berikutnya, Gagasan Semantik, menjelaskan mengapa hal ini berarti modus ponens tak selalu berlaku di logika banyak nilai.\nDengan valuasi yang sama, $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\Gamma$, karena $p_1$ bernilai $\\mathbb{U} \\notin \\{\\mathbb{T}\\}$.",
+        "formula": "\\mathfrak{v}(p_1) = \\mathbb{U},\\; \\mathfrak{v}(p_2) = \\mathbb{F}: \\qquad \\mathfrak{v} \\vDash_{\\mathbf{LP}} \\{p_1,\\; p_1 \\to p_2\\} \\quad\\text{tetapi}\\quad \\mathfrak{v} \\nvDash_{\\mathbf{LP}} p_2",
+        "formulaCaption": "Memenuhi himpunan berarti memenuhi setiap anggotanya; contoh di LP."
+      },
+      {
+        "id": "sec-set-edge",
+        "badge": "Pengayaan · Himpunan Kosong",
+        "title": "Buku Aturan Tanpa Butir",
+        "analogy": "Resti bertanya setengah bercanda: \"Kalau buku aturannya kosong, pagi apa pun aman, dong?\" Abah tertawa. \"Kalau tak ada butir yang bisa gagal, ya tak ada yang gagal.\"",
+        "explanation": "Pengayaan di luar naskah. Bila $\\Gamma = \\emptyset$, syarat \"$\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$\" tak punya satu pun kasus yang bisa gagal. Jadi setiap valuasi memenuhi himpunan kosong: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\emptyset$.\nDi sisi lain, $\\Gamma$ boleh tak hingga. Misalnya $\\Gamma = \\{p_0, p_1, p_2, \\dots\\}$ terpenuhi di $\\mathbf{Ks}$ oleh tepat satu valuasi ke $\\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$: valuasi yang memberi $\\mathbb{T}$ kepada semua variabel. Di $\\mathbf{LP}$, setiap valuasi yang tak pernah memberi $\\mathbb{F}$ memenuhinya.\nKedua kasus ini akan berguna di topik berikutnya: tautologi ternyata sama dengan konsekuensi semantik dari himpunan kosong.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\emptyset \\;\\text{ untuk setiap } \\mathfrak{v} \\qquad \\mathfrak{v} \\vDash_{\\mathbf{Ks}} \\{p_0, p_1, p_2, \\dots\\} \\iff \\mathfrak{v}(p_n) = \\mathbb{T} \\text{ untuk setiap } n",
+        "formulaCaption": "Pengayaan: himpunan kosong selalu terpenuhi; himpunan tak hingga pun boleh."
+      },
+      {
+        "id": "sec-counting",
+        "badge": "Pengayaan · Setelan yang Perlu Diperiksa",
+        "title": "Dua Puluh Tujuh Kemungkinan Pagi",
+        "analogy": "Teh Anisa bertanya berapa banyak pagi yang berbeda yang mungkin dicatat papan Abah. Resti menghitung dengan jari: tiga warna untuk angin, tiga untuk ombak, tiga untuk langit. \"Dua puluh tujuh,\" katanya. \"Padahal valuasi memberi nilai ke semua variabel. Kenapa cukup tiga piringan?\"",
+        "explanation": "Pengayaan di luar naskah. Dengan induksi pada formula dapat dibuktikan: bila dua valuasi $\\mathfrak{v}$ dan $\\mathfrak{w}$ sepakat pada semua variabel yang muncul dalam $\\varphi$, maka $\\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{w}}(\\varphi)$.\nBuktinya singkat. Untuk variabel yang muncul, klausa pertama memberi nilai yang sama. Untuk konstanta, klausa kedua tak melibatkan valuasi. Untuk $\\star(\\varphi_1, \\dots, \\varphi_n)$, variabel setiap $\\varphi_i$ juga muncul di seluruh formula, jadi hipotesis induksi memberi nilai-nilai bagian yang sama, dan fungsi kebenaran yang sama memberi hasil yang sama.\nAkibatnya, bila $V$ berhingga dan $\\varphi$ memuat $n$ variabel, cukup memeriksa $|V|^n$ setelan. Dengan tiga nilai: $3^1 = 3$, $3^2 = 9$, $3^3 = 27$. Bandingkan dengan $2^n$ baris tabel kebenaran klasik. Untuk $V$ tak hingga, seperti $\\mathbb{Q} \\cap [0, 1]$, tak ada tabel berhingga, dan kita perlu cara lain, yang dibahas di Bab 47.",
+        "formula": "\\mathfrak{v}(p) = \\mathfrak{w}(p) \\text{ untuk setiap } p \\text{ di } \\varphi \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{w}}(\\varphi) \\qquad |V|^n",
+        "formulaCaption": "Pengayaan: nilai formula hanya bergantung pada variabel yang muncul di dalamnya."
+      },
+      {
+        "id": "sec-classical-case",
+        "badge": "Makna · Kasus Klasik",
+        "title": "Papan Dua Warna Masih Ada di Dalamnya",
+        "analogy": "Abah menyimpan papan lama gurunya di gudang koperasi: hanya dua warna, emas dan tinta. Resti membandingkannya dengan papan tiga warna. Pada pagi tanpa halimun, keduanya selalu memberi hasil yang sama.",
+        "explanation": "Bila kita memakai matriks klasik $\\mathbf{C}$, semua definisi di bagian ini kembali menjadi definisi yang sudah dikenal dari logika proposisional. Valuasi memberi $\\mathbb{T}$ atau $\\mathbb{F}$ kepada setiap variabel. Fungsi evaluasi memakai tabel kebenaran biasa dan $\\widetilde{\\bot} = \\mathbb{F}$. Karena $V^+ = \\{\\mathbb{T}\\}$, terpenuhi berarti bernilai $\\mathbb{T}$.\nInilah yang dimaksud pengantar bab ketika berkata bahwa logika klasik adalah logika banyak nilai dengan $V = \\{\\mathbb{T}, \\mathbb{F}\\}$. Logika banyak nilai tidak membuang logika klasik; ia menjadikannya satu kasus di antara banyak kasus.\nHubungan yang lebih halus, yaitu kapan logika banyak nilai memberi nilai yang sama dengan logika klasik pada valuasi yang hanya memakai $\\mathbb{T}$ dan $\\mathbb{F}$, adalah isi topik terakhir bab ini.",
+        "formula": "\\mathbf{C}: \\; V = \\{\\mathbb{T}, \\mathbb{F}\\},\\; V^+ = \\{\\mathbb{T}\\} \\qquad \\mathfrak{v} \\vDash_{\\mathbf{C}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{C}}(\\varphi) = \\mathbb{T}",
+        "formulaCaption": "Di matriks klasik, keterpenuhan banyak nilai sama dengan keterpenuhan proposisional."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tiga Kekeliruan",
+        "title": "Piringan, Tabel, dan Daftar Bukan Hal yang Sama",
+        "analogy": "Seorang nelayan muda dari kampung sebelah pernah protes: \"Piringan angin emas, kenapa saya tidak boleh berangkat?\" Abah menunjuk aturan berangkat. \"Piringan bukan aturan, Jang. Piringan cuma bahan.\"",
+        "explanation": "Kekeliruan pertama: mengira valuasi memberi nilai kepada formula majemuk. Valuasi hanya bekerja pada variabel proposisi; nilai $p_0 \\land \\lnot p_1$ harus dihitung dengan fungsi evaluasi. Menulis $\\mathfrak{v}(p_0 \\land \\lnot p_1)$ sebenarnya keliru; yang benar $\\overline{\\mathfrak{v}}(p_0 \\land \\lnot p_1)$.\nKekeliruan kedua: mengira nilai terpilih milik valuasi. Himpunan $V^+$ adalah bagian matriks. Valuasi yang sama, dengan tabel yang sama, bisa memenuhi formula di $\\mathbf{LP}$ dan tidak memenuhinya di $\\mathbf{Ks}$, karena $V^+$ berbeda.\nKekeliruan ketiga: mengira keterpenuhan adalah nilai kebenaran. $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ adalah pernyataan tentang $\\mathfrak{v}$ dan $\\varphi$ yang benar atau salah; ia tidak punya nilai $\\mathbb{U}$. Yang bisa bernilai $\\mathbb{U}$ adalah $\\overline{\\mathfrak{v}}(\\varphi)$.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V \\qquad \\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V \\qquad V^+ \\subseteq V \\text{ milik matriks}",
+        "formulaCaption": "Tiga benda berbeda: valuasi, fungsi evaluasi, dan himpunan nilai terpilih."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Untuk Dicoba Sendiri",
+        "title": "Lima Soal di Buku Resti",
+        "analogy": "Sebelum kembali ke pos cuaca, Teh Anisa menulis lima soal di halaman belakang buku tulis Resti. \"Kerjakan sambil menunggu halimun naik,\" katanya. \"Pakai tabel di papan, jangan pakai aplikasi.\"",
+        "explanation": "Latihan tambahan, bukan dari naskah. Gunakan tabel $\\mathbf{Ks}$, $\\textbf{Ł}_3$, dan $\\mathbf{LP}$ dari topik ini.\n1. Dengan $\\mathfrak{v}(p_0) = \\mathbb{U}$ dan $\\mathfrak{v}(p_1) = \\mathbb{T}$, hitung $\\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\lnot p_0 \\lor (p_0 \\to p_1))$. Apakah terpenuhi di $\\mathbf{Ks}$? Di $\\mathbf{LP}$?\n2. Ulangi soal 1 dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$, di $\\mathbf{Ks}$ dan di $\\textbf{Ł}_3$.\n3. Cari valuasi $\\mathfrak{v}$ ke $\\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$ sehingga $\\mathfrak{v} \\nvDash_{\\mathbf{LP}} p_0 \\lor \\lnot p_0$, atau jelaskan mengapa tidak ada.\n4. Tunjukkan bahwa $\\mathfrak{v} \\vDash_{\\mathbf{Ks}} p_0 \\to p_0$ gagal bila $\\mathfrak{v}(p_0) = \\mathbb{U}$, tetapi $\\mathfrak{v} \\vDash_{\\textbf{Ł}_3} p_0 \\to p_0$ untuk setiap $\\mathfrak{v}$.\n5. Berapa setelan yang perlu diperiksa untuk formula dengan empat variabel di logika tiga nilai?\nPetunjuk dan jawaban singkat ada di Materi Lengkap.",
+        "formula": "\\lnot p_0 \\lor (p_0 \\to p_1) \\qquad p_0 \\lor \\lnot p_0 \\qquad p_0 \\to p_0",
+        "formulaCaption": "Formula-formula latihan."
+      },
+      {
+        "id": "sec-summary",
+        "badge": "Ringkasan · Tiga Langkah",
+        "title": "Putar, Hitung, Putuskan",
+        "analogy": "Menjelang siang halimun naik. Resti menutup buku tulisnya dan menulis tiga kata besar di sampulnya: putar, hitung, putuskan. Abah membacanya dan mengangguk. \"Itu juga yang dilakukan guru Abah,\" katanya, \"hanya ia tidak pernah menuliskannya.\"",
+        "explanation": "Ringkasan bagian ini. Valuasi ke himpunan nilai $V$ adalah fungsi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$, tanpa syarat lain.\nFungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V$ memperluas valuasi secara induktif: variabel mengikuti $\\mathfrak{v}$, konstanta $\\star$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}$, dan $\\star(\\varphi_1, \\dots, \\varphi_n)$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$. Nilai setiap formula ditentukan secara tunggal oleh valuasi dan tabel logikanya.\nKeterpenuhan: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$; $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ berarti bukan demikian; dan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ berarti setiap anggota $\\Gamma$ terpenuhi.",
+        "formula": "\\mathfrak{v} \\;\\xrightarrow{\\text{tabel } \\widetilde{\\star}_{\\mathbf{L}}}\\; \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\;\\xrightarrow{\\;\\in V^+ ?\\;}\\; \\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\text{ atau } \\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi",
+        "formulaCaption": "Putar piringan, hitung dengan tabel, putuskan dengan daftar nilai terpilih."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Satu Pagi ke Semua Pagi",
+        "analogy": "Sore itu Resti bertanya kepada Abah, adakah aturan yang emas setiap pagi, apa pun warna piringannya. Abah berpikir lama. \"Aturan seperti itu tidak butuh juru mudi,\" jawabnya. Teh Anisa tersenyum dan berkata bahwa pertanyaan itu adalah pintu ke topik berikutnya.",
+        "explanation": "Keterpenuhan menjawab pertanyaan tentang satu valuasi: apakah pagi ini memenuhi aturan ini? Topik berikutnya, Gagasan Semantik, bertanya tentang semua valuasi sekaligus.\nSebuah formula disebut tautologi bila setiap valuasi memenuhinya; terpenuhkan bila sedikitnya satu valuasi memenuhinya. $\\Gamma \\vDash_{\\mathbf{L}} \\varphi$, konsekuensi semantik, berarti setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$.\nContoh $\\{p_1, p_1 \\to p_2\\}$ di $\\mathbf{LP}$ tadi sudah memberi petunjuk: di logika banyak nilai, hukum yang akrab seperti modus ponens bisa gagal, tergantung tabel $\\widetilde{\\to}$ dan himpunan nilai terpilihnya.",
+        "formula": "\\vDash_{\\mathbf{L}} \\varphi \\iff \\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\text{ untuk setiap valuasi } \\mathfrak{v}",
+        "formulaCaption": "Pratinjau topik berikutnya: tautologi, yang terpenuhi oleh setiap valuasi."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Halimun di Ambang Muara",
+    "subtitle": "Sebuah cerpen tentang seorang juru mudi tua yang membaca tanda laut, cucunya yang memutar piringan di papan dermaga, seorang petugas cuaca muda yang membawa tabel dari aplikasi, pemilik kapal besar yang tak takut halimun, dan sebuah robot rotan berkepala prisma, di pelabuhan ikan Palabuhanratu, tempat satu nilai yang sama membuat sebuah kapal berangkat dan perahu lain menunggu",
+    "setting": "Teluk Palabuhanratu, Kabupaten Sukabumi, Jawa Barat, pada musim peralihan: dermaga pelabuhan ikan sebelum subuh, halimun yang turun dari arah pegunungan ke teluk, ambang muara Cimandiri yang berbuih, Karang Hawu yang tampak samar di barat, perahu kayu kecil bercadik bambu dan kapal kayu besar bertiang, tempat pelelangan ikan yang berbau layur dan tongkol, warung kopi beratap seng di ujung dermaga, sebuah papan tanda bercat biru dengan tiga piringan putar dan empat tabel yang dicat tangan, dan, di masa yang tak jauh dari sekarang, sebuah robot rotan yang membaca langit dengan prisma kaca laut",
+    "backgroundImage": "/images/valuasi-dan-keterpenuhan-banyak-nilai/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Palabuhanratu, halimun tidak datang dari laut. Ia turun dari pegunungan di utara, pelan, seperti kain yang ditarik dari atas bukit ke teluk. Resti, yang duduk di kelas tujuh, selalu tiba di dermaga sebelum halimun itu menyentuh air. Kakeknya, Abah Kosasih, sudah berdiri di sana dengan iket batik cokelat di kepala dan kemeja nila yang warnanya sudah pudar. Empat puluh tahun Abah menjadi juru mudi perahu kecil bercadik. Di sampingnya berdiri Si Tenjo, robot setinggi pinggang yang badannya dianyam dari rotan seperti bubu, berkaki tiga dari bambu yang bersendi kuningan, dan berkepala sebuah prisma bening dari kaca laut yang dipungut di pantai.",
+      "Setiap pagi Abah membaca tiga tanda. Pertama, apakah angin darat bertiup, angin yang mendorong perahu keluar dari teluk. Kedua, apakah ombak pecah di ambang muara Cimandiri, tempat sungai bertemu laut dan perahu kecil paling mudah terbalik. Ketiga, apakah langit timur bersih. Dulu jawaban setiap tanda hanya ya atau tidak. \"Sekarang tidak bisa begitu lagi,\" kata Abah. \"Kalau halimun tebal, Abah tidak bisa melihat ambang muara dari sini. Ditanya pecah atau tidak, Abah harus jujur: halimun.\"",
+      "Karena itu papan tanda di dermaga punya tiga piringan kayu, satu untuk setiap tanda, dan setiap piringan punya tiga warna. Emas berarti ya. Tinta berarti tidak. Nila pucat berarti halimun, belum bisa dikatakan ya atau tidak. Tugas Resti adalah memutar piringan sesuai laporan Abah. Pagi itu angin darat ya, ombak muara halimun, langit timur halimun. Resti memutar ketiganya dan mundur selangkah. \"Sudah,\" katanya. \"Belum,\" jawab Abah. \"Kau baru mencatat. Belum menghitung.\"",
+      "Di warung kopi beratap seng di ujung dermaga, Teh Anisa sudah menunggu dengan tablet di tangan. Ia lulusan meteorologi yang pulang ke kampung dan sekarang bertugas di pos cuaca pelabuhan. Kacamata bulatnya berembun karena uap kopi. Ia menunjukkan aplikasi cuaca baru milik koperasi nelayan. \"Aplikasinya juga pakai tiga nilai, Bah,\" katanya. \"Benar, halimun, salah. Dan tabelnya mirip papan Abah.\" Abah mengangkat alis. \"Mirip itu belum sama,\" katanya, lalu menyeruput kopi tubruknya.",
+      "Aturan berangkat ditulis guru Abah di papan dengan cat putih, lama sebelum Resti lahir: angin darat bertiup, dan ombak muara tidak pecah atau langit timur bersih. Tak ada piringan untuk aturan itu. Nilainya harus dicari. Teh Anisa mengajari Resti caranya. \"Mulai dari yang paling dalam. 'Ombak muara tidak pecah': lihat tabel 'tidak'. Halimun masuk, halimun keluar.\" Lalu 'tidak pecah atau langit bersih': baris halimun, kolom halimun di tabel 'atau', nila pucat. Terakhir 'angin darat dan semua itu': baris emas, kolom nila pucat di tabel 'dan'. Nila pucat lagi.",
+      "Si Tenjo mengerjakan hal yang sama, hanya lebih cepat. Lensa kecil di dasar prismanya membaca warna setiap piringan, lalu lengan kuningannya menunjuk tabel demi tabel, dari kurung terdalam ke luar. Ketika selesai, prismanya menangkap cahaya pertama dari timur dan memecahnya menjadi satu pita yang jatuh di lantai dermaga: nila pucat. \"Aturan berangkat halimun,\" kata Teh Anisa. Resti memandangi pita itu. \"Jadi kita berangkat atau tidak?\"",
+      "Jawabannya ada di bagian bawah papan, dua baris yang ditulis dengan cat berbeda. Baris pertama, dari guru Abah: perahu kecil berangkat hanya bila aturan berangkat emas. Baris kedua, lebih baru, ditulis Mang Entis, pemilik kapal kayu besar yang paling gagah di dermaga: kapal besar berangkat bila emas atau nila pucat. \"Kapal saya tinggi, mesinnya dua,\" kata Mang Entis, yang pagi itu datang dengan kaus polo kuning mostar dan topi hitam. \"Halimun di ambang muara tidak menakutkan buat kapal saya.\"",
+      "Maka pagi itu satu nilai yang sama menghasilkan dua putusan. Abah melepas tali perahunya dari tiang, menimbang sebentar, lalu mengikatnya kembali. Mang Entis menyalakan mesin. Kapal besarnya keluar pelan-pelan menembus halimun, lampu tiangnya makin lama makin samar. Resti mencatat di bukunya: aturan berangkat, nilai halimun. Perahu kecil: tidak terpenuhi. Kapal besar: terpenuhi. \"Tabelnya sama,\" tulisnya, \"yang beda daftar warna yang dianggap cukup.\"",
+      "Siangnya, di warung, Teh Anisa menjajarkan tabletnya dengan papan Abah. Tabel 'tidak', 'dan', 'atau' sama persis. Tabel 'jika-maka' hampir sama. Resti menemukan bedanya lebih dulu: kotak tengah, halimun ke halimun. Di papan guru Abah kotak itu emas. Di aplikasi, nila pucat. \"Guru Abah bilang, kalau dua-duanya sama-sama tertutup halimun, aturan 'jika-maka' jangan dianggap dilanggar,\" kata Abah. \"Aplikasi bilang, belum tahu ya belum tahu,\" balas Teh Anisa. Keduanya tertawa.",
+      "Resti mencoba aturan lain di papan: jika ombak pecah di ambang muara, maka ombak pecah di Karang Hawu. Pagi itu kedua tanda halimun. Di papan Abah, hasilnya emas. Di aplikasi, nila pucat. \"Setelan piringannya satu,\" kata Resti pelan, \"tapi nilainya dua.\" Teh Anisa mengangguk. \"Makanya setiap hasil harus ditulis nama papannya. Nilai sebuah aturan tergantung piringan dan tabel. Lolos atau tidaknya tergantung lagi pada daftar warna.\"",
+      "Sorenya Resti mengira ia menemukan jalan pintas. \"Kalau 'ombak pecah' tidak lolos buat perahu kecil, berarti 'ombak tidak pecah' lolos, kan?\" Teh Anisa memintanya menghitung. Ombak muara halimun, jadi 'ombak pecah' nila pucat. Tabel 'tidak' membawa nila pucat ke nila pucat, jadi 'ombak tidak pecah' juga nila pucat. Bagi perahu kecil, keduanya tidak lolos. Bagi kapal besar, keduanya lolos. Resti lama terdiam. \"Di papan dua warna Abah dulu, pasti salah satu lolos,\" katanya akhirnya. \"Halimun merusak kebiasaan itu.\"",
+      "Esok paginya angin darat masih bertiup, tetapi halimun sudah tipis dan Abah bisa melihat ambang muara: ombaknya tidak pecah. Resti memutar piringan kedua ke tinta. Langit timur masih nila pucat. Kali ini tabel 'tidak' membawa tinta ke emas, tabel 'atau' memberi emas, dan tabel 'dan' memberi emas. Si Tenjo memancarkan pita keemasan ke lantai dermaga. Abah melepas tali perahunya dan tidak mengikatnya lagi.",
+      "Di atas perahu, sambil mesin tempel menderu pelan, Abah berkata kepada Resti, \"Papan itu tidak pernah bohong. Yang berubah cuma tiga hal: piringan yang kauputar setiap pagi, tabel yang kaupakai untuk menghitung, dan daftar warna yang kauanggap cukup. Orang sering bertengkar soal hasilnya, padahal yang berbeda salah satu dari tiga itu.\" Resti memandang ke belakang. Di dermaga, prisma Si Tenjo berkilat kecil seperti mata yang mengawasi.",
+      "Malamnya Resti menulis di halaman paling depan bukunya, dengan huruf besar-besar: putar, hitung, putuskan. Di bawahnya ia menulis kecil. Putar: setiap tanda dapat satu warna. Hitung: nilai setiap aturan dicari di tabel, dari dalam ke luar. Putuskan: aturan lolos kalau warnanya ada di daftar. Lalu ia menambahkan satu baris lagi, karena ia baru sadar: tidak lolos belum tentu lawannya lolos. Di luar jendela, halimun mulai turun lagi dari pegunungan."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/cerpen-intermezzo-1.webp",
+        "caption": "Subuh di warung kopi ujung dermaga: Teh Anisa berkacamata bulat menunjukkan tabletnya, Abah Kosasih menyeruput kopi tubruk dengan iket batik cokelat di kepala, dan Resti berjaket merah memandang papan tanda bercat biru di luar pintu, tempat tiga piringan menunjukkan emas, nila pucat, dan nila pucat.",
+        "quote": "Kau baru mencatat. Belum menghitung."
+      },
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/cerpen-intermezzo-2.webp",
+        "caption": "Ujung dermaga berhalimun: kapal kayu besar Mang Entis keluar pelan ke teluk dengan lampu tiang yang makin samar, tiga perahu kecil bercadik tetap tertambat, dan prisma di kepala Si Tenjo memancarkan satu pita cahaya nila pucat ke lantai papan dermaga.",
+        "quote": "Tabelnya sama. Yang beda daftar warna yang dianggap cukup."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tiga tanda laut yang dibaca Abah setiap pagi",
+        "texConcept": "Variabel proposisi",
+        "formula": "p_0,\\; p_1,\\; p_2 \\in \\mathrm{PVar}",
+        "explanation": "Angin darat bertiup (p₀), ombak pecah di ambang muara (p₁), dan langit timur bersih (p₂) berperan sebagai variabel proposisi."
+      },
+      {
+        "storyElement": "Tiga warna piringan: emas, nila pucat, tinta",
+        "texConcept": "Himpunan nilai kebenaran V",
+        "formula": "V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}",
+        "explanation": "Emas untuk ya (𝕋), tinta untuk tidak (𝔽), dan nila pucat untuk halimun, nilai ketiga (𝕌)."
+      },
+      {
+        "storyElement": "Resti memutar setiap piringan sesuai laporan Abah",
+        "texConcept": "Valuasi",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V",
+        "explanation": "Setelan semua piringan pada suatu pagi adalah satu valuasi: fungsi yang memberi setiap variabel satu nilai dari V."
+      },
+      {
+        "storyElement": "\"Kau baru mencatat. Belum menghitung.\"",
+        "texConcept": "Valuasi hanya pada variabel",
+        "formula": "\\mathfrak{v}(p_1) = \\mathbb{U} \\text{, tetapi } \\mathfrak{v}(\\lnot p_1) \\text{ tak terdefinisi}",
+        "explanation": "Valuasi tidak memberi nilai kepada formula majemuk; nilai formula majemuk dihitung oleh fungsi evaluasi."
+      },
+      {
+        "storyElement": "Setelan Senin, Selasa, dan Rabu di buku Resti",
+        "texConcept": "Valuasi yang berbeda",
+        "formula": "\\mathfrak{v}_1(p_1) = \\mathbb{U} \\neq \\mathbb{F} = \\mathfrak{v}_2(p_1)",
+        "explanation": "Setiap pagi memberi valuasi sendiri; dua valuasi berbeda bila sedikitnya satu variabel mendapat nilai berbeda."
+      },
+      {
+        "storyElement": "Empat tabel yang dicat di sisi kanan papan",
+        "texConcept": "Fungsi kebenaran penghubung",
+        "formula": "\\widetilde{\\lnot} \\colon V \\to V, \\quad \\widetilde{\\land}, \\widetilde{\\lor}, \\widetilde{\\to} \\colon V^2 \\to V",
+        "explanation": "Tabel 'tidak', 'dan', 'atau', dan 'jika-maka' adalah fungsi kebenaran yang tercantum di matriks logika."
+      },
+      {
+        "storyElement": "Aturan berangkat yang dicat putih tanpa piringan",
+        "texConcept": "Formula majemuk",
+        "formula": "\\varphi_B = p_0 \\land (\\lnot p_1 \\lor p_2)",
+        "explanation": "Angin darat bertiup, dan ombak muara tidak pecah atau langit timur bersih."
+      },
+      {
+        "storyElement": "Menghitung dari kurung terdalam ke luar",
+        "texConcept": "Fungsi evaluasi, klausa penghubung",
+        "formula": "\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))",
+        "explanation": "Nilai setiap bagian dicari di tabel penghubungnya dari nilai bagian-bagian yang lebih kecil."
+      },
+      {
+        "storyElement": "Nilai 'ombak pecah' dibaca langsung dari piringan",
+        "texConcept": "Fungsi evaluasi, klausa variabel",
+        "formula": "\\overline{\\mathfrak{v}}(p_1) = \\mathfrak{v}(p_1)",
+        "explanation": "Pada variabel proposisi, fungsi evaluasi memberi nilai yang sama dengan valuasi."
+      },
+      {
+        "storyElement": "Pita nila pucat dari prisma Si Tenjo pada hari Senin",
+        "texConcept": "Hasil evaluasi",
+        "formula": "\\overline{\\mathfrak{v}_1}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\mathbb{U}",
+        "explanation": "Dengan angin darat ya, ombak muara halimun, dan langit timur halimun, aturan berangkat bernilai halimun."
+      },
+      {
+        "storyElement": "Dua baris di bagian bawah papan: emas saja, atau emas dan nila pucat",
+        "texConcept": "Himpunan nilai terpilih",
+        "formula": "V^+_{\\mathbf{Ks}} = \\{\\mathbb{T}\\}, \\qquad V^+_{\\mathbf{LP}} = \\{\\mathbb{T}, \\mathbb{U}\\}",
+        "explanation": "Daftar warna yang dianggap cukup adalah himpunan nilai terpilih; tabelnya sama, daftarnya berbeda."
+      },
+      {
+        "storyElement": "Perahu kecil menunggu, kapal besar berangkat",
+        "texConcept": "Keterpenuhan",
+        "formula": "\\mathfrak{v}_1 \\nvDash_{\\mathbf{Ks}} \\varphi_B, \\qquad \\mathfrak{v}_1 \\vDash_{\\mathbf{LP}} \\varphi_B",
+        "explanation": "Formula terpenuhi bila nilainya termasuk nilai terpilih. Nilai 𝕌 lolos bagi kapal besar, tidak bagi perahu kecil."
+      },
+      {
+        "storyElement": "Kotak tengah tabel jika-maka: emas di papan Abah, nila pucat di aplikasi",
+        "texConcept": "Dua logika dengan tabel → berbeda",
+        "formula": "\\widetilde{\\to}_{\\textbf{Ł}_3}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{T}, \\qquad \\widetilde{\\to}_{\\mathbf{Ks}}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}",
+        "explanation": "Papan guru Abah memakai tabel → seperti logika Łukasiewicz tiga nilai; aplikasi memakai tabel Kleene kuat."
+      },
+      {
+        "storyElement": "\"Setelan piringannya satu, tapi nilainya dua\"",
+        "texConcept": "Evaluasi bergantung pada logika",
+        "formula": "\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(p_1 \\to p_3) = \\mathbb{T} \\neq \\mathbb{U} = \\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(p_1 \\to p_3)",
+        "explanation": "Dengan p₃ untuk 'ombak pecah di Karang Hawu' dan kedua tanda bernilai 𝕌, satu valuasi memberi dua nilai di dua logika."
+      },
+      {
+        "storyElement": "'Ombak pecah' dan 'ombak tidak pecah' sama-sama tidak lolos bagi perahu kecil",
+        "texConcept": "Tak terpenuhi bukan negasi terpenuhi",
+        "formula": "\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_1 \\;\\text{ dan }\\; \\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\lnot p_1",
+        "explanation": "Karena ¬̃(𝕌) = 𝕌, sebuah formula dan negasinya bisa sama-sama tak terpenuhi, atau di LP sama-sama terpenuhi."
+      },
+      {
+        "storyElement": "Papan dua warna Abah zaman dulu",
+        "texConcept": "Logika klasik sebagai kasus khusus",
+        "formula": "V = \\{\\mathbb{T}, \\mathbb{F}\\}, \\quad V^+ = \\{\\mathbb{T}\\}",
+        "explanation": "Dengan dua nilai dan tabel klasik, tepat satu dari sebuah formula dan negasinya terpenuhi."
+      },
+      {
+        "storyElement": "Pagi berikutnya: ombak muara tinta, pita keemasan",
+        "texConcept": "Valuasi baru, nilai baru",
+        "formula": "\\overline{\\mathfrak{v}_2}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\widetilde{\\land}(\\mathbb{T}, \\widetilde{\\lor}(\\mathbb{T}, \\mathbb{U})) = \\mathbb{T}",
+        "explanation": "Dengan p₁ bernilai 𝔽, nilai aturan berangkat menjadi 𝕋 dan terpenuhi bagi semua kapal."
+      },
+      {
+        "storyElement": "Buku aturan koperasi yang lolos hanya bila semua butirnya lolos",
+        "texConcept": "Memenuhi himpunan formula",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma \\iff \\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\text{ untuk setiap } \\varphi \\in \\Gamma",
+        "explanation": "Sebuah valuasi memenuhi himpunan formula bila ia memenuhi setiap anggotanya."
+      },
+      {
+        "storyElement": "\"Putar, hitung, putuskan\" di sampul buku Resti",
+        "texConcept": "Valuasi, evaluasi, keterpenuhan",
+        "formula": "\\mathfrak{v} \\;\\leadsto\\; \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\;\\leadsto\\; \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+ \\,?",
+        "explanation": "Tiga langkah bagian ini: beri nilai variabel, hitung nilai formula, periksa apakah nilainya terpilih."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ropi dan Gua Kerang Ema Kuya",
+    "subtitle": "Dongeng ceria tentang seekor kepiting pasir kecil yang ingin menghadiri malam cerita di gua karang, seekor penyu tua yang bijak, seekor ikan terbang yang tak sabar, dan kerang-kerang yang bersinar terang, redup, atau padam di teluk berkabut",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Undangan Malam Cerita",
+        "text": "Di teluk yang sering berkabut, hiduplah Ropi, kepiting pasir kecil bercapit putih. Sore itu Ema Kuya, penyu tua bercangkang hijau lumut, mengundang semua hewan kecil ke gua karangnya untuk malam cerita. \"Bawalah kerang cahayamu,\" kata Ema Kuya. Setiap hewan punya satu kerang ajaib. Kerang itu bisa bersinar terang, bersinar redup, atau padam. Ropi melihat kerangnya: redup. Sahabatnya, Jiwi si ikan terbang, melompat dari air dengan kerang yang bersinar terang.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/fabel-1.webp",
+        "parentTip": "Setiap hewan mendapat satu cahaya: terang, redup, atau padam. Tanyakan kepada anak: ada berapa macam cahaya di teluk ini? Bedanya dengan lampu di rumah yang hanya menyala atau mati?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Berjalan Bergandengan",
+        "text": "Ropi dan Jiwi ingin berangkat bersama. Ema Kuya punya aturan untuk rombongan. \"Kalau dua sahabat bergandengan, cahaya rombongan kecil itu sama dengan cahaya yang paling redup di antara mereka,\" katanya. Jiwi terang, Ropi redup. \"Jadi kita berdua redup,\" kata Ropi pelan. \"Tidak apa-apa,\" kata Jiwi sambil mengibaskan siripnya. \"Kita hitung saja sampai selesai.\"",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/fabel-2.webp",
+        "parentTip": "Aturan bergandengan memakai cahaya yang paling redup. Coba dengan dua senter di rumah: satu terang, satu redup. Kalau hanya boleh memakai yang paling redup, rombongan terlihat seperti apa?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jalan yang Mana Saja",
+        "text": "Di tepi karang mereka bertemu Dudu, bintang laut oranye yang kerangnya padam. \"Aku ikut!\" seru Dudu. Ema Kuya pernah berkata, kalau sebuah rombongan boleh memilih salah satu dari dua jalan, cahayanya sama dengan jalan yang paling terang. Ropi berpikir keras. Rombongan Ropi dan Jiwi redup. Dudu padam. Kalau boleh memilih salah satu, yang paling terang adalah redup. \"Jadi seluruh rombongan kita redup,\" kata Ropi. Ia menghitung pelan-pelan, satu langkah demi satu langkah, seperti menyusun batu kecil.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/fabel-3.webp",
+        "parentTip": "Ropi menghitung dari kelompok kecil ke kelompok besar. Ajak anak menyusun tiga mainan: dua di dalam lingkaran kecil, satu di luar. Hitung lingkaran kecilnya dulu, baru semuanya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pintu Gua yang Cerewet",
+        "text": "Sampailah mereka di gua karang. Di pintunya tergantung papan kerang. \"Malam ini hanya rombongan yang cahayanya terang boleh masuk,\" kata Ema Kuya lembut. Ropi, Jiwi, dan Dudu saling pandang. Cahaya mereka redup. Mata Ropi berkaca-kaca. \"Padahal kami sudah menghitung dengan benar,\" bisiknya. Kabut malam makin tebal di atas air, dan bulan bersembunyi di baliknya.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/fabel-4.webp",
+        "parentTip": "Hitungan Ropi benar, tetapi pintu gua punya daftar cahaya yang dianggap cukup. Tanyakan: apakah salah Ropi kalau cahayanya redup? Siapa yang menentukan cahaya mana yang cukup?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Malam Berkabut, Redup pun Cukup",
+        "text": "Ema Kuya melihat kabut yang tebal. Ia tersenyum dan mengganti papan di pintu. \"Pada malam berkabut, cahaya redup pun cukup untuk menemukan jalan pulang,\" katanya. \"Masuklah!\" Ropi, Jiwi, dan Dudu bersorak. Cahaya mereka tetap redup, sama seperti tadi. Yang berubah hanya daftar cahaya yang boleh masuk. Malam itu Ema Kuya bercerita tentang laut yang bercahaya, dan Ropi tertidur di atas pasir yang hangat.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/fabel-5.webp",
+        "parentTip": "Cahaya rombongan tidak berubah; daftar cahaya yang cukup yang berubah. Tanyakan: apa bedanya dengan aturan di rumah, misalnya aturan jam tidur yang berbeda pada hari libur?"
+      }
+    ],
+    "moral": "Cahaya sebuah rombongan dihitung dari cahaya setiap anggotanya, langkah demi langkah. Tetapi boleh masuk atau tidak, itu tergantung cahaya mana yang dianggap cukup oleh rumah yang dituju."
+  },
+  "poem": {
+    "title": "Tiga Warna di Papan Dermaga",
+    "subtitle": "Sepuluh bait empat baris tentang halimun yang turun dari pegunungan, piringan yang diputar sebelum subuh, tabel yang dicat tangan, satu kotak yang berselisih, dan dua kapal yang membaca warna yang sama",
+    "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Halimun turun dari bukit ke teluk,",
+          "ambang muara tak kelihatan lagi;",
+          "ditanya pecah atau tidak, Abah menunduk:",
+          "bukan ya, bukan tidak, masih pagi."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga piringan di papan bercat biru,",
+          "emas, tinta, dan nila yang pucat;",
+          "tangan kecil memutar satu demi satu,",
+          "mencatat dulu, belum memutuskan apa-apa."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap tanda menerima satu warna,",
+          "tak ada yang lupa, tak ada yang ganda;",
+          "begitulah valuasi bekerja:",
+          "hanya memberi, tak menimbang makna."
+        ]
+      },
+      {
+        "lines": [
+          "Aturan berangkat dicat putih,",
+          "tak punya piringan untuk diputar;",
+          "nilainya dicari, tak cukup dipilih,",
+          "dari kurung terdalam sampai ke luar."
+        ]
+      },
+      {
+        "lines": [
+          "Tabel tidak, tabel dan, tabel atau,",
+          "kotak bertemu kotak seperti jala;",
+          "baris dan kolom, jari yang meraba,",
+          "warna lahir dari warna bagian-bagiannya."
+        ]
+      },
+      {
+        "lines": [
+          "Satu kotak di tengah berselisih,",
+          "halimun ke halimun, emas atau nila;",
+          "setelan sama, tabel tak lagi sama,",
+          "nilai aturan pun terbelah dua."
+        ]
+      },
+      {
+        "lines": [
+          "Di bawah papan ada dua baris,",
+          "perahu kecil meminta emas semata;",
+          "kapal besar menerima nila yang tipis,",
+          "warna sama, putusannya berbeda."
+        ]
+      },
+      {
+        "lines": [
+          "Pecah dan tak pecah sama pucatnya,",
+          "bagi perahu kecil keduanya tertahan;",
+          "tak lolos belum tentu lawannya lolos,",
+          "halimun menyimpan ruang di tengah jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Prisma di kepala rotan menunggu,",
+          "memecah cahaya pertama dari timur;",
+          "satu pita jatuh di papan dermaga,",
+          "bukan terang, bukan gelap, tapi jujur."
+        ]
+      },
+      {
+        "lines": [
+          "Putar, hitung, putuskan, kata sang cucu,",
+          "ditulis besar di sampul bukunya;",
+          "halimun naik, halimun turun selalu,",
+          "papan tak pernah bohong pada pembacanya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris yang longgar, dengan rima yang tidak selalu tertib, dan citra dari dermaga Palabuhanratu: halimun yang turun dari pegunungan, ambang muara Cimandiri, papan tanda bercat biru, tabel yang dicat tangan, dan prisma di kepala robot rotan. Bait pertama menghadirkan nilai ketiga, keadaan yang bukan ya dan bukan tidak. Bait kedua dan ketiga tentang valuasi: memberi setiap tanda satu warna tanpa menghitung. Bait keempat dan kelima tentang fungsi evaluasi, dari kurung terdalam ke luar dengan tabel penghubung. Bait keenam tentang satu sel tabel yang membuat dua logika berselisih. Bait ketujuh tentang nilai terpilih dan keterpenuhan. Bait kedelapan tentang jebakan tak terpenuhi dan negasi. Bait terakhir merangkum tiga langkah: putar, hitung, putuskan."
+  },
+  "verse": {
+    "surahTitle": "Warna di Antara Terang dan Gelap",
+    "subtitle": "Sembilan ayat alegoris tentang tanda yang diberi warna, aturan yang dihitung dari bagian-bagiannya, dan daftar yang menentukan apa yang dianggap cukup",
+    "invocation": "Dengan kejujuran seorang juru mudi yang berani berkata \"halimun\" ketika matanya tak dapat melihat, dan ketelitian seorang cucu yang menghitung kotak demi kotak sebelum memutuskan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang tak lagi memaksa setiap tanda menjadi ya atau tidak. Ia memberi ruang bagi yang belum tampak, dan kejujurannya melahirkan warna ketiga.",
+        "gloss": "Logika banyak nilai memakai himpunan nilai kebenaran $V$ yang boleh berisi lebih dari $\\mathbb{T}$ dan $\\mathbb{F}$, misalnya $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$."
+      },
+      {
+        "number": 2,
+        "text": "Setiap tanda menerima satu warna, tak satu pun dilupakan, tak satu pun diberi dua. Memberi warna bukanlah menimbang; ia hanya mencatat apa yang dilaporkan.",
+        "gloss": "Valuasi adalah fungsi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$: setiap variabel proposisi mendapat tepat satu nilai, tanpa syarat lain."
+      },
+      {
+        "number": 3,
+        "text": "Dan aturan yang tersusun dari tanda-tanda tak punya warnanya sendiri. Warnanya dicari dari warna bagian-bagiannya, dari yang terdalam sampai yang terluar.",
+        "gloss": "Fungsi evaluasi $\\overline{\\mathfrak{v}}$ menghitung nilai formula majemuk: $\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$."
+      },
+      {
+        "number": 4,
+        "text": "Ada pula tanda yang warnanya dipaku sejak awal, tak berubah oleh pagi mana pun. Ia berdiri di sudut, mengingatkan bahwa tak semua hal bergantung pada pengamatan.",
+        "gloss": "Konstanta proposisi mengambil nilainya dari matriks, bukan dari valuasi: $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$, misalnya $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$ di logika klasik."
+      },
+      {
+        "number": 5,
+        "text": "Begitu warna-warna diberikan, warna setiap aturan sudah tertentu, bahkan aturan yang belum pernah diucapkan. Tak ada dua jawaban bagi satu pertanyaan di satu papan.",
+        "gloss": "Logika banyak nilai fungsional kebenaran: begitu fungsi kebenaran $\\mathbf{L}$ dipilih, $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ ditentukan secara tunggal oleh $\\mathfrak{v}$."
+      },
+      {
+        "number": 6,
+        "text": "Namun dua papan yang berbeda satu kotak saja dapat memberi aturan yang sama dua warna. Maka tuliskanlah nama papanmu di bawah setiap hasil.",
+        "gloss": "Satu valuasi bisa memberi nilai berbeda di dua logika: $\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(\\varphi) = \\mathbb{T}$ tetapi $\\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\varphi) = \\mathbb{U}$ untuk $\\varphi = p_1 \\to (p_1 \\land \\lnot p_2)$, $\\mathfrak{v}(p_1) = \\mathbb{U}$, $\\mathfrak{v}(p_2) = \\mathbb{F}$."
+      },
+      {
+        "number": 7,
+        "text": "Dan warna yang sama dapat melepas satu kapal dan menahan yang lain. Bukan warnanya yang berbeda, melainkan daftar yang dipegang masing-masing awak.",
+        "gloss": "Keterpenuhan: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$. Nilai $\\mathbb{U}$ tak terpenuhi di $\\mathbf{Ks}$, dengan $V^+ = \\{\\mathbb{T}\\}$, tetapi terpenuhi di $\\mathbf{LP}$, dengan $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$."
+      },
+      {
+        "number": 8,
+        "text": "Janganlah tergesa berkata: yang ini tak lolos, maka lawannya pasti lolos. Di tengah halimun keduanya dapat sama-sama tertahan, atau sama-sama dilepas.",
+        "gloss": "$\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ tidak sama dengan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\lnot \\varphi$: bila $\\mathfrak{v}(p) = \\mathbb{U}$, maka $p$ dan $\\lnot p$ sama-sama tak terpenuhi di $\\mathbf{Ks}$ dan sama-sama terpenuhi di $\\mathbf{LP}$."
+      },
+      {
+        "number": 9,
+        "text": "Dan sebuah kitab aturan dianggap dipenuhi hanya bila setiap butirnya dipenuhi. Satu butir yang tertahan cukup untuk menahan seluruh kitab.",
+        "gloss": "$\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ jika dan hanya jika $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$."
+      }
+    ],
+    "closingReflection": "Ada pagi-pagi ketika kita tak bisa berkata ya atau tidak dengan jujur, dan memaksakan salah satunya terasa seperti berbohong kecil. Logika banyak nilai memberi tempat bagi kejujuran itu. Tetapi ia tidak membiarkan kita kabur ke ketidakpastian: begitu setiap tanda diberi warna, nilai setiap aturan sudah tertentu, dan apakah aturan itu dipenuhi tergantung pada daftar yang kita pegang secara terang-terangan. Yang berubah bukan kebenarannya, melainkan cara kita menimbang apa yang cukup."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Satu Nilai Punya Dua Putusan?",
+    "setting": "Di bangku kayu warung kopi beratap seng di ujung dermaga Palabuhanratu, pada subuh berhalimun, ketika papan tanda bercat biru menunjukkan tiga piringan dan kapal-kapal menunggu putusan.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di logika proposisional, valuasi memberi setiap variabel nilai $\\mathbb{T}$ atau $\\mathbb{F}$. Apa yang berubah pada valuasi di logika banyak nilai?",
+        "choices": [
+          {
+            "label": "Kodomainnya: valuasi menjadi fungsi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$, dengan $V$ himpunan nilai kebenaran logika itu.",
+            "nextId": "t2",
+            "insight": "Tepat. Bentuknya tetap fungsi dari variabel proposisi; hanya himpunan nilainya yang boleh lebih besar."
+          },
+          {
+            "label": "Valuasi sekarang juga memberi nilai kepada formula majemuk.",
+            "nextId": "t2",
+            "insight": "Belum. Valuasi tetap hanya bekerja pada variabel proposisi, $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$. Nilai formula majemuk dihitung oleh fungsi lain."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$, apakah fungsi yang memberi $\\mathbb{U}$ kepada setiap variabel tanpa kecuali adalah valuasi?",
+        "choices": [
+          {
+            "label": "Ya. Fungsi apa pun dari variabel proposisi ke V adalah valuasi.",
+            "nextId": "t3",
+            "insight": "Benar. Definisi tidak menambah syarat; valuasi yang serba halimun pun sah."
+          },
+          {
+            "label": "Tidak, valuasi harus memakai nilai benar dan salah juga.",
+            "nextId": "t3",
+            "insight": "Tidak ada syarat seperti itu. Setiap fungsi $\\mathrm{PVar} \\to V$ adalah valuasi, termasuk yang konstan $\\mathbb{U}$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang, bagaimana kita memperoleh nilai $p_0 \\land \\lnot p_1$ dari sebuah valuasi $\\mathfrak{v}$?",
+        "choices": [
+          {
+            "label": "Dengan fungsi evaluasi: $\\overline{\\mathfrak{v}}(p_0 \\land \\lnot p_1) = \\widetilde{\\land}(\\overline{\\mathfrak{v}}(p_0), \\widetilde{\\lnot}(\\overline{\\mathfrak{v}}(p_1)))$.",
+            "nextId": "t4",
+            "insight": "Tepat. Nilai dihitung dari dalam ke luar, dengan fungsi kebenaran setiap penghubung."
+          },
+          {
+            "label": "Dengan membaca $\\mathfrak{v}(p_0 \\land \\lnot p_1)$ langsung.",
+            "nextId": "t4",
+            "insight": "Valuasi tidak terdefinisi pada formula majemuk. Kita perlu perluasannya, $\\overline{\\mathfrak{v}}$, yang menghitung lewat $\\widetilde{\\land}$ dan $\\widetilde{\\lnot}$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan konstanta seperti $\\bot$? Dari mana $\\overline{\\mathfrak{v}}(\\bot)$ mendapat nilainya?",
+        "choices": [
+          {
+            "label": "Dari matriks: $\\overline{\\mathfrak{v}}(\\bot) = \\widetilde{\\bot}_{\\mathbf{L}}$, sebuah anggota $V$ yang tak bergantung pada $\\mathfrak{v}$.",
+            "nextId": "t5",
+            "insight": "Benar. Di logika klasik $\\widetilde{\\bot} = \\mathbb{F}$, jadi $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$ untuk setiap $\\mathfrak{v}$."
+          },
+          {
+            "label": "Dari valuasi, seperti variabel: $\\overline{\\mathfrak{v}}(\\bot) = \\mathfrak{v}(\\bot)$.",
+            "nextId": "t5",
+            "insight": "Konstanta bukan variabel, jadi valuasi tak memberinya nilai. Klausa kedua berkata $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$ untuk penghubung $0$-tempat."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ambil $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$. Dalam tabel Kleene kuat, berapa nilai $p_1 \\land \\lnot p_2$?",
+        "choices": [
+          {
+            "label": "$\\mathbb{U}$: karena $\\widetilde{\\lnot}(\\mathbb{F}) = \\mathbb{T}$ dan $\\widetilde{\\land}(\\mathbb{U}, \\mathbb{T}) = \\mathbb{U}$.",
+            "nextId": "t6",
+            "insight": "Tepat. Konjungsi di tabel ini mengambil nilai yang lebih rendah, dan 𝕌 lebih rendah daripada 𝕋."
+          },
+          {
+            "label": "$\\mathbb{F}$, karena salah satu bagiannya memuat $p_2$ yang bernilai $\\mathbb{F}$.",
+            "nextId": "t6",
+            "insight": "Bagian yang dikonjungsikan adalah $\\lnot p_2$, bukan $p_2$. Nilai $\\lnot p_2$ adalah $\\mathbb{T}$, jadi $\\widetilde{\\land}(\\mathbb{U}, \\mathbb{T}) = \\mathbb{U}$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dan $p_1 \\to (p_1 \\land \\lnot p_2)$? Di $\\mathbf{Ks}$, $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}$; di $\\textbf{Ł}_3$, $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{T}$. Apa yang kau simpulkan?",
+        "choices": [
+          {
+            "label": "Valuasi yang sama memberi formula yang sama nilai berbeda di dua logika, karena tabelnya berbeda.",
+            "nextId": "t7",
+            "insight": "Benar. Karena itu kita menulis $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$: nilainya bergantung pada valuasi dan pada logika."
+          },
+          {
+            "label": "Salah satu perhitungan pasti keliru, karena satu formula hanya punya satu nilai.",
+            "nextId": "t7",
+            "insight": "Satu formula punya satu nilai untuk satu valuasi di satu logika. Di dua logika dengan tabel berbeda, nilainya boleh berbeda: $\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(\\varphi) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\varphi) = \\mathbb{U}$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apakah dalam satu logika nilai $\\overline{\\mathfrak{v}}(\\varphi)$ bisa bergantung pada urutan kita menghitung?",
+        "choices": [
+          {
+            "label": "Tidak. Definisinya induktif dan setiap formula terbaca dengan satu cara, jadi nilainya tunggal.",
+            "nextId": "t8",
+            "insight": "Tepat. Inilah makna fungsional kebenaran: nilai setiap formula ditentukan sepenuhnya oleh valuasi, begitu tabelnya dipilih."
+          },
+          {
+            "label": "Ya, bila formulanya panjang, urutan yang berbeda bisa memberi hasil berbeda.",
+            "nextId": "t8",
+            "insight": "Tidak. Setiap formula dibangun dengan satu cara saja, dan klausa yang cocok selalu sama. Urutan perhitungan tidak mengubah hasil."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang keterpenuhan. Apa arti $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$?",
+        "choices": [
+          {
+            "label": "$\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$: nilai formula termasuk nilai terpilih logika $\\mathbf{L}$.",
+            "nextId": "t9",
+            "insight": "Benar. Nilai dihitung dulu, lalu diperiksa apakah termasuk nilai yang dianggap cukup."
+          },
+          {
+            "label": "$\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) = \\mathbb{T}$, selalu.",
+            "nextId": "t9",
+            "insight": "Itu hanya berlaku bila $V^+ = \\{\\mathbb{T}\\}$. Secara umum, terpenuhi berarti $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$, dan $V^+$ boleh memuat lebih dari satu nilai, atau tak memuat $\\mathbb{T}$ sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "$\\mathbf{Ks}$ dan $\\mathbf{LP}$ memakai tabel yang sama, tetapi $V^+_{\\mathbf{Ks}} = \\{\\mathbb{T}\\}$ dan $V^+_{\\mathbf{LP}} = \\{\\mathbb{T}, \\mathbb{U}\\}$. Bila $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{U}$, di mana $\\varphi$ terpenuhi?",
+        "choices": [
+          {
+            "label": "Di $\\mathbf{LP}$ saja: $\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\varphi$ dan $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\varphi$.",
+            "nextId": "t10",
+            "insight": "Tepat. Nilainya sama; putusannya berbeda karena himpunan nilai terpilihnya berbeda."
+          },
+          {
+            "label": "Di kedua logika, karena tabelnya sama.",
+            "nextId": "t10",
+            "insight": "Tabel yang sama memberi nilai yang sama, $\\mathbb{U}$. Tetapi $\\mathbb{U} \\notin \\{\\mathbb{T}\\}$, jadi di $\\mathbf{Ks}$ formula itu tak terpenuhi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila $\\mathfrak{v}(p) = \\mathbb{U}$, dan kita tahu $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p$, apakah $\\mathfrak{v} \\vDash_{\\mathbf{Ks}} \\lnot p$?",
+        "choices": [
+          {
+            "label": "Tidak. $\\overline{\\mathfrak{v}}(\\lnot p) = \\widetilde{\\lnot}(\\mathbb{U}) = \\mathbb{U}$, jadi $\\lnot p$ juga tak terpenuhi.",
+            "nextId": "t11",
+            "insight": "Benar. Di logika banyak nilai, $\\mathfrak{v} \\nvDash \\varphi$ hanya berarti \"bukan $\\mathfrak{v} \\vDash \\varphi$\", bukan bahwa negasinya terpenuhi."
+          },
+          {
+            "label": "Ya, karena kalau sebuah formula tak terpenuhi, negasinya pasti terpenuhi.",
+            "nextId": "t11",
+            "insight": "Itu berlaku di logika klasik. Di $\\mathbf{Ks}$, $\\widetilde{\\lnot}(\\mathbb{U}) = \\mathbb{U}$, jadi $p$ dan $\\lnot p$ sama-sama tak terpenuhi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir: di $\\mathbf{LP}$, dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$, apakah $\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\{p_1, p_1 \\to p_2\\}$?",
+        "choices": [
+          {
+            "label": "Ya: $p_1$ bernilai $\\mathbb{U}$ dan $p_1 \\to p_2$ bernilai $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{F}) = \\mathbb{U}$, keduanya terpilih. Padahal $p_2$ bernilai $\\mathbb{F}$.",
+            "nextId": "t12",
+            "insight": "Tepat. Valuasi ini memenuhi himpunan itu tanpa memenuhi p₂. Topik berikutnya menjelaskan apa artinya bagi modus ponens."
+          },
+          {
+            "label": "Tidak, karena $p_2$ bernilai $\\mathbb{F}$.",
+            "nextId": "t12",
+            "insight": "$p_2$ bukan anggota himpunan itu. Yang diperiksa hanya $p_1$ dan $p_1 \\to p_2$, dan keduanya bernilai $\\mathbb{U} \\in V^+_{\\mathbf{LP}}$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kau sudah memegang tiga langkah: memberi nilai dengan $\\mathfrak{v}$, menghitung dengan $\\overline{\\mathfrak{v}}_{\\mathbf{L}}$, dan memutuskan dengan $V^+$. Lain kali, bila dua orang berselisih tentang sebuah aturan, tanyakan dulu: piringanmu sama? Tabelmu sama? Daftarmu sama?"
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Anisa · Pos Cuaca Teluk",
+    "authorHandle": "@anisa_halimunteluk",
+    "authorBio": "Lulusan meteorologi, sekarang jaga pos cuaca di pelabuhan ikan Palabuhanratu. Suka halimun, kopi tubruk, dan tabel yang dicat tangan.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Pagi ini saya belajar LOGIKA BANYAK NILAI dari papan kayu di dermaga, bukan dari buku. Satu nilai yang sama bikin kapal besar berangkat dan perahu kecil menunggu. Utas:",
+        "likes": "934",
+        "reposts": "201"
+      },
+      {
+        "index": 2,
+        "text": "1/ Abah Kosasih, juru mudi tua, baca tiga tanda tiap subuh: angin darat, ombak di ambang muara, langit timur. Tapi kalau halimun tebal, jawabannya bukan ya atau tidak. Jawabannya: halimun. Jadi papannya punya tiga warna: emas (ya), tinta (tidak), nila pucat (halimun).",
+        "formula": "V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}",
+        "likes": "411",
+        "reposts": "77",
+        "reply": {
+          "handle": "@resti_piringan",
+          "displayName": "Resti",
+          "time": "4 jam lalu",
+          "text": "Yang muter piringannya aku ya Teh, jangan lupa"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Cucunya memutar satu piringan per tanda. Setelan semua piringan itu namanya VALUASI: fungsi dari variabel proposisi ke himpunan nilai V. Cuma memberi nilai, belum menghitung apa-apa. Fungsi apa pun boleh, nggak ada syarat lain.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V",
+        "likes": "356",
+        "reposts": "58"
+      },
+      {
+        "index": 4,
+        "text": "3/ Aturan berangkat di papan: angin darat, dan (ombak muara tidak pecah atau langit timur bersih). Nilainya DIHITUNG dari dalam ke luar pakai tabel tiap penghubung. Ini FUNGSI EVALUASI. Pagi tadi: ya, halimun, halimun → hasilnya halimun.",
+        "formula": "\\overline{\\mathfrak{v}}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\widetilde{\\land}(\\mathbb{T}, \\widetilde{\\lor}(\\widetilde{\\lnot}(\\mathbb{U}), \\mathbb{U})) = \\mathbb{U}",
+        "likes": "298",
+        "reposts": "49"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lalu KETERPENUHAN: aturan terpenuhi kalau nilainya termasuk NILAI TERPILIH V⁺. Perahu kecil: V⁺ = {ya}. Kapal besar: V⁺ = {ya, halimun}. Nilai sama (halimun), putusan beda. Kapal Mang Entis berangkat, perahu Abah diikat lagi.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+",
+        "likes": "502",
+        "reposts": "112",
+        "reply": {
+          "handle": "@entis_kapalbesar",
+          "displayName": "Mang Entis",
+          "time": "3 jam lalu",
+          "text": "Kapal saya mesinnya dua, Neng. Halimun mah lewat",
+          "nestedReply": {
+            "handle": "@anisa_halimunteluk",
+            "displayName": "Anisa · Pos Cuaca Teluk",
+            "time": "3 jam lalu",
+            "text": "Makanya daftar nilai terpilih Mang Entis lebih panjang"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Plot twist: tabel jika-maka di papan Abah dan di aplikasi koperasi beda SATU kotak: halimun → halimun. Papan Abah: ya. Aplikasi: halimun. Jadi satu setelan piringan bisa kasih aturan yang sama dua nilai. Makanya tiap hasil harus ditulis nama logikanya.",
+        "formula": "\\widetilde{\\to}_{\\textbf{Ł}_3}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{T}, \\qquad \\widetilde{\\to}_{\\mathbf{Ks}}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}",
+        "likes": "377",
+        "reposts": "84"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan favorit saya: 'ombak pecah' tidak lolos buat perahu kecil, berarti 'ombak tidak pecah' lolos? NGGAK. Negasi membawa halimun ke halimun. Dua-duanya tidak lolos. Buat kapal besar malah dua-duanya lolos. Tidak terpenuhi ≠ negasinya terpenuhi.",
+        "likes": "611",
+        "reposts": "143",
+        "reply": {
+          "handle": "@resti_piringan",
+          "displayName": "Resti",
+          "time": "2 jam lalu",
+          "text": "Ini yang bikin aku bengong sepuluh menit di warung"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasnya, tulisan Resti di sampul bukunya: PUTAR (valuasi), HITUNG (fungsi evaluasi), PUTUSKAN (keterpenuhan). Besok pagi halimun turun lagi, piringan diputar lagi. Materinya dari The Open Logic Text, bab logika banyak nilai. Selesai.",
+        "likes": "728",
+        "reposts": "166"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari dermaga Palabuhanratu.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Memberi warna belum berarti menimbang.",
+        "resonance": "Valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$ hanya memberi nilai kepada variabel proposisi; ia belum menghitung formula apa pun."
+      },
+      {
+        "number": "02",
+        "text": "Aturan tak punya warna sendiri; warnanya dipinjam dari bagian-bagiannya.",
+        "resonance": "Fungsi evaluasi: $\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$."
+      },
+      {
+        "number": "03",
+        "text": "Yang dipaku sejak awal tak peduli pagi mana yang datang.",
+        "resonance": "Konstanta mengambil nilai dari matriks: $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$ untuk setiap valuasi."
+      },
+      {
+        "number": "04",
+        "text": "Satu setelan, dua papan, dua warna.",
+        "resonance": "Nilai bergantung pada logika: $\\overline{\\mathfrak{v}}_{\\textbf{Ł}_3}(\\varphi)$ dan $\\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\varphi)$ bisa berbeda untuk valuasi yang sama."
+      },
+      {
+        "number": "05",
+        "text": "Warnanya sama; yang berbeda adalah daftar yang cukup.",
+        "resonance": "Keterpenuhan: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$. Nilai $\\mathbb{U}$ lolos di $\\mathbf{LP}$, tidak di $\\mathbf{Ks}$."
+      },
+      {
+        "number": "06",
+        "text": "Tak lolos belum tentu lawannya lolos.",
+        "resonance": "$\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ tidak sama dengan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\lnot \\varphi$; dengan $\\widetilde{\\lnot}(\\mathbb{U}) = \\mathbb{U}$, keduanya bisa sama-sama gagal."
+      },
+      {
+        "number": "07",
+        "text": "Kitab aturan dipenuhi hanya bila setiap butirnya dipenuhi.",
+        "resonance": "$\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ berarti $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$."
+      },
+      {
+        "number": "08",
+        "text": "Halimun bukan alasan untuk tak menghitung.",
+        "resonance": "Logika banyak nilai fungsional kebenaran: begitu tabel dipilih, valuasi menentukan nilai setiap formula secara tunggal."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Emas, Nila, Tinta",
+    "subtitle": "Catatan batin Si Tenjo, robot pembaca langit berkepala prisma, pada subuh berhalimun di dermaga Palabuhanratu, dari piringan pertama yang diputar sampai pita cahaya yang jatuh di lantai papan",
+    "paragraphs": [
+      "Piringan pertama, emas, angin darat, baik, aku mencatat, aku tidak menimbang, lensaku di dasar prisma hanya membaca warna dan tidak bertanya apakah warna itu baik untuk perahu, piringan kedua, nila pucat, ombak di ambang muara, Abah berkata halimun dan Resti memutar dan aku mencatat halimun, piringan ketiga, nila pucat lagi, langit timur, dan sekarang tiga tanda punya tiga warna dan tak satu pun punya dua warna dan tak satu pun kosong, dan variabel-variabel lain yang tak punya piringan pun sebenarnya punya warna, hanya saja tak ada yang menanyakannya pagi ini, dan itu tidak apa-apa karena aturan berangkat hanya menyebut tiga tanda, dan yang tak disebut tak ikut menentukan.",
+      "Sekarang aturan berangkat, cat putih, tanpa piringan, aku tidak bisa membacanya, aku harus menghitungnya, mulai dari yang paling dalam, ombak muara tidak pecah, tabel tidak, baris nila pucat, keluar nila pucat, lalu atau, baris nila pucat, kolom nila pucat, kotak pertemuan nila pucat, lalu dan, baris emas, kolom nila pucat, nila pucat, selesai, dan aku tahu hasilnya tidak bisa lain karena setiap aturan dibangun dengan satu cara saja dan setiap cara punya satu tabel, dan Teh Anisa bilang aplikasinya punya tabel jika-maka yang berbeda di satu kotak, halimun ke halimun, dan aku menyimpan dua tabel itu di dua laci berbeda dan menulis nama laci di bawah setiap hasil, karena satu setelan bisa memberi dua warna bila lacinya dua.",
+      "Cahaya pertama datang dari timur dan masuk ke prismaku dan aku memecahnya menjadi satu pita, nila pucat, jatuh di lantai papan dermaga, dan aku tidak memutuskan apa-apa, yang memutuskan adalah dua baris di bawah papan, perahu kecil hanya emas, kapal besar emas atau nila, dan Abah melepas tali lalu mengikatnya lagi dan mesin kapal Mang Entis menderu dan kapal itu masuk ke halimun, warna yang sama, dua putusan, dan Resti bertanya apakah ombak tidak pecah lolos kalau ombak pecah tidak lolos, dan aku menghitung lagi, tidak membawa nila ke nila, keduanya tertahan bagi perahu kecil, keduanya lolos bagi kapal besar, dan aku suka halimun karena ia membuatku jujur, aku tidak perlu berpura-pura melihat, aku cukup memberi warna di antara terang dan gelap dan menghitung dengan sabar sampai pita itu jatuh."
+    ]
+  },
+  "song": {
+    "title": "Putar, Hitung, Putuskan",
+    "artist": "Grup Kacapi Suling Muara Cimandiri",
+    "album": "Almanak Logika Banyak Nilai · Lagu Kelima",
+    "tempo": "84 BPM · Petikan kacapi yang tenang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/valuasi-dan-keterpenuhan-banyak-nilai/lagu-cover.webp",
+    "gradientFrom": "#B58124",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Halimun turun dari bukit ke teluk,",
+          "Abah menatap, matanya menunduk,",
+          "ditanya pecah, ditanya tidak,",
+          "jawabnya halimun, jujur dan bijak."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tiga piringan di papan biru,",
+          "emas dan tinta, nila yang semu,",
+          "tangan kecil memutar pelan,",
+          "mencatat dulu, belum putusan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Putar piringan, beri warnanya,",
+          "hitung dengan tabel dari dalam,",
+          "putuskan lolos bila terpilih warnanya,",
+          "di teluk berhalimun sebelum siang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tabel jika-maka beda sekotak,",
+          "emas di papan, di layar tak tampak,",
+          "setelan satu, nilainya dua,",
+          "tulis nama papan di bawahnya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kapal besar berangkat pelan,",
+          "perahu kecil tetap tertambatkan,",
+          "warna yang sama, daftar berbeda,",
+          "pecah tak pecah sama tertunda."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Putar, hitung, putuskan,", "halimun naik, perahu dilepaskan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan kacapi dan suling Sunda, pasangan alat musik yang akrab di Jawa Barat. Petikan kacapi yang berulang menggambarkan tangan yang memutar piringan satu demi satu, sedangkan suling yang melayang di atasnya menggambarkan halimun di atas teluk. Tempo sedang sekitar 84 ketukan per menit memberi ruang untuk bernapas di antara baris. Reff merangkum tiga langkah bagian ini: memberi nilai dengan valuasi, menghitung nilai formula dengan tabel dari dalam ke luar, dan memutuskan keterpenuhan dengan himpunan nilai terpilih. Bait ketiga tentang dua logika yang tabelnya berbeda satu sel, dan bridge tentang dua himpunan nilai terpilih serta formula dan negasinya yang sama-sama tertahan."
+  },
+  "guidedImagery": {
+    "title": "Dari Halimun ke Pita Cahaya",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pantai berhalimun ke sebuah papan kayu di dermaga, memberi warna pada tanda-tanda laut, menghitung aturan dari dalam ke luar, lalu menyaksikan satu warna yang sama membuat dua putusan. Tarik napas pelan, hembuskan lebih pelan lagi.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Tepi Teluk",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pasir basah di tepi Teluk Palabuhanratu sebelum matahari terbit. Halimun turun dari arah bukit-bukit di belakangmu, pelan, seperti kain tipis yang ditarik ke arah laut. Di depanmu, air teluk hampir tak kelihatan. Kau mendengar ombak, tetapi tak bisa melihat di mana ia pecah. Kau tidak tahu, dan itu tidak apa-apa.",
+        "sensoryCue": "Rasakan udara lembap dan asin di wajahmu, dan dengarkan debur ombak yang tak kelihatan.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menghitung nilai sebuah formula bila variabelnya boleh bernilai lebih dari $\\mathbb{T}$ dan $\\mathbb{F}$, misalnya $\\mathbb{U}$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Memutar Tiga Piringan",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke dermaga kayu. Di sana berdiri sebuah papan bercat biru dengan tiga piringan kayu di sisi kirinya. Setiap piringan terbagi tiga: emas, nila pucat, dan tinta. Putarlah piringan pertama ke emas: angin darat bertiup. Putarlah piringan kedua ke nila pucat: ombak di ambang muara tertutup halimun. Putarlah piringan ketiga ke nila pucat juga. Kau hanya mencatat. Kau belum memutuskan apa pun.",
+        "sensoryCue": "Rasakan kayu piringan yang halus dan dingin di ujung jarimu, dan bunyi klik kecil setiap kali ia berhenti.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/section-papan.webp",
+        "conceptAnchor": "Setelan tiga piringan adalah valuasi: $\\mathfrak{v}(p_0) = \\mathbb{T}$, $\\mathfrak{v}(p_1) = \\mathbb{U}$, $\\mathfrak{v}(p_2) = \\mathbb{U}$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Menghitung dari Dalam",
+        "durationSeconds": 50,
+        "prompt": "Sekarang lihat sisi kanan papan, tempat empat tabel berkotak dicat tangan. Aturan berangkat tertulis di tengah: angin darat, dan ombak muara tidak pecah atau langit timur bersih. Mulailah dari yang paling dalam. Tabel tidak: nila pucat masuk, nila pucat keluar. Tabel atau: baris nila pucat, kolom nila pucat, kotak nila pucat. Tabel dan: baris emas, kolom nila pucat. Jarimu berhenti di kotak nila pucat. Itulah warna aturan pagi ini.",
+        "sensoryCue": "Rasakan jarimu bergerak pelan dari baris ke kolom, seperti menelusuri jala yang basah.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/section-halimun.webp",
+        "conceptAnchor": "Fungsi evaluasi: $\\overline{\\mathfrak{v}}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\widetilde{\\land}(\\mathbb{T}, \\widetilde{\\lor}(\\widetilde{\\lnot}(\\mathbb{U}), \\mathbb{U})) = \\mathbb{U}$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Perahu, Satu Warna",
+        "durationSeconds": 45,
+        "prompt": "Di bagian bawah papan ada dua baris. Perahu kecil berangkat hanya bila warnanya emas. Kapal besar berangkat bila emas atau nila pucat. Lihatlah ke ujung dermaga. Sebuah kapal kayu besar menyalakan mesinnya dan keluar pelan menembus halimun. Di sampingnya, perahu-perahu kecil tetap tertambat, talinya bergoyang lembut. Warnanya sama. Putusannya berbeda.",
+        "sensoryCue": "Dengarkan deru mesin kapal yang makin jauh, dan bunyi tali yang berderit di tiang dermaga.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/section-dua-perahu.webp",
+        "conceptAnchor": "Keterpenuhan: $\\mathbb{U} \\notin V^+_{\\mathbf{Ks}} = \\{\\mathbb{T}\\}$ tetapi $\\mathbb{U} \\in V^+_{\\mathbf{LP}} = \\{\\mathbb{T}, \\mathbb{U}\\}$, jadi $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\varphi$ dan $\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\varphi$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pita Cahaya di Lantai Dermaga",
+        "durationSeconds": 40,
+        "prompt": "Cahaya pertama muncul di timur, tipis dan keemasan. Sebuah prisma bening di atas tiang kayu menangkapnya dan memecahnya. Di lantai papan dermaga jatuh tiga pita: emas, nila pucat, dan tinta. Kau tahu sekarang bahwa setiap tanda mendapat satu warna, setiap aturan dihitung dari warna bagian-bagiannya, dan setiap kapal memutuskan dengan daftarnya sendiri. Tarik napas dalam-dalam. Hembuskan. Bukalah matamu perlahan.",
+        "sensoryCue": "Rasakan hangat cahaya pertama di punggung tanganmu, dan biarkan napasmu melambat.",
+        "image": "/images/valuasi-dan-keterpenuhan-banyak-nilai/puisi-art.webp",
+        "conceptAnchor": "Tiga langkah: valuasi $\\mathfrak{v}$, fungsi evaluasi $\\overline{\\mathfrak{v}}_{\\mathbf{L}}$, dan keterpenuhan $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang valuasi dan keterpenuhan di logika banyak nilai: dari definisi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$ sampai jebakan $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu valuasi di logika banyak nilai?",
+        "answer": "Fungsi $\\mathfrak{v}$ yang memberi setiap variabel proposisi satu anggota himpunan nilai kebenaran $V$ logika itu: $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$. Tak ada syarat lain; fungsi apa pun semacam itu adalah valuasi.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan valuasi di logika proposisional?",
+        "answer": "Hanya kodomainnya. Di logika proposisional $V = \\{\\mathbb{T}, \\mathbb{F}\\}$. Di logika banyak nilai, $V$ boleh berisi tiga nilai, lebih banyak, atau tak hingga banyak nilai, misalnya bilangan rasional antara $0$ dan $1$."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu fungsi evaluasi?",
+        "answer": "Perluasan valuasi ke semua formula, ditulis $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V$. Ia didefinisikan secara induktif: variabel mengikuti $\\mathfrak{v}$, konstanta $\\star$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}$, dan formula $\\star(\\varphi_1, \\dots, \\varphi_n)$ bernilai $\\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$.",
+        "formula": "\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kapan sebuah formula terpenuhi oleh valuasi?",
+        "answer": "Jika dan hanya jika nilainya termasuk himpunan nilai terpilih logika itu: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa artinya sebuah valuasi memenuhi himpunan formula?",
+        "answer": "$\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ berarti $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$. Satu anggota yang tak terpenuhi sudah cukup untuk membuat seluruh himpunan tak terpenuhi."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti garis di atas pada $\\overline{\\mathfrak{v}}$?",
+        "answer": "Garis itu membedakan fungsi evaluasi dari valuasi. $\\mathfrak{v}$ hanya terdefinisi pada variabel proposisi; $\\overline{\\mathfrak{v}}$ terdefinisi pada semua formula dan sepakat dengan $\\mathfrak{v}$ pada variabel."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda gelombang pada $\\widetilde{\\star}$?",
+        "answer": "$\\widetilde{\\star}$ adalah fungsi kebenaran penghubung $\\star$, yang ditetapkan matriks logika: fungsi $V^n \\to V$ bila $\\star$ berarti $n$-tempat, atau sebuah anggota $V$ bila $n = 0$. Lambang $\\star$ sendiri hanyalah simbol dalam formula."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa kadang ditulis $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ dengan $\\mathbf{L}$ di bawah?",
+        "answer": "Karena valuasi yang sama bisa dipakai oleh beberapa logika dengan himpunan nilai yang sama, dan logika-logika itu bisa memberi formula yang sama nilai berbeda. Contohnya, dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$, formula $p_1 \\to (p_1 \\land \\lnot p_2)$ bernilai $\\mathbb{T}$ di $\\textbf{Ł}_3$ dan $\\mathbb{U}$ di $\\mathbf{Ks}$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$?",
+        "answer": "Naskah mendefinisikannya sebagai \"bukan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$\": nilai $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ tidak termasuk $V^+$.",
+        "formula": "\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\notin V^+"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathbb{T}$, $\\mathbb{U}$, dan $\\mathbb{F}$?",
+        "answer": "Nama nilai kebenaran yang dipakai Open Logic untuk logika tiga nilai: $\\mathbb{T}$ untuk benar, $\\mathbb{F}$ untuk salah, dan $\\mathbb{U}$ untuk nilai ketiga, yang tafsirannya berbeda di setiap logika (belum tertentu, tak terdefinisi, atau paradoksal). Di topik ini kita memakainya untuk berlatih menghitung."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah saya menulis $\\mathfrak{v}(p_0 \\land p_1)$?",
+        "answer": "Sebaiknya tidak. Valuasi tidak terdefinisi pada formula majemuk. Tulislah $\\overline{\\mathfrak{v}}(p_0 \\land p_1)$, yang dihitung sebagai $\\widetilde{\\land}(\\mathfrak{v}(p_0), \\mathfrak{v}(p_1))$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$, apakah pasti $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\lnot \\varphi$?",
+        "answer": "Tidak. Bila $\\mathfrak{v}(p) = \\mathbb{U}$, maka $p$ dan $\\lnot p$ sama-sama bernilai $\\mathbb{U}$. Di $\\mathbf{Ks}$, dengan $V^+ = \\{\\mathbb{T}\\}$, keduanya tak terpenuhi; di $\\mathbf{LP}$, dengan $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$, keduanya terpenuhi. Hanya di logika seperti logika klasik tepat satu dari keduanya terpenuhi."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah nilai terpilih ditentukan oleh valuasi?",
+        "answer": "Bukan. Himpunan $V^+$ adalah bagian dari matriks logika, sama seperti $V$ dan fungsi kebenaran. Valuasi hanya memilih nilai variabel. Karena itu valuasi yang sama, dengan tabel yang sama, bisa memenuhi formula di $\\mathbf{LP}$ tetapi tidak di $\\mathbf{Ks}$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah keterpenuhan juga bisa bernilai $\\mathbb{U}$?",
+        "answer": "Tidak. Keterpenuhan adalah relasi: $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ berlaku atau tidak berlaku. Yang bisa bernilai $\\mathbb{U}$ adalah $\\overline{\\mathfrak{v}}(\\varphi)$, nilai formula itu. Keterpenuhan mengubah banyak nilai menjadi satu putusan ya atau tidak lewat $V^+$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa padanan valuasi, evaluasi, dan keterpenuhan dalam kisah dermaga?",
+        "answer": "Memutar tiga piringan tanda laut adalah valuasi. Menghitung aturan berangkat dengan tabel di papan, dari kurung terdalam ke luar, adalah fungsi evaluasi. Memeriksa apakah warna hasilnya termasuk daftar yang cukup bagi sebuah kapal adalah keterpenuhan."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Mengapa kapal besar berangkat sementara perahu kecil menunggu?",
+        "answer": "Aturan berangkat bernilai $\\mathbb{U}$ bagi keduanya; tabelnya sama. Tetapi daftar nilai yang dianggap cukup berbeda: perahu kecil memakai $V^+ = \\{\\mathbb{T}\\}$ seperti $\\mathbf{Ks}$, kapal besar memakai $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$ seperti $\\mathbf{LP}$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa definisi induktif itu memberi setiap formula tepat satu nilai?",
+        "answer": "Karena setiap formula dibangun dari variabel, konstanta, dan penghubung dengan satu cara saja (keterbacaan tunggal, dibuktikan di bab sintaks logika proposisional), dan setiap cara membangun punya tepat satu klausa. Akibatnya, begitu tabel logika dipilih, valuasi menentukan nilai setiap formula secara tunggal; inilah sifat fungsional kebenaran."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah nilai formula bergantung pada variabel yang tidak muncul di dalamnya?",
+        "answer": "Tidak. Pengayaan di luar naskah: dengan induksi pada formula, dua valuasi yang sepakat pada semua variabel di $\\varphi$ memberi $\\varphi$ nilai yang sama. Jadi untuk $V$ berhingga dan $n$ variabel cukup memeriksa $|V|^n$ setelan; dengan tiga nilai, $3^n$.",
+        "formula": "\\mathfrak{v}(p) = \\mathfrak{w}(p) \\text{ untuk setiap } p \\text{ di } \\varphi \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{w}}(\\varphi)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan penghubung yang tak punya padanan klasik?",
+        "answer": "Klausa ketiga berlaku untuk penghubung $n$-tempat apa pun. Contoh tambahan: bila $\\triangle$ diberi tabel $\\widetilde{\\triangle}(\\mathbb{T}) = \\mathbb{T}$, $\\widetilde{\\triangle}(\\mathbb{U}) = \\widetilde{\\triangle}(\\mathbb{F}) = \\mathbb{F}$, maka dengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{U}$, formula $\\triangle (p_1 \\land p_2) \\to (\\triangle p_1 \\land \\triangle p_2)$ bernilai $\\widetilde{\\to}(\\mathbb{F}, \\mathbb{F}) = \\mathbb{T}$ di $\\mathbf{Ks}$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah $V^+$ harus memuat $\\mathbb{T}$?",
+        "answer": "Tidak harus. Pengantar bab menegaskan bahwa $V$ sendiri tak wajib memuat $\\mathbb{T}$; logika dengan nilai bilangan biasanya memakai $1$ sebagai nilai yang berperan seperti $\\mathbb{T}$. Definisi keterpenuhan hanya meminta $V^+ \\subseteq V$, dan bekerja untuk pilihan apa pun."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa hubungan keterpenuhan dengan tautologi dan konsekuensi semantik?",
+        "answer": "Keterpenuhan menyangkut satu valuasi. Topik berikutnya memakainya untuk semua valuasi: $\\varphi$ tautologi bila setiap valuasi memenuhinya, dan $\\Gamma \\vDash_{\\mathbf{L}} \\varphi$ bila setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa contoh di LP tentang modus ponens itu penting?",
+        "answer": "Dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$, valuasi itu memenuhi $p_1$ dan $p_1 \\to p_2$ di $\\mathbf{LP}$, tetapi tidak memenuhi $p_2$. Topik Gagasan Semantik menjelaskan bahwa, karena itu, modus ponens tak selalu berlaku di logika banyak nilai; berlaku atau tidaknya bergantung pada tabel $\\widetilde{\\to}$ dan himpunan nilai terpilih.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\{p_1,\\; p_1 \\to p_2\\}, \\qquad \\mathfrak{v} \\nvDash_{\\mathbf{LP}} p_2"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang valuasi dan keterpenuhan di logika banyak nilai: mengapa perlu pendekatan yang lebih umum daripada syarat kebenaran, definisi valuasi ke himpunan nilai kebenaran, definisi fungsi evaluasi dengan tiga klausanya, dan definisi keterpenuhan untuk formula dan himpunan formula. Sesudahnya ada catatan tambahan yang ditandai: arti setiap klausa, tabel logika tiga nilai yang dipinjam dari Bab 46 untuk berlatih, contoh perhitungan, jebakan tak terpenuhi dan negasi, pengayaan tentang penentuan lokal, latihan, dan jawabannya.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengantar",
+        "body": "Di logika proposisional (dua nilai), keterpenuhan sebuah formula dapat didefinisikan dengan memberi syarat kebenaran. Untuk logika banyak nilai, kita memerlukan pendekatan yang sedikit lebih umum: valuasi memetakan variabel proposisi ke nilai-nilai kebenaran yang tersedia, lalu pemetaan ini dapat diperluas ke semua formula dengan memakai tabel kebenaran penghubung-penghubungnya."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Valuasi)",
+        "body": "Misalkan $V$ himpunan nilai kebenaran. Valuasi untuk $\\mathcal{L}$ ke dalam $V$ adalah fungsi $\\mathfrak{v}$ yang memberi setiap variabel proposisi bahasa itu sebuah anggota $V$, yaitu $\\mathfrak{v} \\colon \\mathrm{PVar} \\to V$.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Fungsi Evaluasi)",
+        "body": "Diberikan valuasi $\\mathfrak{v}$ ke himpunan nilai kebenaran $V$ dari logika banyak nilai $\\mathbf{L}$, definisikan fungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}) \\to V$ secara induktif:\n1. $\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$;\n2. bila $\\star$ penghubung $0$-tempat, maka $\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}}$;\n3. bila $\\star$ penghubung $n$-tempat, maka $\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))$.",
+        "formula": "\\begin{aligned} &\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n) \\\\ &\\overline{\\mathfrak{v}}(\\star) = \\widetilde{\\star}_{\\mathbf{L}} \\quad (\\star \\text{ penghubung } 0\\text{-tempat}) \\\\ &\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n)) \\end{aligned}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi (Keterpenuhan)",
+        "body": "Formula $\\varphi$ terpenuhi oleh valuasi $\\mathfrak{v}$, ditulis $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$, jika dan hanya jika $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+$, dengan $V^+$ himpunan nilai kebenaran terpilih dari $\\mathbf{L}$.\nKita menulis $\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ untuk menyatakan \"bukan $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$\". Bila $\\Gamma$ himpunan formula, $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma$ jika dan hanya jika $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi$ untuk setiap $\\varphi \\in \\Gamma$.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+ \\qquad \\mathfrak{v} \\vDash_{\\mathbf{L}} \\Gamma \\iff \\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\text{ untuk setiap } \\varphi \\in \\Gamma"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Valuasi Hanya pada Variabel",
+        "body": "Valuasi tidak memberi nilai kepada formula majemuk, dan tidak memberi nilai kepada konstanta. Ia memberi nilai kepada semua variabel proposisi $p_0, p_1, p_2, \\dots$, termasuk yang tidak muncul di formula yang sedang kita hitung. Karena tak ada syarat lain, banyaknya valuasi ke $V$ sama dengan banyaknya fungsi dari $\\mathrm{PVar}$ ke $V$; bila $V$ punya sedikitnya dua anggota, banyaknya tak tercacah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Nilainya Tunggal",
+        "body": "Definisi fungsi evaluasi adalah rekursi pada definisi induktif $\\mathrm{Frm}(\\mathcal{L})$. Setiap formula adalah variabel, konstanta, atau $\\star(\\varphi_1, \\dots, \\varphi_n)$ dengan bagian-bagian yang lebih sederhana, dan formula terbaca dengan satu cara saja (keterbacaan tunggal, dari bab sintaks logika proposisional). Maka setiap formula mendapat tepat satu nilai. Pengantar bab menyimpulkan: begitu fungsi kebenaran dipilih, nilai $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ ditentukan secara tunggal oleh valuasi; logika banyak nilai bersifat fungsional kebenaran."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Klausa Konstanta",
+        "body": "Penghubung $0$-tempat adalah formula atom yang nilainya ditetapkan matriks, bukan valuasi. Di matriks klasik $\\mathbf{C}$, $\\widetilde{\\bot} = \\mathbb{F}$, jadi $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$ untuk setiap valuasi. Klausa $3$ menyebut penghubung $n$-tempat; untuk $n = 0$ fungsi kebenarannya bukan fungsi melainkan sebuah anggota $V$, dan kasus itulah yang diurus klausa $2$.",
+        "formula": "\\overline{\\mathfrak{v}}(\\bot) = \\widetilde{\\bot}_{\\mathbf{C}} = \\mathbb{F}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nama Logika di Bawah Tanda",
+        "body": "Definisi fungsi evaluasi menulis $\\overline{\\mathfrak{v}}$ tanpa penanda, tetapi fungsi kebenarannya $\\widetilde{\\star}_{\\mathbf{L}}$ milik logika tertentu. Dua logika dengan $V$ yang sama berbagi valuasi, tetapi tidak berbagi fungsi evaluasi. Karena itu definisi keterpenuhan memakai $\\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi)$ dan $\\vDash_{\\mathbf{L}}$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Matriks Klasik",
+        "body": "Di $\\mathbf{C}$, dengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$: $\\overline{\\mathfrak{v}}(\\lnot p_2) = \\mathbb{T}$, $\\overline{\\mathfrak{v}}(p_1 \\land \\lnot p_2) = \\mathbb{T}$, dan $\\overline{\\mathfrak{v}}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\mathbb{T}$. Jadi $\\mathfrak{v} \\vDash_{\\mathbf{C}} p_1 \\to (p_1 \\land \\lnot p_2)$. Dengan $\\mathfrak{v}'(p_1) = \\mathfrak{v}'(p_2) = \\mathbb{T}$, nilainya $\\widetilde{\\to}(\\mathbb{T}, \\mathbb{F}) = \\mathbb{F}$.",
+        "formula": "\\overline{\\mathfrak{v}}(p_1 \\to (p_1 \\land \\lnot p_2)) = \\widetilde{\\to}(\\mathbb{T}, \\widetilde{\\land}(\\mathbb{T}, \\widetilde{\\lnot}(\\mathbb{F}))) = \\mathbb{T}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tabel Tiga Nilai untuk Berlatih",
+        "body": "Dipinjam dari Bab 46. Logika Kleene kuat $\\mathbf{Ks}$, logika Łukasiewicz tiga nilai $\\textbf{Ł}_3$, dan Logika Paradoks $\\mathbf{LP}$ memakai bahasa dengan $\\lnot$, $\\land$, $\\lor$, $\\to$ dan $V = \\{\\mathbb{T}, \\mathbb{U}, \\mathbb{F}\\}$. $\\mathbf{Ks}$ dan $\\textbf{Ł}_3$ memakai $V^+ = \\{\\mathbb{T}\\}$; $\\mathbf{LP}$ memakai tabel $\\mathbf{Ks}$ dengan $V^+ = \\{\\mathbb{T}, \\mathbb{U}\\}$. Tabel $\\lnot$, $\\land$, $\\lor$ ketiganya sama; tabel $\\to$ milik $\\textbf{Ł}_3$ berbeda dari milik $\\mathbf{Ks}$ hanya pada $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U})$.",
+        "formula": "\\begin{array}{c|c} \\widetilde{\\lnot} & \\\\ \\hline \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\land} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{U} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\lor} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{U} & \\mathbb{T} & \\mathbb{U} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\to}_{\\mathbf{Ks}} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{T} & \\mathbb{U} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\end{array} \\quad \\begin{array}{c|ccc} \\widetilde{\\to}_{\\textbf{Ł}_3} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{U} & \\mathbb{F} \\\\ \\mathbb{U} & \\mathbb{T} & \\mathbb{T} & \\mathbb{U} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Satu Formula di Tiga Logika",
+        "body": "Dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$: $\\overline{\\mathfrak{v}}(\\lnot p_2) = \\mathbb{T}$, $\\overline{\\mathfrak{v}}(p_1 \\land \\lnot p_2) = \\mathbb{U}$. Nilai $p_1 \\to (p_1 \\land \\lnot p_2)$ adalah $\\mathbb{T}$ di $\\textbf{Ł}_3$ dan $\\mathbb{U}$ di $\\mathbf{Ks}$ maupun $\\mathbf{LP}$. Maka $\\mathfrak{v} \\vDash_{\\textbf{Ł}_3} \\varphi$, $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\varphi$, dan $\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\varphi$: tiga logika, dua nilai, dan dua macam putusan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Penghubung Baru",
+        "body": "Tambahkan ke $\\mathbf{Ks}$ penghubung $1$-tempat $\\triangle$ dengan tabel pilihan kita: $\\widetilde{\\triangle}(\\mathbb{T}) = \\mathbb{T}$, $\\widetilde{\\triangle}(\\mathbb{U}) = \\widetilde{\\triangle}(\\mathbb{F}) = \\mathbb{F}$. Dengan $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{U}$: $\\overline{\\mathfrak{v}}(\\triangle (p_1 \\land p_2)) = \\widetilde{\\triangle}(\\mathbb{U}) = \\mathbb{F}$ dan $\\overline{\\mathfrak{v}}(\\triangle p_1 \\land \\triangle p_2) = \\widetilde{\\land}(\\mathbb{T}, \\mathbb{F}) = \\mathbb{F}$, jadi seluruh formula bernilai $\\widetilde{\\to}(\\mathbb{F}, \\mathbb{F}) = \\mathbb{T}$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Aturan Berangkat",
+        "body": "Dengan $\\mathfrak{v}(p_0) = \\mathbb{T}$ dan $\\mathfrak{v}(p_1) = \\mathfrak{v}(p_2) = \\mathbb{U}$, tabel Kleene kuat memberi $\\overline{\\mathfrak{v}}(p_0 \\land (\\lnot p_1 \\lor p_2)) = \\widetilde{\\land}(\\mathbb{T}, \\widetilde{\\lor}(\\mathbb{U}, \\mathbb{U})) = \\mathbb{U}$. Karena $\\mathbb{U} \\notin \\{\\mathbb{T}\\}$, formula ini tak terpenuhi di $\\mathbf{Ks}$; karena $\\mathbb{U} \\in \\{\\mathbb{T}, \\mathbb{U}\\}$, ia terpenuhi di $\\mathbf{LP}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tak Terpenuhi dan Negasi",
+        "body": "$\\mathfrak{v} \\nvDash_{\\mathbf{L}} \\varphi$ hanya berarti nilai $\\varphi$ tidak terpilih. Ia tidak berarti $\\mathfrak{v} \\vDash_{\\mathbf{L}} \\lnot \\varphi$. Dengan $\\mathfrak{v}(p) = \\mathbb{U}$ dan $\\widetilde{\\lnot}(\\mathbb{U}) = \\mathbb{U}$, formula $p$ dan $\\lnot p$ sama-sama tak terpenuhi di $\\mathbf{Ks}$, dan sama-sama terpenuhi di $\\mathbf{LP}$. Di $\\mathbf{C}$, tepat satu dari keduanya terpenuhi."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Memenuhi Himpunan",
+        "body": "Di $\\mathbf{LP}$, dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$: $\\overline{\\mathfrak{v}}(p_1) = \\mathbb{U}$ dan $\\overline{\\mathfrak{v}}(p_1 \\to p_2) = \\widetilde{\\to}(\\mathbb{U}, \\mathbb{F}) = \\mathbb{U}$, keduanya terpilih, jadi $\\mathfrak{v} \\vDash_{\\mathbf{LP}} \\{p_1, p_1 \\to p_2\\}$. Tetapi $\\overline{\\mathfrak{v}}(p_2) = \\mathbb{F}$, jadi $\\mathfrak{v} \\nvDash_{\\mathbf{LP}} p_2$. Dengan valuasi yang sama, $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} \\{p_1, p_1 \\to p_2\\}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Himpunan Kosong dan Himpunan Tak Hingga",
+        "body": "Setiap valuasi memenuhi $\\emptyset$, karena tak ada anggota yang bisa gagal. Himpunan formula juga boleh tak hingga: $\\{p_0, p_1, p_2, \\dots\\}$ terpenuhi di $\\mathbf{Ks}$ hanya oleh valuasi yang memberi $\\mathbb{T}$ kepada setiap variabel, sedangkan di $\\mathbf{LP}$ oleh setiap valuasi yang tak pernah memberi $\\mathbb{F}$."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Pengayaan): Penentuan Lokal",
+        "body": "Bila $\\mathfrak{v}(p) = \\mathfrak{w}(p)$ untuk setiap variabel $p$ yang muncul dalam $\\varphi$, maka $\\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{w}}(\\varphi)$. Bukti dengan induksi pada $\\varphi$. Bila $\\varphi$ variabel, klausa $1$ memberi $\\overline{\\mathfrak{v}}(\\varphi) = \\mathfrak{v}(\\varphi) = \\mathfrak{w}(\\varphi) = \\overline{\\mathfrak{w}}(\\varphi)$. Bila $\\varphi$ konstanta $\\star$, keduanya bernilai $\\widetilde{\\star}_{\\mathbf{L}}$. Bila $\\varphi$ berbentuk $\\star(\\varphi_1, \\dots, \\varphi_n)$, setiap variabel di $\\varphi_i$ muncul di $\\varphi$, jadi menurut hipotesis induksi $\\overline{\\mathfrak{v}}(\\varphi_i) = \\overline{\\mathfrak{w}}(\\varphi_i)$ untuk setiap $i$, dan klausa $3$ memberi nilai yang sama. Akibatnya, untuk $V$ berhingga dan $n$ variabel cukup memeriksa $|V|^n$ setelan.",
+        "formula": "\\mathfrak{v}(p) = \\mathfrak{w}(p) \\text{ untuk setiap } p \\text{ di } \\varphi \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{w}}(\\varphi)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Logika Klasik sebagai Kasus Khusus",
+        "body": "Dengan matriks klasik $\\mathbf{C}$, yaitu $V = \\{\\mathbb{T}, \\mathbb{F}\\}$, $V^+ = \\{\\mathbb{T}\\}$, $\\widetilde{\\bot} = \\mathbb{F}$, dan tabel kebenaran biasa, definisi-definisi di atas menghasilkan kembali valuasi, fungsi evaluasi, dan keterpenuhan logika proposisional: $\\mathfrak{v} \\vDash_{\\mathbf{C}} \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1 sampai 5",
+        "body": "Latihan tambahan, bukan dari naskah.\n1. Dengan $\\mathfrak{v}(p_0) = \\mathbb{U}$, $\\mathfrak{v}(p_1) = \\mathbb{T}$, hitung $\\overline{\\mathfrak{v}}_{\\mathbf{Ks}}(\\lnot p_0 \\lor (p_0 \\to p_1))$; terpenuhikah di $\\mathbf{Ks}$ dan di $\\mathbf{LP}$?\n2. Ulangi dengan $\\mathfrak{v}(p_1) = \\mathbb{U}$, di $\\mathbf{Ks}$ dan di $\\textbf{Ł}_3$.\n3. Adakah valuasi dengan $\\mathfrak{v} \\nvDash_{\\mathbf{LP}} p_0 \\lor \\lnot p_0$?\n4. Tunjukkan bahwa $\\mathfrak{v} \\nvDash_{\\mathbf{Ks}} p_0 \\to p_0$ bila $\\mathfrak{v}(p_0) = \\mathbb{U}$, tetapi $\\mathfrak{v} \\vDash_{\\textbf{Ł}_3} p_0 \\to p_0$ untuk setiap $\\mathfrak{v}$.\n5. Berapa setelan yang perlu diperiksa untuk formula dengan empat variabel di logika tiga nilai?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Petunjuk dan Jawaban Latihan",
+        "body": "1. $\\overline{\\mathfrak{v}}(\\lnot p_0) = \\mathbb{U}$, $\\overline{\\mathfrak{v}}(p_0 \\to p_1) = \\widetilde{\\to}(\\mathbb{U}, \\mathbb{T}) = \\mathbb{T}$, jadi disjungsinya $\\mathbb{T}$: terpenuhi di $\\mathbf{Ks}$ dan di $\\mathbf{LP}$.\n2. Di $\\mathbf{Ks}$: $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}$, disjungsinya $\\widetilde{\\lor}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U}$, tak terpenuhi. Di $\\textbf{Ł}_3$: $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{T}$, disjungsinya $\\mathbb{T}$, terpenuhi.\n3. Tidak ada. Nilai $p_0 \\lor \\lnot p_0$ adalah $\\mathbb{T}$ bila $\\mathfrak{v}(p_0) \\in \\{\\mathbb{T}, \\mathbb{F}\\}$ dan $\\mathbb{U}$ bila $\\mathfrak{v}(p_0) = \\mathbb{U}$; keduanya terpilih di $\\mathbf{LP}$.\n4. Di $\\mathbf{Ks}$, $\\widetilde{\\to}(\\mathbb{U}, \\mathbb{U}) = \\mathbb{U} \\notin \\{\\mathbb{T}\\}$. Di $\\textbf{Ł}_3$, $\\widetilde{\\to}(x, x) = \\mathbb{T}$ untuk ketiga nilai $x$.\n5. $3^4 = 81$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Papan Dermaga Palabuhanratu",
+        "body": "Tiga piringan di papan dermaga adalah variabel $p_0$ (angin darat bertiup), $p_1$ (ombak pecah di ambang muara), $p_2$ (langit timur bersih), dengan warna emas, nila pucat, tinta untuk $\\mathbb{T}$, $\\mathbb{U}$, $\\mathbb{F}$. Memutar piringan adalah valuasi. Tabel yang dicat di papan adalah fungsi kebenaran, dan menghitung aturan berangkat $p_0 \\land (\\lnot p_1 \\lor p_2)$ dari dalam ke luar adalah fungsi evaluasi. Dua baris di bawah papan, \"emas saja\" dan \"emas atau nila pucat\", adalah dua himpunan nilai terpilih; itulah sebabnya satu nilai $\\mathbb{U}$ melepas kapal besar dan menahan perahu kecil."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{valuation} and Satisfaction}\n\nIn (two-valued) propositional logic, the notion of satisfaction of\n!!a{formula} can be defined by giving truth conditions. For\nmany-valued logics, we need a somewhat more general approach:\nvaluations map !!{propositional variable}s to the available truth\nvalues, and this mapping can then be extended to all !!{formula}s\nusing the truth tables of the connectives.\n\n\\begin{defn}[!!^{valuation}s] \nLet $V$ be a set of truth values. A \\emph{!!{valuation}} for\n$\\Lang{L}$ into~$V$ is a\nfunction~$\\pAssign{v}$ assigning !!a{element} of~$V$ to the\n!!{propositional variable}s of the language, i.e., $\\pAssign{v} \\colon\n\\PVar \\to V$.\n\\end{defn}\n\n\\begin{defn}\\ollabel{defn:pValue}\n  Given !!a{valuation}~$\\pAssign{v}$ into the set of truth values~$V$ of a\n  many-valued logic~$\\Log L$, define the evaluation function\n  $\\pValue{v} \\colon \\Frm[L] \\to V$ inductively by:\n  \\begin{enumerate}\n    \\item $\\pValue{v}(\\Obj p_n) = \\pAssign{v}(\\Obj p_n)$; \n    \\item If $\\star$ is a $0$-place connective, then $\\pValue{v}(\\star)  = \\tf{\\star}[\\Log L]$;\n    \\item If $\\star$ is an $n$-place connective, then \n    \\[\n      \\pValue{v}(\\star(!A_1, \\dots, !A_n)) = \\tf{\\star}[\\Log L]\n      (\\pValue{v}(!A_1), \\dots, \\pValue{v}(!A_n)).\n    \\]\n  \\end{enumerate}\n\\end{defn}\n\n\\begin{defn}[Satisfaction]\n\\ollabel{defn:satisfaction} The !!{formula}~$!A$ is \\emph{satisfied}\n  by !!a{valuation}~$\\pAssign{v}$, $\\pSat{v}{!A}[\\Log L]$, iff\n  $\\pValue{v}(!A)[\\Log L] \\in V^+$, where $V^+$ is the set of\n  designated truth values of~$\\Log L$. \n  \n  We write $\\pSat/{v}{!A}[\\Log L]$ to mean ``not $\\pSat{v}{!A}[\\Log\n  L]$.'' If $\\Gamma$ is a set of !!{formula}s, $\\pSat{v}{\\Gamma}[\\Log\n  L]$ iff $\\pSat{v}{!A}[\\Log L]$ for every~$!A \\in \\Gamma$.\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "A More General Approach",
+        "text": "In two-valued propositional logic, satisfaction can be defined by truth conditions. Many-valued logics instead map propositional variables to the available truth values and extend this map to all formulas through the truth functions of the connectives."
+      },
+      {
+        "heading": "Valuations",
+        "text": "A valuation into a set $V$ of truth values is any function from the propositional variables to $V$.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to V"
+      },
+      {
+        "heading": "The Evaluation Function",
+        "text": "The evaluation function agrees with the valuation on variables, gives each constant the value fixed by the matrix, and computes the value of a compound formula by applying the connective's truth function to the values of its parts.",
+        "formula": "\\overline{\\mathfrak{v}}(\\star(\\varphi_1, \\dots, \\varphi_n)) = \\widetilde{\\star}_{\\mathbf{L}}(\\overline{\\mathfrak{v}}(\\varphi_1), \\dots, \\overline{\\mathfrak{v}}(\\varphi_n))"
+      },
+      {
+        "heading": "Satisfaction",
+        "text": "A formula is satisfied by a valuation when its value is one of the designated values; a set is satisfied when every member is.",
+        "formula": "\\mathfrak{v} \\vDash_{\\mathbf{L}} \\varphi \\iff \\overline{\\mathfrak{v}}_{\\mathbf{L}}(\\varphi) \\in V^+"
+      }
+    ]
+  }
+}

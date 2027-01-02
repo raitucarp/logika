@@ -1,4 +1,4 @@
-import { every, flatMap, intersection, isUndefined, map, reject } from "lodash-es";
+import { every, flatMap, intersection, isEmpty, isUndefined, map, reject } from "lodash-es";
 import { describe, expect, it } from "vitest";
 import { buildGlossaryGroups } from "@/components/glossary/glossaryData";
 import { OPENLOGIC_PARTS } from "@/data/catalog";
@@ -42,7 +42,8 @@ describe("chapters still being written", () => {
     const upcomingCards = cards.filter(isUpcomingCard);
     const publishedCards = reject(cards, isUpcomingCard);
     const readHref = ({ topic }: GlossaryCardData) => topic.href;
-    expect(upcomingCards.length).toBeGreaterThan(0);
+    // Once every written chapter is published the list is empty, and so are its cards.
+    expect(isEmpty(upcomingCards)).toBe(isEmpty(UPCOMING_CHAPTERS));
     expect(every(map(upcomingCards, readHref), isUndefined)).toBe(true);
     expect(every(map(publishedCards, readHref), Boolean)).toBe(true);
   });

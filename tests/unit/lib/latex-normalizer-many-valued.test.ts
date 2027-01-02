@@ -17,6 +17,12 @@ describe("inline LaTeX of many-valued logic, lambda calculus and second-order lo
     expect(capturedTokensOf("$\\widetilde{\\bot} = \\mathbb{F}$")).toEqual(["⊥\u0303", "=", "𝔽"]);
   });
 
+  it("reads the narrow tilde the same way as the wide one", () => {
+    expect(normalizeInlineLatex("$\\tilde{\\star} \\colon V^n \\to V$")).toBe("⋆\u0303 : V^n → V");
+    expect(normalizeInlineLatex("$\\tilde{\\neg}(\\mathbb{U}) = \\mathbb{F}$")).toBe("¬\u0303(𝕌) = 𝔽");
+    expect(normalizeInlineLatex("$\\tilde{\\to}(\\mathbb{U},\\mathbb{F}) = \\mathbb{F}$")).toBe("→\u0303(𝕌,𝔽) = 𝔽");
+  });
+
   it("drops bold text, and writes the certainty operator, the product conjunction and aleph", () => {
     expect(normalizeInlineLatex("$\\textbf{Ł}_3$")).toBe("Ł_3");
     expect(normalizeInlineLatex("$\\triangle \\varphi$")).toBe("△ φ");

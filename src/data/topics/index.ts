@@ -8,6 +8,7 @@ import { TURING_MACHINE_TOPICS } from "./turing-machine-topics";
 import { INCOMPLETENESS_TOPICS } from "./incompleteness-topics";
 import { SECOND_ORDER_TOPICS } from "./second-order-topics";
 import { LAMBDA_CALCULUS_TOPICS } from "./lambda-calculus-topics";
+import { MANY_VALUED_TOPICS } from "./many-valued-topics";
 import { EKSTENSIONALITAS_TOPIC } from "./ekstensionalitas";
 import { HIMPUNAN_BAGIAN_TOPIC } from "./himpunan-bagian";
 import { HIMPUNAN_PENTING_TOPIC } from "./himpunan-penting";
@@ -123,6 +124,7 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   ...INCOMPLETENESS_TOPICS,
   ...SECOND_ORDER_TOPICS,
   ...LAMBDA_CALCULUS_TOPICS,
+  ...MANY_VALUED_TOPICS,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {
